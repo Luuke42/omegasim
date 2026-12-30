@@ -182,9 +182,23 @@
   "schwarz": true
  },
  "pbr": {
-  "tex": "gt3_standard_v2146.webp",
+  "tex": "gt3_weiss.png",
   "orm": "pbr_orm.webp",
   "nrm": "pbr_nrm.webp"
+ },
+ "livree": {
+  "paint": "gt3_weiss.png",
+  "list": [
+   {
+    "id": "motorsport",
+    "name": "Motorsport #91",
+    "tex": "gt3_standard_v2146.webp",
+    "vorschau": "vorschau_motorsport.webp",
+    "radTex": {
+     "gt3_rot.png": "gt3_standard_v2146.webp"
+    }
+   }
+  ]
  },
  "ecken": 178646,
  "indizes": 565197,
@@ -195,7 +209,7 @@
    "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_weiss.png",
    "ecke0": 0,
    "ecken": 25286,
    "index0": 0,
@@ -205,7 +219,7 @@
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_weiss.png",
    "ecke0": 25286,
    "ecken": 59575,
    "index0": 73548,
@@ -215,7 +229,7 @@
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_weiss.png",
    "ecke0": 84861,
    "ecken": 30906,
    "index0": 256761,
@@ -225,7 +239,7 @@
    "name": "Karosserie 4",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_rot.png",
    "ecke0": 115767,
    "ecken": 29926,
    "index0": 353910,

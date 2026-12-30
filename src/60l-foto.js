@@ -460,10 +460,12 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, ziel ? ziel.fb : null);
     gl.viewport(0, 0, w, h);
     gl.useProgram(P.p);
+    const tu = P._tu || (P._tu = Object.create(null));
     for (let i = 0; i < tex.length; i++) {
+      const nm = tex[i][0];
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex[i][1]);
-      if (P.u[tex[i][0]]) gl.uniform1i(P.u[tex[i][0]], i);
+      if (P.u[nm] && tu[nm] !== i) { gl.uniform1i(P.u[nm], i); tu[nm] = i; }
     }
     setze(P.u);
     if (vfGl2VaoHolen(gl, F, P.a, () => {
@@ -593,7 +595,7 @@
         gl.uniform1f(u.hofK, look.hof); if (u.godK) gl.uniform1f(u.godK, godVis);
         if (u.mblurK) gl.uniform1f(u.mblurK, mbStufe); if (u.nassG) gl.uniform1f(u.nassG, nassLens);
         gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? look.scharf : look.scharf * 0.45);
-        gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, look.korn);
+        gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (VF.frameZeitS !== undefined ? VF.frameZeitS : (performance.now() / 1000)) % 100); gl.uniform1f(u.korn, look.korn);
         gl.uniform1f(u.vign, look.vign); gl.uniform1f(u.bel, belAuto * vfBlitzLicht());   // v2.1.9 / v2.1.49: Auto-Exposure + Blitz
         if (u.saum) gl.uniform1f(u.saum, look.saum);
         if (u.grade) gl.uniform3f(u.grade, look.kontrast, look.satt, look.warm);
@@ -604,7 +606,7 @@
     vfFotoZug(gl, F, F.aus, null, w, h, [['bild', F.C.tex], ['hof', F.H1.tex]], (u) => {
       gl.uniform1f(u.hofK, VF_FOTO_HOF);
       if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.W), 1 / Math.max(1, F.H));
-      gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
+      gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (VF.frameZeitS !== undefined ? VF.frameZeitS : (performance.now() / 1000)) % 100);
       gl.uniform1f(u.korn, look.korn * 0.65); gl.uniform1f(u.saum, look.saum);
       if (u.msaaAn) gl.uniform1f(u.msaaAn, F.Sm ? 1 : 0);
     });

@@ -2507,10 +2507,11 @@ def _dilate_grid(grid, r_cells):
 
 
 def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
-    """Generates ~3,100 uniform, multi-row Hardtwald conifer & broadleaf trees strictly clear of racing asphalt,
-    pit bay, belag gravel/asphalt/beton, painted runoffs, paddock plaza, Motodrom bowl & ALL 3D buildings,
-    spatially round-robin interleaved across all 10 lap sectors for lush Desktop (3100) & Mobile (1550) coverage!"""
-    print('[Forest] Generating uniform multi-row Hardtwald pine & mixed forest in hockenheim.json baeume ...', flush=True)
+    """v2.1.50: Generates ~900 realistic Hardtwald conifer & broadleaf trees true to the real Hockenheimring
+    layout: lush 2-3 row Hardtwald pine treeline along outer Parabolika, terracotta sound wall & outer Spitzkehre,
+    light perimeter treeline behind Haupttribune/Nordtribune/Suedkurve, and STRICTLY OPEN paddock, Motodrom bowl,
+    Turn 1-2 infield, Spitzkehre inner hairpin wedge & Mercedes Arena interior (min spacing >= 17.5u)."""
+    print('[Forest] Generating realistic Hardtwald pine & mixed forest in hockenheim.json baeume ...', flush=True)
     ctx = load_track_ctx(track_json_path)
     d = ctx['tj']
     C = ctx['pts']
@@ -2592,11 +2593,20 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
         (680.0, -1000.0, 40.0),    # WT_N2
     ]
 
-    # Spatial hash for fast minimum tree-to-tree spacing check (>= 11.2u so vfBaeumeBauen keeps 100%!)
-    SP_CELL = 16.0
+    # Spatial hash for fast minimum tree-to-tree spacing check (>= 17.5u ~ 9.5m: natural crown spacing, zero billboard overlap!)
+    SP_CELL = 22.0
     placed_grid = {}
-    # Bucket by (tier, sector_0_to_9) for balanced round-robin interleaving across full 4.57 km lap!
     placed_buckets = [[[] for _ in range(10)] for _ in range(3)]
+
+    # Spitzkehre inner hairpin wedge & inner Mercedes Arena / Turn 1-2 infield (open grass/service roads, NO dense jungle!)
+    inner_open_polys = [
+        # Turn 1 -> Turn 2 inner paddock / dragstrip infield
+        [(-1240.0, -40.0), (-920.0, -560.0), (-620.0, -500.0), (-560.0, -140.0), (-960.0, 80.0)],
+        # Spitzkehre inner hairpin triangle (between Parabolika return & Spitzkehre exit)
+        [(360.0, -390.0), (1440.0, -680.0), (1380.0, -420.0), (480.0, -150.0)],
+        # Mercedes Arena & Mobil 1 Kurve inner infield
+        [(-450.0, 60.0), (480.0, -160.0), (520.0, 260.0), (-260.0, 560.0)],
+    ]
 
     def is_valid_tree(x, z, h):
         if x < X_MIN or x > X_MAX or z < Z_MIN or z > Z_MAX:
@@ -2608,30 +2618,33 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
         # Paddock & Pit Support Plaza east of Start/Finish (keep wide open!)
         ds = (x - p0[0]) * tx + (z - p0[1]) * tz
         dq = (x - p0[0]) * rx + (z - p0[1]) * rz
-        if -95.0 < ds < 540.0 and 0.0 < dq < 225.0:
+        if -120.0 < ds < 580.0 and 0.0 < dq < 260.0:
             return False, -1
         # Start/Finish & Nordkurve Grandstand Frontage Corridor (ZERO trees in front of Haupttribune/Nordtribune!)
-        if -120.0 < ds < 590.0 and -138.0 < dq < 0.0:
+        if -140.0 < ds < 610.0 and -150.0 < dq < 0.0:
             return False, -1
-        # Motodrom inner stadium bowl
+        # Motodrom inner stadium bowl & open infield zones
         if _point_in_poly(x, z, motodrom_bowl_poly):
             return False, -1
+        for poly in inner_open_polys:
+            if _point_in_poly(x, z, poly):
+                return False, -1
         # Landmark clear circles
         for cx, cz, cr in clear_circles:
             if (x - cx) ** 2 + (z - cz) ** 2 < cr * cr:
                 return False, -1
-        # Strict track centerline clearance (>= halb + 14.5u + 0.65*r_crown, always >= halb + 18.5u!)
+        # Strict track centerline clearance (>= halb + 18.0u + 0.70*r_crown, well clear of walls & runoffs!)
         d2 = (C[:, 0] - x) ** 2 + (C[:, 1] - z) ** 2
         bi = int(np.argmin(d2))
         d_trk = math.sqrt(float(d2[bi]))
         r_crown = h * 0.30
-        if d_trk < halb + float(bucht[bi]) + 14.5 + r_crown * 0.65:
+        if d_trk < halb + float(bucht[bi]) + 18.0 + r_crown * 0.70:
             return False, -1
         gx, gz = int(math.floor(x / SP_CELL)), int(math.floor(z / SP_CELL))
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
                 for ox, oz, oh in placed_grid.get((gx + dx, gz + dz), ()):
-                    min_sep = max(11.0, (oh * 0.30 + r_crown) * 0.64)
+                    min_sep = max(17.5, (oh * 0.30 + r_crown) * 0.92)
                     if (ox - x) ** 2 + (oz - z) ** 2 < min_sep * min_sep:
                         return False, -1
         sec = min(9, int(bi * 10 / n_pts))
@@ -2646,60 +2659,47 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
         placed_buckets[tier][sec].append([round(float(x), 1), round(float(z), 1), round(float(h), 1)])
         return True
 
-    rng = random.Random(214709)
+    rng = random.Random(215009)
 
-    # --- TIER 0: HIGH-IMPACT FRONT VISUAL FOREST WALLS FRAMING EVERY SINGLE CORNER! ---
-    # 1. Start/Finish & Haupttribune / Nordtribune Pine Backdrop (visible rising above roofs in 0% & 8%!)
-    for _ in range(1800):
-        x = rng.uniform(X_MIN, -1240.0)
-        z = rng.uniform(-540.0, 760.0)
-        h = rng.uniform(28.0, 37.5)
-        try_place(x, z, h, 0)
-
-    # 2. Multi-row front forest ribbons immediately behind walls around the ENTIRE 4.57 km circuit!
+    # --- TIER 0: AUTHENTIC HARDTWALD TREELINES (WHERE REAL HOCKENHEIM HAS FOREST!) ---
+    # 1. Outer Parabolika Hardtwald, Terracotta Wall, Outer Spitzkehre & Distant Stadium Perimeter (no inner paddock/hairpin walls!)
     front_ribbons = [
-        # (i0, i1, side_sg, q0, q1, count, h_near_lo, h_near_hi, h_far_lo, h_far_hi)
-        (255,  585, -1, 29.0,  95.0, 240, 21.0, 28.0, 26.0, 36.0),  # Einfahrt Parabolika Left
-        (300,  560, +1, 29.0,  95.0, 170, 21.0, 28.0, 25.0, 35.0),  # Einfahrt Parabolika Right
-        (585, 1185, -1, 29.0, 105.0, 340, 22.0, 29.5, 26.0, 36.5),  # Turn 2 & Parabolika North (Left)
-        (650, 1360, +1, 29.0,  95.0, 280, 22.0, 29.0, 25.5, 35.5),  # Parabolika South (Right)
-        (1180, 1368, -1, 34.0, 105.0, 200, 27.0, 35.0, 29.0, 38.0), # DIRECTLY BEHIND TERRACOTTA WALL (sb_m1 r3!)
-        (1355, 1485, -1, 36.0, 140.0, 140, 23.0, 30.0, 26.0, 36.0), # Outer Spitzkehre front wall
-        (1475, 1820, -1, 30.0, 125.0, 150, 22.0, 29.0, 25.0, 35.0), # Spitzkehre Exit L -> Mercedes Arena
-        (1475, 1820, +1, 30.0, 115.0, 110, 22.0, 28.5, 24.5, 34.0), # Spitzkehre Exit R -> Mercedes Arena
-        (1940, 2225, -1, 38.0, 140.0, 150, 23.0, 30.5, 26.0, 36.0), # Mercedes Arena Exit L behind blue runoff (70%!)
-        (2020, 2225, +1, 30.0, 110.0, 100, 22.0, 29.0, 25.0, 34.5), # Mercedes Arena Exit R
-        (2640, 2910, -1, 95.0, 245.0, 200, 28.0, 36.5, 30.0, 39.0), # Outer Motodrom / Suedkurve stadium pine backdrop!
+        # (i0, i1, side_sg, q0, q1, attempts, h_near_lo, h_near_hi, h_far_lo, h_far_hi)
+        (295,  575, -1, 44.0, 115.0, 260, 21.0, 28.0, 26.0, 35.0),  # Einfahrt Parabolika Outer Left (set back behind runoff)
+        (585, 1185, -1, 34.0, 125.0, 680, 22.0, 29.5, 27.0, 37.0),  # Parabolika North Hardtwald (signature outer forest!)
+        (1180, 1368, -1, 36.0, 120.0, 340, 26.0, 34.5, 29.0, 38.0), # Behind Terracotta Sound Wall
+        (1355, 1510, -1, 44.0, 145.0, 240, 23.0, 30.0, 26.5, 36.0), # Outer Spitzkehre Hairpin forest backdrop
+        (1515, 1810, -1, 48.0, 135.0, 190, 22.0, 28.5, 25.5, 34.5), # Spitzkehre Exit -> Mercedes Arena Outer
+        (1945, 2225, -1, 56.0, 150.0, 180, 23.0, 30.0, 26.0, 35.5), # Mercedes Arena Outer behind blue runoff & stands
+        (2640, 2910, -1, 105.0, 210.0, 220, 27.0, 35.5, 29.0, 38.0),# Outer Motodrom / Suedkurve stadium treeline backdrop
+        (680, 1060, +1, 65.0, 130.0, 140, 21.0, 27.5, 24.0, 32.0),  # Sparse distant mid-Parabolika inner woodland edge only
     ]
-    for i0, i1, sg, q0, q1, count, hnl, hnh, hfl, hfh in front_ribbons:
-        for _ in range(count * 3):
+    for i0, i1, sg, q0, q1, attempts, hnl, hnh, hfl, hfh in front_ribbons:
+        for _ in range(attempts):
             ii = rng.randint(i0, i1)
             q = rng.uniform(q0, q1)
-            x = C[ii, 0] + NR[ii, 0] * (sg * q) + rng.uniform(-5.5, 5.5)
-            z = C[ii, 1] + NR[ii, 1] * (sg * q) + rng.uniform(-5.5, 5.5)
-            h = rng.uniform(hnl, hnh) if q < (q0 + 18.0) else rng.uniform(hfl, hfh)
+            x = C[ii, 0] + NR[ii, 0] * (sg * q) + rng.uniform(-6.0, 6.0)
+            z = C[ii, 1] + NR[ii, 1] * (sg * q) + rng.uniform(-6.0, 6.0)
+            h = rng.uniform(hnl, hnh) if q < (q0 + 22.0) else rng.uniform(hfl, hfh)
             try_place(x, z, h, 0)
 
-    # --- TIER 1 & TIER 2: DEEP SOLID HARDTWALD PINE & MIXED FOREST CANOPY ---
+    # 2. Light 2-row pine horizon backdrop behind Haupttribune & Nordtribune (only treetops visible over grandstand roof!)
+    for _ in range(280):
+        x = rng.uniform(-1560.0, -1285.0)
+        z = rng.uniform(-420.0, 680.0)
+        h = rng.uniform(28.0, 36.5)
+        try_place(x, z, h, 1)
+
+    # --- TIER 1: SECOND-ROW DEPTH ONLY BEHIND REAL HARDTWALD (PARABOLIKA NORTH & EAST) ---
     deep_zones = [
-        # (name, x0, x1, z0, z1, attempts_t1, attempts_t2, h_min, h_max)
-        ('NW_Hardtwald_EinfPar',     X_MIN,  -540.0, Z_MIN,  -180.0, 1600, 1400, 24.5, 35.5),
-        ('North_Hardtwald_Parabol',  -600.0,  X_MAX, Z_MIN,  -300.0, 2500, 2200, 25.0, 36.5),
-        ('Parabolika_Infield_Belt',  -560.0, 1120.0, -560.0,  -95.0, 1200,  950, 22.5, 32.5),
-        ('Spitzkehre_East_Forest',   1100.0,  X_MAX, -980.0,  260.0, 1200,  950, 24.0, 34.5),
-        ('Mercedes_SE_Backdrop',      220.0, 1450.0, -180.0,  860.0, 1200,  950, 22.5, 32.5),
-        ('Mercedes_Exit_South',      -340.0,  620.0,  340.0,  Z_MAX, 1000,  750, 22.5, 32.0),
-        ('Motodrom_Outer_South',     -1180.0, 200.0,  760.0,  Z_MAX, 1100,  850, 25.0, 36.0),
-        ('Motodrom_Outer_West',      X_MIN, -1040.0,  460.0,  Z_MAX,  950,  700, 25.0, 36.0),
+        ('North_Hardtwald_Parabol',  -560.0, 1450.0, -860.0, -420.0, 380, 25.5, 36.5),
+        ('Spitzkehre_East_Forest',   1180.0, 1680.0, -860.0, -160.0, 220, 24.5, 35.0),
     ]
-    for _, zx0, zx1, zz0, zz1, att1, att2, h0, h1 in deep_zones:
+    for _, zx0, zx1, zz0, zz1, att1, h0, h1 in deep_zones:
         for _ in range(att1):
             try_place(rng.uniform(zx0, zx1), rng.uniform(zz0, zz1), rng.uniform(h0, h1), 1)
-        for _ in range(att2):
-            try_place(rng.uniform(zx0, zx1), rng.uniform(zz0, zz1), rng.uniform(h0, h1), 2)
 
-    # Round-robin spatial interleaving across ALL 10 sectors with per-round shuffled sector order
-    # so BOTH Desktop (3,100 trees) AND Mobile (every even index -> ~1,550 trees) get lush 360-deg coverage!
+    # Round-robin spatial interleaving across sectors
     all_trees = []
     tier_counts = [0, 0, 0]
     for ti in range(3):
@@ -2716,12 +2716,12 @@ def populate_hockenheim_hardtwald_forest(track_json_path, szene_dir):
                 ptrs[s] += 1
                 tier_counts[ti] += 1
 
-    TARGET_MAX = 3100
+    TARGET_MAX = 950
     if len(all_trees) > TARGET_MAX:
         all_trees = all_trees[:TARGET_MAX]
 
     d['baeume'] = all_trees
-    d.setdefault('echt', {})['wald'] = f'v2.1.47: Hardtwald Nadel-/Mischwald ({len(all_trees)} Baeume, 0 Ueberlappung, 10-Sektor-Interleaved)'
+    d.setdefault('echt', {})['wald'] = f'v2.1.50: Realistischer Hardtwald ({len(all_trees)} Baeume, Stadion/Paddock/Spitzkehre offen, 0 Ueberlappung)'
     json.dump(d, open(track_json_path, 'w', encoding='utf-8'), separators=(',', ':'), ensure_ascii=False)
     print(
         f'  [Forest] Populated {len(all_trees)} Hardtwald trees '

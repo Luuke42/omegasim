@@ -231,7 +231,7 @@
       if (typeof fahrModusVirtuell === 'function' && !fahrModusVirtuell()) return false;
       if (typeof im !== 'undefined' && im && im.raum) return false;
       if (typeof chLauf !== 'undefined' && chLauf) return false;
-      const v = typeof VF_STRECKE_STORE !== 'undefined' ? localStorage.getItem(VF_STRECKE_STORE) : '';
+      const v = typeof VF_STRECKE_STORE !== 'undefined' ? (typeof vfLsLesen === 'function' ? vfLsLesen(VF_STRECKE_STORE) : localStorage.getItem(VF_STRECKE_STORE)) : '';
       return v === VF_RALLYE_STRECKE;
     } catch (e) { return false; }
   }

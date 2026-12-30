@@ -22,23 +22,23 @@
     tv:   { idx: 2, hof: 0.11, god: 0.22, vign: 0.05, korn: 0.0028, scharf: 0.96, saum: 0.0020, kontrast: 1.04, satt: 0.97, warm: -0.02 },
   };
   function vfLookId() {
-    try { const v = localStorage.getItem(VF_LOOK_STORE); if (v && VF_LOOK_PROFILE[v]) return v; } catch (e) { /* egal */ }
+    try { const v = typeof vfLsLesen === 'function' ? vfLsLesen(VF_LOOK_STORE) : localStorage.getItem(VF_LOOK_STORE); if (v && VF_LOOK_PROFILE[v]) return v; } catch (e) { /* egal */ }
     return 'foto';
   }
   function vfLookSetzen(id) {
     const v = VF_LOOK_PROFILE[id] ? id : 'foto';
-    try { localStorage.setItem(VF_LOOK_STORE, v); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_LOOK_STORE, v); if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_LOOK_STORE); } catch (e) { /* egal */ }
     return v;
   }
   function vfLookProfil() { return VF_LOOK_PROFILE[vfLookId()] || VF_LOOK_PROFILE.foto; }
   function vfLookIndex() { return vfLookProfil().idx; }
   function vfMotionBlurId() {
-    try { const v = localStorage.getItem(VF_MBLUR_STORE); if (v === 'aus' || v === 'dezent' || v === 'stark') return v; } catch (e) { /* egal */ }
+    try { const v = typeof vfLsLesen === 'function' ? vfLsLesen(VF_MBLUR_STORE) : localStorage.getItem(VF_MBLUR_STORE); if (v === 'aus' || v === 'dezent' || v === 'stark') return v; } catch (e) { /* egal */ }
     return 'dezent';
   }
   function vfMotionBlurSetzen(id) {
     const v = (id === 'aus' || id === 'stark') ? id : 'dezent';
-    try { localStorage.setItem(VF_MBLUR_STORE, v); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_MBLUR_STORE, v); if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_MBLUR_STORE); } catch (e) { /* egal */ }
     return v;
   }
   function vfMotionBlurStufe() {

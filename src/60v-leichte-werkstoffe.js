@@ -107,6 +107,9 @@
       const o = i * 4, x0 = voll ? 0 : Math.max(0, B.r[o] - rand), y0 = voll ? 0 : Math.max(0, B.r[o + 1] - rand), x1 = voll ? n : Math.min(n, B.r[o] + B.r[o + 2] + rand), y1 = voll ? n : Math.min(n, B.r[o + 1] + B.r[o + 3] + rand);
       E.set([x0, y0, x1, y0, x1, y1, x0, y0, x1, y1, x0, y1], i * 12);
     }
+    vfGl2VaoEnde(gl);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.colorMask(true, true, true, true);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     gl.viewport(0, 0, n, n); gl.clearColor(0, 0, 0, 0); gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, W.b); if (m) gl.bufferSubData(gl.ARRAY_BUFFER, 0, E.subarray(0, m * 12));
@@ -189,7 +192,7 @@
       + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = k.r, nq = nah2(P); if (nq < nR) autos(vw, ao, so);'
       + (zi ? ' { vec2 q = min(P - rMin.xz, rMax.xz - P); ao *= (1.0 - 0.34 * exp(-max(q.x, 0.0) / 20.0)) * (1.0 - 0.34 * exp(-max(q.y, 0.0) / 20.0)); }' : '')
       + ' vec3 li = sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao)' + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ';' + (nacht ? ' vec4 lk = lampenK(P); li += lk.rgb' + vfStrLichtGlsl() + ';' : '')
-      + ' vec3 di = al * li' + (nacht ? ' + (al + 0.014) * KEGEL * (lk.a * (1.6 - 0.6 * N.y))' : '') + ', R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * (F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.35 * ra));'
+      + ' vec3 di = al * li' + (nacht ? ' + (al + 0.028) * KEGEL * (lk.a * (1.6 - 0.6 * N.y))' : '') + ', R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * (F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.35 * ra));'
       + ' vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
       + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp, -V, w)), 1.0); }', K.kopf);
   }
@@ -231,7 +234,7 @@
       + '   vec3 feld = mix(vec3(0.088, 0.128, 0.036) * (0.80 + 0.36 * l2.r), vec3(0.175, 0.148, 0.064) * (0.80 + 0.34 * lp.a), smoothstep(0.54, 0.78, l2.g * 0.65 + lp.r * 0.35));'
       + '   float waldM = smoothstep(0.35, 0.58, lp.r * 0.55 + l2.g * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
       + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
-      + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb + KEGEL * (lk.a * 1.4)' + vfStrLichtGlsl() + ';' : '')
+      + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb * 0.62 + KEGEL * (lk.a * 0.48)' + vfStrLichtGlsl() + ';' : '')
       + ' vec3 c = al * li + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
       + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' if (mass > 3.0 && mass < 10.0) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'

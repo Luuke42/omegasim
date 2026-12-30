@@ -45,13 +45,16 @@
     VF.u3L = L;
     return L;
   }
-  // v2.1.49: Erweiterte Wetter-, Sonnen- und Atmosphaerendaten einmal je Frame vorbereiten (ohne Allokation).
-  const VF_U3_EXT = { sd: [0.350880, 0.902262, 0.250628], zeit: 0, nass: 0, wolke: 0, nebelH: 0, blitz: 0, wind: 1, bodenH: 2, cine: 0 };
+  // v2.1.49 / v2.1.50: Erweiterte Wetter-, Sonnen- und Atmosphaerendaten einmal je Frame cachen (1 UBO-Upload statt 25/Frame).
+  const VF_U3_EXT = { sd: [0.350880, 0.902262, 0.250628], zeit: 0, nass: 0, wolke: 0, nebelH: 0, blitz: 0, wind: 1, bodenH: 2, cine: 0, _fid: -1, _key: '', _umw: false, _ay: NaN };
   function vfU3WetterDaten(L) {
+    const fid = VF.frameId || 0, lKey = L ? L.key : '', umw = !!VF.umwPass;
+    const augY = (VF.augeJetzt && isFinite(VF.augeJetzt[1])) ? VF.augeJetzt[1] : 2.5;
+    if (fid && VF_U3_EXT._fid === fid && VF_U3_EXT._key === lKey && VF_U3_EXT._umw === umw && VF_U3_EXT._ay === augY) return VF_U3_EXT;
     const z = vfTz(), id = z.id || 'mittag', zi = vfU3Raum();
     const sd = (typeof vfSonne === 'function') ? vfSonne() : VF_U3_EXT.sd;
     VF_U3_EXT.sd = sd;
-    const tSek = (performance.now() * 0.001) % 3600;
+    const tSek = (typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((performance.now() * 0.001) % 3600);
     VF_U3_EXT.zeit = tSek;
     const nass = vfSchneeAktiv() ? 0 : Math.max(0, Math.min(1, vfRegenStaerke()));
     VF_U3_EXT.nass = nass;
@@ -69,32 +72,35 @@
       wndSk = 1 + nass * 1.6;
     }
     VF_U3_EXT.wind = zi ? 0.2 : wndSk;
-    const augY = (VF.augeJetzt && isFinite(VF.augeJetzt[1])) ? VF.augeJetzt[1] : 2.5;
     const bodY = (VF.gel || VF.rallye) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
     VF_U3_EXT.bodenH = Math.max(0.2, augY - bodY);
     VF_U3_EXT.cine = typeof vfLookIndex === 'function' ? vfLookIndex() : 0;
+    VF_U3_EXT._fid = fid; VF_U3_EXT._key = lKey; VF_U3_EXT._umw = umw; VF_U3_EXT._ay = augY;
     return VF_U3_EXT;
   }
   function vfU3LichtSetzen(gl, u) {
     const L = vfU3Licht();
     const dk = vfU3Raum() ? 0 : VF_U3_DUNST.dichte * (1 + 0.7 * L.k * L.k + 4.3 * (L.R || 0) * (L.R || 0)) * (VF.flaeche && VF.flaeche.terr ? VF_U3_DUNST.garten : VF.rallye ? VF_U3_DUNST.rallye : VF.frei && VF.frei.flugplatz ? VF_U3_DUNST.flug : 1);
     const ext = vfU3WetterDaten(L);
-    if (vfGl2UboAktiv(gl)) vfGl2UboSetLicht(gl, L, dk, ext);
-    if (u.sonF) gl.uniform3f(u.sonF, L.s[0], L.s[1], L.s[2]);
-    if (u.himF) gl.uniform3f(u.himF, L.h[0], L.h[1], L.h[2]);
-    if (u.horF) gl.uniform3f(u.horF, L.hz[0], L.hz[1], L.hz[2]);
-    if (u.zenF) gl.uniform3f(u.zenF, L.z[0], L.z[1], L.z[2]);
-    if (u.dunF) gl.uniform3f(u.dunF, L.d[0], L.d[1], L.d[2]);
-    if (u.dunstK) gl.uniform1f(u.dunstK, dk);
-    if (u.uSonD_) gl.uniform3f(u.uSonD_, ext.sd[0], ext.sd[1], ext.sd[2]);
-    if (u.uZeitG) gl.uniform1f(u.uZeitG, ext.zeit);
-    if (u.uNassG) gl.uniform1f(u.uNassG, ext.nass);
-    if (u.uWolkeG) gl.uniform1f(u.uWolkeG, ext.wolke);
-    if (u.uNebelH) gl.uniform1f(u.uNebelH, ext.nebelH);
-    if (u.uBlitz) gl.uniform1f(u.uBlitz, ext.blitz);
-    if (u.uWind) gl.uniform1f(u.uWind, ext.wind);
-    if (u.uBodenH) gl.uniform1f(u.uBodenH, ext.bodenH);
-    if (u.uCine) gl.uniform1f(u.uCine, ext.cine);
+    const hatUbo = vfGl2UboAktiv(gl);
+    if (hatUbo) vfGl2UboSetLicht(gl, L, dk, ext);
+    if (!hatUbo) {
+      if (u.sonF) gl.uniform3f(u.sonF, L.s[0], L.s[1], L.s[2]);
+      if (u.himF) gl.uniform3f(u.himF, L.h[0], L.h[1], L.h[2]);
+      if (u.horF) gl.uniform3f(u.horF, L.hz[0], L.hz[1], L.hz[2]);
+      if (u.zenF) gl.uniform3f(u.zenF, L.z[0], L.z[1], L.z[2]);
+      if (u.dunF) gl.uniform3f(u.dunF, L.d[0], L.d[1], L.d[2]);
+      if (u.dunstK) gl.uniform1f(u.dunstK, dk);
+      if (u.uSonD_) gl.uniform3f(u.uSonD_, ext.sd[0], ext.sd[1], ext.sd[2]);
+      if (u.uZeitG) gl.uniform1f(u.uZeitG, ext.zeit);
+      if (u.uNassG) gl.uniform1f(u.uNassG, ext.nass);
+      if (u.uWolkeG) gl.uniform1f(u.uWolkeG, ext.wolke);
+      if (u.uNebelH) gl.uniform1f(u.uNebelH, ext.nebelH);
+      if (u.uBlitz) gl.uniform1f(u.uBlitz, ext.blitz);
+      if (u.uWind) gl.uniform1f(u.uWind, ext.wind);
+      if (u.uBodenH) gl.uniform1f(u.uBodenH, ext.bodenH);
+      if (u.uCine) gl.uniform1f(u.uCine, ext.cine);
+    }
     if (u.fenF) vfU3ZimmerSetzen(gl, u);
     if (u.slN) { const A = VF.umwPass ? null : VF.u3A; gl.uniform1f(u.slN, A ? A.s : 0); if (A && A.s) { gl.uniform4fv(u.slp, A.sp); gl.uniform4fv(u.slf, A.sf); gl.uniform4fv(u.slr, A.sr); } }
     return L;
@@ -131,8 +137,8 @@
     if (vfU3Leicht() && !vfU3Dunkel()) return 'const float slN = 0.0; vec3 strahl(vec3 p, vec3 N, float weich){ return vec3(0.0); }';
     const n = VF_U3_STRAHL;
     return 'uniform vec4 slp[' + n + ']; uniform vec4 slf[' + n + ']; uniform vec4 slr[' + n + ']; uniform float slN;'
-      + 'vec3 strahl(vec3 p, vec3 N, float weich){ vec3 s = vec3(0.0); if (slN > 0.5) for (int i = 0; i < ' + n + '; i++) { if (float(i) < slN) { vec3 L = slp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
-      + ' L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
+      + 'vec3 strahl(vec3 p, vec3 N, float weich){ vec3 s = vec3(0.0); if (slN > 0.5) for (int i = 0; i < ' + n + '; i++) { if (float(i) < slN && slp[i].w > 0.5) { vec3 L = slp[i].xyz - p; float invW = 1.0 / max(slp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + ' float d2 = dot(L, L); L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(2.0, 20.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
   }
   function vfU3SchattenGlsl(lod, gl) {   // lod: feste Stufe; WebGL 2 nutzt 4x Hardware-2x2-PCF (= 16 Vergleiche bei halben Texturzugriffen)
     const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
@@ -173,7 +179,7 @@
     if (u.schK2) gl.uniform2f(u.schK2, hat2 ? (1.45 / S2.size) : 0.001, 0.0016);
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, (hat2 ? S2.tex : null) || vfGl2LeerSchatten(gl));
-    gl.uniform1i(u.sch2, unit);
+    if (u._s2u !== unit) { gl.uniform1i(u.sch2, unit); u._s2u = unit; }
   }
   // Bodenkarte (vfU3KarteTakt, 60r-ultra-natur.js): r Sonne, g Himmel, b Naehe zur Strecke, je Weltpunkt am Boden; links in der Textur der
   // nahe Ausschnitt (fein), rechts der weite. Hoehere Punkte rutschen entlang der Sonnenrichtung auf den Boden zurueck.
@@ -387,20 +393,23 @@
   function vfU3AutosGlsl() {
     const n = VF_U3_AUTOS.lampen, m = VF_U3_AUTOS.autos;
     return 'uniform vec4 lp[' + n + ']; uniform vec4 lf[' + n + ']; uniform vec4 lr[' + n + ']; uniform float lN; uniform vec4 au[' + m + ']; uniform float auY[' + m + ']; uniform float auN; uniform vec2 auM;'
-      // v2.1.12: engerer Schweller-/Unterboden-Kontaktschatten + 4 praezise Reifen-Aufstandsflaechen (verankert jedes Rad satt auf dem Asphalt).
-      + 'float unterAuto(vec3 p){ float o = 1.0; for (int i = 0; i < ' + m + '; i++) { if (float(i) < auN) { vec2 d = p.xz - au[i].xy, l = vec2(d.x * au[i].w + d.y * au[i].z, d.x * au[i].z - d.y * au[i].w), a = abs(l), q = a - auM;'
+      // v2.1.12 / v2.1.50: engerer Schweller-/Unterboden-Kontaktschatten + 4 Reifen-Aufstandsflaechen (mit Fruehabbruch).
+      + 'float unterAuto(vec3 p){ if (auN < 0.5) return 1.0; float o = 1.0; for (int i = 0; i < ' + m + '; i++) { if (float(i) >= auN) break; vec2 d = p.xz - au[i].xy, l = vec2(d.x * au[i].w + d.y * au[i].z, d.x * au[i].z - d.y * au[i].w), a = abs(l), q = a - auM;'
       + '  float e = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), k = e < 0.0 ? 0.82 + 0.16 * (1.0 - smoothstep(-0.72, 0.0, e)) : 0.76 * exp(-e * 2.15) + 0.14 * exp(-e * 0.72);'
       + '  vec2 tp = (a - vec2(auM.x * 0.86, auM.y * 0.62)) / vec2(max(auM.x * 0.28, 0.15), max(auM.y * 0.22, 0.20));'
-      + '  k = max(k, 0.88 * exp(-dot(tp, tp) * 1.65)); o *= 1.0 - k * (1.0 - smoothstep(0.65, 1.9, abs(p.y - auY[i]))); } } return o; }'
-      + 'uniform float lGl; vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN) { vec3 L = lp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (lp[i].w * lp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03); L *= id; float nl = max(dot(N, L), 0.0), r = -dot(L, lr[i].xyz), k = smoothstep(-0.35, 0.75, r); vec3 E = lf[i].rgb * (k * a * a * id * id * nl); lDif += E;'
-      // lGl: Glanz der Lampen nur ohne echtes Spiegelbild (60p-spiegelbild.js); v2.1.49: bei Naesse gestreckte anisotrope Lichtstreifen auf dem Asphalt!
-      + '  if (lGl > 0.5 || uNassG > 0.08) { vec3 H = normalize(V + L); float nh = max(dot(N, H), 0.0), b = min(1.0, ra + lf[i].w * id);'
-      + '   float spec = (lGl > 0.5) ? min(ggx(nh, b) * sicht(nl, nv, b), 30.0) : 0.0;'
-      + '   if (uNassG > 0.08) { vec3 T_ = normalize(cross(N, V) + vec3(1e-4, 0.0, 0.0)), B_ = cross(N, T_); float ht = dot(H, T_), hb = dot(H, B_);'
-      + '    float at = max(0.035, b * 0.42), ab = max(0.16, min(0.75, b * 2.15 + 0.24)); float dn = nh * nh + (ht * ht) / (at * at) + (hb * hb) / (ab * ab);'
-      + '    float aniso = 1.0 / (3.14159 * at * ab * dn * dn); spec += min(aniso * sicht(nl, nv, max(at, 0.06)), 26.0) * (uNassG * (0.45 + 0.75 * (1.0 - nv))); }'
-      + '   lSpe += E * (3.14159 * spec * fres(max(f0, 0.04 * uNassG), max(dot(H, V), 0.0), 0.0)); } } } } }';
+      + '  k = max(k, 0.88 * exp(-dot(tp, tp) * 1.65)); o *= 1.0 - k * (1.0 - smoothstep(0.65, 1.9, abs(p.y - auY[i]))); } return o; }'
+      + 'uniform float lGl; vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); if (lN < 0.5) return;'
+      + ' bool nassSpec = uNassG > 0.08; bool hatSpec = (lGl > 0.5) || nassSpec; vec3 T_ = vec3(1.0, 0.0, 0.0), B_ = vec3(0.0, 0.0, 1.0);'
+      + ' if (nassSpec) { T_ = normalize(cross(N, V) + vec3(1e-4, 0.0, 0.0)); B_ = cross(N, T_); }'
+      + ' float anisoK = nassSpec ? (uNassG * (0.45 + 0.75 * (1.0 - nv))) : 0.0; float f0L = max(f0, 0.04 * uNassG);'
+      + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) >= lN) break; if (lp[i].w <= 0.5) continue; vec3 L = lp[i].xyz - p; float invW = 1.0 / max(lp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + '  float d2 = dot(L, L), id = inversesqrt(d2 + 0.03); L *= id; float nl = max(dot(N, L), 0.0), r = -dot(L, lr[i].xyz), k = smoothstep(-0.35, 0.75, r);'
+      + '  if (k > 0.001 && nl > 0.001) { vec3 E = lf[i].rgb * (k * a * a * id * id * nl); lDif += E;'
+      + '   if (hatSpec) { vec3 H = normalize(V + L); float nh = max(dot(N, H), 0.0), b = min(1.0, ra + lf[i].w * id);'
+      + '    float spec = (lGl > 0.5) ? min(ggx(nh, b) * sicht(nl, nv, b), 30.0) : 0.0;'
+      + '    if (nassSpec) { float ht = dot(H, T_), hb = dot(H, B_); float at = max(0.035, b * 0.42), ab = max(0.16, min(0.75, b * 2.15 + 0.24));'
+      + '     float dn = nh * nh + (ht * ht) / (at * at) + (hb * hb) / (ab * ab); spec += min(1.0 / (3.14159 * at * ab * dn * dn) * sicht(nl, nv, max(at, 0.06)), 26.0) * anisoK; }'
+      + '    lSpe += E * (3.14159 * spec * fres(f0L, max(dot(H, V), 0.0), 0.0)); } } } } }';
   }
   // Einmal je Bild und Auge: die naechsten Autos mit Umriss, Schein- und Ruecklichtern.
   function vfU3AutosSammeln(auge) {
@@ -514,13 +523,14 @@
     return { kopf: '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''), lod: !!lod,
       gem: 'varying vec2 vuv; varying vec3 vc; varying vec3 vw; varying vec3 vsp; uniform vec3 auge; uniform sampler2D rausch;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL + vfU3AutosGlsl() + vfU3NahGlsl() };
   }
-  function vfU3HartProg(gl, werk) {
+  function vfU3HartProg(gl, werk, mitNass) {
     if (vfU3Leicht()) return vfU3HartProgL(gl, werk);
+    const mitN = mitNass !== false;
     const K = vfU3FlaechenKopf(gl), eigen = werk === 'holz' || werk === 'platten', zi = !!vfU3Raum();
     return vfU3Prog(gl, VF_U3_FLAECHE_VS, K.gem + vfU3FernSchattenGlsl(gl) + VF_U3_RAUSCH_GLSL + (zi ? vfU3ZimmerGlsl() : '') + (werk === 'bahn' ? 'uniform sampler2D staubTx; uniform vec4 staubBox; uniform float staubZeit;' : '')
       + 'uniform sampler2D tx; uniform sampler2D korn; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr; uniform float maske; uniform float nass; uniform float gel; uniform float geo; uniform vec3 mass; uniform vec3 tonA; uniform vec3 tonB; uniform vec3 tonC;'
-      // v2.1.49: Animierte konzentrische Regentropfen-Ringe auf Pfuetzen (2 Lagen, entfernungsgedaempft).
-      + 'vec2 regenRinge(vec2 p, float t){ vec2 acc = vec2(0.0); for (int k = 0; k < 2; k++) { float fk = float(k); vec2 sc = p * (1.35 + fk * 0.85) + vec2(fk * 17.3, fk * 31.7); vec2 ci = floor(sc), cf = fract(sc), rn = h2(ci + fk * 13.1); float ph = fract(t * (0.95 + 0.55 * rn.x) + rn.y); vec2 d = cf - (0.22 + 0.56 * rn); float di = length(d) + 1e-4, rd = ph * 0.46; float rg = sin((di - rd) * 44.0) * exp(-abs(di - rd) * 16.0) * (1.0 - ph) * smoothstep(0.0, 0.08, ph) * smoothstep(0.48, 0.12, di); acc += (d / di) * rg; } return acc; }'
+      // v2.1.49 / v2.1.50: Animierte konzentrische Regentropfen-Ringe nur im Nass-Shader kompilieren (spart Register bei Trockenheit).
+      + (mitN ? 'vec2 regenRinge(vec2 p, float t){ vec2 acc = vec2(0.0); for (int k = 0; k < 2; k++) { float fk = float(k); vec2 sc = p * (1.35 + fk * 0.85) + vec2(fk * 17.3, fk * 31.7); vec2 ci = floor(sc), cf = fract(sc), rn = h2(ci + fk * 13.1); float ph = fract(t * (0.95 + 0.55 * rn.x) + rn.y); vec2 d = cf - (0.22 + 0.56 * rn); float di = length(d) + 1e-4, rd = ph * 0.46; float rg = sin((di - rd) * 44.0) * exp(-abs(di - rd) * 16.0) * (1.0 - ph) * smoothstep(0.0, 0.08, ph) * smoothstep(0.48, 0.12, di); acc += (d / di) * rg; } return acc; }' : '')
       // Spiegelbild des Himmels, je rauer desto weicher; v2.1.12: bei 256-px HDR-IBL direkt lineares Licht (ohne vonBild-Umkehr).
       + 'vec3 himmelIn(vec3 r, float ra, float es){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float st = umwHdr > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : clamp(log2(ra * ra * 330.0), 0.0, 6.0); vec3 q = normalize(r + vec3(0.0, ra * 0.42, 0.0));'
       + (K.lod ? ' vec3 a = textureCubeLodEXT(umwU, r, st).rgb, b = textureCubeLodEXT(umwU, q, st).rgb; vec3 h = umwHdr > 0.5 ? (0.55 * a + 0.45 * b) : (0.55 * vonBild(a) + 0.45 * vonBild(b));' : ' vec3 a = textureCube(umwU, q, st).rgb; vec3 h = umwHdr > 0.5 ? a : vonBild(a);')
@@ -532,21 +542,24 @@
       + ' if (geo > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); N = normalize(g * (dot(g, V) < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); }'
       + ' { ' + VF_U3_WERK[werk] + ' }'
       // v2.1.49 Naesse: dunkler, glatt, stehende Pfuetzen bevorzugt neben der Gummi-Ideallinie, animierte Regentropfen-Ringe & Spiegel-Fresnel!
-      + ' float pf = 0.0; if (nass > 0.0) { float pfRaw = texture2D(rausch, P * 0.019 + 0.13).r * 0.72 + r1.g * 0.18 + r2.r * 0.12 - gummi * 0.14; pf = smoothstep(0.46, 0.67, pfRaw) * nass;'
-      + '  al *= mix(1.0, ' + (werk === 'asphalt' ? '0.44' : '0.70') + ', nass) * (1.0 - 0.16 * pf); ra = mix(mix(ra, ra * 0.46, nass), 0.028, pf);'
-      + '  nd *= (1.0 - 0.62 * nass) * (1.0 - 0.85 * pf);'
-      + '  if (pf > 0.06 && w < 72.0) { float rFade = (1.0 - smoothstep(20.0, 72.0, w)) * pf * smoothstep(0.15, 0.65, nass); nd += regenRinge(P, uZeitG) * (0.14 * rFade); }'
-      + '  f0 = mix(f0, mix(0.032, 0.048, pf), nass); mk = max(mk, nass * (0.44 + 0.52 * pf)); }'
+      + ' float pf = 0.0;'
+      + (mitN
+        ? ' if (nass > 0.0) { float pfRaw = texture2D(rausch, P * 0.019 + 0.13).r * 0.72 + r1.g * 0.18 + r2.r * 0.12 - gummi * 0.14; pf = smoothstep(0.46, 0.67, pfRaw) * nass;'
+          + '  al *= mix(1.0, ' + (werk === 'asphalt' ? '0.44' : '0.70') + ', nass) * (1.0 - 0.16 * pf); ra = mix(mix(ra, ra * 0.46, nass), 0.028, pf);'
+          + '  nd *= (1.0 - 0.62 * nass) * (1.0 - 0.85 * pf);'
+          + '  if (pf > 0.06 && w < 72.0) { float rFade = (1.0 - smoothstep(20.0, 72.0, w)) * pf * smoothstep(0.15, 0.65, nass); nd += regenRinge(P, uZeitG) * (0.14 * rFade); }'
+          + '  f0 = mix(f0, mix(0.032, 0.048, pf), nass); mk = max(mk, nass * (0.44 + 0.52 * pf)); }'
+        : '')
       + ' N = normalize(N + vec3(nd.x, 0.0, nd.y) * max(N.y, 0.0));'
       // Ferne: ein Pixel deckt viele Neigungen ab, der Glanz wird breiter statt zu flimmern.
       + ' ra = clamp(sqrt(ra * ra + min(w * 0.0006, 0.10)), 0.028, 1.0); float nv = max(dot(N, V), 0.03), nl = max(dot(N, SONNE), 0.0);'
-      + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = k.r * wolkenSchatten(P), nq = nah2(P); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } so *= 1.0 - fernSchatten(vw, N) * 0.88;'
-      + ' vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, ra, f0);'
+      + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = (nl > 0.001 && k.r > 0.001) ? k.r * wolkenSchatten(P) : 0.0, nq = nah2(P); if (nq < nR) { ao = unterAuto(vw); if (so > 0.001) so *= 1.0 - autoSchatten(vsp); } if (so > 0.001) so *= 1.0 - fernSchatten(vw, N) * 0.88;'
+      + ' lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, ra, f0);'
       // Zimmer: am Fuss der Waende dunkler, unter den Fenstern Sonnenflecken.
       + (zi ? ' { vec2 q = min(P - rMin.xz, rMax.xz - P); ao *= (1.0 - 0.34 * exp(-max(q.x, 0.0) / 20.0)) * (1.0 - 0.34 * exp(-max(q.y, 0.0) / 20.0)); }' : '')
-      + ' vec3 di = al * (sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao) + lDif' + vfStrLichtGlsl() + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ' + vec3(0.45, 0.54, 0.72) * (uBlitz * 0.42 * k.g)) + (al + 0.014) * strahl(vw, N, 0.28);'
+      + ' vec3 di = al * (sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao) + lDif' + vfStrLichtGlsl() + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ' + vec3(0.45, 0.54, 0.72) * (uBlitz * 0.42 * k.g)) + (al + 0.028) * strahl(vw, N, 0.28);'
       + ' vec3 R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.32 * ra) * (1.0 + 0.35 * pf) + lSpe;'
-      + ' sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
+      + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0)); }'
       + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }', K.kopf);
   }
   // Wiese: sattes europaeisches Wiesen- & Kleegruen mit organischer Moos-/Stroh-Marmorierung und dunklem Erd-Bankett am Streckenrand (Boden + Halme).
@@ -574,7 +587,7 @@
       // Teppich: kurzer Flor statt Halme.
       + ' if (filz > 0.5) { float fl = texture2D(rausch, P * 0.93, -1.0).a, f2 = texture2D(rausch, R * 0.37, -0.8).a, fm = texture2D(rausch, R * 0.21).b, fg = texture2D(rausch, P * 0.023).b; al = to * (0.30 + 0.62 * fl + 0.42 * f2 + 0.22 * fm + 0.30 * fg) * (1.0 + clamp((b1 * 1.6 + b2 * 2.0) * fern, -0.3, 0.3)); }'
       + ' vec3 N = vec3(0.0, 1.0, 0.0); if (gel > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); g = normalize(g * (g.y < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); if (g.y > 0.5) N = g; }'
-      + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r * wolkenSchatten(vw.xz), nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } so *= 1.0 - fernSchatten(vw, N) * 0.85; lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
+      + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r > 0.001 ? k.r * wolkenSchatten(vw.xz) : 0.0, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); if (so > 0.001) so *= 1.0 - autoSchatten(vsp); } if (so > 0.001) so *= 1.0 - fernSchatten(vw, N) * 0.85; lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
       // Flach gesehen schimmern die Halmspitzen leicht; Halme gegen das Licht leuchten gruengold durch.
       + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(0.90, 0.98, 0.62), 0.22 * fl * (1.0 - er));'
       // v2.0.37: Auf echten Huegelstrecken (gel > 0.5) entfernte Eifelhaenge als beleuchtete, mehrfarbige Waldkronen statt flacher grauer Flaeche.
@@ -595,7 +608,7 @@
       + '   vec3 feld = mix(wieseF, ackerF, smoothstep(0.54, 0.78, p2 * 0.65 + p4 * 0.35));'
       + '   float waldM = smoothstep(0.35, 0.58, p1 * 0.55 + p2 * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
       + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
-      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
+      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif * 0.62' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.22) * 0.52) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
       + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' if (mass > 3.0 && mass < 10.0) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
       + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
@@ -647,8 +660,12 @@
     if (VF.u3P) return true;
     try { const T = vfU3Texturen(gl); VF.u3P = { T, hart: {}, gras: null, pv: new Float32Array(16), schM: new Float32Array(16) }; vfU3Werk(gl, 'rand'); return true; } catch (e) { return vfU3Aus(e); }
   }
-  // Shader eines Werkstoffs, beim ersten Gebrauch uebersetzt.
-  function vfU3Werk(gl, werk) { const H = VF.u3P.hart; return H[werk] || (H[werk] = vfU3HartProg(gl, werk)); }
+  // Shader eines Werkstoffs, beim ersten Gebrauch uebersetzt (v2.1.50: trockene Variante ohne Regenringe-Code in Ultra).
+  function vfU3Werk(gl, werk, nassAn) {
+    const H = VF.u3P.hart, n = nassAn === undefined ? (!vfSchneeAktiv() && vfRegenStaerke() > 0.005) : !!nassAn;
+    const k = (!vfU3Leicht() && !n) ? (werk + '|t') : werk;
+    return H[k] || (H[k] = vfU3HartProg(gl, werk, n || vfU3Leicht()));
+  }
   // Mittlere Farbe einer Kachel (kleinste Mipmap), zum Normieren.
   function vfU3Mittel(gl, tex) {
     const P = vfU3Prog(gl, 'attribute vec2 a; varying vec2 uv; void main(){ uv = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }', 'varying vec2 uv; uniform sampler2D q; void main(){ gl_FragColor = vec4(texture2D(q, uv).rgb, 1.0); }');
@@ -755,7 +772,7 @@
     if (u.sbAn) gl.uniform1f(u.sbAn, an ? 1 : 0);
     if (an && u.sbB) gl.uniform4f(u.sbB, K.b[0], K.b[1], K.b[2], K.b[3]);
     if (an && u.sbF) gl.uniform4f(u.sbF, K.w[0], K.w[1], K.w[2], K.w[3]);
-    if (u.sbTx) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, an ? K.tex : null); gl.uniform1i(u.sbTx, e); }
+    if (u.sbTx) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, an ? K.tex : null); if (u._sbu !== e) { gl.uniform1i(u.sbTx, e); u._sbu = e; } }
   }
   // Ton eines Holz- oder Steinbodens aus seinen Farben (VF_BOEDEN, Bildschirmwerte): hell, dunkel, Maserung als Faktor.
   function vfU3BodenTon(A) {
@@ -843,7 +860,7 @@
     zu();
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true);
     // Einheiten aufraeumen: andere Programme erwarten dort ihre eigenen Texturen.
-    for (const e of [7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); }
+    for (const e of [8, 7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); }
     gl.activeTexture(gl.TEXTURE0);
   }
   // Druckbild-Matten und die Bahn des Flugplatzes stecken in der Szenerie (VF.kbaum, laedt im Hintergrund): hier als Flaeche in Weltpunkten, damit
@@ -897,13 +914,14 @@
         + ' float met = (1.0 - glas) * smoothstep(0.20, 0.68, lum) * (1.0 - smoothstep(0.05, 0.18, max(abs(t.r - t.g), abs(t.g - t.b))));'
         + ' float ra = mix(mix(0.68, 0.26, met), 0.05, glas), wet = clamp(nass * (0.45 + 0.55 * max(N.y, 0.0)), 0.0, 1.0);'
         + ' al *= 1.0 - 0.24 * wet * (1.0 - glas); ra = mix(ra, min(ra, 0.14), wet);'
-        + ' float so = k.r * mix(0.76, 1.0, boT)' + (leicht ? '' : ' * wolkenSchatten(vw.xz) * (1.0 - fernSchatten(vw, N) * 0.78)') + ';'
-        + ' vec3 di = al * (1.0 - 0.55 * met) * (sonF * (nl * so) + himF * ((0.18 + 0.82 * ob) * gAO * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.095, 0.098, 0.072) * ((1.0 - ob) * mix(0.28, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06) + vec3(0.42, 0.50, 0.66) * (uBlitz * 0.35 * k.g));'
-        + ' vec3 H = normalize(SONNE - r), Rf = reflect(r, N); float nv = max(dot(N, -r), 0.03), nh = max(dot(N, H), 0.0);'
+        + ' float so = (nl > 0.001 && k.r > 0.001) ? k.r * mix(0.76, 1.0, boT)' + (leicht ? '' : ' * wolkenSchatten(vw.xz) * (1.0 - fernSchatten(vw, N) * 0.78)') + ' : 0.0;'
+        + ' vec3 di = al * (1.0 - 0.55 * met) * (sonF * (nl * so) + himF * ((0.18 + 0.82 * ob) * gAO * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.095, 0.098, 0.072) * ((1.0 - ob) * mix(0.28, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0)) + vec3(0.42, 0.50, 0.66) * (uBlitz * 0.35 * k.g));'
+        + ' vec3 Rf = reflect(r, N); float nv = max(dot(N, -r), 0.03);'
         + ' vec3 f0v = mix(vec3(mix(0.032, 0.095, glas)), mix(vec3(0.55), al * 1.15, 0.5), met);'
         + ' float x = 1.0 - nv, x5 = x * x * x * x * x; vec3 F = f0v + (max(vec3(1.0 - ra), f0v) - f0v) * x5;'
         + ' vec3 env = ' + (leicht ? 'mix(horF * 0.85, himF * 1.15, clamp(Rf.y * 1.4, 0.0, 1.0))' : 'kbEnv(Rf, ra)') + ' * k.g * mix(0.65, 1.0, bo);'
-        + ' vec3 sp = env * F * (0.55 + 0.75 * max(glas, max(met, wet * 0.6))) + sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 36.0) * (f0v + (vec3(1.0) - f0v) * pow(1.0 - max(dot(H, -r), 0.0), 5.0)));'
+        + ' vec3 sp = env * F * (0.55 + 0.75 * max(glas, max(met, wet * 0.6)));'
+        + ' if (nl * so > 0.001) { vec3 H = normalize(SONNE - r); float nh = max(dot(N, H), 0.0); sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 36.0) * (f0v + (vec3(1.0) - f0v) * pow(1.0 - max(dot(H, -r), 0.0), 5.0))); }'
         + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - clamp(max(F.r, F.b) * 0.65, 0.0, 0.85)) + sp, r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''));
       const a = P.a, da = (x) => (x === undefined ? -1 : x);
       return { p: P.p, u: P.u, u3: true, ap: da(a.p), an: da(a.n), auv: da(a.uv), ai: da(a.inst), aih: da(a.ih), pv: new Float32Array(16) };

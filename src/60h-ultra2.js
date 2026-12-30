@@ -73,8 +73,9 @@
         + ' float t = vdir.w, lon = smoothstep(0.0, 0.24, t) * pow(max(1.0 - t, 0.0), 2.75);'
         + ' float mie = 1.0 + 0.95 * pow(max(dot(V, vdir.xyz), 0.0), 4.0);'
         + ' float nearF = smoothstep(2.0, 5.5, wd);'
+        + ' float elevFade = 1.0 - smoothstep(0.28, 0.62, abs(V.y));'
         + ' float dust = 0.88 + 0.12 * sin(vw.x * 1.9 + vw.z * 1.3 - uZeit * 3.2) * cos(vw.y * 2.4 + uZeit * 1.7);'
-        + ' float a = vfa.a * fres * lon * mie * nearF * dust; if (a < 0.0015) discard; gl_FragColor = vec4(vfa.rgb, a); }',
+        + ' float a = vfa.a * fres * lon * mie * nearF * elevFade * dust; if (a < 0.0015) discard; gl_FragColor = vec4(vfa.rgb, a); }',
         ['pv', 'auge', 'uZeit']);
       kegel.ap = gl.getAttribLocation(kegel.p, 'p'); kegel.an = gl.getAttribLocation(kegel.p, 'n');
       kegel.afa = gl.getAttribLocation(kegel.p, 'fa'); kegel.adir = gl.getAttribLocation(kegel.p, 'dir');
@@ -402,9 +403,9 @@
     const L = VF_AUTO.L, B = VF_AUTO.B, hdr = VF.hdrZiel ? 1.5 : 1.0;
     const istInnen = typeof vfKameraId === 'function' && (vfKameraId() === 'cockpit' || vfKameraId() === 'haube');
     if (kegelAktiv) {
-      const dStr = Math.max(0, (daemmer - 0.52) / 0.48);
-      const kBase = Math.min(1.0, dStr * (0.45 + 0.42 * nass) + nass * Math.max(0, daemmer - 0.22) * 0.18) * (VF.hdrZiel ? 0.044 : 0.036);
-      const lenBase = 15 + 14 * Math.min(1, dStr * 0.72 + nass * 0.35);
+      const dStr = Math.min(1, Math.max(0, (daemmer - 0.52) / 0.48));
+      const kBase = Math.min(1.0, dStr * (0.42 + 0.40 * nass) + nass * Math.max(0, daemmer - 0.22) * 0.18) * (VF.hdrZiel ? 0.036 : 0.030);
+      const lenBase = 14 + 12 * Math.min(1, dStr * 0.72 + nass * 0.35);
       const cand = autos.map((c) => ({ c, d2: (c.x - auge[0]) * (c.x - auge[0]) + (c.y - auge[2]) * (c.y - auge[2]) }))
         .filter((x) => x.d2 < 160 * 160 && !x.c.keinFront && (x.c.licht === true || x.c.licht > 0.2))
         .sort((a, b) => a.d2 - b.d2);
@@ -414,8 +415,8 @@
         const lk = c.licht === true ? 1 : c.licht;
         const alf = kBase * lk * (c.spieler && istInnen ? 0.32 : 1.0);
         for (const s of [-1, 1]) {
-          addKegel(c.x + fx * L * 0.49 + rx * B * 0.35 * s, hz + 0.96, c.y + fz * L * 0.49 + rz * B * 0.35 * s,
-            fx * 0.992, -0.105, fz * 0.992, lenBase, 0.16, 2.3 + 0.75 * nass, 0.95 * hdr, 0.97 * hdr, 1.04 * hdr, alf);
+          addKegel(c.x + fx * L * 0.49 + rx * B * 0.35 * s, hz + 0.92, c.y + fz * L * 0.49 + rz * B * 0.35 * s,
+            fx * 0.999, -0.022, fz * 0.999, lenBase, 0.16, 1.45 + 0.48 * nass, 0.95 * hdr, 0.97 * hdr, 1.04 * hdr, alf);
         }
       }
     }
@@ -652,9 +653,9 @@
     gl.useProgram(VF.prog);
   }
 
-  // ---- v2.1.12: GPU Split-Sum GGX-Vorfilterung fuer 256-px HDR-Umgebungskarte (WebGL 2, Mips 0..5) ----
-  // Laeuft nur nach einem vollstaendigen 6-Seiten-Zyklus (~0,8..3,5 s), nie je Bild (< 0,5 ms amortisiert).
-  function vfUmweltPrefilter(gl, U) {
+  // ---- v2.1.12 / v2.1.50: GPU Split-Sum GGX-Vorfilterung fuer 256-px HDR-Umgebungskarte (WebGL 2, Mips 0..5) ----
+  // Erstaufbau vollstaendig; Folge-Updates ueber 6 Bilder verteilt (1 Seite je Bild, verhindert GPU-Spitzen, identische Qualitaet).
+  function vfUmweltPrefilter(gl, U, seiteNur) {
     if (!U || !U.prefTex || !vfGlIst2(gl) || U.prefKaputt) return;
     try {
       if (!VF.umwPrefProg || VF.umwPrefProg.gl !== gl) {
@@ -682,25 +683,37 @@
         VF.umwPrefProg = { gl, P, b, fb: gl.createFramebuffer() };
       }
       const W = VF.umwPrefProg, P = W.P;
+      const f0 = typeof seiteNur === 'number' ? seiteNur : 0;
+      const f1 = typeof seiteNur === 'number' ? seiteNur + 1 : 6;
       vfU3OhneSchere(gl, () => {
         const warD = gl.isEnabled(gl.DEPTH_TEST), warC = gl.isEnabled(gl.CULL_FACE), warB = gl.isEnabled(gl.BLEND);
         vfGl2VaoEnde(gl);
+        // Cubemap-Einheiten 2 & 5 sauber trennen (verhindert Feedback-Loop GL_INVALID_OPERATION 1282 beim Rendern in U.prefTex).
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+        gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, W.fb);
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
         gl.useProgram(P.p);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
-        gl.uniform1i(P.u.src, 0);
+        if (P._su !== 0) { gl.uniform1i(P.u.src, 0); P._su = 0; }
         gl.uniform1f(P.u.res, U.N);
-        gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
-        gl.enableVertexAttribArray(P.a.a);
-        gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        const hatVao = !!vfGl2VaoHolen(gl, W, P.p, () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
+          gl.enableVertexAttribArray(P.a.a);
+          gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        });
+        if (!hatVao) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
+          gl.enableVertexAttribArray(P.a.a);
+          gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        }
         const mips = U.prefMips || 6;
         for (let m = 0; m < mips; m++) {
           const sz = Math.max(4, U.N >> m);
           gl.viewport(0, 0, sz, sz);
           gl.uniform1f(P.u.ra, m / Math.max(1, mips - 1));
-          for (let f = 0; f < 6; f++) {
+          for (let f = f0; f < f1; f++) {
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, U.prefTex, m);
             if (m === 0 && f === 0 && !U.prefGeprueft) {
               U.prefGeprueft = true;
@@ -714,22 +727,27 @@
           }
           if (U.prefKaputt) break;
         }
-        gl.disableVertexAttribArray(P.a.a);
+        if (hatVao) vfGl2VaoEnde(gl); else gl.disableVertexAttribArray(P.a.a);
         gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         if (warD) gl.enable(gl.DEPTH_TEST); if (warC) gl.enable(gl.CULL_FACE); if (warB) gl.enable(gl.BLEND);
       });
-      if (!U.prefKaputt) U.prefFertig = true;
+      if (!U.prefKaputt && (typeof seiteNur !== 'number' || seiteNur >= 5)) U.prefFertig = true;
     } catch (e) { U.prefKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); }
   }
 
   // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
   function vfUltraUmwelt(gl, U) {
-    // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
-    // 8. Bild eine Seite aktualisieren (Mip-LOD 3..5 der Umgebung ist weich verwischt; spart 75 % der Cubemap-Szenen-Draws + Mipmaps).
-    // In der Haubenansicht hoehere Taktrate (alle 2 Bilder eine Seite), damit Wolken, Tribuenen, Bruecken und Baeume scharf ueber den Lack gleiten.
+    // v1.7.32 / v1.8.220 / v2.1.50 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite); danach jedes 8. Bild eine Seite,
+    // und die 6 Prefilter-Seiten auf die dazwischenliegenden Leerbilder verteilt (1 Seite je Bild, 0 ms Hitch-Spitze).
     const istHaube = typeof vfKameraId === 'function' && vfKameraId() === 'haube';
     if (U.warHaube !== istHaube) { U.warHaube = istHaube; U.vt = 0; U.vx = 1e9; }
+    if (U.prefTodo >= 0 && U.prefTodo < 6 && U.prefTex && U.fertig) {
+      vfUmweltPrefilter(gl, U, U.prefTodo);
+      U.prefTodo++;
+      if (U.prefTodo >= 6) U.prefTodo = -1;
+      return true;
+    }
     const teiler = istHaube ? (U.fertig ? 2 : 1) : (U.fertig ? 8 : 2);
     U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
@@ -751,6 +769,10 @@
     const H = VF.himmelProg, z = vfTz(), d = VF.dunstF || z.horizont, un = vfUmweltUnten();
     const warHdr = !!VF.hdrZiel;
     if (U.hdr && typeof vfHdrZiel === 'function') vfHdrZiel(gl, true);
+    // Cubemap-Einheiten 2 & 5 vor dem Rendern in U.tex loesen (verhindert WebGL-Feedback-Loop 1282).
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, U.fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, U.tiefe);
@@ -862,10 +884,15 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     if (U.seite >= 6) U.fertig = true;
     if (i === 5 || !U.mipFertig || istHaube) {
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
       gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (i === 5 && U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
+      gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+      if (i === 5 && U.prefTex && U.fertig) {
+        if (!U.prefFertig) vfUmweltPrefilter(gl, U);
+        else U.prefTodo = 0;
+      }
       if (U.fertig) U.mipFertig = true;
     }
     return true;

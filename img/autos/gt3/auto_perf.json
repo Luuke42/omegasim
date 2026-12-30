@@ -7,7 +7,7 @@
    "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_weiss.png",
    "ecke0": 0,
    "ecken": 11850,
    "index0": 0,
@@ -17,7 +17,7 @@
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_weiss.png",
    "ecke0": 11850,
    "ecken": 30861,
    "index0": 27588,
@@ -27,7 +27,7 @@
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_weiss.png",
    "ecke0": 42711,
    "ecken": 15813,
    "index0": 97164,
@@ -37,7 +37,7 @@
    "name": "Karosserie 4",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "gt3_standard_v2146.webp",
+   "tex": "gt3_rot.png",
    "ecke0": 58524,
    "ecken": 14917,
    "index0": 134037,
@@ -199,6 +199,20 @@
   }
  ],
  "name": "Boxer 911 GT3",
+ "livree": {
+  "paint": "gt3_weiss.png",
+  "list": [
+   {
+    "id": "motorsport",
+    "name": "Motorsport #91",
+    "tex": "gt3_standard_v2146.webp",
+    "vorschau": "vorschau_motorsport.webp",
+    "radTex": {
+     "gt3_rot.png": "gt3_standard_v2146.webp"
+    }
+   }
+  ]
+ },
  "haube": {
   "vor": 0.6,
   "hoch": 1.16

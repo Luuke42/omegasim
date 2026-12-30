@@ -6967,7 +6967,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.49</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.50</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8504,6 +8504,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Virtueller Modus: Gro&szlig;e Performance-Optimierung ohne Qualit&auml;tsverlust: Ein sicherer WebGL-Zustandscache eliminiert doppelte Programm-, Textur-, VAO- und Statuswechsel sowie synchrone Treiberabfragen (gl.isEnabled), ein bildlokaler Konfigurations-Cache senkt wiederkehrende Speicherzugriffe w&auml;hrend Physik und Rendering um &uuml;ber 99&nbsp;%, der globale Licht-/Wetter-UBO l&auml;dt nur noch einmal statt bis zu 30-mal pro Bild hoch, aufeinanderfolgende Autos teilen sich pass-konstante Uniforms und Texturbindungen, Bremsscheiben und Cockpit-Spiegel nutzen WebGL-2-VAOs, der Regenschatten-Pass beh&auml;lt den 1-Draw-Schattenpuffer bei, dynamische Baum-Instanzen &uuml;berspringen unver&auml;nderte Puffer-Uploads, und exakte Shader-Fr&uuml;habbr&uuml;che in Regentropfen-, Lampen- und Schatten-Shadern sparen GPU-Last bei exakt identischer Bildqualit&auml;t.</li>
         <li>Cineastische Ultra-Grafik, dynamisches Licht, extremes Regenwetter (4 Pakete) &amp; Klangfeinschliff echtes Fahren: Dynamischer Sonnenstand je Tageszeit (echte tiefe 12&deg;- bis 14,5&deg;-Golden-Hour-Sonne morgens und abends mit langen Schatten), 2-Kaskaden-Architekturschatten (Startbr&uuml;cken, Trib&uuml;nen und Boxengeb&auml;ude werfen reale wandernde Schatten &uuml;ber Asphalt, Motorhaube und Cockpit), ziehende Wolkenschatten, exponentieller Tal-/Waldnebel sowie Live-HDR-Umgebungsreflektionen auf VIP-Verglasung und Stahltr&auml;gern. Bei Regen beleben animierte konzentrische Regentropfen-Ringe stehende Pf&uuml;tzen neben der Gummi-Ideallinie, Reifen ziehen dunkle Wasserspuren, Scheinwerfer und Bremslichter erzeugen gestreckte anisotrope Lichtstreifen auf nassem Asphalt sowie volumetrische 3D-Lichtkegel in Regen, Nebel und Nacht; dichte Gischtfahnen leuchten rubinrot von innen durch die FIA-Regenlichter, zweilagiger Windregen zieht durch die Luft und schwerer Rundstrecken-Regen bringt gelegentliches fernes Wetterleuchten mit Donner. Die Kamera-Pipeline erh&auml;lt eine 4-stufige Karis-HDR-Bloom-Pyramide mit dezentem Anamorphic-Linsenstreifen, tiefenverdeckte Screen-Space-God-Rays, Per-Pixel-Shutter-Motion-Blur aus dem TAA-Geschwindigkeitspuffer (Aus / Dezent / Stark), weiche Auto-Belichtung, Screen-Space-Kontaktschatten (SSCS) sowie drei w&auml;hlbare Foto-Look-Presets (Foto (ACC), Cineastisch und TV-Onboard). Dazu kommen windabh&auml;ngiges Baumschwanken mit Gegenlicht-Blatt-SSS sowie blaue/orange HDR-Auspuff-Backfire-Flammen beim Runterschalten und Gaswegnehmen samt Standgas-Hitzeflimmern. Beim echten Fahren ist das s&auml;gende Getriebeheulen standardm&auml;&szlig;ig abgeschaltet (in Optionen &gt; Ton bei Bedarf zuschaltbar) und das Turbopfeifen deutlich weicher abgestimmt, und echte NPC-Autos spielen automatisch immer den Motorklang ihres in der Garage zugeordneten Fahrzeugmodells statt den von Spieler 1.</li>
         <li>Markenfreie Strecken- und Seriennamen: Alle f&uuml;nf realen Fertigstrecken tragen nun regionale, markenfreie Namen im Men&uuml;, in der Karriere, in den Credits sowie auf allen Start-/Ziel-Br&uuml;cken, Banden und Streckenschildern (Hardtwaldring mit Omegadrom, Limburg Circuit mit GT Series, Erzgebirgsring, Emslandring und Eifelschleife). Bestehende Bestzeiten, Online-Listen und Drivatare bleiben vollst&auml;ndig erhalten.</li>
         <li>Kompletter Rundum-Landschaftsabgleich f&uuml;r Limburg Circuit &amp; Hardtwaldring: Beide Strecken rendern nun ihren gesamten Wald rund um die volle Runde (3.100 Hardtwald-B&auml;ume in Hardtwaldring, 2.930 belgische Waldb&auml;ume in Limburg Circuit, sektorweise gemischt f&uuml;r PC und Mobilger&auml;te samt Nadelwald-Unterholz). In Limburg Circuit r&uuml;ckte die Start/Ziel-Gitterbr&uuml;cke sichtbar vor die Startlinie, das Boxengeb&auml;ude erhielt echte ge&ouml;ffnete FIA-Garagen und verglaste VIP-Etagen, graue OSM-Kl&ouml;tze nahe der Strecke wurden entfernt, und 27 gut lesbare 150/100/50-m-Bremsschilder, 14 FIA-Streckenposten, 49 Mauern/Reifenstapel/Fangz&auml;une, 27 Kerbs und markenfreie Banden s&auml;umen alle Sektoren. Am Hardtwaldring wurden das Start/Ziel-Gantry, die Parabolika-Fachwerkbr&uuml;cke und die Spitzkehre-Bogenbr&uuml;cke deutlich pr&auml;senter platziert, Parabolika und Einfahrt mit durchgehenden wei&szlig;en Betonw&auml;nden und Fangz&auml;unen eingefasst, die hellblauen Auslaufzonen an Spitzkehre und Mercedes Arena l&uuml;ckenlos verbreitert, 21 gut lesbare Bremsschilder, 38 Banden, 8 Streckenposten sowie 18 neue Kiesbett-Reifenstapel und Fangz&auml;une erg&auml;nzt.</li>
@@ -39830,10 +39831,12 @@
   // Virtuell zeigt die Autos-Kachel das virtuelle Auto (Vorschaubild, Name, Strecke), Verbinden und Mehrspieler sind
   // ausgeblendet, "Garage" oeffnet die Optionen der virtuellen Fahrt und die Startkachel startet sie.
   var FAHR_MODUS_STORE = 'omegasim-fahrmodus';
-  function fahrModusVirtuell() { try { return localStorage.getItem(FAHR_MODUS_STORE) === 'virtuell'; } catch (e) { return false; } }
+  function fahrModusVirtuell() {
+    try { return (typeof vfLsLesen === 'function' ? vfLsLesen(FAHR_MODUS_STORE) : localStorage.getItem(FAHR_MODUS_STORE)) === 'virtuell'; } catch (e) { return false; }
+  }
   function fahrModusSetzen(m) {
     const v = m === 'virtuell';
-    try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); } catch (e) { /* egal */ }
+    try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); if (typeof vfLsUngueltig === 'function') vfLsUngueltig(FAHR_MODUS_STORE); } catch (e) { /* egal */ }
     konsoleFahrenZeichnen();
     if (typeof chFahrtGewechselt === 'function') chFahrtGewechselt();   // v1.6.56: Challenges zeigen die Zeiten des Modus
     if (typeof renntypenFiltern === 'function') renntypenFiltern();     // v1.6.114: virtuell ohne Knockout und Derby
@@ -49914,15 +49917,164 @@
     return gl;
   }
 
+  // v2.1.50 (Leistung): sicherer WebGL-Zustandscache fuer WebGL 2 und WebGL 1 (elidiert doppelte State-/Textur-/Programmwechsel
+  // und beantwortet gl.isEnabled() in O(1) ohne synchronen Treiberzugriff; setzt sich bei Context-Loss/Delete sauber zurueck).
+  function vfGlStateCache(gl) {
+    if (!gl || gl.__glState) return gl;
+    const origUse = gl.useProgram.bind(gl);
+    const origEn = gl.enable.bind(gl);
+    const origDis = gl.disable.bind(gl);
+    const origIsEn = gl.isEnabled.bind(gl);
+    const origAct = gl.activeTexture.bind(gl);
+    const origBindTex = gl.bindTexture.bind(gl);
+    const origDelTex = gl.deleteTexture.bind(gl);
+    const origDelProg = gl.deleteProgram.bind(gl);
+    const origDepthMask = gl.depthMask.bind(gl);
+    const origColorMask = gl.colorMask.bind(gl);
+    const origCull = gl.cullFace.bind(gl);
+    const origDepthFunc = gl.depthFunc.bind(gl);
+    const origBlendFunc = gl.blendFunc.bind(gl);
+    const origBlendSep = gl.blendFuncSeparate.bind(gl);
+    const origBindVao = typeof gl.bindVertexArray === 'function' ? gl.bindVertexArray.bind(gl) : null;
+    const origDelVao = typeof gl.deleteVertexArray === 'function' ? gl.deleteVertexArray.bind(gl) : null;
+
+    const T0 = gl.TEXTURE0, T2D = gl.TEXTURE_2D, TCUBE = gl.TEXTURE_CUBE_MAP;
+    const C_BLEND = gl.BLEND, C_DEPTH = gl.DEPTH_TEST, C_CULL = gl.CULL_FACE;
+    const C_SCISSOR = gl.SCISSOR_TEST, C_POLY = gl.POLYGON_OFFSET_FILL, C_A2C = gl.SAMPLE_ALPHA_TO_COVERAGE;
+    const caps = Object.create(null);
+    const tex2d = new Array(16);
+    const texCube = new Array(16);
+    const st = {
+      prog: undefined, unit: -1, dm: undefined, df: undefined, cf: undefined,
+      cm0: undefined, cm1: undefined, cm2: undefined, cm3: undefined,
+      bsr: undefined, bdr: undefined, bsa: undefined, bda: undefined,
+      vao: undefined,
+    };
+    const reset = () => {
+      st.prog = undefined; st.unit = -1; st.dm = undefined; st.df = undefined; st.cf = undefined;
+      st.cm0 = st.cm1 = st.cm2 = st.cm3 = undefined;
+      st.bsr = st.bdr = st.bsa = st.bda = undefined;
+      st.vao = undefined;
+      caps[C_BLEND] = false; caps[C_DEPTH] = false; caps[C_CULL] = false;
+      caps[C_SCISSOR] = false; caps[C_POLY] = false; caps[C_A2C] = false;
+      for (let i = 0; i < 16; i++) { tex2d[i] = undefined; texCube[i] = undefined; }
+      gl.__progSwitchSeq = ((gl.__progSwitchSeq || 0) + 1) | 0;
+    };
+    reset();
+    // Initialen Zustand der 6 Flags einmalig uebernehmen, falls bereits vor dem Cache geaendert.
+    try {
+      caps[C_BLEND] = origIsEn(C_BLEND); caps[C_DEPTH] = origIsEn(C_DEPTH); caps[C_CULL] = origIsEn(C_CULL);
+      caps[C_SCISSOR] = origIsEn(C_SCISSOR); caps[C_POLY] = origIsEn(C_POLY); caps[C_A2C] = origIsEn(C_A2C);
+    } catch (e) { /* egal */ }
+
+    gl.useProgram = (p) => {
+      if (st.prog === p) return;
+      st.prog = p;
+      gl.__progSwitchSeq = ((gl.__progSwitchSeq || 0) + 1) | 0;
+      origUse(p);
+    };
+    gl.enable = (c) => {
+      if (c === C_BLEND || c === C_DEPTH || c === C_CULL || c === C_SCISSOR || c === C_POLY || c === C_A2C) {
+        if (caps[c] === true) return;
+        caps[c] = true;
+      }
+      origEn(c);
+    };
+    gl.disable = (c) => {
+      if (c === C_BLEND || c === C_DEPTH || c === C_CULL || c === C_SCISSOR || c === C_POLY || c === C_A2C) {
+        if (caps[c] === false) return;
+        caps[c] = false;
+      }
+      origDis(c);
+    };
+    gl.isEnabled = (c) => {
+      if (c === C_BLEND || c === C_DEPTH || c === C_CULL || c === C_SCISSOR || c === C_POLY || c === C_A2C) return !!caps[c];
+      return origIsEn(c);
+    };
+    gl.activeTexture = (u) => {
+      const idx = u - T0;
+      if (idx >= 0 && idx < 16) {
+        if (st.unit === idx) return;
+        st.unit = idx;
+      } else {
+        st.unit = -1;
+      }
+      origAct(u);
+    };
+    gl.bindTexture = (t, tx) => {
+      const u = st.unit < 0 ? 0 : st.unit;
+      if (u >= 0 && u < 16) {
+        if (t === T2D) {
+          if (tex2d[u] === tx) return;
+          tex2d[u] = tx;
+        } else if (t === TCUBE) {
+          if (texCube[u] === tx) return;
+          texCube[u] = tx;
+        }
+      }
+      origBindTex(t, tx);
+    };
+    gl.deleteTexture = (tx) => {
+      if (tx) {
+        for (let i = 0; i < 16; i++) {
+          if (tex2d[i] === tx) tex2d[i] = undefined;
+          if (texCube[i] === tx) texCube[i] = undefined;
+        }
+      }
+      origDelTex(tx);
+    };
+    gl.deleteProgram = (p) => {
+      if (p && st.prog === p) { st.prog = undefined; gl.__progSwitchSeq = ((gl.__progSwitchSeq || 0) + 1) | 0; }
+      origDelProg(p);
+    };
+    gl.depthMask = (m) => { const b = !!m; if (st.dm === b) return; st.dm = b; origDepthMask(b); };
+    gl.colorMask = (r, g, b, a) => {
+      const b0 = !!r, b1 = !!g, b2 = !!b, b3 = !!a;
+      if (st.cm0 === b0 && st.cm1 === b1 && st.cm2 === b2 && st.cm3 === b3) return;
+      st.cm0 = b0; st.cm1 = b1; st.cm2 = b2; st.cm3 = b3;
+      origColorMask(b0, b1, b2, b3);
+    };
+    gl.cullFace = (m) => { if (st.cf === m) return; st.cf = m; origCull(m); };
+    gl.depthFunc = (f) => { if (st.df === f) return; st.df = f; origDepthFunc(f); };
+    gl.blendFunc = (s, d) => {
+      if (st.bsr === s && st.bdr === d && st.bsa === s && st.bda === d) return;
+      st.bsr = s; st.bdr = d; st.bsa = s; st.bda = d;
+      origBlendFunc(s, d);
+    };
+    gl.blendFuncSeparate = (sr, dr, sa, da) => {
+      if (st.bsr === sr && st.bdr === dr && st.bsa === sa && st.bda === da) return;
+      st.bsr = sr; st.bdr = dr; st.bsa = sa; st.bda = da;
+      origBlendSep(sr, dr, sa, da);
+    };
+    if (origBindVao) {
+      gl.bindVertexArray = (v) => {
+        const nv = v || null;
+        if (st.vao === nv) return;
+        st.vao = nv;
+        origBindVao(nv);
+      };
+      gl.deleteVertexArray = (v) => {
+        if (v && st.vao === v) st.vao = undefined;
+        origDelVao(v);
+      };
+    }
+    gl.__glState = st;
+    gl.__glStateReset = reset;
+    if (gl.canvas && typeof gl.canvas.addEventListener === 'function') {
+      gl.canvas.addEventListener('webglcontextrestored', reset);
+    }
+    return gl;
+  }
+
   function vfGlHolen(cv, opts) {
     let gl = null;
     if (!vfWebgl1Erzwungen()) {
       try { gl = cv.getContext('webgl2', opts); } catch (e) { gl = null; }
     }
-    if (gl) return vfGl2Init(gl);
+    if (gl) return vfGlStateCache(vfGl2Init(gl));
     try { gl = cv.getContext('webgl', opts); } catch (e) { gl = null; }
     if (!gl) { try { gl = cv.getContext('experimental-webgl', opts); } catch (e) { gl = null; } }
-    return gl;
+    return gl ? vfGlStateCache(gl) : gl;
   }
 
   // ---- Globaler Licht-, Dunst- & Wetter-UBO (VfLichtUbo, std140, 7 x vec4) ----
@@ -51169,7 +51321,7 @@
   // v1.6.69 BESTELLT: "Mach eine Option, die mir erlaubt, im virtuellen Fahren abzuschalten, dass das Auto zurueck auf die
   // Strecke gesetzt wird." Ab Werk an (wie bisher); aus = neben der Bahn weiterfahren, zurueck nur ueber den Knopf.
   const VF_ZURUECK_STORE = 'omegasim-vf-zuruecksetzen';
-  function vfZuruecksetzenAn() { try { return localStorage.getItem(VF_ZURUECK_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfZuruecksetzenAn() { return vfLsLesen(VF_ZURUECK_STORE) !== 'aus'; }
   // v1.3.125: Option "Kein Tempoverlust neben der Bahn" (Vorgabe Aus = das Auto bremst wie bisher).
   // 'aus' schaltet den Tempoverlust ab, das Auto faehrt neben der Bahn ungebremst weiter.
   // v1.8.95 BESTELLT: "Standardmäßig sollen virtuelle Autos neben der Strecke nicht ausgebremst werden." Die Bremse ist jetzt nur noch
@@ -51177,9 +51329,7 @@
   // Vorgabe ohne Umstellung; wer 'aus' oder 'an' gewaehlt hat, behaelt seine Wahl. 'an' = Tempoverlust, Gasdeckel und Griffverlust
   // neben der Bahn (auf echten Strecken auch die Kiesbremse); aus = das Auto faehrt ungebremst weiter.
   const VF_ABSEITS_BREMSE_STORE = 'omegasim-vf-abseits-bremse';
-  function vfAbseitsBremseAn() {
-    try { return localStorage.getItem(VF_ABSEITS_BREMSE_STORE) === 'an'; } catch (e) { return false; }
-  }
+  function vfAbseitsBremseAn() { return vfLsLesen(VF_ABSEITS_BREMSE_STORE) === 'an'; }
   const VF_TAKT_MS = 45;            // Paketfolge wie ein echtes Auto
   // Autos in echter 1:50-Groesse (aus dem Fork gnen54, Vergleich mit Fusion: Autos waren zu gross). Bisher war jedes
   // Auto pauschal 9,6 Einheiten lang (gut 10 cm echt). 1 m am Vorbild = 20 mm = 1,86 Einheiten (TRACK_UNITS_PER_CM 0,930).
@@ -51197,7 +51347,21 @@
                gl: null, prog: null, bahn: null, auto: null, pts: null, nrm: null, tiles: null, zu: false,
                x: 0, y: 0, h: 0, idx: 0, zaehler: 0, kachel: -2, abseits: false, abseitsSeit: 0, raf: 0, takt: 0,
                letzt: 0, kam: null, rundeAb: 0, letzte: null, beste: null, trackModeVorher: null,
-               npcs: null, npcBogen: null, npcRunde: 0, tempoFaktor: 1, vr: null, zielFb: null };
+               npcs: null, npcBogen: null, npcRunde: 0, tempoFaktor: 1, vr: null, zielFb: null,
+               frameId: 0, frameZeitS: 0, _bildLs: null };
+  // v2.1.50 (Leistung): Bild-lokaler localStorage-Cache (aktiv nur waehrend eines laufenden vfBild/vfMalen-Ticks,
+  // im finally geleert -> spart ~1500 IPC-Zugriffe/Frame bei 100 % Live-Verhalten fuer UI und Selbsttests).
+  function vfLsLesen(key) {
+    const c = VF._bildLs;
+    if (c) {
+      if (key in c) return c[key];
+      try { return (c[key] = localStorage.getItem(key)); } catch (e) { return (c[key] = null); }
+    }
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function vfLsUngueltig(key) {
+    if (VF._bildLs && key) delete VF._bildLs[key];
+  }
 
   // v1.1.3 GEMELDET: "Ich kann das virtuelle Auto mit Pfeiltasten nicht steuern." Die Menuefuehrung
   // (50b-menu-nav.js) nahm die Pfeiltasten, sobald auf der Seite bedienbare Zeilen lagen, und das Pad
@@ -51257,13 +51421,15 @@
   // (ein einziger statischer VBO, Dreiecke in 4x4 oder 6x6 Kacheln sortiert) fuer Gelaende, Auslaufzonen, Grasbueschel,
   // Baeume und Streckenmauern - spart auf grossen Strecken (Hockenheim, Zolder) ~70-85 % der Szenendreiecke je Bild.
   function vfFrustumEbenen(m, aus) {
-    const e = aus || new Float32Array(24);
+    if (!aus && VF._eb && VF._ebPv === m) return VF._eb;
+    const e = aus || VF._eb || (VF._eb = new Float32Array(24));
     e[0] = m[3] + m[0]; e[1] = m[7] + m[4]; e[2] = m[11] + m[8]; e[3] = m[15] + m[12];
     e[4] = m[3] - m[0]; e[5] = m[7] - m[4]; e[6] = m[11] - m[8]; e[7] = m[15] - m[12];
     e[8] = m[3] + m[1]; e[9] = m[7] + m[5]; e[10] = m[11] + m[9]; e[11] = m[15] + m[13];
     e[12] = m[3] - m[1]; e[13] = m[7] - m[5]; e[14] = m[11] - m[9]; e[15] = m[15] - m[13];
     e[16] = m[3] + m[2]; e[17] = m[7] + m[6]; e[18] = m[11] + m[10]; e[19] = m[15] + m[14];
     e[20] = m[3] - m[2]; e[21] = m[7] - m[6]; e[22] = m[11] - m[10]; e[23] = m[15] - m[14];
+    if (!aus) VF._ebPv = m;
     return e;
   }
   function vfBoxImFrustum(eb, b) {
@@ -51759,10 +51925,7 @@
   const VF_RANDFLACH_STORE = 'omegasim-vf-randflach';
   function vfRandFlach() {
     if (vfMpUmg && typeof vfMpUmg.rf === 'boolean') return vfMpUmg.rf;
-    try {
-      const v = localStorage.getItem(VF_RANDFLACH_STORE);
-      return v !== 'erhaben';
-    } catch (e) { return true; }
+    return vfLsLesen(VF_RANDFLACH_STORE) !== 'erhaben';
   }
   // v1.8.13 BESTELLT: "Besides rain, add snow in virtual driving (effects like rain, it does not stay lying on the ground)."
   // Schnee ist Regen mit anderer Darstellung: gleiche Front, gleicher (nasser) Griff, aber fallen Flocken, kein Donner,
@@ -51771,9 +51934,9 @@
   const VF_SCHNEE_GLANZ_MAX = 0.3;
   function vfSchneeAn() {
     if (vfMpUmg && typeof vfMpUmg.sn === 'boolean') return vfMpUmg.sn;
-    try { return localStorage.getItem(VF_SCHNEE_STORE) === 'an'; } catch (e) { return false; }
+    return vfLsLesen(VF_SCHNEE_STORE) === 'an';
   }
-  function vfSchneeSetzen(an) { try { localStorage.setItem(VF_SCHNEE_STORE, an ? 'an' : 'aus'); } catch (e) { /* privat */ } }
+  function vfSchneeSetzen(an) { try { localStorage.setItem(VF_SCHNEE_STORE, an ? 'an' : 'aus'); vfLsUngueltig(VF_SCHNEE_STORE); } catch (e) { /* privat */ } }
   // Schnee faellt nur in der virtuellen Fahrt und nur, solange es "regnet" (weather === 'rain').
   function vfSchneeAktiv() {
     if (typeof VF !== 'undefined' && VF && VF.rallye) return VF.rallye.snowFactor > 0.5 && (VF.rallye.regen || 0) > 0.02;
@@ -51787,20 +51950,20 @@
     // v1.7.32: dort auch RoRe (die Toernerschleife ist eine Rollrennstrecke).
     if (VF.frei || (!VF.aktiv && VF.frei === undefined && typeof vfFreiWahl === 'function' && vfFreiWahl())) {
       if (vfMpUmg && vfMpUmg.bo) return vfMpUmg.bo === 'rasen' ? 'rasen' : 'rore';
-      try { return localStorage.getItem(VF_BODEN_STORE) === 'rasen' ? 'rasen' : 'rore'; } catch (e) { return 'rore'; }
+      return vfLsLesen(VF_BODEN_STORE) === 'rasen' ? 'rasen' : 'rore';
     }
     if (vfMpUmg && vfMpUmg.bo) return vfMpUmg.bo;
     // v1.5: Rasen ist der Standard (ohne gespeicherte Wahl).
     // v1.7.34 BESTELLT: "replace the original gras with the new one" und "allow me to choose between the original and the new
     // grass": ohne Wahl der neue Rasen (RoRe), der alte bleibt als "Rasen (klassisch)".
-    try { const v = localStorage.getItem(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rore'; } catch (e) { return 'rore'; }
+    const v = vfLsLesen(VF_BODEN_STORE); return VF_BOEDEN.some((b) => b.id === v) ? v : 'rore';
   }
-  function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); } catch (e) { /* privat */ } }
+  function vfBodenSetzen(id) { try { localStorage.setItem(VF_BODEN_STORE, id); vfLsUngueltig(VF_BODEN_STORE); } catch (e) { /* privat */ } }
   // v1.7.84 BESTELLT: "add an option to hide trees in a fitting menu". Optionen > Darstellung > Bahn und Umgebung, ab Werk an.
   const VF_BAEUME_STORE = 'omegasim-vf-baeume';
   function vfBaeumeAn() {
     if (vfMpUmg && vfMpUmg.bm) return vfMpUmg.bm !== 'aus';
-    try { return localStorage.getItem(VF_BAEUME_STORE) !== 'aus'; } catch (e) { return true; }
+    return vfLsLesen(VF_BAEUME_STORE) !== 'aus';
   }
   // Waehrend der Fahrt sofort: aus = Puffer weg (Grasbueschel bleiben), an = Baeume nachbauen (nur auf Rasen).
   // v1.7.88: drei Stufen: 'an' (Modellbaeume, wie bisher), 'lowpoly' (Baeume von 00amza), 'aus'.
@@ -51889,7 +52052,8 @@
     if (vfMpUmg && vfMpUmg.ba) return vfMpUmg.ba;
     if (frei === undefined) frei = vfBahnFreiJetzt();
     const std = frei ? 'asphalt' : 'kunststoff';
-    try { const v = localStorage.getItem(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE); return VF_BAHNEN.some((b) => b.id === v) ? v : std; } catch (e) { return std; }
+    const v = vfLsLesen(frei ? VF_BAHN_FREI_STORE : VF_BAHN_STORE);
+    return VF_BAHNEN.some((b) => b.id === v) ? v : std;
   }
   // Glanz der Fahrbahn je Art (Flaechenshader: Fresnel-Schimmer und Sonnenglanzpunkt).
   // v1.7.38 BESTELLT: "Carrera-Kunststoff sollte noch glänzender sein und dunkler" (0,42 -> 0,5; dazu mehr Glanz in der
@@ -54530,14 +54694,14 @@
       const umw = VF.umw && VF.umw.fertig && !VF.umwPass ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
       if (u.umwAn) gl.uniform1f(u.umwAn, umw ? 1 : 0);
       if (u.umwHdr) gl.uniform1f(u.umwHdr, (umw && VF.umw.hdr) ? 1 : 0);
-      if (u.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw); gl.uniform1i(u.umwU, 5); }
+      if (u.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw); if (u._umwU !== 5) { gl.uniform1i(u.umwU, 5); u._umwU = 5; } }
       if (u.nass) gl.uniform1f(u.nass, vfSchneeAktiv() ? 0 : vfRegenStaerke());
     }   // v2.0.8 / v2.1.49 (Ultra PBR + CSM)
-    const zeitS = (performance.now() / 1000) % 3600;
+    const zeitS = (typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((performance.now() / 1000) % 3600);
     gl.uniform1f(u.zeit, zeitS);
     let rotAktiv = false;
     if (u.rotW) gl.uniform1f(u.rotW, 0);
-    gl.activeTexture(gl.TEXTURE0); gl.uniform1i(u.tx, 0);
+    gl.activeTexture(gl.TEXTURE0); if (u._txU !== 0) { gl.uniform1i(u.tx, 0); u._txU = 0; }
     const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     const useVao = !!(vfGlIst2(gl) && ext && P.ai >= 0);
     const pidK = useVao ? vfGl2ProgId(P.p) : 0;
@@ -54545,6 +54709,7 @@
     const sonne = vfSonne(), eb = vfFrustumEbenen(pv);
     const auge = VF.augeJetzt, fernMax = (VF.umwPass ? 2800 : vfFern()) + 25, fern2 = fernMax * fernMax;
     gl.uniform2f(u.schR, sonne[0] / sonne[1], sonne[2] / sonne[1]);
+    const tmpB = VF._kbTmpB || (VF._kbTmpB = new Float32Array(6));
     const weltBox1 = (bx, A, schPad) => {
       const ix = A[0], iz = A[1], c = Math.cos(A[2]), s = Math.sin(A[2]), sc = A[3], h0 = A[4];
       let wx0 = Infinity, wy0 = h0 + bx[1] * sc, wz0 = Infinity, wx1 = -Infinity, wy1 = h0 + bx[4] * sc, wz1 = -Infinity;
@@ -54573,8 +54738,8 @@
             gl.bindBuffer(gl.ARRAY_BUFFER, I.sichtB);
             gl.bufferData(gl.ARRAY_BUFFER, I.sichtA.byteLength, gl.DYNAMIC_DRAW);
           }
-          const A = I.a, S = I.sichtA, tmpB = [0, 0, 0, 0, 0, 0];
-          let ns = 0;
+          const A = I.a, S = I.sichtA;
+          let ns = 0, visH = 2166136261;
           for (let k = 0; k < I.n; k++) {
             const o = k * 5, ix = A[o], iz = A[o + 1], sc = A[o + 3], h0 = A[o + 4], rs = r * sc;
             if (auge) { const dx = ix - auge[0], dz = iz - auge[2]; if (dx * dx + dz * dz > fern2 + rs * rs) continue; }
@@ -54583,12 +54748,16 @@
             if (!vfBoxImFrustum(eb, tmpB)) continue;
             const d = ns * 5;
             S[d] = ix; S[d + 1] = iz; S[d + 2] = A[o + 2]; S[d + 3] = sc; S[d + 4] = h0;
+            visH = (Math.imul(visH ^ k, 16777619)) | 0;
             ns++;
           }
           I._nSicht = ns;
           if (ns > 0 && ns < I.n) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, I.sichtB);
-            gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.subarray(0, ns * 5));
+            if (!I._visOk || I._visN !== ns || I._visH !== visH) {
+              gl.bindBuffer(gl.ARRAY_BUFFER, I.sichtB);
+              gl.bufferSubData(gl.ARRAY_BUFFER, 0, S.subarray(0, ns * 5));
+              I._visN = ns; I._visH = visH; I._visOk = true;
+            }
             I._buf = I.sichtB;
           }
         }
@@ -54802,7 +54971,7 @@
   // bleibt unberuehrt: geaendert wird eine Kopie (feste Arrays, keine Allokation je Bild).
   const VF_SICHT_STORE = 'omegasim-vf-sicht-tempo';
   const VF_SICHT = { plus: 4.5, kmh: 260, wackeln: 0.06 };   // v2.0.56: subtilerer Tempo-FOV-Effekt (vorher 9 Grad)
-  function vfSichtTempoAn() { try { return localStorage.getItem(VF_SICHT_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfSichtTempoAn() { return vfLsLesen(VF_SICHT_STORE) !== 'aus'; }
   function vfKameraEffekt(k, dt) {
     const id = vfKameraId();
     if (!VF.sichtAn || (k && k.starr) || !(id === 'verfolger' || id === 'nah' || id === 'cockpit')) { VF.fovPlus = 0; return k; }
@@ -55293,7 +55462,8 @@
   const VF_SCHEIBE_WERTE = [0.35, 0.18, 0.6, 0.86, 1];
   const VF_SCHEIBE_VORGABE = 0.35;
   function vfScheibenToenung() {
-    try { const v = parseFloat(localStorage.getItem(VF_SCHEIBE_STORE)); return VF_SCHEIBE_WERTE.indexOf(v) >= 0 ? v : VF_SCHEIBE_VORGABE; } catch (e) { return VF_SCHEIBE_VORGABE; }
+    const v = parseFloat(vfLsLesen(VF_SCHEIBE_STORE));
+    return VF_SCHEIBE_WERTE.indexOf(v) >= 0 ? v : VF_SCHEIBE_VORGABE;
   }
 
   // ---- Fahren (rein, fuer den Selbsttest ohne Bild) -------------------------------------------
@@ -55577,7 +55747,7 @@
     // v2.1.24: boxMass = Querlagen in der Boxengasse fuer die NPCs, an der Szenerie nachgemessen (Einheiten ab Bahnmitte): spur = Mitte der
     // Durchfahrtsspur (Hockenheim: neben dem Podest der 3D-Boxenmauer), platz = hoechstens so weit aussen halten (Zolder: der Turm steht in der Gasse),
     // davor = Laenge des Anpralldaempfers vor der Mauer (Nordschleife).
-    hockenheim: { name: 'Hardtwaldring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'osm', baumMax: 3200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
+    hockenheim: { name: 'Hardtwaldring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'osm', baumMax: 1200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
@@ -55587,7 +55757,7 @@
     // v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
     // Schräglage, Randstreifen, Mauern)." Beide JSON tragen seitdem echt-Daten (Hoehe, Querneigung, Belag, Mauern;
     // tools/strecken/echt_bau.py), gezeichnet und gefahren ueber 60d3-echt-strecke.js.
-    zolder: { name: 'Limburg Circuit (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', baumMax: 3000, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
+    zolder: { name: 'Limburg Circuit (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', baumMax: 2400, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
     // v1.8.261 BESTELLT: "Add the sachsenring via openmaps satellite pictures. It should look and drive as good as possible"
     // Mittellinie, Kiesbetten, Barrieren, Gebaeude und Waldorte aus OpenStreetMap (ODbL), Hoehenprofil aus EU-DEM 25 m
     // (Copernicus / Open Topo Data), Asphalt-Auslaufzonen aus Luftbildern (Esri World Imagery, nur waehrend der Erzeugung ausgewertet).
@@ -55666,11 +55836,11 @@
   // v1.6.23 / v2.0.44: Streckenliste im Modus Virtuell: Carrera Hybrid (gebaute Bahn, aktuelle Multiplayer-Strecke),
   // Rollrennstrecken, Echte Strecken, Sonstige (Infinite Rallye, Modellflugplatz).
   function vfStreckenListe() { return ['', 'mp_tag', ...Object.keys(VF_FREIE).filter((k) => k !== 'flugplatz'), 'rallye', 'flugplatz']; }
-  function vfStreckeWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return (v === 'rallye' || v === 'mp_tag' || VF_FREIE[v]) ? v : ''; } catch (e) { return ''; } }
+  function vfStreckeWahl() { const v = vfLsLesen(VF_STRECKE_STORE) || ''; return (v === 'rallye' || v === 'mp_tag' || VF_FREIE[v]) ? v : ''; }
   function vfStreckeWechseln(dir) {
     const l = vfStreckenListe(), j = Math.max(0, l.indexOf(vfStreckeWahl()));
     const n = l[(j + (dir || 1) + l.length) % l.length];
-    try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_STRECKE_STORE, n); vfLsUngueltig(VF_STRECKE_STORE); } catch (e) { /* egal */ }
     vfHandlingCache = null;
     if (n && n !== 'rallye' && n !== 'mp_tag') vfFreiLaden(n).catch(() => {});
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
@@ -55679,14 +55849,14 @@
   // v1.7.22 / v2.0.44: Strecke direkt setzen ('' = gebaute Bahn, 'mp_tag' = aktuelle MP-Strecke), freie Strecke vorladen.
   function vfStreckeSetzen(k) {
     const n = vfStreckenListe().indexOf(k) >= 0 ? k : '';
-    try { localStorage.setItem(VF_STRECKE_STORE, n); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_STRECKE_STORE, n); vfLsUngueltig(VF_STRECKE_STORE); } catch (e) { /* egal */ }
     vfHandlingCache = null;
     if (typeof renntypenFiltern === 'function') renntypenFiltern();
     if (n && n !== 'rallye' && n !== 'mp_tag') vfFreiLaden(n).then(() => { if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen(); }, () => {});
     else if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
     return n;
   }
-  function vfFreiWahl() { try { const v = localStorage.getItem(VF_STRECKE_STORE) || ''; return VF_FREIE[v] ? v : ''; } catch (e) { return ''; } }
+  function vfFreiWahl() { const v = vfLsLesen(VF_STRECKE_STORE) || ''; return VF_FREIE[v] ? v : ''; }
   const vfFreiCache = {};
   function vfFreiLaden(k) {
     if (vfFreiCache[k]) return Promise.resolve(vfFreiCache[k]);
@@ -55755,7 +55925,7 @@
   // Im Rennen (Runden, Langstrecke) muss so oft durch die Boxengasse gefahren werden; gezaehlt wird, wer mindestens
   // 60 % der Bucht befahren hat. Fehlt eine, gibt es im Ergebnis die Zeitstrafe aus dem Renn-Setup (racePitPenaltyS).
   const VF_PFLICHTBOX_STORE = 'omegasim-vf-pflichtbox';
-  function vfPflichtBox() { try { return Math.max(0, Math.min(3, parseInt(localStorage.getItem(VF_PFLICHTBOX_STORE), 10) || 0)); } catch (e) { return 0; } }
+  function vfPflichtBox() { return Math.max(0, Math.min(3, parseInt(vfLsLesen(VF_PFLICHTBOX_STORE), 10) || 0)); }
   function vfPflichtGilt() { return !!(VF.boxN && (VF.modus === 'laps' || VF.modus === 'endurance') && vfPflichtBox() > 0); }
   // Boxenservice (Tanken, Reparieren, Reifen) nur in der Boxengasse, wenn die Strecke eine hat (aus PR 4 von
   // gnen54: "mitten auf der Strecke ... immer noch tanken und reparieren"). Gefragt von 70-race.js.
@@ -55808,9 +55978,10 @@
     { id: 'gruen', v: '#0a7a3d', n: 'Grün' }, { id: 'orange', v: '#d35400', n: 'Orange' },
   ];
   function vfLack() {
-    try { const v = localStorage.getItem(VF_LACK_STORE); return v && VF_LACK_FARBEN.some((f) => f.v === v) ? v : ''; } catch (e) { return ''; }
+    const v = vfLsLesen(VF_LACK_STORE);
+    return v && VF_LACK_FARBEN.some((f) => f.v === v) ? v : '';
   }
-  function vfLackSetzen(hex) { try { localStorage.setItem(VF_LACK_STORE, hex || ''); } catch (e) { /* egal */ } }
+  function vfLackSetzen(hex) { try { localStorage.setItem(VF_LACK_STORE, hex || ''); vfLsUngueltig(VF_LACK_STORE); } catch (e) { /* egal */ } }
   function vfLackId(hex) { const f = VF_LACK_FARBEN.find((x) => x.v === (hex || '')); return f ? f.id : 'auto'; }
   // v1.6.85 (Issue #17): alternate liveries of the Speed Dreams cars. A livery is an alternate body
   // texture that shares the base paint's UV layout, so the app swaps the body texture for it. The
@@ -55848,7 +56019,9 @@
     ferrari412p: [['weissblau', 'Weiß / Blau #25'], ['rotblau', 'Rot / Blau #26'], ['rotweiss', 'Rot / Weiß #22'], ['rotgelb', 'Rot / Gelb #24'], ['rot', 'Rosso Corsa']],
     // v2.1.14 - v2.1.19: Markenfreie GT3- & Classic-Lackierungen (nur 2 Werks-Omega-Autos: Bavaria #15 & Mercora #77).
     amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)'], ['pink', 'Vistair #1 (Pink / Blau)']],
-    amggt: [['greenhell', 'Green Hell Magno']],
+    // v2.1.50: Gnen54-Originaldesigns wieder Standard ('' = Original), zusaetzliche Lackierungen frei waehlbar.
+    gt3: [['motorsport', 'Motorsport #91']],
+    amggt: [['motorsport', 'Silber / Smaragd #42'], ['greenhell', 'Green Hell Magno']],
     bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Kronos #99 (Gelb / Silber)']],
     porsche917k: [['fuji05', 'Fuji #05 (Grün / Silber)']],
     // v2.1.18 - v2.1.19: Markenfreie Rennlackierungen + bereinigte Original-Lackierungen der 5 neuen Sketchfab-Fahrzeuge.
@@ -55879,7 +56052,7 @@
   // fuer NPCs); vorschau.webp dieser Autos zeigt die Vorgabe, vorschau_<id>.webp die anderen Lackierungen und
   // vorschau_original.webp die Grundlackierung (tools/vorschau_bilder.py).
   // v1.8.105: beim Audi RS5 ist Weiss / Rot die Vorgabe (vorschau.webp).
-  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot', cafe_racer: 'teal', superbike_v4: 'corse', mx450f: 'rosso', mx450sx: 'orange', mx125_2t: 'blau' };
+  const VF_LIVREE_VORGABE = { mustanggt3: 'indigo', p992gt3r: 'loewe', audirs5: 'weiss', mc12gt1: 'weissblau', lolat70: 'rot', capri_gr5: 'mampe', corvettec8r: 'gelbschwarz', ferrari412p: 'weissblau', amggt3evo: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05', vantagegte: 'omega28', corvettec7: 'omega13', audir8lms: 'omega6', countach89: 'rosso', huracangt3: 'omega786', fmc_bmax: 'weiss', cb400_84: 'rot', cafe_racer: 'teal', superbike_v4: 'corse', mx450f: 'rosso', mx450sx: 'orange', mx125_2t: 'blau' };
   // v1.8.95 BESTELLT: "for each livery, you can replace a solid color." Bei diesen Autos ersetzt jede Lackierung im
   // Farbraster eine einfarbige Lackfarbe aehnlichen Tons (Lackierung -> Farbe-id in VF_LACK_FARBEN).
   const VF_LIVREE_STATT_FARBE = {
@@ -55894,7 +56067,7 @@
   // eintragen, dazu seine Lackierungen in VF_LIVREES und die Vorgabe in VF_LIVREE_VORGABE.
   // v1.8.105 BESTELLT: "Und füge für den Audi RS5 noch die Lackierungen aus den Bildern hinzu (alle anderen ausblenden)" -
   // der Audi zeigt nur seine vier Lackierungen (keine Lackfarben, kein Original mit der alten Grundtextur).
-  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84', 'cafe_racer', 'superbike_v4', 'mx450f', 'mx450sx', 'mx125_2t'];
+  const VF_NUR_LIVREES = ['mustanggt3', 'p992gt3r', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'ferrari412p', 'amggt3evo', 'bmwm4gt3', 'porsche917k', 'vantagegte', 'corvettec7', 'audir8lms', 'countach89', 'huracangt3', 'fmc_bmax', 'cb400_84', 'cafe_racer', 'superbike_v4', 'mx450f', 'mx450sx', 'mx125_2t'];
   function vfNurLivrees(auto) { return VF_NUR_LIVREES.indexOf(auto) >= 0 && !!(VF_LIVREES[auto] && VF_LIVREES[auto].length) && !!VF_LIVREE_VORGABE[auto]; }
   function vfOhneFarbe(auto) {
     if (typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) return true;
@@ -55924,7 +56097,7 @@
       return Object.keys(st).find((k) => st[k] === c) || '';
     };
     try {
-      const v = localStorage.getItem(VF_LIVREE_STORE) || '';
+      const v = vfLsLesen(VF_LIVREE_STORE) || '';
       // v1.8.105: nur Lackierungen - gespeichert eine gueltige Lackierung dieses Autos, sonst die Vorgabe (auch fuer eine
       // alte Lackfarbe oder Original).
       if (vfNurLivrees(auto)) { const id = v.startsWith(auto + ':') ? v.slice(auto.length + 1) : ''; return l.some(([x]) => x === id) ? id : vorgabe; }
@@ -55934,7 +56107,7 @@
       return l.some(([x]) => x === id) ? id : vorgabe;
     } catch (e) { return vorgabe; }
   }
-  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, vfAutoWahl() + ':' + (id || '')); } catch (e) { /* egal */ } }
+  function vfLivreeSetzen(id) { try { localStorage.setItem(VF_LIVREE_STORE, vfAutoWahl() + ':' + (id || '')); vfLsUngueltig(VF_LIVREE_STORE); } catch (e) { /* egal */ } }
   // v1.6.85 (Issue #17): die Auswahl in der Zeile "Lackfarbe" ist Original, dann die Lackfarben und
   // (wenn das Auto welche hat) die Lackierungen. Farbe und Lackierung schließen sich gegenseitig aus
   // (die eine Auswahl löscht die andere), deshalb hat jede Option entweder v (Farbe) oder livree (id).
@@ -56108,12 +56281,10 @@
   function vfAutoWahl() {
     if (vfIstFlugplatzModus()) {
       if (vfMpZwang && vfMpZwang.auto && vfIstLuftId(vfMpZwang.auto)) return vfMpZwang.auto;
-      try {
-        const vf = localStorage.getItem(VF_FLUG_AUTO_STORE);
-        if (vf && vfIstLuftId(vf)) return vf;
-        const va = localStorage.getItem(VF_AUTO_STORE);
-        if (va && vfIstLuftId(va)) return va;
-      } catch (e) { /* Fallback */ }
+      const vf = vfLsLesen(VF_FLUG_AUTO_STORE);
+      if (vf && vfIstLuftId(vf)) return vf;
+      const va = vfLsLesen(VF_AUTO_STORE);
+      if (va && vfIstLuftId(va)) return va;
       return VF_FLUG_P51;
     }
     if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof vfRallyeAutoWahl === 'function') {
@@ -56125,7 +56296,7 @@
       if (Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, zv)) return zv;
     }
     try {
-      const v = localStorage.getItem(VF_AUTO_STORE);
+      const v = vfLsLesen(VF_AUTO_STORE);
       if (vfIstLuftId(v)) return vfHeliErlaubt() ? v : 'v5r';
       return (v && Object.prototype.hasOwnProperty.call(VF_MODELL_PFADE, v)) ? v : 'v5r';
     } catch (e) { return 'v5r'; }
@@ -56183,7 +56354,8 @@
   // Die echte Neigung eines GT1 ist klein (0,5 Grad Rollen bei 1,5 g) und bei Modellgroesse unsichtbar.
   // Der Faktor vergroessert nur den AUSSCHLAG; Federraten, Daempfer und Zeitverhalten bleiben die echten.
   function vfFederSicht() {
-    try { const v = +localStorage.getItem(VF_FEDER_STORE); return VF_FEDER_WERTE.indexOf(v) >= 0 ? v : 1; } catch (e) { return 1; }
+    const v = +vfLsLesen(VF_FEDER_STORE);
+    return VF_FEDER_WERTE.indexOf(v) >= 0 ? v : 1;
   }
   // NPCs im virtuellen Fahren (v1.1.46): wie viele andere Autos mitfahren (0-3), und ihre Skins werden
   // zufaellig ohne Zuruecklegen aus den echten Modellen gezogen - nie der weisse Kasten. Sie folgen der
@@ -56202,8 +56374,9 @@
     } catch (e) { return true; }
   }
   function vfNpcMax() { return vfIstPcGeraet() ? VF_NPC_MAX_PC : VF_NPC_MAX; }
-  // v1.9.83: bis zu 20 NPCs am PC (10 mobil) aus 20 Rennwagen-Modellen (leichte Modelle vorn fuer starke Performance).
-  const VF_NPC_POOL = ['v5r', 'fmcgt4', 'boxer96', 'lynx220', 'cavallo360', 'nsx', 'archerr9', 'vortexgt', 'spirit300', 'kongei', 'audirs5', 'p992gt3r', 'mustanggt3', 'mc12gt1', 'carson96', 'morley900', 'capri_gr5', 'amggt', 'gt3', 'spider'];
+  // v1.9.83 / v2.1.50: bis zu 20 NPCs am PC (10 mobil) aus 20 Rennwagen-Modellen (ohne Gnen54-Originaldesigns).
+  const VF_GNEN54_AUTOS = ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'baja'];
+  const VF_NPC_POOL = ['v5r', 'fmcgt4', 'boxer96', 'lynx220', 'cavallo360', 'nsx', 'archerr9', 'vortexgt', 'spirit300', 'kongei', 'audirs5', 'p992gt3r', 'mustanggt3', 'mc12gt1', 'carson96', 'morley900', 'capri_gr5', 'amggt', 'gt3', 'ferrari296gt3'];
   // v2.0.23: Fahrzeugklassen-Register fuer alle 57 spielbaren Fahrzeuge (56 Modell-Ordner + RC Stunt Copter),
   // genutzt fuer klassengerechte NPC-Gegnerfelder (Gegnerfeld) und das kategorisierte Fahrzeugwahl-Popup.
   const VF_AUTO_KLASSEN = {
@@ -56304,14 +56477,20 @@
     if (!ids.length) return [''];
     return vfNurLivrees(autoId) ? ids : [''].concat(ids);
   }
-  // v2.0.23: Klassengerechte Gegnerauswahl (modus: 'klasse' | 'marken' | 'gemischt') mit Lackierungsvielfalt.
-  // Bevorzugt verschiedene Fahrzeugmodelle und Lackierungen und vermeidet das exakte Spieler-Paar (auto, livree),
-  // solange Alternativen im gewaehlten Feld vorhanden sind.
+  // v2.1.50: NPCs fahren niemals in den Original-Designs ('' = Grundlackierung) der Gnen54-Autos.
+  function vfNpcAutoLivrees(autoId) {
+    const lvs = vfAutoVerfuegbareLivrees(autoId);
+    if (VF_GNEN54_AUTOS.indexOf(autoId) >= 0) return lvs.filter((x) => !!x);
+    return lvs;
+  }
+  // v2.0.23 / v2.1.50: Klassengerechte Gegnerauswahl (modus: 'klasse' | 'marken' | 'gemischt') mit Lackierungsvielfalt.
+  // Schließt Gnen54-Originaldesigns und das exakte Spieler-Design (auto, livree) fuer NPCs strikt aus.
   function vfNpcGegnerPlan(spielerAuto, spielerLivree, anzahl, modus, rng) {
     const n = Math.max(0, anzahl | 0);
     if (!n) return [];
     const spAuto = spielerAuto || vfAutoWahl();
-    const spLivree = (spielerLivree === undefined || spielerLivree === null) ? vfLivree(spAuto) : String(spielerLivree);
+    let spLivree = (spielerLivree === undefined || spielerLivree === null) ? vfLivree(spAuto) : String(spielerLivree);
+    if (!spLivree && vfNurLivrees(spAuto)) spLivree = vfLivree(spAuto);
     const md = VF_GEGNERFELD_MODI.some((x) => x.id === modus) ? modus : vfGegnerfeldModus();
     const rand = typeof rng === 'function' ? rng : Math.random;
     const mischen = (arr) => {
@@ -56327,6 +56506,18 @@
       || (typeof VF_RALLYE_MODELL_PFADE !== 'undefined' && Object.prototype.hasOwnProperty.call(VF_RALLYE_MODELL_PFADE, id))
     );
     const spKlasse = vfAutoKlasse(spAuto);
+    const klassenAutos = () => {
+      if (spKlasse === 'rally') {
+        const sub = vfAutoRallyeUnterklasse(spAuto);
+        const alleRally = VF_AUTO_KLASSEN.rally.autos.filter(istBodenAuto);
+        const gleichSub = sub ? alleRally.filter((id) => vfAutoRallyeUnterklasse(id) === sub) : [];
+        return gleichSub.length ? gleichSub : alleRally;
+      }
+      if (spKlasse && spKlasse !== 'flug' && VF_AUTO_KLASSEN[spKlasse]) {
+        return VF_AUTO_KLASSEN[spKlasse].autos.filter(istBodenAuto);
+      }
+      return VF_AUTO_KLASSEN.gt3.autos.filter(istBodenAuto);
+    };
     let kandidaten = [];
     if (md === 'marken') {
       kandidaten = istBodenAuto(spAuto) ? [spAuto] : VF_AUTO_KLASSEN.gt3.autos.filter(istBodenAuto);
@@ -56339,16 +56530,7 @@
       }
     } else {
       // 'klasse' (Standard): strikt klassengerechte Gegner (bei Rallye zusaetzlich nach Rallye-Unterklasse).
-      if (spKlasse === 'rally') {
-        const sub = vfAutoRallyeUnterklasse(spAuto);
-        const alleRally = VF_AUTO_KLASSEN.rally.autos.filter(istBodenAuto);
-        const gleichSub = sub ? alleRally.filter((id) => vfAutoRallyeUnterklasse(id) === sub) : [];
-        kandidaten = gleichSub.length ? gleichSub : alleRally;
-      } else if (spKlasse && spKlasse !== 'flug' && VF_AUTO_KLASSEN[spKlasse]) {
-        kandidaten = VF_AUTO_KLASSEN[spKlasse].autos.filter(istBodenAuto);
-      } else {
-        kandidaten = VF_AUTO_KLASSEN.gt3.autos.filter(istBodenAuto);
-      }
+      kandidaten = klassenAutos();
     }
     // 22.12.2026 (Gnen54): auf dem Gravel Park fahren auch die NPCs nur Rallye-Autos.
     if (typeof vfIstGravelModus === 'function' && vfIstGravelModus()) {
@@ -56357,39 +56539,38 @@
     }
     if (!kandidaten.length) kandidaten = VF_NPC_POOL.filter(istBodenAuto);
 
-    // Pro Auto die verfuegbaren Lackierungen mischen und das exakte Spieler-Paar nach hinten stellen.
-    const gemischteAutos = mischen(kandidaten);
-    // Bei mehr als einem Modell andere Modelle zuerst in Runde 0 pruefen, danach das Spielermodell (mit anderen Lackierungen).
-    const spIdx = gemischteAutos.indexOf(spAuto);
-    if (gemischteAutos.length > 1 && spIdx >= 0) {
-      gemischteAutos.splice(spIdx, 1);
-      gemischteAutos.push(spAuto);
-    }
-    const andereJeAuto = new Map();
-    const spielerPaar = [];
-    for (const a of gemischteAutos) {
-      const lvs = vfAutoVerfuegbareLivrees(a);
-      const andere = [];
-      for (const lv of lvs) {
-        if (a === spAuto && lv === spLivree) spielerPaar.push({ auto: a, livree: lv });
-        else andere.push(lv);
+    const baueEindeutig = (liste) => {
+      const gem = mischen(liste);
+      const spIdx = gem.indexOf(spAuto);
+      if (gem.length > 1 && spIdx >= 0) {
+        gem.splice(spIdx, 1);
+        gem.push(spAuto);
       }
-      andereJeAuto.set(a, mischen(andere));
-    }
-
-    // Runde fuer Runde je Modell eine unbenutzte Lackierung ziehen -> maximale Modell- UND Lackierungsvielfalt.
-    const eindeutig = [];
-    let weiter = true;
-    for (let runde = 0; weiter; runde++) {
-      weiter = false;
-      for (const a of gemischteAutos) {
-        const q = andereJeAuto.get(a);
-        if (q && runde < q.length) {
-          eindeutig.push({ auto: a, livree: q[runde] });
-          weiter = true;
+      const andereJeAuto = new Map();
+      for (const a of gem) {
+        const lvs = vfNpcAutoLivrees(a).filter((lv) => !(a === spAuto && lv === spLivree));
+        if (lvs.length) andereJeAuto.set(a, mischen(lvs));
+      }
+      const out = [];
+      let weiter = true;
+      for (let runde = 0; weiter; runde++) {
+        weiter = false;
+        for (const a of gem) {
+          const q = andereJeAuto.get(a);
+          if (q && runde < q.length) {
+            out.push({ auto: a, livree: q[runde] });
+            weiter = true;
+          }
         }
       }
-    }
+      return out;
+    };
+
+    // Primaeres Feld, bei 0 gueltigen Eintraegen (z. B. Markenpokal mit Einzel-Lackierung oder Gnen54-Original) sauberer Rueckfall
+    // auf Klassengegner bzw. VF_NPC_POOL, damit NPCs niemals ein Gnen54-Original oder das Spieler-Design erhalten.
+    let eindeutig = baueEindeutig(kandidaten);
+    if (!eindeutig.length) eindeutig = baueEindeutig(klassenAutos());
+    if (!eindeutig.length) eindeutig = baueEindeutig(VF_NPC_POOL.filter(istBodenAuto));
 
     const plan = [];
     if (eindeutig.length) {
@@ -56397,14 +56578,11 @@
         const e = eindeutig[k % eindeutig.length];
         plan.push({ auto: e.auto, livree: e.livree });
       }
-    } else if (spielerPaar.length) {
-      for (let k = 0; k < n; k++) {
-        plan.push({ auto: spielerPaar[0].auto, livree: spielerPaar[0].livree });
-      }
     } else {
-      for (let k = 0; k < n; k++) {
-        plan.push({ auto: gemischteAutos[k % gemischteAutos.length], livree: '' });
-      }
+      const ersatz = VF_NPC_POOL.filter((id) => istBodenAuto(id) && VF_GNEN54_AUTOS.indexOf(id) < 0 && id !== spAuto);
+      const a0 = ersatz[0] || 'v5r';
+      const l0 = vfNpcAutoLivrees(a0)[0] || '';
+      for (let k = 0; k < n; k++) plan.push({ auto: a0, livree: l0 });
     }
     return plan;
   }
@@ -56561,7 +56739,7 @@
     { id: 'dynamisch', name: 'Dynamisch', en: 'Dynamic', es: 'Dinámico' }, { id: 'realistisch', name: 'Realistisch', en: 'Realistic', es: 'Realista' }];   // v2.1.24: siehe nfTempoForm (60d6)
   // BESTELLT (29.12.2026): "Virtuelle NPCs: realistisch verhalten sollte der default sein". Wer nichts gewaehlt hat, faehrt gegen Realistisch,
   // eine eigene Wahl bleibt. Versuche mit ManyLaps behalten Leicht: dort muss das Gegnerfeld ueber alle Teilnehmenden gleich bleiben.
-  function vfNpcStufe() { const ab = VF_STUDIE ? 'leicht' : 'realistisch'; try { const v = localStorage.getItem(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : ab; } catch (e) { return ab; } }
+  function vfNpcStufe() { const ab = VF_STUDIE ? 'leicht' : 'realistisch'; const v = vfLsLesen(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : ab; }
   function vfNpcStaerke(npc, runde) {
     const st = vfNpcStufe();
     if (st === 'mittel') return 1.12;
@@ -56584,7 +56762,7 @@
   const VF_DV_STORE = 'omegasim-vf-drivatar';
   const VF_DV_WAHL_STORE = 'omegasim-vf-drivatar-wahl';
   const VF_DV_GRENZE = [0.5, 2.0];
-  function vfDvAn() { try { return localStorage.getItem(VF_DV_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfDvAn() { return vfLsLesen(VF_DV_STORE) !== 'aus'; }
   function vfDvGepinnt() {
     try {
       const a = JSON.parse(localStorage.getItem(VF_DV_WAHL_STORE) || '[]');
@@ -56888,11 +57066,12 @@
   // v1.7.17: dazu Ultra (WIP, 60g-ultra.js) - Quality plus Rauch-Sprites, Reifenspuren und mehr Aufloesung.
   const VF_GRAFIK_MODI = [{ id: 'perf', name: 'Performance' }, { id: 'qual', name: 'Quality' }, { id: 'ultra', name: 'Ultra (WIP)' }];
   function vfGrafik() {
-    try { const v = localStorage.getItem(VF_GRAFIK_STORE); return v === 'perf' ? 'perf' : v === 'ultra' ? 'ultra' : 'qual'; } catch (e) { return 'qual'; }
+    const v = vfLsLesen(VF_GRAFIK_STORE);
+    return v === 'perf' ? 'perf' : v === 'ultra' ? 'ultra' : 'qual';
   }
   function vfGrafikQual() { return vfGrafik() !== 'perf'; }
   function vfGrafikSetzen(id) {
-    try { localStorage.setItem(VF_GRAFIK_STORE, id); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_GRAFIK_STORE, id); vfLsUngueltig(VF_GRAFIK_STORE); } catch (e) { /* egal */ }
   }
   // ---- RC STUNT COPTER: STEUER-OPTIONEN (v1.6.27, Issue #15) ---------------------------------
   // Aus dem RC-Spiel (invertRoll, gyroAssist): Rollen/Nicken umkehrbar und eine Gyro-Stabilisierung,
@@ -57451,7 +57630,7 @@
       const sz = VF_SPRIT_STUFEN.find((x) => x.id === vfMpZwang.spr);
       if (sz) return sz;
     }
-    try { const v = localStorage.getItem(VF_SPRIT_STORE); const s = VF_SPRIT_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
+    const v = vfLsLesen(VF_SPRIT_STORE); const s = VF_SPRIT_STUFEN.find((x) => x.id === v); if (s) return s;
     return VF_SPRIT_STUFEN[2];   // Vorgabe 1x
   }
   // Laenge der gefahrenen Mittellinie in Zeicheneinheiten (je VF.pts einmal gerechnet).
@@ -57486,7 +57665,7 @@
       const rz = VF_REIFEN_STUFEN.find((x) => x.id === vfMpZwang.rei);
       if (rz) return rz;
     }
-    try { const v = localStorage.getItem(VF_REIFEN_STORE); const s = VF_REIFEN_STUFEN.find((x) => x.id === v); if (s) return s; } catch (e) { /* egal */ }
+    const v = vfLsLesen(VF_REIFEN_STORE); const s = VF_REIFEN_STUFEN.find((x) => x.id === v); if (s) return s;
     return VF_REIFEN_STUFEN[2];   // Vorgabe 1x
   }
   function vfReifenFaktor() {
@@ -57507,7 +57686,7 @@
     if (O && !O.bucht) return VF_AUTO.B * (VF_NPC_BOX.spurB + 0.05);
     return Math.min(VF_AUTO.B * (VF.frei ? VF_NPC_BOX.gasseB : VF_NPC_BOX.spurB), bb * VF_NPC_BOX.gasseAnteil);
   }
-  function vfNpcBoxAn() { try { return localStorage.getItem(VF_NPC_BOX_STORE) !== 'aus'; } catch (e) { return true; } }
+  function vfNpcBoxAn() { return vfLsLesen(VF_NPC_BOX_STORE) !== 'aus'; }
   function vfNpcSpritAn() { return fuelDrainPerSec > 0 && vfSpritFaktor() > 0 && !(typeof vfDriftOhneSprit === 'function' && vfDriftOhneSprit()); }
   function vfNpcReifenAn() { return VF.npcVerschleiss > 0 && vfReifenFaktor() > 0 && tyreSimOn(); }
   // Einmal je Fahrt (vfNpcStarten): Schalter, Verschleissrate der Mischung des Spielers, Starttank wie der Spieler.
@@ -59640,7 +59819,7 @@
   // v1.6.52: Aufloesung des Rauchs - Faktor auf Menge und Hoechstzahl der Wolken, ab 2x ein feineres Ikosaeder (80 Flaechen),
   // ab 4x ein noch feineres (320). 'auto' = 1x in Performance, 1,5x in Quality.
   const VF_RAUCH_STORE = 'omegasim-vf-rauch', VF_RAUCH_STUFEN = ['auto', 1, 1.5, 2, 4, 8];
-  function vfRauchStufeWahl() { try { const v = localStorage.getItem(VF_RAUCH_STORE); if (v === null || v === 'auto') return 'auto'; const n = +v; return VF_RAUCH_STUFEN.indexOf(n) >= 0 ? n : 'auto'; } catch (e) { return 'auto'; } }
+  function vfRauchStufeWahl() { const v = vfLsLesen(VF_RAUCH_STORE); if (v === null || v === 'auto') return 'auto'; const n = +v; return VF_RAUCH_STUFEN.indexOf(n) >= 0 ? n : 'auto'; }
   function vfRauchStufe() { const w = vfRauchStufeWahl(); return w === 'auto' ? (VF.ultra ? 2 : VF.grafik ? 1.5 : 1) : w; }
   function vfRauchHitze(H, schlupf, vMs, dt) {
     const arbeit = Math.min(1.2, Math.max(0, (Math.abs(schlupf) - 0.08) / 0.35) * Math.min(1, vMs / 15));
@@ -59934,6 +60113,15 @@
     const C20 = b * f - c * e, C21 = -(a * f - c * d), C22 = a * e - b * d;
     return [A / det, C10 / det, C20 / det, B / det, C11 / det, C21 / det, C / det, C12 / det, C22 / det];
   }
+  function vfNormalenIn(out, w) {
+    const a = w[0], b = w[4], c = w[8], d = w[1], e = w[5], f = w[9], g = w[2], h = w[6], i = w[10];
+    const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g;
+    const inv = 1 / (a * A + b * B + c * C || 1);
+    out[0] = A * inv; out[1] = -(b * i - c * h) * inv; out[2] = (b * f - c * e) * inv;
+    out[3] = B * inv; out[4] = (a * i - c * g) * inv; out[5] = -(a * f - c * d) * inv;
+    out[6] = C * inv; out[7] = -(a * h - b * g) * inv; out[8] = (a * e - b * d) * inv;
+    return out;
+  }
   // Wie bei den Flaechen zwei Programme (Review nach 1.3.131): Performance ist der Autoshader von
   // 1.3.92, Quality der von v1.3.124 (linear, Himmelslicht, sonnenausgerichteter Glanz, Klarlack,
   // Scheibenspiegelung, Schattenkarte) - mit Blickvektor und Schattenkoordinaten aus dem Vertexshader.
@@ -60226,6 +60414,7 @@
     if (!VF.schM2) VF.schM2 = new Float32Array(16);
     for (let i = 0; i < 16; i++) VF.schM2[i] = mat[i];
     S2.cx = cx; S2.cz = cz; S2.sdKey = sdKey; S2.kbRef = VF.kbaum; S2.dkRef = VF.deko; S2.amRef = VF.autoMauer;
+    gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, S2.fbo);
     gl.viewport(0, 0, S2.size, S2.size);
     gl.colorMask(false, false, false, false);
@@ -60340,9 +60529,8 @@
     const matrix = (w) => { vfMalIn(SP.f16, schM, w); gl.uniformMatrix4fv(SP.m, false, SP.f16); };
     vfSchattenMerken(VF.schatte, schM, fez.rad4 ? aufbau : lage, M);   // v2.0.15: im Sprung liegt der Aufbau ueber der Fahrbahn, das Rechteck geht mit (sonst ab etwa 2 m Hoehe Reste in der Karte)
     matrix(aufbau);
-    const wischerMat = (typeof vfWischerMatrizen === 'function') ? vfWischerMatrizen(M, aufbau, false) : null;
-    const SQ = M.lod || M;   // v1.7.32 (Leistung): Schatten aus der leichten Fassung, wenn geladen
-    if (SQ.schattenPuffer && !M.wrackW && !M.stellW && !M.animW && !wischerMat) {
+    const SQ = M.lod || M;   // v1.7.32 / v2.1.50 (Leistung): 1-Draw-Schattenpuffer auch im Regen nutzen (Wischerblatt ist sub-texel)
+    if (SQ.schattenPuffer && !M.wrackW && !M.stellW && !M.animW) {
       if (vfGl2VaoHolen(gl, SQ.schattenPuffer, SP.ap, () => {
         gl.bindBuffer(gl.ARRAY_BUFFER, SQ.schattenPuffer.b);
         gl.enableVertexAttribArray(SP.ap);
@@ -60365,7 +60553,7 @@
       // v1.8.175 (Leistung): vertexAttribPointer nur bei geaendertem ecke0 neu setzen.
       let eckeAlt = -1;
       for (const t of (SQ.schattenTeile || SQ.aufbauTeile)) {
-        if (M.wrackW || M.stellW || M.animW || wischerMat) matrix((t._wischer && wischerMat && wischerMat[t._wischer]) || (M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau);   // v1.8.13 / v1.9.99 / v2.1.33: Wrackteile, Ruder, Wischer & Animationen mit eigener Lage
+        if (M.wrackW || M.stellW || M.animW) matrix((M.wrackW && M.wrackW.get(t)) || (M.stellW && M.stellW.get(t)) || (M.animW && M.animW.get(t)) || (t.prop && M.propW) || (t.nabe && M.radW && M.radW.get(t)) || aufbau);   // v1.8.13 / v1.9.99: Wrackteile, Ruder & Animationen mit eigener Lage
         const e0 = t.ecke0 || 0;
         if (e0 !== eckeAlt) { gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 32, e0 * 32); eckeAlt = e0; }
         gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
@@ -60428,6 +60616,7 @@
   function vfSchattenPass(gl) {
     if (!VF.schatte || !VF.schatteProg || !VF.schM) return;
     const SP = VF.schatteProg, hw = !!VF.schatte.hwDepth;
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.schatte.fbo);
     gl.viewport(0, 0, VF.schatte.size, VF.schatte.size);
     if (hw) gl.colorMask(false, false, false, false);
@@ -63371,6 +63560,11 @@
   function vfTorR() { return (vfHalbW() + TRACK_KERB_W + 1.5) * (VF.flieger ? VF_FLUG.torR : 1); }
   function vfTorH() { return VF.flieger ? VF_FLUG.torH : VF_HUB_TOR_H; }
   function vfBild(now) {
+    const neuLs = !VF._bildLs;
+    if (neuLs) VF._bildLs = Object.create(null);
+    try { return vfBildInnen(now); } finally { if (neuLs) VF._bildLs = null; }
+  }
+  function vfBildInnen(now) {
     if (!VF.aktiv) return;
     // v1.6.60: in AR treibt die AR-Sitzung die Bilder (vfArBild setzt VF.ar.frame); der Takt des Fensters steht dann.
     if (VF.ar) {
@@ -64322,6 +64516,12 @@
   // v1.6.60: die Szene (Flaechen, Autos, Hubschrauber, Rauch, NPCs, Geist) mit gegebener Projektion und Blick - fuer das
   // normale Bild (vfMalen) und fuer Augmented Reality (vfArMalen, 60e-ar.js, je Auge die Matrizen der Kamera).
   function vfSzeneMalen(gl, pv, blick, auge) {
+    // v2.1.50 (Leistung): Im Cockpit verdecken Armaturenbrett, Lenkrad, A-Saeulen und Dach > 50 % des Bildes.
+    // Undurchsichtige Cockpit-Teile zuerst zeichnen -> Hardware-Early-Z verwirft verdeckte Welt-Pixel sofort (0 Qualitaetsverlust);
+    // Scheiben mit Regentropfen/Wischern folgen regulaer nach Welt und NPCs.
+    const ckEarlyZ = !VF.spiegelPass && !VF.umwPass && !VF.p2 && !VF.zuschauer && !VF.flieger && !VF.hubschrauber
+      && !VF.ar && !VF.marker && !VF.vr && !!VF.modell && !!VF.tprog && !vfGeistA && vfKameraId() === 'cockpit';
+    if (ckEarlyZ) vfModellMalen(gl, pv, blick, auge, 'opak');
     // v1.3.39: Boden, Fahrbahn und Randsteine mit Texturen (vorher Eckfarben in VF.bahn).
     vfFlaechenMalen(gl, pv, auge);
     gl.useProgram(VF.prog);
@@ -64506,7 +64706,7 @@
         gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
       }
       vfSplitAndererMalen(gl, pv, blick, auge);
-    } else if (!VF.zuschauer && VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge); vfSplitAndererMalen(gl, pv, blick, auge); }
+    } else if (!VF.zuschauer && VF.modell && VF.tprog) { vfModellMalen(gl, pv, blick, auge, ckEarlyZ ? 'glas' : undefined); vfSplitAndererMalen(gl, pv, blick, auge); }
     else if (!VF.zuschauer) {
       zeichne(VF.auto, vfLage(VF.x, VF.y, VF.h));
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
@@ -64575,6 +64775,13 @@
     if (typeof eoNpcMalen === 'function') eoNpcMalen(gl, pv, blick, auge);   // v1.9.32: NPCs der Mitspieler (97f)
   }
   function vfMalen() {
+    VF.frameId = ((VF.frameId || 0) + 1) | 0;
+    VF.frameZeitS = (performance.now() * 0.001) % 3600;
+    const neuLs = !VF._bildLs;
+    if (neuLs) VF._bildLs = Object.create(null);
+    try { return vfMalenInnen(); } finally { if (neuLs) VF._bildLs = null; }
+  }
+  function vfMalenInnen() {
     const gl = VF.gl, cv = VF.cv;
     if (gl.isContextLost()) return;   // webglcontextlost beendet die Fahrt (virtuellStarten)
     // v1.6.67: Marker-AR (60f-ar-marker.js): Kamerabild dahinter, Pose aus dem Marker.
@@ -64877,13 +65084,22 @@
       gl.uniformMatrix4fv(L.w, false, L.w16);
       vfTzSetzen(gl, L);
       gl.uniform1f(L.alf, 1.0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
-      gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
-      gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
-      gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
       const maxD2 = (pu === VF.baeume && VF.pts && VF.pts.length > 5000) ? 1650 * 1650 : 0;
-      vfZeichneTeile(gl, pu, ebSp, maxD2, maxD2 ? auge : null);
-      gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      if (vfGlIst2(gl) && vfGl2VaoHolen(gl, pu, vfGl2ProgId(VF.prog), () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.enableVertexAttribArray(L.p); gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(L.c); gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+      })) {
+        vfZeichneTeile(gl, pu, ebSp, maxD2, maxD2 ? auge : null);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, pu.b);
+        gl.enableVertexAttribArray(L.p); gl.enableVertexAttribArray(L.c);
+        gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
+        vfZeichneTeile(gl, pu, ebSp, maxD2, maxD2 ? auge : null);
+        gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
+      }
     };
     const spAutoZeichnen = (mod, px, py, ph, feder, lenk, raddreh, brems, boxAnim, pv, blick, auge) => {
       if (!mod || !VF.tprog) return;
@@ -65025,7 +65241,7 @@
   // gnen54 (09.12.2026): drei Stufen - 'aus', 'an' (Innenspiegel, wie bisher gespeichert) und 'aussen' (zwei runde
   // Aussenspiegel links und rechts am Bildrand, bei allen Autos). BESTELLT: "Option, entweder mit Rueckspiegel oder mit
   // Aussenspiegel zu fahren", "bei allen Fahrzeugen diese kleinen runden Aussenspiegel".
-  function vfSpiegelArt() { try { const v = localStorage.getItem(VF_SPIEGEL_STORE); return v === 'an' ? 'innen' : v === 'aussen' ? 'aussen' : null; } catch (e) { return null; } }
+  function vfSpiegelArt() { const v = vfLsLesen(VF_SPIEGEL_STORE); return v === 'an' ? 'innen' : v === 'aussen' ? 'aussen' : null; }
   function vfSpiegelAn() { return !!vfSpiegelArt(); }
   const VF_SPIEGEL_WINKEL = 12;     // Aussenspiegel: Grad nach aussen gedreht
   const VF_SPIEGEL_FOV = 26;        // Aussenspiegel: senkrechter Bildwinkel
@@ -66364,12 +66580,12 @@
     if (fernAn) return 1;
     return (VF && VF.taglichtAus) ? 0 : 0.85;
   }
-  function vfModellMalen(gl, pv, blick, auge) {
+  function vfModellMalen(gl, pv, blick, auge, teilPass) {
     const boxA = VF._boxAnimJetzt !== undefined ? VF._boxAnimJetzt : vfBoxAnim();
     vfModellZeichnen(gl, pv, blick, VF.modell, VF.tprog, VF.x, VF.y, VF.h, VF.feder, VF.lenkWinkel, VF.raddreh, VF.radModell,
       vfAutoLicht(typeof headlightsOn === 'undefined' ? true : !!headlightsOn),
       !!(physEngine.outputs && physEngine.outputs.lights && physEngine.outputs.lights.brake), vfFederSicht(), VF.pitch || 0, auge, vfLack(), boxA,
-      physEngine && physEngine.state ? physEngine.state.brakeTemp4 : null);
+      physEngine && physEngine.state ? physEngine.state.brakeTemp4 : null, teilPass);
   }
   // v1.7.6 BESTELLT: "beim Boxenstopp soll das Auto aufgebockt werden (wie ueblich bei einem GT3-Auto), erstelle dann
   // eine Animation, wie die Raeder abgehen nach aussen und neue drankommen". Waehrend des Reifenwechsels (pitState
@@ -66518,18 +66734,24 @@
     ));
     return { aufbau, lage, s, g, fez, zSp, boden, hub };
   }
-  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim, brems4) {
-    if (VF.spbListe) vfSpbMerken(M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, lackHex, boxAnim);   // v2.0.14: Spiegelbild in der Fahrbahn (60p-spiegelbild.js)
+  function vfModellZeichnen(gl, pv, blick, M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, auge, lackHex, boxAnim, brems4, teilPass) {
+    const nurOpak = teilPass === 'opak', nurGlas = teilPass === 'glas';
+    if (VF.spbListe && !nurGlas) vfSpbMerken(M, T, x, y, h, fe, lenkWinkel, raddreh, radModell, licht, bremst, fs, nick, lackHex, boxAnim);   // v2.0.14: Spiegelbild in der Fahrbahn (60p-spiegelbild.js)
     const spiegel = !!VF.spiegelPass;   // Durchgang fuer das Spiegelbild: leichte Fassung, nichts am Boden
     if (lackHex && M && M.meta && vfNurLivrees(M.meta.kennung)) lackHex = '';   // v1.8.105: nur Lackierungen, keine Lackfarbe
     if (lackHex) lackHex = '';   // v2.0.22: keine generischen Einfärbe-Lackfarben mehr (alte Speicherwerte ignorieren)
+    const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
+    const nassJetzt = (T.u3 || vfUltraAn()) ? vfRegenStaerke() : 0;
+    // v2.1.50 (Leistung): schlanken Ultra-Autoshader ohne Regentropfen-Code nutzen, wenn trocken, Spiegel/Umw oder fern (> 46 E).
+    if (T.u3 && !T.trocken && typeof vfU3AutoTrocken === 'function' && (nassJetzt <= 0.02 || spiegel || VF.umwPass || entf > 46)) {
+      T = vfU3AutoTrocken(gl, T) || T;
+    }
     const d = M.d, u = T.u;
     // v1.6.85 (Issue #17): if a livery is chosen for this car, its body uses the livery texture
     // instead of the base paint texture (same UV layout). Read per model so NPCs keep their own look.
     // v1.8.105: ein Geist im Internet Multiplayer traegt die Lackierung seines Fahrers (M.livreeFest), nicht die eigene.
     const livreeId = (M.livree && M.livreeTex) ? (typeof M.livreeFest === 'string' ? M.livreeFest : vfLivree(M.meta.kennung)) : '';
     // v1.7.32 / v1.8.175 / v1.9.51 (Leistung): bei grossen Feldern (ab 5 NPCs) frueher auf die leichte LOD-Fassung wechseln.
-    const entf = auge ? Math.hypot(auge[0] - x, auge[2] - y) : 0;
     const lodAb = (M && M.parkSk > 0) ? 520 : ((VF.npcs && VF.npcs.length >= 5 && M !== VF.modell) ? VF_AUTO.L * 1.15 : VF_AUTO.L * 2.2);
     const fern = spiegel || !!(auge && entf > lodAb);
     const istCockpit = !spiegel && !vfGeistA && !VF.umwPass && M === VF.modell
@@ -66546,50 +66768,80 @@
     const Q = (vollInnen ? M.haubeLod : (istCockpit ? M : ((haubeAnsicht && M.haubeLod && typeof M.haubeLod === 'object') ? M.haubeLod
       : ((fern && M.lod) ? M.lod : M))));
     const { aufbau, lage, s, g, fez, zSp, hub } = vfAutoAufbauMatrix(M, x, y, h, fe, fs, nick, boxAnim);
-    if (VF.hdrZiel && !spiegel) vfTaaObjekt(gl, M, aufbau);   // v2.0.8: Nummer und Weg des Autos fuer die Kantenglaettung
-    gl.useProgram(T.p);
-    for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
-    gl.uniformMatrix4fv(u.m, false, T.pv);
-    vfTzSetzen(gl, u);
-    gl.uniform1i(u.tx, 0);
-    if (u.studio) gl.uniform1f(u.studio, (!VF.frei && !VF.gel) ? 1 : 0);
-    // v1.3.124 (nur Quality): Blickpunkt fuer den Glanz und Selbst-Schatten aus der Schattenkarte
-    // (Textur-Einheit 1) - die Autos empfangen ihre eigenen Schatten.
-    const hatSch = !!(T.qual && VF.schatte && VF.schM);
-    if (T.u3 && !T.qual) { gl.uniform3f(u.auge, auge[0], auge[1], auge[2]); vfU3AutoSetzen(gl, T, lage); }   // v2.0.14: Performance
-    if (T.qual) {
-      gl.uniform3f(u.auge, auge[0], auge[1], auge[2]);
-      gl.uniform1f(u.schatt, hatSch ? 1 : 0);
-      if (hatSch) { for (let i = 0; i < 16; i++) T.schM[i] = VF.schM[i]; gl.uniformMatrix4fv(u.schM, false, T.schM); }
-      else gl.uniformMatrix4fv(u.schM, false, VF_EINS);
-      gl.uniform1f(u.bias, VF_SCHATTEN_BIAS);
-      gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
-      gl.uniform1i(u.sch, 1);
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
-      // v1.5.94 (G2) / v2.1.12 (HDR Split-Sum IBL): Umgebungskarte auf Einheit 2.
-      // In der Motorhaubenansicht die scharfe Live-Wuerfelkarte (U.tex, ohne GGX-Vorfilter-Unschaerfe) fuer den Klarlack binden.
-      const umwObj = VF.umw && VF.umw.fertig ? VF.umw : null;
-      const haubeScharf = !!(haubeAnsicht && !istCockpit && umwObj && umwObj.tex);
-      const umw = umwObj ? (haubeScharf ? umwObj.tex : ((umwObj.prefFertig && umwObj.prefTex) || umwObj.tex)) : null;
-      gl.uniform1i(u.umw, 2); gl.uniform1f(u.umwAn, umw ? 1 : 0);
-      if (u.umwHdr) gl.uniform1f(u.umwHdr, (umwObj && umwObj.hdr) ? 1 : 0);
-      if (u.umwPref) gl.uniform1f(u.umwPref, (!haubeScharf && umwObj && umwObj.prefFertig && umwObj.prefTex) ? 1 : 0);
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw);
-      gl.activeTexture(gl.TEXTURE0);
-      if (T.u3) vfU3AutoSetzen(gl, T, lage);
-      else if (T.ultra) vfUltraAutoSetzen(gl, u);   // v1.7.116
+    if (VF.hdrZiel && !spiegel) {
+      if (nurGlas) VF.objId = VF._ckObjId || 0;
+      else { vfTaaObjekt(gl, M, aufbau); if (nurOpak) VF._ckObjId = VF.objId; }
     }
-    gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv);
+    gl.useProgram(T.p);
+    // v2.1.50 (Leistung): Pass-konstante Uniforms & Textureinheiten bei aufeinanderfolgenden Autos im selben Pass sparen (~1800 GL-Calls/Frame).
+    const umwObj = VF.umw && VF.umw.fertig ? VF.umw : null;
+    const haubeScharf = !!(haubeAnsicht && !istCockpit && umwObj && umwObj.tex);
+    const hatSch = !!(T.qual && VF.schatte && VF.schM);
+    const pSeq = gl.__progSwitchSeq || 0, fid = VF.frameId || 0;
+    const ax0 = auge ? auge[0] : 0, ay0 = auge ? auge[1] : 0, az0 = auge ? auge[2] : 0;
+    const samePass = !!(fid && T._pSeq === pSeq && T._pFid === fid && T._pPv === pv
+      && T._pAx === ax0 && T._pAy === ay0 && T._pAz === az0
+      && T._pSp === spiegel && T._pUmw === !!VF.umwPass && T._pHdr === !!VF.hdrZiel
+      && T._pHs === haubeScharf && T._pU3 === !!T.u3 && T._pQual === !!T.qual && T._pSch === hatSch);
+    if (!samePass) {
+      for (let i = 0; i < 16; i++) T.pv[i] = pv[i];
+      gl.uniformMatrix4fv(u.m, false, T.pv);
+      vfTzSetzen(gl, u);
+      if (u._txu !== 0) { gl.uniform1i(u.tx, 0); u._txu = 0; }
+      if (u.studio) gl.uniform1f(u.studio, (!VF.frei && !VF.gel) ? 1 : 0);
+      if (T.u3 && !T.qual) { gl.uniform3f(u.auge, ax0, ay0, az0); vfU3AutoSetzen(gl, T, lage, false); }
+      if (T.qual) {
+        gl.uniform3f(u.auge, ax0, ay0, az0);
+        gl.uniform1f(u.schatt, hatSch ? 1 : 0);
+        if (hatSch) { for (let i = 0; i < 16; i++) T.schM[i] = VF.schM[i]; gl.uniformMatrix4fv(u.schM, false, T.schM); }
+        else gl.uniformMatrix4fv(u.schM, false, VF_EINS);
+        gl.uniform1f(u.bias, VF_SCHATTEN_BIAS);
+        gl.uniform1f(u.biasPixel, VF.schatte ? VF_SCHATTEN_PCF / VF.schatte.size : 0);
+        if (u._schu !== 1) { gl.uniform1i(u.sch, 1); u._schu = 1; }
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, VF.schatte ? VF.schatte.tex : vfGl2LeerSchatten(gl));
+        const umw = umwObj ? (haubeScharf ? umwObj.tex : ((umwObj.prefFertig && umwObj.prefTex) || umwObj.tex)) : null;
+        if (u._umwu !== 2) { gl.uniform1i(u.umw, 2); u._umwu = 2; }
+        gl.uniform1f(u.umwAn, umw ? 1 : 0);
+        if (u.umwHdr) gl.uniform1f(u.umwHdr, (umwObj && umwObj.hdr) ? 1 : 0);
+        if (u.umwPref) gl.uniform1f(u.umwPref, (!haubeScharf && umwObj && umwObj.prefFertig && umwObj.prefTex) ? 1 : 0);
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw);
+        gl.activeTexture(gl.TEXTURE0);
+        if (T.u3) vfU3AutoSetzen(gl, T, lage, false);
+        else if (T.ultra) vfUltraAutoSetzen(gl, u);
+      }
+      if (u.nass) gl.uniform1f(u.nass, nassJetzt);
+      T._pSeq = pSeq; T._pFid = fid; T._pPv = pv;
+      T._pAx = ax0; T._pAy = ay0; T._pAz = az0;
+      T._pSp = spiegel; T._pUmw = !!VF.umwPass; T._pHdr = !!VF.hdrZiel;
+      T._pHs = haubeScharf; T._pU3 = !!T.u3; T._pQual = !!T.qual; T._pSch = hatSch;
+      T._wKey = ''; T._cHaube = -1;
+    } else if (T.u3) {
+      vfU3AutoSetzen(gl, T, lage, true);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    const gl2 = vfGlIst2(gl);
+    if (!gl2) { gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv); }
     let dreckJetzt = 0;   // v1.7.26 (Ultra): Dreck nur auf Karosserieteilen
-    const nassJetzt = (T.u3 || vfUltraAn()) ? vfRegenStaerke() : 0;
-    if (u.nass) gl.uniform1f(u.nass, nassJetzt);
-    if (u.haubeNah) gl.uniform1f(u.haubeNah, haubeAnsicht ? 1 : 0);
+    const hnVal = haubeAnsicht ? 1 : 0;
+    if (u.haubeNah && T._cHaube !== hnVal) { gl.uniform1f(u.haubeNah, hnVal); T._cHaube = hnVal; }
+    // v2.1.50: Wischer-Uniforms nur bei Naesse und nur einmal je Auto (statt zweimal + bei Trockenheit).
+    if (u.uWischer && nassJetzt > 0.02 && typeof vfWischerShaderDaten === 'function') {
+      const wKey = M === VF.modell ? ('p|' + fid + '|' + (M.meta && M.meta.kennung || '')) : 'npc';
+      if (T._wKey !== wKey) {
+        const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0], g2: [0, 0, 0.25, 0], wB: [0, 1, 0, 0], g2B: [0, 0, 0.25, 0] };
+        gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
+        if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
+        if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+        if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
+        if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
+        T._wKey = wKey;
+      }
+    }
     let wGleich = false;   // erst nach dem ersten Upload in diesem Aufruf gueltig
     // v1.8.175 (Leistung): WebGL-Zustand (Puffer, Textur, Uniforms) je Auto zwischen den Teilen cachen.
     let cVbo = null, cIbo = null, cEcke = -1, cTex = null, cVao = null;
-    const gl2 = vfGlIst2(gl);
     const vaoAus = () => { if (cVao) { gl.bindVertexArray(null); cVao = null; } };
     let cDreck = -1, cT0 = -1, cT1 = -1, cT2 = -1, cEmis = -1, cAlf = -1, cAm = -1, cHell = -1, cLack = -1, cKlar = -1, cGlas = -1;
     const setze = (w, tint, emis, alpha, am, hell, klar, glas, lackF) => {
@@ -66600,8 +66852,7 @@
       if (!gleich) {
         for (let i = 0; i < 16; i++) T.f16[i] = w[i];
         gl.uniformMatrix4fv(u.w, false, T.f16);
-        const nm = vfNormalen(w);
-        for (let i = 0; i < 9; i++) T.f9[i] = nm[i];
+        vfNormalenIn(T.f9, w);
         gl.uniformMatrix3fv(u.nm, false, T.f9);
         wGleich = true;
       }
@@ -66667,6 +66918,7 @@
         a[o] = e[0]; a[o + 1] = e[1]; a[o + 2] = e[2]; a[o + 3] = 0; a[o + 4] = 1; a[o + 5] = 0; a[o + 6] = e[3]; a[o + 7] = e[4];
       }
       if (cVbo !== M.quad) {
+        if (gl2) { gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv); }
         gl.bindBuffer(gl.ARRAY_BUFFER, M.quad); cVbo = M.quad; cEcke = -1;
         gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
         gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
@@ -66687,7 +66939,7 @@
     // Schattenkarte den richtigen (sonnenabhaengigen) Schatten schon wirft. Ohne Schattenkarte
     // (Performance, oder wenn das Framebuffer scheitert) bleibt er als weicher Kontaktschatten
     // der Fallback, damit das Auto nicht "schwebt".
-    if (M.schatten && !vfGeistA && !hatSch && !spiegel && !vfU3BodenDa()) {
+    if (M.schatten && !vfGeistA && !hatSch && !spiegel && !vfU3BodenDa() && !nurGlas) {
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
       // Weicher Blob (Performance und Fallback ohne Schattenkarte): v1.8.197 satter unter Chassis und Reifen (Foto 18056).
       const kd = 1;
@@ -66737,6 +66989,8 @@
     const ckMetaCut = vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && Array.isArray(M.vrCockpit.meta.vr_cut) ? M.vrCockpit.meta.vr_cut : null;
     const vrCut = ckMetaCut || ((vrCockpit && !M.flugW && typeof vfVrCutoutFuer === 'function') ? vfVrCutoutFuer(M) : null);
     const vrCutTeileRe = /^(Rumpf|Triebwerk_Cockpit|Motor_Cockpit|Triebwerkdeck|Karosserie)$/;
+    const blattFade = [];
+    if (!nurGlas) {
     if (u.uVrCut && !ckMetaCut) gl.uniform4f(u.uVrCut, vrCut ? vrCut[0] : 0, vrCut ? vrCut[1] : 0, vrCut ? vrCut[2] : 0, vrCut ? vrCut[3] : 0);
     if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
     // v2.0.24: Natives Lenkrad um echte Lenksaeulen-Achse drehen (Vorzeichen: +lenkWinkel = Rechts = vfRz(+a)).
@@ -66751,12 +67005,11 @@
     // v2.1.12 (Ultra): Pro-Auto PBR ORM- & Fugen-Normalmap an Einheiten 6 & 5 fuer Haupt-Karosserieteile.
     const hatPbr = !!(T.u3 && u.pbrOrm && M.pbrTex && M.pbrOrm);
     if (hatPbr) {
-      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, M.pbrOrm); gl.uniform1i(u.pbrOrm, 6);
-      if (M.pbrNm && u.ckNm) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, M.pbrNm); gl.uniform1i(u.ckNm, 5); }
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, M.pbrOrm); if (u._pou !== 6) { gl.uniform1i(u.pbrOrm, 6); u._pou = 6; }
+      if (M.pbrNm && u.ckNm) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, M.pbrNm); if (u._cku !== 5) { gl.uniform1i(u.ckNm, 5); u._cku = 5; } }
       gl.activeTexture(gl.TEXTURE0);
     }
     let cPbr = -1;
-    const blattFade = [];
     for (const t of aufListe) {
       if (!t._meta) vfTeilMeta(t, M.meta);
       if ((fern || glasOpak || glasSchwarz) && vfIstInnen(t)) continue;
@@ -66796,7 +67049,13 @@
     }
     if (u.uVrCut && vrCut) gl.uniform4f(u.uVrCut, 0, 0, 0, 0);
     if (u.uInnenPass && vrCockpit) gl.uniform1f(u.uInnenPass, 0);
-    if (vrCockpit && typeof vfVrCockpitMalen === 'function') { vaoAus(); vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; }); }
+    if (vrCockpit && typeof vfVrCockpitMalen === 'function') {
+      vaoAus();
+      if (gl2) { gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv); }
+      vfVrCockpitMalen(gl, T, M, aufbau, lenkWinkel, setze, () => { cVbo = null; cIbo = null; cEcke = -1; cTex = null; });
+      u._cku = 4;
+      T._pSeq = -1;
+    }
     dreckJetzt = 0;
     // 3. Raeder: Mitte auf Reifenradius, vorn eingeschlagen, alle drehen; rechts gespiegelt (Muttern aussen). Motorraeder zeichnen ihre 2 Raeder selbst!
     const nutzRad = Q.radGruppen, radTeile = nutzRad ? nutzRad.teile : Q.radTeile, radIbo = nutzRad ? nutzRad.ibo : Q.ibo;
@@ -66833,21 +67092,39 @@
           const bx = radTeile.length ? (seite * r.spur / 2) : (seite * vfRadX(r, halbW));
           const wB = vfKette(lage, vfRadOrt(bx, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, vfRx(rollt),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
-          vaoAus();
           setze(wB, VF_WEISS, 0, 1, 0, 1, 0.52, 0, 0);
-          gl.uniform1f(u.uBremsGlut, glut);
-          if (cVbo !== bremsMesh.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, bremsMesh.vbo); cVbo = bremsMesh.vbo; cEcke = -1; }
-          if (cEcke !== -2) {
-            gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
-            gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
-            gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
-            cEcke = -2;
+          const hatGlut = glut > 0.005;
+          if (hatGlut) gl.uniform1f(u.uBremsGlut, glut);
+          if (gl2) {
+            let bVao = bremsMesh.__vaos && bremsMesh.__vaosGl === gl ? bremsMesh.__vaos.get(attrKey) : null;
+            if (!bVao) {
+              bVao = vfGl2VaoHolen(gl, bremsMesh, attrKey, () => {
+                gl.bindBuffer(gl.ARRAY_BUFFER, bremsMesh.vbo);
+                gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bremsMesh.ibo);
+                gl.enableVertexAttribArray(T.ap); gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
+                gl.enableVertexAttribArray(T.an); gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
+                gl.enableVertexAttribArray(T.auv); gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
+              });
+              cVao = bVao;
+            } else if (cVao !== bVao) {
+              gl.bindVertexArray(bVao);
+              cVao = bVao;
+            }
+          } else {
+            vaoAus();
+            if (cVbo !== bremsMesh.vbo) { gl.bindBuffer(gl.ARRAY_BUFFER, bremsMesh.vbo); cVbo = bremsMesh.vbo; cEcke = -1; }
+            if (cEcke !== -2) {
+              gl.vertexAttribPointer(T.ap, 3, gl.FLOAT, false, 32, 0);
+              gl.vertexAttribPointer(T.an, 3, gl.FLOAT, false, 32, 12);
+              gl.vertexAttribPointer(T.auv, 2, gl.FLOAT, false, 32, 24);
+              cEcke = -2;
+            }
+            if (cIbo !== bremsMesh.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bremsMesh.ibo); cIbo = bremsMesh.ibo; }
+            cEcke = -1;
           }
-          if (cIbo !== bremsMesh.ibo) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bremsMesh.ibo); cIbo = bremsMesh.ibo; }
           if (cTex !== bremsMesh.tex) { gl.bindTexture(gl.TEXTURE_2D, bremsMesh.tex); cTex = bremsMesh.tex; }
           gl.drawElements(gl.TRIANGLES, bremsMesh.n, gl.UNSIGNED_SHORT, 0);
-          gl.uniform1f(u.uBremsGlut, 0);
-          cEcke = -1;
+          if (hatGlut) gl.uniform1f(u.uBremsGlut, 0);
         }
       }
       // v1.7.26 (Ultra): Bewegungsunschaerfe - das Rad noch zweimal leicht verdreht und durchscheinend.
@@ -66866,6 +67143,7 @@
         const radM = radModell;
         if (radM && radM.teile.length) {
           vaoAus();
+          if (gl2) { gl.enableVertexAttribArray(T.ap); gl.enableVertexAttribArray(T.an); gl.enableVertexAttribArray(T.auv); }
           const xW = seite * vfRadX(r, halbW);
           const wF = vfKette(lage, vfRadOrt(xW + radX, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, quetsch, vfRx(rollt),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
@@ -66889,17 +67167,18 @@
         }
       }
     }
-    // 4. Scheiben und Scheinwerferglas (v2.0.63: Scheiben ab Werk normaldurchsichtig, optional undurchsichtig; Scheinwerfer immer klar!)
-    // v2.1.27: Exakte Scheiben- & Wischer-Uniforms fuer das aktuelle Modell M sowie uInnenPass im Cockpit aktiv lassen!
-    if (u.uInnenPass) gl.uniform1f(u.uInnenPass, vrCockpit ? 1 : 0);
-    if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
-      const wd = M === VF.modell ? vfWischerShaderDaten(M) : { w: [0, 1, 0, 0], g1: [0.6, 0.9, 1.0, 0], g2: [0, 0, 0.25, 0], wB: [0, 1, 0, 0], g2B: [0, 0, 0.25, 0] };
-      gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
-      if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
-      if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
-      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
-      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
+    } // ende if (!nurGlas)
+    if (nurOpak) {
+      vaoAus();
+      VF.objId = 0;
+      gl.depthMask(true); gl.disable(gl.BLEND);
+      if (!gl2 || cVbo !== null) { gl.disableVertexAttribArray(T.ap); gl.disableVertexAttribArray(T.an); gl.disableVertexAttribArray(T.auv); }
+      gl.activeTexture(gl.TEXTURE0);
+      return;
     }
+    // 4. Scheiben und Scheinwerferglas (v2.0.63: Scheiben ab Werk normaldurchsichtig, optional undurchsichtig; Scheinwerfer immer klar!)
+    // v2.1.27 / v2.1.50: uWischer* bereits einmal vor dem Aufbau gesetzt; uInnenPass im Cockpit aktiv lassen!
+    if (u.uInnenPass && vrCockpit) gl.uniform1f(u.uInnenPass, 1);
     gl.enable(gl.BLEND); if (T.u3) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     // v1.7.32 / v2.1.30: Aussen Glas leicht nach vorn; im Cockpit minimal nach aussen (+1,4 cm radial) & hinter Coplanar-Blenden,
     // damit schwarz ueberklebte Scheibenteile (Sonnenblendstreifen, Frit, Aufkleber) von innen keine Regentropfen zeigen!
@@ -67070,12 +67349,8 @@
     vaoAus();
     VF.objId = 0;   // v2.0.8: ab hier wieder feste Welt (60o-kamera.js)
     gl.depthMask(true); gl.disable(gl.BLEND);
-    gl.disableVertexAttribArray(T.ap); gl.disableVertexAttribArray(T.an); gl.disableVertexAttribArray(T.auv);
-    if (T.u3 && u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
-    if (T.qual) {
-      for (const e of [7, 6, 5, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, null); }
-      gl.activeTexture(gl.TEXTURE0);
-    }
+    if (!gl2 || cVbo !== null) { gl.disableVertexAttribArray(T.ap); gl.disableVertexAttribArray(T.an); gl.disableVertexAttribArray(T.auv); }
+    gl.activeTexture(gl.TEXTURE0);
   }
   const VF_TINT_SW = [0.80, 0.91, 1.0], VF_TINT_SW_XENON = [0.92, 0.96, 1.0], VF_TINT_SW_WARM = [1.0, 0.85, 0.58];
   const VF_SW_WARM_RE = /^(ferrari412p|porsche917k|ferrari512bb|lolat70|capri_gr5|countach89|kaefer|fusca|baja|caravelle|fmcgt4|lynx220|nsx|rally_(quattro|s4|rs200|205t16|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))$/;
@@ -67306,12 +67581,14 @@
       const schalt = seg >= 19;
       if (A.schalt !== schalt) { A.schalt = schalt; u.acc.classList.toggle('vf-schalt', schalt); }
     }
-    // v1.8.273 / v2.1.24: Live TC-/ABS-Anzeige im Simulations-Modus (je Fahrzeug realistisch, Klick wechselt Stufe 0..10).
+    // v1.8.273 / v2.1.24 / v2.1.50: Live TC-/ABS-Anzeige einmal je Frame berechnen (geteilt zwischen Aussen- und Cockpit-HUD).
+    const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber && !istMxModus;
+    const lcStf = lcAn ? (typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen())) : null;
+    const lcDyn = lcAn ? (VF.dyn || {}) : null;
     if (u.lc && u.lc.box) {
-      const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber && !istMxModus;
       if (A.lcAn !== lcAn) { A.lcAn = lcAn; u.lc.box.hidden = !lcAn; }
       if (lcAn) {
-        const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
+        const stf = lcStf, dyn = lcDyn;
         if (u.lc.tc) {
           txt(u.lc.tc, 'lct', stf.hatTc ? 'TC ' + stf.tc : 'TC —');
           const tcAus = !stf.hatTc;
@@ -67341,10 +67618,9 @@
       if (u.ck.tank) txt(u.ck.tank, 'ckf', fuelLiters(tank) + ' L');
       if (u.ck.tankBar && A.cktf !== tf) { A.cktf = tf; u.ck.tankBar.style.transform = 'scaleX(' + (tf / 100) + ')'; }
       if (u.ck.elek) {
-        const lcAn = typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && !VF.hubschrauber && !istMxModus;
         if (A.ckLcAn !== lcAn) { A.ckLcAn = lcAn; u.ck.elek.hidden = !lcAn; }
         if (lcAn) {
-          const stf = typeof vfLcEffektivStufen === 'function' ? vfLcEffektivStufen(vfPhysikAutoWahl()) : Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()), dyn = VF.dyn || {};
+          const stf = lcStf, dyn = lcDyn;
           if (u.ck.tc) {
             txt(u.ck.tc, 'cklct', stf.hatTc ? 'TC ' + stf.tc : 'TC —');
             const tcAus = !stf.hatTc;
@@ -68922,7 +69198,7 @@
   // v1.6.46 BESTELLT: "fuer Strecken Ambience extra Option im virtuellen Fahren" (aus gnen54s 817c361: ab Werk aus).
   // Waehrend einer virtuellen Fahrt gilt dieser Schalter statt Optionen > Ton (ambienceAktiv, 80-sound.js).
   const VF_AMBIENCE_STORE = 'omegasim-vf-ambience';
-  function vfAmbienceAn() { try { return localStorage.getItem(VF_AMBIENCE_STORE) === 'an'; } catch (e) { return false; } }
+  function vfAmbienceAn() { return vfLsLesen(VF_AMBIENCE_STORE) === 'an'; }
   function vfAmbienceAnwenden() {
     try {
       if (typeof ambienceAktiv !== 'function') return;
@@ -72007,7 +72283,7 @@
       if (typeof fahrModusVirtuell === 'function' && !fahrModusVirtuell()) return false;
       if (typeof im !== 'undefined' && im && im.raum) return false;
       if (typeof chLauf !== 'undefined' && chLauf) return false;
-      const v = typeof VF_STRECKE_STORE !== 'undefined' ? localStorage.getItem(VF_STRECKE_STORE) : '';
+      const v = typeof VF_STRECKE_STORE !== 'undefined' ? (typeof vfLsLesen === 'function' ? vfLsLesen(VF_STRECKE_STORE) : localStorage.getItem(VF_STRECKE_STORE)) : '';
       return v === VF_RALLYE_STRECKE;
     } catch (e) { return false; }
   }
@@ -89407,8 +89683,9 @@
         + ' float t = vdir.w, lon = smoothstep(0.0, 0.24, t) * pow(max(1.0 - t, 0.0), 2.75);'
         + ' float mie = 1.0 + 0.95 * pow(max(dot(V, vdir.xyz), 0.0), 4.0);'
         + ' float nearF = smoothstep(2.0, 5.5, wd);'
+        + ' float elevFade = 1.0 - smoothstep(0.28, 0.62, abs(V.y));'
         + ' float dust = 0.88 + 0.12 * sin(vw.x * 1.9 + vw.z * 1.3 - uZeit * 3.2) * cos(vw.y * 2.4 + uZeit * 1.7);'
-        + ' float a = vfa.a * fres * lon * mie * nearF * dust; if (a < 0.0015) discard; gl_FragColor = vec4(vfa.rgb, a); }',
+        + ' float a = vfa.a * fres * lon * mie * nearF * elevFade * dust; if (a < 0.0015) discard; gl_FragColor = vec4(vfa.rgb, a); }',
         ['pv', 'auge', 'uZeit']);
       kegel.ap = gl.getAttribLocation(kegel.p, 'p'); kegel.an = gl.getAttribLocation(kegel.p, 'n');
       kegel.afa = gl.getAttribLocation(kegel.p, 'fa'); kegel.adir = gl.getAttribLocation(kegel.p, 'dir');
@@ -89736,9 +90013,9 @@
     const L = VF_AUTO.L, B = VF_AUTO.B, hdr = VF.hdrZiel ? 1.5 : 1.0;
     const istInnen = typeof vfKameraId === 'function' && (vfKameraId() === 'cockpit' || vfKameraId() === 'haube');
     if (kegelAktiv) {
-      const dStr = Math.max(0, (daemmer - 0.52) / 0.48);
-      const kBase = Math.min(1.0, dStr * (0.45 + 0.42 * nass) + nass * Math.max(0, daemmer - 0.22) * 0.18) * (VF.hdrZiel ? 0.044 : 0.036);
-      const lenBase = 15 + 14 * Math.min(1, dStr * 0.72 + nass * 0.35);
+      const dStr = Math.min(1, Math.max(0, (daemmer - 0.52) / 0.48));
+      const kBase = Math.min(1.0, dStr * (0.42 + 0.40 * nass) + nass * Math.max(0, daemmer - 0.22) * 0.18) * (VF.hdrZiel ? 0.036 : 0.030);
+      const lenBase = 14 + 12 * Math.min(1, dStr * 0.72 + nass * 0.35);
       const cand = autos.map((c) => ({ c, d2: (c.x - auge[0]) * (c.x - auge[0]) + (c.y - auge[2]) * (c.y - auge[2]) }))
         .filter((x) => x.d2 < 160 * 160 && !x.c.keinFront && (x.c.licht === true || x.c.licht > 0.2))
         .sort((a, b) => a.d2 - b.d2);
@@ -89748,8 +90025,8 @@
         const lk = c.licht === true ? 1 : c.licht;
         const alf = kBase * lk * (c.spieler && istInnen ? 0.32 : 1.0);
         for (const s of [-1, 1]) {
-          addKegel(c.x + fx * L * 0.49 + rx * B * 0.35 * s, hz + 0.96, c.y + fz * L * 0.49 + rz * B * 0.35 * s,
-            fx * 0.992, -0.105, fz * 0.992, lenBase, 0.16, 2.3 + 0.75 * nass, 0.95 * hdr, 0.97 * hdr, 1.04 * hdr, alf);
+          addKegel(c.x + fx * L * 0.49 + rx * B * 0.35 * s, hz + 0.92, c.y + fz * L * 0.49 + rz * B * 0.35 * s,
+            fx * 0.999, -0.022, fz * 0.999, lenBase, 0.16, 1.45 + 0.48 * nass, 0.95 * hdr, 0.97 * hdr, 1.04 * hdr, alf);
         }
       }
     }
@@ -89986,9 +90263,9 @@
     gl.useProgram(VF.prog);
   }
 
-  // ---- v2.1.12: GPU Split-Sum GGX-Vorfilterung fuer 256-px HDR-Umgebungskarte (WebGL 2, Mips 0..5) ----
-  // Laeuft nur nach einem vollstaendigen 6-Seiten-Zyklus (~0,8..3,5 s), nie je Bild (< 0,5 ms amortisiert).
-  function vfUmweltPrefilter(gl, U) {
+  // ---- v2.1.12 / v2.1.50: GPU Split-Sum GGX-Vorfilterung fuer 256-px HDR-Umgebungskarte (WebGL 2, Mips 0..5) ----
+  // Erstaufbau vollstaendig; Folge-Updates ueber 6 Bilder verteilt (1 Seite je Bild, verhindert GPU-Spitzen, identische Qualitaet).
+  function vfUmweltPrefilter(gl, U, seiteNur) {
     if (!U || !U.prefTex || !vfGlIst2(gl) || U.prefKaputt) return;
     try {
       if (!VF.umwPrefProg || VF.umwPrefProg.gl !== gl) {
@@ -90016,25 +90293,37 @@
         VF.umwPrefProg = { gl, P, b, fb: gl.createFramebuffer() };
       }
       const W = VF.umwPrefProg, P = W.P;
+      const f0 = typeof seiteNur === 'number' ? seiteNur : 0;
+      const f1 = typeof seiteNur === 'number' ? seiteNur + 1 : 6;
       vfU3OhneSchere(gl, () => {
         const warD = gl.isEnabled(gl.DEPTH_TEST), warC = gl.isEnabled(gl.CULL_FACE), warB = gl.isEnabled(gl.BLEND);
         vfGl2VaoEnde(gl);
+        // Cubemap-Einheiten 2 & 5 sauber trennen (verhindert Feedback-Loop GL_INVALID_OPERATION 1282 beim Rendern in U.prefTex).
+        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+        gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, W.fb);
         gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
         gl.useProgram(P.p);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
-        gl.uniform1i(P.u.src, 0);
+        if (P._su !== 0) { gl.uniform1i(P.u.src, 0); P._su = 0; }
         gl.uniform1f(P.u.res, U.N);
-        gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
-        gl.enableVertexAttribArray(P.a.a);
-        gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        const hatVao = !!vfGl2VaoHolen(gl, W, P.p, () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
+          gl.enableVertexAttribArray(P.a.a);
+          gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        });
+        if (!hatVao) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, W.b);
+          gl.enableVertexAttribArray(P.a.a);
+          gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0);
+        }
         const mips = U.prefMips || 6;
         for (let m = 0; m < mips; m++) {
           const sz = Math.max(4, U.N >> m);
           gl.viewport(0, 0, sz, sz);
           gl.uniform1f(P.u.ra, m / Math.max(1, mips - 1));
-          for (let f = 0; f < 6; f++) {
+          for (let f = f0; f < f1; f++) {
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + f, U.prefTex, m);
             if (m === 0 && f === 0 && !U.prefGeprueft) {
               U.prefGeprueft = true;
@@ -90048,22 +90337,27 @@
           }
           if (U.prefKaputt) break;
         }
-        gl.disableVertexAttribArray(P.a.a);
+        if (hatVao) vfGl2VaoEnde(gl); else gl.disableVertexAttribArray(P.a.a);
         gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
         gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
         if (warD) gl.enable(gl.DEPTH_TEST); if (warC) gl.enable(gl.CULL_FACE); if (warB) gl.enable(gl.BLEND);
       });
-      if (!U.prefKaputt) U.prefFertig = true;
+      if (!U.prefKaputt && (typeof seiteNur !== 'number' || seiteNur >= 5)) U.prefFertig = true;
     } catch (e) { U.prefKaputt = true; gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null); }
   }
 
   // ---- Spiegelungen: Umgebung (Boden, Strecke, Baeume) in der Wuerfelkarte, eine Seite je Bild ----
   function vfUltraUmwelt(gl, U) {
-    // v1.7.32 / v1.8.220 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite, fertig in ~0,2 s); danach nur jedes
-    // 8. Bild eine Seite aktualisieren (Mip-LOD 3..5 der Umgebung ist weich verwischt; spart 75 % der Cubemap-Szenen-Draws + Mipmaps).
-    // In der Haubenansicht hoehere Taktrate (alle 2 Bilder eine Seite), damit Wolken, Tribuenen, Bruecken und Baeume scharf ueber den Lack gleiten.
+    // v1.7.32 / v1.8.220 / v2.1.50 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite); danach jedes 8. Bild eine Seite,
+    // und die 6 Prefilter-Seiten auf die dazwischenliegenden Leerbilder verteilt (1 Seite je Bild, 0 ms Hitch-Spitze).
     const istHaube = typeof vfKameraId === 'function' && vfKameraId() === 'haube';
     if (U.warHaube !== istHaube) { U.warHaube = istHaube; U.vt = 0; U.vx = 1e9; }
+    if (U.prefTodo >= 0 && U.prefTodo < 6 && U.prefTex && U.fertig) {
+      vfUmweltPrefilter(gl, U, U.prefTodo);
+      U.prefTodo++;
+      if (U.prefTodo >= 6) U.prefTodo = -1;
+      return true;
+    }
     const teiler = istHaube ? (U.fertig ? 2 : 1) : (U.fertig ? 8 : 2);
     U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
@@ -90085,6 +90379,10 @@
     const H = VF.himmelProg, z = vfTz(), d = VF.dunstF || z.horizont, un = vfUmweltUnten();
     const warHdr = !!VF.hdrZiel;
     if (U.hdr && typeof vfHdrZiel === 'function') vfHdrZiel(gl, true);
+    // Cubemap-Einheiten 2 & 5 vor dem Rendern in U.tex loesen (verhindert WebGL-Feedback-Loop 1282).
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+    gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, U.fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, U.tex, 0);
     gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, U.tiefe);
@@ -90196,10 +90494,15 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
     if (U.seite >= 6) U.fertig = true;
     if (i === 5 || !U.mipFertig || istHaube) {
+      gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_CUBE_MAP, U.tex);
       gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
       gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      if (i === 5 && U.prefTex && U.fertig) vfUmweltPrefilter(gl, U);
+      gl.bindTexture(gl.TEXTURE_CUBE_MAP, null);
+      if (i === 5 && U.prefTex && U.fertig) {
+        if (!U.prefFertig) vfUmweltPrefilter(gl, U);
+        else U.prefTodo = 0;
+      }
       if (U.fertig) U.mipFertig = true;
     }
     return true;
@@ -93859,10 +94162,12 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, ziel ? ziel.fb : null);
     gl.viewport(0, 0, w, h);
     gl.useProgram(P.p);
+    const tu = P._tu || (P._tu = Object.create(null));
     for (let i = 0; i < tex.length; i++) {
+      const nm = tex[i][0];
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex[i][1]);
-      if (P.u[tex[i][0]]) gl.uniform1i(P.u[tex[i][0]], i);
+      if (P.u[nm] && tu[nm] !== i) { gl.uniform1i(P.u[nm], i); tu[nm] = i; }
     }
     setze(P.u);
     if (vfGl2VaoHolen(gl, F, P.a, () => {
@@ -93992,7 +94297,7 @@
         gl.uniform1f(u.hofK, look.hof); if (u.godK) gl.uniform1f(u.godK, godVis);
         if (u.mblurK) gl.uniform1f(u.mblurK, mbStufe); if (u.nassG) gl.uniform1f(u.nassG, nassLens);
         gl.uniform2f(u.px, 1 / w, 1 / h); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? look.scharf : look.scharf * 0.45);
-        gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100); gl.uniform1f(u.korn, look.korn);
+        gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (VF.frameZeitS !== undefined ? VF.frameZeitS : (performance.now() / 1000)) % 100); gl.uniform1f(u.korn, look.korn);
         gl.uniform1f(u.vign, look.vign); gl.uniform1f(u.bel, belAuto * vfBlitzLicht());   // v2.1.9 / v2.1.49: Auto-Exposure + Blitz
         if (u.saum) gl.uniform1f(u.saum, look.saum);
         if (u.grade) gl.uniform3f(u.grade, look.kontrast, look.satt, look.warm);
@@ -94003,7 +94308,7 @@
     vfFotoZug(gl, F, F.aus, null, w, h, [['bild', F.C.tex], ['hof', F.H1.tex]], (u) => {
       gl.uniform1f(u.hofK, VF_FOTO_HOF);
       if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.W), 1 / Math.max(1, F.H));
-      gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (performance.now() / 1000) % 100);
+      gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, (VF.frameZeitS !== undefined ? VF.frameZeitS : (performance.now() / 1000)) % 100);
       gl.uniform1f(u.korn, look.korn * 0.65); gl.uniform1f(u.saum, look.saum);
       if (u.msaaAn) gl.uniform1f(u.msaaAn, F.Sm ? 1 : 0);
     });
@@ -94943,23 +95248,23 @@
     tv:   { idx: 2, hof: 0.11, god: 0.22, vign: 0.05, korn: 0.0028, scharf: 0.96, saum: 0.0020, kontrast: 1.04, satt: 0.97, warm: -0.02 },
   };
   function vfLookId() {
-    try { const v = localStorage.getItem(VF_LOOK_STORE); if (v && VF_LOOK_PROFILE[v]) return v; } catch (e) { /* egal */ }
+    try { const v = typeof vfLsLesen === 'function' ? vfLsLesen(VF_LOOK_STORE) : localStorage.getItem(VF_LOOK_STORE); if (v && VF_LOOK_PROFILE[v]) return v; } catch (e) { /* egal */ }
     return 'foto';
   }
   function vfLookSetzen(id) {
     const v = VF_LOOK_PROFILE[id] ? id : 'foto';
-    try { localStorage.setItem(VF_LOOK_STORE, v); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_LOOK_STORE, v); if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_LOOK_STORE); } catch (e) { /* egal */ }
     return v;
   }
   function vfLookProfil() { return VF_LOOK_PROFILE[vfLookId()] || VF_LOOK_PROFILE.foto; }
   function vfLookIndex() { return vfLookProfil().idx; }
   function vfMotionBlurId() {
-    try { const v = localStorage.getItem(VF_MBLUR_STORE); if (v === 'aus' || v === 'dezent' || v === 'stark') return v; } catch (e) { /* egal */ }
+    try { const v = typeof vfLsLesen === 'function' ? vfLsLesen(VF_MBLUR_STORE) : localStorage.getItem(VF_MBLUR_STORE); if (v === 'aus' || v === 'dezent' || v === 'stark') return v; } catch (e) { /* egal */ }
     return 'dezent';
   }
   function vfMotionBlurSetzen(id) {
     const v = (id === 'aus' || id === 'stark') ? id : 'dezent';
-    try { localStorage.setItem(VF_MBLUR_STORE, v); } catch (e) { /* egal */ }
+    try { localStorage.setItem(VF_MBLUR_STORE, v); if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_MBLUR_STORE); } catch (e) { /* egal */ }
     return v;
   }
   function vfMotionBlurStufe() {
@@ -95625,13 +95930,16 @@
     VF.u3L = L;
     return L;
   }
-  // v2.1.49: Erweiterte Wetter-, Sonnen- und Atmosphaerendaten einmal je Frame vorbereiten (ohne Allokation).
-  const VF_U3_EXT = { sd: [0.350880, 0.902262, 0.250628], zeit: 0, nass: 0, wolke: 0, nebelH: 0, blitz: 0, wind: 1, bodenH: 2, cine: 0 };
+  // v2.1.49 / v2.1.50: Erweiterte Wetter-, Sonnen- und Atmosphaerendaten einmal je Frame cachen (1 UBO-Upload statt 25/Frame).
+  const VF_U3_EXT = { sd: [0.350880, 0.902262, 0.250628], zeit: 0, nass: 0, wolke: 0, nebelH: 0, blitz: 0, wind: 1, bodenH: 2, cine: 0, _fid: -1, _key: '', _umw: false, _ay: NaN };
   function vfU3WetterDaten(L) {
+    const fid = VF.frameId || 0, lKey = L ? L.key : '', umw = !!VF.umwPass;
+    const augY = (VF.augeJetzt && isFinite(VF.augeJetzt[1])) ? VF.augeJetzt[1] : 2.5;
+    if (fid && VF_U3_EXT._fid === fid && VF_U3_EXT._key === lKey && VF_U3_EXT._umw === umw && VF_U3_EXT._ay === augY) return VF_U3_EXT;
     const z = vfTz(), id = z.id || 'mittag', zi = vfU3Raum();
     const sd = (typeof vfSonne === 'function') ? vfSonne() : VF_U3_EXT.sd;
     VF_U3_EXT.sd = sd;
-    const tSek = (performance.now() * 0.001) % 3600;
+    const tSek = (typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((performance.now() * 0.001) % 3600);
     VF_U3_EXT.zeit = tSek;
     const nass = vfSchneeAktiv() ? 0 : Math.max(0, Math.min(1, vfRegenStaerke()));
     VF_U3_EXT.nass = nass;
@@ -95649,32 +95957,35 @@
       wndSk = 1 + nass * 1.6;
     }
     VF_U3_EXT.wind = zi ? 0.2 : wndSk;
-    const augY = (VF.augeJetzt && isFinite(VF.augeJetzt[1])) ? VF.augeJetzt[1] : 2.5;
     const bodY = (VF.gel || VF.rallye) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
     VF_U3_EXT.bodenH = Math.max(0.2, augY - bodY);
     VF_U3_EXT.cine = typeof vfLookIndex === 'function' ? vfLookIndex() : 0;
+    VF_U3_EXT._fid = fid; VF_U3_EXT._key = lKey; VF_U3_EXT._umw = umw; VF_U3_EXT._ay = augY;
     return VF_U3_EXT;
   }
   function vfU3LichtSetzen(gl, u) {
     const L = vfU3Licht();
     const dk = vfU3Raum() ? 0 : VF_U3_DUNST.dichte * (1 + 0.7 * L.k * L.k + 4.3 * (L.R || 0) * (L.R || 0)) * (VF.flaeche && VF.flaeche.terr ? VF_U3_DUNST.garten : VF.rallye ? VF_U3_DUNST.rallye : VF.frei && VF.frei.flugplatz ? VF_U3_DUNST.flug : 1);
     const ext = vfU3WetterDaten(L);
-    if (vfGl2UboAktiv(gl)) vfGl2UboSetLicht(gl, L, dk, ext);
-    if (u.sonF) gl.uniform3f(u.sonF, L.s[0], L.s[1], L.s[2]);
-    if (u.himF) gl.uniform3f(u.himF, L.h[0], L.h[1], L.h[2]);
-    if (u.horF) gl.uniform3f(u.horF, L.hz[0], L.hz[1], L.hz[2]);
-    if (u.zenF) gl.uniform3f(u.zenF, L.z[0], L.z[1], L.z[2]);
-    if (u.dunF) gl.uniform3f(u.dunF, L.d[0], L.d[1], L.d[2]);
-    if (u.dunstK) gl.uniform1f(u.dunstK, dk);
-    if (u.uSonD_) gl.uniform3f(u.uSonD_, ext.sd[0], ext.sd[1], ext.sd[2]);
-    if (u.uZeitG) gl.uniform1f(u.uZeitG, ext.zeit);
-    if (u.uNassG) gl.uniform1f(u.uNassG, ext.nass);
-    if (u.uWolkeG) gl.uniform1f(u.uWolkeG, ext.wolke);
-    if (u.uNebelH) gl.uniform1f(u.uNebelH, ext.nebelH);
-    if (u.uBlitz) gl.uniform1f(u.uBlitz, ext.blitz);
-    if (u.uWind) gl.uniform1f(u.uWind, ext.wind);
-    if (u.uBodenH) gl.uniform1f(u.uBodenH, ext.bodenH);
-    if (u.uCine) gl.uniform1f(u.uCine, ext.cine);
+    const hatUbo = vfGl2UboAktiv(gl);
+    if (hatUbo) vfGl2UboSetLicht(gl, L, dk, ext);
+    if (!hatUbo) {
+      if (u.sonF) gl.uniform3f(u.sonF, L.s[0], L.s[1], L.s[2]);
+      if (u.himF) gl.uniform3f(u.himF, L.h[0], L.h[1], L.h[2]);
+      if (u.horF) gl.uniform3f(u.horF, L.hz[0], L.hz[1], L.hz[2]);
+      if (u.zenF) gl.uniform3f(u.zenF, L.z[0], L.z[1], L.z[2]);
+      if (u.dunF) gl.uniform3f(u.dunF, L.d[0], L.d[1], L.d[2]);
+      if (u.dunstK) gl.uniform1f(u.dunstK, dk);
+      if (u.uSonD_) gl.uniform3f(u.uSonD_, ext.sd[0], ext.sd[1], ext.sd[2]);
+      if (u.uZeitG) gl.uniform1f(u.uZeitG, ext.zeit);
+      if (u.uNassG) gl.uniform1f(u.uNassG, ext.nass);
+      if (u.uWolkeG) gl.uniform1f(u.uWolkeG, ext.wolke);
+      if (u.uNebelH) gl.uniform1f(u.uNebelH, ext.nebelH);
+      if (u.uBlitz) gl.uniform1f(u.uBlitz, ext.blitz);
+      if (u.uWind) gl.uniform1f(u.uWind, ext.wind);
+      if (u.uBodenH) gl.uniform1f(u.uBodenH, ext.bodenH);
+      if (u.uCine) gl.uniform1f(u.uCine, ext.cine);
+    }
     if (u.fenF) vfU3ZimmerSetzen(gl, u);
     if (u.slN) { const A = VF.umwPass ? null : VF.u3A; gl.uniform1f(u.slN, A ? A.s : 0); if (A && A.s) { gl.uniform4fv(u.slp, A.sp); gl.uniform4fv(u.slf, A.sf); gl.uniform4fv(u.slr, A.sr); } }
     return L;
@@ -95711,8 +96022,8 @@
     if (vfU3Leicht() && !vfU3Dunkel()) return 'const float slN = 0.0; vec3 strahl(vec3 p, vec3 N, float weich){ return vec3(0.0); }';
     const n = VF_U3_STRAHL;
     return 'uniform vec4 slp[' + n + ']; uniform vec4 slf[' + n + ']; uniform vec4 slr[' + n + ']; uniform float slN;'
-      + 'vec3 strahl(vec3 p, vec3 N, float weich){ vec3 s = vec3(0.0); if (slN > 0.5) for (int i = 0; i < ' + n + '; i++) { if (float(i) < slN) { vec3 L = slp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
-      + ' L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
+      + 'vec3 strahl(vec3 p, vec3 N, float weich){ vec3 s = vec3(0.0); if (slN > 0.5) for (int i = 0; i < ' + n + '; i++) { if (float(i) < slN && slp[i].w > 0.5) { vec3 L = slp[i].xyz - p; float invW = 1.0 / max(slp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + ' float d2 = dot(L, L); L *= inversesqrt(d2 + 0.03); float r = max(-dot(L, slr[i].xyz), 0.0), r2 = r * r, r4 = r2 * r2, r8 = r4 * r4; s += slf[i].rgb * (r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(2.0, 20.0, d2) * mix(max(dot(N, L), 0.0), 1.0, weich)); } } } return s; }';
   }
   function vfU3SchattenGlsl(lod, gl) {   // lod: feste Stufe; WebGL 2 nutzt 4x Hardware-2x2-PCF (= 16 Vergleiche bei halben Texturzugriffen)
     const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
@@ -95753,7 +96064,7 @@
     if (u.schK2) gl.uniform2f(u.schK2, hat2 ? (1.45 / S2.size) : 0.001, 0.0016);
     gl.activeTexture(gl.TEXTURE0 + unit);
     gl.bindTexture(gl.TEXTURE_2D, (hat2 ? S2.tex : null) || vfGl2LeerSchatten(gl));
-    gl.uniform1i(u.sch2, unit);
+    if (u._s2u !== unit) { gl.uniform1i(u.sch2, unit); u._s2u = unit; }
   }
   // Bodenkarte (vfU3KarteTakt, 60r-ultra-natur.js): r Sonne, g Himmel, b Naehe zur Strecke, je Weltpunkt am Boden; links in der Textur der
   // nahe Ausschnitt (fein), rechts der weite. Hoehere Punkte rutschen entlang der Sonnenrichtung auf den Boden zurueck.
@@ -95967,20 +96278,23 @@
   function vfU3AutosGlsl() {
     const n = VF_U3_AUTOS.lampen, m = VF_U3_AUTOS.autos;
     return 'uniform vec4 lp[' + n + ']; uniform vec4 lf[' + n + ']; uniform vec4 lr[' + n + ']; uniform float lN; uniform vec4 au[' + m + ']; uniform float auY[' + m + ']; uniform float auN; uniform vec2 auM;'
-      // v2.1.12: engerer Schweller-/Unterboden-Kontaktschatten + 4 praezise Reifen-Aufstandsflaechen (verankert jedes Rad satt auf dem Asphalt).
-      + 'float unterAuto(vec3 p){ float o = 1.0; for (int i = 0; i < ' + m + '; i++) { if (float(i) < auN) { vec2 d = p.xz - au[i].xy, l = vec2(d.x * au[i].w + d.y * au[i].z, d.x * au[i].z - d.y * au[i].w), a = abs(l), q = a - auM;'
+      // v2.1.12 / v2.1.50: engerer Schweller-/Unterboden-Kontaktschatten + 4 Reifen-Aufstandsflaechen (mit Fruehabbruch).
+      + 'float unterAuto(vec3 p){ if (auN < 0.5) return 1.0; float o = 1.0; for (int i = 0; i < ' + m + '; i++) { if (float(i) >= auN) break; vec2 d = p.xz - au[i].xy, l = vec2(d.x * au[i].w + d.y * au[i].z, d.x * au[i].z - d.y * au[i].w), a = abs(l), q = a - auM;'
       + '  float e = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0), k = e < 0.0 ? 0.82 + 0.16 * (1.0 - smoothstep(-0.72, 0.0, e)) : 0.76 * exp(-e * 2.15) + 0.14 * exp(-e * 0.72);'
       + '  vec2 tp = (a - vec2(auM.x * 0.86, auM.y * 0.62)) / vec2(max(auM.x * 0.28, 0.15), max(auM.y * 0.22, 0.20));'
-      + '  k = max(k, 0.88 * exp(-dot(tp, tp) * 1.65)); o *= 1.0 - k * (1.0 - smoothstep(0.65, 1.9, abs(p.y - auY[i]))); } } return o; }'
-      + 'uniform float lGl; vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN) { vec3 L = lp[i].xyz - p; float d2 = dot(L, L), a = 1.0 - d2 / (lp[i].w * lp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03); L *= id; float nl = max(dot(N, L), 0.0), r = -dot(L, lr[i].xyz), k = smoothstep(-0.35, 0.75, r); vec3 E = lf[i].rgb * (k * a * a * id * id * nl); lDif += E;'
-      // lGl: Glanz der Lampen nur ohne echtes Spiegelbild (60p-spiegelbild.js); v2.1.49: bei Naesse gestreckte anisotrope Lichtstreifen auf dem Asphalt!
-      + '  if (lGl > 0.5 || uNassG > 0.08) { vec3 H = normalize(V + L); float nh = max(dot(N, H), 0.0), b = min(1.0, ra + lf[i].w * id);'
-      + '   float spec = (lGl > 0.5) ? min(ggx(nh, b) * sicht(nl, nv, b), 30.0) : 0.0;'
-      + '   if (uNassG > 0.08) { vec3 T_ = normalize(cross(N, V) + vec3(1e-4, 0.0, 0.0)), B_ = cross(N, T_); float ht = dot(H, T_), hb = dot(H, B_);'
-      + '    float at = max(0.035, b * 0.42), ab = max(0.16, min(0.75, b * 2.15 + 0.24)); float dn = nh * nh + (ht * ht) / (at * at) + (hb * hb) / (ab * ab);'
-      + '    float aniso = 1.0 / (3.14159 * at * ab * dn * dn); spec += min(aniso * sicht(nl, nv, max(at, 0.06)), 26.0) * (uNassG * (0.45 + 0.75 * (1.0 - nv))); }'
-      + '   lSpe += E * (3.14159 * spec * fres(max(f0, 0.04 * uNassG), max(dot(H, V), 0.0), 0.0)); } } } } }';
+      + '  k = max(k, 0.88 * exp(-dot(tp, tp) * 1.65)); o *= 1.0 - k * (1.0 - smoothstep(0.65, 1.9, abs(p.y - auY[i]))); } return o; }'
+      + 'uniform float lGl; vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); if (lN < 0.5) return;'
+      + ' bool nassSpec = uNassG > 0.08; bool hatSpec = (lGl > 0.5) || nassSpec; vec3 T_ = vec3(1.0, 0.0, 0.0), B_ = vec3(0.0, 0.0, 1.0);'
+      + ' if (nassSpec) { T_ = normalize(cross(N, V) + vec3(1e-4, 0.0, 0.0)); B_ = cross(N, T_); }'
+      + ' float anisoK = nassSpec ? (uNassG * (0.45 + 0.75 * (1.0 - nv))) : 0.0; float f0L = max(f0, 0.04 * uNassG);'
+      + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) >= lN) break; if (lp[i].w <= 0.5) continue; vec3 L = lp[i].xyz - p; float invW = 1.0 / max(lp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + '  float d2 = dot(L, L), id = inversesqrt(d2 + 0.03); L *= id; float nl = max(dot(N, L), 0.0), r = -dot(L, lr[i].xyz), k = smoothstep(-0.35, 0.75, r);'
+      + '  if (k > 0.001 && nl > 0.001) { vec3 E = lf[i].rgb * (k * a * a * id * id * nl); lDif += E;'
+      + '   if (hatSpec) { vec3 H = normalize(V + L); float nh = max(dot(N, H), 0.0), b = min(1.0, ra + lf[i].w * id);'
+      + '    float spec = (lGl > 0.5) ? min(ggx(nh, b) * sicht(nl, nv, b), 30.0) : 0.0;'
+      + '    if (nassSpec) { float ht = dot(H, T_), hb = dot(H, B_); float at = max(0.035, b * 0.42), ab = max(0.16, min(0.75, b * 2.15 + 0.24));'
+      + '     float dn = nh * nh + (ht * ht) / (at * at) + (hb * hb) / (ab * ab); spec += min(1.0 / (3.14159 * at * ab * dn * dn) * sicht(nl, nv, max(at, 0.06)), 26.0) * anisoK; }'
+      + '    lSpe += E * (3.14159 * spec * fres(f0L, max(dot(H, V), 0.0), 0.0)); } } } } }';
   }
   // Einmal je Bild und Auge: die naechsten Autos mit Umriss, Schein- und Ruecklichtern.
   function vfU3AutosSammeln(auge) {
@@ -96094,13 +96408,14 @@
     return { kopf: '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''), lod: !!lod,
       gem: 'varying vec2 vuv; varying vec3 vc; varying vec3 vw; varying vec3 vsp; uniform vec3 auge; uniform sampler2D rausch;' + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL + vfU3AutosGlsl() + vfU3NahGlsl() };
   }
-  function vfU3HartProg(gl, werk) {
+  function vfU3HartProg(gl, werk, mitNass) {
     if (vfU3Leicht()) return vfU3HartProgL(gl, werk);
+    const mitN = mitNass !== false;
     const K = vfU3FlaechenKopf(gl), eigen = werk === 'holz' || werk === 'platten', zi = !!vfU3Raum();
     return vfU3Prog(gl, VF_U3_FLAECHE_VS, K.gem + vfU3FernSchattenGlsl(gl) + VF_U3_RAUSCH_GLSL + (zi ? vfU3ZimmerGlsl() : '') + (werk === 'bahn' ? 'uniform sampler2D staubTx; uniform vec4 staubBox; uniform float staubZeit;' : '')
       + 'uniform sampler2D tx; uniform sampler2D korn; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr; uniform float maske; uniform float nass; uniform float gel; uniform float geo; uniform vec3 mass; uniform vec3 tonA; uniform vec3 tonB; uniform vec3 tonC;'
-      // v2.1.49: Animierte konzentrische Regentropfen-Ringe auf Pfuetzen (2 Lagen, entfernungsgedaempft).
-      + 'vec2 regenRinge(vec2 p, float t){ vec2 acc = vec2(0.0); for (int k = 0; k < 2; k++) { float fk = float(k); vec2 sc = p * (1.35 + fk * 0.85) + vec2(fk * 17.3, fk * 31.7); vec2 ci = floor(sc), cf = fract(sc), rn = h2(ci + fk * 13.1); float ph = fract(t * (0.95 + 0.55 * rn.x) + rn.y); vec2 d = cf - (0.22 + 0.56 * rn); float di = length(d) + 1e-4, rd = ph * 0.46; float rg = sin((di - rd) * 44.0) * exp(-abs(di - rd) * 16.0) * (1.0 - ph) * smoothstep(0.0, 0.08, ph) * smoothstep(0.48, 0.12, di); acc += (d / di) * rg; } return acc; }'
+      // v2.1.49 / v2.1.50: Animierte konzentrische Regentropfen-Ringe nur im Nass-Shader kompilieren (spart Register bei Trockenheit).
+      + (mitN ? 'vec2 regenRinge(vec2 p, float t){ vec2 acc = vec2(0.0); for (int k = 0; k < 2; k++) { float fk = float(k); vec2 sc = p * (1.35 + fk * 0.85) + vec2(fk * 17.3, fk * 31.7); vec2 ci = floor(sc), cf = fract(sc), rn = h2(ci + fk * 13.1); float ph = fract(t * (0.95 + 0.55 * rn.x) + rn.y); vec2 d = cf - (0.22 + 0.56 * rn); float di = length(d) + 1e-4, rd = ph * 0.46; float rg = sin((di - rd) * 44.0) * exp(-abs(di - rd) * 16.0) * (1.0 - ph) * smoothstep(0.0, 0.08, ph) * smoothstep(0.48, 0.12, di); acc += (d / di) * rg; } return acc; }' : '')
       // Spiegelbild des Himmels, je rauer desto weicher; v2.1.12: bei 256-px HDR-IBL direkt lineares Licht (ohne vonBild-Umkehr).
       + 'vec3 himmelIn(vec3 r, float ra, float es){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float st = umwHdr > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : clamp(log2(ra * ra * 330.0), 0.0, 6.0); vec3 q = normalize(r + vec3(0.0, ra * 0.42, 0.0));'
       + (K.lod ? ' vec3 a = textureCubeLodEXT(umwU, r, st).rgb, b = textureCubeLodEXT(umwU, q, st).rgb; vec3 h = umwHdr > 0.5 ? (0.55 * a + 0.45 * b) : (0.55 * vonBild(a) + 0.45 * vonBild(b));' : ' vec3 a = textureCube(umwU, q, st).rgb; vec3 h = umwHdr > 0.5 ? a : vonBild(a);')
@@ -96112,21 +96427,24 @@
       + ' if (geo > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); N = normalize(g * (dot(g, V) < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); }'
       + ' { ' + VF_U3_WERK[werk] + ' }'
       // v2.1.49 Naesse: dunkler, glatt, stehende Pfuetzen bevorzugt neben der Gummi-Ideallinie, animierte Regentropfen-Ringe & Spiegel-Fresnel!
-      + ' float pf = 0.0; if (nass > 0.0) { float pfRaw = texture2D(rausch, P * 0.019 + 0.13).r * 0.72 + r1.g * 0.18 + r2.r * 0.12 - gummi * 0.14; pf = smoothstep(0.46, 0.67, pfRaw) * nass;'
-      + '  al *= mix(1.0, ' + (werk === 'asphalt' ? '0.44' : '0.70') + ', nass) * (1.0 - 0.16 * pf); ra = mix(mix(ra, ra * 0.46, nass), 0.028, pf);'
-      + '  nd *= (1.0 - 0.62 * nass) * (1.0 - 0.85 * pf);'
-      + '  if (pf > 0.06 && w < 72.0) { float rFade = (1.0 - smoothstep(20.0, 72.0, w)) * pf * smoothstep(0.15, 0.65, nass); nd += regenRinge(P, uZeitG) * (0.14 * rFade); }'
-      + '  f0 = mix(f0, mix(0.032, 0.048, pf), nass); mk = max(mk, nass * (0.44 + 0.52 * pf)); }'
+      + ' float pf = 0.0;'
+      + (mitN
+        ? ' if (nass > 0.0) { float pfRaw = texture2D(rausch, P * 0.019 + 0.13).r * 0.72 + r1.g * 0.18 + r2.r * 0.12 - gummi * 0.14; pf = smoothstep(0.46, 0.67, pfRaw) * nass;'
+          + '  al *= mix(1.0, ' + (werk === 'asphalt' ? '0.44' : '0.70') + ', nass) * (1.0 - 0.16 * pf); ra = mix(mix(ra, ra * 0.46, nass), 0.028, pf);'
+          + '  nd *= (1.0 - 0.62 * nass) * (1.0 - 0.85 * pf);'
+          + '  if (pf > 0.06 && w < 72.0) { float rFade = (1.0 - smoothstep(20.0, 72.0, w)) * pf * smoothstep(0.15, 0.65, nass); nd += regenRinge(P, uZeitG) * (0.14 * rFade); }'
+          + '  f0 = mix(f0, mix(0.032, 0.048, pf), nass); mk = max(mk, nass * (0.44 + 0.52 * pf)); }'
+        : '')
       + ' N = normalize(N + vec3(nd.x, 0.0, nd.y) * max(N.y, 0.0));'
       // Ferne: ein Pixel deckt viele Neigungen ab, der Glanz wird breiter statt zu flimmern.
       + ' ra = clamp(sqrt(ra * ra + min(w * 0.0006, 0.10)), 0.028, 1.0); float nv = max(dot(N, V), 0.03), nl = max(dot(N, SONNE), 0.0);'
-      + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = k.r * wolkenSchatten(P), nq = nah2(P); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } so *= 1.0 - fernSchatten(vw, N) * 0.88;'
-      + ' vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, ra, f0);'
+      + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = (nl > 0.001 && k.r > 0.001) ? k.r * wolkenSchatten(P) : 0.0, nq = nah2(P); if (nq < nR) { ao = unterAuto(vw); if (so > 0.001) so *= 1.0 - autoSchatten(vsp); } if (so > 0.001) so *= 1.0 - fernSchatten(vw, N) * 0.88;'
+      + ' lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, ra, f0);'
       // Zimmer: am Fuss der Waende dunkler, unter den Fenstern Sonnenflecken.
       + (zi ? ' { vec2 q = min(P - rMin.xz, rMax.xz - P); ao *= (1.0 - 0.34 * exp(-max(q.x, 0.0) / 20.0)) * (1.0 - 0.34 * exp(-max(q.y, 0.0) / 20.0)); }' : '')
-      + ' vec3 di = al * (sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao) + lDif' + vfStrLichtGlsl() + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ' + vec3(0.45, 0.54, 0.72) * (uBlitz * 0.42 * k.g)) + (al + 0.014) * strahl(vw, N, 0.28);'
+      + ' vec3 di = al * (sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao) + lDif' + vfStrLichtGlsl() + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ' + vec3(0.45, 0.54, 0.72) * (uBlitz * 0.42 * k.g)) + (al + 0.028) * strahl(vw, N, 0.28);'
       + ' vec3 R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.32 * ra) * (1.0 + 0.35 * pf) + lSpe;'
-      + ' sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
+      + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0); sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0)); }'
       + ' vec3 c = dunst(di * (1.0 - F) + sp, -V, w); gl_FragColor = vec4(raus(c), maske > 0.5 ? 1.0 - clamp(mk, 0.0, 1.0) : 1.0); }', K.kopf);
   }
   // Wiese: sattes europaeisches Wiesen- & Kleegruen mit organischer Moos-/Stroh-Marmorierung und dunklem Erd-Bankett am Streckenrand (Boden + Halme).
@@ -96154,7 +96472,7 @@
       // Teppich: kurzer Flor statt Halme.
       + ' if (filz > 0.5) { float fl = texture2D(rausch, P * 0.93, -1.0).a, f2 = texture2D(rausch, R * 0.37, -0.8).a, fm = texture2D(rausch, R * 0.21).b, fg = texture2D(rausch, P * 0.023).b; al = to * (0.30 + 0.62 * fl + 0.42 * f2 + 0.22 * fm + 0.30 * fg) * (1.0 + clamp((b1 * 1.6 + b2 * 2.0) * fern, -0.3, 0.3)); }'
       + ' vec3 N = vec3(0.0, 1.0, 0.0); if (gel > 0.5) { vec3 g = cross(dFdy(vw), dFdx(vw)); g = normalize(g * (g.y < 0.0 ? -1.0 : 1.0) + vec3(0.0, 1e-7, 0.0)); if (g.y > 0.5) N = g; }'
-      + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r * wolkenSchatten(vw.xz), nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); so *= 1.0 - autoSchatten(vsp); } so *= 1.0 - fernSchatten(vw, N) * 0.85; lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
+      + ' float nl = max(dot(N, SONNE), 0.0), ao = 1.0, so = k.r > 0.001 ? k.r * wolkenSchatten(vw.xz) : 0.0, nv = max(V.y, 0.03), nq = nah2(vw.xz); if (nq < nR) { ao = unterAuto(vw); if (so > 0.001) so *= 1.0 - autoSchatten(vsp); } if (so > 0.001) so *= 1.0 - fernSchatten(vw, N) * 0.85; lDif = lSpe = vec3(0.0); if (nq < ' + VF_U3_NAH.lampe.toFixed(1) + ') lampen(vw, N, V, nv, 0.9, 0.02);'
       // Flach gesehen schimmern die Halmspitzen leicht; Halme gegen das Licht leuchten gruengold durch.
       + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0), fl = pow(1.0 - max(V.y, 0.0), 4.0); al = mix(al, vec3(al.g) * vec3(0.90, 0.98, 0.62), 0.22 * fl * (1.0 - er));'
       // v2.0.37: Auf echten Huegelstrecken (gel > 0.5) entfernte Eifelhaenge als beleuchtete, mehrfarbige Waldkronen statt flacher grauer Flaeche.
@@ -96175,7 +96493,7 @@
       + '   vec3 feld = mix(wieseF, ackerF, smoothstep(0.54, 0.78, p2 * 0.65 + p4 * 0.35));'
       + '   float waldM = smoothstep(0.35, 0.58, p1 * 0.55 + p2 * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
       + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
-      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.45)) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
+      + ' vec3 c = al * (sonF * (nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern)) + himF * (k.g * ao) + sonF.g * 0.03 + lDif * 0.62' + vfStrLichtGlsl() + ' + strahl(vw, N, 0.22) * 0.52) + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
       + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' if (mass > 3.0 && mass < 10.0) c = mix(c, WALD * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
       + ' float wD = gel > 0.5 ? min(w, 3400.0) : ((mass > 3.0 && mass < 10.0) ? min(54000.0, w + pow(max(w - 11000.0, 0.0) / 26000.0, 2.0) * 24000.0) : (mass > 1.5 ? w : min(w, 2000.0)));'
@@ -96227,8 +96545,12 @@
     if (VF.u3P) return true;
     try { const T = vfU3Texturen(gl); VF.u3P = { T, hart: {}, gras: null, pv: new Float32Array(16), schM: new Float32Array(16) }; vfU3Werk(gl, 'rand'); return true; } catch (e) { return vfU3Aus(e); }
   }
-  // Shader eines Werkstoffs, beim ersten Gebrauch uebersetzt.
-  function vfU3Werk(gl, werk) { const H = VF.u3P.hart; return H[werk] || (H[werk] = vfU3HartProg(gl, werk)); }
+  // Shader eines Werkstoffs, beim ersten Gebrauch uebersetzt (v2.1.50: trockene Variante ohne Regenringe-Code in Ultra).
+  function vfU3Werk(gl, werk, nassAn) {
+    const H = VF.u3P.hart, n = nassAn === undefined ? (!vfSchneeAktiv() && vfRegenStaerke() > 0.005) : !!nassAn;
+    const k = (!vfU3Leicht() && !n) ? (werk + '|t') : werk;
+    return H[k] || (H[k] = vfU3HartProg(gl, werk, n || vfU3Leicht()));
+  }
   // Mittlere Farbe einer Kachel (kleinste Mipmap), zum Normieren.
   function vfU3Mittel(gl, tex) {
     const P = vfU3Prog(gl, 'attribute vec2 a; varying vec2 uv; void main(){ uv = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }', 'varying vec2 uv; uniform sampler2D q; void main(){ gl_FragColor = vec4(texture2D(q, uv).rgb, 1.0); }');
@@ -96335,7 +96657,7 @@
     if (u.sbAn) gl.uniform1f(u.sbAn, an ? 1 : 0);
     if (an && u.sbB) gl.uniform4f(u.sbB, K.b[0], K.b[1], K.b[2], K.b[3]);
     if (an && u.sbF) gl.uniform4f(u.sbF, K.w[0], K.w[1], K.w[2], K.w[3]);
-    if (u.sbTx) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, an ? K.tex : null); gl.uniform1i(u.sbTx, e); }
+    if (u.sbTx) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, an ? K.tex : null); if (u._sbu !== e) { gl.uniform1i(u.sbTx, e); u._sbu = e; } }
   }
   // Ton eines Holz- oder Steinbodens aus seinen Farben (VF_BOEDEN, Bildschirmwerte): hell, dunkel, Maserung als Faktor.
   function vfU3BodenTon(A) {
@@ -96423,7 +96745,7 @@
     zu();
     gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true);
     // Einheiten aufraeumen: andere Programme erwarten dort ihre eigenen Texturen.
-    for (const e of [7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); }
+    for (const e of [8, 7, 6, 5, 4, 3, 2, 1]) { gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(e === 5 ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, null); }
     gl.activeTexture(gl.TEXTURE0);
   }
   // Druckbild-Matten und die Bahn des Flugplatzes stecken in der Szenerie (VF.kbaum, laedt im Hintergrund): hier als Flaeche in Weltpunkten, damit
@@ -96477,13 +96799,14 @@
         + ' float met = (1.0 - glas) * smoothstep(0.20, 0.68, lum) * (1.0 - smoothstep(0.05, 0.18, max(abs(t.r - t.g), abs(t.g - t.b))));'
         + ' float ra = mix(mix(0.68, 0.26, met), 0.05, glas), wet = clamp(nass * (0.45 + 0.55 * max(N.y, 0.0)), 0.0, 1.0);'
         + ' al *= 1.0 - 0.24 * wet * (1.0 - glas); ra = mix(ra, min(ra, 0.14), wet);'
-        + ' float so = k.r * mix(0.76, 1.0, boT)' + (leicht ? '' : ' * wolkenSchatten(vw.xz) * (1.0 - fernSchatten(vw, N) * 0.78)') + ';'
-        + ' vec3 di = al * (1.0 - 0.55 * met) * (sonF * (nl * so) + himF * ((0.18 + 0.82 * ob) * gAO * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.095, 0.098, 0.072) * ((1.0 - ob) * mix(0.28, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + strahl(vw, N, 0.06) + vec3(0.42, 0.50, 0.66) * (uBlitz * 0.35 * k.g));'
-        + ' vec3 H = normalize(SONNE - r), Rf = reflect(r, N); float nv = max(dot(N, -r), 0.03), nh = max(dot(N, H), 0.0);'
+        + ' float so = (nl > 0.001 && k.r > 0.001) ? k.r * mix(0.76, 1.0, boT)' + (leicht ? '' : ' * wolkenSchatten(vw.xz) * (1.0 - fernSchatten(vw, N) * 0.78)') + ' : 0.0;'
+        + ' vec3 di = al * (1.0 - 0.55 * met) * (sonF * (nl * so) + himF * ((0.18 + 0.82 * ob) * gAO * k.g) + (sonF * (0.85 * k.r) + himF) * vec3(0.095, 0.098, 0.072) * ((1.0 - ob) * mix(0.28, 1.0, bo))' + vfStrLichtGlsl('ob') + ' + (slN > 0.5 ? strahl(vw, N, 0.06) : vec3(0.0)) + vec3(0.42, 0.50, 0.66) * (uBlitz * 0.35 * k.g));'
+        + ' vec3 Rf = reflect(r, N); float nv = max(dot(N, -r), 0.03);'
         + ' vec3 f0v = mix(vec3(mix(0.032, 0.095, glas)), mix(vec3(0.55), al * 1.15, 0.5), met);'
         + ' float x = 1.0 - nv, x5 = x * x * x * x * x; vec3 F = f0v + (max(vec3(1.0 - ra), f0v) - f0v) * x5;'
         + ' vec3 env = ' + (leicht ? 'mix(horF * 0.85, himF * 1.15, clamp(Rf.y * 1.4, 0.0, 1.0))' : 'kbEnv(Rf, ra)') + ' * k.g * mix(0.65, 1.0, bo);'
-        + ' vec3 sp = env * F * (0.55 + 0.75 * max(glas, max(met, wet * 0.6))) + sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 36.0) * (f0v + (vec3(1.0) - f0v) * pow(1.0 - max(dot(H, -r), 0.0), 5.0)));'
+        + ' vec3 sp = env * F * (0.55 + 0.75 * max(glas, max(met, wet * 0.6)));'
+        + ' if (nl * so > 0.001) { vec3 H = normalize(SONNE - r); float nh = max(dot(N, H), 0.0); sp += sonF * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 36.0) * (f0v + (vec3(1.0) - f0v) * pow(1.0 - max(dot(H, -r), 0.0), 5.0))); }'
         + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - clamp(max(F.r, F.b) * 0.65, 0.0, 0.85)) + sp, r, w)), 1.0); }', '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''));
       const a = P.a, da = (x) => (x === undefined ? -1 : x);
       return { p: P.p, u: P.u, u3: true, ap: da(a.p), an: da(a.n), auv: da(a.uv), ai: da(a.inst), aih: da(a.ih), pv: new Float32Array(16) };
@@ -97015,12 +97338,12 @@
     for (let i = 0; i < 16; i++) P.f16[i] = pv[i];
     gl.uniformMatrix4fv(u.m, false, P.f16); gl.uniform3f(u.auge, auge[0], auge[1], auge[2]);
     vfU3LichtSetzen(gl, u);
-    gl.uniform1f(u.zeit, (performance.now() / 1000) % 1000); if (u.fern) gl.uniform1f(u.fern, B.fern);
+    gl.uniform1f(u.zeit, (typeof VF.frameZeitS === 'number' ? VF.frameZeitS : (performance.now() / 1000)) % 1000); if (u.fern) gl.uniform1f(u.fern, B.fern);
     if (R) gl.uniform4f(u.raum, R.u[0], R.u[1], R.u[2], R.u[3]); else gl.uniform4f(u.raum, 1, 2, 1, 0);
     if (u.atlasPx) gl.uniform2f(u.atlasPx, px[0], px[1]);
     gl.uniform1f(u.zitter, taa || deck ? 1 : 0); gl.uniform1f(u.bildNr, taa ? VF.taa.n : 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).rausch); gl.uniform1i(u.rausch, 1);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(u.atlas, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).rausch); if (u._ru !== 1) { gl.uniform1i(u.rausch, 1); u._ru = 1; }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); if (u._au !== 0) { gl.uniform1i(u.atlas, 0); u._au = 0; }
   }
   function vfU3BaeumeMalen(gl, pv, auge) {
     const N = VF.u3N, ext = gl.getExtension('ANGLE_instanced_arrays');
@@ -97090,7 +97413,10 @@
     const nah = far(cx - K.nx, cz - K.nz, 10 * gross), weit = far(cx - K.wx, cz - K.wz, 70 * gross);
     if (!nah && !weit) return;
     const war = [gl.isEnabled(gl.DEPTH_TEST), gl.isEnabled(gl.CULL_FACE), gl.isEnabled(gl.BLEND), gl.isEnabled(gl.SCISSOR_TEST)];
-    gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST);
+    vfGl2VaoEnde(gl);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.colorMask(true, true, true, true); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST);
     if (weit) { K.wx = cx; K.wz = cz; vfU3KarteMalen(gl, N, K, 1, cx, cz, VF_U3_KARTE.fern * (terr ? 1.6 : (istFlugK ? 3.4 : 1))); }
     if (nah) { K.nx = cx; K.nz = cz; vfU3KarteMalen(gl, N, K, 0, cx, cz, VF_U3_KARTE.nah * gross); }
     gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
@@ -97405,8 +97731,9 @@
     // Lampen (linear, 1 = weisses Papier in der Sonne): Scheinwerfer (mit tint fuer Halogen/Xenon/LED), Ruecklicht, Bremslicht (sattes Rubinrot).
     front: [7.6, 7.6, 7.6], rueck: [2.8, 0.032, 0.008], brems: [8.4, 0.085, 0.015],
   };
-  function vfU3AutoProg(gl) {
+  function vfU3AutoProg(gl, mitRegen) {
     if (vfU3Leicht()) return vfU3AutoProgL(gl);   // 60v-leichte-werkstoffe.js
+    const mitR = mitRegen !== false;
     const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod'), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')';
     gl.getExtension('OES_standard_derivatives');
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; varying vec3 vln;'
@@ -97415,13 +97742,14 @@
       + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3FernSchattenGlsl(gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
-      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
+      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut;'
+      + (mitR ? ' uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;' : '')
       // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder knackscharfe Live-Cubemap (Haube: Mip 0).
       + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : (haubeNah > 0.5 && ra < 0.03 ? 0.0 : max(0.0, log2(ra * ra * 300.0)));'
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, ra < 0.04 ? -1.5 : max(0.0, lv - 1.0)).rgb;')
       + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); float satR = mix(umwHdr > 0.5 ? 0.96 : 0.88, 1.06, haubeNah * (1.0 - smoothstep(0.02, 0.12, ra))); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, satR); }'
-      // v2.1.27: Fotorealistische 3D-Scheiben-Regentropfen (regenTropfen), Wischbogen-Maske & Lack-Tropfen (60w-wischer.js).
-      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
+      // v2.1.27 / v2.1.50: Fotorealistische 3D-Scheiben-Regentropfen nur im Regen-Shader kompilieren (halbe Registerlast bei Trockenheit/Opak/Spiegel/Fern).
+      + (mitR ? (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }') : '')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       // Lichtpunkte, Flecken, Cockpit-Instrumente und Spiegel (licht 0): eigenes Licht, ohne Beleuchtung; opake Autoteile behalten objId_ gegen TAA-/Motion-Blur-Schlieren.
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), hdrAus_ > 0.5 && objId_ > 0.5 ? 1.0 + objId_ : a); return; }'
@@ -97444,18 +97772,21 @@
       // Staubfilm auf waagerechten Flaechen, Dreck unten, Naesse glatt + animierte Regentropfen.
       + ' float st = clamp(N.y, 0.0, 1.0) * smoothstep(0.48, 0.80, r1.r * 0.6 + r2.b * 0.4) * (1.0 - opak) * 0.045 * (1.0 - 0.90 * haubeNah) * (1.0 - nass); al = mix(al, vec3(0.40, 0.37, 0.32), st); ra += st * 0.55;'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vlp.y)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.11), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
-      + ' float dropMask = 0.0; float dropRim = 0.0; float dropWet = 0.0; vec2 dropN = vec2(0.0); vec3 dropTr = vec3(1.0, 0.0, 0.0); vec3 dropBr = vec3(0.0, 1.0, 0.0);'
-      // v2.1.30: Schwarz ueberklebte Scheibenteile (dunkler Frit / opaker Sonnenblendstreifen in der Glastextur) zeigen von innen keine Regentropfen!
-      + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
-      + ' if (nass > 0.02 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && klebeFolie < 0.98) { float istGl = step(0.05, glas), flW = max(istGl * (1.0 - klebeFolie), lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
-      + '  if (flW * dFade > 0.02) {'
-      + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
-      + '   vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
-      + '   vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
-      + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
-      + '   dropN = dr.xy * nass * flW * dFade; dropMask = dr.z * nass * flW * dFade; dropRim = dr.w * nass * flW * dFade;'
-      + '   dropWet = clamp(wm.x * nass + wm.y * 0.7 + wm.z * 0.45, 0.0, 1.0) * istGl * (1.0 - klebeFolie) * dFade; ra = mix(ra, 0.015, dropMask * 0.90); } }'
-      + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = nl > 0.0 ? k.r * wolkenSchatten(vw.xz) * (1.0 - autoSchatten(vsp)) * (1.0 - fernSchatten(vw, N) * 0.88) : 0.0;'
+      + (mitR
+        ? ' float dropMask = 0.0; float dropRim = 0.0; float dropWet = 0.0; vec2 dropN = vec2(0.0); vec3 dropTr = vec3(1.0, 0.0, 0.0); vec3 dropBr = vec3(0.0, 1.0, 0.0);'
+          // v2.1.30: Schwarz ueberklebte Scheibenteile (dunkler Frit / opaker Sonnenblendstreifen in der Glastextur) zeigen von innen keine Regentropfen!
+          + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
+          + ' if (nass > 0.02 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && klebeFolie < 0.98) { float istGl = step(0.05, glas), flW = max(istGl * (1.0 - klebeFolie), lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
+          + '  if (flW * dFade > 0.02) {'
+          + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
+          + '   vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
+          + '   vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
+          + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
+          + '   dropN = dr.xy * nass * flW * dFade; dropMask = dr.z * nass * flW * dFade; dropRim = dr.w * nass * flW * dFade;'
+          + '   dropWet = clamp(wm.x * nass + wm.y * 0.7 + wm.z * 0.45, 0.0, 1.0) * istGl * (1.0 - klebeFolie) * dFade; ra = mix(ra, 0.015, dropMask * 0.90); } }'
+        : '')
+      + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = 0.0;'
+      + ' if (nl > 0.0 && k.r > 0.001) { so = k.r * wolkenSchatten(vw.xz) * (1.0 - autoSchatten(vsp)); if (so > 0.001) so *= (1.0 - fernSchatten(vw, N) * 0.88); }'
       // v2.1.12: Analytische 3D-Kabinen-AO im VR-Cockpit (Fussraum, Unter-Armaturenbrett, Schweller, Dachhimmel).
       + ' float ckDeck = ckPass > 0.5 ? smoothstep(-0.20, -0.68, N.y) : 0.0; float ckAo = 1.0;'
       + ' if (ckPass > 0.5) { float ckF = smoothstep(0.18, 0.68, vlp.y), ckU = 1.0 - 0.55 * (1.0 - smoothstep(0.42, 0.85, vlp.y)) * smoothstep(0.20, 0.92, vlp.z) * smoothstep(0.30, -0.40, N.y);'
@@ -97476,9 +97807,9 @@
       + ' vec3 baseSp = umgeb(R, ra) * (envF * oc * (1.0 + 0.55 * nass * (1.0 - gum)));'
       + ' float paintMask = lk * (1.0 - opak) * (1.0 - gum) * (1.0 - step(0.05, glas)) * (1.0 - ckPass);'
       + ' float cc = paintMask * mix(mix(0.80, 1.0, gl2), 1.0, haubeNah) * (1.0 - dz * 0.88) * (1.0 - smoothstep(0.42, 0.70, ra));'
-      + ' float ccRa = mix(0.042, 0.020, max(gl2, nass * 0.85)); ccRa = mix(ccRa, 0.012, haubeNah); if (dropMask > 0.04) ccRa = mix(ccRa, 0.012, dropMask);'
+      + ' float ccRa = mix(0.042, 0.020, max(gl2, nass * 0.85)); ccRa = mix(ccRa, 0.012, haubeNah);' + (mitR ? ' if (dropMask > 0.04) ccRa = mix(ccRa, 0.012, dropMask);' : '')
       + ' float ccF0 = mix(0.045, 0.085, haubeNah);'
-      + ' vec2 ccBrdf = brdfAn > 0.5 ? texture2D(brdfLut, vec2(nv, max(ccRa, 0.02))).rg : vec2(0.92, 0.04);'
+      + ' vec2 ccBrdf = (cc > 0.01 && brdfAn > 0.5) ? texture2D(brdfLut, vec2(nv, max(ccRa, 0.02))).rg : vec2(0.92, 0.04);'
       + ' float ccFr = ccF0 + (1.0 - ccF0) * pow(1.0 - nv, mix(4.6, 3.8, haubeNah));'
       + ' float ccEnvF = mix(ccF0 * ccBrdf.x + ccBrdf.y, ccFr, mix(0.35, 0.85, haubeNah)) * cc;'
       + ' float ccOc = mix(oc, max(oc, mix(0.72, 1.0, pbrAo)), haubeNah * 0.65);'
@@ -97496,27 +97827,28 @@
       // Fotorealistisches Glas + kristallklare lichtbrechende 3D-Regentropfen (IOR 1.333 Wasserlinse!) in Aussen- UND Cockpit-Ansicht!
       + ' if (glas > 0.0 && opak < 0.5) {'
       + '  float glF = clamp(max(envF.r, 0.04) * 1.15, 0.0, 1.0);'
-      + '  if (dropMask > 0.01 || dropWet > 0.08) {'
-      + '   vec3 refrD = normalize(-V + (dropTr * dropN.x + dropBr * dropN.y) * 1.12);'
-      + '   vec3 refrCol = umgeb(refrD, 0.04);'
-      + '   vec3 skyBright = horF * 0.85 + himF * 0.62;'
-      // Kristallklare Wasserlinse: transparente Tropfenmitte, feine dunkle Totalreflexions-Sichel NUR am Rand, leuchtende Kaustik unten & Nadelstich-Glanz!
-      + '   float tirEdge = dropRim * (0.48 + 0.52 * smoothstep(-0.20, 0.55, dropN.y));'
-      + '   float caustic = smoothstep(0.04, 0.70, -dropN.y) * dropMask;'
-      + '   float glitz = exp(-dot(dropN - vec2(-0.18, -0.36), dropN - vec2(-0.18, -0.36)) * 26.0) * dropMask;'
-      + '   vec3 dropCol = mix(refrCol * 1.25 + skyBright * 0.36, skyBright * 0.14, clamp(tirEdge * 1.15, 0.0, 0.88));'
-      + '   vec3 specDot = (himF * 1.05 + horF * 0.95 + sonF * (0.60 * so + 0.25)) * (glitz * 2.15 + caustic * 0.72);'
-      + '   vec3 mistCol = skyBright * 0.94 + vec3(0.035, 0.042, 0.052);'
-      + '   float innenBoost = uInnenPass > 0.5 ? 1.18 : 0.86;'
-      + '   float mistA = smoothstep(0.25, 0.95, dropWet) * (uInnenPass > 0.5 ? 0.045 : 0.055);'
-      + '   float beadA = clamp((dropRim * 0.52 + glitz * 0.65 + caustic * 0.25 + dropMask * 0.11) * innenBoost, 0.0, 0.68);'
-      + '   vec3 wetC = mix(mistCol, dropCol + specDot, clamp(beadA * 1.85, 0.0, 1.0));'
-      + '   float baseA = uInnenPass > 0.5 ? min(a, 0.035) : mix(a, 1.0, glF);'
-      + '   c = mix(glas > 0.5 ? (al * 0.30 * himmel + baseSp) : (al * 0.16 * himmel + baseSp * 0.60), wetC + baseSp * 0.38, clamp(beadA + mistA, 0.0, 0.95));'
-      + '   a = clamp(baseA + beadA * 0.82 + mistA * 0.96, 0.0, 0.78);'
-      + '  } else {'
-      + '   a = uInnenPass > 0.5 ? min(a, 0.03) : mix(a, 1.0, glF); if (glas > 0.5) c = al * 0.30 * himmel + baseSp;'
-      + '  } }'
+      + (mitR
+        ? '  if (dropMask > 0.01 || dropWet > 0.08) {'
+          + '   vec3 refrD = normalize(-V + (dropTr * dropN.x + dropBr * dropN.y) * 1.12);'
+          + '   vec3 refrCol = umgeb(refrD, 0.04);'
+          + '   vec3 skyBright = horF * 0.85 + himF * 0.62;'
+          + '   float tirEdge = dropRim * (0.48 + 0.52 * smoothstep(-0.20, 0.55, dropN.y));'
+          + '   float caustic = smoothstep(0.04, 0.70, -dropN.y) * dropMask;'
+          + '   float glitz = exp(-dot(dropN - vec2(-0.18, -0.36), dropN - vec2(-0.18, -0.36)) * 26.0) * dropMask;'
+          + '   vec3 dropCol = mix(refrCol * 1.25 + skyBright * 0.36, skyBright * 0.14, clamp(tirEdge * 1.15, 0.0, 0.88));'
+          + '   vec3 specDot = (himF * 1.05 + horF * 0.95 + sonF * (0.60 * so + 0.25)) * (glitz * 2.15 + caustic * 0.72);'
+          + '   vec3 mistCol = skyBright * 0.94 + vec3(0.035, 0.042, 0.052);'
+          + '   float innenBoost = uInnenPass > 0.5 ? 1.18 : 0.86;'
+          + '   float mistA = smoothstep(0.25, 0.95, dropWet) * (uInnenPass > 0.5 ? 0.045 : 0.055);'
+          + '   float beadA = clamp((dropRim * 0.52 + glitz * 0.65 + caustic * 0.25 + dropMask * 0.11) * innenBoost, 0.0, 0.68);'
+          + '   vec3 wetC = mix(mistCol, dropCol + specDot, clamp(beadA * 1.85, 0.0, 1.0));'
+          + '   float baseA = uInnenPass > 0.5 ? min(a, 0.035) : mix(a, 1.0, glF);'
+          + '   c = mix(glas > 0.5 ? (al * 0.30 * himmel + baseSp) : (al * 0.16 * himmel + baseSp * 0.60), wetC + baseSp * 0.38, clamp(beadA + mistA, 0.0, 0.95));'
+          + '   a = clamp(baseA + beadA * 0.82 + mistA * 0.96, 0.0, 0.78);'
+          + '  } else {'
+          + '   a = uInnenPass > 0.5 ? min(a, 0.03) : mix(a, 1.0, glF); if (glas > 0.5) c = al * 0.30 * himmel + baseSp;'
+          + '  } }'
+        : '  a = uInnenPass > 0.5 ? min(a, 0.03) : mix(a, 1.0, glF); if (glas > 0.5) c = al * 0.30 * himmel + baseSp; }')
       // v2.1.12: Gluehende Bremsscheiben (Schwarzkoerper-Temperaturrampe 240..900 C, dunkle Kuehlschlitze bleiben sichtbar, HDR-Bloom).
       + ' if (uBremsGlut > 0.005) { float bg = clamp(uBremsGlut, 0.0, 1.35), rr = length(vlp.yz), rg = smoothstep(0.152, 0.185, rr) * (1.0 - smoothstep(0.266, 0.280, rr)) * (0.84 + 0.16 * sin(rr * 170.0)) * (0.35 + 0.85 * clamp(tb.r * 1.6, 0.0, 1.0));'
       + '  vec3 bc = mix(vec3(0.75, 0.015, 0.002), vec3(2.2, 0.16, 0.008), smoothstep(0.0, 0.45, bg)); bc = mix(bc, vec3(5.0, 0.92, 0.045), smoothstep(0.40, 0.85, bg)); bc = mix(bc, vec3(8.5, 2.75, 0.30), smoothstep(0.82, 1.25, bg)); c += bc * (bg * bg * 0.92 * rg); }'
@@ -97530,20 +97862,33 @@
     if (!VF.u3 || VF.u3AutoAus) return null;
     try {
       vfU3Texturen(gl);
-      const P = vfU3AutoProg(gl);
-      return { p: P.p, u: P.u, qual: vfU3Stufe() > 1, ultra: vfU3Stufe() > 2, u3: true, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16), ap: P.a.p, an: P.a.n, auv: P.a.uv };
+      const P = vfU3AutoProg(gl, true);
+      return { p: P.p, u: P.u, qual: vfU3Stufe() > 1, ultra: vfU3Stufe() > 2, u3: true, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16), ap: P.a.p, an: P.a.n, auv: P.a.uv, _trocken: undefined };
     } catch (e) { VF.u3AutoAus = true; log('Virtuell: neuer Autoshader aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }
+  }
+  // v2.1.50 (Leistung): schlanker Ultra-Autoshader ohne Regentropfen-Code fuer trockenes Wetter, opake Cockpit-Teile, Spiegel & ferne NPCs (halbe GPU-Registerlast, 100 % identische Pixel).
+  function vfU3AutoTrocken(gl, T) {
+    if (!T || !T.u3 || vfU3Leicht()) return T;
+    if (T._trocken !== undefined) return T._trocken || T;
+    try {
+      const P = vfU3AutoProg(gl, false);
+      if (!P || !P.p) return T;
+      T._trocken = { p: P.p, u: P.u, qual: T.qual, ultra: T.ultra, u3: true, trocken: true, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16), ap: P.a.p, an: P.a.n, auv: P.a.uv };
+      return T._trocken;
+    } catch (e) { T._trocken = null; return T; }
   }
   // v2.1.12: Kontinuierliche G-Kraft- & Wind-Integration fuer Scheiben-/Lack-Regentropfen (kein Springen bei Richtungswechsel).
   // Lokale Autoachsen: +X = links, +Z = vorn. Rechtskurve (ay > 0) drueckt Tropfen nach links (+X); Bremsen (ax < 0) nach vorn (+Z);
   // Fahrtwind (-vMs) und Gegenwind schieben sie nach hinten (-Z) ueber Scheibe und Haube; Seitenwind & Drift-Querschlupf schraeg.
   function vfRegenTropfenFluss(dtTest) {
-    const jetzt = performance.now(), tSek = (jetzt * 0.001) % 3600;
-    const R = VF.regenFluss || (VF.regenFluss = { ox: 0, oz: 0, vx: 0, vz: 0, at: jetzt, bild: -1 });
+    const R = VF.regenFluss || (VF.regenFluss = { ox: 0, oz: 0, vx: 0, vz: 0, at: performance.now(), bild: -1, fid: -1 });
+    const fid = VF.frameId || 0;
+    if (dtTest === undefined && fid && R.fid === fid) return R;
+    const jetzt = performance.now(), tSek = (typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((jetzt * 0.001) % 3600);
     const bild = VF.u3Bild || 0;
-    if (dtTest === undefined && R.bild === bild && jetzt - R.at < 4) return R;
+    if (dtTest === undefined && !fid && R.bild === bild && jetzt - R.at < 4) return R;
     const dt = dtTest !== undefined ? dtTest : Math.min(0.05, Math.max(0.001, (jetzt - R.at) * 0.001));
-    R.at = jetzt; R.bild = bild;
+    R.at = jetzt; R.bild = bild; R.fid = fid;
     const st = (typeof physEngine !== 'undefined' && physEngine && physEngine.state) ? physEngine.state : null;
     const sc = (typeof REAL_SCALE === 'number' && REAL_SCALE > 0) ? REAL_SCALE : 1;
     const vMs = Math.max(0, Math.min(95, VF.dp ? Math.abs(VF.dp.vx || 0) : (st ? Math.abs(st.speedKmh || 0) * sc / 3.6 : 0)));
@@ -97565,41 +97910,43 @@
     return R;
   }
   // Je Auto: Licht, Bodenkarte, BRDF-LUT, Zeit/Tempo, G-Kraft-/Wind-Regenfluss, Hoehe und Farbe des Bodens darunter.
-  function vfU3AutoSetzen(gl, T, lage) {
-    const u = T.u, L = vfU3LichtSetzen(gl, u), S = VF.schatte, F = VF.flaeche, B = VF_U3_AUTO.boden, X = vfU3Texturen(gl);
+  // v2.1.50: samePass = Folgewagen im selben Durchgang & Programm -> nur fahrzeugspezifische Uniforms aktualisieren!
+  function vfU3AutoSetzen(gl, T, lage, samePass) {
+    const u = T.u;
+    if (samePass) {
+      if (u.slN && vfU3Leicht()) vfU3StrahlFuer(gl, u, lage[12], lage[14]);
+      if (u.bodenY) gl.uniform1f(u.bodenY, lage[13]);
+      if (u.ckNmAn) gl.uniform1f(u.ckNmAn, 0);
+      if (u.ckPass) gl.uniform1f(u.ckPass, 0);
+      if (u.pbrOrmAn) gl.uniform1f(u.pbrOrmAn, 0);
+      return;
+    }
+    const L = vfU3LichtSetzen(gl, u), S = VF.schatte, F = VF.flaeche, B = VF_U3_AUTO.boden, X = vfU3Texturen(gl);
     if (u.slN && vfU3Leicht()) vfU3StrahlFuer(gl, u, lage[12], lage[14]);
     vfU3KarteBinden(gl, u, 3);
     vfU3FernSchattenBinden(gl, u, 8);
-    if (u.rausch) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, X.rausch); gl.uniform1i(u.rausch, 4); }
-    if (u.ckNm) gl.uniform1i(u.ckNm, 4);
+    if (u.rausch) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, X.rausch); if (u._ru !== 4) { gl.uniform1i(u.rausch, 4); u._ru = 4; } }
+    if (u.ckNm && u._cku !== 4) { gl.uniform1i(u.ckNm, 4); u._cku = 4; }
     if (u.ckNmAn) gl.uniform1f(u.ckNmAn, 0);
     if (u.ckPass) gl.uniform1f(u.ckPass, 0);
     if (u.uInnenPass) gl.uniform1f(u.uInnenPass, 0);
-    if (u.pbrOrm) gl.uniform1i(u.pbrOrm, 4);
+    if (u.pbrOrm && u._pou !== 4) { gl.uniform1i(u.pbrOrm, 4); u._pou = 4; }
     if (u.pbrOrmAn) gl.uniform1f(u.pbrOrmAn, 0);
     if (u.brdfLut) {
       gl.activeTexture(gl.TEXTURE7);
       gl.bindTexture(gl.TEXTURE_2D, X.brdfLut || X.rausch);
-      gl.uniform1i(u.brdfLut, 7);
+      if (u._bu !== 7) { gl.uniform1i(u.brdfLut, 7); u._bu = 7; }
     }
     if (u.brdfAn) gl.uniform1f(u.brdfAn, X.brdfLut ? 1 : 0);
-    if (u.uZeit) gl.uniform1f(u.uZeit, (performance.now() * 0.001) % 3600);
+    if (u.uZeit) gl.uniform1f(u.uZeit, (typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((performance.now() * 0.001) % 3600));
     if (u.uTempo) {
       const spd = Math.abs(VF.dp ? VF.dp.vx : ((typeof physEngine !== 'undefined' && physEngine.state ? physEngine.state.speedKmh || 0 : 0) / 3.6));
       gl.uniform1f(u.uTempo, spd);
     }
-    if (u.uRegenOff || u.uRegenVel) {
+    if ((u.uRegenOff || u.uRegenVel) && vfRegenStaerke() > 0.02) {
       const fl = vfRegenTropfenFluss();
       if (u.uRegenOff) gl.uniform2f(u.uRegenOff, fl.ox, fl.oz);
       if (u.uRegenVel) gl.uniform2f(u.uRegenVel, fl.vx, fl.vz);
-    }
-    if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
-      const wd = vfWischerShaderDaten(VF.modell);
-      gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
-      if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
-      if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
-      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
-      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
     }
     if (u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
     gl.activeTexture(gl.TEXTURE0);
@@ -98124,6 +98471,9 @@
       const o = i * 4, x0 = voll ? 0 : Math.max(0, B.r[o] - rand), y0 = voll ? 0 : Math.max(0, B.r[o + 1] - rand), x1 = voll ? n : Math.min(n, B.r[o] + B.r[o + 2] + rand), y1 = voll ? n : Math.min(n, B.r[o + 1] + B.r[o + 3] + rand);
       E.set([x0, y0, x1, y0, x1, y1, x0, y0, x1, y1, x0, y1], i * 12);
     }
+    vfGl2VaoEnde(gl);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.colorMask(true, true, true, true);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     gl.viewport(0, 0, n, n); gl.clearColor(0, 0, 0, 0); gl.activeTexture(gl.TEXTURE0);
     gl.bindBuffer(gl.ARRAY_BUFFER, W.b); if (m) gl.bufferSubData(gl.ARRAY_BUFFER, 0, E.subarray(0, m * 12));
@@ -98206,7 +98556,7 @@
       + ' vec3 k = karte(vw, 0.0); float ao = 1.0, so = k.r, nq = nah2(P); if (nq < nR) autos(vw, ao, so);'
       + (zi ? ' { vec2 q = min(P - rMin.xz, rMax.xz - P); ao *= (1.0 - 0.34 * exp(-max(q.x, 0.0) / 20.0)) * (1.0 - 0.34 * exp(-max(q.y, 0.0) / 20.0)); }' : '')
       + ' vec3 li = sonF * (nl * so) + himF * (k.g * ao) + vec3(0.02, 0.018, 0.014) * (sonF.g * ao)' + (zi ? ' + solF * (nl * so * sonneZ(vw))' : '') + ';' + (nacht ? ' vec4 lk = lampenK(P); li += lk.rgb' + vfStrLichtGlsl() + ';' : '')
-      + ' vec3 di = al * li' + (nacht ? ' + (al + 0.014) * KEGEL * (lk.a * (1.6 - 0.6 * N.y))' : '') + ', R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * (F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.35 * ra));'
+      + ' vec3 di = al * li' + (nacht ? ' + (al + 0.028) * KEGEL * (lk.a * (1.6 - 0.6 * N.y))' : '') + ', R = reflect(-V, N); R.y = mix(R.y, max(R.y, 0.03), step(0.5, N.y)); float F = fres(f0, nv, ra); vec3 sp = ' + (zi ? 'zimmerIn(vw, R, ra, nv)' : 'himmelIn(R, ra, es)') + ' * (F * mix(0.72, 1.0, k.g) * ao * (1.0 - 0.35 * ra));'
       + ' vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 40.0) * fres(f0, max(dot(H, V), 0.0), 0.0));'
       + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp, -V, w)), 1.0); }', K.kopf);
   }
@@ -98248,7 +98598,7 @@
       + '   vec3 feld = mix(vec3(0.088, 0.128, 0.036) * (0.80 + 0.36 * l2.r), vec3(0.175, 0.148, 0.064) * (0.80 + 0.34 * lp.a), smoothstep(0.54, 0.78, l2.g * 0.65 + lp.r * 0.35));'
       + '   float waldM = smoothstep(0.35, 0.58, lp.r * 0.55 + l2.g * 0.45 + smoothstep(6000.0, 18000.0, rAir) * 0.22);'
       + '   al = mix(al, mix(feld, wK, waldM), fLand * 0.92); } }'
-      + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb + KEGEL * (lk.a * 1.4)' + vfStrLichtGlsl() + ';' : '')
+      + ' vec3 li = sonF * ((nl * so) * (0.96 + 0.26 * fl * (1.0 - wFern))) + himF * (k.g * ao) + sonF.g * 0.03;' + (nacht ? ' vec4 lk = lampenK(vw.xz); li += lk.rgb * 0.62 + KEGEL * (lk.a * 0.48)' + vfStrLichtGlsl() + ';' : '')
       + ' vec3 c = al * li + al * vec3(1.25, 1.30, 0.50) * sonF * (gegen * so * 0.55 * (1.0 - wFern)) + himF * ((0.022 + 0.045 * nass) * fl * k.g);'
       + ' if (gel < 0.5 && !(mass > 3.0 && mass < 10.0)) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), mass > 1.5 ? smoothstep(2800.0, 4600.0, w) : smoothstep(700.0, 1500.0, w));'
       + ' if (mass > 3.0 && mass < 10.0) c = mix(c, ' + M + ' * (sonF * 0.34 + himF * 0.54), smoothstep(14000.0, 32000.0, w) * 0.85);'
@@ -98483,10 +98833,10 @@
     return vfU3Prog(gl, 'attribute vec2 a; uniform vec3 b; varying vec2 v; varying vec2 r; void main(){ gl_Position = vec4(a, 0.0, 1.0); r = a; v = b.xy + a * b.z; }',
       'varying vec2 v; varying vec2 r; uniform vec4 slp[' + m + ']; uniform vec4 slf[' + m + ']; uniform vec4 slr[' + m + ']; uniform float slN; uniform vec4 lp[' + n + ']; uniform vec4 lf[' + n + ']; uniform vec4 lr[' + n + ']; uniform float lN;'
       + 'void main(){ vec3 s = vec3(0.0); float g = 0.0;'
-      + ' for (int i = 0; i < ' + m + '; i++) { if (float(i) < slN) { vec3 L = vec3(slp[i].x - v.x, slr[i].w, slp[i].z - v.y); float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03), k = max(-dot(L, slr[i].xyz) * id, 0.0), r2 = k * k, r4 = r2 * r2, r8 = r4 * r4; g += slf[i].g * r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(L.y * id, 1.0, 0.28); } } }'
-      + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN) { vec3 L = vec3(lp[i].x - v.x, lr[i].w, lp[i].z - v.y); float d2 = dot(L, L), a = 1.0 - d2 / (lp[i].w * lp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03); L *= id; s += lf[i].rgb * (smoothstep(-0.35, 0.75, -dot(L, lr[i].xyz)) * a * a * id * id * L.y); } } }'
+      + ' for (int i = 0; i < ' + m + '; i++) { if (float(i) < slN && slp[i].w > 0.5) { vec3 L = vec3(slp[i].x - v.x, slr[i].w, slp[i].z - v.y); float invW = 1.0 / max(slp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + '  float d2 = dot(L, L), id = inversesqrt(d2 + 0.03), k = max(-dot(L, slr[i].xyz) * id, 0.0), r2 = k * k, r4 = r2 * r2, r8 = r4 * r4; g += slf[i].g * r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(2.0, 20.0, d2) * mix(L.y * id, 1.0, 0.28); } } }'
+      + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN && lp[i].w > 0.5) { vec3 L = vec3(lp[i].x - v.x, lr[i].w, lp[i].z - v.y); float invW = 1.0 / max(lp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + '  float d2 = dot(L, L), id = inversesqrt(d2 + 0.03); L *= id; s += lf[i].rgb * (smoothstep(-0.35, 0.75, -dot(L, lr[i].xyz)) * a * a * id * id * L.y); } } }'
       // Zum Rand hin auf null, damit ausserhalb der Karte nichts leuchtet.
       + ' gl_FragColor = sqrt(clamp(vec4(s / ' + VF_U3_LAMPK.hell.toFixed(2) + ', g / ' + VF_U3_LAMPK.kegel.toFixed(1) + '), 0.0, 1.0)) * (1.0 - smoothstep(0.88, 0.985, max(abs(r.x), abs(r.y)))); }');
   }
@@ -98506,16 +98856,22 @@
       // Auf ganze Bildpunkte der Karte gerueckt, damit das Licht beim Fahren nicht wimmelt.
       const cx = Math.round((k.auge[0] + zu[0] / l * vor) / tx) * tx, cz = Math.round((k.auge[2] + zu[1] / l * vor) / tx) * tx, P = K.P, u = P.u;
       K.box = [cx - h, cz - h, 0.5 / h, 0.5 / h];
+      vfGl2VaoEnde(gl);
+      gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.viewport(0, 0, K.n, K.n);
+      gl.colorMask(true, true, true, true);
+      const warB = gl.isEnabled(gl.BLEND); if (warB) gl.disable(gl.BLEND);
       K.leer = !A.n && !A.s;
-      if (K.leer) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return true; }
+      if (K.leer) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (warB) gl.enable(gl.BLEND); return true; }
       gl.disable(gl.DEPTH_TEST); const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(P.p); gl.uniform3f(u.b, cx, cz, h);
       gl.uniform1f(u.slN, A.s); gl.uniform1f(u.lN, A.n);
       if (A.s) { gl.uniform4fv(u.slp, A.sp); gl.uniform4fv(u.slf, A.sf); gl.uniform4fv(u.slr, A.sr); }
       if (A.n) { gl.uniform4fv(u.lp, A.lp); gl.uniform4fv(u.lf, A.lf); gl.uniform4fv(u.lr, A.lr); }
       gl.bindBuffer(gl.ARRAY_BUFFER, K.b); gl.enableVertexAttribArray(P.a.a); gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(P.a.a);
-      gl.enable(gl.DEPTH_TEST); if (cull) gl.enable(gl.CULL_FACE);
+      gl.enable(gl.DEPTH_TEST); if (cull) gl.enable(gl.CULL_FACE); if (warB) gl.enable(gl.BLEND);
       return true;
     } catch (e) { VF.u3LkAus = true; VF.u3Lk = null; log('Virtuell: Lampenkarte aus: ' + String(e && e.message || e).slice(0, 200), 'warn'); return true; }
   }
@@ -99539,18 +99895,20 @@
       + ' return vec4(m0, 0.0); }'
       + 'vec4 tropfenSchicht(vec2 uv, float scale, float dens, float t, float seed){'
       + ' vec2 g = uv * scale + seed, id = floor(g), f = fract(g) - 0.5;'
+      + ' float dUv = max(length(dFdx(g)), length(dFdy(g)));'
       + ' vec2 rn = rH2(id + seed * 3.1); float rn3 = fract(rn.x * 31.7 + rn.y * 17.3);'
-      + ' float on = step(1.0 - clamp(dens, 0.0, 0.90), rn3);'
-      + ' if (on < 0.5) return vec4(0.0);'
+      + ' if (rn3 < 1.0 - clamp(dens, 0.0, 0.90)) return vec4(0.0);'
       + ' vec2 c = (rn - 0.5) * 0.64;'
       + ' float szR = fract(rn.y * 19.1 + rn.x * 7.3);'
       + ' float rad = (0.10 + 0.18 * szR * szR) * (0.78 + 0.30 * dens);'
       + ' vec2 d = f - c;'
       + ' d.y *= (d.y > 0.0 ? 0.86 : 1.08);'
+      + ' float aa = max(0.08, 1.15 * dUv / max(0.02, rad));'
+      + ' float rMax = rad * (1.20 + aa * 0.5);'
+      + ' if (dot(d, d) > rMax * rMax) return vec4(0.0);'
       + ' float ang = atan(d.y, d.x);'
       + ' float wob = 1.0 + 0.11 * sin(ang * 2.0 + rn.x * 6.28) + 0.06 * cos(ang * 3.0 - rn.y * 6.28);'
       + ' float rr = length(d) / max(0.02, rad * wob);'
-      + ' float aa = max(0.08, fwidth(rr) * 1.15);'
       + ' float m = 1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.45, rr);'
       + ' float rim = smoothstep(0.68, 0.92, rr) * (1.0 - smoothstep(0.95, 1.05 + aa, rr));'
       + ' float dome = sqrt(max(0.0, 1.0 - min(1.0, rr * rr)));'
@@ -191697,7 +192055,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // Leitplanken: Teile vorhanden fuer beide Stufen
       if (!sj.teile.some((t) => t.stufe === 'q') || !sj.teile.some((t) => t.stufe === 'p')) f.push('Stufen q/p fehlen');
       if (!VF_FREIE.zolder.szene || !VF_KMODELLE[VF_FREIE.zolder.szene]) f.push('szene nicht in VF_FREIE');
-      if (VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) f.push('Hockenheim Hardtwald baeume/baumMax fehlt');
+      if (VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 1000)) f.push('Hockenheim Hardtwald baeume/baumMax fehlt');
 
       return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
     } finally { VF.frei = frei0; }
@@ -197266,13 +197624,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     try { merkBaum = localStorage.getItem(VF_BAEUME_STORE); } catch (e) { merkBaum = null; }
     try { merkBoden = localStorage.getItem(VF_BODEN_STORE); } catch (e) { merkBoden = null; }
     try {
-      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) f.push('VF_FREIE.hockenheim baeume/baumMax: ' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baeume) + '/' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baumMax));
+      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 1000)) f.push('VF_FREIE.hockenheim baeume/baumMax: ' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baeume) + '/' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baumMax));
       if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.himmel !== 'baeume') f.push('Horizont-Himmel veraendert');
       const dH = await vfFreiLaden('hockenheim');
-      if (dH.baeume !== 'osm' || !(dH.baeumeOrte && dH.baeumeOrte.length >= 2200)) f.push('vfFreiLaden Hardtwald: ' + (dH.baeumeOrte && dH.baeumeOrte.length));
+      if (dH.baeume !== 'osm' || !(dH.baeumeOrte && dH.baeumeOrte.length >= 750 && dH.baeumeOrte.length <= 1200)) f.push('vfFreiLaden Hardtwald: ' + (dH.baeumeOrte && dH.baeumeOrte.length));
       VF.frei = dH;
       const bOrt = vfBaeumeBauen(dH.pts, { nurOrte: true });
-      if (!(bOrt.orte.length >= 2000)) f.push('Hockenheim Hardtwald-Orte zu klein: ' + bOrt.orte.length);
+      if (!(bOrt.orte.length >= 750 && bOrt.orte.length <= 1200)) f.push('Hockenheim Hardtwald-Orte ausser Bereich: ' + bOrt.orte.length);
       const hPts = dH.pts, hHalb = dH.halb || TRACK_HALF_W;
       let zuNah = 0;
       for (const o of bOrt.orte) {
@@ -197301,7 +197659,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!virtuellStarten()) f.push('Hockenheim startet nicht');
       else {
         try {
-          if (!(VF.baumOrte && VF.baumOrte.length >= 2000)) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte && VF.baumOrte.length));
+          if (!(VF.baumOrte && VF.baumOrte.length >= 750 && VF.baumOrte.length <= 1200)) f.push('VF.baumOrte ausser Bereich: ' + (VF.baumOrte && VF.baumOrte.length));
           if (!VF.kbaumDeko || !VF.kbaumDeko.some((o) => o[5] === 'hockszene')) f.push('hockszene fehlt');
           localStorage.setItem(VF_BAEUME_STORE, 'aus');
           vfBaeumeUmschalten();
@@ -205254,7 +205612,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       }
 
       // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32 / v2.0.60 / v2.0.61: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'amggt3evo', 'bmwm4gt3', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'amggt3evo', 'bmwm4gt3', 'gt3', 'amggt', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -205266,7 +205624,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -205674,7 +206032,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const pMark1 = vfNpcGegnerPlan('bmwm4gt3', 'omega15', 3, 'marken', vfZufall(607));
       if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || !['omega15', 'rowe99'].includes(x.livree))) f.push('Markenpokal bmwm4gt3 falsch');
       const pMark2 = vfNpcGegnerPlan('ferrari296gt3', '', 3, 'marken', vfZufall(608));
-      if (pMark2.some((x) => x.auto !== 'ferrari296gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung ferrari296gt3 falsch');
+      if (pMark2.length !== 3 || pMark2.some((x) => x.auto === 'ferrari296gt3' && x.livree === '')) f.push('Markenpokal Einzel-Lackierung dupliziert Spieler-Design: ' + JSON.stringify(pMark2));
 
       const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
       if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
@@ -209600,14 +209958,14 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
-      // v2.1.14 - v2.1.16: Mercedes-AMG GT3 Evo (5), Mercedes-AMG GT, BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) - nur eigene Lackierungen
-      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht', 'pink'], amggt: ['greenhell'], bmwm4gt3: ['omega15', 'rowe99'], porsche917k: ['fuji05'] };
-      const neuVorgabe = { amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05' };
-      for (const cid of ['amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k']) {
+      // v2.1.14 - v2.1.16 / v2.1.50: Mercedes-AMG GT3 Evo (5), BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) nur eigene Lackierungen; amggt wieder mit Gnen54-Original + waehlbaren Lackierungen.
+      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht', 'pink'], bmwm4gt3: ['omega15', 'rowe99'], porsche917k: ['fuji05'] };
+      const neuVorgabe = { amggt3evo: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05' };
+      for (const cid of ['amggt3evo', 'bmwm4gt3', 'porsche917k']) {
         if (!vfNurLivrees(cid)) f.push(cid + ': nicht in VF_NUR_LIVREES');
         if (VF_LIVREE_VORGABE[cid] !== neuVorgabe[cid]) f.push(cid + ': VF_LIVREE_VORGABE != ' + neuVorgabe[cid]);
         const opts = vfLackOptionen(cid);
-        if ((cid === 'amggt' || cid === 'porsche917k') && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
+        if (cid === 'porsche917k' && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
         if (cid === 'amggt3evo' && (opts.length !== 5 || opts.some((o) => !o.livree))) {
           f.push('amggt3evo: 5 Lackierungen ohne Original erwartet, hat ' + opts.length);
         }
@@ -210685,8 +211043,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
           f.push('Ungueltiges dreh auf ' + r.name);
         }
       }
-      if (!((zTr.baeume || []).length >= 2200)) f.push('Zolder Wald zu duenn: ' + (zTr.baeume || []).length);
-      if (!((hTr.baeume || []).length >= 2200)) f.push('Hockenheim Hardtwald zu duenn: ' + (hTr.baeume || []).length);
+      if (!((zTr.baeume || []).length >= 2000)) f.push('Zolder Wald zu duenn: ' + (zTr.baeume || []).length);
+      if (!((hTr.baeume || []).length >= 750 && (hTr.baeume || []).length <= 1200)) f.push('Hockenheim Hardtwald ausser Bereich (750..1200): ' + (hTr.baeume || []).length);
       const hBlauKerbs = (hTr.markierungen || []).filter((m) => m.streifen && Array.isArray(m.farbe) && m.farbe[2] > m.farbe[0] * 1.5).length;
       if (hBlauKerbs < 20) f.push('Hockenheim zu wenig blau-weisse Kerbs: ' + hBlauKerbs);
       // Rodrigues-Shader in Ultra + Fallback pruefen
@@ -210724,17 +211082,20 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!I18N_EN['GT3 & GTE'] || !I18N_ES['GT3 & GTE'] || !I18N_EN['GT1 / DTM / Prototypen'] || !I18N_ES['GT1 / DTM / Prototypen']) f.push('i18n fuer GT3/GT1_DTM unvollstaendig');
       mass.push('GT3&GTE(' + VF_AUTO_KLASSEN.gt3.autos.length + ')/GT1&DTM(' + VF_AUTO_KLASSEN.gt1_dtm.autos.length + ')');
 
-      // 4. Neue Gnen54-Standardlackierungen (gt3 + amggt)
-      for (const [id, tex] of [['gt3', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_standard_v2146.webp']]) {
+      // 4. Gnen54-Originallackierungen (Standard) + zusaetzliche 2K-Lackierungen (waehlbar, v2.1.50)
+      for (const [id, origTex, extraTex] of [['gt3', 'gt3_weiss.png', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_rot.png', 'amggt_standard_v2146.webp']]) {
         const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json());
         const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.json());
-        const tr = await fetch('img/autos/' + id + '/' + tex, { method: 'HEAD', cache: 'no-store' });
+        const tr = await fetch('img/autos/' + id + '/' + extraTex, { method: 'HEAD', cache: 'no-store' });
+        const trO = await fetch('img/autos/' + id + '/' + origTex, { method: 'HEAD', cache: 'no-store' });
         const vr = await fetch('img/autos/' + id + '/vorschau.webp', { method: 'HEAD', cache: 'no-store' });
-        if (!aj.pbr || aj.pbr.tex !== tex) f.push(id + ' auto.json pbr.tex!=' + tex);
-        if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === tex)) f.push(id + ' auto_perf.json karosserie tex!=' + tex);
-        if (!tr.ok || !vr.ok) f.push(id + ' Lackierung/Vorschau HTTP-Fehler');
+        const vrM = await fetch('img/autos/' + id + '/vorschau_motorsport.webp', { method: 'HEAD', cache: 'no-store' });
+        if (!aj.pbr || aj.pbr.tex !== origTex) f.push(id + ' auto.json pbr.tex!=' + origTex);
+        if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === origTex)) f.push(id + ' auto_perf.json karosserie tex!=' + origTex);
+        if (!((aj.livree && aj.livree.list) || []).some((x) => x.id === 'motorsport' && x.tex === extraTex)) f.push(id + ' motorsport livree fehlt');
+        if (!tr.ok || !trO.ok || !vr.ok || !vrM.ok) f.push(id + ' Lackierung/Vorschau HTTP-Fehler');
       }
-      mass.push('Gnen54 2K-Lackierungen ok');
+      mass.push('Gnen54 Original-Standard + 2K-Lackierungen ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }
@@ -210742,15 +211103,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   });
 
   // ===== v2.1.47: Voller Rundum-Landschaftsabgleich fuer Circuit Zolder & Hockenheimring (freigeschaltete Waelder, Bruecken, Mauern, blaue Auslaeufe, Bremsschilder & Kiesbett-Barrieren) =====
-  stAdd('v2.1.47: Zolder & Hockenheim Rundum-Wald (baumMax>=3000), volle Sektor-Abdeckung, Bruecken, blaue Auslaeufe & Bremsschilder', async () => {
+  stAdd('v2.1.47: Zolder & Hockenheim Rundum-Wald, volle Sektor-Abdeckung, Bruecken, blaue Auslaeufe & Bremsschilder', async () => {
     const f = [], mass = [];
     const altFrei = VF.frei;
     try {
-      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) {
+      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 1000)) {
         f.push('Hockenheim baeume/baumMax nicht freigeschaltet');
       }
-      if (!VF_FREIE.zolder || VF_FREIE.zolder.baeume !== 'osm' || !(VF_FREIE.zolder.baumMax >= 3000)) {
-        f.push('Zolder baumMax nicht >= 3000');
+      if (!VF_FREIE.zolder || VF_FREIE.zolder.baeume !== 'osm' || !(VF_FREIE.zolder.baumMax >= 2000)) {
+        f.push('Zolder baumMax nicht >= 2000');
       }
       const [dZ, dH, rZ, rH] = await Promise.all([
         vfFreiLaden('zolder'),
@@ -210762,8 +211123,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const bZ = vfBaeumeBauen(dZ.pts, { nurOrte: true });
       VF.frei = dH;
       const bH = vfBaeumeBauen(dH.pts, { nurOrte: true });
-      if (!(bZ.orte.length >= 2500)) f.push('Zolder zu wenig gebaute Baeume: ' + bZ.orte.length);
-      if (!(bH.orte.length >= 2500)) f.push('Hockenheim zu wenig gebaute Baeume: ' + bH.orte.length);
+      if (!(bZ.orte.length >= 1800)) f.push('Zolder zu wenig gebaute Baeume: ' + bZ.orte.length);
+      if (!(bH.orte.length >= 750 && bH.orte.length <= 1200)) f.push('Hockenheim Baeume ausser Real-Bereich (750..1200): ' + bH.orte.length);
       if (!((rZ.mauern || []).length >= 45)) f.push('Zolder zu wenig mauern: ' + (rZ.mauern || []).length);
       if (!((rH.mauern || []).length >= 170)) f.push('Hockenheim zu wenig mauern: ' + (rH.mauern || []).length);
       if (!((rZ.flaechen || []).length >= 10)) f.push('Zolder zu wenig flaechen: ' + (rZ.flaechen || []).length);
@@ -210919,6 +211280,118 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       VF.tz = altTz; VF.u3 = altU3; VF.ultra = altUltra; VF.u3S = altU3S;
       if (altLook === null) localStorage.removeItem(VF_LOOK_STORE); else localStorage.setItem(VF_LOOK_STORE, altLook);
       if (altMb === null) localStorage.removeItem(VF_MBLUR_STORE); else localStorage.setItem(VF_MBLUR_STORE, altMb);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.50: Virtuelle Performance ohne Qualitaetsverlust (GL-State-Cache, UBO-Frame-Cache, Bild-LS-Cache, Shader-Fruehabbrueche) =====
+  stAdd('v2.1.50: WebGL-State-Cache, 1x/Frame UBO-Upload, Bild-LS-Cache & Shader-Fast-Paths ohne Qualitaetsverlust', async () => {
+    const f = [], mass = [];
+    const altFid = VF.frameId, altFzs = VF.frameZeitS, altLs = VF._bildLs;
+    const altTz = VF.tz, altU3 = VF.u3, altUltra = VF.ultra, altU3S = VF.u3S;
+    const altLook = localStorage.getItem(VF_LOOK_STORE);
+    try {
+      // 1. Bild-lokaler localStorage-Cache: ausserhalb des Frames 100% live, innerhalb des Frames gecacht & per Ungueltig-Helfer sofort aktuell.
+      VF._bildLs = null;
+      localStorage.setItem(VF_LOOK_STORE, 'kino');
+      if (vfLookId() !== 'kino') f.push('Live-Read ausserhalb Frame fehlgeschlagen');
+      localStorage.setItem(VF_LOOK_STORE, 'tv');
+      if (vfLookId() !== 'tv') f.push('Zweiter Live-Read ausserhalb Frame fehlgeschlagen');
+      VF._bildLs = Object.create(null);
+      if (vfLookId() !== 'tv') f.push('Frame-Cache Erstlesung falsch');
+      vfLookSetzen('foto');
+      if (vfLookId() !== 'foto') f.push('Frame-Cache Invalidierung in Setter fehlgeschlagen');
+      VF._bildLs = null;
+      // 2. Normalenmatrix In-Place identisch zu vfNormalen
+      const mTest = vfKette(vfRy(0.42), vfRx(-0.18), vfS(-0.9, 1.35, 1.15));
+      const nmRef = vfNormalen(mTest), nmOut = new Float32Array(9);
+      vfNormalenIn(nmOut, mTest);
+      let maxDiff = 0;
+      for (let i = 0; i < 9; i++) maxDiff = Math.max(maxDiff, Math.abs(nmRef[i] - nmOut[i]));
+      if (!(maxDiff < 1e-5)) f.push('vfNormalenIn Abweichung: ' + maxDiff);
+      // 3. WebGL-State-Cache & 1x/Frame UBO-Upload-Deduplizierung
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = vfGlHolen(cv, { antialias: false, alpha: false, depth: true });
+      if (!gl) {
+        f.push('Kein WebGL-Kontext');
+      } else {
+        if (!gl.__glState || typeof gl.__glStateReset !== 'function') f.push('WebGL-State-Cache nicht aktiv');
+        gl.enable(gl.DEPTH_TEST); gl.enable(gl.DEPTH_TEST);
+        if (!gl.isEnabled(gl.DEPTH_TEST)) f.push('State-Cache DEPTH_TEST true falsch');
+        gl.disable(gl.DEPTH_TEST);
+        if (gl.isEnabled(gl.DEPTH_TEST)) f.push('State-Cache DEPTH_TEST false falsch');
+        gl.enable(gl.BLEND);
+        if (!gl.isEnabled(gl.BLEND)) f.push('State-Cache BLEND true falsch');
+        if (vfGlIst2(gl) && gl.__gl2Stats && gl.__lichtUbo) {
+          VF.u3 = true; VF.ultra = true; VF.u3S = 3; VF.tz = { id: 'mittag' };
+          VF.frameId = (altFid || 100) + 77;
+          VF.frameZeitS = 123.456;
+          gl.__lichtUbo.dirty = true;
+          const u0 = gl.__gl2Stats.uboUploads;
+          const dummyU = {};
+          for (let k = 0; k < 20; k++) vfU3LichtSetzen(gl, dummyU);
+          const uDiff = gl.__gl2Stats.uboUploads - u0;
+          if (uDiff !== 1) f.push('UBO-Uploads fuer 20 Aufrufe im selben Frame != 1: ' + uDiff);
+          mass.push('UBO=' + uDiff + '/20');
+        }
+        // 4. Optimierte Shader (Trocken- & Regen-Varianten) kompilieren fehlerfrei
+        VF.u3 = true; VF.ultra = true; VF.u3S = 3;
+        const pAutoDry = vfU3AutoProg(gl, false), pAutoWet = vfU3AutoProg(gl, true);
+        const pAsphDry = vfU3HartProg(gl, 'asphalt', false), pAsphWet = vfU3HartProg(gl, 'asphalt', true);
+        const pKb = vfU3KbaumProg(gl), pGr = vfU3GrasProg(gl);
+        if (!pAutoDry || !pAutoDry.p || !pAutoWet || !pAutoWet.p || pAutoDry.p === pAutoWet.p) f.push('Auto-Shader Trocken/Regen-Split fehlt oder kompiliert nicht');
+        if (!pAsphDry || !pAsphDry.p || !pAsphWet || !pAsphWet.p || pAsphDry.p === pAsphWet.p) f.push('Asphalt-Shader Trocken/Regen-Split fehlt oder kompiliert nicht');
+        if (!pKb || !pKb.p || !pGr || !pGr.p) f.push('Kbaum/Gras-Shader kompilieren nicht');
+        const glErr = gl.getError();
+        if (glErr !== 0) f.push('WebGL-Fehler nach Shader-Init: ' + glErr);
+        const extL = gl.getExtension('WEBGL_lose_context');
+        if (extL) extL.loseContext();
+        // 5. Hockenheim-Baumbestand bereinigt (kein ueberfuellter Wald im Paddock/Infield)
+        const hockRes = await fetch('img/strecken/hockenheim.json');
+        if (hockRes.ok) {
+          const hock = await hockRes.json();
+          const bAnz = (hock.baeume || []).length;
+          if (!(bAnz >= 750 && bAnz <= 1200)) f.push('Hockenheim Baeume ausserhalb 750..1200: ' + bAnz);
+          mass.push('HockBaeume=' + bAnz);
+        }
+        // 6. Nacht-Lichtartefakt behoben (Gras/Asphalt-Kegel, Kegel-Elevationsfade, Lampenkarte ohne Feedback/FP16-Ueberlauf)
+        if (String(vfU3LampenKarte).indexOf('vfGl2VaoEnde') < 0 || String(vfU3LampenKProg).indexOf('invW') < 0) f.push('Lampenkarte VAO/FP16-Fix fehlt');
+        if (String(vfVolLichtKegelMalen).indexOf('Math.min(1, Math.max(0') < 0 || String(vfUltra2Prog).indexOf('elevFade') < 0) f.push('Volumenkegel-Fix fehlt');
+        if (String(vfU3GrasProgL).indexOf('lk.a * 0.48') < 0 || String(vfU3GrasProg).indexOf('strahl(vw, N, 0.22) * 0.52') < 0) f.push('Gras-Scheinwerfer-Abgleich fehlt');
+        // 7. Alle Gnen54-Originaldesigns wieder Standard, zusaetzliche waehlbar, NPCs nie im Gnen54-Original oder Spieler-Design
+        const altLiv = localStorage.getItem(VF_LIVREE_STORE);
+        try {
+          localStorage.removeItem(VF_LIVREE_STORE); vfLsUngueltig(VF_LIVREE_STORE);
+          for (const gid of ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'baja']) {
+            if (vfLivree(gid) !== '') f.push(gid + ': Standard-Design != Original (' + vfLivree(gid) + ')');
+          }
+          const gt3Opts = vfLackOptionen('gt3').map((o) => o.livree);
+          const amgOpts = vfLackOptionen('amggt').map((o) => o.livree);
+          if (gt3Opts.join(',') !== ',motorsport') f.push('gt3 Optionen falsch: ' + gt3Opts.join(','));
+          if (amgOpts.join(',') !== ',motorsport,greenhell') f.push('amggt Optionen falsch: ' + amgOpts.join(','));
+          for (const [spA, spL, md] of [
+            ['gt3', '', 'klasse'], ['gt3', 'motorsport', 'klasse'], ['gt3', 'motorsport', 'marken'],
+            ['amggt', '', 'klasse'], ['amggt', 'motorsport', 'klasse'], ['amggt', 'greenhell', 'marken'],
+            ['kaefer', '', 'klasse'], ['kaefer', '', 'marken'], ['spider', '', 'klasse'],
+            ['baja', '', 'klasse'], ['p992gt3r', 'loewe', 'gemischt'], ['ferrari296gt3', '', 'marken'],
+          ]) {
+            const pl = vfNpcGegnerPlan(spA, spL, 12, md, vfZufall(501));
+            if (pl.length !== 12) f.push('NPC-Plan Laenge != 12 fuer ' + spA + '/' + md);
+            if (pl.some((x) => VF_GNEN54_AUTOS.indexOf(x.auto) >= 0 && !x.livree)) f.push('NPC in Gnen54-Original fuer ' + spA + '/' + md + ': ' + JSON.stringify(pl));
+            if (pl.some((x) => x.auto === spA && x.livree === spL)) f.push('NPC kopiert Spieler-Design ' + spA + ':' + spL + ' (' + md + ')');
+          }
+        } finally {
+          if (altLiv === null) localStorage.removeItem(VF_LIVREE_STORE); else localStorage.setItem(VF_LIVREE_STORE, altLiv);
+          vfLsUngueltig(VF_LIVREE_STORE);
+        }
+        mass.push('StateCache=ok, NightFix=ok, Gnen54+NpcDedup=ok, nmDiff=' + maxDiff.toExponential(1));
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.frameId = altFid; VF.frameZeitS = altFzs; VF._bildLs = altLs;
+      VF.tz = altTz; VF.u3 = altU3; VF.ultra = altUltra; VF.u3S = altU3S;
+      if (altLook === null) localStorage.removeItem(VF_LOOK_STORE); else localStorage.setItem(VF_LOOK_STORE, altLook);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

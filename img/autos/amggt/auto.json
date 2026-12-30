@@ -167,7 +167,7 @@
    "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 0,
    "ecken": 61559,
    "index0": 0,
@@ -177,7 +177,7 @@
    "name": "Karosserie 2_1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 61559,
    "ecken": 58020,
    "index0": 136479,
@@ -187,7 +187,7 @@
    "name": "Karosserie 2_2",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 119579,
    "ecken": 4868,
    "index0": 274479,
@@ -197,7 +197,7 @@
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 124447,
    "ecken": 21843,
    "index0": 284676,
@@ -353,18 +353,27 @@
   "schwarz": true
  },
  "pbr": {
-  "tex": "amggt_standard_v2146.webp",
+  "tex": "amggt_rot.png",
   "orm": "pbr_orm.webp",
   "nrm": "pbr_nrm.webp"
  },
  "livree": {
-  "paint": "amggt_standard_v2146.webp",
+  "paint": "amggt_rot.png",
   "list": [
    {
-    "id": "greenhell",
+    "id": "motorsport",
     "name": "Silber / Smaragd #42",
     "tex": "amggt_standard_v2146.webp",
-    "vorschau": "vorschau.webp",
+    "vorschau": "vorschau_motorsport.webp",
+    "radTex": {
+     "amggt_felge.png": "amggt_felge_schwarz.png"
+    }
+   },
+   {
+    "id": "greenhell",
+    "name": "Green Hell Magno",
+    "tex": "amggt_livree_greenhell.png",
+    "vorschau": "vorschau_greenhell.webp",
     "radTex": {
      "amggt_felge.png": "amggt_felge_schwarz.png"
     }

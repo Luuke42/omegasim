@@ -168,15 +168,164 @@
     return gl;
   }
 
+  // v2.1.50 (Leistung): sicherer WebGL-Zustandscache fuer WebGL 2 und WebGL 1 (elidiert doppelte State-/Textur-/Programmwechsel
+  // und beantwortet gl.isEnabled() in O(1) ohne synchronen Treiberzugriff; setzt sich bei Context-Loss/Delete sauber zurueck).
+  function vfGlStateCache(gl) {
+    if (!gl || gl.__glState) return gl;
+    const origUse = gl.useProgram.bind(gl);
+    const origEn = gl.enable.bind(gl);
+    const origDis = gl.disable.bind(gl);
+    const origIsEn = gl.isEnabled.bind(gl);
+    const origAct = gl.activeTexture.bind(gl);
+    const origBindTex = gl.bindTexture.bind(gl);
+    const origDelTex = gl.deleteTexture.bind(gl);
+    const origDelProg = gl.deleteProgram.bind(gl);
+    const origDepthMask = gl.depthMask.bind(gl);
+    const origColorMask = gl.colorMask.bind(gl);
+    const origCull = gl.cullFace.bind(gl);
+    const origDepthFunc = gl.depthFunc.bind(gl);
+    const origBlendFunc = gl.blendFunc.bind(gl);
+    const origBlendSep = gl.blendFuncSeparate.bind(gl);
+    const origBindVao = typeof gl.bindVertexArray === 'function' ? gl.bindVertexArray.bind(gl) : null;
+    const origDelVao = typeof gl.deleteVertexArray === 'function' ? gl.deleteVertexArray.bind(gl) : null;
+
+    const T0 = gl.TEXTURE0, T2D = gl.TEXTURE_2D, TCUBE = gl.TEXTURE_CUBE_MAP;
+    const C_BLEND = gl.BLEND, C_DEPTH = gl.DEPTH_TEST, C_CULL = gl.CULL_FACE;
+    const C_SCISSOR = gl.SCISSOR_TEST, C_POLY = gl.POLYGON_OFFSET_FILL, C_A2C = gl.SAMPLE_ALPHA_TO_COVERAGE;
+    const caps = Object.create(null);
+    const tex2d = new Array(16);
+    const texCube = new Array(16);
+    const st = {
+      prog: undefined, unit: -1, dm: undefined, df: undefined, cf: undefined,
+      cm0: undefined, cm1: undefined, cm2: undefined, cm3: undefined,
+      bsr: undefined, bdr: undefined, bsa: undefined, bda: undefined,
+      vao: undefined,
+    };
+    const reset = () => {
+      st.prog = undefined; st.unit = -1; st.dm = undefined; st.df = undefined; st.cf = undefined;
+      st.cm0 = st.cm1 = st.cm2 = st.cm3 = undefined;
+      st.bsr = st.bdr = st.bsa = st.bda = undefined;
+      st.vao = undefined;
+      caps[C_BLEND] = false; caps[C_DEPTH] = false; caps[C_CULL] = false;
+      caps[C_SCISSOR] = false; caps[C_POLY] = false; caps[C_A2C] = false;
+      for (let i = 0; i < 16; i++) { tex2d[i] = undefined; texCube[i] = undefined; }
+      gl.__progSwitchSeq = ((gl.__progSwitchSeq || 0) + 1) | 0;
+    };
+    reset();
+    // Initialen Zustand der 6 Flags einmalig uebernehmen, falls bereits vor dem Cache geaendert.
+    try {
+      caps[C_BLEND] = origIsEn(C_BLEND); caps[C_DEPTH] = origIsEn(C_DEPTH); caps[C_CULL] = origIsEn(C_CULL);
+      caps[C_SCISSOR] = origIsEn(C_SCISSOR); caps[C_POLY] = origIsEn(C_POLY); caps[C_A2C] = origIsEn(C_A2C);
+    } catch (e) { /* egal */ }
+
+    gl.useProgram = (p) => {
+      if (st.prog === p) return;
+      st.prog = p;
+      gl.__progSwitchSeq = ((gl.__progSwitchSeq || 0) + 1) | 0;
+      origUse(p);
+    };
+    gl.enable = (c) => {
+      if (c === C_BLEND || c === C_DEPTH || c === C_CULL || c === C_SCISSOR || c === C_POLY || c === C_A2C) {
+        if (caps[c] === true) return;
+        caps[c] = true;
+      }
+      origEn(c);
+    };
+    gl.disable = (c) => {
+      if (c === C_BLEND || c === C_DEPTH || c === C_CULL || c === C_SCISSOR || c === C_POLY || c === C_A2C) {
+        if (caps[c] === false) return;
+        caps[c] = false;
+      }
+      origDis(c);
+    };
+    gl.isEnabled = (c) => {
+      if (c === C_BLEND || c === C_DEPTH || c === C_CULL || c === C_SCISSOR || c === C_POLY || c === C_A2C) return !!caps[c];
+      return origIsEn(c);
+    };
+    gl.activeTexture = (u) => {
+      const idx = u - T0;
+      if (idx >= 0 && idx < 16) {
+        if (st.unit === idx) return;
+        st.unit = idx;
+      } else {
+        st.unit = -1;
+      }
+      origAct(u);
+    };
+    gl.bindTexture = (t, tx) => {
+      const u = st.unit < 0 ? 0 : st.unit;
+      if (u >= 0 && u < 16) {
+        if (t === T2D) {
+          if (tex2d[u] === tx) return;
+          tex2d[u] = tx;
+        } else if (t === TCUBE) {
+          if (texCube[u] === tx) return;
+          texCube[u] = tx;
+        }
+      }
+      origBindTex(t, tx);
+    };
+    gl.deleteTexture = (tx) => {
+      if (tx) {
+        for (let i = 0; i < 16; i++) {
+          if (tex2d[i] === tx) tex2d[i] = undefined;
+          if (texCube[i] === tx) texCube[i] = undefined;
+        }
+      }
+      origDelTex(tx);
+    };
+    gl.deleteProgram = (p) => {
+      if (p && st.prog === p) { st.prog = undefined; gl.__progSwitchSeq = ((gl.__progSwitchSeq || 0) + 1) | 0; }
+      origDelProg(p);
+    };
+    gl.depthMask = (m) => { const b = !!m; if (st.dm === b) return; st.dm = b; origDepthMask(b); };
+    gl.colorMask = (r, g, b, a) => {
+      const b0 = !!r, b1 = !!g, b2 = !!b, b3 = !!a;
+      if (st.cm0 === b0 && st.cm1 === b1 && st.cm2 === b2 && st.cm3 === b3) return;
+      st.cm0 = b0; st.cm1 = b1; st.cm2 = b2; st.cm3 = b3;
+      origColorMask(b0, b1, b2, b3);
+    };
+    gl.cullFace = (m) => { if (st.cf === m) return; st.cf = m; origCull(m); };
+    gl.depthFunc = (f) => { if (st.df === f) return; st.df = f; origDepthFunc(f); };
+    gl.blendFunc = (s, d) => {
+      if (st.bsr === s && st.bdr === d && st.bsa === s && st.bda === d) return;
+      st.bsr = s; st.bdr = d; st.bsa = s; st.bda = d;
+      origBlendFunc(s, d);
+    };
+    gl.blendFuncSeparate = (sr, dr, sa, da) => {
+      if (st.bsr === sr && st.bdr === dr && st.bsa === sa && st.bda === da) return;
+      st.bsr = sr; st.bdr = dr; st.bsa = sa; st.bda = da;
+      origBlendSep(sr, dr, sa, da);
+    };
+    if (origBindVao) {
+      gl.bindVertexArray = (v) => {
+        const nv = v || null;
+        if (st.vao === nv) return;
+        st.vao = nv;
+        origBindVao(nv);
+      };
+      gl.deleteVertexArray = (v) => {
+        if (v && st.vao === v) st.vao = undefined;
+        origDelVao(v);
+      };
+    }
+    gl.__glState = st;
+    gl.__glStateReset = reset;
+    if (gl.canvas && typeof gl.canvas.addEventListener === 'function') {
+      gl.canvas.addEventListener('webglcontextrestored', reset);
+    }
+    return gl;
+  }
+
   function vfGlHolen(cv, opts) {
     let gl = null;
     if (!vfWebgl1Erzwungen()) {
       try { gl = cv.getContext('webgl2', opts); } catch (e) { gl = null; }
     }
-    if (gl) return vfGl2Init(gl);
+    if (gl) return vfGlStateCache(vfGl2Init(gl));
     try { gl = cv.getContext('webgl', opts); } catch (e) { gl = null; }
     if (!gl) { try { gl = cv.getContext('experimental-webgl', opts); } catch (e) { gl = null; } }
-    return gl;
+    return gl ? vfGlStateCache(gl) : gl;
   }
 
   // ---- Globaler Licht-, Dunst- & Wetter-UBO (VfLichtUbo, std140, 7 x vec4) ----

@@ -15,10 +15,10 @@
     return vfU3Prog(gl, 'attribute vec2 a; uniform vec3 b; varying vec2 v; varying vec2 r; void main(){ gl_Position = vec4(a, 0.0, 1.0); r = a; v = b.xy + a * b.z; }',
       'varying vec2 v; varying vec2 r; uniform vec4 slp[' + m + ']; uniform vec4 slf[' + m + ']; uniform vec4 slr[' + m + ']; uniform float slN; uniform vec4 lp[' + n + ']; uniform vec4 lf[' + n + ']; uniform vec4 lr[' + n + ']; uniform float lN;'
       + 'void main(){ vec3 s = vec3(0.0); float g = 0.0;'
-      + ' for (int i = 0; i < ' + m + '; i++) { if (float(i) < slN) { vec3 L = vec3(slp[i].x - v.x, slr[i].w, slp[i].z - v.y); float d2 = dot(L, L), a = 1.0 - d2 / (slp[i].w * slp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03), k = max(-dot(L, slr[i].xyz) * id, 0.0), r2 = k * k, r4 = r2 * r2, r8 = r4 * r4; g += slf[i].g * r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(4.0, 30.0, d2) * mix(L.y * id, 1.0, 0.28); } } }'
-      + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN) { vec3 L = vec3(lp[i].x - v.x, lr[i].w, lp[i].z - v.y); float d2 = dot(L, L), a = 1.0 - d2 / (lp[i].w * lp[i].w); if (a > 0.0) {'
-      + '  float id = inversesqrt(d2 + 0.03); L *= id; s += lf[i].rgb * (smoothstep(-0.35, 0.75, -dot(L, lr[i].xyz)) * a * a * id * id * L.y); } } }'
+      + ' for (int i = 0; i < ' + m + '; i++) { if (float(i) < slN && slp[i].w > 0.5) { vec3 L = vec3(slp[i].x - v.x, slr[i].w, slp[i].z - v.y); float invW = 1.0 / max(slp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + '  float d2 = dot(L, L), id = inversesqrt(d2 + 0.03), k = max(-dot(L, slr[i].xyz) * id, 0.0), r2 = k * k, r4 = r2 * r2, r8 = r4 * r4; g += slf[i].g * r8 * r8 * (0.72 + 0.60 * r8 * r8 * r8) * a * a / (1.0 + d2 * 0.0025) * smoothstep(2.0, 20.0, d2) * mix(L.y * id, 1.0, 0.28); } } }'
+      + ' for (int i = 0; i < ' + n + '; i++) { if (float(i) < lN && lp[i].w > 0.5) { vec3 L = vec3(lp[i].x - v.x, lr[i].w, lp[i].z - v.y); float invW = 1.0 / max(lp[i].w, 1.0); vec3 Ls = L * invW; float a = 1.0 - dot(Ls, Ls); if (a > 0.0) {'
+      + '  float d2 = dot(L, L), id = inversesqrt(d2 + 0.03); L *= id; s += lf[i].rgb * (smoothstep(-0.35, 0.75, -dot(L, lr[i].xyz)) * a * a * id * id * L.y); } } }'
       // Zum Rand hin auf null, damit ausserhalb der Karte nichts leuchtet.
       + ' gl_FragColor = sqrt(clamp(vec4(s / ' + VF_U3_LAMPK.hell.toFixed(2) + ', g / ' + VF_U3_LAMPK.kegel.toFixed(1) + '), 0.0, 1.0)) * (1.0 - smoothstep(0.88, 0.985, max(abs(r.x), abs(r.y)))); }');
   }
@@ -38,16 +38,22 @@
       // Auf ganze Bildpunkte der Karte gerueckt, damit das Licht beim Fahren nicht wimmelt.
       const cx = Math.round((k.auge[0] + zu[0] / l * vor) / tx) * tx, cz = Math.round((k.auge[2] + zu[1] / l * vor) / tx) * tx, P = K.P, u = P.u;
       K.box = [cx - h, cz - h, 0.5 / h, 0.5 / h];
+      vfGl2VaoEnde(gl);
+      gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.viewport(0, 0, K.n, K.n);
+      gl.colorMask(true, true, true, true);
+      const warB = gl.isEnabled(gl.BLEND); if (warB) gl.disable(gl.BLEND);
       K.leer = !A.n && !A.s;
-      if (K.leer) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return true; }
+      if (K.leer) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (warB) gl.enable(gl.BLEND); return true; }
       gl.disable(gl.DEPTH_TEST); const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(P.p); gl.uniform3f(u.b, cx, cz, h);
       gl.uniform1f(u.slN, A.s); gl.uniform1f(u.lN, A.n);
       if (A.s) { gl.uniform4fv(u.slp, A.sp); gl.uniform4fv(u.slf, A.sf); gl.uniform4fv(u.slr, A.sr); }
       if (A.n) { gl.uniform4fv(u.lp, A.lp); gl.uniform4fv(u.lf, A.lf); gl.uniform4fv(u.lr, A.lr); }
       gl.bindBuffer(gl.ARRAY_BUFFER, K.b); gl.enableVertexAttribArray(P.a.a); gl.vertexAttribPointer(P.a.a, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(P.a.a);
-      gl.enable(gl.DEPTH_TEST); if (cull) gl.enable(gl.CULL_FACE);
+      gl.enable(gl.DEPTH_TEST); if (cull) gl.enable(gl.CULL_FACE); if (warB) gl.enable(gl.BLEND);
       return true;
     } catch (e) { VF.u3LkAus = true; VF.u3Lk = null; log('Virtuell: Lampenkarte aus: ' + String(e && e.message || e).slice(0, 200), 'warn'); return true; }
   }

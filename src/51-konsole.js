@@ -358,10 +358,12 @@
   // Virtuell zeigt die Autos-Kachel das virtuelle Auto (Vorschaubild, Name, Strecke), Verbinden und Mehrspieler sind
   // ausgeblendet, "Garage" oeffnet die Optionen der virtuellen Fahrt und die Startkachel startet sie.
   var FAHR_MODUS_STORE = 'omegasim-fahrmodus';
-  function fahrModusVirtuell() { try { return localStorage.getItem(FAHR_MODUS_STORE) === 'virtuell'; } catch (e) { return false; } }
+  function fahrModusVirtuell() {
+    try { return (typeof vfLsLesen === 'function' ? vfLsLesen(FAHR_MODUS_STORE) : localStorage.getItem(FAHR_MODUS_STORE)) === 'virtuell'; } catch (e) { return false; }
+  }
   function fahrModusSetzen(m) {
     const v = m === 'virtuell';
-    try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); } catch (e) { /* egal */ }
+    try { localStorage.setItem(FAHR_MODUS_STORE, v ? 'virtuell' : 'echt'); if (typeof vfLsUngueltig === 'function') vfLsUngueltig(FAHR_MODUS_STORE); } catch (e) { /* egal */ }
     konsoleFahrenZeichnen();
     if (typeof chFahrtGewechselt === 'function') chFahrtGewechselt();   // v1.6.56: Challenges zeigen die Zeiten des Modus
     if (typeof renntypenFiltern === 'function') renntypenFiltern();     // v1.6.114: virtuell ohne Knockout und Derby

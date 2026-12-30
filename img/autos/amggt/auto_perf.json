@@ -7,7 +7,7 @@
    "name": "Karosserie 1",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 0,
    "ecken": 31290,
    "index0": 0,
@@ -17,7 +17,7 @@
    "name": "Karosserie 2",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 31290,
    "ecken": 31476,
    "index0": 51861,
@@ -27,7 +27,7 @@
    "name": "Karosserie 3",
    "rolle": "karosserie",
    "gruppe": "auto",
-   "tex": "amggt_standard_v2146.webp",
+   "tex": "amggt_rot.png",
    "ecke0": 62766,
    "ecken": 10471,
    "index0": 108165,
@@ -160,13 +160,22 @@
  ],
  "name": "Mercora GT",
  "livree": {
-  "paint": "amggt_standard_v2146.webp",
+  "paint": "amggt_rot.png",
   "list": [
    {
-    "id": "greenhell",
+    "id": "motorsport",
     "name": "Silber / Smaragd #42",
     "tex": "amggt_standard_v2146.webp",
-    "vorschau": "vorschau.webp",
+    "vorschau": "vorschau_motorsport.webp",
+    "radTex": {
+     "amggt_felge.png": "amggt_felge_schwarz.png"
+    }
+   },
+   {
+    "id": "greenhell",
+    "name": "Green Hell Magno",
+    "tex": "amggt_livree_greenhell.png",
+    "vorschau": "vorschau_greenhell.webp",
     "radTex": {
      "amggt_felge.png": "amggt_felge_schwarz.png"
     }

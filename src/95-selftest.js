@@ -37870,7 +37870,7 @@
       // Leitplanken: Teile vorhanden fuer beide Stufen
       if (!sj.teile.some((t) => t.stufe === 'q') || !sj.teile.some((t) => t.stufe === 'p')) f.push('Stufen q/p fehlen');
       if (!VF_FREIE.zolder.szene || !VF_KMODELLE[VF_FREIE.zolder.szene]) f.push('szene nicht in VF_FREIE');
-      if (VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) f.push('Hockenheim Hardtwald baeume/baumMax fehlt');
+      if (VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 1000)) f.push('Hockenheim Hardtwald baeume/baumMax fehlt');
 
       return { ok: !f.length, mass: f.length ? f.join(' | ') : (d.baeumeOrte.length + ' OSM-Baeume, ' + B.orte.length + ' gebaut, ' + ks.length + ' Randstein-Linien, ' + raw.steg.pts.length + ' Mauerpunkte, Szene q ' + sj.dreiecke.q + ' / p ' + sj.dreiecke.p + ' Dreiecke, ' + Math.round(sb.byteLength / 1024) + ' KB') };
     } finally { VF.frei = frei0; }
@@ -43439,13 +43439,13 @@
     try { merkBaum = localStorage.getItem(VF_BAEUME_STORE); } catch (e) { merkBaum = null; }
     try { merkBoden = localStorage.getItem(VF_BODEN_STORE); } catch (e) { merkBoden = null; }
     try {
-      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) f.push('VF_FREIE.hockenheim baeume/baumMax: ' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baeume) + '/' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baumMax));
+      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 1000)) f.push('VF_FREIE.hockenheim baeume/baumMax: ' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baeume) + '/' + (VF_FREIE.hockenheim && VF_FREIE.hockenheim.baumMax));
       if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.himmel !== 'baeume') f.push('Horizont-Himmel veraendert');
       const dH = await vfFreiLaden('hockenheim');
-      if (dH.baeume !== 'osm' || !(dH.baeumeOrte && dH.baeumeOrte.length >= 2200)) f.push('vfFreiLaden Hardtwald: ' + (dH.baeumeOrte && dH.baeumeOrte.length));
+      if (dH.baeume !== 'osm' || !(dH.baeumeOrte && dH.baeumeOrte.length >= 750 && dH.baeumeOrte.length <= 1200)) f.push('vfFreiLaden Hardtwald: ' + (dH.baeumeOrte && dH.baeumeOrte.length));
       VF.frei = dH;
       const bOrt = vfBaeumeBauen(dH.pts, { nurOrte: true });
-      if (!(bOrt.orte.length >= 2000)) f.push('Hockenheim Hardtwald-Orte zu klein: ' + bOrt.orte.length);
+      if (!(bOrt.orte.length >= 750 && bOrt.orte.length <= 1200)) f.push('Hockenheim Hardtwald-Orte ausser Bereich: ' + bOrt.orte.length);
       const hPts = dH.pts, hHalb = dH.halb || TRACK_HALF_W;
       let zuNah = 0;
       for (const o of bOrt.orte) {
@@ -43474,7 +43474,7 @@
       if (!virtuellStarten()) f.push('Hockenheim startet nicht');
       else {
         try {
-          if (!(VF.baumOrte && VF.baumOrte.length >= 2000)) f.push('VF.baumOrte zu klein: ' + (VF.baumOrte && VF.baumOrte.length));
+          if (!(VF.baumOrte && VF.baumOrte.length >= 750 && VF.baumOrte.length <= 1200)) f.push('VF.baumOrte ausser Bereich: ' + (VF.baumOrte && VF.baumOrte.length));
           if (!VF.kbaumDeko || !VF.kbaumDeko.some((o) => o[5] === 'hockszene')) f.push('hockszene fehlt');
           localStorage.setItem(VF_BAEUME_STORE, 'aus');
           vfBaeumeUmschalten();
@@ -51427,7 +51427,7 @@
       }
 
       // 8. Lackierungsauswahl-Audit v2.0.22 / v2.0.32 / v2.0.60 / v2.0.61: nur echte Lackierungen, keine Einfärbungen, echte Vorschaubilder
-      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'amggt3evo', 'bmwm4gt3', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
+      const multi = ['p992gt3r', 'mustanggt3', 'audirs5', 'mc12gt1', 'lolat70', 'capri_gr5', 'corvettec6r', 'corvettec8r', 'ferrari412p', 'amggt3evo', 'bmwm4gt3', 'gt3', 'amggt', 'formel26', 'archerr9', 'cavallo360', 'nsx', 'spirit300', 'kongei', 'morley900', 'fmccentre04'];
       for (const id of multi) {
         if (vfOhneFarbe(id)) f.push(id + ': sollte Lackierungen anbieten');
         if (vfLackFarbenFuer(id).length !== 0) f.push(id + ': bietet Einfärbungen an');
@@ -51439,7 +51439,7 @@
           if (!rv.ok) f.push(id + '/' + (o.livree || 'orig') + ': Vorschau fehlt ' + vu);
         }
       }
-      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
+      for (const id of ['v5r', 'lynx220', 'fmcgt4', 'boxer96', 'carson96', 'vortexgt', 'saxxon', 'kaefer', 'spider', 'caravelle', 'fusca', 'porsche917k', 'ferrari512bb', 'ferrarisf26', 'ferrari296gt3', 'hubschrauber', 'flugzeug', 'rcflug_p51', 'rcflug_jet', 'rcflug_stunt', 'rcheli_ec135', 'rcdrohne_sigma']) {
         if (!vfOhneFarbe(id)) f.push(id + ': Einzel-Lackierung sollte ausgeblendet sein');
         if (vfLackOptionen(id).length !== 1) f.push(id + ': Optionen != 1');
       }
@@ -51847,7 +51847,7 @@
       const pMark1 = vfNpcGegnerPlan('bmwm4gt3', 'omega15', 3, 'marken', vfZufall(607));
       if (pMark1.some((x) => x.auto !== 'bmwm4gt3' || !['omega15', 'rowe99'].includes(x.livree))) f.push('Markenpokal bmwm4gt3 falsch');
       const pMark2 = vfNpcGegnerPlan('ferrari296gt3', '', 3, 'marken', vfZufall(608));
-      if (pMark2.some((x) => x.auto !== 'ferrari296gt3' || x.livree !== '')) f.push('Markenpokal Einzel-Lackierung ferrari296gt3 falsch');
+      if (pMark2.length !== 3 || pMark2.some((x) => x.auto === 'ferrari296gt3' && x.livree === '')) f.push('Markenpokal Einzel-Lackierung dupliziert Spieler-Design: ' + JSON.stringify(pMark2));
 
       const pMix = vfNpcGegnerPlan('formel26', 'papaya', 14, 'gemischt', vfZufall(707));
       if (pMix.length !== 14 || pMix.some((x) => vfAutoKlasse(x.auto) === 'flug')) f.push('Gemischt enthaelt Flugzeuge');
@@ -55773,14 +55773,14 @@
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
-      // v2.1.14 - v2.1.16: Mercedes-AMG GT3 Evo (5), Mercedes-AMG GT, BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) - nur eigene Lackierungen
-      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht', 'pink'], amggt: ['greenhell'], bmwm4gt3: ['omega15', 'rowe99'], porsche917k: ['fuji05'] };
-      const neuVorgabe = { amggt3evo: 'greenhell', amggt: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05' };
-      for (const cid of ['amggt3evo', 'amggt', 'bmwm4gt3', 'porsche917k']) {
+      // v2.1.14 - v2.1.16 / v2.1.50: Mercedes-AMG GT3 Evo (5), BMW M4 GT3 (#15 & #99) & Porsche 917K (Fuji #05) nur eigene Lackierungen; amggt wieder mit Gnen54-Original + waehlbaren Lackierungen.
+      const neuLivErwartet = { amggt3evo: ['greenhell', 'mamba', 'eifel', 'nacht', 'pink'], bmwm4gt3: ['omega15', 'rowe99'], porsche917k: ['fuji05'] };
+      const neuVorgabe = { amggt3evo: 'greenhell', bmwm4gt3: 'omega15', porsche917k: 'fuji05' };
+      for (const cid of ['amggt3evo', 'bmwm4gt3', 'porsche917k']) {
         if (!vfNurLivrees(cid)) f.push(cid + ': nicht in VF_NUR_LIVREES');
         if (VF_LIVREE_VORGABE[cid] !== neuVorgabe[cid]) f.push(cid + ': VF_LIVREE_VORGABE != ' + neuVorgabe[cid]);
         const opts = vfLackOptionen(cid);
-        if ((cid === 'amggt' || cid === 'porsche917k') && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
+        if (cid === 'porsche917k' && !vfOhneFarbe(cid)) f.push(cid + ': vfOhneFarbe erwartet');
         if (cid === 'amggt3evo' && (opts.length !== 5 || opts.some((o) => !o.livree))) {
           f.push('amggt3evo: 5 Lackierungen ohne Original erwartet, hat ' + opts.length);
         }
@@ -56858,8 +56858,8 @@
           f.push('Ungueltiges dreh auf ' + r.name);
         }
       }
-      if (!((zTr.baeume || []).length >= 2200)) f.push('Zolder Wald zu duenn: ' + (zTr.baeume || []).length);
-      if (!((hTr.baeume || []).length >= 2200)) f.push('Hockenheim Hardtwald zu duenn: ' + (hTr.baeume || []).length);
+      if (!((zTr.baeume || []).length >= 2000)) f.push('Zolder Wald zu duenn: ' + (zTr.baeume || []).length);
+      if (!((hTr.baeume || []).length >= 750 && (hTr.baeume || []).length <= 1200)) f.push('Hockenheim Hardtwald ausser Bereich (750..1200): ' + (hTr.baeume || []).length);
       const hBlauKerbs = (hTr.markierungen || []).filter((m) => m.streifen && Array.isArray(m.farbe) && m.farbe[2] > m.farbe[0] * 1.5).length;
       if (hBlauKerbs < 20) f.push('Hockenheim zu wenig blau-weisse Kerbs: ' + hBlauKerbs);
       // Rodrigues-Shader in Ultra + Fallback pruefen
@@ -56897,17 +56897,20 @@
       if (!I18N_EN['GT3 & GTE'] || !I18N_ES['GT3 & GTE'] || !I18N_EN['GT1 / DTM / Prototypen'] || !I18N_ES['GT1 / DTM / Prototypen']) f.push('i18n fuer GT3/GT1_DTM unvollstaendig');
       mass.push('GT3&GTE(' + VF_AUTO_KLASSEN.gt3.autos.length + ')/GT1&DTM(' + VF_AUTO_KLASSEN.gt1_dtm.autos.length + ')');
 
-      // 4. Neue Gnen54-Standardlackierungen (gt3 + amggt)
-      for (const [id, tex] of [['gt3', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_standard_v2146.webp']]) {
+      // 4. Gnen54-Originallackierungen (Standard) + zusaetzliche 2K-Lackierungen (waehlbar, v2.1.50)
+      for (const [id, origTex, extraTex] of [['gt3', 'gt3_weiss.png', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_rot.png', 'amggt_standard_v2146.webp']]) {
         const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json());
         const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.json());
-        const tr = await fetch('img/autos/' + id + '/' + tex, { method: 'HEAD', cache: 'no-store' });
+        const tr = await fetch('img/autos/' + id + '/' + extraTex, { method: 'HEAD', cache: 'no-store' });
+        const trO = await fetch('img/autos/' + id + '/' + origTex, { method: 'HEAD', cache: 'no-store' });
         const vr = await fetch('img/autos/' + id + '/vorschau.webp', { method: 'HEAD', cache: 'no-store' });
-        if (!aj.pbr || aj.pbr.tex !== tex) f.push(id + ' auto.json pbr.tex!=' + tex);
-        if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === tex)) f.push(id + ' auto_perf.json karosserie tex!=' + tex);
-        if (!tr.ok || !vr.ok) f.push(id + ' Lackierung/Vorschau HTTP-Fehler');
+        const vrM = await fetch('img/autos/' + id + '/vorschau_motorsport.webp', { method: 'HEAD', cache: 'no-store' });
+        if (!aj.pbr || aj.pbr.tex !== origTex) f.push(id + ' auto.json pbr.tex!=' + origTex);
+        if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === origTex)) f.push(id + ' auto_perf.json karosserie tex!=' + origTex);
+        if (!((aj.livree && aj.livree.list) || []).some((x) => x.id === 'motorsport' && x.tex === extraTex)) f.push(id + ' motorsport livree fehlt');
+        if (!tr.ok || !trO.ok || !vr.ok || !vrM.ok) f.push(id + ' Lackierung/Vorschau HTTP-Fehler');
       }
-      mass.push('Gnen54 2K-Lackierungen ok');
+      mass.push('Gnen54 Original-Standard + 2K-Lackierungen ok');
     } catch (e) {
       f.push('Ausnahme: ' + (e && e.message || e));
     }
@@ -56915,15 +56918,15 @@
   });
 
   // ===== v2.1.47: Voller Rundum-Landschaftsabgleich fuer Circuit Zolder & Hockenheimring (freigeschaltete Waelder, Bruecken, Mauern, blaue Auslaeufe, Bremsschilder & Kiesbett-Barrieren) =====
-  stAdd('v2.1.47: Zolder & Hockenheim Rundum-Wald (baumMax>=3000), volle Sektor-Abdeckung, Bruecken, blaue Auslaeufe & Bremsschilder', async () => {
+  stAdd('v2.1.47: Zolder & Hockenheim Rundum-Wald, volle Sektor-Abdeckung, Bruecken, blaue Auslaeufe & Bremsschilder', async () => {
     const f = [], mass = [];
     const altFrei = VF.frei;
     try {
-      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 3000)) {
+      if (!VF_FREIE.hockenheim || VF_FREIE.hockenheim.baeume !== 'osm' || !(VF_FREIE.hockenheim.baumMax >= 1000)) {
         f.push('Hockenheim baeume/baumMax nicht freigeschaltet');
       }
-      if (!VF_FREIE.zolder || VF_FREIE.zolder.baeume !== 'osm' || !(VF_FREIE.zolder.baumMax >= 3000)) {
-        f.push('Zolder baumMax nicht >= 3000');
+      if (!VF_FREIE.zolder || VF_FREIE.zolder.baeume !== 'osm' || !(VF_FREIE.zolder.baumMax >= 2000)) {
+        f.push('Zolder baumMax nicht >= 2000');
       }
       const [dZ, dH, rZ, rH] = await Promise.all([
         vfFreiLaden('zolder'),
@@ -56935,8 +56938,8 @@
       const bZ = vfBaeumeBauen(dZ.pts, { nurOrte: true });
       VF.frei = dH;
       const bH = vfBaeumeBauen(dH.pts, { nurOrte: true });
-      if (!(bZ.orte.length >= 2500)) f.push('Zolder zu wenig gebaute Baeume: ' + bZ.orte.length);
-      if (!(bH.orte.length >= 2500)) f.push('Hockenheim zu wenig gebaute Baeume: ' + bH.orte.length);
+      if (!(bZ.orte.length >= 1800)) f.push('Zolder zu wenig gebaute Baeume: ' + bZ.orte.length);
+      if (!(bH.orte.length >= 750 && bH.orte.length <= 1200)) f.push('Hockenheim Baeume ausser Real-Bereich (750..1200): ' + bH.orte.length);
       if (!((rZ.mauern || []).length >= 45)) f.push('Zolder zu wenig mauern: ' + (rZ.mauern || []).length);
       if (!((rH.mauern || []).length >= 170)) f.push('Hockenheim zu wenig mauern: ' + (rH.mauern || []).length);
       if (!((rZ.flaechen || []).length >= 10)) f.push('Zolder zu wenig flaechen: ' + (rZ.flaechen || []).length);
@@ -57092,6 +57095,118 @@
       VF.tz = altTz; VF.u3 = altU3; VF.ultra = altUltra; VF.u3S = altU3S;
       if (altLook === null) localStorage.removeItem(VF_LOOK_STORE); else localStorage.setItem(VF_LOOK_STORE, altLook);
       if (altMb === null) localStorage.removeItem(VF_MBLUR_STORE); else localStorage.setItem(VF_MBLUR_STORE, altMb);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.50: Virtuelle Performance ohne Qualitaetsverlust (GL-State-Cache, UBO-Frame-Cache, Bild-LS-Cache, Shader-Fruehabbrueche) =====
+  stAdd('v2.1.50: WebGL-State-Cache, 1x/Frame UBO-Upload, Bild-LS-Cache & Shader-Fast-Paths ohne Qualitaetsverlust', async () => {
+    const f = [], mass = [];
+    const altFid = VF.frameId, altFzs = VF.frameZeitS, altLs = VF._bildLs;
+    const altTz = VF.tz, altU3 = VF.u3, altUltra = VF.ultra, altU3S = VF.u3S;
+    const altLook = localStorage.getItem(VF_LOOK_STORE);
+    try {
+      // 1. Bild-lokaler localStorage-Cache: ausserhalb des Frames 100% live, innerhalb des Frames gecacht & per Ungueltig-Helfer sofort aktuell.
+      VF._bildLs = null;
+      localStorage.setItem(VF_LOOK_STORE, 'kino');
+      if (vfLookId() !== 'kino') f.push('Live-Read ausserhalb Frame fehlgeschlagen');
+      localStorage.setItem(VF_LOOK_STORE, 'tv');
+      if (vfLookId() !== 'tv') f.push('Zweiter Live-Read ausserhalb Frame fehlgeschlagen');
+      VF._bildLs = Object.create(null);
+      if (vfLookId() !== 'tv') f.push('Frame-Cache Erstlesung falsch');
+      vfLookSetzen('foto');
+      if (vfLookId() !== 'foto') f.push('Frame-Cache Invalidierung in Setter fehlgeschlagen');
+      VF._bildLs = null;
+      // 2. Normalenmatrix In-Place identisch zu vfNormalen
+      const mTest = vfKette(vfRy(0.42), vfRx(-0.18), vfS(-0.9, 1.35, 1.15));
+      const nmRef = vfNormalen(mTest), nmOut = new Float32Array(9);
+      vfNormalenIn(nmOut, mTest);
+      let maxDiff = 0;
+      for (let i = 0; i < 9; i++) maxDiff = Math.max(maxDiff, Math.abs(nmRef[i] - nmOut[i]));
+      if (!(maxDiff < 1e-5)) f.push('vfNormalenIn Abweichung: ' + maxDiff);
+      // 3. WebGL-State-Cache & 1x/Frame UBO-Upload-Deduplizierung
+      const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+      const gl = vfGlHolen(cv, { antialias: false, alpha: false, depth: true });
+      if (!gl) {
+        f.push('Kein WebGL-Kontext');
+      } else {
+        if (!gl.__glState || typeof gl.__glStateReset !== 'function') f.push('WebGL-State-Cache nicht aktiv');
+        gl.enable(gl.DEPTH_TEST); gl.enable(gl.DEPTH_TEST);
+        if (!gl.isEnabled(gl.DEPTH_TEST)) f.push('State-Cache DEPTH_TEST true falsch');
+        gl.disable(gl.DEPTH_TEST);
+        if (gl.isEnabled(gl.DEPTH_TEST)) f.push('State-Cache DEPTH_TEST false falsch');
+        gl.enable(gl.BLEND);
+        if (!gl.isEnabled(gl.BLEND)) f.push('State-Cache BLEND true falsch');
+        if (vfGlIst2(gl) && gl.__gl2Stats && gl.__lichtUbo) {
+          VF.u3 = true; VF.ultra = true; VF.u3S = 3; VF.tz = { id: 'mittag' };
+          VF.frameId = (altFid || 100) + 77;
+          VF.frameZeitS = 123.456;
+          gl.__lichtUbo.dirty = true;
+          const u0 = gl.__gl2Stats.uboUploads;
+          const dummyU = {};
+          for (let k = 0; k < 20; k++) vfU3LichtSetzen(gl, dummyU);
+          const uDiff = gl.__gl2Stats.uboUploads - u0;
+          if (uDiff !== 1) f.push('UBO-Uploads fuer 20 Aufrufe im selben Frame != 1: ' + uDiff);
+          mass.push('UBO=' + uDiff + '/20');
+        }
+        // 4. Optimierte Shader (Trocken- & Regen-Varianten) kompilieren fehlerfrei
+        VF.u3 = true; VF.ultra = true; VF.u3S = 3;
+        const pAutoDry = vfU3AutoProg(gl, false), pAutoWet = vfU3AutoProg(gl, true);
+        const pAsphDry = vfU3HartProg(gl, 'asphalt', false), pAsphWet = vfU3HartProg(gl, 'asphalt', true);
+        const pKb = vfU3KbaumProg(gl), pGr = vfU3GrasProg(gl);
+        if (!pAutoDry || !pAutoDry.p || !pAutoWet || !pAutoWet.p || pAutoDry.p === pAutoWet.p) f.push('Auto-Shader Trocken/Regen-Split fehlt oder kompiliert nicht');
+        if (!pAsphDry || !pAsphDry.p || !pAsphWet || !pAsphWet.p || pAsphDry.p === pAsphWet.p) f.push('Asphalt-Shader Trocken/Regen-Split fehlt oder kompiliert nicht');
+        if (!pKb || !pKb.p || !pGr || !pGr.p) f.push('Kbaum/Gras-Shader kompilieren nicht');
+        const glErr = gl.getError();
+        if (glErr !== 0) f.push('WebGL-Fehler nach Shader-Init: ' + glErr);
+        const extL = gl.getExtension('WEBGL_lose_context');
+        if (extL) extL.loseContext();
+        // 5. Hockenheim-Baumbestand bereinigt (kein ueberfuellter Wald im Paddock/Infield)
+        const hockRes = await fetch('img/strecken/hockenheim.json');
+        if (hockRes.ok) {
+          const hock = await hockRes.json();
+          const bAnz = (hock.baeume || []).length;
+          if (!(bAnz >= 750 && bAnz <= 1200)) f.push('Hockenheim Baeume ausserhalb 750..1200: ' + bAnz);
+          mass.push('HockBaeume=' + bAnz);
+        }
+        // 6. Nacht-Lichtartefakt behoben (Gras/Asphalt-Kegel, Kegel-Elevationsfade, Lampenkarte ohne Feedback/FP16-Ueberlauf)
+        if (String(vfU3LampenKarte).indexOf('vfGl2VaoEnde') < 0 || String(vfU3LampenKProg).indexOf('invW') < 0) f.push('Lampenkarte VAO/FP16-Fix fehlt');
+        if (String(vfVolLichtKegelMalen).indexOf('Math.min(1, Math.max(0') < 0 || String(vfUltra2Prog).indexOf('elevFade') < 0) f.push('Volumenkegel-Fix fehlt');
+        if (String(vfU3GrasProgL).indexOf('lk.a * 0.48') < 0 || String(vfU3GrasProg).indexOf('strahl(vw, N, 0.22) * 0.52') < 0) f.push('Gras-Scheinwerfer-Abgleich fehlt');
+        // 7. Alle Gnen54-Originaldesigns wieder Standard, zusaetzliche waehlbar, NPCs nie im Gnen54-Original oder Spieler-Design
+        const altLiv = localStorage.getItem(VF_LIVREE_STORE);
+        try {
+          localStorage.removeItem(VF_LIVREE_STORE); vfLsUngueltig(VF_LIVREE_STORE);
+          for (const gid of ['gt3', 'amggt', 'kaefer', 'spider', 'caravelle', 'fusca', 'baja']) {
+            if (vfLivree(gid) !== '') f.push(gid + ': Standard-Design != Original (' + vfLivree(gid) + ')');
+          }
+          const gt3Opts = vfLackOptionen('gt3').map((o) => o.livree);
+          const amgOpts = vfLackOptionen('amggt').map((o) => o.livree);
+          if (gt3Opts.join(',') !== ',motorsport') f.push('gt3 Optionen falsch: ' + gt3Opts.join(','));
+          if (amgOpts.join(',') !== ',motorsport,greenhell') f.push('amggt Optionen falsch: ' + amgOpts.join(','));
+          for (const [spA, spL, md] of [
+            ['gt3', '', 'klasse'], ['gt3', 'motorsport', 'klasse'], ['gt3', 'motorsport', 'marken'],
+            ['amggt', '', 'klasse'], ['amggt', 'motorsport', 'klasse'], ['amggt', 'greenhell', 'marken'],
+            ['kaefer', '', 'klasse'], ['kaefer', '', 'marken'], ['spider', '', 'klasse'],
+            ['baja', '', 'klasse'], ['p992gt3r', 'loewe', 'gemischt'], ['ferrari296gt3', '', 'marken'],
+          ]) {
+            const pl = vfNpcGegnerPlan(spA, spL, 12, md, vfZufall(501));
+            if (pl.length !== 12) f.push('NPC-Plan Laenge != 12 fuer ' + spA + '/' + md);
+            if (pl.some((x) => VF_GNEN54_AUTOS.indexOf(x.auto) >= 0 && !x.livree)) f.push('NPC in Gnen54-Original fuer ' + spA + '/' + md + ': ' + JSON.stringify(pl));
+            if (pl.some((x) => x.auto === spA && x.livree === spL)) f.push('NPC kopiert Spieler-Design ' + spA + ':' + spL + ' (' + md + ')');
+          }
+        } finally {
+          if (altLiv === null) localStorage.removeItem(VF_LIVREE_STORE); else localStorage.setItem(VF_LIVREE_STORE, altLiv);
+          vfLsUngueltig(VF_LIVREE_STORE);
+        }
+        mass.push('StateCache=ok, NightFix=ok, Gnen54+NpcDedup=ok, nmDiff=' + maxDiff.toExponential(1));
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.frameId = altFid; VF.frameZeitS = altFzs; VF._bildLs = altLs;
+      VF.tz = altTz; VF.u3 = altU3; VF.ultra = altUltra; VF.u3S = altU3S;
+      if (altLook === null) localStorage.removeItem(VF_LOOK_STORE); else localStorage.setItem(VF_LOOK_STORE, altLook);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

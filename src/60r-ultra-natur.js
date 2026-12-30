@@ -502,12 +502,12 @@
     for (let i = 0; i < 16; i++) P.f16[i] = pv[i];
     gl.uniformMatrix4fv(u.m, false, P.f16); gl.uniform3f(u.auge, auge[0], auge[1], auge[2]);
     vfU3LichtSetzen(gl, u);
-    gl.uniform1f(u.zeit, (performance.now() / 1000) % 1000); if (u.fern) gl.uniform1f(u.fern, B.fern);
+    gl.uniform1f(u.zeit, (typeof VF.frameZeitS === 'number' ? VF.frameZeitS : (performance.now() / 1000)) % 1000); if (u.fern) gl.uniform1f(u.fern, B.fern);
     if (R) gl.uniform4f(u.raum, R.u[0], R.u[1], R.u[2], R.u[3]); else gl.uniform4f(u.raum, 1, 2, 1, 0);
     if (u.atlasPx) gl.uniform2f(u.atlasPx, px[0], px[1]);
     gl.uniform1f(u.zitter, taa || deck ? 1 : 0); gl.uniform1f(u.bildNr, taa ? VF.taa.n : 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).rausch); gl.uniform1i(u.rausch, 1);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.uniform1i(u.atlas, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).rausch); if (u._ru !== 1) { gl.uniform1i(u.rausch, 1); u._ru = 1; }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlas); if (u._au !== 0) { gl.uniform1i(u.atlas, 0); u._au = 0; }
   }
   function vfU3BaeumeMalen(gl, pv, auge) {
     const N = VF.u3N, ext = gl.getExtension('ANGLE_instanced_arrays');
@@ -577,7 +577,10 @@
     const nah = far(cx - K.nx, cz - K.nz, 10 * gross), weit = far(cx - K.wx, cz - K.wz, 70 * gross);
     if (!nah && !weit) return;
     const war = [gl.isEnabled(gl.DEPTH_TEST), gl.isEnabled(gl.CULL_FACE), gl.isEnabled(gl.BLEND), gl.isEnabled(gl.SCISSOR_TEST)];
-    gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST);
+    vfGl2VaoEnde(gl);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, K.fb); gl.colorMask(true, true, true, true); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.SCISSOR_TEST);
     if (weit) { K.wx = cx; K.wz = cz; vfU3KarteMalen(gl, N, K, 1, cx, cz, VF_U3_KARTE.fern * (terr ? 1.6 : (istFlugK ? 3.4 : 1))); }
     if (nah) { K.nx = cx; K.nz = cz; vfU3KarteMalen(gl, N, K, 0, cx, cz, VF_U3_KARTE.nah * gross); }
     gl.colorMask(true, true, true, true); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);

@@ -1376,6 +1376,7 @@
       c.tag = t.wort;
       c.tagChar = t.zeichen;
     });
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
   }
 
   function carColor(car) {
@@ -1774,7 +1775,7 @@
         rennPause.inputWarten.delete(SRC.PAD);
         rennPause.steerWarten.delete(SRC.PAD);
       }
-      if (typeof releaseInput === 'function') releaseInput(SRC.PAD);
+      if (typeof releaseInput === 'function') { releaseInput(SRC.PAD); releaseInput(SRC.TOUCH); }
       if (!padLoopRunning && navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean)) {
         startPadLoop();
       }

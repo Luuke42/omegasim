@@ -19409,15 +19409,15 @@
     if (vfNeigungLenkwert(50, 0) !== 1 || vfNeigungLenkwert(-50, 0) !== -1) f.push('voller Einschlag');
     if (!nah(vfNeigungLenkwert(-175, 175), vfNeigungLenkwert(10, 0), 0.001)) f.push('ueber 180 Grad');
     if (!nah(vfNeigungLenkwert(30, 10), vfNeigungLenkwert(20, 0), 0.001)) f.push('Mitte geeicht');
-    // Knopf: Touch -> Neigen -> Aus -> Touch (Geraet als Touch vorgetaeuscht).
+    // Knopf: Touch -> Tasten -> Neigen -> Aus -> Touch (Geraet als Touch vorgetaeuscht).
     const merkG = vfTouchGeraet, merkS = (() => { try { return localStorage.getItem(VF_TOUCH_STORE); } catch (e) { return null; } })();
     const folge = [];
     try {
       vfTouchGeraet = () => true;
       try { localStorage.setItem(VF_TOUCH_STORE, 'an'); } catch (e) { /* egal */ }
       folge.push(vfTouchModus());
-      for (let i = 0; i < 3; i++) { vfTouchUmschalten(); folge.push(vfTouchModus()); }
-      if (folge.join(',') !== 'touch,neigen,aus,touch') f.push('Folge ' + folge.join(','));
+      for (let i = 0; i < 4; i++) { vfTouchUmschalten(); folge.push(vfTouchModus()); }
+      if (folge.join(',') !== 'touch,tasten,neigen,aus,touch') f.push('Folge ' + folge.join(','));
       vfTouchGeraet = () => false;
       if (vfTouchModus() !== 'aus') f.push('ohne Touch nicht aus');
     } finally {
@@ -56569,4 +56569,147 @@
       if (merk === null) localStorage.removeItem(CH_ONLINE_STORE); else localStorage.setItem(CH_ONLINE_STORE, merk);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : CH_STANDARD_URL + ' (Auto-Migration, Eigen-URL & Lokal-Modus ok)' };
+  });
+
+  // ===== v2.1.44: Virtueller Tasten-Touch-Modus & Spieler-1-Touch-Cockpitschirm =====
+  stAdd('v2.1.44: Virtueller Tasten-Touch-Modus (nur Symbole, Gas rechts aussen) & Spieler-1-Touch-Cockpit (1 Auto, 0 Gamepads)', () => {
+    const f = [];
+    const merkG = vfTouchGeraet;
+    const merkVfStore = (() => { try { return localStorage.getItem(VF_TOUCH_STORE); } catch (e) { return null; } })();
+    const merkRtStore = (() => { try { return localStorage.getItem(COCKPIT_TOUCH_MODUS_STORE); } catch (e) { return null; } })();
+    const merkPads = navigator.getGamepads;
+    const merkGarage = garage.slice();
+    const merkP1 = playerCar, merkP2 = playerCar2;
+    const merkScreen = cockpitScreenIst() ? cockpitScreenIst().id : 'main';
+    const merkTab = document.querySelector('.tabpage.active') ? document.querySelector('.tabpage.active').id : '';
+    let padsFake = [];
+    const setPads = (arr) => {
+      padsFake = arr;
+      try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => padsFake }); } catch (e) { /* egal */ }
+    };
+    try {
+      setPads([]);
+      // --- Teil 1: Virtueller Tasten-Touch-Modus ---
+      vfTouchGeraet = () => true;
+      try { localStorage.setItem(VF_TOUCH_STORE, 'tasten'); } catch (e) { /* egal */ }
+      if (vfTouchModus() !== 'tasten') f.push('vfTouchModus nicht tasten: ' + vfTouchModus());
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) {
+        vfTouchAktualisieren();
+        const tEl = VF.schicht.querySelector('.vf-touch');
+        if (!tEl || !tEl.classList.contains('vf-touch-tasten-an')) f.push('vf-touch-tasten-an fehlt');
+        const bL = tEl.querySelector('[data-vf-taste="links"]');
+        const bR = tEl.querySelector('[data-vf-taste="rechts"]');
+        const bB = tEl.querySelector('[data-vf-taste="bremse"]');
+        const bG = tEl.querySelector('[data-vf-taste="gas"]');
+        if (!bL || !bR || !bB || !bG) f.push('Virtuelle Tasten fehlen');
+        else {
+          for (const [n, el] of [['L', bL], ['R', bR], ['B', bB], ['G', bG]]) {
+            if ((el.textContent || '').trim() !== '') f.push('Text in virt. Taste ' + n + ': ' + el.textContent);
+            if (!el.querySelector('svg')) f.push('SVG fehlt in virt. Taste ' + n);
+          }
+          const rL = bL.getBoundingClientRect(), rR = bR.getBoundingClientRect();
+          const rB = bB.getBoundingClientRect(), rG = bG.getBoundingClientRect();
+          if (!(rL.width > 20 && rR.left >= rL.right - 2)) f.push('Virt. Links/Rechts-Anordnung falsch');
+          if (!(rB.width > 20 && rG.left >= rB.right - 2)) f.push('Virt. Gas nicht rechts neben Bremse');
+          if (!(rG.right >= window.innerWidth - 40)) f.push('Virt. Gas nicht ganz rechts aussen: ' + Math.round(rG.right) + '/' + window.innerWidth);
+          // Multi-Touch: Links + Gas gleichzeitig, dann Bremse + Gas, dann loslassen
+          bL.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 11, bubbles: true }));
+          bG.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 12, bubbles: true }));
+          if (!(steerX < -0.9 && throttleY > 0.9)) f.push('Virt. Multi-Touch L+Gas fehlgeschlagen: ' + steerX + '/' + throttleY);
+          bB.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 13, bubbles: true }));
+          if (!(pedalRawGas === 1 && pedalRawBrake === 1)) f.push('Virt. Doppel-Pedal rawGas/rawBrake fehlt');
+          bL.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, bubbles: true }));
+          bG.dispatchEvent(new PointerEvent('pointerup', { pointerId: 12, bubbles: true }));
+          bB.dispatchEvent(new PointerEvent('pointerup', { pointerId: 13, bubbles: true }));
+          if (steerX !== 0 || throttleY !== 0 || steerClaim[SRC.TOUCH] || throttleClaim[SRC.TOUCH]) {
+            f.push('Virt. Tasten lassen nicht sauber los: ' + steerX + '/' + throttleY);
+          }
+        }
+        virtuellBeenden();
+      }
+      // --- Teil 2: Spieler 1 echtes Auto Extra-Cockpitschirm ---
+      garage.length = 0; playerCar = null; playerCar2 = null;
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei 0 Autos');
+      const simCar = { device: { id: 'sim-1' }, role: 'player', sim: true };
+      garage.push(simCar);
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei Sim-Auto');
+      garage.length = 0;
+      const real1 = { device: { id: 'real-1' }, role: 'player', alias: 'P1', rx: null, testSenke: [], race: { laps: [] } };
+      const real2 = { device: { id: 'real-2' }, role: 'player2', alias: 'P2', rx: null, testSenke: [], race: { laps: [] } };
+      const ghost1 = { device: { id: 'ghost-1' }, role: 'ghost', alias: 'G1', rx: null, testSenke: [], race: { laps: [] } };
+      garage.push(real1, real2); playerCar = real1; playerCar2 = real2;
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei 2 gesteuerten Autos');
+      garage.length = 0; garage.push(real1, ghost1); playerCar = real1; playerCar2 = null;
+      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv trotz Gamepad');
+      setPads([]);
+      if (!cockpitTouchSchirmGilt()) f.push('Touch-Schirm fehlt bei 1 Spieler-1-Auto + NPC + 0 Gamepads');
+
+      // Schirm oeffnen und Layout + beide Modi pruefen
+      if (typeof showTab === 'function') showTab('race');
+      cockpitTouchSchirmAktualisieren();
+      cockpitScreenZu('touch');
+      if (cockpitScreenIst().id !== 'touch') f.push('Konnte nicht auf touch-Schirm wechseln');
+      const sc = $('race-touchscreen');
+      if (!sc || getComputedStyle(sc).display !== 'grid') f.push('#race-touchscreen nicht als Grid sichtbar');
+      cockpitTouchModusSetzen('tasten', false);
+      const rtL = sc.querySelector('[data-rt-taste="links"]');
+      const rtR = sc.querySelector('[data-rt-taste="rechts"]');
+      const rtB = sc.querySelector('[data-rt-taste="bremse"]');
+      const rtG = sc.querySelector('[data-rt-taste="gas"]');
+      for (const [n, el] of [['L', rtL], ['R', rtR], ['B', rtB], ['G', rtG]]) {
+        if (!el || (el.textContent || '').trim() !== '' || !el.querySelector('svg')) {
+          f.push('Cockpit-Taste ' + n + ' hat Text oder kein SVG');
+        }
+      }
+      const rLeft = $('rt-left').getBoundingClientRect();
+      const rHud = $('rt-hud').getBoundingClientRect();
+      const rRight = $('rt-right').getBoundingClientRect();
+      if (!(rLeft.width > 40 && rHud.width > 80 && rRight.width > 40)) f.push('Cockpit-Touch-Spalten zu schmal');
+      if (!(rLeft.right <= rHud.left + 2 && rHud.right <= rRight.left + 2)) {
+        f.push('HUD nicht mittig zwischen Links/Rechts: ' + Math.round(rLeft.right) + '/' + Math.round(rHud.left) + '/' + Math.round(rHud.right) + '/' + Math.round(rRight.left));
+      }
+      const rRtB = rtB.getBoundingClientRect(), rRtG = rtG.getBoundingClientRect();
+      if (!(rRtG.left >= rRtB.right - 2)) f.push('Cockpit-Gas nicht rechts aussen neben Bremse');
+
+      // Tasten-Modus steuert Spieler 1
+      rtR.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 21, bubbles: true }));
+      rtG.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 22, bubbles: true }));
+      if (!(steerX > 0.9 && throttleY > 0.9)) f.push('Cockpit-Tasten steuern nicht: ' + steerX + '/' + throttleY);
+      rtR.dispatchEvent(new PointerEvent('pointerup', { pointerId: 21, bubbles: true }));
+      rtG.dispatchEvent(new PointerEvent('pointerup', { pointerId: 22, bubbles: true }));
+      if (steerX !== 0 || throttleY !== 0) f.push('Cockpit-Tasten lassen nicht los');
+
+      // Umschalten auf Regler-Modus + Test
+      $('rt-modus-btn').click();
+      if (cockpitTouchModus() !== 'touch' || sc.dataset.rtModus !== 'touch') f.push('Modus-Wechsel auf Regler fehlgeschlagen');
+      const sLenk = $('rt-lenk'), sGas = $('rt-gas');
+      const rSL = sLenk.getBoundingClientRect(), rSG = sGas.getBoundingClientRect();
+      if (!(rSL.width > 40 && rSG.height > 40)) f.push('Regler-Flaechen ohne Groesse');
+      sLenk.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 31, clientX: rSL.left + 2, clientY: rSL.top + rSL.height / 2, bubbles: true }));
+      sGas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 32, clientX: rSG.left + rSG.width / 2, clientY: rSG.top + 2, bubbles: true }));
+      if (!(steerX < -0.9 && throttleY > 0.9)) f.push('Cockpit-Regler steuern nicht: ' + steerX + '/' + throttleY);
+      sLenk.dispatchEvent(new PointerEvent('pointerup', { pointerId: 31, bubbles: true }));
+      sGas.dispatchEvent(new PointerEvent('pointerup', { pointerId: 32, bubbles: true }));
+      if (steerX !== 0 || throttleY !== 0) f.push('Cockpit-Regler lassen nicht los');
+
+      // Gamepad anstecken -> automatisch weg vom touch-Schirm zurueck auf main
+      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      cockpitTouchSchirmAktualisieren();
+      if (cockpitScreenIst().id !== 'main') f.push('Nach Gamepad-Verbindung noch auf ' + cockpitScreenIst().id);
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* egal */ } }
+      vfTouchGeraet = merkG;
+      try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: merkPads }); } catch (e) { /* egal */ }
+      try { if (merkVfStore === null) localStorage.removeItem(VF_TOUCH_STORE); else localStorage.setItem(VF_TOUCH_STORE, merkVfStore); } catch (e) { /* egal */ }
+      try { if (merkRtStore === null) localStorage.removeItem(COCKPIT_TOUCH_MODUS_STORE); else localStorage.setItem(COCKPIT_TOUCH_MODUS_STORE, merkRtStore); } catch (e) { /* egal */ }
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      playerCar = merkP1; playerCar2 = merkP2;
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+      cockpitTouchModusSetzen(cockpitTouchModus(), false);
+      cockpitTouchSchirmAktualisieren();
+      cockpitScreenZu(merkScreen, true);
+      if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Virtuell-Tasten (4 SVG-Buttons, Gas rechts aussen, Multi-Touch) & Spieler-1-Cockpit (Gating, mittiges HUD, Tasten + Regler) ok' };
   });

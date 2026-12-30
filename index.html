@@ -1956,6 +1956,143 @@
   #race-dash[data-screen="auto2"] #race-p2screen,
   #race-dash[data-screen="renneinstellungen"] #race-settingsscreen,
   #race-dash[data-screen="uebersicht"] #race-ovscreen { display: grid; }
+  /* ---- TOUCH-STEUERUNG SPIELER 1 ECHTES AUTO (v2.1.44) ----
+     Extra-Cockpitschirm fuer 1 gesteuertes echtes Auto ohne Gamepad: links Lenken,
+     mittig das HUD, rechts Bremse + Gas (Gas ganz rechts aussen), umschaltbar zwischen
+     Tasten- und Regler-Modus. Keine Textmarkierung durch langes Druecken. */
+  #race-dash[data-screen="touch"] #race-touchscreen { display: grid; }
+  #race-touchscreen, #race-touchscreen * {
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #race-touchscreen {
+    grid-template-columns: minmax(170px, 1.12fr) minmax(205px, 1fr) minmax(170px, 1.12fr);
+    gap: clamp(6px, 1.2vw, 14px);
+    padding: clamp(5px, .9vw, 11px);
+    align-items: stretch;
+  }
+  .rt-seite { display: grid; align-items: end; min-width: 0; min-height: 0; }
+  .rt-tasten { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px, 1vw, 11px);
+    align-items: end; width: 100%; height: 100%; }
+  .rt-taste {
+    position: relative; display: grid; place-items: center; padding: 0; margin: 0;
+    width: 100%; height: min(82%, 220px); min-height: 98px; border-radius: 18px;
+    background: linear-gradient(180deg, rgba(24, 34, 52, .88), rgba(10, 15, 24, .94));
+    border: 2px solid rgba(206, 224, 255, .42); color: #e8f1ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 14px rgba(0,0,0,.38);
+    touch-action: none; cursor: pointer;
+    transition: transform .06s ease, background .08s ease, border-color .08s ease, box-shadow .08s ease;
+  }
+  .rt-taste svg { width: min(56%, 54px); height: min(56%, 54px); pointer-events: none; }
+  .rt-taste.rt-bremse {
+    height: min(76%, 202px); min-height: 92px;
+    border-color: rgba(255, 102, 102, .62); color: #ff8e8e;
+    background: linear-gradient(180deg, rgba(64, 18, 22, .88), rgba(26, 9, 12, .94));
+  }
+  .rt-taste.rt-gas {
+    height: min(92%, 248px); min-height: 112px;
+    border-color: rgba(61, 220, 132, .68); color: #67f0a6;
+    background: linear-gradient(180deg, rgba(14, 56, 36, .88), rgba(8, 26, 18, .94));
+  }
+  .rt-taste.vf-an {
+    transform: scale(.96);
+    border-color: #8fd3ff; color: #050a12;
+    background: linear-gradient(180deg, #a7ddff, #4da6ff);
+    box-shadow: 0 0 18px rgba(90, 169, 255, .45), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .rt-taste.rt-bremse.vf-an {
+    border-color: #ff7a7a; color: #fff;
+    background: linear-gradient(180deg, #ff5d5d, #c62828);
+    box-shadow: 0 0 18px rgba(255, 82, 82, .5);
+  }
+  .rt-taste.rt-gas.vf-an {
+    border-color: #79ffb4; color: #041b0f;
+    background: linear-gradient(180deg, #4df096, #1fb864);
+    box-shadow: 0 0 18px rgba(61, 220, 132, .5);
+  }
+  .rt-slider {
+    display: none; position: relative; place-items: center; overflow: hidden;
+    background: linear-gradient(180deg, rgba(18, 26, 40, .86), rgba(9, 13, 21, .94));
+    border: 2px solid rgba(154, 198, 255, .48);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 4px 14px rgba(0,0,0,.35);
+    touch-action: none;
+  }
+  .rt-lenk { width: 100%; height: min(76%, 204px); min-height: 104px; border-radius: 18px; }
+  .rt-lenk::before { content: ""; position: absolute; left: 50%; top: 10%; bottom: 10%; width: 1px;
+    background: rgba(255,255,255,.14); transform: translateX(-50%); pointer-events: none; }
+  .rt-gas-slider { justify-self: end; width: min(68%, 168px); height: min(94%, 262px); min-height: 136px; border-radius: 14px; }
+  .rt-gas-slider::before { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 1px;
+    background: rgba(255,255,255,.14); transform: translateY(-50%); pointer-events: none; }
+  .rt-knauf { pointer-events: none; background: #7ec4ff; opacity: .88;
+    box-shadow: 0 0 12px rgba(126, 196, 255, .42); transition: transform .04s linear; }
+  .rt-lenk .rt-knauf { width: 30%; height: 52%; border-radius: 12px; }
+  .rt-gas-slider .rt-knauf { width: 72%; height: 22%; border-radius: 8px; }
+  .rt-cue { position: absolute; pointer-events: none; width: 24px; height: 24px; opacity: .55; }
+  .rt-lenk .rt-cue-l { left: 10px; top: 50%; transform: translateY(-50%); color: #cfe2ff; }
+  .rt-lenk .rt-cue-r { right: 10px; top: 50%; transform: translateY(-50%); color: #cfe2ff; }
+  .rt-gas-slider .rt-cue-up { top: 8px; left: 50%; transform: translateX(-50%); color: #5ce69a; }
+  .rt-gas-slider .rt-cue-dn { bottom: 8px; left: 50%; transform: translateX(-50%); color: #ff7c7c; }
+  #race-touchscreen[data-rt-modus="touch"] .rt-tasten { display: none; }
+  #race-touchscreen[data-rt-modus="touch"] .rt-slider { display: grid; }
+  .rt-hud {
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: clamp(4px, .7vw, 8px); min-width: 0; min-height: 0;
+    background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.10);
+    border-radius: 12px; padding: clamp(5px, .8vw, 9px);
+  }
+  .rt-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .rt-modus-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 8px; font-size: clamp(10px, 1.3vw, 12px);
+    font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    background: rgba(88, 166, 255, .16); border: 1px solid rgba(116, 185, 255, .45);
+    color: #dbeeff; cursor: pointer; flex: 0 0 auto;
+  }
+  .rt-modus-btn svg { width: 15px; height: 15px; flex: none; }
+  .rt-status { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .rt-lap-badge { font-size: clamp(10px, 1.3vw, 12px); font-weight: 700; color: #b8c6de;
+    font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rt-abs { font-size: clamp(9px, 1.15vw, 11px); font-weight: 800; padding: 2px 5px;
+    border-radius: 4px; background: rgba(255,255,255,.07); color: #5d6a82; letter-spacing: .06em; }
+  .rt-abs.active { background: #ffb02e; color: #161004; }
+  .rt-light { width: 16px; height: 16px; color: #4c5a74; flex: none; }
+  .rt-light.on { color: #7cc9ff; filter: drop-shadow(0 0 4px rgba(124,201,255,.7)); }
+  .rt-hero {
+    display: grid; grid-template-columns: auto 1fr; align-items: center; gap: clamp(6px, 1vw, 12px);
+    background: rgba(0,0,0,.32); border-radius: 10px; padding: clamp(4px, .7vw, 8px) clamp(8px, 1.1vw, 12px);
+    border: 1px solid rgba(255,255,255,.07);
+  }
+  .rt-gear {
+    position: relative; display: grid; place-items: center;
+    min-width: clamp(40px, 5.5vw, 58px); height: clamp(44px, 6.2vw, 64px);
+    border-radius: 8px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16);
+    color: var(--gt3-gear, #fff); font: 900 clamp(24px, 4vw, 40px)/1 var(--mono, ui-monospace, monospace);
+    cursor: pointer; padding: 0 6px;
+  }
+  .rt-gear-m { position: absolute; top: 3px; right: 4px; font-size: 9px; font-weight: 800; color: #ffb02e; }
+  .rt-speed-col { display: grid; justify-items: center; line-height: 1.02; min-width: 0; }
+  .rt-speed-row { display: flex; align-items: baseline; gap: 4px; }
+  .rt-speed { font: 900 clamp(26px, 4.4vw, 44px)/1 var(--mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums; color: #fff; }
+  .rt-unit { font-size: clamp(9px, 1.15vw, 11px); font-weight: 700; text-transform: uppercase; color: #8c9bb5; }
+  .rt-rpm { font: 700 clamp(10px, 1.35vw, 13px)/1.1 var(--mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums; color: #9db2d2; margin-top: 2px; }
+  .rt-times { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .rt-tbox { background: rgba(0,0,0,.26); border-radius: 7px; padding: 3px 6px; text-align: center; min-width: 0; }
+  .rt-lbl { font-size: clamp(8.5px, 1vw, 10px); font-weight: 700; text-transform: uppercase;
+    letter-spacing: .07em; color: #8898b2; line-height: 1.1; }
+  .rt-tval { font: 700 clamp(12px, 1.6vw, 15px)/1.15 var(--mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums; color: #eef4ff; }
+  .rt-tval.gt3-ok { color: #3ddc84; }
+  .rt-bars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .rt-barbox { background: rgba(0,0,0,.24); border-radius: 7px; padding: 3px 5px; display: grid; gap: 2px; min-width: 0; }
+  .rt-barval { font: 700 clamp(10px, 1.25vw, 12px)/1.1 var(--mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums; color: #dfe8f8; text-align: center; }
+  .rt-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .rt-bar > i { display: block; height: 100%; width: 100%; background: #2ee06a; border-radius: inherit; }
+  .rt-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .rt-acts .gt3-act { padding: 4px 5px; font-size: clamp(9.5px, 1.2vw, 11.5px);
+    display: flex; align-items: center; justify-content: center; gap: 4px; }
+  .rt-acts .gt3-act svg { width: 14px; height: 14px; flex: none; }
   /* ---- Onboard-Kamera (75-onboard.js) ----
      Das Bild fuellt den Schirm ohne Abschneiden (contain): ein FPV-Empfaenger liefert 4:3,
      und abgeschnittene Raender waeren genau die Kurve, die man sehen will. */
@@ -4614,10 +4751,66 @@
      oben Gas, unten Bremse. Beide analog wie Stick und Pedal im Cockpit. Erscheint nur auf Touch-
      Geraeten ohne Gamepad (siehe vfTouch in 60d-virtuell.js); ueber den Knopf "Steuerung" oben rechts
      laesst sie sich auch von Hand an-/ausschalten. */
-  .vf-touch { position: absolute; inset: 0; pointer-events: none; }
+  .vf-touch { position: absolute; inset: 0; pointer-events: none;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .vf-touch * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .vf-touch[hidden] { display: none; }
   /* v1.6.23: Neigen - gelenkt wird mit dem Handy, der Stick links entfaellt, das Pedal rechts bleibt. */
   .vf-touch.vf-touch-neigen .vf-touch-lenk { display: none; }
+  /* v2.1.44: Tasten-Modus (nur Symbole/Pfeile, kein Text) - links/rechts am linken Rand,
+     Bremse/Gas am rechten Rand (Gas ganz rechts aussen). */
+  .vf-touch-tasten { display: none; position: absolute; bottom: max(14px, env(safe-area-inset-bottom));
+    gap: 8px; align-items: flex-end; pointer-events: none; }
+  .vf-touch-tasten-l { left: max(10px, env(safe-area-inset-left)); }
+  .vf-touch-tasten-r { right: max(10px, env(safe-area-inset-right)); }
+  .vf-touch-taste {
+    display: grid; place-items: center; padding: 0; margin: 0;
+    width: clamp(66px, 12.2vw, 108px); height: clamp(78px, 26vh, 126px);
+    border-radius: 18px; pointer-events: auto; touch-action: none; cursor: pointer;
+    background: linear-gradient(180deg, rgba(16, 24, 38, .72), rgba(7, 10, 16, .82));
+    border: 2px solid var(--vf-linie); color: #eef5ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 4px 14px rgba(0,0,0,.38);
+    transition: transform .06s ease, background .08s ease, border-color .08s ease, box-shadow .08s ease;
+  }
+  .vf-touch-taste svg { width: 52%; height: 52%; pointer-events: none; }
+  .vf-touch-taste.vf-taste-bremse {
+    border-color: rgba(255, 102, 102, .72); color: #ff8e8e;
+    background: linear-gradient(180deg, rgba(64, 18, 22, .74), rgba(24, 8, 12, .84));
+  }
+  .vf-touch-taste.vf-taste-gas {
+    height: clamp(92px, 32vh, 148px);
+    border-color: rgba(61, 220, 132, .76); color: #67f0a6;
+    background: linear-gradient(180deg, rgba(14, 56, 36, .74), rgba(8, 24, 16, .84));
+  }
+  .vf-touch-taste.vf-an {
+    transform: scale(.95); background: var(--vf-linie); color: var(--k-blau-text, #04070c);
+    box-shadow: 0 0 18px rgba(126, 196, 255, .48);
+  }
+  .vf-touch-taste.vf-taste-bremse.vf-an {
+    background: linear-gradient(180deg, #ff5d5d, #c62828); border-color: #ff9494; color: #fff;
+    box-shadow: 0 0 18px rgba(255, 82, 82, .52);
+  }
+  .vf-touch-taste.vf-taste-gas.vf-an {
+    background: linear-gradient(180deg, #4df096, #1fb864); border-color: #88ffbe; color: #041b0f;
+    box-shadow: 0 0 18px rgba(61, 220, 132, .52);
+  }
+  .vf-touch.vf-touch-tasten-an .vf-touch-lenk,
+  .vf-touch.vf-touch-tasten-an .vf-touch-gas { display: none; }
+  .vf-touch.vf-touch-tasten-an .vf-touch-tasten { display: flex; }
+  .vf-touch.vf-touch-tasten-an .vf-touch-hb {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + clamp(92px, 32vh, 148px) + 10px);
+    right: max(12px, env(safe-area-inset-right));
+  }
+  .vf-touch.vf-touch-heli-an .vf-touch-tasten { display: none; }
+  @media (min-width: 920px) {
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch.vf-mit-tasten:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc {
+      left: calc(max(10px, env(safe-area-inset-left)) + 2 * clamp(66px, 12.2vw, 108px) + 18px);
+      right: calc(max(10px, env(safe-area-inset-right)) + 2 * clamp(66px, 12.2vw, 108px) + 18px);
+    }
+  }
+  .vf-schicht.vf-mit-touch.vf-mit-tasten .vf-ck-rest {
+    right: calc(max(10px, env(safe-area-inset-right)) + 2 * clamp(66px, 12.2vw, 108px) + 18px);
+  }
   /* v1.6.37: Hubschrauber - zwei Kreis-Sticks statt Lenkung und Pedal. */
   /* v1.7.38 BESTELLT: "RC Helicopter virtual sticks should be slightly bigger" (36vw/36vh/200px -> 42vw/44vh/240px). */
   .vf-touch-heli { display: none; position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: min(42vw, 44vh, 240px); aspect-ratio: 1;
@@ -6774,7 +6967,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.43</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.44</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7679,6 +7872,111 @@
         </div>
       </div>
 
+      <!-- TOUCH-STEUERUNG SPIELER 1 ECHTES AUTO (v2.1.44): extra Cockpit-Schirm, nur wenn
+           genau 1 zu steuerndes echtes Auto verbunden ist und 0 Gamepads angeschlossen sind.
+           Links Lenken, mittig das HUD, rechts Bremse + Gas (Gas ganz rechts aussen). -->
+      <div class="gt3-schirm" id="race-touchscreen" data-rt-modus="tasten">
+        <div class="rt-seite rt-links" id="rt-left">
+          <div class="rt-tasten" id="rt-tasten-l">
+            <button type="button" class="rt-taste rt-links-btn" data-rt-taste="links" aria-label="Links" title="Links">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 10L15 24l15 14"/><path d="M37 24H17" opacity=".48"/></svg>
+            </button>
+            <button type="button" class="rt-taste rt-rechts-btn" data-rt-taste="rechts" aria-label="Rechts" title="Rechts">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10l15 14-15 14"/><path d="M11 24h20" opacity=".48"/></svg>
+            </button>
+          </div>
+          <div class="rt-slider rt-lenk" id="rt-lenk" aria-label="Lenken">
+            <svg class="rt-cue rt-cue-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            <div class="rt-knauf"></div>
+            <svg class="rt-cue rt-cue-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+        </div>
+
+        <div class="rt-hud" id="rt-hud">
+          <div class="rt-top">
+            <button type="button" class="rt-modus-btn" id="rt-modus-btn" title="Steuerungsmodus wechseln" aria-label="Steuerungsmodus wechseln">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="7" height="12" rx="2"/><rect x="14" y="6" width="7" height="12" rx="2"/></svg>
+              <span id="rt-modus-txt">Tasten</span>
+            </button>
+            <div class="rt-status">
+              <span class="rt-lap-badge" id="rt-lap" data-i18n-skip>0</span>
+              <span class="rt-abs" id="rt-abs" data-i18n-skip>ABS</span>
+              <svg class="rt-light" id="rt-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a6 6 0 0 0 0 12z" fill="currentColor"/><path d="M15 8h6M15 12h6M15 16h6"/></svg>
+            </div>
+          </div>
+
+          <div class="rt-hero">
+            <button type="button" class="rt-gear" id="rt-gear" title="Antippen: Automatik oder manuell schalten" aria-label="Gang, antippen wechselt Automatik und manuell">
+              <span class="rt-gear-m" id="rt-gear-m" data-i18n-skip></span>
+              <span id="rt-gear-n" data-i18n-skip>N</span>
+            </button>
+            <div class="rt-speed-col">
+              <div class="rt-speed-row">
+                <span class="rt-speed" id="rt-speed" data-i18n-skip>0</span>
+                <span class="rt-unit" data-i18n-skip>km/h</span>
+              </div>
+              <div class="rt-rpm" id="rt-rpm" data-i18n-skip>1500</div>
+            </div>
+          </div>
+
+          <div class="rt-times">
+            <div class="rt-tbox">
+              <div class="rt-lbl">Aktuell</div>
+              <div class="rt-tval" id="rt-lap-now" data-i18n-skip>&ndash;</div>
+            </div>
+            <div class="rt-tbox">
+              <div class="rt-lbl">Beste</div>
+              <div class="rt-tval gt3-ok" id="rt-lap-best" data-i18n-skip>&ndash;</div>
+            </div>
+          </div>
+
+          <div class="rt-bars">
+            <div class="rt-barbox">
+              <div class="rt-lbl">Tank</div>
+              <div class="rt-barval" id="rt-fuel" data-i18n-skip>100%</div>
+              <div class="rt-bar"><i id="rt-fuel-bar"></i></div>
+            </div>
+            <div class="rt-barbox">
+              <div class="rt-lbl">Zustand</div>
+              <div class="rt-barval" id="rt-dmg" data-i18n-skip>100%</div>
+              <div class="rt-bar"><i id="rt-dmg-bar"></i></div>
+            </div>
+            <div class="rt-barbox">
+              <div class="rt-lbl">Akku</div>
+              <div class="rt-barval" id="rt-batt" data-i18n-skip>&ndash;</div>
+              <div class="rt-bar"><i id="rt-batt-bar"></i></div>
+            </div>
+          </div>
+
+          <div class="rt-acts">
+            <button type="button" class="gt3-act" id="rt-act-pit" title="Boxenstopp anfordern">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.3 8.2 L19.2 9.3 L18.8 10.3 L18.0 11.2 L17.1 11.8 L16.0 12.1 L14.9 12.0 L13.9 11.7 L13.0 11.0 L12.3 10.1 L12.0 9.1 L11.9 8.0 L12.2 6.9 L12.8 6.0 L13.7 5.2 L14.7 4.8 L15.8 4.7"/><path d="M13.0 11.0 L8.5 15.5"/></svg>
+              <span>Boxenstopp</span>
+            </button>
+            <button type="button" class="gt3-act" id="rt-act-flag" title="Gelbe Flagge halten">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h12l-3 4 3 4H6"/></svg>
+              <span>Gelbe Flagge</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rt-seite rt-rechts" id="rt-right">
+          <div class="rt-tasten" id="rt-tasten-r">
+            <button type="button" class="rt-taste rt-bremse" data-rt-taste="bremse" aria-label="Bremse" title="Bremse">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="10" width="26" height="20" rx="5"/><path d="M17 16h14M17 21h14M17 26h14" stroke-width="2.6" opacity=".75"/><path d="M17 36l7 6 7-6" stroke-width="3.8"/></svg>
+            </button>
+            <button type="button" class="rt-taste rt-gas" data-rt-taste="gas" aria-label="Gas" title="Gas">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11l7-6 7 6" stroke-width="3.8"/><rect x="14" y="16" width="20" height="26" rx="5"/><path d="M19 23h10M19 29h10M19 35h10" stroke-width="2.6" opacity=".75"/></svg>
+            </button>
+          </div>
+          <div class="rt-slider rt-gas-slider" id="rt-gas" aria-label="Gas">
+            <svg class="rt-cue rt-cue-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+            <div class="rt-knauf"></div>
+            <svg class="rt-cue rt-cue-dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+        </div>
+      </div>
+
       <div class="gt3-banner" id="hud-toast-wrap"><span id="hud-toast"></span></div>
 
       <!-- AUTOS IN POSITION (BESTELLT: "Vor jedem Rennen ein Fenster, das alle
@@ -8206,6 +8504,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Touch-Tastensteuerung (virtuell &amp; echtes Auto Spieler 1): Im virtuellen Fahren gibt es jetzt zus&auml;tzlich einen reinen Tasten-Modus mit reinen Pfeil-/Pedalsymbolen ohne Text (Links/Rechts am linken Rand, Bremse und Gas ganz rechts au&szlig;en), sodass beim Fahren kein Text versehentlich markiert werden kann. F&uuml;r Spieler 1 mit einem einzelnen verbundenen echten Auto und ohne Gamepad steht au&szlig;erdem ein eigener Cockpit-Schirm bereit, der das HUD mittig anzeigt und links/rechts beide Touch-Steuerungsmodi (Tasten und Regler) direkt umschaltbar anbietet.</li>
         <li>Online-Zeitenmessung komplett auf Cloudflare (EU-D1) umgestellt: Challenges, Community-Strecken, echte und virtuelle Streckenzeiten sowie Drivatar-Spuren laufen jetzt direkt &uuml;ber den schnellen, DSGVO-konformen Cloudflare-Worker in Westeuropa (mit tagesgenauer Anonymisierung ohne exakte Uhrzeit). Alle 488 historischen Zeiten und Spuren wurden verlustfrei aus Google Sheets &uuml;bernommen, und bestehende Ger&auml;te wechseln beim n&auml;chsten Start automatisch auf den neuen Dienst.</li>
         <li>Motocross (3 MX-Bikes, MX Freestyle Compound &amp; MotoWhips), Motorrad-VR, Infinite Rallye, volumetrischer Staub, echte Marken-Ansagen &amp; Multiplayer-Updates: Drei neue markenfreie Motocross-Bikes (TerraCross 450F, AlpenCross 450 SX und KuroCross 125 2T) mit eigenen 4T-/2T-Motoren, 300-mm-Langhub-Fahrwerk, Pre-Load, Scrub, Dual-Stick-MotoWhips (+-82&deg;), Rev-Tap und 6-DOF-VR-Cockpit fahren sowohl auf der neuen offenen 650x650-m-Karte MX Freestyle Compound (Outdoor-MX, SX-Infield, FMX-Rampen, D&uuml;nen &amp; Hillclimb) als auch auf Infinite Rallye und InDeQ Gravel Park. Motorrad-VR unterst&uuml;tzt jetzt alle Stra&szlig;en- und MX-Bikes mit Komfort-Horizontsperre, Quest-Dual-Stick-Steuerung und sichtbaren Fahrerarmen. Infinite Rallye bietet sechs wechselnde Biome, Br&uuml;cken, Tunnel/Felsgalerien, Wasserdurchfahrten, Ortsdurchfahrten, Schikanen, Zeitkontrollen, frei w&auml;hlbare Tageszeit und erweiterte Pacenotes. Staub, Reifenrauch, Gischt und Schnee laufen in einem einzigen Batched-Draw-Call mit sonnenbeleuchtetem Billow-Atlas, Gegenlicht-Mie-Streuung und Kiespartikeln. Beim echten Fahren nutzt der Streckensprecher standardm&auml;&szlig;ig wieder die echten Markennamen (DE/EN), w&auml;hrend im virtuellen Fahren die neutralen Namen bleiben. Im Internet-Multiplayer kann man jetzt per Drohne &uuml;ber die Rennstrecke fliegen und den anderen Spielern zuschauen (mit klarem Hinweis, dass Zeiten ohne Auto nicht gez&auml;hlt werden), und Hosts k&ouml;nnen BoP (Host-Handling) einschalten, sodass alle Autos das Physik- und Handling-Modell des Host-Autos bei eigener Optik und eigenem Sound nutzen.</li>
         <li>Simulation (echtes Fahren) neu kalibriert: Die BLE-Lenkung nutzt jetzt die inverse Kennlinie des echten Carrera-Hybrid-Servos (realer mechanischer Lenkanschlag rund 25&deg;, geschwindigkeitsabh&auml;ngige Firmware-D&auml;mpfung und Totzonen-Kompensation), sodass Autos im Simulationsmodus auch &uuml;ber 30 km/h pr&auml;zise durch enge Haarnadeln und schnelle Kurven einlenken, w&auml;hrend Untersteuern bei N&auml;sse, ABS-0-Blockieren, Modellunterschiede und Ma&szlig;stabs-Presets (1:50, 1:43, 1:36) direkt aus dem 4-Rad-Modell kommen. Zudem nutzt der echte Simulationsmodus jetzt dieselbe Tankmassen-Skalierung wie das virtuelle Fahren (+6,5 % statt +30 %), wodurch Beschleunigung, Bremsweg und Rundenzeiten auf derselben Carrera-Hybrid-Bahn exakt mit dem virtuellen Simulationsmodus &uuml;bereinstimmen.</li>
@@ -23625,6 +23924,11 @@
     "449,9 cm³ Einzylinder 4-Takt SOHC, 63 PS @ 9.800/min": "449.9 cc Single 4-Stroke SOHC, 63 hp @ 9,800 rpm",
     "125 cm³ Einzylinder 2-Takt Membran-Powervalve, 38 PS @ 11.500/min": "125 cc Single 2-Stroke Reed-Powervalve, 38 hp @ 11,500 rpm",
     "Online-Zeitenmessung komplett auf Cloudflare (EU-D1) umgestellt: Challenges, Community-Strecken, echte und virtuelle Streckenzeiten sowie Drivatar-Spuren laufen jetzt direkt über den schnellen, DSGVO-konformen Cloudflare-Worker in Westeuropa (mit tagesgenauer Anonymisierung ohne exakte Uhrzeit). Alle 488 historischen Zeiten und Spuren wurden verlustfrei aus Google Sheets übernommen, und bestehende Geräte wechseln beim nächsten Start automatisch auf den neuen Dienst.": "Online lap timing fully migrated to Cloudflare (EU D1): Challenges, community tracks, real and virtual track lap times as well as Drivatar traces now run directly on the fast, GDPR-compliant Cloudflare Worker in Western Europe (with day-level anonymization without exact timestamps). All 488 historical times and traces were migrated losslessly from Google Sheets, and existing devices switch automatically to the new service on next launch.",
+    "Regler": "Sliders",
+    "Touch-Steuerung": "Touch controls",
+    "Steuerungsmodus wechseln": "Switch control mode",
+    "Aktuell": "Current",
+    "Touch-Tastensteuerung (virtuell & echtes Auto Spieler 1): Im virtuellen Fahren gibt es jetzt zusätzlich einen reinen Tasten-Modus mit reinen Pfeil-/Pedalsymbolen ohne Text (Links/Rechts am linken Rand, Bremse und Gas ganz rechts außen), sodass beim Fahren kein Text versehentlich markiert werden kann. Für Spieler 1 mit einem einzelnen verbundenen echten Auto und ohne Gamepad steht außerdem ein eigener Cockpit-Schirm bereit, der das HUD mittig anzeigt und links/rechts beide Touch-Steuerungsmodi (Tasten und Regler) direkt umschaltbar anbietet.": "Touch button controls (virtual & real car Player 1): Virtual driving now adds a buttons-only mode with pure arrow/pedal symbols and no text (Left/Right on the left edge, Brake and Throttle on the right edge with Throttle outermost right) so text can never be selected accidentally while driving. For Player 1 with a single connected real car and no gamepad, a dedicated cockpit screen now shows the HUD centered in the middle with both touch control modes (Buttons and Sliders) switchable directly on screen.",
     "Motocross (3 MX-Bikes, MX Freestyle Compound & MotoWhips), Motorrad-VR, Infinite Rallye, volumetrischer Staub, echte Marken-Ansagen & Multiplayer-Updates: Drei neue markenfreie Motocross-Bikes (TerraCross 450F, AlpenCross 450 SX und KuroCross 125 2T) mit eigenen 4T-/2T-Motoren, 300-mm-Langhub-Fahrwerk, Pre-Load, Scrub, Dual-Stick-MotoWhips (+-82°), Rev-Tap und 6-DOF-VR-Cockpit fahren sowohl auf der neuen offenen 650x650-m-Karte MX Freestyle Compound (Outdoor-MX, SX-Infield, FMX-Rampen, Dünen & Hillclimb) als auch auf Infinite Rallye und InDeQ Gravel Park. Motorrad-VR unterstützt jetzt alle Straßen- und MX-Bikes mit Komfort-Horizontsperre, Quest-Dual-Stick-Steuerung und sichtbaren Fahrerarmen. Infinite Rallye bietet sechs wechselnde Biome, Brücken, Tunnel/Felsgalerien, Wasserdurchfahrten, Ortsdurchfahrten, Schikanen, Zeitkontrollen, frei wählbare Tageszeit und erweiterte Pacenotes. Staub, Reifenrauch, Gischt und Schnee laufen in einem einzigen Batched-Draw-Call mit sonnenbeleuchtetem Billow-Atlas, Gegenlicht-Mie-Streuung und Kiespartikeln. Beim echten Fahren nutzt der Streckensprecher standardmäßig wieder die echten Markennamen (DE/EN), während im virtuellen Fahren die neutralen Namen bleiben. Im Internet-Multiplayer kann man jetzt per Drohne über die Rennstrecke fliegen und den anderen Spielern zuschauen (mit klarem Hinweis, dass Zeiten ohne Auto nicht gezählt werden), und Hosts können BoP (Host-Handling) einschalten, sodass alle Autos das Physik- und Handling-Modell des Host-Autos bei eigener Optik und eigenem Sound nutzen.": "Motocross (3 MX bikes, MX Freestyle Compound & MotoWhips), motorcycle VR, Infinite Rally, volumetric dust, real-car brand callouts & multiplayer updates: Three new de-branded motocross bikes (TerraCross 450F, AlpenCross 450 SX and KuroCross 125 2T) with custom 4T/2T engines, 300 mm long-travel suspension, pre-load, scrub, dual-stick MotoWhips (+-82 deg), rev-tap and 6DOF VR cockpits ride on the new open 650x650 m MX Freestyle Compound (outdoor MX, SX infield, FMX ramps, dunes & hillclimb) as well as Infinite Rally and InDeQ Gravel Park. Motorcycle VR now supports all street and MX bikes with comfort horizon lock, Quest dual-stick controls and visible rider arms. Infinite Rally adds six rotating biomes, bridges, tunnels/rock galleries, water splashes, village pass-throughs, chicanes, sector gates, selectable time of day and expanded pacenotes. Dust, tyre smoke, rain spray and snow render in a single batched draw call with a sun-lit billow atlas, backlit Mie scatter and gravel grit. In real-car driving the race announcer defaults to real brand names again (DE/EN), while virtual driving keeps neutral names. In Internet Multiplayer you can now fly a drone over the track to watch other racers (with a clear notice that non-car times are not counted), and hosts can enable BoP (Host Handling) so all cars share the host car's physics and handling model while keeping their own bodywork and sound.",
   };
 
@@ -26998,6 +27302,12 @@
     "449,9 cm³ Einzylinder 4-Takt SOHC, 63 PS @ 9.800/min": "449,9 cm³ Monocilíndrico 4T SOHC, 63 CV @ 9.800 rpm",
     "125 cm³ Einzylinder 2-Takt Membran-Powervalve, 38 PS @ 11.500/min": "125 cm³ Monocilíndrico 2T Válvula de escape, 38 CV @ 11.500 rpm",
     "Online-Zeitenmessung komplett auf Cloudflare (EU-D1) umgestellt: Challenges, Community-Strecken, echte und virtuelle Streckenzeiten sowie Drivatar-Spuren laufen jetzt direkt über den schnellen, DSGVO-konformen Cloudflare-Worker in Westeuropa (mit tagesgenauer Anonymisierung ohne exakte Uhrzeit). Alle 488 historischen Zeiten und Spuren wurden verlustfrei aus Google Sheets übernommen, und bestehende Geräte wechseln beim nächsten Start automatisch auf den neuen Dienst.": "Cronometraje online migrado por completo a Cloudflare (D1 UE): Retos, circuitos de la comunidad, tiempos reales y virtuales y trazas de Drivatar funcionan ahora directamente en el rápido Worker de Cloudflare en Europa Occidental conforme al RGPD (con anonimización por día sin hora exacta). Los 488 tiempos y trazas históricos se migraron sin pérdidas desde Google Sheets y los dispositivos existentes cambian automáticamente al nuevo servicio en el próximo inicio.",
+    "Tasten": "Botones",
+    "Regler": "Deslizadores",
+    "Touch-Steuerung": "Control táctil",
+    "Steuerungsmodus wechseln": "Cambiar modo de control",
+    "Aktuell": "Actual",
+    "Touch-Tastensteuerung (virtuell & echtes Auto Spieler 1): Im virtuellen Fahren gibt es jetzt zusätzlich einen reinen Tasten-Modus mit reinen Pfeil-/Pedalsymbolen ohne Text (Links/Rechts am linken Rand, Bremse und Gas ganz rechts außen), sodass beim Fahren kein Text versehentlich markiert werden kann. Für Spieler 1 mit einem einzelnen verbundenen echten Auto und ohne Gamepad steht außerdem ein eigener Cockpit-Schirm bereit, der das HUD mittig anzeigt und links/rechts beide Touch-Steuerungsmodi (Tasten und Regler) direkt umschaltbar anbietet.": "Control táctil por botones (virtual y coche real Jugador 1): La conducción virtual añade ahora un modo solo con botones y símbolos puros de flechas y pedales sin texto (Izquierda/Derecha en el borde izquierdo, Freno y Gas en el borde derecho con Gas en el extremo derecho), evitando que se seleccione texto al conducir. Para el Jugador 1 con un único coche real conectado y sin mando hay además una pantalla dedicada en el cockpit que muestra el HUD en el centro y permite alternar directamente entre ambos modos táctiles (Botones y Deslizadores).",
     "Motocross (3 MX-Bikes, MX Freestyle Compound & MotoWhips), Motorrad-VR, Infinite Rallye, volumetrischer Staub, echte Marken-Ansagen & Multiplayer-Updates: Drei neue markenfreie Motocross-Bikes (TerraCross 450F, AlpenCross 450 SX und KuroCross 125 2T) mit eigenen 4T-/2T-Motoren, 300-mm-Langhub-Fahrwerk, Pre-Load, Scrub, Dual-Stick-MotoWhips (+-82°), Rev-Tap und 6-DOF-VR-Cockpit fahren sowohl auf der neuen offenen 650x650-m-Karte MX Freestyle Compound (Outdoor-MX, SX-Infield, FMX-Rampen, Dünen & Hillclimb) als auch auf Infinite Rallye und InDeQ Gravel Park. Motorrad-VR unterstützt jetzt alle Straßen- und MX-Bikes mit Komfort-Horizontsperre, Quest-Dual-Stick-Steuerung und sichtbaren Fahrerarmen. Infinite Rallye bietet sechs wechselnde Biome, Brücken, Tunnel/Felsgalerien, Wasserdurchfahrten, Ortsdurchfahrten, Schikanen, Zeitkontrollen, frei wählbare Tageszeit und erweiterte Pacenotes. Staub, Reifenrauch, Gischt und Schnee laufen in einem einzigen Batched-Draw-Call mit sonnenbeleuchtetem Billow-Atlas, Gegenlicht-Mie-Streuung und Kiespartikeln. Beim echten Fahren nutzt der Streckensprecher standardmäßig wieder die echten Markennamen (DE/EN), während im virtuellen Fahren die neutralen Namen bleiben. Im Internet-Multiplayer kann man jetzt per Drohne über die Rennstrecke fliegen und den anderen Spielern zuschauen (mit klarem Hinweis, dass Zeiten ohne Auto nicht gezählt werden), und Hosts können BoP (Host-Handling) einschalten, sodass alle Autos das Physik- und Handling-Modell des Host-Autos bei eigener Optik und eigenem Sound nutzen.": "Motocross (3 motos MX, Parque MX Freestyle y MotoWhips), RV en moto, Infinite Rally, polvo volumétrico, avisos de marcas reales y novedades multijugador: Tres nuevas motos de motocross sin marcas (TerraCross 450F, AlpenCross 450 SX y KuroCross 125 2T) con motores 4T/2T propios, suspensión de 300 mm, pre-load, scrub, MotoWhips con doble stick (+-82°), rev-tap y cabina RV 6DOF disponibles tanto en el nuevo mapa abierto de 650x650 m Parque MX Freestyle (MX exterior, SX interior, rampas FMX, dunas y hillclimb) como en Infinite Rally e InDeQ Gravel Park. La RV en moto soporta todas las motos de carretera y MX con bloqueo de horizonte, mando Quest de doble stick y brazos visibles. Infinite Rally añade seis biomas rotativos, puentes, túneles y galerías, vados de agua, pueblos, chicanas, sectores, hora del día seleccionable y notas ampliadas. Polvo, humo, spray de lluvia y nieve se dibujan en una sola llamada agrupada con atlas volumétrico iluminado por el sol, dispersión Mie y gravilla. En conducción real el locutor usa de nuevo los nombres reales de marcas (DE/EN), mientras el modo virtual conserva nombres neutros. En el multijugador online ahora puedes volar un dron sobre la pista para observar a los demás pilotos (con aviso claro de que sin coche no se cuentan los tiempos) y los anfitriones pueden activar BoP (manejo del host) para que todos los coches compartan la física del coche del anfitrión manteniendo su propia carrocería y sonido.",
   };
 
@@ -34419,6 +34729,189 @@
     try { return localStorage.getItem(COCKPIT_BOXSCHIRM_STORE) === '1'; } catch (e) { return false; }
   }
 
+  // ---- Gemeinsamer Multi-Touch-Tastenbinder (v2.1.44, virtuell & Spieler-1-Cockpit) ----
+  // Bindet ein Tastenpaar (Links/Rechts oder Bremse/Gas) mit sauberem Multi-Touch,
+  // nahtlosem Daumen-Gleiten zwischen Nachbartasten und Schutz gegen Textmarkierung.
+  function touchTastenPaarBinden(host, attr, keyA, keyB, onChange) {
+    if (!host) return () => {};
+    const btnA = host.querySelector('[' + attr + '="' + keyA + '"]');
+    const btnB = host.querySelector('[' + attr + '="' + keyB + '"]');
+    const aktive = new Map();   // pointerId -> keyA | keyB
+    const anwenden = () => {
+      let a = false, b = false;
+      for (const v of aktive.values()) {
+        if (v === keyA) a = true;
+        else if (v === keyB) b = true;
+      }
+      if (btnA) btnA.classList.toggle('vf-an', a);
+      if (btnB) btnB.classList.toggle('vf-an', b);
+      onChange(a, b);
+    };
+    const trefferAusPunkt = (x, y) => {
+      if (!(x || y)) return null;
+      const el = document.elementFromPoint(x, y);
+      const tEl = el && el.closest ? el.closest('[' + attr + ']') : null;
+      if (!tEl || !host.contains(tEl)) return null;
+      const k = tEl.getAttribute(attr);
+      return (k === keyA || k === keyB) ? k : null;
+    };
+    const aufDown = (e) => {
+      const tEl = e.target && e.target.closest ? e.target.closest('[' + attr + ']') : null;
+      if (!tEl || !host.contains(tEl)) return;
+      const k = tEl.getAttribute(attr);
+      if (k !== keyA && k !== keyB) return;
+      const pid = e.pointerId !== undefined ? e.pointerId : 0;
+      aktive.set(pid, k);
+      try { tEl.setPointerCapture(pid); } catch (err) { /* synthetisch */ }
+      anwenden();
+      if (e.cancelable) e.preventDefault();
+    };
+    const aufMove = (e) => {
+      const pid = e.pointerId !== undefined ? e.pointerId : 0;
+      if (!aktive.has(pid)) return;
+      if (!(e.clientX || e.clientY)) return;
+      const k = trefferAusPunkt(e.clientX, e.clientY);
+      if (k && aktive.get(pid) !== k) {
+        aktive.set(pid, k);
+        anwenden();
+      }
+    };
+    const aufUp = (e) => {
+      const pid = e.pointerId !== undefined ? e.pointerId : 0;
+      if (!aktive.has(pid)) return;
+      aktive.delete(pid);
+      anwenden();
+    };
+    host.addEventListener('pointerdown', aufDown);
+    host.addEventListener('pointermove', aufMove);
+    host.addEventListener('pointerup', aufUp);
+    host.addEventListener('pointercancel', aufUp);
+    host.addEventListener('lostpointercapture', aufUp);
+    host.addEventListener('contextmenu', (e) => e.preventDefault());
+    return () => {
+      if (!aktive.size) return;
+      aktive.clear();
+      anwenden();
+    };
+  }
+
+  // ---- Spieler-1-Touch-Cockpitschirm (v2.1.44) ----
+  // Nur sichtbar, wenn genau 1 zu steuerndes echtes Auto (Spieler 1) verbunden ist
+  // und 0 Gamepads angeschlossen sind. Bietet Tasten- und Regler-Modus direkt um das
+  // mittige HUD herum.
+  const COCKPIT_TOUCH_MODUS_STORE = 'omegasim-rt-touch';   // 'tasten' | 'touch'
+  function cockpitGarageListe() {
+    try { return Array.isArray(garage) ? garage : []; } catch (e) { return []; }
+  }
+  function cockpitGesteuerteAutosZahl() {
+    return cockpitGarageListe().filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role))).length;
+  }
+  function cockpitGamepadVerbunden() {
+    try {
+      if (!navigator.getGamepads) return false;
+      const pads = navigator.getGamepads();
+      if (!pads) return false;
+      for (let i = 0; i < pads.length; i++) {
+        const p = pads[i];
+        if (p && p.connected !== false) return true;
+      }
+    } catch (e) { /* egal */ }
+    return false;
+  }
+  function cockpitTouchSchirmGilt() {
+    const g = cockpitGarageListe();
+    const gesteuert = g.filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role)));
+    if (gesteuert.length !== 1) return false;
+    if (gesteuert[0].role !== 'player') return false;
+    if (cockpitGamepadVerbunden()) return false;
+    return true;
+  }
+  function cockpitTouchModus() {
+    try { return localStorage.getItem(COCKPIT_TOUCH_MODUS_STORE) === 'touch' ? 'touch' : 'tasten'; }
+    catch (e) { return 'tasten'; }
+  }
+  let cockpitTouchResetFn = () => {};
+  function cockpitTouchModusSetzen(m, mitToast) {
+    const neu = m === 'touch' ? 'touch' : 'tasten';
+    try { localStorage.setItem(COCKPIT_TOUCH_MODUS_STORE, neu); } catch (e) { /* privat */ }
+    cockpitTouchResetFn();
+    if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+    const sc = $('race-touchscreen');
+    if (sc) sc.dataset.rtModus = neu;
+    const btn = $('rt-modus-btn');
+    const txt = $('rt-modus-txt');
+    if (txt) txt.textContent = neu === 'touch' ? t('Regler') : t('Tasten');
+    if (btn) {
+      const svg = btn.querySelector('svg');
+      if (svg) {
+        svg.innerHTML = neu === 'touch'
+          ? '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.5" fill="currentColor"/><circle cx="15" cy="16" r="2.5" fill="currentColor"/>'
+          : '<rect x="3" y="6" width="7" height="12" rx="2"/><rect x="14" y="6" width="7" height="12" rx="2"/>';
+      }
+    }
+    if (mitToast && typeof showHudToast === 'function') {
+      showHudToast(t('Touch-Steuerung') + ': ' + (neu === 'touch' ? t('Regler') : t('Tasten')));
+    }
+  }
+  function cockpitTouchHudMalen(st) {
+    if (!cockpitScreenIst() || cockpitScreenIst().id !== 'touch') return;
+    const gN = $('rt-gear-n');
+    if (gN) gN.textContent = st ? gearLabel(st) : (($('race-gear-n') && $('race-gear-n').textContent) || 'N');
+    const gM = $('rt-gear-m');
+    if (gM) gM.textContent = physEngine.config.autoShift ? '' : 'M';
+    const spd = $('rt-speed');
+    if (spd) spd.textContent = st ? String(Math.round(Math.abs(st.speedKmh) * TACHO_SCALE)) : (($('race-speed') && $('race-speed').textContent) || '0');
+    const rpm = $('rt-rpm');
+    if (rpm) rpm.textContent = st ? String(Math.round(motorDrehzahl(st))) : (($('race-rpm') && $('race-rpm').textContent) || '1500');
+    const absEl = $('rt-abs');
+    if (absEl) absEl.classList.toggle('active', !!(st ? st.absActive : ($('race-abs') && $('race-abs').classList.contains('active'))));
+    const liEl = $('rt-light');
+    if (liEl) liEl.classList.toggle('on', !!raceLampHead);
+    const lapEl = $('rt-lap');
+    if (lapEl && $('race-lap-count')) lapEl.textContent = $('race-lap-count').textContent;
+    const nowEl = $('rt-lap-now');
+    if (nowEl && $('race-lap-now')) nowEl.textContent = $('race-lap-now').textContent;
+    const bestEl = $('rt-lap-best');
+    if (bestEl && $('race-lap-best')) bestEl.textContent = $('race-lap-best').textContent;
+    const fuelEl = $('rt-fuel'), fuelBar = $('rt-fuel-bar');
+    if (fuelEl) fuelEl.textContent = fuelLiters(fuel) + ' l';
+    if (fuelBar) {
+      fuelBar.style.width = Math.max(0, Math.min(100, fuel)) + '%';
+      fuelBar.style.background = fuel < 20 ? '#ffb02e' : '#2ee06a';
+    }
+    const health = Math.max(0, Math.min(100, 100 - damage));
+    const dmgEl = $('rt-dmg'), dmgBar = $('rt-dmg-bar');
+    if (dmgEl) dmgEl.textContent = Math.round(health) + '%';
+    if (dmgBar) {
+      dmgBar.style.width = health + '%';
+      dmgBar.style.background = health <= 20 ? '#ff5252' : (health <= 55 ? '#ffb02e' : '#2ee06a');
+    }
+    const battPct = dashBattery === null ? null : batteryPercent(dashBattery);
+    const battEl = $('rt-batt'), battBar = $('rt-batt-bar');
+    if (battEl) battEl.textContent = akkuAnzeige(dashBattery, false);
+    if (battBar) {
+      battBar.style.width = (battPct === null ? 0 : battPct) + '%';
+      battBar.style.background = battPct !== null && battPct < 20 ? '#ffb02e' : '#2ee06a';
+    }
+    const pitBtn = $('rt-act-pit'), origPit = $('race-act-pit');
+    if (pitBtn && origPit) pitBtn.classList.toggle('active', origPit.classList.contains('active'));
+    const flagBtn = $('rt-act-flag'), origFlag = $('race-act-flag');
+    if (flagBtn && origFlag) flagBtn.classList.toggle('active', origFlag.classList.contains('active'));
+  }
+  function cockpitTouchSchirmMalen() {
+    cockpitTouchModusSetzen(cockpitTouchModus(), false);
+    cockpitTouchHudMalen(typeof physEngine !== 'undefined' ? physEngine.state : null);
+  }
+  function cockpitTouchSchirmAktualisieren() {
+    const gilt = cockpitTouchSchirmGilt();
+    if (!gilt && cockpitScreenIst() && cockpitScreenIst().id === 'touch') {
+      cockpitTouchResetFn();
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+      cockpitScreenZu('main', true);
+    }
+    cockpitPunkteMalen();
+  }
+
   const COCKPIT_SCREENS = [
     // BESTELLT: "statt einem extra cockpit screen für 2 spieler, mach es so dass der
     // standard cockpit screen sich zum 2-spieler screen ändert, wenn in der garage zwei
@@ -34437,6 +34930,10 @@
     { id: 'onboard', name: 'Onboard',
       waehlen: () => onboardWaehlen(),
       malen: () => onboardMalen() },
+    // v2.1.44: Touch-Steuerung fuer Spieler 1 (echtes Auto), nur bei genau 1 gesteuertem
+    // echtem Auto und 0 Gamepads blaetterbar.
+    { id: 'touch', name: 'Touch-Steuerung',
+      malen: () => cockpitTouchSchirmMalen() },
   ];
   let cockpitScreen = 0;
 
@@ -34472,8 +34969,13 @@
     const n = COCKPIT_SCREENS.length;
     const next = ((i % n) + n) % n;
     if (next === cockpitScreen) return;
+    const vorher = COCKPIT_SCREENS[cockpitScreen];
     cockpitScreen = next;
     const s = COCKPIT_SCREENS[next];
+    if (vorher && vorher.id === 'touch') {
+      cockpitTouchResetFn();
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+    }
     const el = $('race-dash');
     if (el) el.dataset.screen = s.id;
 
@@ -34502,6 +35004,8 @@
     if (s.id === 'onboard') return typeof onboardAktiv === 'function' && onboardAktiv();
     // v1.9.5: der Boxenschirm nur, wenn er in den erweiterten Optionen eingeblendet ist.
     if (s.id === 'pit') return cockpitBoxSchirmAn();
+    // v2.1.44: Touch-Steuerung nur bei genau 1 gesteuertem echtem Auto (Spieler 1) und 0 Gamepads.
+    if (s.id === 'touch') return cockpitTouchSchirmGilt();
     // Seit dem Cockpit-Umbau ist die Beide-Ansicht der morph(t)e Standardschirm (main)
     // selbst und kein eigener Schirm mehr - es gibt keinen Schirm mehr mit einer Sperre.
     return true;
@@ -34607,6 +35111,106 @@
     if (!el) return;
     cockpitBoxSchirmLaden();
     el.addEventListener('change', () => cockpitBoxSchirmSetzen(!!el.checked));
+  })();
+  (function cockpitTouchBauen() {
+    const sc = $('race-touchscreen');
+    if (!sc) return;
+    const resetL = touchTastenPaarBinden($('rt-tasten-l'), 'data-rt-taste', 'links', 'rechts', (a, b) => {
+      const v = (b ? 1 : 0) - (a ? 1 : 0);
+      if (v !== 0) applySteerInput(SRC.TOUCH, v);
+      else releaseSteerInput(SRC.TOUCH);
+    });
+    const resetR = touchTastenPaarBinden($('rt-tasten-r'), 'data-rt-taste', 'bremse', 'gas', (a, b) => {
+      const br = a ? 1 : 0, ga = b ? 1 : 0;
+      if (ga || br) applyThrottleInput(SRC.TOUCH, ga - br, ga, br);
+      else releaseThrottleInput(SRC.TOUCH);
+    });
+    const lenk = $('rt-lenk');
+    let lenkPid = null;
+    const lenkReset = () => {
+      lenkPid = null;
+      const kn = lenk ? lenk.querySelector('.rt-knauf') : null;
+      if (kn) kn.style.transform = '';
+      releaseSteerInput(SRC.TOUCH);
+    };
+    if (lenk) {
+      const bewegen = (e) => {
+        const rect = lenk.getBoundingClientRect(), r = rect.width / 2;
+        if (!(r > 0)) return;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + r)) / r));
+        const a = Math.abs(dx);
+        const val = a < 0.02 ? 0 : Math.sign(dx) * Math.min(1, (a - 0.02) / 0.98);
+        applySteerInput(SRC.TOUCH, val);
+        const kn = lenk.querySelector('.rt-knauf');
+        if (kn) kn.style.transform = 'translateX(' + (dx * 95) + '%)';
+      };
+      const los = (e) => { if (lenkPid === null || (e.pointerId !== undefined && e.pointerId !== lenkPid)) return; lenkReset(); };
+      lenk.addEventListener('pointerdown', (e) => { lenkPid = e.pointerId !== undefined ? e.pointerId : 0; try { lenk.setPointerCapture(lenkPid); } catch (err) { /* egal */ } bewegen(e); if (e.cancelable) e.preventDefault(); });
+      lenk.addEventListener('pointermove', (e) => { if (lenkPid !== null && (e.pointerId === undefined || e.pointerId === lenkPid)) bewegen(e); });
+      lenk.addEventListener('pointerup', los);
+      lenk.addEventListener('pointercancel', los);
+      lenk.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    const gas = $('rt-gas');
+    let gasPid = null;
+    const gasReset = () => {
+      gasPid = null;
+      const kn = gas ? gas.querySelector('.rt-knauf') : null;
+      if (kn) kn.style.transform = '';
+      releaseThrottleInput(SRC.TOUCH);
+    };
+    if (gas) {
+      const bewegen = (e) => {
+        const rect = gas.getBoundingClientRect(), r = rect.height / 2;
+        if (!(r > 0)) return;
+        const dy = Math.max(-1, Math.min(1, (e.clientY - (rect.top + r)) / r));
+        applyThrottleInput(SRC.TOUCH, -dy);
+        const kn = gas.querySelector('.rt-knauf');
+        if (kn) kn.style.transform = 'translateY(' + (dy * 155) + '%)';
+      };
+      const los = (e) => { if (gasPid === null || (e.pointerId !== undefined && e.pointerId !== gasPid)) return; gasReset(); };
+      gas.addEventListener('pointerdown', (e) => { gasPid = e.pointerId !== undefined ? e.pointerId : 0; try { gas.setPointerCapture(gasPid); } catch (err) { /* egal */ } bewegen(e); if (e.cancelable) e.preventDefault(); });
+      gas.addEventListener('pointermove', (e) => { if (gasPid !== null && (e.pointerId === undefined || e.pointerId === gasPid)) bewegen(e); });
+      gas.addEventListener('pointerup', los);
+      gas.addEventListener('pointercancel', los);
+      gas.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    cockpitTouchResetFn = () => {
+      resetL(); resetR();
+      if (lenkPid !== null) lenkReset();
+      if (gasPid !== null) gasReset();
+    };
+    const modusBtn = $('rt-modus-btn');
+    if (modusBtn) {
+      modusBtn.addEventListener('click', () => {
+        cockpitTouchModusSetzen(cockpitTouchModus() === 'tasten' ? 'touch' : 'tasten', true);
+      });
+    }
+    const gearBtn = $('rt-gear');
+    if (gearBtn) gearBtn.addEventListener('click', () => { if ($('race-gear')) $('race-gear').click(); });
+    const pitBtn = $('rt-act-pit');
+    if (pitBtn) pitBtn.addEventListener('click', () => { if ($('race-act-pit')) $('race-act-pit').click(); });
+    const flagBtn = $('rt-act-flag');
+    if (flagBtn) {
+      flagBtn.addEventListener('pointerdown', (e) => {
+        if ($('race-act-flag')) $('race-act-flag').dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, bubbles: true }));
+        if (e.cancelable) e.preventDefault();
+      });
+      const flagLos = () => {
+        if ($('race-act-flag')) $('race-act-flag').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      };
+      flagBtn.addEventListener('pointerup', flagLos);
+      flagBtn.addEventListener('pointercancel', flagLos);
+    }
+    cockpitTouchModusSetzen(cockpitTouchModus(), false);
+    window.addEventListener('gamepadconnected', cockpitTouchSchirmAktualisieren);
+    window.addEventListener('gamepaddisconnected', cockpitTouchSchirmAktualisieren);
+    window.addEventListener('blur', () => {
+      cockpitTouchResetFn();
+      if (cockpitScreenIst() && cockpitScreenIst().id === 'touch' && typeof releaseInput === 'function') {
+        releaseInput(SRC.TOUCH);
+      }
+    });
   })();
 
   // ---- Das Cockpit auf die Bildschirmhoehe einpassen ---------------------------------
@@ -36019,6 +36623,8 @@
     }
     // v1.8.179: Live-Verbindungsanzeige im echten Cockpit (max. 1 Hz, ausserhalb von controlHeartbeat).
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
+    // v2.1.44: Mittiges HUD im Touch-Steuerungs-Schirm aktuell halten.
+    cockpitTouchHudMalen(st);
   }
   const pitKachelCache = {};
   function pitKachelnVon(art) {
@@ -66418,11 +67024,14 @@
   // Soll die Beruehrungs-Steuerung sichtbar sein? Automatisch auf Touch-Geraeten ohne Gamepad; ein
   // manueller Schalter (Knopf "Steuerung") kann das ueberschreiben.
   // v1.6.23 (Issue #11): drei Stellungen - 'touch' (Stick links, Pedal rechts), 'neigen' (Lenken durch Drehen des
-  // Handys, rechts das Pedal) und 'aus'. Gespeichert unter VF_TOUCH_STORE als 'an' / 'neigen' / 'aus'.
+  // Handys, rechts das Pedal) und 'aus'.
+  // v2.1.44: vierter Modus 'tasten' (nur Tasten mit Pfeil-/Pedalsymbolen, kein Text; Links/Rechts am linken Rand,
+  // Bremse/Gas am rechten Rand mit Gas ganz rechts aussen). Gespeichert unter VF_TOUCH_STORE als 'an'/'tasten'/'neigen'/'aus'.
   function vfTouchModus() {
     if (!vfTouchGeraet()) return 'aus';
     let manuell = null;
     try { manuell = localStorage.getItem(VF_TOUCH_STORE); } catch (e) { /* privat */ }
+    if (manuell === 'tasten') return 'tasten';
     if (manuell === 'neigen') return 'neigen';
     if (manuell === 'an') return 'touch';
     if (manuell === 'aus') return 'aus';
@@ -66512,18 +67121,23 @@
     // v2.1.34: Bei Motorraedern bleibt links ein 2D-Touch-Feld fuer Lenken + Vor-/Zuruecklehnen aktiv (auch im Neigen-Modus).
     if (el) {
       el.hidden = !an;
+      const tasten = m === 'tasten' && !heli;
       el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli);
+      el.classList.toggle('vf-touch-tasten-an', tasten);
       el.classList.toggle('vf-touch-heli-an', heli);
       el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse());
       el.classList.toggle('vf-touch-moto', moto);
       const lbl = el.querySelector('.vf-touch-lenk-txt');
       if (lbl) lbl.textContent = moto ? (t('Lenken') + ' · ' + t('Lehnen')) : t('Lenken');
     }
-    if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
+    if (VF.schicht) {
+      VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
+      VF.schicht.classList.toggle('vf-mit-tasten', !!an && m === 'tasten' && !heli);
+    }
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
       kn.classList.toggle('vf-an', an);
-      const ti = t('Steuerung') + ': ' + (m === 'neigen' ? t('Neigen') + ' (WIP)' : m === 'touch' ? t('Touch') : t('Aus'));
+      const ti = t('Steuerung') + ': ' + (m === 'tasten' ? t('Tasten') : m === 'neigen' ? t('Neigen') + ' (WIP)' : m === 'touch' ? t('Touch') : t('Aus'));
       kn.title = ti; kn.setAttribute('aria-label', ti);
     }
   }
@@ -66533,15 +67147,23 @@
     vfTouchAnzeigen(vfTouchSollAn());
   }
   function vfTouchUmschalten() {
-    // v1.6.23: reihum Touch -> Neigen -> Aus -> Touch.
-    const m = vfTouchModus(), neu = m === 'touch' ? 'neigen' : m === 'neigen' ? 'aus' : 'an';
+    // v2.1.44: reihum Touch (Regler) -> Tasten -> Neigen -> Aus -> Touch.
+    const m = vfTouchModus();
+    const neu = m === 'touch' ? 'tasten' : m === 'tasten' ? 'neigen' : m === 'neigen' ? 'aus' : 'an';
     try { localStorage.setItem(VF_TOUCH_STORE, neu); } catch (e) { /* privat */ }
-    try { releaseSteerInput(SRC.TOUCH); } catch (e) { /* egal */ }
+    if (VF.touchTastenReset) { try { VF.touchTastenReset(); } catch (e) { /* egal */ } }
+    try { releaseInput(SRC.TOUCH); } catch (e) { /* egal */ }
     vfNeigMitte = null;
-    if (neu === 'neigen') {
+    if (neu === 'tasten') {
+      showHudToast(t('Steuerung') + ': ' + t('Tasten'));
+    } else if (neu === 'neigen') {
       // iOS 13+: Bewegungsdaten nur nach Erlaubnis, und die Frage nur aus einem Tipp heraus (das ist dieser).
       try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {}); } catch (e) { /* egal */ }
       showHudToast(t('Steuerung') + ': ' + t('Neigen') + ' (WIP) - ' + t('Handy quer halten und wie ein Lenkrad drehen'));
+    } else if (neu === 'an') {
+      showHudToast(t('Steuerung') + ': ' + t('Regler'));
+    } else {
+      showHudToast(t('Steuerung') + ': ' + t('Aus'));
     }
     vfTouchAktualisieren();
   }
@@ -66655,8 +67277,30 @@
       gas.addEventListener('pointerup', los);
       gas.addEventListener('pointercancel', los);
     }
+    // v2.1.44: Reiner Tasten-Modus (Links/Rechts links, Bremse/Gas rechts mit Gas ganz rechts aussen).
+    // Multi-Touch-faehig + nahtloses Daumen-Gleiten zwischen Nachbartasten ohne Abheben.
+    const tastenL = el.querySelector('.vf-touch-tasten-l');
+    const tastenR = el.querySelector('.vf-touch-tasten-r');
+    const resetL = typeof touchTastenPaarBinden === 'function'
+      ? touchTastenPaarBinden(tastenL, 'data-vf-taste', 'links', 'rechts', (a, b) => {
+          const v = (b ? 1 : 0) - (a ? 1 : 0);
+          if (v !== 0) applySteerInput(SRC.TOUCH, v);
+          else releaseSteerInput(SRC.TOUCH);
+        })
+      : null;
+    const resetR = typeof touchTastenPaarBinden === 'function'
+      ? touchTastenPaarBinden(tastenR, 'data-vf-taste', 'bremse', 'gas', (a, b) => {
+          const br = a ? 1 : 0, ga = b ? 1 : 0;
+          if (ga || br) applyThrottleInput(SRC.TOUCH, ga - br, ga, br);
+          else releaseThrottleInput(SRC.TOUCH);
+        })
+      : null;
+    VF.touchTastenReset = () => { if (resetL) resetL(); if (resetR) resetR(); };
     vfTouchAktualisieren();
   }
+  window.addEventListener('blur', () => {
+    if (VF.touchTastenReset) VF.touchTastenReset();
+  });
   // Aendert sich das Gamepad waehrend der Fahrt (angeschlossen/abgesteckt), zeigt sich die
   // Beruehrungs-Steuerung neu an bzw. verschwindet.
   window.addEventListener('gamepadconnected', vfTouchAktualisieren);
@@ -67197,6 +67841,12 @@
       // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
       + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-moto-vor">&#9650; ' + t('Vor') + '</span><span class="vf-touch-hinweis vf-touch-lenk-txt">' + t('Lenken') + '</span><span class="vf-touch-hinweis vf-touch-moto-zurueck">&#9660; ' + t('Zurück') + '</span></div>'
       + '<div class="vf-touch-gas"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-gas-oben">' + t('Gas') + '</span><span class="vf-touch-hinweis vf-touch-gas-unten">' + t('Bremse') + '</span></div>'
+      + '<div class="vf-touch-tasten vf-touch-tasten-l">'
+      + '<button type="button" class="vf-touch-taste vf-taste-links" data-vf-taste="links" aria-label="' + t('Links') + '" title="' + t('Links') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 10L15 24l15 14"/><path d="M37 24H17" opacity=".48"/></svg></button>'
+      + '<button type="button" class="vf-touch-taste vf-taste-rechts" data-vf-taste="rechts" aria-label="' + t('Rechts') + '" title="' + t('Rechts') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10l15 14-15 14"/><path d="M11 24h20" opacity=".48"/></svg></button></div>'
+      + '<div class="vf-touch-tasten vf-touch-tasten-r">'
+      + '<button type="button" class="vf-touch-taste vf-taste-bremse" data-vf-taste="bremse" aria-label="' + t('Bremse') + '" title="' + t('Bremse') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="10" width="26" height="20" rx="5"/><path d="M17 16h14M17 21h14M17 26h14" stroke-width="2.6" opacity=".75"/><path d="M17 36l7 6 7-6" stroke-width="3.8"/></svg></button>'
+      + '<button type="button" class="vf-touch-taste vf-taste-gas" data-vf-taste="gas" aria-label="' + t('Gas') + '" title="' + t('Gas') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11l7-6 7 6" stroke-width="3.8"/><rect x="14" y="16" width="20" height="26" rx="5"/><path d="M19 23h10M19 29h10M19 35h10" stroke-width="2.6" opacity=".75"/></svg></button></div>'
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
@@ -125555,6 +126205,7 @@
       c.tag = t.wort;
       c.tagChar = t.zeichen;
     });
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
   }
 
   function carColor(car) {
@@ -125953,7 +126604,7 @@
         rennPause.inputWarten.delete(SRC.PAD);
         rennPause.steerWarten.delete(SRC.PAD);
       }
-      if (typeof releaseInput === 'function') releaseInput(SRC.PAD);
+      if (typeof releaseInput === 'function') { releaseInput(SRC.PAD); releaseInput(SRC.TOUCH); }
       if (!padLoopRunning && navigator.getGamepads && Array.from(navigator.getGamepads()).some(Boolean)) {
         startPadLoop();
       }
@@ -170342,15 +170993,15 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (vfNeigungLenkwert(50, 0) !== 1 || vfNeigungLenkwert(-50, 0) !== -1) f.push('voller Einschlag');
     if (!nah(vfNeigungLenkwert(-175, 175), vfNeigungLenkwert(10, 0), 0.001)) f.push('ueber 180 Grad');
     if (!nah(vfNeigungLenkwert(30, 10), vfNeigungLenkwert(20, 0), 0.001)) f.push('Mitte geeicht');
-    // Knopf: Touch -> Neigen -> Aus -> Touch (Geraet als Touch vorgetaeuscht).
+    // Knopf: Touch -> Tasten -> Neigen -> Aus -> Touch (Geraet als Touch vorgetaeuscht).
     const merkG = vfTouchGeraet, merkS = (() => { try { return localStorage.getItem(VF_TOUCH_STORE); } catch (e) { return null; } })();
     const folge = [];
     try {
       vfTouchGeraet = () => true;
       try { localStorage.setItem(VF_TOUCH_STORE, 'an'); } catch (e) { /* egal */ }
       folge.push(vfTouchModus());
-      for (let i = 0; i < 3; i++) { vfTouchUmschalten(); folge.push(vfTouchModus()); }
-      if (folge.join(',') !== 'touch,neigen,aus,touch') f.push('Folge ' + folge.join(','));
+      for (let i = 0; i < 4; i++) { vfTouchUmschalten(); folge.push(vfTouchModus()); }
+      if (folge.join(',') !== 'touch,tasten,neigen,aus,touch') f.push('Folge ' + folge.join(','));
       vfTouchGeraet = () => false;
       if (vfTouchModus() !== 'aus') f.push('ohne Touch nicht aus');
     } finally {
@@ -207502,6 +208153,149 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (merk === null) localStorage.removeItem(CH_ONLINE_STORE); else localStorage.setItem(CH_ONLINE_STORE, merk);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : CH_STANDARD_URL + ' (Auto-Migration, Eigen-URL & Lokal-Modus ok)' };
+  });
+
+  // ===== v2.1.44: Virtueller Tasten-Touch-Modus & Spieler-1-Touch-Cockpitschirm =====
+  stAdd('v2.1.44: Virtueller Tasten-Touch-Modus (nur Symbole, Gas rechts aussen) & Spieler-1-Touch-Cockpit (1 Auto, 0 Gamepads)', () => {
+    const f = [];
+    const merkG = vfTouchGeraet;
+    const merkVfStore = (() => { try { return localStorage.getItem(VF_TOUCH_STORE); } catch (e) { return null; } })();
+    const merkRtStore = (() => { try { return localStorage.getItem(COCKPIT_TOUCH_MODUS_STORE); } catch (e) { return null; } })();
+    const merkPads = navigator.getGamepads;
+    const merkGarage = garage.slice();
+    const merkP1 = playerCar, merkP2 = playerCar2;
+    const merkScreen = cockpitScreenIst() ? cockpitScreenIst().id : 'main';
+    const merkTab = document.querySelector('.tabpage.active') ? document.querySelector('.tabpage.active').id : '';
+    let padsFake = [];
+    const setPads = (arr) => {
+      padsFake = arr;
+      try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => padsFake }); } catch (e) { /* egal */ }
+    };
+    try {
+      setPads([]);
+      // --- Teil 1: Virtueller Tasten-Touch-Modus ---
+      vfTouchGeraet = () => true;
+      try { localStorage.setItem(VF_TOUCH_STORE, 'tasten'); } catch (e) { /* egal */ }
+      if (vfTouchModus() !== 'tasten') f.push('vfTouchModus nicht tasten: ' + vfTouchModus());
+      if (virtuellStarten({ tiles: codeToTrack('SG3R2G3R2').tiles, studie: true })) {
+        vfTouchAktualisieren();
+        const tEl = VF.schicht.querySelector('.vf-touch');
+        if (!tEl || !tEl.classList.contains('vf-touch-tasten-an')) f.push('vf-touch-tasten-an fehlt');
+        const bL = tEl.querySelector('[data-vf-taste="links"]');
+        const bR = tEl.querySelector('[data-vf-taste="rechts"]');
+        const bB = tEl.querySelector('[data-vf-taste="bremse"]');
+        const bG = tEl.querySelector('[data-vf-taste="gas"]');
+        if (!bL || !bR || !bB || !bG) f.push('Virtuelle Tasten fehlen');
+        else {
+          for (const [n, el] of [['L', bL], ['R', bR], ['B', bB], ['G', bG]]) {
+            if ((el.textContent || '').trim() !== '') f.push('Text in virt. Taste ' + n + ': ' + el.textContent);
+            if (!el.querySelector('svg')) f.push('SVG fehlt in virt. Taste ' + n);
+          }
+          const rL = bL.getBoundingClientRect(), rR = bR.getBoundingClientRect();
+          const rB = bB.getBoundingClientRect(), rG = bG.getBoundingClientRect();
+          if (!(rL.width > 20 && rR.left >= rL.right - 2)) f.push('Virt. Links/Rechts-Anordnung falsch');
+          if (!(rB.width > 20 && rG.left >= rB.right - 2)) f.push('Virt. Gas nicht rechts neben Bremse');
+          if (!(rG.right >= window.innerWidth - 40)) f.push('Virt. Gas nicht ganz rechts aussen: ' + Math.round(rG.right) + '/' + window.innerWidth);
+          // Multi-Touch: Links + Gas gleichzeitig, dann Bremse + Gas, dann loslassen
+          bL.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 11, bubbles: true }));
+          bG.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 12, bubbles: true }));
+          if (!(steerX < -0.9 && throttleY > 0.9)) f.push('Virt. Multi-Touch L+Gas fehlgeschlagen: ' + steerX + '/' + throttleY);
+          bB.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 13, bubbles: true }));
+          if (!(pedalRawGas === 1 && pedalRawBrake === 1)) f.push('Virt. Doppel-Pedal rawGas/rawBrake fehlt');
+          bL.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, bubbles: true }));
+          bG.dispatchEvent(new PointerEvent('pointerup', { pointerId: 12, bubbles: true }));
+          bB.dispatchEvent(new PointerEvent('pointerup', { pointerId: 13, bubbles: true }));
+          if (steerX !== 0 || throttleY !== 0 || steerClaim[SRC.TOUCH] || throttleClaim[SRC.TOUCH]) {
+            f.push('Virt. Tasten lassen nicht sauber los: ' + steerX + '/' + throttleY);
+          }
+        }
+        virtuellBeenden();
+      }
+      // --- Teil 2: Spieler 1 echtes Auto Extra-Cockpitschirm ---
+      garage.length = 0; playerCar = null; playerCar2 = null;
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei 0 Autos');
+      const simCar = { device: { id: 'sim-1' }, role: 'player', sim: true };
+      garage.push(simCar);
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei Sim-Auto');
+      garage.length = 0;
+      const real1 = { device: { id: 'real-1' }, role: 'player', alias: 'P1', rx: null, testSenke: [], race: { laps: [] } };
+      const real2 = { device: { id: 'real-2' }, role: 'player2', alias: 'P2', rx: null, testSenke: [], race: { laps: [] } };
+      const ghost1 = { device: { id: 'ghost-1' }, role: 'ghost', alias: 'G1', rx: null, testSenke: [], race: { laps: [] } };
+      garage.push(real1, real2); playerCar = real1; playerCar2 = real2;
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei 2 gesteuerten Autos');
+      garage.length = 0; garage.push(real1, ghost1); playerCar = real1; playerCar2 = null;
+      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv trotz Gamepad');
+      setPads([]);
+      if (!cockpitTouchSchirmGilt()) f.push('Touch-Schirm fehlt bei 1 Spieler-1-Auto + NPC + 0 Gamepads');
+
+      // Schirm oeffnen und Layout + beide Modi pruefen
+      if (typeof showTab === 'function') showTab('race');
+      cockpitTouchSchirmAktualisieren();
+      cockpitScreenZu('touch');
+      if (cockpitScreenIst().id !== 'touch') f.push('Konnte nicht auf touch-Schirm wechseln');
+      const sc = $('race-touchscreen');
+      if (!sc || getComputedStyle(sc).display !== 'grid') f.push('#race-touchscreen nicht als Grid sichtbar');
+      cockpitTouchModusSetzen('tasten', false);
+      const rtL = sc.querySelector('[data-rt-taste="links"]');
+      const rtR = sc.querySelector('[data-rt-taste="rechts"]');
+      const rtB = sc.querySelector('[data-rt-taste="bremse"]');
+      const rtG = sc.querySelector('[data-rt-taste="gas"]');
+      for (const [n, el] of [['L', rtL], ['R', rtR], ['B', rtB], ['G', rtG]]) {
+        if (!el || (el.textContent || '').trim() !== '' || !el.querySelector('svg')) {
+          f.push('Cockpit-Taste ' + n + ' hat Text oder kein SVG');
+        }
+      }
+      const rLeft = $('rt-left').getBoundingClientRect();
+      const rHud = $('rt-hud').getBoundingClientRect();
+      const rRight = $('rt-right').getBoundingClientRect();
+      if (!(rLeft.width > 40 && rHud.width > 80 && rRight.width > 40)) f.push('Cockpit-Touch-Spalten zu schmal');
+      if (!(rLeft.right <= rHud.left + 2 && rHud.right <= rRight.left + 2)) {
+        f.push('HUD nicht mittig zwischen Links/Rechts: ' + Math.round(rLeft.right) + '/' + Math.round(rHud.left) + '/' + Math.round(rHud.right) + '/' + Math.round(rRight.left));
+      }
+      const rRtB = rtB.getBoundingClientRect(), rRtG = rtG.getBoundingClientRect();
+      if (!(rRtG.left >= rRtB.right - 2)) f.push('Cockpit-Gas nicht rechts aussen neben Bremse');
+
+      // Tasten-Modus steuert Spieler 1
+      rtR.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 21, bubbles: true }));
+      rtG.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 22, bubbles: true }));
+      if (!(steerX > 0.9 && throttleY > 0.9)) f.push('Cockpit-Tasten steuern nicht: ' + steerX + '/' + throttleY);
+      rtR.dispatchEvent(new PointerEvent('pointerup', { pointerId: 21, bubbles: true }));
+      rtG.dispatchEvent(new PointerEvent('pointerup', { pointerId: 22, bubbles: true }));
+      if (steerX !== 0 || throttleY !== 0) f.push('Cockpit-Tasten lassen nicht los');
+
+      // Umschalten auf Regler-Modus + Test
+      $('rt-modus-btn').click();
+      if (cockpitTouchModus() !== 'touch' || sc.dataset.rtModus !== 'touch') f.push('Modus-Wechsel auf Regler fehlgeschlagen');
+      const sLenk = $('rt-lenk'), sGas = $('rt-gas');
+      const rSL = sLenk.getBoundingClientRect(), rSG = sGas.getBoundingClientRect();
+      if (!(rSL.width > 40 && rSG.height > 40)) f.push('Regler-Flaechen ohne Groesse');
+      sLenk.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 31, clientX: rSL.left + 2, clientY: rSL.top + rSL.height / 2, bubbles: true }));
+      sGas.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 32, clientX: rSG.left + rSG.width / 2, clientY: rSG.top + 2, bubbles: true }));
+      if (!(steerX < -0.9 && throttleY > 0.9)) f.push('Cockpit-Regler steuern nicht: ' + steerX + '/' + throttleY);
+      sLenk.dispatchEvent(new PointerEvent('pointerup', { pointerId: 31, bubbles: true }));
+      sGas.dispatchEvent(new PointerEvent('pointerup', { pointerId: 32, bubbles: true }));
+      if (steerX !== 0 || throttleY !== 0) f.push('Cockpit-Regler lassen nicht los');
+
+      // Gamepad anstecken -> automatisch weg vom touch-Schirm zurueck auf main
+      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      cockpitTouchSchirmAktualisieren();
+      if (cockpitScreenIst().id !== 'main') f.push('Nach Gamepad-Verbindung noch auf ' + cockpitScreenIst().id);
+    } finally {
+      if (VF.aktiv) { try { virtuellBeenden(); } catch (e) { /* egal */ } }
+      vfTouchGeraet = merkG;
+      try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: merkPads }); } catch (e) { /* egal */ }
+      try { if (merkVfStore === null) localStorage.removeItem(VF_TOUCH_STORE); else localStorage.setItem(VF_TOUCH_STORE, merkVfStore); } catch (e) { /* egal */ }
+      try { if (merkRtStore === null) localStorage.removeItem(COCKPIT_TOUCH_MODUS_STORE); else localStorage.setItem(COCKPIT_TOUCH_MODUS_STORE, merkRtStore); } catch (e) { /* egal */ }
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      playerCar = merkP1; playerCar2 = merkP2;
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+      cockpitTouchModusSetzen(cockpitTouchModus(), false);
+      cockpitTouchSchirmAktualisieren();
+      cockpitScreenZu(merkScreen, true);
+      if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Virtuell-Tasten (4 SVG-Buttons, Gas rechts aussen, Multi-Touch) & Spieler-1-Cockpit (Gating, mittiges HUD, Tasten + Regler) ok' };
   });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird

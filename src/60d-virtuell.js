@@ -15939,11 +15939,14 @@
   // Soll die Beruehrungs-Steuerung sichtbar sein? Automatisch auf Touch-Geraeten ohne Gamepad; ein
   // manueller Schalter (Knopf "Steuerung") kann das ueberschreiben.
   // v1.6.23 (Issue #11): drei Stellungen - 'touch' (Stick links, Pedal rechts), 'neigen' (Lenken durch Drehen des
-  // Handys, rechts das Pedal) und 'aus'. Gespeichert unter VF_TOUCH_STORE als 'an' / 'neigen' / 'aus'.
+  // Handys, rechts das Pedal) und 'aus'.
+  // v2.1.44: vierter Modus 'tasten' (nur Tasten mit Pfeil-/Pedalsymbolen, kein Text; Links/Rechts am linken Rand,
+  // Bremse/Gas am rechten Rand mit Gas ganz rechts aussen). Gespeichert unter VF_TOUCH_STORE als 'an'/'tasten'/'neigen'/'aus'.
   function vfTouchModus() {
     if (!vfTouchGeraet()) return 'aus';
     let manuell = null;
     try { manuell = localStorage.getItem(VF_TOUCH_STORE); } catch (e) { /* privat */ }
+    if (manuell === 'tasten') return 'tasten';
     if (manuell === 'neigen') return 'neigen';
     if (manuell === 'an') return 'touch';
     if (manuell === 'aus') return 'aus';
@@ -16033,18 +16036,23 @@
     // v2.1.34: Bei Motorraedern bleibt links ein 2D-Touch-Feld fuer Lenken + Vor-/Zuruecklehnen aktiv (auch im Neigen-Modus).
     if (el) {
       el.hidden = !an;
+      const tasten = m === 'tasten' && !heli;
       el.classList.toggle('vf-touch-neigen', m === 'neigen' && !heli);
+      el.classList.toggle('vf-touch-tasten-an', tasten);
       el.classList.toggle('vf-touch-heli-an', heli);
       el.classList.toggle('vf-touch-drift', !heli && vfHatHandbremse());
       el.classList.toggle('vf-touch-moto', moto);
       const lbl = el.querySelector('.vf-touch-lenk-txt');
       if (lbl) lbl.textContent = moto ? (t('Lenken') + ' · ' + t('Lehnen')) : t('Lenken');
     }
-    if (VF.schicht) VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
+    if (VF.schicht) {
+      VF.schicht.classList.toggle('vf-mit-touch', !!an);   // v1.7.43: kleinerer Tacho-Block neben den Touch-Flaechen
+      VF.schicht.classList.toggle('vf-mit-tasten', !!an && m === 'tasten' && !heli);
+    }
     const kn = VF.schicht ? VF.schicht.querySelector('[data-vf="touch"]') : null;
     if (kn) {
       kn.classList.toggle('vf-an', an);
-      const ti = t('Steuerung') + ': ' + (m === 'neigen' ? t('Neigen') + ' (WIP)' : m === 'touch' ? t('Touch') : t('Aus'));
+      const ti = t('Steuerung') + ': ' + (m === 'tasten' ? t('Tasten') : m === 'neigen' ? t('Neigen') + ' (WIP)' : m === 'touch' ? t('Touch') : t('Aus'));
       kn.title = ti; kn.setAttribute('aria-label', ti);
     }
   }
@@ -16054,15 +16062,23 @@
     vfTouchAnzeigen(vfTouchSollAn());
   }
   function vfTouchUmschalten() {
-    // v1.6.23: reihum Touch -> Neigen -> Aus -> Touch.
-    const m = vfTouchModus(), neu = m === 'touch' ? 'neigen' : m === 'neigen' ? 'aus' : 'an';
+    // v2.1.44: reihum Touch (Regler) -> Tasten -> Neigen -> Aus -> Touch.
+    const m = vfTouchModus();
+    const neu = m === 'touch' ? 'tasten' : m === 'tasten' ? 'neigen' : m === 'neigen' ? 'aus' : 'an';
     try { localStorage.setItem(VF_TOUCH_STORE, neu); } catch (e) { /* privat */ }
-    try { releaseSteerInput(SRC.TOUCH); } catch (e) { /* egal */ }
+    if (VF.touchTastenReset) { try { VF.touchTastenReset(); } catch (e) { /* egal */ } }
+    try { releaseInput(SRC.TOUCH); } catch (e) { /* egal */ }
     vfNeigMitte = null;
-    if (neu === 'neigen') {
+    if (neu === 'tasten') {
+      showHudToast(t('Steuerung') + ': ' + t('Tasten'));
+    } else if (neu === 'neigen') {
       // iOS 13+: Bewegungsdaten nur nach Erlaubnis, und die Frage nur aus einem Tipp heraus (das ist dieser).
       try { if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().catch(() => {}); } catch (e) { /* egal */ }
       showHudToast(t('Steuerung') + ': ' + t('Neigen') + ' (WIP) - ' + t('Handy quer halten und wie ein Lenkrad drehen'));
+    } else if (neu === 'an') {
+      showHudToast(t('Steuerung') + ': ' + t('Regler'));
+    } else {
+      showHudToast(t('Steuerung') + ': ' + t('Aus'));
     }
     vfTouchAktualisieren();
   }
@@ -16176,8 +16192,30 @@
       gas.addEventListener('pointerup', los);
       gas.addEventListener('pointercancel', los);
     }
+    // v2.1.44: Reiner Tasten-Modus (Links/Rechts links, Bremse/Gas rechts mit Gas ganz rechts aussen).
+    // Multi-Touch-faehig + nahtloses Daumen-Gleiten zwischen Nachbartasten ohne Abheben.
+    const tastenL = el.querySelector('.vf-touch-tasten-l');
+    const tastenR = el.querySelector('.vf-touch-tasten-r');
+    const resetL = typeof touchTastenPaarBinden === 'function'
+      ? touchTastenPaarBinden(tastenL, 'data-vf-taste', 'links', 'rechts', (a, b) => {
+          const v = (b ? 1 : 0) - (a ? 1 : 0);
+          if (v !== 0) applySteerInput(SRC.TOUCH, v);
+          else releaseSteerInput(SRC.TOUCH);
+        })
+      : null;
+    const resetR = typeof touchTastenPaarBinden === 'function'
+      ? touchTastenPaarBinden(tastenR, 'data-vf-taste', 'bremse', 'gas', (a, b) => {
+          const br = a ? 1 : 0, ga = b ? 1 : 0;
+          if (ga || br) applyThrottleInput(SRC.TOUCH, ga - br, ga, br);
+          else releaseThrottleInput(SRC.TOUCH);
+        })
+      : null;
+    VF.touchTastenReset = () => { if (resetL) resetL(); if (resetR) resetR(); };
     vfTouchAktualisieren();
   }
+  window.addEventListener('blur', () => {
+    if (VF.touchTastenReset) VF.touchTastenReset();
+  });
   // Aendert sich das Gamepad waehrend der Fahrt (angeschlossen/abgesteckt), zeigt sich die
   // Beruehrungs-Steuerung neu an bzw. verschwindet.
   window.addEventListener('gamepadconnected', vfTouchAktualisieren);
@@ -16718,6 +16756,12 @@
       // v1.7.93 BESTELLT: "Remove the 'Virtuell WIP' label at the bottom left corner" - das Schild unten links ist weg.
       + '<div class="vf-touch" hidden><div class="vf-touch-lenk"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-moto-vor">&#9650; ' + t('Vor') + '</span><span class="vf-touch-hinweis vf-touch-lenk-txt">' + t('Lenken') + '</span><span class="vf-touch-hinweis vf-touch-moto-zurueck">&#9660; ' + t('Zurück') + '</span></div>'
       + '<div class="vf-touch-gas"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis vf-touch-gas-oben">' + t('Gas') + '</span><span class="vf-touch-hinweis vf-touch-gas-unten">' + t('Bremse') + '</span></div>'
+      + '<div class="vf-touch-tasten vf-touch-tasten-l">'
+      + '<button type="button" class="vf-touch-taste vf-taste-links" data-vf-taste="links" aria-label="' + t('Links') + '" title="' + t('Links') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 10L15 24l15 14"/><path d="M37 24H17" opacity=".48"/></svg></button>'
+      + '<button type="button" class="vf-touch-taste vf-taste-rechts" data-vf-taste="rechts" aria-label="' + t('Rechts') + '" title="' + t('Rechts') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10l15 14-15 14"/><path d="M11 24h20" opacity=".48"/></svg></button></div>'
+      + '<div class="vf-touch-tasten vf-touch-tasten-r">'
+      + '<button type="button" class="vf-touch-taste vf-taste-bremse" data-vf-taste="bremse" aria-label="' + t('Bremse') + '" title="' + t('Bremse') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="11" y="10" width="26" height="20" rx="5"/><path d="M17 16h14M17 21h14M17 26h14" stroke-width="2.6" opacity=".75"/><path d="M17 36l7 6 7-6" stroke-width="3.8"/></svg></button>'
+      + '<button type="button" class="vf-touch-taste vf-taste-gas" data-vf-taste="gas" aria-label="' + t('Gas') + '" title="' + t('Gas') + '"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11l7-6 7 6" stroke-width="3.8"/><rect x="14" y="16" width="20" height="26" rx="5"/><path d="M19 23h10M19 29h10M19 35h10" stroke-width="2.6" opacity=".75"/></svg></button></div>'
       + '<button type="button" class="vf-touch-hb" aria-label="' + t('Handbremse') + '">' + t('Handbremse') + '</button>'
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'

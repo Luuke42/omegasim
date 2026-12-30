@@ -1296,6 +1296,189 @@
     try { return localStorage.getItem(COCKPIT_BOXSCHIRM_STORE) === '1'; } catch (e) { return false; }
   }
 
+  // ---- Gemeinsamer Multi-Touch-Tastenbinder (v2.1.44, virtuell & Spieler-1-Cockpit) ----
+  // Bindet ein Tastenpaar (Links/Rechts oder Bremse/Gas) mit sauberem Multi-Touch,
+  // nahtlosem Daumen-Gleiten zwischen Nachbartasten und Schutz gegen Textmarkierung.
+  function touchTastenPaarBinden(host, attr, keyA, keyB, onChange) {
+    if (!host) return () => {};
+    const btnA = host.querySelector('[' + attr + '="' + keyA + '"]');
+    const btnB = host.querySelector('[' + attr + '="' + keyB + '"]');
+    const aktive = new Map();   // pointerId -> keyA | keyB
+    const anwenden = () => {
+      let a = false, b = false;
+      for (const v of aktive.values()) {
+        if (v === keyA) a = true;
+        else if (v === keyB) b = true;
+      }
+      if (btnA) btnA.classList.toggle('vf-an', a);
+      if (btnB) btnB.classList.toggle('vf-an', b);
+      onChange(a, b);
+    };
+    const trefferAusPunkt = (x, y) => {
+      if (!(x || y)) return null;
+      const el = document.elementFromPoint(x, y);
+      const tEl = el && el.closest ? el.closest('[' + attr + ']') : null;
+      if (!tEl || !host.contains(tEl)) return null;
+      const k = tEl.getAttribute(attr);
+      return (k === keyA || k === keyB) ? k : null;
+    };
+    const aufDown = (e) => {
+      const tEl = e.target && e.target.closest ? e.target.closest('[' + attr + ']') : null;
+      if (!tEl || !host.contains(tEl)) return;
+      const k = tEl.getAttribute(attr);
+      if (k !== keyA && k !== keyB) return;
+      const pid = e.pointerId !== undefined ? e.pointerId : 0;
+      aktive.set(pid, k);
+      try { tEl.setPointerCapture(pid); } catch (err) { /* synthetisch */ }
+      anwenden();
+      if (e.cancelable) e.preventDefault();
+    };
+    const aufMove = (e) => {
+      const pid = e.pointerId !== undefined ? e.pointerId : 0;
+      if (!aktive.has(pid)) return;
+      if (!(e.clientX || e.clientY)) return;
+      const k = trefferAusPunkt(e.clientX, e.clientY);
+      if (k && aktive.get(pid) !== k) {
+        aktive.set(pid, k);
+        anwenden();
+      }
+    };
+    const aufUp = (e) => {
+      const pid = e.pointerId !== undefined ? e.pointerId : 0;
+      if (!aktive.has(pid)) return;
+      aktive.delete(pid);
+      anwenden();
+    };
+    host.addEventListener('pointerdown', aufDown);
+    host.addEventListener('pointermove', aufMove);
+    host.addEventListener('pointerup', aufUp);
+    host.addEventListener('pointercancel', aufUp);
+    host.addEventListener('lostpointercapture', aufUp);
+    host.addEventListener('contextmenu', (e) => e.preventDefault());
+    return () => {
+      if (!aktive.size) return;
+      aktive.clear();
+      anwenden();
+    };
+  }
+
+  // ---- Spieler-1-Touch-Cockpitschirm (v2.1.44) ----
+  // Nur sichtbar, wenn genau 1 zu steuerndes echtes Auto (Spieler 1) verbunden ist
+  // und 0 Gamepads angeschlossen sind. Bietet Tasten- und Regler-Modus direkt um das
+  // mittige HUD herum.
+  const COCKPIT_TOUCH_MODUS_STORE = 'omegasim-rt-touch';   // 'tasten' | 'touch'
+  function cockpitGarageListe() {
+    try { return Array.isArray(garage) ? garage : []; } catch (e) { return []; }
+  }
+  function cockpitGesteuerteAutosZahl() {
+    return cockpitGarageListe().filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role))).length;
+  }
+  function cockpitGamepadVerbunden() {
+    try {
+      if (!navigator.getGamepads) return false;
+      const pads = navigator.getGamepads();
+      if (!pads) return false;
+      for (let i = 0; i < pads.length; i++) {
+        const p = pads[i];
+        if (p && p.connected !== false) return true;
+      }
+    } catch (e) { /* egal */ }
+    return false;
+  }
+  function cockpitTouchSchirmGilt() {
+    const g = cockpitGarageListe();
+    const gesteuert = g.filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role)));
+    if (gesteuert.length !== 1) return false;
+    if (gesteuert[0].role !== 'player') return false;
+    if (cockpitGamepadVerbunden()) return false;
+    return true;
+  }
+  function cockpitTouchModus() {
+    try { return localStorage.getItem(COCKPIT_TOUCH_MODUS_STORE) === 'touch' ? 'touch' : 'tasten'; }
+    catch (e) { return 'tasten'; }
+  }
+  let cockpitTouchResetFn = () => {};
+  function cockpitTouchModusSetzen(m, mitToast) {
+    const neu = m === 'touch' ? 'touch' : 'tasten';
+    try { localStorage.setItem(COCKPIT_TOUCH_MODUS_STORE, neu); } catch (e) { /* privat */ }
+    cockpitTouchResetFn();
+    if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+    const sc = $('race-touchscreen');
+    if (sc) sc.dataset.rtModus = neu;
+    const btn = $('rt-modus-btn');
+    const txt = $('rt-modus-txt');
+    if (txt) txt.textContent = neu === 'touch' ? t('Regler') : t('Tasten');
+    if (btn) {
+      const svg = btn.querySelector('svg');
+      if (svg) {
+        svg.innerHTML = neu === 'touch'
+          ? '<path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2.5" fill="currentColor"/><circle cx="15" cy="16" r="2.5" fill="currentColor"/>'
+          : '<rect x="3" y="6" width="7" height="12" rx="2"/><rect x="14" y="6" width="7" height="12" rx="2"/>';
+      }
+    }
+    if (mitToast && typeof showHudToast === 'function') {
+      showHudToast(t('Touch-Steuerung') + ': ' + (neu === 'touch' ? t('Regler') : t('Tasten')));
+    }
+  }
+  function cockpitTouchHudMalen(st) {
+    if (!cockpitScreenIst() || cockpitScreenIst().id !== 'touch') return;
+    const gN = $('rt-gear-n');
+    if (gN) gN.textContent = st ? gearLabel(st) : (($('race-gear-n') && $('race-gear-n').textContent) || 'N');
+    const gM = $('rt-gear-m');
+    if (gM) gM.textContent = physEngine.config.autoShift ? '' : 'M';
+    const spd = $('rt-speed');
+    if (spd) spd.textContent = st ? String(Math.round(Math.abs(st.speedKmh) * TACHO_SCALE)) : (($('race-speed') && $('race-speed').textContent) || '0');
+    const rpm = $('rt-rpm');
+    if (rpm) rpm.textContent = st ? String(Math.round(motorDrehzahl(st))) : (($('race-rpm') && $('race-rpm').textContent) || '1500');
+    const absEl = $('rt-abs');
+    if (absEl) absEl.classList.toggle('active', !!(st ? st.absActive : ($('race-abs') && $('race-abs').classList.contains('active'))));
+    const liEl = $('rt-light');
+    if (liEl) liEl.classList.toggle('on', !!raceLampHead);
+    const lapEl = $('rt-lap');
+    if (lapEl && $('race-lap-count')) lapEl.textContent = $('race-lap-count').textContent;
+    const nowEl = $('rt-lap-now');
+    if (nowEl && $('race-lap-now')) nowEl.textContent = $('race-lap-now').textContent;
+    const bestEl = $('rt-lap-best');
+    if (bestEl && $('race-lap-best')) bestEl.textContent = $('race-lap-best').textContent;
+    const fuelEl = $('rt-fuel'), fuelBar = $('rt-fuel-bar');
+    if (fuelEl) fuelEl.textContent = fuelLiters(fuel) + ' l';
+    if (fuelBar) {
+      fuelBar.style.width = Math.max(0, Math.min(100, fuel)) + '%';
+      fuelBar.style.background = fuel < 20 ? '#ffb02e' : '#2ee06a';
+    }
+    const health = Math.max(0, Math.min(100, 100 - damage));
+    const dmgEl = $('rt-dmg'), dmgBar = $('rt-dmg-bar');
+    if (dmgEl) dmgEl.textContent = Math.round(health) + '%';
+    if (dmgBar) {
+      dmgBar.style.width = health + '%';
+      dmgBar.style.background = health <= 20 ? '#ff5252' : (health <= 55 ? '#ffb02e' : '#2ee06a');
+    }
+    const battPct = dashBattery === null ? null : batteryPercent(dashBattery);
+    const battEl = $('rt-batt'), battBar = $('rt-batt-bar');
+    if (battEl) battEl.textContent = akkuAnzeige(dashBattery, false);
+    if (battBar) {
+      battBar.style.width = (battPct === null ? 0 : battPct) + '%';
+      battBar.style.background = battPct !== null && battPct < 20 ? '#ffb02e' : '#2ee06a';
+    }
+    const pitBtn = $('rt-act-pit'), origPit = $('race-act-pit');
+    if (pitBtn && origPit) pitBtn.classList.toggle('active', origPit.classList.contains('active'));
+    const flagBtn = $('rt-act-flag'), origFlag = $('race-act-flag');
+    if (flagBtn && origFlag) flagBtn.classList.toggle('active', origFlag.classList.contains('active'));
+  }
+  function cockpitTouchSchirmMalen() {
+    cockpitTouchModusSetzen(cockpitTouchModus(), false);
+    cockpitTouchHudMalen(typeof physEngine !== 'undefined' ? physEngine.state : null);
+  }
+  function cockpitTouchSchirmAktualisieren() {
+    const gilt = cockpitTouchSchirmGilt();
+    if (!gilt && cockpitScreenIst() && cockpitScreenIst().id === 'touch') {
+      cockpitTouchResetFn();
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+      cockpitScreenZu('main', true);
+    }
+    cockpitPunkteMalen();
+  }
+
   const COCKPIT_SCREENS = [
     // BESTELLT: "statt einem extra cockpit screen für 2 spieler, mach es so dass der
     // standard cockpit screen sich zum 2-spieler screen ändert, wenn in der garage zwei
@@ -1314,6 +1497,10 @@
     { id: 'onboard', name: 'Onboard',
       waehlen: () => onboardWaehlen(),
       malen: () => onboardMalen() },
+    // v2.1.44: Touch-Steuerung fuer Spieler 1 (echtes Auto), nur bei genau 1 gesteuertem
+    // echtem Auto und 0 Gamepads blaetterbar.
+    { id: 'touch', name: 'Touch-Steuerung',
+      malen: () => cockpitTouchSchirmMalen() },
   ];
   let cockpitScreen = 0;
 
@@ -1349,8 +1536,13 @@
     const n = COCKPIT_SCREENS.length;
     const next = ((i % n) + n) % n;
     if (next === cockpitScreen) return;
+    const vorher = COCKPIT_SCREENS[cockpitScreen];
     cockpitScreen = next;
     const s = COCKPIT_SCREENS[next];
+    if (vorher && vorher.id === 'touch') {
+      cockpitTouchResetFn();
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+    }
     const el = $('race-dash');
     if (el) el.dataset.screen = s.id;
 
@@ -1379,6 +1571,8 @@
     if (s.id === 'onboard') return typeof onboardAktiv === 'function' && onboardAktiv();
     // v1.9.5: der Boxenschirm nur, wenn er in den erweiterten Optionen eingeblendet ist.
     if (s.id === 'pit') return cockpitBoxSchirmAn();
+    // v2.1.44: Touch-Steuerung nur bei genau 1 gesteuertem echtem Auto (Spieler 1) und 0 Gamepads.
+    if (s.id === 'touch') return cockpitTouchSchirmGilt();
     // Seit dem Cockpit-Umbau ist die Beide-Ansicht der morph(t)e Standardschirm (main)
     // selbst und kein eigener Schirm mehr - es gibt keinen Schirm mehr mit einer Sperre.
     return true;
@@ -1484,6 +1678,106 @@
     if (!el) return;
     cockpitBoxSchirmLaden();
     el.addEventListener('change', () => cockpitBoxSchirmSetzen(!!el.checked));
+  })();
+  (function cockpitTouchBauen() {
+    const sc = $('race-touchscreen');
+    if (!sc) return;
+    const resetL = touchTastenPaarBinden($('rt-tasten-l'), 'data-rt-taste', 'links', 'rechts', (a, b) => {
+      const v = (b ? 1 : 0) - (a ? 1 : 0);
+      if (v !== 0) applySteerInput(SRC.TOUCH, v);
+      else releaseSteerInput(SRC.TOUCH);
+    });
+    const resetR = touchTastenPaarBinden($('rt-tasten-r'), 'data-rt-taste', 'bremse', 'gas', (a, b) => {
+      const br = a ? 1 : 0, ga = b ? 1 : 0;
+      if (ga || br) applyThrottleInput(SRC.TOUCH, ga - br, ga, br);
+      else releaseThrottleInput(SRC.TOUCH);
+    });
+    const lenk = $('rt-lenk');
+    let lenkPid = null;
+    const lenkReset = () => {
+      lenkPid = null;
+      const kn = lenk ? lenk.querySelector('.rt-knauf') : null;
+      if (kn) kn.style.transform = '';
+      releaseSteerInput(SRC.TOUCH);
+    };
+    if (lenk) {
+      const bewegen = (e) => {
+        const rect = lenk.getBoundingClientRect(), r = rect.width / 2;
+        if (!(r > 0)) return;
+        const dx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + r)) / r));
+        const a = Math.abs(dx);
+        const val = a < 0.02 ? 0 : Math.sign(dx) * Math.min(1, (a - 0.02) / 0.98);
+        applySteerInput(SRC.TOUCH, val);
+        const kn = lenk.querySelector('.rt-knauf');
+        if (kn) kn.style.transform = 'translateX(' + (dx * 95) + '%)';
+      };
+      const los = (e) => { if (lenkPid === null || (e.pointerId !== undefined && e.pointerId !== lenkPid)) return; lenkReset(); };
+      lenk.addEventListener('pointerdown', (e) => { lenkPid = e.pointerId !== undefined ? e.pointerId : 0; try { lenk.setPointerCapture(lenkPid); } catch (err) { /* egal */ } bewegen(e); if (e.cancelable) e.preventDefault(); });
+      lenk.addEventListener('pointermove', (e) => { if (lenkPid !== null && (e.pointerId === undefined || e.pointerId === lenkPid)) bewegen(e); });
+      lenk.addEventListener('pointerup', los);
+      lenk.addEventListener('pointercancel', los);
+      lenk.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    const gas = $('rt-gas');
+    let gasPid = null;
+    const gasReset = () => {
+      gasPid = null;
+      const kn = gas ? gas.querySelector('.rt-knauf') : null;
+      if (kn) kn.style.transform = '';
+      releaseThrottleInput(SRC.TOUCH);
+    };
+    if (gas) {
+      const bewegen = (e) => {
+        const rect = gas.getBoundingClientRect(), r = rect.height / 2;
+        if (!(r > 0)) return;
+        const dy = Math.max(-1, Math.min(1, (e.clientY - (rect.top + r)) / r));
+        applyThrottleInput(SRC.TOUCH, -dy);
+        const kn = gas.querySelector('.rt-knauf');
+        if (kn) kn.style.transform = 'translateY(' + (dy * 155) + '%)';
+      };
+      const los = (e) => { if (gasPid === null || (e.pointerId !== undefined && e.pointerId !== gasPid)) return; gasReset(); };
+      gas.addEventListener('pointerdown', (e) => { gasPid = e.pointerId !== undefined ? e.pointerId : 0; try { gas.setPointerCapture(gasPid); } catch (err) { /* egal */ } bewegen(e); if (e.cancelable) e.preventDefault(); });
+      gas.addEventListener('pointermove', (e) => { if (gasPid !== null && (e.pointerId === undefined || e.pointerId === gasPid)) bewegen(e); });
+      gas.addEventListener('pointerup', los);
+      gas.addEventListener('pointercancel', los);
+      gas.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    cockpitTouchResetFn = () => {
+      resetL(); resetR();
+      if (lenkPid !== null) lenkReset();
+      if (gasPid !== null) gasReset();
+    };
+    const modusBtn = $('rt-modus-btn');
+    if (modusBtn) {
+      modusBtn.addEventListener('click', () => {
+        cockpitTouchModusSetzen(cockpitTouchModus() === 'tasten' ? 'touch' : 'tasten', true);
+      });
+    }
+    const gearBtn = $('rt-gear');
+    if (gearBtn) gearBtn.addEventListener('click', () => { if ($('race-gear')) $('race-gear').click(); });
+    const pitBtn = $('rt-act-pit');
+    if (pitBtn) pitBtn.addEventListener('click', () => { if ($('race-act-pit')) $('race-act-pit').click(); });
+    const flagBtn = $('rt-act-flag');
+    if (flagBtn) {
+      flagBtn.addEventListener('pointerdown', (e) => {
+        if ($('race-act-flag')) $('race-act-flag').dispatchEvent(new PointerEvent('pointerdown', { pointerId: e.pointerId, bubbles: true }));
+        if (e.cancelable) e.preventDefault();
+      });
+      const flagLos = () => {
+        if ($('race-act-flag')) $('race-act-flag').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      };
+      flagBtn.addEventListener('pointerup', flagLos);
+      flagBtn.addEventListener('pointercancel', flagLos);
+    }
+    cockpitTouchModusSetzen(cockpitTouchModus(), false);
+    window.addEventListener('gamepadconnected', cockpitTouchSchirmAktualisieren);
+    window.addEventListener('gamepaddisconnected', cockpitTouchSchirmAktualisieren);
+    window.addEventListener('blur', () => {
+      cockpitTouchResetFn();
+      if (cockpitScreenIst() && cockpitScreenIst().id === 'touch' && typeof releaseInput === 'function') {
+        releaseInput(SRC.TOUCH);
+      }
+    });
   })();
 
   // ---- Das Cockpit auf die Bildschirmhoehe einpassen ---------------------------------
@@ -2896,6 +3190,8 @@
     }
     // v1.8.179: Live-Verbindungsanzeige im echten Cockpit (max. 1 Hz, ausserhalb von controlHeartbeat).
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
+    // v2.1.44: Mittiges HUD im Touch-Steuerungs-Schirm aktuell halten.
+    cockpitTouchHudMalen(st);
   }
   const pitKachelCache = {};
   function pitKachelnVon(art) {

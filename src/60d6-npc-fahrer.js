@@ -69,9 +69,17 @@
   }
   // Reaktion und Antritt fuer den naechsten Start.
   function nfStartWuerfeln(F) {
-    F.reaktion = nfKlemm(0.20 + (1 - F.start) * 0.13 + Math.abs(nfGauss()) * 0.055, 0.16, 0.5);
-    if (Math.random() < 0.02 + 0.05 * (1 - F.start)) F.reaktion += 0.3 + Math.random() * 0.4;   // verschlafen
-    F.antritt = nfKlemm(0.80 + 0.17 * F.start + nfGauss() * 0.045, 0.66, 1);
+    const echt = !!(VF && VF.frei && VF.frei.massstab > 0 && !VF_STUDIE);
+    const sk = echt && typeof vfNpcProzentSkill === 'function' ? vfNpcProzentSkill() : null;
+    if (sk) {
+      F.reaktion = nfKlemm((0.20 + (1 - F.start) * 0.13 + Math.abs(nfGauss()) * 0.055) * sk.reaktF, 0.14, 0.50);
+      if (Math.random() < (0.02 + 0.05 * (1 - F.start)) * sk.reaktF) F.reaktion += (0.26 + Math.random() * 0.36) * sk.reaktF;
+      F.antritt = nfKlemm(0.80 + 0.17 * F.start + 0.08 * (sk.u - 0.5) + nfGauss() * 0.045, 0.66, 1);
+    } else {
+      F.reaktion = nfKlemm(0.20 + (1 - F.start) * 0.13 + Math.abs(nfGauss()) * 0.055, 0.16, 0.5);
+      if (Math.random() < 0.02 + 0.05 * (1 - F.start)) F.reaktion += 0.3 + Math.random() * 0.4;   // verschlafen
+      F.antritt = nfKlemm(0.80 + 0.17 * F.start + nfGauss() * 0.045, 0.66, 1);
+    }
     F.los = false; F.warten = F.reaktion; F.seitLos = 0; F.rauch = 0;
   }
 
@@ -140,13 +148,17 @@
   // Neue Kurve voraus: Bremspunkt, Tempo und Scheitel dieses Mal, und ob ein Fehler kommt.
   function nfKurveZiehen(npc, F, K) {
     const s = 1 - F.konstanz, nass = typeof weather !== 'undefined' && weather === 'rain', eigen = npc.dv ? 0.35 : 1;   // ein Drivatar bringt seine eigene Streuung mit
-    F.kTempo = 1 + nfGauss() * (0.002 + 0.010 * s) * eigen;
-    F.kVoraus = nfGauss() * (0.012 + 0.055 * s) * eigen;          // s, + = frueher auf der Bremse
-    F.kQ = nfGauss() * VF_AUTO.B * (0.03 + 0.11 * s) * eigen;
+    const echt = !!(VF && VF.frei && VF.frei.massstab > 0 && !VF_STUDIE && vfNpcStufe() === 'realistisch');
+    const sk = echt && typeof vfNpcProzentSkill === 'function' ? vfNpcProzentSkill() : null;
+    const streuF = sk ? sk.linieF : 1;
+    F.kTempo = 1 + nfGauss() * (0.002 + 0.010 * s) * eigen * (sk ? Math.max(0.55, streuF) : 1);
+    F.kVoraus = nfGauss() * (0.012 + 0.055 * s) * eigen * (sk ? Math.max(0.45, streuF * 0.7) : 1);          // s, + = frueher auf der Bremse
+    F.kQ = nfGauss() * VF_AUTO.B * (0.03 + 0.11 * s) * eigen * streuF;
     F.wurf = Math.random(); F.wurf2 = Math.random();
     F.plan = '';
     if (!K || F.sperre > 0 || K.winkel < 16) return;
     let p = NF.FEHLER + 0.014 * Math.pow(s, 1.5);
+    if (sk) p *= sk.fehlerF;
     p *= 1 + 0.35 * F.mut;
     p *= 1 + 2.4 * F.druck * (1 - F.nerven);
     p *= 1 + 1.4 * (npc.reifen || 0);
@@ -900,8 +912,10 @@
       if (best) {
         if (!n.vorderPlatz) n.vorderPlatz = { luecke: 0, kmh: 0, spieler: false, id: null };
         const V = n.vorderPlatz; V.luecke = luecke; V.kmh = best.v / K; V.spieler = best.spieler; V.id = best.id; n.vorder = V;
-        // Windschatten-Sog bis 5,5 Wagenlaengen, dahinter faehrt er sich fest (stauZeit: Geduld, Undercut).
-        if (bestD > L * 1.15 && bestD < L * 5.5 && !best.gedreht) { n.windschatten = 0.045 * (1 - (bestD - L * 1.15) / (L * 4.35)); n.stauZeit = (n.stauZeit || 0) + h; }
+        // Windschatten-Sog: auf echten 1:1-Strecken wie im realen GT3 bis ~9 Wagenlaengen (40 m), sonst 5,5 Wagenlaengen.
+        const sogMaxL = VF.frei && VF.frei.massstab > 0 ? 9.0 : 5.5;
+        const sogK = VF.frei && VF.frei.massstab > 0 ? 0.068 : 0.045;
+        if (bestD > L * 1.15 && bestD < L * sogMaxL && !best.gedreht) { n.windschatten = sogK * (1 - (bestD - L * 1.15) / (L * (sogMaxL - 1.15))); n.stauZeit = (n.stauZeit || 0) + h; }
         else n.stauZeit = Math.max(0, (n.stauZeit || 0) - h * 0.5);
         // Verwirbelte Luft kostet in der Kurve Abtrieb, je mehr Abtrieb das Auto hat.
         if (inK && pr && tLuecke < 0.8 && !best.gedreht) n.nach = 1 - 0.022 * Math.min(1.6, pr.aeroK / 0.32) * (1 - Math.max(0, tLuecke) / 0.8);
@@ -936,6 +950,7 @@
         nfEntscheiden(n, F, D, ich, U);
       }
       if (D.nach < 1) n.nach *= D.nach;
+      if (!inK && (D.modus === 'angriff_innen' || D.modus === 'angriff_aussen') && VF.frei && VF.frei.massstab > 0) n.windschatten = Math.max(n.windschatten || 0, 0.022);
       if (n.gefahr) n.nach *= 0.96;                                  // Unfall voraus: etwas Tempo herausnehmen, nicht ueberholen
       nfSpurFahren(n, D, ich, I, rand, h);
       // Traegt es ihn ueber seine Spur hinaus auf den Nachbarn zu, geht er vom Gas (v2.1.28).
@@ -1011,7 +1026,8 @@
       D.seite = seite; D.spur = true; D.zielQ = q;
       const eng = Math.abs(q - qN) < Bq * 0.96 + kP * 0.8 + breit;
       D.eile = Math.abs(ich.q - qN) < Bq + kP;                       // er kommt herueber: schnell Platz machen
-      if (eng && nebenV > L * 0.3) D.nach = 0.80; else if (nebenV > L * 0.52 && (inK || tK < 0.45)) D.nach = 0.93;
+      const echtR = !!(VF.frei && VF.frei.massstab > 0);
+      if (eng && nebenV > L * 0.3) D.nach = echtR ? 0.82 : 0.80; else if (nebenV > L * 0.52 && (inK || tK < 0.45)) D.nach = (echtR && angriff) ? 0.98 : 0.93;
       return;
     }
     // 4. Laufendes Manoever: zu Ende fahren, abbrechen, wenn er bis zum Einlenken nicht daneben ist, fertig, wenn er vorbei ist.
@@ -1024,19 +1040,22 @@
       else if (jetzt < D.bis) return;
     } else if (D.modus === 'verteidigen' && jetzt < D.bis) return;
     // 5. Angriff: im Windschatten auf der Geraden oder innen hineinbremsen, wenn der Schwung bis zum Einlenken reicht.
-    if (best && !gelb && !ruhe && !best.gedreht && tLuecke < 1.0 && jetzt >= (n.angriffAb || 0) && !inK && tK > 0.4) {
-      const ueberrunden = ich.lap - best.lap > 0.75, schneller = Math.max(0, will * (1 + 0.5 * (n.windschatten || 0)) - best.v);
-      const zeit = Math.min(7, tK) + 0.3, bremsen = v * (0.05 + 0.13 * mut);
-      const reicht = schneller * zeit + bremsen + (n.windschatten || 0) * v * zeit * 0.5 >= bestD - L * 0.45;
-      const lust = ueberrunden || (n.stauZeit || 0) > 0.6 + 2.2 * (1 - mut);
-      if (reicht && lust && wurf < 0.42 + 0.56 * mut) {
-        const qI = innen * rand * NF.SPUR, qA = -qI, frei = (q) => Math.abs(q - best.q) >= Bq && nfSpurFrei(ich, q, R, L, Bq, 0.5);
+    const echtAng = !!(VF.frei && VF.frei.massstab > 0);
+    if (best && !gelb && !ruhe && !best.gedreht && tLuecke < (echtAng ? 1.15 : 1.0) && jetzt >= (n.angriffAb || 0) && !inK && tK > (echtAng ? 0.38 : 0.4)) {
+      const skR = (echtAng && typeof vfNpcProzentSkill === 'function') ? vfNpcProzentSkill() : null;
+      const mutEff = skR ? nfKlemm(mut + (skR.u - 0.75) * 0.22, 0.15, 0.98) : mut;
+      const ueberrunden = ich.lap - best.lap > 0.75, schneller = Math.max(0, will * (1 + (echtAng ? 0.65 : 0.5) * (n.windschatten || 0)) - best.v);
+      const zeit = Math.min(echtAng ? 7.5 : 7, tK) + (echtAng ? 0.32 : 0.3), bremsen = v * ((echtAng ? 0.055 : 0.05) + (echtAng ? 0.145 : 0.13) * mutEff);
+      const reicht = schneller * zeit + bremsen + (n.windschatten || 0) * v * zeit * (echtAng ? 0.55 : 0.5) >= bestD - L * 0.45;
+      const lust = ueberrunden || (n.stauZeit || 0) > (echtAng ? 0.35 + 2.0 * (1 - mutEff) : 0.6 + 2.2 * (1 - mut));
+      if (reicht && lust && wurf < (echtAng ? 0.46 + 0.52 * mutEff : 0.42 + 0.56 * mut)) {
+        const qI = innen * rand * NF.SPUR, qA = -qI, frei = (q) => Math.abs(q - best.q) >= Bq && nfSpurFrei(ich, q, R, L, Bq, echtAng ? 0.45 : 0.5);
         const vorbei = schneller * Math.max(0, tK - 0.2) >= bestD + L * 0.6;                   // vor der Kurve ganz vorbei: dann zaehlt nur der kurze Weg
         let q = NaN;
         const neb1 = nfKlemm(best.q + W * NF.NEBEN, -rand, rand), neb2 = nfKlemm(best.q - W * NF.NEBEN, -rand, rand);
         if (vorbei) { const erst = Math.abs(neb1 - ich.q) <= Math.abs(neb2 - ich.q) ? neb1 : neb2, dann = erst === neb1 ? neb2 : neb1; q = frei(erst) ? erst : frei(dann) ? dann : NaN; }
         if (q !== q && frei(qI)) q = qI;
-        if (q !== q && (mut > 0.72 || ueberrunden) && frei(qA)) q = qA;
+        if (q !== q && (mutEff > (echtAng ? 0.70 : 0.72) || ueberrunden) && frei(qA)) q = qA;
         if (q === q) {
           D.modus = Math.sign(q - best.q) === innen ? 'angriff_innen' : 'angriff_aussen';
           D.spur = true; D.zielQ = q; D.zielId = best.id; D.kurve = F ? F.k : -1;
@@ -1148,17 +1167,40 @@
     }
     return T;
   }
-  // Deckel, Kurven- und Bremsanteil fuer diesen Gegner. bauen({ deckel, plan, brems, vRef }) liefert das Tempoprofil der Ideallinie.
+  // Deckel, Kurven- und Bremsanteil fuer diesen Gegner. bauen({ deckel, plan, brems, vRef, quer }) liefert das Tempoprofil der Ideallinie.
   // vRef: ab diesem Tempo wirkt der Abtrieb voll (bis 2.1.11 am Deckel gemessen, jetzt an der Hoechstgeschwindigkeit).
+  // v2.1.51: KI-Schwierigkeit (50..105 %, Vorgabe 90 % = Profi-GT3-Rundenzeiten auf echten Rennstrecken) skaliert Kurvengriff,
+  // Bremsverzoegerung, Bremspunkt-Vorhalt und Geradentempo physikalisch ueberquer ohne Gummiband.
   function nfTempoForm(npc, I, K, deckel, plan, rel, echt, key, bauen) {
-    const top = (physEngine.config.topSpeedKmh || 4) * rel, alt = { deckel, plan, brems: 1, vRef: Math.max(0.8, deckel * 0.85) }, vRef = Math.max(0.8, top * 0.85);
+    const motTop = npc && npc.motor && npc.motor.config && npc.motor.config.topSpeedKmh > 0 ? npc.motor.config.topSpeedKmh : (physEngine.config.topSpeedKmh || 4) * rel;
+    const top = echt ? motTop : (physEngine.config.topSpeedKmh || 4) * rel;
+    const alt = { deckel, plan, quer: 1, brems: 1, vRef: Math.max(0.8, deckel * 0.85), voraus: VF_NPC_VORAUS_S };
+    const vRef = Math.max(0.8, top * 0.85);
     if (VF_STUDIE) return alt;
-    if (vfNpcStufe() === 'realistisch') return { deckel: top, plan: echt ? 1 : Math.max(plan, 0.97), brems: 1.1, vRef };
+    if (vfNpcStufe() === 'realistisch') {
+      const sk = typeof vfNpcProzentSkill === 'function' ? vfNpcProzentSkill() : null;
+      if (echt && sk) {
+        return {
+          deckel: top * sk.deckelF,
+          plan: 1.0,
+          quer: sk.quer,
+          brems: sk.brems,
+          vRef,
+          voraus: sk.voraus,
+        };
+      }
+      // Gebaute Carrera-Bahnen: bei 90 % (Vorgabe) exakt bisheriges Realistisch-Niveau, Slider skaliert sauber darunter/darueber.
+      const u = sk ? sk.u : 1.0;
+      const pGebaut = Math.max(plan, 0.97) * (u === 1 ? 1 : nfKlemm(0.78 + 0.22 * u, 0.72, 1.12));
+      const dGebaut = top * (u === 1 ? 1 : nfKlemm(0.76 + 0.24 * u, 0.70, 1.08));
+      const bGebaut = u === 1 ? 1.1 : nfKlemm(0.78 + 0.32 * u, 0.72, 1.28);
+      return { deckel: dGebaut, plan: pGebaut, quer: 1, brems: bGebaut, vRef, voraus: VF_NPC_VORAUS_S };
+    }
     if (!echt) return alt;
     const C = I.tempoForm || (I.tempoForm = {});
     if (C[key]) return C[key];
     const G = nfVollgas(npc, key), soll = nfRundenzeit(bauen(alt), I.bogen, K, G), d2 = deckel + 0.66 * (top - deckel);
-    const form = (m) => ({ deckel: d2, plan: plan * m, brems: 0.8, vRef }), zeit = (m) => nfRundenzeit(bauen(form(m)), I.bogen, K, G);
+    const form = (m) => ({ deckel: d2, plan: plan * m, quer: 1, brems: 0.8, vRef, voraus: VF_NPC_VORAUS_S }), zeit = (m) => nfRundenzeit(bauen(form(m)), I.bogen, K, G);
     let a = 0.5, b = 1.1;
     for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (zeit(m) > soll) a = m; else b = m; }
     return (C[key] = Object.assign(form((a + b) / 2), { soll, ist: zeit((a + b) / 2) }));

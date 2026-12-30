@@ -57210,3 +57210,103 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ===== v2.1.51: Virtuelle NPC-KI (Profi-Pace bei 90 %), Garagen-Schwierigkeitsslider & ACC-Kollisionsphysik =====
+  stAdd('v2.1.51: Garagen-KI-Schwierigkeitsslider (50-105 %, Vorgabe 90 %), Profi-Skalierung & ACC-Starrkoerper-Kollisionsphysik', () => {
+    const f = [], mass = [];
+    const altPct = localStorage.getItem(VF_NPC_PROZENT_STORE);
+    const altTab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    const altSt = localStorage.getItem(VF_STRECKE_STORE);
+    const altLp = VF.lp, altDyn = VF.dyn, altKmh = physEngine.state.speedKmh;
+    try {
+      // 1. KI-Schwierigkeit: Vorgabe 90 %, Bereich 50..105 %, Speicher & Monotonie
+      localStorage.removeItem(VF_NPC_PROZENT_STORE); vfLsUngueltig(VF_NPC_PROZENT_STORE);
+      if (vfNpcProzent() !== 90) f.push('Vorgabe KI-Schwierigkeit != 90: ' + vfNpcProzent());
+      if (vfNpcProzentSetzen(20) !== 50 || vfNpcProzent() !== 50) f.push('Klemme unten != 50');
+      if (vfNpcProzentSetzen(140) !== 105 || vfNpcProzent() !== 105) f.push('Klemme oben != 105');
+      vfNpcProzentSetzen(90);
+      const sk = [60, 75, 90, 100, 105].map((p) => vfNpcProzentSkill(p));
+      for (let i = 1; i < sk.length; i++) {
+        if (!(sk[i].quer > sk[i - 1].quer && sk[i].brems > sk[i - 1].brems && sk[i].deckelF > sk[i - 1].deckelF)) {
+          f.push('Skill-Kurve nicht monoton bei ' + sk[i].pct);
+        }
+        if (!(sk[i].voraus <= sk[i - 1].voraus && sk[i].linieF <= sk[i - 1].linieF && sk[i].fehlerF <= sk[i - 1].fehlerF)) {
+          f.push('Praezision/Fehler-Kurve nicht monoton bei ' + sk[i].pct);
+        }
+      }
+      // 2. Virtuelle Garage & Optionen > Virtuelle NPCs: Slider vorhanden, Gruppe Umgebung, Controller kind==='range'
+      localStorage.setItem(VF_STRECKE_STORE, '');
+      vfGarageZeigen();
+      const opt = $('vg-optionen');
+      const zP = opt && opt.querySelector('[data-feld="npc-prozent"]');
+      const rng = zP && zP.querySelector('input[type="range"]');
+      if (!zP || !rng) f.push('KI-Schwierigkeitsslider fehlt in Virtueller Garage');
+      else {
+        if (zP.dataset.vgGruppe !== 'umgebung') f.push('Slider nicht in Gruppe umgebung: ' + zP.dataset.vgGruppe);
+        if (rng.min !== '50' || rng.max !== '105' || rng.value !== '90') f.push('Slider-Grenzen/Wert falsch: ' + rng.min + '/' + rng.max + '/' + rng.value);
+        rng.value = '82'; rng.dispatchEvent(new Event('input', { bubbles: true }));
+        if (vfNpcProzent() !== 82 || zP.querySelector('b').textContent.trim() !== '82 %') f.push('Slider-Input aktualisiert nicht');
+        vfNpcProzentSetzen(90);
+      }
+      menuNavEnsureContext();
+      const navRow = menuNavRows().find((r) => r.el === zP);
+      if (!navRow || navRow.kind !== 'range') f.push('Controller-Navigation erkennt Slider nicht als range');
+      vfOptionenSeite('opt-vnpc');
+      if (!$('opt-vnpc-inhalt').querySelector('[data-feld="npc-prozent"]')) f.push('Slider fehlt in Optionen > Virtuelle NPCs');
+      // 3. I18N DE/EN/ES ohne Geviertstrich
+      if (!I18N_EN['KI-Schwierigkeit'] || !I18N_ES['KI-Schwierigkeit']) f.push('I18N fuer KI-Schwierigkeit fehlt');
+      // 4. ACC-Starrkoerper-Kollisionsphysik (Kontaktpunkt, Impulserhaltung, Bump-Draft, Tuer-Schleifen, PIT-Drehimpuls, Massenverhaeltnis)
+      const jeM = VF_EINHEITEN_JE_M, L = 4.5 * jeM, B = 2.0 * jeM;
+      const mG = 1335, izG = mG * (4.5 * 4.5 + 2.0 * 2.0) / 12 * 0.85;
+      // 4a. Sauberer Heck-Bump-Draft (kein Drehen, exakte Impulserhaltung)
+      const kBD = vfKontakt2(0, 0, 0, L, B, 0, -L * 0.85, 0, L, B);
+      if (!kBD || !Number.isFinite(kBD.cx) || !Number.isFinite(kBD.cy)) f.push('vfKontakt2 ohne Kontaktpunkt');
+      else {
+        const sBD = vfAccKollisionLoesen(
+          { x: 0, y: 0, h: 0, vx: 0, vy: -60, r: 0, m: mG, iz: izG },
+          { x: 0, y: -L * 0.85, h: 0, vx: 0, vy: -55, r: 0, m: mG, iz: izG }, kBD);
+        if (Math.abs(sBD.drA) > 1e-3 || Math.abs(sBD.drB) > 1e-3) f.push('Bump-Draft dreht: ' + sBD.drA + '/' + sBD.drB);
+        if (Math.abs(sBD.dvAy + sBD.dvBy) > 1e-4 || !(sBD.dvAy > 2.5 && sBD.dvBy < -2.5)) f.push('Bump-Draft Impuls falsch: ' + sBD.dvAy + '/' + sBD.dvBy);
+      }
+      // 4b. Tuer-an-Tuer-Schleifen (seitlich, wenig Abprall e=0.08, kein Drehen)
+      const kDR = vfKontakt2(0, 0, 0, L, B, B * 0.82, 0, 0, L, B);
+      const sDR = kDR && vfAccKollisionLoesen(
+        { x: 0, y: 0, h: 0, vx: 1.5, vy: -50, r: 0, m: mG, iz: izG },
+        { x: B * 0.82, y: 0, h: 0, vx: -1.0, vy: -50, r: 0, m: mG, iz: izG }, kDR);
+      if (!sDR || !sDR.seitlich || Math.abs(sDR.drA) > 1e-3 || Math.abs(sDR.drB) > 1e-3 || !(Math.abs(sDR.dvAx + 1.35) < 0.08)) {
+        f.push('Tuer-Schleifen falsch: ' + JSON.stringify(sDR));
+      }
+      // 4c. Heck-Ecken-PIT-Stoss erzeugt deutliches Giermoment am getroffenen Auto
+      const radP = -18 * Math.PI / 180;
+      const kPT = vfKontakt2(B * 0.55, L * 0.58, -18, L, B, 0, 0, 0, L, B);
+      const sPT = kPT && vfAccKollisionLoesen(
+        { x: B * 0.55, y: L * 0.58, h: -18, vx: Math.sin(radP) * 54, vy: -Math.cos(radP) * 54, r: 0, m: mG, iz: izG },
+        { x: 0, y: 0, h: 0, vx: 0, vy: -50, r: 0, m: mG, iz: izG }, kPT);
+      if (!sPT || !(Math.abs(sPT.drB) > 1.0)) f.push('PIT-Stoss ohne realistisches Giermoment: ' + (sPT && sPT.drB));
+      // 4d. Massenverhaeltnis (GT3 1335 kg vs F1 798 kg)
+      const kTB = vfKontakt2(0, B * 0.55 + L * 0.40, 0, L, B, 0, 0, 90, L, B);
+      const sTB = kTB && vfAccKollisionLoesen(
+        { x: 0, y: B * 0.55 + L * 0.40, h: 0, vx: 0, vy: -20, r: 0, m: 1335, iz: izG },
+        { x: 0, y: 0, h: 90, vx: 20, vy: 0, r: 0, m: 798, iz: 1220 }, kTB);
+      const ratio = sTB ? Math.hypot(sTB.dvBx, sTB.dvBy) / Math.max(1e-6, Math.hypot(sTB.dvAx, sTB.dvAy)) : 0;
+      if (!(Math.abs(ratio - 1335 / 798) < 0.02)) f.push('Massenverhaeltnis falsch: ' + ratio.toFixed(3));
+      // 4e. LibreCorsa vfLpStossAnwenden synchronisiert kmhAus/vyAus/rAus verlustfrei
+      const W = vfLpWagen('p992gt3r', 0), z = vfLpNeu(W);
+      z.vx = 50; z.vy = 0; z.r = 0; for (let i = 0; i < 4; i++) z.w[i] = 50 / W.R[i];
+      VF.lp = z; VF.dyn = { vy: 0, r: 0 };
+      if (!vfLpStossAnwenden(-4.0, 2.2, 0.85) || Math.abs(z.vx - 46) > 1e-6 || Math.abs(z.vy - 2.2) > 1e-6 || Math.abs(z.r - 0.85) > 1e-6
+          || Math.abs(physEngine.state.speedKmh - z.kmhAus) > 1e-9 || VF.dyn.vy !== z.vyAus || VF.dyn.r !== z.rAus) {
+        f.push('vfLpStossAnwenden Sync fehlerhaft');
+      }
+      mass.push('Slider=50..105%(def 90%), ACC(BD/Rub/PIT/Mass=' + ratio.toFixed(2) + '), LibreCorsaSync=ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.lp = altLp; VF.dyn = altDyn; physEngine.state.speedKmh = altKmh;
+      if (altPct === null) localStorage.removeItem(VF_NPC_PROZENT_STORE); else localStorage.setItem(VF_NPC_PROZENT_STORE, altPct);
+      vfLsUngueltig(VF_NPC_PROZENT_STORE);
+      if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt);
+      if (altTab && typeof konsoleZeige === 'function') konsoleZeige(altTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

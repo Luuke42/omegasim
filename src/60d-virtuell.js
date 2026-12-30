@@ -5445,6 +5445,37 @@
   // BESTELLT (29.12.2026): "Virtuelle NPCs: realistisch verhalten sollte der default sein". Wer nichts gewaehlt hat, faehrt gegen Realistisch,
   // eine eigene Wahl bleibt. Versuche mit ManyLaps behalten Leicht: dort muss das Gegnerfeld ueber alle Teilnehmenden gleich bleiben.
   function vfNpcStufe() { const ab = VF_STUDIE ? 'leicht' : 'realistisch'; const v = vfLsLesen(VF_NPC_STUFE_STORE); return VF_NPC_STUFEN.some((x) => x.id === v) ? v : ab; }
+  // v2.1.51: KI-Schwierigkeitsregler (50..105 %, Vorgabe 90 % = Profi-GT3-Tempo auf den echten Rennstrecken).
+  const VF_NPC_PROZENT_STORE = 'omegasim-vf-npc-prozent';
+  const VF_NPC_PROZENT_MIN = 50, VF_NPC_PROZENT_MAX = 105, VF_NPC_PROZENT_VORGABE = 90;
+  function vfNpcProzent() {
+    if (VF_STUDIE) return VF_NPC_PROZENT_VORGABE;
+    const raw = vfLsLesen(VF_NPC_PROZENT_STORE);
+    const n = raw === null || raw === '' ? NaN : Math.round(+raw);
+    return Number.isFinite(n) ? Math.max(VF_NPC_PROZENT_MIN, Math.min(VF_NPC_PROZENT_MAX, n)) : VF_NPC_PROZENT_VORGABE;
+  }
+  function vfNpcProzentSetzen(p) {
+    const v = Math.max(VF_NPC_PROZENT_MIN, Math.min(VF_NPC_PROZENT_MAX, Math.round(+p || VF_NPC_PROZENT_VORGABE)));
+    try { localStorage.setItem(VF_NPC_PROZENT_STORE, String(v)); vfLsUngueltig(VF_NPC_PROZENT_STORE); } catch (e) { /* egal */ }
+    return v;
+  }
+  // Normierte KI-Kennwerte aus der Prozentstufe (50 % = 0.0, 90 % = 1.0 Profi-GT3, 100 % = 1.25 Alien, 105 % = 1.375).
+  function vfNpcProzentSkill(p) {
+    const pct = p === undefined ? vfNpcProzent() : Math.max(VF_NPC_PROZENT_MIN, Math.min(VF_NPC_PROZENT_MAX, Math.round(+p)));
+    const u = (pct - 50) / 40;
+    const uPos = Math.max(0, u);
+    return {
+      pct, u,
+      quer: 0.74 + 0.80 * Math.pow(uPos, 1.05),          // 50%->0.74, 75%->1.23, 90%->1.54 (~2.0g GT3 + Aero), 100%->1.75
+      brems: 0.68 + 0.72 * Math.pow(uPos, 1.04),         // 50%->0.68, 75%->1.12, 90%->1.40 (~2.1g Racing-ABS), 100%->1.59
+      deckelF: 0.85 + 0.15 * u,                          // 50%->0.85, 75%->0.94, 90%->1.00 (~273 km/h GT3), 100%->1.04
+      antrittF: 0.76 + 0.24 * u,                         // 50%->0.76, 75%->0.91, 90%->1.00 (0-200 ~9,2s wie LibreCorsa), 100%->1.06
+      voraus: Math.max(0.10, 0.44 - 0.29 * u),           // 50%->0.44s, 75%->0.26s, 90%->0.15s, 100%->0.10s
+      linieF: Math.max(0.25, 1.35 - 0.90 * u),           // 50%->1.35, 90%->0.45 (saubere Scheitel), 100%->0.25
+      fehlerF: Math.max(0.20, 1.55 - 1.10 * u),          // 50%->1.55, 90%->0.45 (seltene Profi-Fehler), 100%->0.20
+      reaktF: Math.max(0.62, 1.25 - 0.45 * u),           // 50%->1.25, 90%->0.80, 100%->0.69
+    };
+  }
   function vfNpcStaerke(npc, runde) {
     const st = vfNpcStufe();
     if (st === 'mittel') return 1.12;
@@ -6059,6 +6090,21 @@
       if (Number.isFinite(e.config.accelMult)) e.config.accelMult *= Math.max(0.65, Math.min(1.40, relAntritt));
       if (Number.isFinite(e.config.shiftTimeSec)) e.config.shiftTimeSec = pr.gangZeit;
     }
+    // v2.1.51: Auf echten 1:1-Rennstrecken erhalten realistische NPCs echte GT3-Brems-, Beschleunigungs- und
+    // Endgeschwindigkeits-Physik (exakt abgestimmt auf LibreCorsa GT3: 0-100 ~3,2 s, 0-200 ~9,2 s, ~274 km/h, ~2,0 g Bremse).
+    const echtStrecke = !!(VF && VF.frei && VF.frei.massstab > 0 && vfHandling() !== 'schnell' && !VF_STUDIE);
+    if (echtStrecke && vfNpcStufe() === 'realistisch') {
+      const sk = vfNpcProzentSkill();
+      const prM = vfNpcKlasseProfil(npc);
+      const spKlM = (typeof vfAutoKlasse === 'function') ? vfAutoKlasse(vfAutoWahl()) : '';
+      const spPrM = VF_NPC_KLASSE_PROFIL[spKlM] || VF_NPC_KLASSE_PROFIL.gt3;
+      const relAnt = Math.max(0.65, Math.min(1.40, prM.antrittF / Math.max(0.5, spPrM.antrittF)));
+      if (Number.isFinite(e.config.topSpeedKmh)) e.config.topSpeedKmh *= 1.078 * sk.deckelF;
+      if (Number.isFinite(e.config.launchAnchorTimeS)) e.config.launchAnchorTimeS /= (1.42 * relAnt * sk.antrittF);
+      if (Number.isFinite(e.config.coastAeroDecel)) e.config.coastAeroDecel *= 0.68;
+      e.config.brakeDecelBase = Math.max(e.config.brakeDecelBase || 0.72, 1.24 * prM.bremsF * Math.max(0.65, sk.brems / 1.35));
+      e.config.brakeDecelAero = Math.max(e.config.brakeDecelAero || 0, 0.24 * (prM.aeroK / 0.32));
+    }
     e.spieler = 9;
     e.meldung = () => {}; e.ruck = () => {}; e.schaltTon = () => {};
     if (typeof e.calibrateAccel === 'function') e.calibrateAccel();
@@ -6067,11 +6113,10 @@
     return e;
   }
   // Kruemmung einer geschlossenen Linie je Punkt (rad je Einheit, + = rechts), gemessen zwischen den
-  // Sehnen ueber 3 Punkte davor und danach. Von Punkt zu Punkt gemessen gab es auf Balkonia an der
-  // Schliessstelle einen Knick mit Radius 3 (Bahnradien sonst 17, 34, 56, 73): dort haette der NPC fast
-  // angehalten. Ueber sechs Punkte bleibt ein Kreisbogen exakt, ein Knick wird geglaettet.
+  // Sehnen ueber W Punkte davor und danach. Auf feinen echten Strecken (> 700 Punkte, ~1,55 m Schritt)
+  // daempft ein breiteres Fenster + 2-Pass-Glaettung einzelne OSM-Ecken gegen Phantom-Bremsen.
   function vfNpcKruemmung(pts) {
-    const n = pts.length, W = 3, k = new Array(n);
+    const n = pts.length, W = n > 700 ? 5 : 3, k = new Array(n);
     const dir = (a, b) => Math.atan2(b.x - a.x, -(b.y - a.y));
     for (let i = 0; i < n; i++) {
       const a = pts[(i - W + n) % n], p = pts[i], b = pts[(i + W) % n];
@@ -6079,6 +6124,13 @@
       d = Math.atan2(Math.sin(d), Math.cos(d));
       const s = Math.hypot(p.x - a.x, p.y - a.y) + Math.hypot(b.x - p.x, b.y - p.y);
       k[i] = s > 1e-6 ? d / (s / 2) : 0;
+    }
+    if (n > 700) {
+      const tmp = new Array(n);
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < n; i++) tmp[i] = 0.25 * k[(i - 1 + n) % n] + 0.5 * k[i] + 0.25 * k[(i + 1) % n];
+        for (let i = 0; i < n; i++) k[i] = tmp[i];
+      }
     }
     return k;
   }
@@ -6088,15 +6140,17 @@
   //   Kurve:  a_quer = v_GT3 * Gierrate = REAL_SCALE * v^2 * k (v in Modell-m/s, k in 1/m Modell)
   //           also v_E^2 = VF_NPC_QUER_MAX * 100 * TRACK_UNITS_PER_CM / (REAL_SCALE * k)   (Einheiten/s)
   //   Bremse: rueckwaerts um die Runde (zweimal, wegen Start/Ziel) v_i^2 <= v_(i+1)^2 + 2 * a * ds
-  // v1.9.57: Virtuelle NPC-Ideallinie (C2-glatte minimale Kruemmung per projiziertem SOR im sicheren Korridor).
-  // Einmal je Strecke gerechnet und in VF.npcIdeal zwischengespeichert (~1-4 ms): faehrt Kurven von aussen
-  // ueber den Innenscheitel sauber nach aussen heraus, auf gebauten Bahnen wie auf echten 1:1-Rennstrecken.
+  // v1.9.57 / v2.1.51: Virtuelle NPC-Ideallinie (C2-glatte minimale Kruemmung per projiziertem Mehr-Gitter-SOR).
+  // Auf langen echten Strecken (1.300..9.100 Punkte) loest ein Grob-zu-Fein-Schritt (4x-Grobnetz -> Feinausgleich)
+  // echte Aussen-Scheitel-Aussen-Linien auch durch 200-m-Kurven in < 3 ms einmal je Streckenladung.
   function vfNpcIdeallinie(pts, nrm) {
     const halb = vfHalbW();
     if (VF.npcIdeal && VF.npcIdeal.pts === pts && Math.abs(VF.npcIdeal.halb - halb) < 1e-4) return VF.npcIdeal;
     const n = pts.length;
     const bg = vfNpcBogen(pts);
-    const maxQ = Math.max(0.8, halb - VF_AUTO.B * 0.65);
+    // Auf echten 1:1-Rennstrecken nutzen Profis die volle Fahrbahn bis an den Kerb (0,44 * B Abstand); auf gebauten Bahnen 0,65 * B.
+    const echtBahn = !!(VF && VF.frei && VF.frei.massstab > 0);
+    const maxQ = Math.max(0.8, halb - VF_AUTO.B * (echtBahn ? 0.44 : 0.65));
     const korr = typeof vfNpcKorridor === 'function' ? vfNpcKorridor(pts, nrm) : null;
     const q = new Float64Array(n);
     const segLen = new Float64Array(n);
@@ -6106,7 +6160,38 @@
     }
     const skip0 = n > 3 && (bg.bogen[1] - bg.bogen[0]) < 0.12;
     const i0 = skip0 ? 1 : 0;
-    const iters = n > 600 ? 130 : 85;
+    // Grobnetz-Vorloesung fuer lange Strecken (Hockenheim/Zolder/Sachsenring/Meppen/Nordschleife):
+    if (n > 700 && !korr) {
+      const stride = n > 4000 ? 6 : 4;
+      const m = Math.floor((n - i0) / stride);
+      if (m >= 40) {
+        const idxC = new Int32Array(m), qC = new Float64Array(m), lenC = new Float64Array(m);
+        for (let k = 0; k < m; k++) idxC[k] = i0 + k * stride;
+        for (let k = 0; k < m; k++) {
+          const a = pts[idxC[k]], b = pts[idxC[(k + 1) % m]];
+          lenC[k] = Math.max(0.2, Math.hypot(b.x - a.x, b.y - a.y));
+        }
+        const omC = 1.62;
+        for (let it = 0; it < 260; it++) {
+          for (let k = 0; k < m; k++) {
+            const km = (k - 1 + m) % m, kp = (k + 1) % m;
+            const d0 = lenC[km], d1 = lenC[k], w0 = d1 / (d0 + d1), w1 = d0 / (d0 + d1);
+            const im = idxC[km], ii = idxC[k], ip = idxC[kp];
+            const mx = w0 * (pts[im].x + nrm[im].x * qC[km]) + w1 * (pts[ip].x + nrm[ip].x * qC[kp]);
+            const my = w0 * (pts[im].y + nrm[im].y * qC[km]) + w1 * (pts[ip].y + nrm[ip].y * qC[kp]);
+            const qZ = (mx - pts[ii].x) * nrm[ii].x + (my - pts[ii].y) * nrm[ii].y;
+            let neu = qC[k] + omC * (qZ - qC[k]);
+            if (neu < -maxQ) neu = -maxQ; else if (neu > maxQ) neu = maxQ;
+            qC[k] = neu;
+          }
+        }
+        for (let k = 0; k < m; k++) {
+          const a = idxC[k], b = k + 1 < m ? idxC[k + 1] : n, qa = qC[k], qb = qC[(k + 1) % m], span = Math.max(1, b - a);
+          for (let ii = a; ii < b; ii++) q[ii] = qa + (qb - qa) * ((ii - a) / span);
+        }
+      }
+    }
+    const iters = n > 700 ? 75 : (n > 600 ? 130 : 85);
     const omega = 1.42;
     for (let it = 0; it < iters; it++) {
       for (let i = i0; i < n; i++) {
@@ -6202,8 +6287,9 @@
     const regenAn = (typeof weather !== 'undefined' && weather === 'rain');
     const hatGel = !!(VF.gel && typeof vfGelFlaeche === 'function');
     const klKey = (npc && npc.auto && typeof vfAutoKlasse === 'function') ? vfAutoKlasse(npc.auto) : 'gt3', stufe = vfNpcStufe();
+    const prozent = vfNpcProzent();
     if (npc.bahn && npc.bahn.quelle === pts && npc.bahn.offset === npc.offset && npc.bahn.stufe === stufe
-        && npc.bahn.klKey === klKey && npc.bahn.regen === regenAn && npc.bahn.hatGel === hatGel) return npc.bahn;
+        && npc.bahn.prozent === prozent && npc.bahn.klKey === klKey && npc.bahn.regen === regenAn && npc.bahn.hatGel === hatGel) return npc.bahn;
     const n = pts.length, q = npc.offset || 0;
     const lauf = pts.map((p, i) => ({ x: p.x + nrm[i].x * q, y: p.y + nrm[i].y * q }));
     // Die Schliessstelle: auf Balkonia liegt der letzte Punkt der Mittellinie 0,44 Einheiten vor dem
@@ -6231,23 +6317,24 @@
     const plan = mEcht > 0 ? 1 : vfHandling() === 'schnell' ? VF_NPC_LENK.planSchnell : VF_NPC_LENK.plan;
     const regenF = regenAn ? 0.78 : 1.0;
     const gEff = 9.81 * qK;
-    // v2.1.24: fo = Tempoform { deckel, plan, brems, vRef } (nfTempoForm, 60d6); vRef: ab diesem Tempo wirkt der Abtrieb der Klasse voll.
+    // v2.1.24 / v2.1.51: fo = Tempoform { deckel, plan, quer, brems, vRef, voraus } (nfTempoForm, 60d6).
     const profBauen = (krL, bgL, ptsL, fo) => {
+      const qFo = fo.quer > 0 ? fo.quer : 1;
       const vL = krL.map((k) => {
         const a = Math.abs(k);
         if (a <= 1e-6) return fo.deckel;
-        // v2.0.24 (KI P0): Klassengriff + aerodynamischer Abtrieb (2 Fixpunkt-Iterationen) + Regengriff.
-        let vk = Math.min(fo.deckel, fo.plan * Math.sqrt(vfNpcQuerMax() * pr.querF * regenF * qK / a) / K);
+        // v2.0.24 / v2.1.51: Klassengriff + Schwierigkeits-Kurvengriff + aerodynamischer Abtrieb (2 Fixpunkt-Iterationen) + Regengriff.
+        let vk = Math.min(fo.deckel, fo.plan * Math.sqrt(vfNpcQuerMax() * qFo * pr.querF * regenF * qK / a) / K);
         if (pr.aeroK > 0) {
           for (let it = 0; it < 2; it++) {
             const rn = Math.min(1.5, vk / fo.vRef);
             const aeroF = 1 + pr.aeroK * rn * rn;
-            vk = Math.min(fo.deckel, fo.plan * Math.sqrt(vfNpcQuerMax() * pr.querF * regenF * aeroF * qK / a) / K);
+            vk = Math.min(fo.deckel, fo.plan * Math.sqrt(vfNpcQuerMax() * qFo * pr.querF * regenF * aeroF * qK / a) / K);
           }
         }
         return vk;
       });
-      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Nasse und realer Streckenneigung (VF.gel).
+      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Schwierigkeit, Nasse und realer Streckenneigung (VF.gel).
       const aBBasis = VF_NPC_BREMS * pr.bremsF * regenF * fo.brems * K;
       const hoehen = hatGel && ptsL ? ptsL.map((p) => { try { return vfGelFlaeche(p.x, p.y) || 0; } catch (e) { return 0; } }) : null;
       for (let r = 2 * n - 1; r >= 0; r--) {
@@ -6263,8 +6350,8 @@
       return vL;
     };
     const ideal = vfNpcIdeallinie(pts, nrm);
-    // v2.1.24: ein Tempoprofil je Klasse, Wetter und Staerke fuer alle Gegner gemeinsam (Ideallinie, Mitte, linke und rechte Spur).
-    const key = [klKey, regenAn ? 1 : 0, hatGel ? 1 : 0, stufe, Math.round(relT * 200), Math.round(pr.querF * 200), Math.round(pr.bremsF * 200), Math.round((physEngine.config.accelMult || 1) * 100), Math.round(deckel0 * 1000), Math.round(K * 1000), Math.round(plan * 1000), Math.round(vfNpcQuerMax() * 1000)].join('|');
+    // v2.1.24 / v2.1.51: ein Tempoprofil je Klasse, Wetter, Staerke und Prozent-Schwierigkeit fuer alle Gegner gemeinsam.
+    const key = [klKey, regenAn ? 1 : 0, hatGel ? 1 : 0, stufe, prozent, Math.round(relT * 200), Math.round(pr.querF * 200), Math.round(pr.bremsF * 200), Math.round((physEngine.config.accelMult || 1) * 100), Math.round(deckel0 * 1000), Math.round(K * 1000), Math.round(plan * 1000), Math.round(vfNpcQuerMax() * 1000)].join('|');
     const P = ideal.profile || (ideal.profile = {});
     if (!P[key]) {
       const fo = nfTempoForm(npc, ideal, K, deckel0, plan, relT, mEcht > 0, key, (f) => profBauen(ideal.kr, ideal.bogen, ideal.lauf, f));
@@ -6274,7 +6361,7 @@
       P[key] = { fo, vIdeal: profBauen(ideal.kr, ideal.bogen, ideal.lauf, fo), qS, vM: spur(0), vL: spur(qS), vR: spur(-qS) };
     }
     const S = P[key], v = profBauen(kr, bogen.bogen, lauf, S.fo);
-    npc.bahn = { quelle: pts, offset: npc.offset, stufe, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal: S.vIdeal, vGerade: S.fo.deckel, profil: pr, form: S.fo, spur: S,
+    npc.bahn = { quelle: pts, offset: npc.offset, stufe, prozent, klKey, regen: regenAn, hatGel, lauf, bogen: bogen.bogen, runde: bogen.runde, kr, v, vIdeal: S.vIdeal, vGerade: S.fo.deckel, profil: pr, form: S.fo, spur: S,
       dvUnten: VF_DV_GRENZE[0] * Math.min(1, deckel0 / S.fo.deckel) };   // 29.12.2026: Realistisch faehrt von Haus aus schneller; ein langsamer Drivatar faehrt trotzdem seine Zeit
     return npc.bahn;
   }
@@ -7071,7 +7158,8 @@
       const idealMix = npc.idealMix;
 
       // Tempoplan: nutzt auf der Ideallinie das schnellere Ideallinien-Kurventempo (B.vIdeal) inkl. Brems-Horizont.
-      const vorS = Math.max(0.08, VF_NPC_VORAUS_S + F.voraus);     // v2.1.24: Bremspunkt dieser Kurve
+      const vorBasis = (B.form && B.form.voraus > 0) ? B.form.voraus : VF_NPC_VORAUS_S;
+      const vorS = Math.max(0.08, vorBasis + F.voraus);     // v2.1.24 / v2.1.51: Bremspunkt dieser Kurve (skaliert mit KI-Schwierigkeit)
       const voraus = vfNpcPunkt(M, npc.s + v * K * vorS, npc.idx);
       const vorausNah = vfNpcPunkt(M, npc.s + v * K * vorS * 0.45, npc.idx);
       const vSpurJetzt = tempoS(npc.idx, idealMix);
@@ -7089,8 +7177,9 @@
       if (X) ziel = vfNpcBoxZiel(npc, X, G, ziel, v, top, K);
 
       const fehl = ziel - v;
-      let throttle = fehl > 0 ? Math.min(F.gas, fehl / (top * 0.06)) : 0;
-      let brake = fehl < -top * 0.01 ? Math.min(1, -fehl / (top * 0.05)) : 0;
+      const gasBand = mEcht > 0 ? 0.038 : 0.06, bremsBand = mEcht > 0 ? 0.026 : 0.05;
+      let throttle = fehl > 0 ? Math.min(F.gas, fehl / (top * gasBand)) : 0;
+      let brake = fehl < -top * (mEcht > 0 ? 0.005 : 0.01) ? Math.min(1, -fehl / (top * bremsBand)) : 0;
 
       // Gelegentliche Verbremser vor engen Kurven: echtes Blockieren der Vorderraeder -> physisches Untersteuern!
       const jetztMs = rennZeitJetzt();
@@ -7126,13 +7215,14 @@
       const abseits = !boxAktiv && (VF.frei && VF.frei.raster ? vfRasterBelag(npc.x, npc.y) === 0 : Math.abs(npc.qIst || 0) > halb + 0.65);
       const belagF = abseits ? 0.62 : 1.0;
       const stSk = inBox ? 1 : Math.max(1, staerke);
-      // v2.1.24: 14 % Reserve auch ueber einem Plan mit Klassengriff und Abtrieb (Formel 1, schnelle Kurven auf echten Strecken).
-      const rnA = Math.min(1.5, v / B.form.vRef), planG = B.form.plan * B.form.plan * B.profil.querF * (1 + B.profil.aeroK * rnA * rnA);
+      // v2.1.24 / v2.1.51: 14 % Reserve ueber dem Kurvenplan inkl. Schwierigkeits-Kurvengriff (B.form.quer), Klassengriff und Abtrieb.
+      const qFoU = (B.form && B.form.quer > 0) ? B.form.quer : 1;
+      const rnA = Math.min(1.5, v / B.form.vRef), planG = B.form.plan * B.form.plan * qFoU * B.profil.querF * (1 + B.profil.aeroK * rnA * rnA);
       const aLatMaxU = vfNpcQuerMax() * qK * 1.14 * Math.max(1, planG) * stSk * stSk * nassF * reifF * belagF;
       const latUse = Math.min(0.92, Math.abs(npc.ayU || 0) / Math.max(1e-3, aLatMaxU));
       // Reibkreis: starke Kurvenquerlast begrenzt verfuegbare Laengsbeschleunigung/Bremskraft wie beim Spielerauto.
-      throttle *= Math.sqrt(Math.max(0.45, 1 - 0.36 * latUse * latUse));
-      brake *= Math.sqrt(Math.max(0.55, 1 - 0.28 * latUse * latUse));
+      throttle *= Math.sqrt(Math.max(mEcht > 0 ? 0.58 : 0.45, 1 - (mEcht > 0 ? 0.28 : 0.36) * latUse * latUse));
+      brake *= Math.sqrt(Math.max(mEcht > 0 ? 0.68 : 0.55, 1 - (mEcht > 0 ? 0.22 : 0.28) * latUse * latUse));
 
       const vVor = e.state.speedKmh;
       e.update({ throttle, brake, steering: 0, headlights: false }, h);
@@ -8187,7 +8277,7 @@
         duell: { modus: 'frei', zielQ: 0, bis: 0, zielId: null, seite: 0 }, stauZeit: 0, overcutRunde: -1,
         offset: platz ? platz.offset : (k % 2 === 0) ? querGrid : -querGrid,
         faktor, aggro: 0.30 + rRnd() * 0.62, fehlerRate: 0.008 + rRnd() * 0.020,
-        linieVar: (rRnd() - 0.5) * VF_AUTO.B * 0.22, idealMix: 0, neben: false,
+        linieVar: (rRnd() - 0.5) * VF_AUTO.B * 0.22 * (VF.frei && VF.frei.massstab > 0 ? vfNpcProzentSkill().linieF : 1), idealMix: 0, neben: false,
         vy: 0, r: 0, delta: 0, ayU: 0, qIst: platz ? platz.offset : ((k % 2 === 0) ? querGrid : -querGrid), physInit: false,
         verbremser: null, verbremserBis: 0, wackel: 0, wackelV: 0, stossLat: 0, windschatten: 0, lenkSpur: 0,
         x: platz ? platz.x : 0, y: platz ? platz.y : 0, h: platz ? platz.h : 0,
@@ -12740,7 +12830,7 @@
     };
   }
   // Zwei gedrehte Kaesten mit jeweils eigener Laenge und Breite (Mittelpunkt, Kurs in Grad).
-  // Rueckgabe: null oder { pen, nx, ny } (Normale zeigt vom ZWEITEN Kasten zum ERSTEN).
+  // Rueckgabe: null oder { pen, nx, ny, cx, cy } (Normale zeigt vom ZWEITEN Kasten zum ERSTEN; cx/cy = exakter Welt-Kontaktpunkt per SAT-Kantenclipping).
   function vfKontakt2(ax, ay, ah, al, ab, bx, by, bh, bl, bb) {
     const hla = al * 0.5 * VF_KASTEN, hba = ab * 0.5 * VF_KASTEN;
     const hlb = bl * 0.5 * VF_KASTEN, hbb = bb * 0.5 * VF_KASTEN;
@@ -12748,7 +12838,7 @@
     const fax = Math.sin(ra), fay = -Math.cos(ra), lax = Math.cos(ra), lay = Math.sin(ra);
     const fbx = Math.sin(rb), fby = -Math.cos(rb), lbx = Math.cos(rb), lby = Math.sin(rb);
     const dx = bx - ax, dy = by - ay;
-    let best = Infinity, bnx = 0, bny = 0;
+    let best = Infinity, bnx = 0, bny = 0, bestAi = 0;
     for (let ai = 0; ai < 4; ai++) {
       const a0 = ai === 0 ? fax : ai === 1 ? lax : ai === 2 ? fbx : lbx;
       const a1 = ai === 0 ? fay : ai === 1 ? lay : ai === 2 ? fby : lby;
@@ -12757,9 +12847,44 @@
       const abstand = dx * a0 + dy * a1;
       const ueber = extA + extB - Math.abs(abstand);
       if (ueber <= 0) return null;
-      if (ueber < best) { best = ueber; const sg = abstand > 0 ? -1 : 1; bnx = a0 * sg; bny = a1 * sg; }
+      if (ueber < best) { best = ueber; bestAi = ai; const sg = abstand > 0 ? -1 : 1; bnx = a0 * sg; bny = a1 * sg; }
     }
-    return { pen: best, nx: bnx, ny: bny };
+    // Exakter Welt-Kontaktpunkt (cx, cy): Referenzkante des trennenden Kastens gegen tiefste Ecke(n) des anderen Kastens klippen.
+    const clipPunkt = (rx, ry, rN, rT, rHalfN, rHalfT, ix, iy, ifx, ify, ilx, ily, ihL, ihB, snX, snY, dirN) => {
+      const fcx = rx + snX * rHalfN, fcy = ry + snY * rHalfN;   // Mitte der Referenzflaeche
+      const sF = ifx * (-snX) + ify * (-snY), sL = ilx * (-snX) + ily * (-snY);
+      const tx = -snY, ty = snX;
+      let tMid = 0;
+      if (Math.abs(sF) < 0.08 || Math.abs(sL) < 0.08) {
+        // Kante-an-Kante (z. B. Tuer-an-Tuer oder gerader Heckstoss): beide Ecken der Gegenseite auf Referenzkante klippen.
+        let p1x, p1y, p2x, p2y;
+        if (Math.abs(sF) < 0.08) {
+          const sl = sL >= 0 ? 1 : -1;
+          p1x = ix + ihL * ifx + sl * ihB * ilx; p1y = iy + ihL * ify + sl * ihB * ily;
+          p2x = ix - ihL * ifx + sl * ihB * ilx; p2y = iy - ihL * ify + sl * ihB * ily;
+        } else {
+          const sf = sF >= 0 ? 1 : -1;
+          p1x = ix + sf * ihL * ifx + ihB * ilx; p1y = iy + sf * ihL * ify + ihB * ily;
+          p2x = ix + sf * ihL * ifx - ihB * ilx; p2y = iy + sf * ihL * ify - ihB * ily;
+        }
+        const t1 = Math.max(-rHalfT, Math.min(rHalfT, (p1x - fcx) * tx + (p1y - fcy) * ty));
+        const t2 = Math.max(-rHalfT, Math.min(rHalfT, (p2x - fcx) * tx + (p2y - fcy) * ty));
+        tMid = 0.5 * (t1 + t2);
+      } else {
+        // Ecke-an-Flaeche (z. B. PIT-Stoss an die Hinterecke oder schraeger Treffer): eindeutige tiefste Ecke.
+        const sf = sF >= 0 ? 1 : -1, sl = sL >= 0 ? 1 : -1;
+        const px = ix + sf * ihL * ifx + sl * ihB * ilx;
+        const py = iy + sf * ihL * ify + sl * ihB * ily;
+        tMid = Math.max(-rHalfT, Math.min(rHalfT, (px - fcx) * tx + (py - fcy) * ty));
+      }
+      return { cx: fcx + tx * tMid + dirN * best * 0.5 * bnx, cy: fcy + ty * tMid + dirN * best * 0.5 * bny };
+    };
+    const cp = bestAi < 2
+      ? clipPunkt(ax, ay, bestAi === 0 ? fax : lax, bestAi === 0 ? lax : fax, bestAi === 0 ? hla : hba, bestAi === 0 ? hba : hla,
+        bx, by, fbx, fby, lbx, lby, hlb, hbb, -bnx, -bny, 1)
+      : clipPunkt(bx, by, bestAi === 2 ? fbx : lbx, bestAi === 2 ? lbx : fbx, bestAi === 2 ? hlb : hbb, bestAi === 2 ? hbb : hlb,
+        ax, ay, fax, fay, lax, lay, hla, hba, bnx, bny, -1);
+    return { pen: best, nx: bnx, ny: bny, cx: cp.cx, cy: cp.cy };
   }
   function vfKontakt(ax, ay, ah, bx, by, bh, L, B) {
     return vfKontakt2(ax, ay, ah, L, B, bx, by, bh, L, B);
@@ -12872,6 +12997,73 @@
     if (VF.wetterVorher && typeof setWeather === 'function' && typeof weather !== 'undefined' && weather !== VF.wetterVorher) setWeather(VF.wetterVorher);
     VF.wetterVorher = null;
   }
+  // v2.1.51: Vereinheitlichter ACC-2D-Starrkoerper-Kollisionsloeser (Impulserhaltung, Coulomb-Reibung, echtes Hebelarm-Giermoment).
+  // A, B: { x, y, h, vx, vy, r, m, iz } (vx/vy Welt-m/s, r rad/s, m kg, iz kg*m^2); k = { pen, nx, ny, cx, cy } (Normale B -> A).
+  // Gibt { sepA, sepB, dvAx, dvAy, drA, dvBx, dvBy, drB, vnMs, vtMs, jn, jt, seitlich, cx, cy } zurueck (Delta-v in Welt-m/s, Delta-r in rad/s).
+  const VF_ACC_E_NORMAL = 0.14;       // Verformung/Carbon-Front/Heck: kaum Gummiball-Abprall
+  const VF_ACC_E_SEITE = 0.08;        // Tuer-an-Tuer-Schleifen: Autos lehnen sich aneinander statt abzuspringen
+  const VF_ACC_MU_REIB = 0.30;        // Tangentiale Coulomb-Reibung beim Schleifen
+  function vfAutoMasseIz(autoId, modell) {
+    const d = modell && modell.d;
+    if (typeof vfLpMasseUndIz === 'function') return vfLpMasseUndIz(autoId, d);
+    const m = (d && d.masse > 0) ? d.masse : 1335;
+    const L = (d && d.laenge > 0) ? d.laenge : 4.50;
+    const B = (d && d.breite > 0) ? d.breite : 1.98;
+    return { m, iz: m * (L * L + B * B) / 12 * 0.85, L, B };
+  }
+  function vfAccKollisionLoesen(A, B, k) {
+    const invMA = A.m > 1 ? 1 / A.m : 0, invMB = B.m > 1 ? 1 / B.m : 0;
+    const invIA = A.iz > 1 ? 1 / A.iz : 0, invIB = B.iz > 1 ? 1 / B.iz : 0;
+    const invMSum = invMA + invMB;
+    if (!(invMSum > 0)) return { sepA: 0, sepB: 0, dvAx: 0, dvAy: 0, drA: 0, dvBx: 0, dvBy: 0, drB: 0, vnMs: 0, vtMs: 0, jn: 0, jt: 0, seitlich: false, cx: k.cx, cy: k.cy };
+    const nx = k.nx, ny = k.ny;
+    const cx = Number.isFinite(k.cx) ? k.cx : (A.x + B.x) * 0.5;
+    const cy = Number.isFinite(k.cy) ? k.cy : (A.y + B.y) * 0.5;
+    // Massegewichtete Baumgarte-Trennung (leichtes Slop gegen Zittern beim Schleifen, trotzdem sofortige saubere Entflechtung).
+    const slop = 0.015 * VF_EINHEITEN_JE_M;
+    const korr = Math.max(0, k.pen - slop) * 0.94 + Math.min(slop, k.pen) * 0.35;
+    const sepA = korr * (invMA / invMSum), sepB = korr * (invMB / invMSum);
+    // Seitlicher Kontakt? (Normale quer zur Fahrzeuglaengsachse -> Tuer-an-Tuer)
+    const ra = A.h * Math.PI / 180, rb = B.h * Math.PI / 180;
+    const latAlignA = Math.abs(nx * Math.cos(ra) + ny * Math.sin(ra));
+    const latAlignB = Math.abs(nx * Math.cos(rb) + ny * Math.sin(rb));
+    const seitlich = latAlignA > 0.65 && latAlignB > 0.65;
+    // Hebelarme in echten Fahrzeugmetern (x rechts, y unten -> omega > 0 dreht im Uhrzeigersinn, cross(r, F) = rx*Fy - ry*Fx).
+    const invM = 1 / VF_EINHEITEN_JE_M;
+    const rAx = (cx - A.x) * invM, rAy = (cy - A.y) * invM;
+    const rBx = (cx - B.x) * invM, rBy = (cy - B.y) * invM;
+    // Geschwindigkeit am Kontaktpunkt: v_c = v + omega x r = (vx - r*ry, vy + r*rx).
+    const vAcx = A.vx - A.r * rAy, vAcy = A.vy + A.r * rAx;
+    const vBcx = B.vx - B.r * rBy, vBcy = B.vy + B.r * rBx;
+    const rvx = vAcx - vBcx, rvy = vAcy - vBcy;
+    const vn = -(rvx * nx + rvy * ny);   // > 0: sie naehern sich am Kontaktpunkt
+    if (!(vn > 0.04)) {
+      return { sepA, sepB, dvAx: 0, dvAy: 0, drA: 0, dvBx: 0, dvBy: 0, drB: 0, vnMs: Math.max(0, vn), vtMs: 0, jn: 0, jt: 0, seitlich, cx, cy };
+    }
+    const eRest = seitlich ? VF_ACC_E_SEITE : VF_ACC_E_NORMAL;
+    const rAxN = rAx * ny - rAy * nx;
+    const rBxN = rBx * ny - rBy * nx;
+    const Kn = invMSum + rAxN * rAxN * invIA + rBxN * rBxN * invIB;
+    const jn = ((1 + eRest) * vn) / Math.max(1e-6, Kn);
+    // Tangentialer Coulomb-Reibimpuls (bremst beim Tuer-Schleifen und uebertraegt realistischen Drehzug).
+    const tx = -ny, ty = nx;
+    const vt = rvx * tx + rvy * ty;
+    const rAxT = rAx * ty - rAy * tx;
+    const rBxT = rBx * ty - rBy * tx;
+    const Kt = invMSum + rAxT * rAxT * invIA + rBxT * rBxT * invIB;
+    const jtRoh = -vt / Math.max(1e-6, Kt);
+    const jtMax = VF_ACC_MU_REIB * jn;
+    const jt = Math.max(-jtMax, Math.min(jtMax, jtRoh));
+    const Jx = jn * nx + jt * tx, Jy = jn * ny + jt * ty;
+    const tauA = rAx * Jy - rAy * Jx;
+    const tauB = rBx * (-Jy) - rBy * (-Jx);
+    return {
+      sepA, sepB,
+      dvAx: Jx * invMA, dvAy: Jy * invMA, drA: Math.max(-4.5, Math.min(4.5, tauA * invIA)),
+      dvBx: -Jx * invMB, dvBy: -Jy * invMB, drB: Math.max(-4.5, Math.min(4.5, tauB * invIB)),
+      vnMs: vn, vtMs: Math.abs(vt), jn, jt, seitlich, cx, cy,
+    };
+  }
   function vfVerkehr(dt) {
     const h = VF.h * Math.PI / 180;
     const fwdX = Math.sin(h), fwdY = -Math.cos(h), latX = Math.cos(h), latY = Math.sin(h);
@@ -12881,6 +13073,11 @@
     const vAbs = Math.abs(physEngine.state.speedKmh || 0);
     const mP = vfAutoMass(VF.modell);
     const randLat = Math.max(1.5, vfHalbW() - VF_AUTO.B * 0.42);
+    const K = vfPfadK(), echt = !!(VF.frei && VF.frei.massstab > 0);
+    const vJeM = echt ? VF.frei.massstab : VF_EINHEITEN_JE_M;
+    const cDyn = REAL_SCALE / (100 * TRACK_UNITS_PER_CM);
+    const pMI = vfAutoMasseIz(vfAutoWahl(), VF.modell);
+    const jetzt = rennZeitJetzt();
     for (const npc of (VF.npcs || [])) {
       if (npc.koAus || npc.derbyAus) continue;
       // Bruecke (aus PR 4 von gnen54): einer oben, einer unten durch - kein Kontakt, kein Windschatten.
@@ -12892,75 +13089,108 @@
         const d = Math.hypot(dx, dy);
         if (d < 14) dirty = Math.max(dirty, Math.pow(1 - d / 14, 2));
       }
-      // Grobe Vorauswahl, dann der realistische OBB-Kastentest mit echten Fahrzeugmassen.
+      // Grobe Vorauswahl, dann der realistische OBB-Kastentest mit echten Fahrzeugmassen und Kontaktpunkt.
       const mN = vfAutoMass(npc.modell);
       const maxR = (mP.L + mN.L) * 0.85;
       if (Math.abs(long) > maxR || Math.abs(lat) > maxR) { npc.kontakt = false; continue; }
       const k = vfKontakt2(VF.x, VF.y, VF.h, mP.L, mP.B, npc.x, npc.y, npc.h, mN.L, mN.B);
       if (!k) { npc.kontakt = false; continue; }
-      // Auseinanderschieben direkt im Weltraum (kein seitliches Schienen-Rutschen ueber versatz).
-      const npcHinten = long < -mP.L * 0.25;
-      const seitlich = Math.abs(k.nx * latX + k.ny * latY) > 0.65;
-      if (npcHinten) {
-        VF.x += k.nx * k.pen * 0.25; VF.y += k.ny * k.pen * 0.25;
-        npc.x -= k.nx * k.pen * 0.75; npc.y -= k.ny * k.pen * 0.75;
-        if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.min(npc.motor.state.speedKmh || 0, vAbs * 0.9);
-      } else if (seitlich) {
-        VF.x += k.nx * k.pen * 0.52; VF.y += k.ny * k.pen * 0.52;
-        npc.x -= k.nx * k.pen * 0.48; npc.y -= k.ny * k.pen * 0.48;
+      // Weltgeschwindigkeiten beider Fahrzeuge im einheitlichen m/s-System bestimmen.
+      let pVxMs, pVyMs, pR;
+      if (VF.lp && vfHandling() === 'librecorsa') {
+        pVxMs = fwdX * VF.lp.vx + latX * VF.lp.vy;
+        pVyMs = fwdY * VF.lp.vx + latY * VF.lp.vy;
+        pR = VF.lp.r || 0;
       } else {
-        VF.x += k.nx * k.pen * 0.68; VF.y += k.ny * k.pen * 0.68;
-        npc.x -= k.nx * k.pen * 0.32; npc.y -= k.ny * k.pen * 0.32;
+        const pFwdU = (physEngine.state.speedKmh || 0) * K;
+        const pLatU = (VF.dyn ? VF.dyn.vy : 0) / cDyn;
+        pVxMs = (fwdX * pFwdU + latX * pLatU) / vJeM;
+        pVyMs = (fwdY * pFwdU + latY * pLatU) / vJeM;
+        pR = VF.dyn ? (VF.dyn.r || 0) : 0;
       }
+      const radN = (npc.h || 0) * Math.PI / 180;
+      const nfX = Math.sin(radN), nfY = -Math.cos(radN), nrX = Math.cos(radN), nrY = Math.sin(radN);
+      const nStreck = npc.streck || 1;
+      const nVxU = npc.raus ? (npc.raus.vx || 0) : (nfX * (npc.kmh || 0) * K * nStreck + nrX * (npc.vy || 0));
+      const nVyU = npc.raus ? (npc.raus.vy || 0) : (nfY * (npc.kmh || 0) * K * nStreck + nrY * (npc.vy || 0));
+      const nR = npc.raus ? ((npc.raus.wr || 0) * Math.PI / 180) : (npc.r || 0);
+      const nMI = vfAutoMasseIz(npc.auto, npc.modell);
+      const sol = vfAccKollisionLoesen(
+        { x: VF.x, y: VF.y, h: VF.h, vx: pVxMs, vy: pVyMs, r: pR, m: pMI.m, iz: pMI.iz },
+        { x: npc.x, y: npc.y, h: npc.h || 0, vx: nVxU / vJeM, vy: nVyU / vJeM, r: nR, m: nMI.m, iz: nMI.iz },
+        k,
+      );
+      // Massegewichtete OBB-Trennung direkt im Weltraum (kein Kleben, kein Schienen-Sprung).
+      VF.x += k.nx * sol.sepA; VF.y += k.ny * sol.sepA;
+      npc.x -= k.nx * sol.sepB; npc.y -= k.ny * sol.sepB;
       if (VF.npcIdeal) {
         const prN = vfNpcProjizieren(VF.npcIdeal, npc.x, npc.y, npc.idx || 0);
         npc.idx = prN.idx; npc.s = prN.s; npc.qIst = prN.q;
       }
       const neuerKontakt = !npc.kontakt;
       npc.kontakt = true;
-      if (neuerKontakt && physEngine.state.speedKmh > 0) {
-        // v2.1.24: auch ein gedrehtes Auto ist fest (vorher fuhr man hindurch); seine Bewegung zeigt nicht dorthin, wohin die Nase zeigt.
-        const st = vfStossRechnen(physEngine.state.speedKmh, VF.h, npc.kmh || 0, npc.raus && npc.kmh > 0.05 ? Math.atan2(npc.raus.vx, -npc.raus.vy) * 180 / Math.PI : npc.h, k.nx, k.ny, long > 0);
-        if (st.vnMs > 0) {
-          const kmhAlt = physEngine.state.speedKmh;
-          const daempf = seitlich ? 0.55 : 1.0;
-          physEngine.state.speedKmh = Math.max(0, kmhAlt + (st.kmhNeu - kmhAlt) * daempf);
+      if (sol.jn > 0 && sol.vnMs > 0.05) {
+        const kmhAlt = physEngine.state.speedKmh || 0;
+        const dP_long = sol.dvAx * fwdX + sol.dvAy * fwdY;
+        const dP_lat = sol.dvAx * latX + sol.dvAy * latY;
+        // Spieler-Impuls anwenden (LibreCorsa 500-Hz direkt, Drift oder Standard-Physik).
+        if (VF.lp && vfHandling() === 'librecorsa' && typeof vfLpStossAnwenden === 'function') {
+          vfLpStossAnwenden(dP_long, dP_lat, sol.drA);
+        } else {
+          const vNeuKmh = Math.max(0, kmhAlt + (dP_long * vJeM) / Math.max(1e-6, K));
+          physEngine.state.speedKmh = vNeuKmh;
           if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
-          VF.dyn.vy += st.dvy * daempf; VF.dyn.r += st.dr * daempf;
-          vfDriftExtern(kmhAlt > 0 ? Math.max(0, physEngine.state.speedKmh) / kmhAlt : 1, st.dvy * daempf, st.dr * daempf);
+          const dvyDyn = Math.max(-14, Math.min(14, dP_lat));
+          const drDyn = Math.max(-2.6, Math.min(2.6, sol.drA));
+          VF.dyn.vy += dvyDyn; VF.dyn.r += drDyn;
+          vfDriftExtern(kmhAlt > 0.05 ? vNeuKmh / kmhAlt : 1, dvyDyn, drDyn);
           if (VF.dp) VF.dpKmh = physEngine.state.speedKmh;
-          if (npc.motor && npc.motor.state) npc.motor.state.speedKmh = Math.max(0, (npc.motor.state.speedKmh || 0) * (1 - Math.min(0.32, st.vnMs * 0.014)));
-          // Realer Stossimpuls im Fahrzeugsystem des NPC (Hebelarm bestimmt Giermoment: Tuer-an-Tuer kaum Drehen, Heck-Ecke echter PIT-Impuls).
-          const radN = (npc.h || 0) * Math.PI / 180;
-          const rNx = Math.cos(radN), rNy = Math.sin(radN);
-          const qImp = -(k.nx * rNx + k.ny * rNy);
-          const hebelN = Math.max(-1, Math.min(1, long / Math.max(0.5, mN.L * 0.55)));
-          if (npc.raus) nfStossRaus(npc.raus, -k.nx, -k.ny, st.vnMs, hebelN * Math.sign(lat || 1));
-          else {
-            npc.vy = (npc.vy || 0) + qImp * Math.min(8.5, st.vnMs * 0.58);
-            npc.r = (npc.r || 0) + (-hebelN) * Math.sign(lat || qImp || 1) * Math.min(1.15, st.vnMs * 0.11);
+        }
+        // NPC-Impuls anwenden (exakte Impulserhaltung in Laengs-, Quer- und Gierrichtung).
+        const dN_long = sol.dvBx * nfX + sol.dvBy * nfY;
+        const dN_lat = sol.dvBx * nrX + sol.dvBy * nrY;
+        if (npc.raus) {
+          npc.raus.vx += sol.dvBx * vJeM;
+          npc.raus.vy += sol.dvBy * vJeM;
+          npc.raus.wr = Math.max(-245, Math.min(245, (npc.raus.wr || 0) + sol.drB * 180 / Math.PI));
+          if (npc.raus.phase === 'zurueck' && sol.vnMs > 2.5) { npc.raus.phase = 'rutsch'; npc.raus.zeit = 0.2; }
+        } else {
+          if (npc.motor && npc.motor.state) {
+            const nKmhAlt = npc.motor.state.speedKmh || 0;
+            const nKmhNeu = Math.max(0, Math.min((npc.motor.config.topSpeedKmh || 5) * 1.12, nKmhAlt + (dN_long * vJeM) / Math.max(1e-6, K * nStreck)));
+            npc.motor.state.speedKmh = nKmhNeu;
+            npc.kmh = nKmhNeu;
           }
-          padRumble(Math.min(1, 0.16 + st.vnMs * 0.03), Math.min(1, 0.16 + st.vnMs * 0.03), 40, 'crash', 1);
-          npc.stossMs = st.vnMs;
-          nfSchaden(npc, st.vnMs);
-          if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(st.vnMs, { richtung: seitlich ? (lat > 0 ? 'rechts' : 'links') : long > 0 ? 'vorn' : 'hinten' });   // v1.7.10: Crash-Ton bei Beruehrung
-          vfUltraFunken((VF.x + npc.x) / 2, (VF.y + npc.y) / 2, 8 + st.vnMs * 3, Math.min(1, st.vnMs / 10));   // v1.7.26
-          if (st.vnMs >= 1.6) vfNpcRauch((VF.x + npc.x) / 2, (VF.y + npc.y) / 2, npc.h, Math.min(0.9, st.vnMs / 5));
-          // v1.7.4 / v2.0.54: erst bei echtem harten Heck-/Eckenstoss wegdrehen (realistisches Ausdrehen, kein Cartoon-Kreisel).
-          if (!npc.raus && VF.modus !== 'derby' && VF.modus !== 'knockout' && long > mP.L * 0.25 && Math.abs(lat) < mP.B
-              && st.vnMs >= VF_NPC_RAUS.vnMs && kmhAlt > (npc.kmh || 0)) {
-            vfNpcRaus(npc, fwdX, fwdY, latX, latY, lat, kmhAlt, st.vnMs);
-          }
+          npc.vy = Math.max(-18 * vJeM, Math.min(18 * vJeM, (npc.vy || 0) + dN_lat * vJeM));
+          npc.r = Math.max(-4.5, Math.min(4.5, (npc.r || 0) + sol.drB));
+        }
+        npc.stossMs = sol.vnMs;
+        // Effekte, Ton, Funken & Schaden gedrosselt (kein Ton-/Schaden-Spam beim Tuer-Schleifen).
+        const fxBereit = neuerKontakt || (jetzt - (npc.fxKontaktAt || 0) > 220);
+        if (fxBereit && sol.vnMs > 0.35) {
+          npc.fxKontaktAt = jetzt;
+          padRumble(Math.min(1, 0.14 + sol.vnMs * 0.032), Math.min(1, 0.14 + sol.vnMs * 0.032), 45, 'crash', 1);
+          nfSchaden(npc, sol.vnMs);
+          if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(sol.vnMs, { richtung: sol.seitlich ? (lat > 0 ? 'rechts' : 'links') : long > 0 ? 'vorn' : 'hinten' });
+          vfUltraFunken(sol.cx, sol.cy, 6 + sol.vnMs * 3.2, Math.min(1, sol.vnMs / 9));
+          if (sol.vnMs >= 1.5) vfNpcRauch(sol.cx, sol.cy, npc.h, Math.min(0.9, sol.vnMs / 5));
+        }
+        // ACC-Dreher nur bei echtem harten Heck-/Ecken-PIT oder schwerem Einschlag (nicht bei sauberem Bump-Draft oder leichtem Tuer-Schleifen).
+        const starkerDreh = Math.abs(sol.drB) >= 1.45 && sol.vnMs >= 3.2;
+        const harterTreffer = long > mP.L * 0.22 && Math.abs(lat) < mP.B && sol.vnMs >= VF_NPC_RAUS.vnMs && kmhAlt > (npc.kmh || 0);
+        if (!npc.raus && VF.modus !== 'derby' && VF.modus !== 'knockout' && (starkerDreh || harterTreffer)) {
+          const drehLat = Math.abs(sol.drB) > 0.25 ? Math.sign(sol.drB) * mP.B * 0.45 : lat;
+          vfNpcRaus(npc, fwdX, fwdY, latX, latY, drehLat, Math.max(kmhAlt, npc.kmh || 0), Math.max(sol.vnMs, 5.5 + Math.abs(sol.drB) * 2.2));
         }
       }
-      if (rennZeitJetzt() >= VF.kollisionsBis && neuerKontakt) {
-        VF.kollisionsBis = rennZeitJetzt() + frist;
+      if (jetzt >= VF.kollisionsBis && neuerKontakt) {
+        VF.kollisionsBis = jetzt + frist;
         const ms = npc.stossMs || 0;
         if (VF.modus === 'derby') vfDerbyTreffer(npc, long, lat, vAbs);
         else if (VF.modus === 'knockout') vfKnockoutTreffer(npc, vAbs);
-        else {
-          // Schaden nach Aufprallstaerke (m/s eines GT3): leichtes Anstupsen 3 %, harter Aufprall bis 30 %.
-          if (typeof damage === 'number' && vfSchadenAn()) damage = Math.min(100, damage + Math.min(30, 3 + ms * 0.9));
+        else if (ms >= 0.8) {
+          // Schaden nach Aufprallstaerke (m/s): sanftes Tuer-Schleifen kaum Schaden, harter Aufprall bis 30 %.
+          if (typeof damage === 'number' && vfSchadenAn()) damage = Math.min(100, damage + Math.min(30, Math.max(1, ms * 0.95)));
           showHudToast(t('Zusammenstoß'));
         }
       }
@@ -12989,14 +13219,15 @@
     }
     if (physEngine.state) physEngine.state.dirtyAir += (dirty - (physEngine.state.dirtyAir || 0)) * Math.min(1, (dt || 0) * 4);
   }
-  // v1.9.51: Realistische NPC-gegen-NPC-Kollisionen (OBB-Trennung, Impuls, Funken/Rauch, gelegentliche Rennunfaelle).
+  // v1.9.51 / v2.1.51: ACC-Starrkoerper-Kollisionen zwischen zwei virtuellen NPCs (einheitlicher Loeser vfAccKollisionLoesen).
   function vfNpcGegenseitig(dt, randLat) {
-    const npcs = VF.npcs, N = npcs.length, K = vfPfadK(), c = REAL_SCALE / (100 * TRACK_UNITS_PER_CM);
+    const npcs = VF.npcs, N = npcs.length, K = vfPfadK();
+    const vJeM = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : VF_EINHEITEN_JE_M;
     const jetzt = rennZeitJetzt();
     for (let i = 0; i < N; i++) {
       const a = npcs[i];
       if (!a || a.koAus || a.derbyAus) continue;
-      const mA = vfAutoMass(a.modell);
+      const mA = vfAutoMass(a.modell), miA = vfAutoMasseIz(a.auto, a.modell);
       for (let j = i + 1; j < N; j++) {
         const b = npcs[j];
         if (!b || b.koAus || b.derbyAus || (a.raus && b.raus && !(a.kmh > 0.05 || b.kmh > 0.05))) continue;
@@ -13009,59 +13240,75 @@
         const ra = a.h * Math.PI / 180, rb = b.h * Math.PI / 180;
         const fax = Math.sin(ra), fay = -Math.cos(ra), rax = Math.cos(ra), ray = Math.sin(ra);
         const fbx = Math.sin(rb), fby = -Math.cos(rb), rbx = Math.cos(rb), rby = Math.sin(rb);
-        // Saubere OBB-Trennung direkt im Weltraum (kein Schienen-Teleport).
-        const penH = k.pen * 0.52;
-        a.x += k.nx * penH; a.y += k.ny * penH;
-        b.x -= k.nx * penH; b.y -= k.ny * penH;
+        const stA = a.streck || 1, stB = b.streck || 1;
+        const vaxU = a.raus ? (a.raus.vx || 0) : (fax * (a.kmh || 0) * K * stA + rax * (a.vy || 0));
+        const vayU = a.raus ? (a.raus.vy || 0) : (fay * (a.kmh || 0) * K * stA + ray * (a.vy || 0));
+        const vbxU = b.raus ? (b.raus.vx || 0) : (fbx * (b.kmh || 0) * K * stB + rbx * (b.vy || 0));
+        const vbyU = b.raus ? (b.raus.vy || 0) : (fby * (b.kmh || 0) * K * stB + rby * (b.vy || 0));
+        const rA = a.raus ? ((a.raus.wr || 0) * Math.PI / 180) : (a.r || 0);
+        const rB = b.raus ? ((b.raus.wr || 0) * Math.PI / 180) : (b.r || 0);
+        const miB = vfAutoMasseIz(b.auto, b.modell);
+        const sol = vfAccKollisionLoesen(
+          { x: a.x, y: a.y, h: a.h || 0, vx: vaxU / vJeM, vy: vayU / vJeM, r: rA, m: miA.m, iz: miA.iz },
+          { x: b.x, y: b.y, h: b.h || 0, vx: vbxU / vJeM, vy: vbyU / vJeM, r: rB, m: miB.m, iz: miB.iz },
+          k,
+        );
+        // Saubere massegewichtete OBB-Trennung direkt im Weltraum.
+        a.x += k.nx * sol.sepA; a.y += k.ny * sol.sepA;
+        b.x -= k.nx * sol.sepB; b.y -= k.ny * sol.sepB;
         if (VF.npcIdeal) {
           const pA = vfNpcProjizieren(VF.npcIdeal, a.x, a.y, a.idx || 0);
           a.idx = pA.idx; a.s = pA.s; a.qIst = pA.q;
           const pB = vfNpcProjizieren(VF.npcIdeal, b.x, b.y, b.idx || 0);
           b.idx = pB.idx; b.s = pB.s; b.qIst = pB.q;
         }
-
-        // v2.1.24: gedrehte Autos (raus) rutschen mit eigener Richtung und sind fuer die anderen fest.
-        const vax = a.raus ? a.raus.vx : fax * (a.kmh || 0) * K + rax * (a.vy || 0), vay = a.raus ? a.raus.vy : fay * (a.kmh || 0) * K + ray * (a.vy || 0);
-        const vbx = b.raus ? b.raus.vx : fbx * (b.kmh || 0) * K + rbx * (b.vy || 0), vby = b.raus ? b.raus.vy : fby * (b.kmh || 0) * K + rby * (b.vy || 0);
-        const vn = -((vax - vbx) * k.nx + (vay - vby) * k.ny);
-        const vnMs = vn * c;
-        if (!(vnMs > 0.25)) continue;
-        // Realer Impuls-Austausch auf Geschwindigkeit, Quergeschwindigkeit vy und Gierrate r.
-        const brems = Math.min(0.28, vnMs * 0.045);
-        if (a.motor && a.motor.state && (a.kmh || 0) > (b.kmh || 0)) a.motor.state.speedKmh = Math.max(0, a.motor.state.speedKmh * (1 - brems));
-        if (b.motor && b.motor.state && (b.kmh || 0) > (a.kmh || 0)) b.motor.state.speedKmh = Math.max(0, b.motor.state.speedKmh * (1 - brems));
-        const impA = (k.nx * rax + k.ny * ray) * Math.min(7.5, vnMs * 0.45);
-        const impB = -(k.nx * rbx + k.ny * rby) * Math.min(7.5, vnMs * 0.45);
-        if (a.raus) nfStossRaus(a.raus, k.nx, k.ny, vnMs * 0.8, 0); else a.vy = (a.vy || 0) + impA;
-        if (b.raus) nfStossRaus(b.raus, -k.nx, -k.ny, vnMs * 0.8, 0); else b.vy = (b.vy || 0) + impB;
-        nfSchaden(a, vnMs * 0.7); nfSchaden(b, vnMs * 0.7);
-        // Hebelarm-skaliertes Giermoment: mittiges Tuer-an-Tuer-Schubsen dreht kaum weg, nur schraege Eckenstoesse.
-        const hebelA = Math.min(1, Math.abs(dx * fax + dy * fay) / Math.max(0.5, mA.L * 0.55));
-        const hebelB = Math.min(1, Math.abs(dx * fbx + dy * fby) / Math.max(0.5, mB.L * 0.55));
-        const drehSgn = ((dx * ray - dy * rax) >= 0 ? 1 : -1);
-        a.r = (a.r || 0) + drehSgn * hebelA * Math.min(0.85, vnMs * 0.085);
-        b.r = (b.r || 0) - drehSgn * hebelB * Math.min(0.85, vnMs * 0.085);
-        const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5;
+        if (!(sol.jn > 0 && sol.vnMs > 0.20)) continue;
+        // Impuls auf beide NPCs anwenden.
+        const dA_long = sol.dvAx * fax + sol.dvAy * fay, dA_lat = sol.dvAx * rax + sol.dvAy * ray;
+        const dB_long = sol.dvBx * fbx + sol.dvBy * fby, dB_lat = sol.dvBx * rbx + sol.dvBy * rby;
+        if (a.raus) {
+          a.raus.vx += sol.dvAx * vJeM; a.raus.vy += sol.dvAy * vJeM;
+          a.raus.wr = Math.max(-245, Math.min(245, (a.raus.wr || 0) + sol.drA * 180 / Math.PI));
+        } else {
+          if (a.motor && a.motor.state) {
+            const vN = Math.max(0, Math.min((a.motor.config.topSpeedKmh || 5) * 1.12, (a.motor.state.speedKmh || 0) + (dA_long * vJeM) / Math.max(1e-6, K * stA)));
+            a.motor.state.speedKmh = vN; a.kmh = vN;
+          }
+          a.vy = Math.max(-18 * vJeM, Math.min(18 * vJeM, (a.vy || 0) + dA_lat * vJeM));
+          a.r = Math.max(-4.5, Math.min(4.5, (a.r || 0) + sol.drA));
+        }
+        if (b.raus) {
+          b.raus.vx += sol.dvBx * vJeM; b.raus.vy += sol.dvBy * vJeM;
+          b.raus.wr = Math.max(-245, Math.min(245, (b.raus.wr || 0) + sol.drB * 180 / Math.PI));
+        } else {
+          if (b.motor && b.motor.state) {
+            const vN = Math.max(0, Math.min((b.motor.config.topSpeedKmh || 5) * 1.12, (b.motor.state.speedKmh || 0) + (dB_long * vJeM) / Math.max(1e-6, K * stB)));
+            b.motor.state.speedKmh = vN; b.kmh = vN;
+          }
+          b.vy = Math.max(-18 * vJeM, Math.min(18 * vJeM, (b.vy || 0) + dB_lat * vJeM));
+          b.r = Math.max(-4.5, Math.min(4.5, (b.r || 0) + sol.drB));
+        }
+        nfSchaden(a, sol.vnMs * 0.7); nfSchaden(b, sol.vnMs * 0.7);
+        const mx = sol.cx, my = sol.cy;
         const dKam2 = (mx - VF.x) * (mx - VF.x) + (my - VF.y) * (my - VF.y);
         if (dKam2 < 180 * 180) {
-          vfUltraFunken(mx, my, 5 + vnMs * 2.5, Math.min(0.9, vnMs / 8));
-          // v2.1.6: man hört, wenn sich zwei Gegner berühren - von dort, wo es passiert (80j).
-          if (vnMs >= 1 && jetzt - Math.max(a.klangAt || 0, b.klangAt || 0) > 450) { a.klangAt = b.klangAt = jetzt; crashKlang(vnMs, { eigen: false, laut: 0.8, welt: () => ({ x: mx, y: my }) }); }
-          if (vnMs >= 1.2) vfNpcRauch(mx, my, a.h, Math.min(0.85, vnMs / 4));
+          vfUltraFunken(mx, my, 5 + sol.vnMs * 2.5, Math.min(0.9, sol.vnMs / 8));
+          if (sol.vnMs >= 1 && jetzt - Math.max(a.klangAt || 0, b.klangAt || 0) > 450) { a.klangAt = b.klangAt = jetzt; crashKlang(sol.vnMs, { eigen: false, laut: 0.8, welt: () => ({ x: mx, y: my }) }); }
+          if (sol.vnMs >= 1.2) vfNpcRauch(mx, my, a.h, Math.min(0.85, sol.vnMs / 4));
         }
-        // Realistischer Rennunfall zwischen zwei NPCs nur bei wirklich hartem Aufprall (nicht bei leichtem Tuer-Kontakt).
+        // Realistischer Rennunfall zwischen zwei NPCs nur bei wirklich hartem Aufprall oder starkem PIT-Giermoment.
         if (!VF_STUDIE && !a.raus && !b.raus && VF.modus !== 'derby' && VF.modus !== 'knockout' && jetzt >= (VF.npcCrashBis || 0)) {
-          const hart = vnMs >= 9.0 || ((a.verbremser || b.verbremser) && vnMs >= 5.5);
+          const hart = sol.vnMs >= 8.5 || ((a.verbremser || b.verbremser) && sol.vnMs >= 5.2) || (Math.max(Math.abs(sol.drA), Math.abs(sol.drB)) >= 1.8 && sol.vnMs >= 4.0);
           if (hart) {
             VF.npcCrashBis = jetzt + 12000;
-            const opfer = (a.kmh || 0) >= (b.kmh || 0) ? b : a;
+            const opfer = Math.abs(sol.drB) >= Math.abs(sol.drA) ? b : a;
             const ang = opfer === b ? a : b;
             const rAng = ang.h * Math.PI / 180;
             const afx = Math.sin(rAng), afy = -Math.cos(rAng), alx = Math.cos(rAng), aly = Math.sin(rAng);
             const latO = (opfer.x - ang.x) * alx + (opfer.y - ang.y) * aly;
-            vfNpcRaus(opfer, afx, afy, alx, aly, latO, Math.max(ang.kmh || 1.2, opfer.kmh || 1.2), vnMs);
+            vfNpcRaus(opfer, afx, afy, alx, aly, latO, Math.max(ang.kmh || 1.2, opfer.kmh || 1.2), sol.vnMs);
             vfNpcRauch(opfer.x, opfer.y, opfer.h, 0.9);
-            if (vnMs >= 16.0) vfNpcRaus(ang, afx, afy, alx, aly, -latO, ang.kmh || 1.2, vnMs * 0.7);
+            if (sol.vnMs >= 15.0) vfNpcRaus(ang, afx, afy, alx, aly, -latO, ang.kmh || 1.2, sol.vnMs * 0.7);
           }
         }
       }
@@ -17895,7 +18142,7 @@
   // v1.7.115 BESTELLT (04.12.2026): "there should be virtual npc options like there are normal npc options. you can also put
   // the difficulty option there". Optionen > Virtuelle NPCs (opt-vnpc): Anzahl, Staerke, Drivatare und die Boxenstopps. Die
   // Anzahl bleibt zusaetzlich in der Garage (v1.7.78 BESTELLT: NPC-Zahl in die Garage).
-  const VF_OPT_NPC_GRUPPEN = [['Gegner', ['NPCs', 'Gegnerfeld', 'NPC-Stärke', 'Drivatare']], ['Boxenstopps', ['NPC-Boxenstopps']]];
+  const VF_OPT_NPC_GRUPPEN = [['Gegner', ['NPCs', 'Gegnerfeld', 'KI-Schwierigkeit', 'NPC-Stärke', 'Drivatare']], ['Boxenstopps', ['NPC-Boxenstopps']]];
   const VF_OPT_NPC = VF_OPT_NPC_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_FAHRT = VF_OPT_FAHRT_GRUPPEN.flatMap((g) => g[1]);
   const VF_OPT_DARSTELLUNG = VF_OPT_DARSTELLUNG_GRUPPEN.flatMap((g) => g[1]);
@@ -18080,6 +18327,7 @@
     'Motion Blur',
     'NPCs',
     'Gegnerfeld',
+    'KI-Schwierigkeit',
   ];
   function vfGarageSeite() {
     const host = $('vg-optionen'), vor = $('vg-vorschau');
@@ -18097,7 +18345,7 @@
     // Strecke auf FAHREN); uebrige Punkte klar in Auto und Umgebung gruppieren und untereinander ordnen.
     const rallyeAn = typeof vfIstRallyeModus === 'function' && vfIstRallyeModus();
     const flugAn = typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus();
-    const auchGarage = rallyeAn ? ['Tageszeit'] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld'];
+    const auchGarage = rallyeAn ? ['Tageszeit'] : flugAn ? ['Tageszeit', 'Himmel'] : ['Tageszeit', 'Himmel', 'NPCs', 'Gegnerfeld', 'KI-Schwierigkeit'];
     vfZeilenWahl(host, VF_GARAGE_ENTFERNT.concat(
       VF_OPT_FAHRT, VF_OPT_DARSTELLUNG, VF_OPT_STRECKE, VF_OPT_HELI, VF_OPT_NPC,
     ).filter((x) => auchGarage.indexOf(x) < 0)).forEach((z) => z.remove());
@@ -18163,7 +18411,8 @@
     if (umgZeilen.length) {
       host.appendChild(gruppeKopf('Umgebung', 'umgebung'));
       umgZeilen.forEach((x) => host.appendChild(x.z));
-      const npcZ = umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:Gegnerfeld')
+      const npcZ = umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:KI-Schwierigkeit')
+        || umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:Gegnerfeld')
         || umgZeilen.find((x) => x.z.dataset.vgKey === 'umg:NPCs');
       if (npcZ) {
         const b = document.createElement('button');
@@ -18708,6 +18957,26 @@
         lGf.insertAdjacentHTML('beforeend', '<small>' + t('Bestimmt die Fahrzeugauswahl der virtuellen Gegner. Gleiche Klasse (Vorgabe): Gegner fahren Fahrzeuge deiner Klasse (z. B. Formel 1 gegen Formel 1, GT3 gegen GT3). Markenpokal: alle Gegner fahren dein Modell in verschiedenen Lackierungen. Gemischt: buntes Feld aus allen kompatiblen Renn- und Straßenfahrzeugen.') + '</small>');
         zGf.dataset.feld = 'npc-gegnerfeld';
         rechts.appendChild(zGf);
+      }
+      // v2.1.51: KI-Schwierigkeitsslider (50..105 %, Vorgabe 90 % = Profi-GT3-Rundenzeiten auf echten Rennstrecken).
+      {
+        const zP = document.createElement('div');
+        zP.className = 'opt-row gk-zeile vf-npc-prozent';
+        zP.dataset.feld = 'npc-prozent';
+        zP.innerHTML = '<span class="gk-l opt-label"></span><span class="gk-w"><input type="range" min="' + VF_NPC_PROZENT_MIN + '" max="' + VF_NPC_PROZENT_MAX + '" step="1"><b></b></span>';
+        const lP = zP.querySelector('.gk-l');
+        lP.textContent = t('KI-Schwierigkeit');
+        lP.insertAdjacentHTML('beforeend', ' <span class="wip-tag">WIP</span><small>' + t('Stellt das Tempo, die Brems- und Kurvenpräzision sowie die Zweikampfstärke der virtuellen Gegner von 50 % (Einsteiger) bis 105 % (Alien) ein. Bei 90 % (Vorgabe) fahren GT3-Gegner auf den echten Rennstrecken Rundenzeiten auf Profi-Niveau. Gilt im Modus Realistisch (Vorgabe) sowie als Grundtempo.') + '</small>');
+        const rP = zP.querySelector('input'), bP = zP.querySelector('b');
+        const p0 = vfNpcProzent();
+        rP.value = String(p0);
+        rP.setAttribute('aria-label', t('KI-Schwierigkeit'));
+        bP.textContent = p0 + ' %';
+        rP.addEventListener('input', () => {
+          const v = vfNpcProzentSetzen(+rP.value);
+          bP.textContent = v + ' %';
+        });
+        rechts.appendChild(zP);
       }
       {
         const sI = Math.max(0, VF_NPC_STUFEN.findIndex((x) => x.id === vfNpcStufe()));

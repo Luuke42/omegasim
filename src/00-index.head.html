@@ -4069,6 +4069,9 @@
   .opt-slider { display: flex; align-items: center; gap: 8px; }
   .opt-slider input[type=range] { width: clamp(90px, 18vw, 180px); }
   .vf-ui-groesse .gk-w input[type=range] { width: clamp(90px, 22vw, 200px); }
+  .vf-npc-prozent .gk-w { flex-wrap: nowrap; gap: 8px; }
+  .vf-npc-prozent .gk-w input[type=range] { flex: 1 1 110px; min-width: 90px; max-width: 220px; }
+  .vf-npc-prozent .gk-w > b { flex: 0 0 auto; min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
   /* Der Griff wird SELBST gezeichnet, nicht dem Browser ueberlassen.
      accent-color stand hier vorher allein, und gemessen war sie auch gesetzt: 33 von 35
      Reglern trugen rgb(90,169,255) bei color-scheme dark. Trotzdem blieb der Griff auf dem
@@ -5032,6 +5035,9 @@
     outline-offset: -1px; box-shadow: 0 0 12px rgba(61,220,132,.26); }
   #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > button { color: var(--good, #3ddc84); transform: scale(1.22); }
   #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > b { color: #fff; }
+  #tab-vgarage .gk-zeile.menu-nav-armed input[type=range] { accent-color: var(--good, #3ddc84); }
+  #tab-vgarage .gk-zeile.menu-nav-armed input[type=range]::-webkit-slider-thumb { background: var(--good, #3ddc84); }
+  #tab-vgarage .gk-zeile.menu-nav-armed input[type=range]::-moz-range-thumb { background: var(--good, #3ddc84); }
   #tab-vgarage .vg-zurueck.menu-nav-sel, #tab-vgarage .vf-opt-weiter.menu-nav-sel,
   #tab-vgarage .vf-los-zeile button.menu-nav-sel, #tab-vgarage .vg-gyro-badge.menu-nav-sel {
     outline: 3px solid var(--k-blau); outline-offset: 2px; border-radius: 8px; }
@@ -6967,7 +6973,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.50</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.51</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>

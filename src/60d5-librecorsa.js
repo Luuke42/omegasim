@@ -473,6 +473,16 @@
     },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
+  // v2.1.51: Echte Fahrzeugmasse (kg) und Giertraegheit Iz (kg*m^2) fuer ACC-Kollisionsphysik.
+  function vfLpMasseUndIz(id, d) {
+    const K = id ? VF_LP_AUTOS[id] : null;
+    const A = K && K.art ? VF_LP_ART[K.art] : null;
+    const m = (K && K.m > 0) ? K.m : (A && A.m > 0) ? A.m : (d && d.masse > 0) ? d.masse : VF_LP_GRUND.m;
+    const L = (d && d.laenge > 0) ? d.laenge : ((K && K.l > 0) ? K.l * 1.66 : 4.50);
+    const B = (d && d.breite > 0) ? d.breite : 1.98;
+    const iz = (K && K.iz > 0) ? K.iz : (A && A.iz > 0) ? A.iz : (m * (L * L + B * B) / 12 * 0.85);
+    return { m, iz, L, B };
+  }
   // v2.1.24: Serienmaessige Fahrhilfen je Fahrzeug (ABS / TC). Unbekannte / Standard-GT3 haben beides.
   function vfLpAutoHilfen(id) {
     if (id && typeof VF_MOTO_DATEN !== 'undefined' && VF_MOTO_DATEN[id]) {
@@ -1022,6 +1032,37 @@
     }
     if (quer) z.vy = vy;
     if (dreh) z.r = r;
+  }
+  // v2.1.51 (ACC-Kollisionsphysik): Direkter Starrkoerper-Stossimpuls auf LibreCorsa (m/s, rad/s im Fahrzeugsystem)
+  // inklusive Raddrehzahl-Kopplung und sofortiger Synchronisation von kmhAus/vyAus/rAus, damit vfLpAbgleich den Stoss
+  // im naechsten 500-Hz-Teilschritt niemals verwirft oder ueberskaliert.
+  function vfLpStossAnwenden(dvxMs, dvyMs, drRad) {
+    const z = VF && VF.lp;
+    if (!z || !z.W) return false;
+    z.vx += dvxMs || 0;
+    z.vy += dvyMs || 0;
+    z.r = Math.max(-7.0, Math.min(7.0, z.r + (drRad || 0)));
+    // Raeder folgen dem Laengsstoss zu 70 % (restlicher kurzer Reifenschlupf wirkt natuerlich ueber Reifenmodell).
+    if (dvxMs) {
+      for (let k = 0; k < 4; k++) {
+        const Rk = z.W.R && z.W.R[k] > 0.1 ? z.W.R[k] : 0.34;
+        z.w[k] += (dvxMs * 0.70) / Rk;
+      }
+      if (Math.abs(dvxMs) > 6.0) z.gangNeu = true;
+    }
+    const skala = TACHO_SCALE / 3.6;
+    const v = Math.sqrt(z.vx * z.vx + z.vy * z.vy);
+    const st = typeof physEngine !== 'undefined' && physEngine ? physEngine.state : null;
+    if (st) {
+      const rueck = z.vx < -0.15;
+      st.speedKmh = z.kmhAus = (rueck ? -v : v) / skala;
+    } else {
+      z.kmhAus = v / skala;
+    }
+    const D = VF.dyn || (VF.dyn = { vy: 0, r: 0 });
+    D.vy = z.vyAus = z.vy;
+    D.r = z.rAus = z.r;
+    return true;
   }
 
   // ---- EINGABE: Pedale, Setup, Tank, Verschleiss, Windschatten -> E --------------------------------------------------------------

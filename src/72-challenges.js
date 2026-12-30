@@ -214,6 +214,7 @@
   // Die gemeinsame Bestenliste, fuer alle Kopien der App (btsr, omegasim, APK). BESTELLT: "Die
   // URL soll von beiden Repos genutzt werden." Unter Challenges > Online laesst sie sich
   // ueberschreiben; ein leeres Feld heisst "nur lokal".
+  const CH_ALT_GOOGLE_URL = 'https://script.google.com/macros/s/AKfycbxCgxLcORkrqnp1QU_9d3r1x6HuBor2ZlB6vFQFf1cT_noiVm_ePWPMWcKfbDsB7G-C/exec';
   const CH_STANDARD_URL = 'https://script.google.com/macros/s/AKfycbxCgxLcORkrqnp1QU_9d3r1x6HuBor2ZlB6vFQFf1cT_noiVm_ePWPMWcKfbDsB7G-C/exec';
   const CH_GERAET_STORE = 'omegasim-geraet';
   const CH_STILL_MS = 1000;        // so lange muss das Auto stehen, bevor die Ampel kommt
@@ -423,6 +424,7 @@
   // (alte Eintraege, fremde Online-Zeiten) das aktuell gewaehlte Handling, dasselbe wie im Medaillen-Hinweis.
   function chHandlingId(fg) {
     let id = String(fg || '').replace(/^vf-/, '');
+    if (Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id)) return id;
     if (typeof VF_HANDLING_ENTFERNT !== 'undefined' && VF_HANDLING_ENTFERNT[id]) id = VF_HANDLING_ENTFERNT[id];
     return Object.prototype.hasOwnProperty.call(CH_VIRTUELL_FAKTOREN, id) ? id : chHandlingAktuell();
   }
@@ -646,6 +648,33 @@
   function chSchreiben(schl, wert) {
     try { localStorage.setItem(schl, JSON.stringify(wert)); } catch (e) { /* privat */ }
   }
+  // v2.1.39: Zeitstempel je Tag anonymisieren (nur Kalendertag YYYY-MM-DD in UTC, keine Uhrzeit).
+  function zeitTagIso(wert, opts) {
+    const echt = !!(opts && opts.echt);
+    if (wert === undefined || wert === null || wert === '') return echt ? '' : new Date().toISOString().slice(0, 10);
+    if (typeof wert === 'string') {
+      const m = wert.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return (!echt || parseInt(m[1].slice(0, 4), 10) >= 2000) ? m[1] : '';
+    }
+    const n = typeof wert === 'number' ? wert : (wert instanceof Date ? wert.getTime() : Date.parse(String(wert)));
+    if (!isFinite(n) || (echt && n < 946684800000)) return '';
+    return new Date(n).toISOString().slice(0, 10);
+  }
+  function zeitTagMs(wert, opts) {
+    const iso = zeitTagIso(wert, opts);
+    if (!iso) return 0;
+    const p = iso.split('-').map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]);
+  }
+  function zeitTagAnzeige(wert) {
+    const ms = zeitTagMs(wert, { echt: true });
+    if (!ms) return '';
+    try {
+      const loc = (typeof lang !== 'undefined' && lang === 'en') ? 'en-GB'
+        : (typeof lang !== 'undefined' && lang === 'es') ? 'es-ES' : 'de-DE';
+      return new Date(ms).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+    } catch (e) { return zeitTagIso(ms, { echt: true }); }
+  }
   function chGeraet() {
     let g = null;
     try { g = localStorage.getItem(CH_GERAET_STORE); } catch (e) { /* privat */ }
@@ -656,14 +685,18 @@
     return g;
   }
   function chOnline() {
-    return Object.assign({ url: CH_STANDARD_URL, fahrer: '', hochladen: true }, chLesen(CH_ONLINE_STORE, {}));
+    const o = Object.assign({ url: CH_STANDARD_URL, fahrer: '', hochladen: true }, chLesen(CH_ONLINE_STORE, {}));
+    // Migration Google Apps Script -> Cloudflare D1: alte Standard-URL automatisch auf neue Standard-URL heben;
+    // eigene Benutzer-URLs oder bewusst leeres Feld ("nur lokal") bleiben unberuehrt.
+    if (o.url === CH_ALT_GOOGLE_URL && CH_STANDARD_URL !== CH_ALT_GOOGLE_URL) o.url = CH_STANDARD_URL;
+    return o;
   }
   function chLokal(schl) { return (chLesen(CH_STORE, {})[schl] || []); }
   function chLokalSpeichern(erg) {
     const alle = chLesen(CH_STORE, {});
     const schl = chSchluessel(erg.id, erg.modus, erg.preset, !!erg.virtuell);
     const liste = (alle[schl] || []).concat([{ zeit: erg.zeit, runden: erg.runden, auto: erg.auto,
-      fahrer: erg.fahrer, geraet: erg.geraet, datum: Date.now(), fahrgefuehl: erg.fahrgefuehl || undefined }]);
+      fahrer: erg.fahrer, geraet: erg.geraet, datum: zeitTagMs(), fahrgefuehl: erg.fahrgefuehl || undefined }]);
     liste.sort((a, b) => a.zeit - b.zeit);
     alle[schl] = liste.slice(0, 30);
     chSchreiben(CH_STORE, alle);
@@ -747,7 +780,7 @@
       sicht.tracks.push({ id: tr.id, code: tr.code, name: tr.name, online: true,
                           preset: communityPresetGueltig(tr.preset || (lokalGleich && lokalGleich.preset)) });
       sicht.times[tr.id] = (on.zeiten[tr.id + (chVirtuell() ? '|v' : '')] || []).map((z) => ({ zeit: z.zeit_ms, fahrer: z.fahrer || '', geraet: z.geraet,
-        datum: Date.parse(z.zeitpunkt) || 0, runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms.map(Number) : undefined, fahrgefuehl: z.fahrgefuehl || undefined }));
+        datum: zeitTagMs(z.zeitpunkt, { echt: true }), runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms.map(Number) : undefined, fahrgefuehl: z.fahrgefuehl || undefined }));
     }
     for (const tr of lokal.tracks) {
       const p = codeToTrack(tr.code);
@@ -830,7 +863,7 @@
   function communityZeit(data, trackId, zeit, fahrer, runden, fahrgefuehl) {
     const geraet = chGeraet();
     const liste = data.times[trackId] = data.times[trackId] || [];
-    liste.push({ zeit: Math.round(zeit), fahrer: (fahrer || '').slice(0, 16), geraet, datum: Date.now(),
+    liste.push({ zeit: Math.round(zeit), fahrer: (fahrer || '').slice(0, 16), geraet, datum: zeitTagMs(),
       runden: Array.isArray(runden) ? runden.map(Math.round) : undefined, fahrgefuehl: fahrgefuehl || undefined });
     liste.sort((a, b) => a.zeit - b.zeit);
     if (liste.length > 50) liste.length = 50;
@@ -1275,15 +1308,15 @@
   // Was noch in der Schlange liegt, nacheinander nachreichen (das Skript nimmt je Geraet
   // hoechstens einen Eintrag alle 15 s an).
   let chAusgangLaeuft = false;
-  function chAusgangSenden() {
+  function chAusgangSenden(erzwingen) {
     if (chAusgangLaeuft) return;
     const a = chAusgangLesen();
     if (!a.length) return;
-    if (!chNetzErlaubt()) { chSpaeter(); return; }
+    if (!erzwingen && !chNetzErlaubt()) { chSpaeter(); return; }
     chAusgangLaeuft = true;
     chEintragSenden(a[0]).then(() => {
       chAusgangLaeuft = false;
-      if (chAusgangLesen().length) setTimeout(chAusgangSenden, 16000);
+      if (chAusgangLesen().length) setTimeout(() => chAusgangSenden(erzwingen), 16000);
     });
   }
   setTimeout(() => { chCacheLaden(); chAuffrischen(); chAusgangSenden(); chAusgangZeichnen(); }, 1500);
@@ -1334,7 +1367,8 @@
     Object.keys(chListen).forEach((k) => { if (!listen[k] && chListen[k] && chListen[k].online) chListen[k] = { zeiten: [], online: true, anzahl: 0, stand: new Date(at).toISOString() }; });
     for (const k of Object.keys(listen)) {
       const l = listen[k] || {};
-      chListen[k] = { zeiten: l.zeiten || [], online: true, anzahl: l.anzahl || 0, stand: new Date(at).toISOString() };
+      const zAnonym = (l.zeiten || []).map((x) => (x && x.zeitpunkt ? Object.assign({}, x, { zeitpunkt: zeitTagIso(x.zeitpunkt, { echt: true }) }) : x));
+      chListen[k] = { zeiten: zAnonym, online: true, anzahl: l.anzahl || 0, stand: new Date(at).toISOString() };
     }
     chGesamtStand = at;
     if (speichern) { try { localStorage.setItem(CH_CACHE, JSON.stringify({ at, listen })); } catch (e) { /* voll */ } }
@@ -1826,21 +1860,24 @@
       // Online-Eintraege tragen runden_ms, lokale runden; beides auf runden_ms vereinheitlichen,
       // damit die 3er-Serie rechnen kann (chZeichneDreier liest z.runden_ms).
       const eintraege = (data.times[idC] || []).map((z) => ({ zeit_ms: +z.zeit, fahrer: z.fahrer || '',
-        geraet: z.geraet, auto: z.auto || '', fahrgefuehl: z.fahrgefuehl, runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
+        geraet: z.geraet, auto: z.auto || '', fahrgefuehl: z.fahrgefuehl, tag: zeitTagIso(z.zeitpunkt || z.datum, { echt: true }),
+        runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms
           : (Array.isArray(z.runden) ? z.runden : undefined) }));
       return { zeiten: eintraege.map((z) => z.zeit_ms), online: !!data.online, eintraege };
     }
     const l = chListen[schl];
     const lok = chLokal(schl).map((z) => ({ zeit_ms: z.zeit, auto: z.auto, fahrer: z.fahrer,
       geraet: z.geraet, runden: Array.isArray(z.runden) ? z.runden.length : undefined,
-      runden_ms: Array.isArray(z.runden) ? z.runden : undefined, fahrgefuehl: z.fahrgefuehl }));
+      runden_ms: Array.isArray(z.runden) ? z.runden : undefined, fahrgefuehl: z.fahrgefuehl,
+      tag: zeitTagIso(z.datum, { echt: true }) }));
     if (l && l.online && l.zeiten) {
       const gleich = (x, z) => x.geraet === z.geraet && Math.abs(+x.zeit_ms - z.zeit_ms) < 2;
       const da = (z) => l.zeiten.some((x) => gleich(x, z));
       // v1.9.33: das Handling der eigenen Zeiten steht nur lokal, die Online-Liste liefert es nicht mit.
       const online = l.zeiten.map((x) => {
         const z = x.fahrgefuehl ? null : lok.find((y) => y.fahrgefuehl && gleich(x, y));
-        return z ? Object.assign({}, x, { fahrgefuehl: z.fahrgefuehl }) : x;
+        const tag = zeitTagIso(x.zeitpunkt || (z && z.tag), { echt: true });
+        return Object.assign({}, x, z ? { fahrgefuehl: z.fahrgefuehl } : {}, tag ? { tag } : {});
       });
       const eintraege = online.concat(lok.filter((z) => !da(z)));
       return { zeiten: eintraege.map((z) => +z.zeit_ms), online: true, eintraege };
@@ -1992,7 +2029,7 @@
       e.hidden = false;
       const schl = chSchluessel(chLetzt.id, chLetzt.modus, chLetzt.preset, !!chLetzt.virtuell);
       $('ch-erg-titel').textContent = t(CH_MODUS_NAME[chLetzt.modus]) + ' · '
-        + (def.community ? communityPresetName(chLetzt.preset) : 'Pro');
+        + (chLetzt.virtuell ? chHandlingName(chLetzt.fahrgefuehl) : communityPresetName(chLetzt.preset || chPreset));
       $('ch-erg-zeit').textContent = chLetzt.gueltig ? chZeit(chLetzt.zeit) : t('Nicht gewertet');
       $('ch-erg-text').textContent = chLetzt.gueltig ? chRangText(schl, chLetzt.zeit) : chGrundText(chLetzt);
       const ergSterne = chLetzt.gueltig ? chSterne(chDef(chWahl), chLetzt.modus, chLetzt.zeit, !!chLetzt.virtuell, chLetzt.fahrgefuehl) : 0;
@@ -2024,7 +2061,7 @@
       : l.laedt ? t('Lade Bestenliste …')
       : a.zeiten.length === 0 ? t('Noch keine Zeiten eingetragen. Fahr die Challenge, dann erscheint deine Zeit hier.')
       : a.online ? t('Online-Bestenliste') + ': ' + a.zeiten.length + ' ' + t('Zeiten')
-        + (l.stand ? ' · ' + t('Stand') + ' ' + new Date(l.stand).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit' }) : '')
+        + (l.stand && zeitTagAnzeige(l.stand) ? ' · ' + t('Stand') + ' ' + zeitTagAnzeige(l.stand) : '')
       : o.url ? t('Online-Bestenliste nicht erreichbar, hier stehen deine eigenen Zeiten.')
       : t('Deine Zeiten auf diesem Gerät. Für die gemeinsame Liste unter Challenges > Online eine Adresse eintragen.');
     // BESTELLT: "für jede Challenge Statistiken zeigen": km je Spieler, Anzahl Spieler,
@@ -2090,7 +2127,22 @@
       const sterne = chSterne(defS, chModus, +z.zeit_ms, undefined, z.fahrgefuehl);
       const zellen = [String(i + 1), (z.fahrer ? z.fahrer + ' · ' : '') + (z.auto || '–'), chZeit(+z.zeit_ms),
         i ? '+' + chZahl((z.zeit_ms - bester) / 1000, 3) : '–'];
-      zellen.forEach((txt) => { const td = document.createElement('td'); td.textContent = txt; td.setAttribute('data-i18n-skip', ''); tr.appendChild(td); });
+      zellen.forEach((txt, ci) => {
+        const td = document.createElement('td');
+        td.textContent = txt;
+        td.setAttribute('data-i18n-skip', '');
+        if (ci === 1) {
+          const tagTxt = zeitTagAnzeige(z.tag || z.zeitpunkt || z.datum);
+          if (tagTxt) {
+            const spTag = document.createElement('span');
+            spTag.className = 'sk-tag';
+            spTag.textContent = tagTxt;
+            td.appendChild(document.createTextNode(' '));
+            td.appendChild(spTag);
+          }
+        }
+        tr.appendChild(td);
+      });
       const st = document.createElement('td');
       st.innerHTML = chSterneText(sterne);
       st.setAttribute('data-i18n-skip', '');

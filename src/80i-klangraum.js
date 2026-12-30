@@ -90,7 +90,7 @@
     // Ausgang: sanfter Kompressor, dann ein weicher Deckel. Bis 0,8 aendert der Deckel nichts.
     K.decke = gain(0.25); const deckel = form(klangKurve((x) => { const y = x * 4, a = Math.abs(y); return Math.sign(y) * (a <= 0.8 ? a : 0.8 + 0.17 * Math.tanh((a - 0.8) / 0.17)); }, 4097)); K.decke.connect(deckel); K.aus = deckel;
     K.summe = gain(1); K.komp = c.createDynamicsCompressor(); K.komp.threshold.value = -15; K.komp.knee.value = 14; K.komp.ratio.value = 2.2; K.komp.attack.value = 0.008; K.komp.release.value = 0.19;
-    K.hub = klangKompressorHub(-15, 14, 2.2); const ab = gain(1 / K.hub * 1.2); K.summe.connect(K.komp).connect(ab).connect(K.decke);
+    K.hub = klangKompressorHub(-15, 14, 2.2); const ab = gain(1 / K.hub * 1.2); K.unter = gain(1); K.summe.connect(K.komp).connect(ab).connect(K.unter).connect(K.decke);   // K.unter: leiser, solange gesprochen wird (80m)
     // Der Raum der Strecke
     K.raum = c.createConvolver(); K.raum.normalize = false; K.raum.buffer = klangRaumAntwort(c, 'strecke'); K.raumEin = filter('highpass', 150, 0); K.nassMotor = gain(0.2); K.nassFx = gain(0.16);
     K.nassMotor.connect(K.raumEin); K.nassFx.connect(K.raumEin); K.raumEin.connect(K.raum); K.raum.connect(K.summe);

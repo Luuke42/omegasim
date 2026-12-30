@@ -7426,6 +7426,8 @@
       const schluss = geprueft.schluss;
       if (schluss.closed && geprueft.tiles.length >= 3) {
         currentTrackTiles = geprueft.tiles;
+        if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
+        if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen('');
         refreshTrackPreview();
         const wie = 'Lücke ' + schluss.lueckeCm.toFixed(1) + ' cm, Winkel '
           + schluss.winkel.toFixed(1) + '°';

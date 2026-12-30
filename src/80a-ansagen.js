@@ -47,6 +47,7 @@
       || performance.now() < lapAnsageRuheBis,
     err => log('Ansage fehlgeschlagen: ' + err.message, 'info'));
   function ansagenReset() {
+    ansagenSofortNr++; ansagenSofortArt = null;   // auch eine Ansage, die ohne Schlange gerade erst ihre Aufnahmen holt
     rennAnsagen.reset();
     if (ansagenAktuellStop) ansagenAktuellStop();
     ansagenAktuellStop = null;
@@ -70,26 +71,27 @@
   // Bei aus: alles, was gerade spricht, sofort beenden (wie frueher ansage() vor dem Sprechen),
   // dazu die Rennereignis-Wiedergabe und die (leere) Schlange.
   function ansagenAllesStill() {
-    ansagenSofortNr++; ansagenSofortArt = null;
     ansagenReset();
     rennstandAbbrechen();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    for (const q of zahlenQuellen) { try { q.stop(); } catch (e) {} }
-    zahlenQuellen = []; lapAnsageBeendet();
+    lapAnsageBeendet();
   }
   // Nur die Rennereignis-Wiedergabe beenden (Rundenzeit bei aus: die alte Abbruchregel
   // gilt dort weiter, sie bricht keinen Rennstand ab).
   function ansagenEreignisStill() {
     if (ansagenSofortArt === null && !rennAnsagen.beschaeftigt && !ansagenAktuellStop) return;
-    ansagenSofortNr++; ansagenSofortArt = null;
     ansagenReset();
   }
   function ansagenSofort(art, spielen, erlaubt) {
     ansagenAllesStill();
-    const nr = ++ansagenSofortNr;
+    return ansagenDirekt(art, spielen, erlaubt);
+  }
+  // Ohne Schlange sprechen; still machen muss vorher der Aufrufer.
+  function ansagenDirekt(art, spielen, erlaubt) {
+    const nr = ++ansagenSofortNr, gueltig = () => nr === ansagenSofortNr && erlaubt();
     ansagenSofortArt = art;
     Promise.resolve()
-      .then(() => spielen(() => nr === ansagenSofortNr && erlaubt()))
+      .then(() => gueltig() && spielen(gueltig))
       .catch((err) => log('Ansage fehlgeschlagen: ' + err.message, 'info'))
       .finally(() => { if (nr === ansagenSofortNr) ansagenSofortArt = null; });
     return true;
@@ -121,35 +123,24 @@
     });
   }
 
-  function ansagenEinreihen(art, text, schluessel, ms, best) {
+  // Wer was sagt: die Meisterschaft der Streckensprecher, alles andere der Renningenieur ueber Funk (Stimmen und Aufnahmen: 80m).
+  function ansageStimme(art) { return art === 'meister' ? 'sprecher' : 'funk'; }
+  // `ersatz`: derselbe Satz ohne Namen, falls das Geraet keine Stimme hat und die Aufnahmen den Namen nicht kennen.
+  function ansagenEinreihen(art, text, ersatz) {
     if (!ansageAn[art] || !soundEnabled) return false;
     const spr = lang;
     return rennAnsagen.einreihen(art, art === 'lap' ? 0 : 15, async gueltig => {
-      if (!gueltig()) return;
-      if (art === 'lap' && !('speechSynthesis' in window)) {
-        const satz = await rennstandClipsLaden(spr, true);
-        if (!gueltig()) return;
-        const folge = lapClipFolge(ms, best).map(k => satz && satz['n:' + k]);
-        if (folge.every(Boolean)) await ansagenPufferSpielen(folge);
-        else log('Rundenzeit: Aufnahmen fehlen.', 'info');
-      } else if (art !== 'lap') {
-        const satz = voiceBuffers[schluessel || art];
-        const puffer = satz && (satz[spr] || satz.en);
-        if (puffer) await ansagenPufferSpielen([puffer]);
-        else await ansagenTextSpielen(text, spr);
-      } else await ansagenTextSpielen(text, spr);
+      if (gueltig()) await ansagenSprechen(text, spr, ansageStimme(art), { ersatz, gueltig });
     }, () => !!ansageAn[art] && soundEnabled && lang === spr, art === 'lap' ? ansageLapVerfallMs : 0);
   }
-  function ansagenPufferSpielen(puffer, optionen = {}) {
-    if (!audioCtx || !soundEnabled || !puffer.length) return Promise.resolve(false);
+  // teile: [{ buffer, pause }] aus stimmeSatz() (80m). o.wer bestimmt Weg und Klang (stimmeZiel).
+  function ansagenPufferSpielen(teile, o = {}) {
+    if (!audioCtx || !soundEnabled || !teile.length) return Promise.resolve(false);
     return new Promise(resolve => {
-      const quellen = []; let offen = puffer.length, fertig = false, hallTimer = null;
-      // Nur opt-in: bestehende Runden-/Warnansagen behalten ihren Audiopfad.
-      // Rennereignisse verwenden denselben Hall, Pegel und dasselbe Tempo wie das Intro.
-      const stadion = optionen.stadion === true;
-      const tempo = stadion ? rennstandTempoWert(rennstandTempo) : 1;
+      let quellen = [], offen = teile.length, fertig = false, hallTimer = null;
+      const wer = o.wer || 'funk', auf = stimmeSenken();
       const ende = (ok = true) => {
-        if (fertig) return; fertig = true;
+        if (fertig) return; fertig = true; auf();
         if (hallTimer !== null) clearTimeout(hallTimer);
         if (ansagenAktuellStop === stop) ansagenAktuellStop = null;
         for (const q of quellen) { try { q.disconnect(); } catch (e) {} }
@@ -161,28 +152,24 @@
       };
       ansagenAktuellStop = stop;
       try {
-        const ziel = stadion ? rennstandGain() : tonZiel('ui');
-        let zeit = audioCtx.currentTime + 0.03;
-        for (const buffer of puffer) {
-          const q = audioCtx.createBufferSource(); q.buffer = buffer;
-          q.playbackRate.value = tempo;
-          q.connect(ziel); quellen.push(q);
+        quellen = stimmePlanen(teile, wer).quellen;
+        for (const q of quellen) {
           q.onended = () => {
             if (--offen !== 0) return;
             // Convolver klingt weiter, wenn die letzte Quelle schon beendet ist.
             // Queue und Stop-Handler bleiben bis zum Hallende aktiv, damit keine
             // Rundenzeit/Rennstandansage in die ausklingende Ereignismeldung faellt.
-            const hallMs = stadion && rennstandHall > 0 ? RENNSTAND_HALL_DAUER * 1000 : 0;
+            const hallMs = wer === 'sprecher' && rennstandHall > 0 ? RENNSTAND_HALL_DAUER * 1000 : 0;
             if (hallMs > 0) hallTimer = setTimeout(() => ende(), hallMs);
             else ende();
           };
-          q.start(zeit); zeit += buffer.duration / tempo + 0.055;
         }
         announceCalls++;
       } catch (err) { log('Ansage-Wiedergabe: ' + err.message, 'info'); stop(); }
     });
   }
-  function ansagenTextSpielen(text, spr, maxMs = 120000) {
+  // Die Stimme des Geraets. Fuer den Streckensprecher gelten auch hier Tempo, Tonhoehe und Lautstaerke der Rennstand-Regler.
+  function ansagenTextSpielen(text, spr, maxMs = 120000, wer = 'funk') {
     if (!('speechSynthesis' in window)) {
       log('Ansage: Sprachclips fehlen und keine Geraetestimme verfuegbar.', 'info');
       return Promise.resolve(false);
@@ -190,16 +177,18 @@
     return new Promise(resolve => {
       let fertig = false, timer = null;
       const start = performance.now();
-      const u = new SpeechSynthesisUtterance(text);
+      const u = new SpeechSynthesisUtterance(text), auf = stimmeSenken();
       const ende = (ok = true) => {
-        if (fertig) return; fertig = true;
+        if (fertig) return; fertig = true; auf();
         if (timer !== null) clearTimeout(timer);
         if (ansagenAktuellStop === stop) ansagenAktuellStop = null;
         lapAnsageBeendet(); resolve(ok);
       };
       const stop = () => { window.speechSynthesis.cancel(); ende(false); };
       ansagenAktuellStop = stop;
-      u.lang = spr === 'de' ? 'de-DE' : 'en-US'; u.rate = 1.15;
+      u.lang = spr === 'de' ? 'de-DE' : 'en-US'; u.rate = wer === 'sprecher' ? rennstandTempoWert(rennstandTempo) : 1.15;
+      if (wer === 'sprecher') { u.pitch = rennstandPitchRatio(rennstandTonhoehe); u.volume = Math.min(1, rennstandLautstaerke); }
+      const stimme = rennstandBrowserStimmeFinden(); if (stimme) u.voice = stimme;
       u.onend = () => ende();
       u.onerror = ev => { log('Ansage: ' + (ev.error || 'Stimmenfehler'), 'info'); ende(false); };
       // Kein onend: nur freigeben, wenn die Stimme tatsaechlich nicht mehr spricht.

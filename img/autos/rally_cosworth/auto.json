@@ -1,207 +1,384 @@
 {
- "name": "Ford Escort RS Cosworth (1993)",
- "kennung": "rally_cosworth",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 4476,
- "indizes": 16500,
- "indexAb": 143232,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.642,
-    0.601,
-    1.813,
-    0.08
-   ],
-   [
-    -0.642,
-    0.601,
-    1.813,
-    0.08
-   ],
-   [
-    0.498,
-    0.599,
-    1.905,
-    0.08
-   ],
-   [
-    -0.498,
-    0.599,
-    1.905,
-    0.08
-   ]
+  "name": "FMC Rallye RS 4x4 (1993)",
+  "kennung": "rally_cosworth",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 7756,
+  "indizes": 31284,
+  "indexAb": 248192,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.642,
+        0.601,
+        1.813,
+        0.08
+      ],
+      [
+        -0.642,
+        0.601,
+        1.813,
+        0.08
+      ],
+      [
+        0.498,
+        0.599,
+        1.905,
+        0.08
+      ],
+      [
+        -0.498,
+        0.599,
+        1.905,
+        0.08
+      ]
+    ],
+    "rueck": [
+      [
+        0.613,
+        0.681,
+        -2.034,
+        0.104
+      ],
+      [
+        -0.613,
+        0.681,
+        -2.034,
+        0.104
+      ]
+    ],
+    "brems": [
+      [
+        0.613,
+        0.681,
+        -2.034,
+        0.12
+      ],
+      [
+        -0.613,
+        0.681,
+        -2.034,
+        0.12
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 1.04,
+    "hoch": 1.13
+  },
+  "physik": {
+    "masse": 1230.0,
+    "schwerpunktHoehe": 0.5,
+    "radstand": 2.5612,
+    "a": 1.2294,
+    "b": 1.3318,
+    "vorderachse": 1.2806,
+    "hinterachse": -1.2806,
+    "laenge": 4.25,
+    "breite": 1.779,
+    "hoehe": 1.355,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.98,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3183,
+        "breite": 0.2575,
+        "spur": 1.4954,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3183,
+        "breite": 0.2575,
+        "spur": 1.4954,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 1082.4
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Satter Gruppe-A-Allrad mit ikonischem Doppel-Heckflügel und viel Traktion",
+      "en": "Planted Group A AWD icon with whale-tail wing and strong traction",
+      "es": "Tracción total Grupo A con gran alerón trasero"
+    },
+    "motor": {
+      "de": "2,0 l R4 Turbo YBT (ca. 330 PS)",
+      "en": "2.0 L I4 Turbo YBT (~330 hp)",
+      "es": "2,0 L L4 Turbo YBT (~330 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Ford Cosworth",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 2510,
+      "index0": 0,
+      "indizes": 7500
+    },
+    {
+      "name": "L_front_wheel_geo #370583.001_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2510,
+      "ecken": 364,
+      "index0": 7500,
+      "indizes": 1200,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370583_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2874,
+      "ecken": 364,
+      "index0": 8700,
+      "indizes": 1200,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 3238,
+      "ecken": 926,
+      "index0": 9900,
+      "indizes": 4944
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 4164,
+      "ecken": 312,
+      "index0": 14844,
+      "indizes": 1656
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4476,
+      "index0": 16500,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5216,
+      "index0": 19812,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 6116,
+      "index0": 23892,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 6856,
+      "index0": 27204,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.613,
-    0.681,
-    -2.034,
-    0.104
-   ],
-   [
-    -0.613,
-    0.681,
-    -2.034,
-    0.104
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3066,
+    1.11,
+    0.1999
   ],
-  "brems": [
-   [
-    0.613,
-    0.681,
-    -2.034,
-    0.12
-   ],
-   [
-    -0.613,
-    0.681,
-    -2.034,
-    0.12
-   ]
-  ]
- },
- "haube": {
-  "vor": 1.04,
-  "hoch": 1.13
- },
- "physik": {
-  "masse": 1230.0,
-  "schwerpunktHoehe": 0.5,
-  "radstand": 2.5612,
-  "a": 1.2294,
-  "b": 1.3318,
-  "vorderachse": 1.2806,
-  "hinterachse": -1.2806,
-  "laenge": 4.25,
-  "breite": 1.779,
-  "hoehe": 1.355,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.98,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3183,
-    "breite": 0.2575,
-    "spur": 1.4954,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3183,
-    "breite": 0.2575,
-    "spur": 1.4954,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 4.9,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 1082.4
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Satter Gruppe-A-Allrad mit ikonischem Doppel-Heckflügel und viel Traktion",
-   "en": "Planted Group A AWD icon with whale-tail wing and strong traction",
-   "es": "Tracción total Grupo A con gran alerón trasero"
-  },
-  "motor": {
-   "de": "2,0 l R4 Turbo YBT (ca. 330 PS)",
-   "en": "2.0 L I4 Turbo YBT (~330 hp)",
-   "es": "2,0 L L4 Turbo YBT (~330 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.9048,
+    "glasY": [
+      0.940211,
+      -0.39132,
+      0.274556,
+      -0.011892,
+      0.046837,
+      -0.355089
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3527,
+          0.8818,
+          1.0338
+        ],
+        "gelenk": [
+          0.0788,
+          0.9136,
+          1.0244
+        ],
+        "unten": [
+          0.3283,
+          0.9012,
+          1.0035
+        ],
+        "oben": [
+          -0.1707,
+          0.8948,
+          1.0367
+        ],
+        "achse": [
+          0.0294,
+          0.9516,
+          0.306
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3283,
+            0.9012,
+            1.0035
+          ],
+          [
+            0.2035,
+            0.9025,
+            1.0118
+          ],
+          [
+            0.0787,
+            0.9006,
+            1.0201
+          ],
+          [
+            -0.046,
+            0.8979,
+            1.0284
+          ],
+          [
+            -0.1707,
+            0.8948,
+            1.0367
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0136,
+          0.8867,
+          1.0378
+        ],
+        "gelenk": [
+          -0.2581,
+          0.9283,
+          0.9752
+        ],
+        "unten": [
+          -0.0358,
+          0.9052,
+          1.0062
+        ],
+        "oben": [
+          -0.4799,
+          0.9092,
+          0.9352
+        ],
+        "achse": [
+          -0.015,
+          0.9477,
+          0.3189
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0358,
+            0.9052,
+            1.0062
+          ],
+          [
+            -0.1467,
+            0.911,
+            0.9884
+          ],
+          [
+            -0.2578,
+            0.9154,
+            0.9707
+          ],
+          [
+            -0.3689,
+            0.916,
+            0.9529
+          ],
+          [
+            -0.4799,
+            0.9092,
+            0.9352
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Ford Cosworth",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 2510,
-   "index0": 0,
-   "indizes": 7500
-  },
-  {
-   "name": "L_front_wheel_geo #370583.001_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2510,
-   "ecken": 364,
-   "index0": 7500,
-   "indizes": 1200,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370583_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2874,
-   "ecken": 364,
-   "index0": 8700,
-   "indizes": 1200,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 3238,
-   "ecken": 926,
-   "index0": 9900,
-   "indizes": 4944
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 4164,
-   "ecken": 312,
-   "index0": 14844,
-   "indizes": 1656
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3066,
-  1.11,
-  0.1999
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 4.9,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

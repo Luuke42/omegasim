@@ -1,381 +1,558 @@
 {
- "name": "VW Fusca 1500 Oettinger (Gnen54)",
- "kennung": "fusca",
- "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD): VW Fusca/Käfer 1500 mit Oettinger-Tuning, 1:50 auf dem Carrera-HYBRID-Chassis (gleiche Basis wie der Käfer 1303 RS), ×50 auf Originalgröße, Karosserie neu vernetzt (Vertex-Clustering) und reduziert. Fahrdaten geschätzt.",
- "lizenz": "CC BY 4.0, Namensnennung „Gnen54 (OmegaSim CAD)“",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 169695,
- "indizes": 1019106,
- "indexAb": 5430240,
- "schritt": 32,
- "teile": [
-  {
-   "name": "Karosserie 1",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "fusca_blau.png",
-   "ecke0": 0,
-   "ecken": 46633,
-   "index0": 0,
-   "indizes": 290388
-  },
-  {
-   "name": "Karosserie 2",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "fusca_blau.png",
-   "ecke0": 46633,
-   "ecken": 48495,
-   "index0": 290388,
-   "indizes": 290388
-  },
-  {
-   "name": "Rallyestreifen",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_weiss.png",
-   "ecke0": 95128,
-   "ecken": 16323,
-   "index0": 580776,
-   "indizes": 91929
-  },
-  {
-   "name": "Kennzeichen",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_kennzeichen.webp",
-   "ecke0": 111451,
-   "ecken": 4,
-   "index0": 672705,
-   "indizes": 6
-  },
-  {
-   "name": "Chassis",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_unterboden.png",
-   "ecke0": 111455,
-   "ecken": 5965,
-   "index0": 672711,
-   "indizes": 36000
-  },
-  {
-   "name": "Auspuff",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_schwarz.png",
-   "ecke0": 117420,
-   "ecken": 3000,
-   "index0": 708711,
-   "indizes": 18000
-  },
-  {
-   "name": "Innenraum",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_innen.png",
-   "ecke0": 120420,
-   "ecken": 1262,
-   "index0": 726711,
-   "indizes": 7764
-  },
-  {
-   "name": "Lenkrad",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_lenkrad.png",
-   "ecke0": 121682,
-   "ecken": 6038,
-   "index0": 734475,
-   "indizes": 38160
-  },
-  {
-   "name": "Fahrer",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_fahrer.png",
-   "ecke0": 127720,
-   "ecken": 7506,
-   "index0": 772635,
-   "indizes": 45000
-  },
-  {
-   "name": "Außenspiegel",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_chrom.png",
-   "ecke0": 135226,
-   "ecken": 3974,
-   "index0": 817635,
-   "indizes": 23994
-  },
-  {
-   "name": "Rücklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "fusca_ruecklicht.png",
-   "ecke0": 139200,
-   "ecken": 178,
-   "index0": 841629,
-   "indizes": 1044
-  },
-  {
-   "name": "Scheinwerferglas",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "fusca_reflektor.png",
-   "ecke0": 139378,
-   "ecken": 6158,
-   "index0": 842673,
-   "indizes": 36900
-  },
-  {
-   "name": "Kasten Kofferraum",
-   "rolle": "dekor",
-   "gruppe": "auto",
-   "tex": "fusca_schwarz.png",
-   "ecke0": 145536,
-   "ecken": 8,
-   "index0": 879573,
-   "indizes": 36
-  },
-  {
-   "name": "Scheiben",
-   "rolle": "glas",
-   "gruppe": "auto",
-   "tex": "fusca_glas.png",
-   "ecke0": 145544,
-   "ecken": 7837,
-   "index0": 879609,
-   "indizes": 41397
-  },
-  {
-   "name": "Reifen vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "fusca_reifen.png",
-   "ecke0": 153381,
-   "ecken": 2176,
-   "index0": 921006,
-   "indizes": 13056,
-   "achse": "vorn"
-  },
-  {
-   "name": "Felge vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "fusca_felge.png",
-   "ecke0": 155557,
-   "ecken": 5982,
-   "index0": 934062,
-   "indizes": 36000,
-   "achse": "vorn"
-  },
-  {
-   "name": "Reifen hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "fusca_reifen.png",
-   "ecke0": 161539,
-   "ecken": 2174,
-   "index0": 970062,
-   "indizes": 13044,
-   "achse": "hinten"
-  },
-  {
-   "name": "Felge hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "fusca_felge.png",
-   "ecke0": 163713,
-   "ecken": 5982,
-   "index0": 983106,
-   "indizes": 36000,
-   "achse": "hinten"
-  }
- ],
- "schatten": "shadow.png",
- "lichter": {
-  "brems": [
-   [
-    0.676,
-    0.487,
-    -1.675,
-    0.12
-   ],
-   [
-    -0.676,
-    0.487,
-    -1.675,
-    0.12
-   ]
-  ],
-  "rueck": [
-   [
-    0.676,
-    0.487,
-    -1.675,
-    0.12
-   ],
-   [
-    -0.676,
-    0.487,
-    -1.675,
-    0.12
-   ]
-  ],
-  "front": [
-   [
-    0.631,
-    0.536,
-    1.771,
-    0.14
-   ],
-   [
-    -0.631,
-    0.536,
-    1.771,
-    0.14
-   ]
-  ]
- },
- "physik": {
-  "masse": 820.0,
-  "schwerpunktHoehe": 0.34,
-  "radstand": 2.515,
-  "a": 1.5593,
-  "b": 0.9557,
-  "vorderachse": 1.3415,
-  "hinterachse": -1.1735,
-  "laenge": 3.971,
-  "breite": 1.898,
-  "hoehe": 1.484,
-  "massenVerteilung": 0.8,
-  "lenkGrad": 40.0,
-  "bremsVorn": 0.62,
-  "cx": 0.46,
-  "stirnflaeche": 1.8,
-  "auftriebVorn": 0.3,
-  "auftriebHinten": 0.3,
-  "fluegelVorn": 0.0,
-  "fluegelHinten": 0.0,
-  "leerlauf": 850.0,
-  "begrenzer": 6900.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.34,
-    "breite": 0.27,
-    "spur": 1.435,
-    "bodenfreiheit": 0.07,
-    "mu": 1.2
-   },
-   "hinten": {
-    "radius": 0.35,
-    "breite": 0.31,
-    "spur": 1.435,
-    "bodenfreiheit": 0.07,
-    "mu": 1.2
-   }
-  },
-  "feder": {
-   "vorn": {
-    "k": 62000,
-    "druck": 6600,
-    "zug": 9800,
-    "weg": 0.12,
-    "stab": 22000
-   },
-   "hinten": {
-    "k": 68000,
-    "druck": 7200,
-    "zug": 10800,
-    "weg": 0.12,
-    "stab": 16000
-   }
-  },
-  "gefedert": 740.0,
-  "rueckschaltRpm": 5200
- },
- "haube": {
-  "vor": 0.1,
-  "hoch": 1.24,
-  "seite": 0.26,
-  "neigung": 6,
-  "fov": 70,
-  "fovH": 95
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Tiefergelegter Klassiker: leicht und handlich, das Heck will mit Gefühl geführt werden.",
-   "en": "Lowered classic: light and nimble, the tail wants a gentle hand.",
-   "es": "Clásico rebajado: ligero y manejable, la zaga pide tacto."
-  },
-  "motor": {
-   "de": "1,5-l-Boxer-Vierzylinder, luftgekühlt, Oettinger-Tuning",
-   "en": "1.5 l air-cooled flat four, Oettinger tuning",
-   "es": "Bóxer de cuatro cilindros de 1,5 l refrigerado por aire, preparación Oettinger"
-  }
- },
- "perf": "auto_perf",
- "spiegel": {
-  "vor": 0.56,
-  "hoch": 0.95,
-  "seite": 0.84
- },
- "vr_eye": [
-  0.375,
-  1.128,
-  -0.022
- ],
- "cockpitFov": 68,
- "lenkrad": {
-  "pivot": [
-   0.3751,
-   0.8616,
-   0.4332
-  ],
-  "tilt_deg": 42.0,
-  "faktor": 2.8,
+  "name": "Hansa 1500 S",
+  "kennung": "fusca",
+  "quelle": "Eigene Konstruktion von Gnen54 (OmegaSim CAD): VW Fusca/Käfer 1500 mit Oettinger-Tuning, 1:50 auf dem Carrera-HYBRID-Chassis (gleiche Basis wie der Käfer 1303 RS), ×50 auf Originalgröße, Karosserie neu vernetzt (Vertex-Clustering) und reduziert. Fahrdaten geschätzt.",
+  "lizenz": "CC BY 4.0, Namensnennung „Gnen54 (OmegaSim CAD)“",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 172975,
+  "indizes": 1033890,
+  "indexAb": 5535200,
+  "schritt": 32,
   "teile": [
-   "Lenkrad"
-  ]
- },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Lenkrad",
-  "Innenraum",
-  "Kasten Kofferraum",
-  "Außenspiegel"
- ],
- "spiegel3d": {
-  "M": {
-   "pos": [
-    0.0,
-    1.34,
-    -2.064
-   ],
-   "yaw": 0.0
+    {
+      "name": "Karosserie 1",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "fusca_blau.png",
+      "ecke0": 0,
+      "ecken": 46633,
+      "index0": 0,
+      "indizes": 290388
+    },
+    {
+      "name": "Karosserie 2",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "fusca_blau.png",
+      "ecke0": 46633,
+      "ecken": 48495,
+      "index0": 290388,
+      "indizes": 290388
+    },
+    {
+      "name": "Rallyestreifen",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_weiss.png",
+      "ecke0": 95128,
+      "ecken": 16323,
+      "index0": 580776,
+      "indizes": 91929
+    },
+    {
+      "name": "Kennzeichen",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_kennzeichen.webp",
+      "ecke0": 111451,
+      "ecken": 4,
+      "index0": 672705,
+      "indizes": 6
+    },
+    {
+      "name": "Chassis",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_unterboden.png",
+      "ecke0": 111455,
+      "ecken": 5965,
+      "index0": 672711,
+      "indizes": 36000
+    },
+    {
+      "name": "Auspuff",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_schwarz.png",
+      "ecke0": 117420,
+      "ecken": 3000,
+      "index0": 708711,
+      "indizes": 18000
+    },
+    {
+      "name": "Innenraum",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_innen.png",
+      "ecke0": 120420,
+      "ecken": 1262,
+      "index0": 726711,
+      "indizes": 7764
+    },
+    {
+      "name": "Lenkrad",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_lenkrad.png",
+      "ecke0": 121682,
+      "ecken": 6038,
+      "index0": 734475,
+      "indizes": 38160
+    },
+    {
+      "name": "Fahrer",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_fahrer.png",
+      "ecke0": 127720,
+      "ecken": 7506,
+      "index0": 772635,
+      "indizes": 45000
+    },
+    {
+      "name": "Außenspiegel",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_chrom.png",
+      "ecke0": 135226,
+      "ecken": 3974,
+      "index0": 817635,
+      "indizes": 23994
+    },
+    {
+      "name": "Rücklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "fusca_ruecklicht.png",
+      "ecke0": 139200,
+      "ecken": 178,
+      "index0": 841629,
+      "indizes": 1044
+    },
+    {
+      "name": "Scheinwerferglas",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "fusca_reflektor.png",
+      "ecke0": 139378,
+      "ecken": 6158,
+      "index0": 842673,
+      "indizes": 36900
+    },
+    {
+      "name": "Kasten Kofferraum",
+      "rolle": "dekor",
+      "gruppe": "auto",
+      "tex": "fusca_schwarz.png",
+      "ecke0": 145536,
+      "ecken": 8,
+      "index0": 879573,
+      "indizes": 36
+    },
+    {
+      "name": "Scheiben",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "fusca_glas.png",
+      "ecke0": 145544,
+      "ecken": 7837,
+      "index0": 879609,
+      "indizes": 41397
+    },
+    {
+      "name": "Reifen vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "fusca_reifen.png",
+      "achse": "vorn",
+      "ecke0": 153381,
+      "ecken": 2176,
+      "index0": 921006,
+      "indizes": 13056
+    },
+    {
+      "name": "Felge vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "fusca_felge.png",
+      "achse": "vorn",
+      "ecke0": 155557,
+      "ecken": 5982,
+      "index0": 934062,
+      "indizes": 36000
+    },
+    {
+      "name": "Reifen hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "fusca_reifen.png",
+      "achse": "hinten",
+      "ecke0": 161539,
+      "ecken": 2174,
+      "index0": 970062,
+      "indizes": 13044
+    },
+    {
+      "name": "Felge hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "fusca_felge.png",
+      "achse": "hinten",
+      "ecke0": 163713,
+      "ecken": 5982,
+      "index0": 983106,
+      "indizes": 36000
+    },
+    {
+      "name": "CHROME_WISCHER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 169695,
+      "index0": 1019106,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 170435,
+      "index0": 1022418,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "CHROME_WISCHER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 171335,
+      "index0": 1026498,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 172075,
+      "index0": 1029810,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
+  ],
+  "schatten": "shadow.png",
+  "lichter": {
+    "brems": [
+      [
+        0.676,
+        0.487,
+        -1.675,
+        0.12
+      ],
+      [
+        -0.676,
+        0.487,
+        -1.675,
+        0.12
+      ]
+    ],
+    "rueck": [
+      [
+        0.676,
+        0.487,
+        -1.675,
+        0.12
+      ],
+      [
+        -0.676,
+        0.487,
+        -1.675,
+        0.12
+      ]
+    ],
+    "front": [
+      [
+        0.631,
+        0.536,
+        1.771,
+        0.14
+      ],
+      [
+        -0.631,
+        0.536,
+        1.771,
+        0.14
+      ]
+    ]
   },
-  "L": {
-   "pos": [
-    0.815,
-    1.038,
-    0.475
-   ],
-   "yaw": 14.0
+  "physik": {
+    "masse": 820.0,
+    "schwerpunktHoehe": 0.34,
+    "radstand": 2.515,
+    "a": 1.5593,
+    "b": 0.9557,
+    "vorderachse": 1.3415,
+    "hinterachse": -1.1735,
+    "laenge": 3.971,
+    "breite": 1.898,
+    "hoehe": 1.484,
+    "massenVerteilung": 0.8,
+    "lenkGrad": 40.0,
+    "bremsVorn": 0.62,
+    "cx": 0.46,
+    "stirnflaeche": 1.8,
+    "auftriebVorn": 0.3,
+    "auftriebHinten": 0.3,
+    "fluegelVorn": 0.0,
+    "fluegelHinten": 0.0,
+    "leerlauf": 850.0,
+    "begrenzer": 6900.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.34,
+        "breite": 0.27,
+        "spur": 1.435,
+        "bodenfreiheit": 0.07,
+        "mu": 1.2
+      },
+      "hinten": {
+        "radius": 0.35,
+        "breite": 0.31,
+        "spur": 1.435,
+        "bodenfreiheit": 0.07,
+        "mu": 1.2
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 62000,
+        "druck": 6600,
+        "zug": 9800,
+        "weg": 0.12,
+        "stab": 22000
+      },
+      "hinten": {
+        "k": 68000,
+        "druck": 7200,
+        "zug": 10800,
+        "weg": 0.12,
+        "stab": 16000
+      }
+    },
+    "gefedert": 740.0,
+    "rueckschaltRpm": 5200
   },
-  "R": {
-   "pos": [
-    -0.815,
-    1.038,
-    0.475
-   ],
-   "yaw": -14.0
+  "haube": {
+    "vor": 0.1,
+    "hoch": 1.24,
+    "seite": 0.26,
+    "neigung": 6,
+    "fov": 70,
+    "fovH": 95
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Tiefergelegter Klassiker: leicht und handlich, das Heck will mit Gefühl geführt werden.",
+      "en": "Lowered classic: light and nimble, the tail wants a gentle hand.",
+      "es": "Clásico rebajado: ligero y manejable, la zaga pide tacto."
+    },
+    "motor": {
+      "de": "1,5-l-Boxer-Vierzylinder, luftgekühlt, Oettinger-Tuning",
+      "en": "1.5 l air-cooled flat four, Oettinger tuning",
+      "es": "Bóxer de cuatro cilindros de 1,5 l refrigerado por aire, preparación Oettinger"
+    }
+  },
+  "perf": "auto_perf",
+  "spiegel": {
+    "vor": 0.56,
+    "hoch": 0.95,
+    "seite": 0.84
+  },
+  "vr_eye": [
+    0.375,
+    1.128,
+    -0.022
+  ],
+  "cockpitFov": 68,
+  "lenkrad": {
+    "pivot": [
+      0.3751,
+      0.8616,
+      0.4332
+    ],
+    "tilt_deg": 42.0,
+    "faktor": 2.8,
+    "teile": [
+      "Lenkrad"
+    ]
+  },
+  "cockpitAusblenden": [
+    "Fahrer",
+    "Lenkrad",
+    "Innenraum",
+    "Kasten Kofferraum",
+    "Außenspiegel"
+  ],
+  "spiegel3d": {
+    "M": {
+      "pos": [
+        0.0,
+        1.34,
+        -2.064
+      ],
+      "yaw": 0.0
+    },
+    "L": {
+      "pos": [
+        0.815,
+        1.038,
+        0.475
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -0.815,
+        1.038,
+        0.475
+      ],
+      "yaw": -14.0
+    }
+  },
+  "pbr": {
+    "tex": "fusca_blau.png",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
+  },
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.5119,
+    "glasY": [
+      1.227655,
+      -1.401651,
+      -1.377741,
+      -0.073221,
+      -0.176713,
+      -0.06288
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3372,
+          0.9906,
+          0.6461
+        ],
+        "gelenk": [
+          0.1737,
+          1.05,
+          0.6421
+        ],
+        "unten": [
+          0.3226,
+          1.0276,
+          0.6348
+        ],
+        "oben": [
+          0.0239,
+          1.0538,
+          0.6257
+        ],
+        "achse": [
+          0.0258,
+          0.4932,
+          0.8695
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3226,
+            1.0276,
+            0.6348
+          ],
+          [
+            0.2481,
+            1.036,
+            0.6326
+          ],
+          [
+            0.1735,
+            1.0431,
+            0.6303
+          ],
+          [
+            0.0987,
+            1.049,
+            0.628
+          ],
+          [
+            0.0239,
+            1.0538,
+            0.6257
+          ]
+        ],
+        "arm": "CHROME_WISCHER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.013,
+          0.9954,
+          0.6501
+        ],
+        "gelenk": [
+          -0.1615,
+          1.0528,
+          0.6407
+        ],
+        "unten": [
+          -0.0277,
+          1.0291,
+          0.64
+        ],
+        "oben": [
+          -0.2952,
+          1.059,
+          0.6177
+        ],
+        "achse": [
+          -0.0092,
+          0.4948,
+          0.869
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0277,
+            1.0291,
+            0.64
+          ],
+          [
+            -0.0944,
+            1.038,
+            0.6344
+          ],
+          [
+            -0.1613,
+            1.0459,
+            0.6289
+          ],
+          [
+            -0.2282,
+            1.053,
+            0.6233
+          ],
+          [
+            -0.2952,
+            1.059,
+            0.6177
+          ]
+        ],
+        "arm": "CHROME_WISCHER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "pbr": {
-  "tex": "fusca_blau.png",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

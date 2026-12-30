@@ -1,229 +1,321 @@
 {
- "name": "Lancia Stratos HF (1976)",
- "kennung": "rally_stratos",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3637,
- "indizes": 13806,
- "indexAb": 116384,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.555,
-    0.559,
-    1.791,
-    0.08
-   ],
-   [
-    -0.555,
-    0.559,
-    1.791,
-    0.08
-   ],
-   [
-    0.3,
-    0.513,
-    1.863,
-    0.1
-   ],
-   [
-    -0.3,
-    0.513,
-    1.863,
-    0.1
-   ],
-   [
-    0.118,
-    0.513,
-    1.868,
-    0.1
-   ],
-   [
-    -0.118,
-    0.513,
-    1.868,
-    0.1
-   ]
+  "name": "Torino Stratos HF (1976)",
+  "kennung": "rally_stratos",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 5277,
+  "indizes": 21198,
+  "indexAb": 168864,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.555,
+        0.559,
+        1.791,
+        0.08
+      ],
+      [
+        -0.555,
+        0.559,
+        1.791,
+        0.08
+      ],
+      [
+        0.3,
+        0.513,
+        1.863,
+        0.1
+      ],
+      [
+        -0.3,
+        0.513,
+        1.863,
+        0.1
+      ],
+      [
+        0.118,
+        0.513,
+        1.868,
+        0.1
+      ],
+      [
+        -0.118,
+        0.513,
+        1.868,
+        0.1
+      ]
+    ],
+    "rueck": [
+      [
+        0.628,
+        0.545,
+        -1.748,
+        0.107
+      ],
+      [
+        -0.628,
+        0.545,
+        -1.748,
+        0.107
+      ]
+    ],
+    "brems": [
+      [
+        0.628,
+        0.545,
+        -1.748,
+        0.123
+      ],
+      [
+        -0.628,
+        0.545,
+        -1.748,
+        0.123
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.91,
+    "hoch": 0.89
+  },
+  "physik": {
+    "masse": 980.0,
+    "schwerpunktHoehe": 0.44,
+    "radstand": 2.0897,
+    "a": 1.1284,
+    "b": 0.9613,
+    "vorderachse": 1.0449,
+    "hinterachse": -1.0449,
+    "laenge": 3.661,
+    "breite": 1.814,
+    "hoehe": 1.059,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.58,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.2883,
+        "breite": 0.2189,
+        "spur": 1.4169,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.2883,
+        "breite": 0.2189,
+        "spur": 1.4169,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 862.4
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Keilförmige Dino-V6-Mittelmotor-Legende, extrem flink und herausfordernd",
+      "en": "Wedge-shaped Ferrari Dino V6 mid-engine icon",
+      "es": "Leyenda en cuña con motor central V6 Dino"
+    },
+    "motor": {
+      "de": "2,4 l V6 Dino (ca. 285 PS)",
+      "en": "2.4 L V6 Dino (~285 hp)",
+      "es": "2,4 L V6 Dino (~285 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "fanali_geo #370649",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 364,
+      "index0": 0,
+      "indizes": 1140
+    },
+    {
+      "name": "body_geo #370683",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 364,
+      "ecken": 1333,
+      "index0": 1140,
+      "indizes": 3354
+    },
+    {
+      "name": "L_front_wheel_geo #370474.002_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1697,
+      "ecken": 326,
+      "index0": 4494,
+      "indizes": 1200,
+      "achse": "vorn"
+    },
+    {
+      "name": "L_front_wheel_geo #370474.001_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2023,
+      "ecken": 326,
+      "index0": 5694,
+      "indizes": 1200,
+      "achse": "hinten"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2349,
+      "ecken": 966,
+      "index0": 6894,
+      "indizes": 5184
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 3315,
+      "ecken": 322,
+      "index0": 12078,
+      "indizes": 1728
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3637,
+      "index0": 13806,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4377,
+      "index0": 17118,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.628,
-    0.545,
-    -1.748,
-    0.107
-   ],
-   [
-    -0.628,
-    0.545,
-    -1.748,
-    0.107
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3185,
+    0.8516,
+    -0.0514
   ],
-  "brems": [
-   [
-    0.628,
-    0.545,
-    -1.748,
-    0.123
-   ],
-   [
-    -0.628,
-    0.545,
-    -1.748,
-    0.123
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.91,
-  "hoch": 0.89
- },
- "physik": {
-  "masse": 980.0,
-  "schwerpunktHoehe": 0.44,
-  "radstand": 2.0897,
-  "a": 1.1284,
-  "b": 0.9613,
-  "vorderachse": 1.0449,
-  "hinterachse": -1.0449,
-  "laenge": 3.661,
-  "breite": 1.814,
-  "hoehe": 1.059,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.58,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.2883,
-    "breite": 0.2189,
-    "spur": 1.4169,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.2883,
-    "breite": 0.2189,
-    "spur": 1.4169,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 65.0,
+  "cockpitNeig": 4.5,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 862.4
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Keilförmige Dino-V6-Mittelmotor-Legende, extrem flink und herausfordernd",
-   "en": "Wedge-shaped Ferrari Dino V6 mid-engine icon",
-   "es": "Leyenda en cuña con motor central V6 Dino"
-  },
-  "motor": {
-   "de": "2,4 l V6 Dino (ca. 285 PS)",
-   "en": "2.4 L V6 Dino (~285 hp)",
-   "es": "2,4 L V6 Dino (~285 CV)"
+  "wischer": {
+    "pivot": [
+      0.0199,
+      0.6905,
+      0.765
+    ],
+    "gelenk": [
+      -0.2194,
+      0.7296,
+      0.6932
+    ],
+    "unten": [
+      -0.0127,
+      0.7183,
+      0.719
+    ],
+    "oben": [
+      -0.4176,
+      0.6724,
+      0.6571
+    ],
+    "achse": [
+      -0.072,
+      0.9172,
+      0.3918
+    ],
+    "winkel": [
+      -108.0,
+      0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+      [
+        -0.0127,
+        0.7183,
+        0.719
+      ],
+      [
+        -0.1151,
+        0.7214,
+        0.7033
+      ],
+      [
+        -0.2175,
+        0.7172,
+        0.6877
+      ],
+      [
+        -0.3191,
+        0.7023,
+        0.6722
+      ],
+      [
+        -0.4176,
+        0.6724,
+        0.6571
+      ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0",
+    "art": "mono",
+    "glasZ0": 0.3693,
+    "glasY": [
+      0.886288,
+      -0.543971,
+      0.166279,
+      -0.260223,
+      -0.036104,
+      -0.85678
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "fanali_geo #370649",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 364,
-   "index0": 0,
-   "indizes": 1140
-  },
-  {
-   "name": "body_geo #370683",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 364,
-   "ecken": 1333,
-   "index0": 1140,
-   "indizes": 3354
-  },
-  {
-   "name": "L_front_wheel_geo #370474.002_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1697,
-   "ecken": 326,
-   "index0": 4494,
-   "indizes": 1200,
-   "achse": "vorn"
-  },
-  {
-   "name": "L_front_wheel_geo #370474.001_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2023,
-   "ecken": 326,
-   "index0": 5694,
-   "indizes": 1200,
-   "achse": "hinten"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2349,
-   "ecken": 966,
-   "index0": 6894,
-   "indizes": 5184
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 3315,
-   "ecken": 322,
-   "index0": 12078,
-   "indizes": 1728
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3185,
-  0.8516,
-  -0.0514
- ],
- "cockpitFov": 65.0,
- "cockpitNeig": 4.5,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

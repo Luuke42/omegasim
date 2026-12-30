@@ -13,12 +13,15 @@
   //   - Strategien (bei #npc-strategie = 'gemischt' ueber das Feld verteilt; Platz 0 bleibt 'ausgewogen'/Mittel fuer
   //     bitgleiche Einzelauto-Basis):
   //       ausgewogen  : Mittel -> Mittel/Weich, mittlere Stints, tankt Restbedarf + 14 % Reserve
-  //       aggressiv   : Weich -> Weich/Mittel (Undercut), kuerzere Stints, leichterer Tank -> kuerzere Stopps
-  //       ausdauer    : Hart -> Hart/Mittel (Overcut / 1-Stopp), lange Stints, vollerer Tank -> laengere Stopps
+  //       aggressiv   : Weich -> Weich/Mittel (Undercut), kuerzere Stints, leichterer Tank
+  //       ausdauer    : Hart -> Hart/Mittel (Overcut / 1-Stopp), lange Stints, vollerer Tank
   //       spritsparer : Mittel -> Hart, spart ~10 % Sprit, praezises Nachtanken (+8 % Reserve) -> kurze Endstopps
-  //   - Standzeit (npcBoxDauerMs): Basiszeit (Reifenwechsel oder Splash-and-Dash, skaliert mit ghostCfg.pitSek)
-  //     PLUS reine Tankzeit = nachfuellPct / PIT_FUEL_PER_SEC. Mehr getankter Sprit verlaengert die Standzeit also
-  //     direkt und spuerbar (z. B. +20 % ~ +0,9 s, +60 % ~ +2,7 s, +100 % ~ +4,5 s).
+  //   - Standzeit (npcBoxDauerMs): Reifenwechsel (PIT_TYRE_CHANGE_S, skaliert mit ghostCfg.pitSek / 5) und Tanken (nachfuellPct /
+  //     PIT_FUEL_PER_SEC) laufen GLEICHZEITIG wie beim Spieler, die laengere Arbeit zaehlt. BESTELLT (29.12.2026): "Vorschläge: nicht 1.1, aber
+  //     alle anderen unter 1.", darin 1.2 "Gleiche Zeitregel für alle. Beim Spieler laufen Tanken und Reifenwechsel gleichzeitig, bei echten
+  //     NPCs nacheinander. Dadurch steht ein NPC bei gleicher Arbeit länger." Die Tankmenge verlaengert den Stopp damit noch, wenn keine Reifen
+  //     gewechselt werden (+20 % ~ 0,9 s, +60 % ~ 2,7 s), mit neuen Reifen erst ab rund 88 %.
+  //   - 2.3 "Boxenstopps menschlicher": der Radwechsel streut wie beim Spieler, und selten klemmt eine Radmutter (npcReifenwechsel).
 
   const NPC_VERBRAUCH_STUFEN = { spieler: 1, weniger: 0.5, mehr: 1.5, aus: 0 };
   const NPC_BOX_BAND_WERK = [5, 9];   // Markup ghost-pit-min / ghost-pit-max und ghostCfg
@@ -37,7 +40,7 @@
   // Einzelauto-Messungen und bestehende Paritaetstests exakt ihre Grundlinie behalten.
   // v2.0.58: KEINE Strategie darf tempoFaktor > 1.000 tragen! Echte 1:50-Reifen haben ein festes
   // physikalisches Kurvenlimit (1,00); jeder Aufschlag darueber schiesst MAX- und schnelle NPCs
-  // aus normalen Kurven. Aggressiv gewinnt ueber weiche Reifen (1,00 statt 0,96/0,90) und kuerzere Stopps.
+  // aus normalen Kurven. Aggressiv gewinnt ueber weiche Reifen (1,00 statt 0,96/0,90).
   const NPC_STRATEGIEN = {
     ausgewogen:  { name: 'Ausgewogen',  mischungen: ['mittel', 'mittel', 'weich'], reifenMax: 0.70, reserve: 0.35,
                    tankReserve: 1.14, tankBasis: 85, maxStintTank: 88, minStintTank: 60, verbrauchsFaktor: 1.00, tempoFaktor: 1.000 },
@@ -358,19 +361,22 @@
     return Math.max(aktuell, Math.min(100, ziel));
   }
 
-  // Standzeit in Millisekunden: Basiszeit (Reifenwechsel oder kurzes Tanken) PLUS echte Tankzeit nach Fuel-Menge.
-  // So wirkt sich direkt aus, wie voll ein NPC tankt (z. B. +20 % Sprit = +0,9 s, +90 % Sprit = +4,1 s bei 22 %/s).
+  // Wie lange die Crew dieses Mal fuer die vier Raeder braucht (Sekunden bei Reglerstand 5): gestreut wie beim Spieler (pitTyreTarget), und
+  // selten klemmt eine Radmutter, so oft und so lange wie bei den virtuellen Gegnern (vfNpcBoxDienst, 60d-virtuell.js).
+  const NPC_KLEMMT_P = 0.07;
+  function npcReifenwechsel() {
+    const klemmt = Math.random() < NPC_KLEMMT_P;
+    return { s: Math.max(1.5, gaussian(PIT_TYRE_CHANGE_S, PIT_TYRE_CHANGE_SD)) * (klemmt ? 1.25 + 0.45 * Math.random() : 1), klemmt };
+  }
+  // Standzeit in Millisekunden: Raeder und Tanken laufen gleichzeitig wie beim Spieler, die laengere Arbeit zaehlt. Der Regler "Boxenstopp-Laenge"
+  // macht die Crew schneller oder langsamer (5 s = wie die des Spielers), die Pumpe laeuft immer gleich schnell.
   function npcBoxDauerMs(car, plan) {
     const basisRegler = Math.max(1, ghostCfg.pitSek || 5);
     if (!plan || !npcStrategieAktiv() || !npcVerbrauchAktiv(car)) {
       return Math.round(basisRegler * 1000);
     }
-    const basisSek = plan.reifenWechsel
-      ? Math.max(1.8, basisRegler * 0.65)
-      : Math.max(1.2, basisRegler * 0.25);
-    const pumpRate = (typeof PIT_FUEL_PER_SEC === 'number' && PIT_FUEL_PER_SEC > 0) ? PIT_FUEL_PER_SEC : 22;
-    const tankSek = Math.max(0, plan.nachfuellPct || 0) / pumpRate;
-    return Math.round((basisSek + tankSek) * 1000);
+    const handSek = plan.reifenWechsel ? (plan.reifenS > 0 ? plan.reifenS : PIT_TYRE_CHANGE_S * basisRegler / 5) : 1.2;
+    return Math.round(Math.max(handSek, Math.max(0, plan.nachfuellPct || 0) / PIT_FUEL_PER_SEC) * 1000);
   }
 
   // Vollstaendiger Boxenstopp-Plan eines NPCs (berechnet beim Ansetzen des Stopps).
@@ -395,8 +401,14 @@
       tankVor,
       tankZiel,
       nachfuellPct,
+      reifenS: 0,
+      klemmt: false,
       dauerMs: 0,
     };
+    if (reifenWechsel && npcStrategieAktiv() && npcVerbrauchAktiv(car)) {
+      const r4 = npcReifenwechsel();
+      plan.reifenS = r4.s * Math.max(1, ghostCfg.pitSek || 5) / 5; plan.klemmt = r4.klemmt;
+    }
     plan.dauerMs = npcBoxDauerMs(car, plan);
     return plan;
   }

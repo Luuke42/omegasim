@@ -169,6 +169,7 @@
     if (typeof optInfoOffen === 'function' && optInfoOffen()) { optInfoSchliessen(); return true; }
     // v1.4.33: Kreis schliesst das Setup-Fenster (98i-setup.js) und bleibt in der Garage.
     if (typeof setupFensterOffen === 'function' && setupFensterOffen()) { setupSchliessen(); return true; }
+    if (typeof dvAuswahlOffen === 'function' && dvAuswahlOffen()) { dvAuswahlSchliessen(); return true; }
     if (typeof kiFensterOffen === 'function' && kiFensterOffen()) { kiSchliessen(); return true; }
     if (typeof showFensterOffen === 'function' && showFensterOffen()) { showSchliessen(); return true; }
     if (typeof karFensterOffen === 'function' && karFensterOffen()) { karSchliessen(); return true; }
@@ -190,6 +191,7 @@
     const lb = $('lb-wrap');
     if (lb && lb.classList.contains('on') && $('lb-close')) { $('lb-close').click(); return true; }
     if (typeof streckenbildOffen === 'function' && streckenbildOffen()) { streckenbildZu(); return true; }
+    if (typeof menuNavAbwaehlen === 'function' && menuNavAbwaehlen()) return true;
     if (typeof menuNavGarageZurueck === 'function' && menuNavGarageZurueck()) return true;
     const tab = kAktiverTab();
     // Eine Community-Strecke (v0.9.49) geht zurueck in ihre Liste, nicht auf die Kacheln.
@@ -478,7 +480,7 @@
       if (typeof im !== 'undefined' && im && im.an) {
         inRaum = true;
         const fest = !!(im.raum && im.raum.fest);
-        const rName = fest ? t(im.raum.rname || 'Tägliches Training') : (im.code || '');
+        const rName = fest ? (typeof imFestRaumName === 'function' ? imFestRaumName(im.raum) : t(im.raum.rname || 'Tägliches Training')) : (im.code || '');
         const host = typeof imIstHost === 'function' && imIstHost();
         text = (host ? t('Host:') : t('Raum:')) + ' ' + rName;
       } else if (mpAppHost.laeuft) {

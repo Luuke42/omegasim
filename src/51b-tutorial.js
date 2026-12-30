@@ -383,15 +383,13 @@
   // Fahrgefuehl, Motorklang und Boxeneinstellungen werden vorher gesichert und am Ende oder beim
   // Abbruch wiederhergestellt.
   //
-  // STIMME: Piper de_DE-kerstin-low (tools/voice_tutorial.py, audio/tutorial.json). Fuer Englisch
-  // und Spanisch gibt es ohne neuen Download keine Piper-Frauenstimme: dort spricht
-  // speechSynthesis den uebersetzten Text (falls das Geraet eine Stimme hat), sonst bleibt es
-  // beim Text. Fehlt ein Clip, steht der Text so lange da, wie man zum Lesen braucht.
+  // STIMME (seit v2.1.21): eine freundliche Frauenstimme fuer Deutsch und Englisch, Computerstimme wie alle Ansagen
+  // (tools/stimme.py tutorial, audio/tutorial.json). Spanisch: speechSynthesis liest den uebersetzten Text (falls das Geraet
+  // eine Stimme hat), sonst bleibt es beim Text. Fehlt ein Clip, steht der Text so lange da, wie man zum Lesen braucht.
 
-  // Wortlaut der Clips, derselbe wie TEXTE in tools/voice_tutorial.py (der Selbsttest vergleicht).
-  // Das ist der ANZEIGETEXT. Piper bekommt einen eigenen Sprechtext (SPRECH im Werkzeug, "sprech" im
-  // Manifest) mit Lautschreibung fuer englische Woerter. GEMELDET: "'Tutorial / App' wird deutsch
-  // ausgesprochen. Nimm dann lieber deutsche Begriffe 'Einfuehrung' und 'Aepp'."
+  // Wortlaut der Clips, derselbe wie "text" in audio/tutorial.json (der Selbsttest vergleicht).
+  // Das ist der ANZEIGETEXT. Wo die Stimme englische Woerter falsch laese, steht im Manifest daneben ein eigener Sprechtext
+  // ("sprech"). GEMELDET: "'Tutorial / App' wird deutsch ausgesprochen. Nimm dann lieber deutsche Begriffe 'Einfuehrung' und 'Aepp'."
   const TUT_SPRUCH = {
     // v1.7.38 BESTELLT: "Für die Einführung brauchst du ein verbundenes *Carrera Hybrid* Auto und einen Controller ..."
     voraussetzung: 'Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. Ich warte, bis beides bereit ist.',
@@ -409,7 +407,7 @@
     box_erklaerung: 'Zeit für einen Boxenstopp. Gleich erscheinen Tasten auf dem Schirm. Drückst du sie schnell und richtig, ist die Crew schneller.',
     box: 'Tippe jetzt die Boxenstopp-Taste und halte an.',
     box_fertig: 'Die Regenreifen sind drauf. Fahr weiter.',
-    motor: 'Der Motorsound wird nun geändert zu Ford Mustang.',
+    motor: 'Der Motorsound wird nun geändert zu FMC Stallion.',
     garage: 'Im Garagenmenü passt du den Motorsound für jedes Auto einzeln an.',
     optionen: 'Ansagen, Tastenbelegung, Fahrverhalten und vieles mehr stellst du im Optionenmenü ein.',
     abschluss: 'Du hast die Einführung abgeschlossen. Herzlich willkommen bei OmegaSim!',
@@ -461,7 +459,7 @@
     // "nach X Sekunden": 20 s Arcade ab Beginn des Schritts (der Clip zaehlt mit).
     { id: 'arcade', titel: 'Fahrgefühl: Arcade', clip: 'arcade', min: 20, modus: 'bahn' },
     { id: 'arcade_boden', titel: 'Fahrgefühl: Arcade', clip: 'arcade_boden', min: 20, modus: 'boden' },
-    { id: 'pacejka', titel: 'Fahrgefühl: Pacejka', clip: 'pacejka', vorher: 'pacejka' },
+    { id: 'pacejka', titel: 'Fahrgefühl: Sport', clip: 'pacejka', vorher: 'pacejka' },
     { id: 'beschleunigung', titel: 'Beschleunigung', clip: 'beschleunigung', min: 6 },
     { id: 'untersteuern', titel: 'Untersteuern', clip: 'untersteuern', min: 10 },
     // Rueckwaertsgang, wie er mit den Einstellungen der Einfuehrung (Pacejka, Automatik) geht:
@@ -509,7 +507,7 @@
   // ein Stopp statt zwei, dafuer Rueckwaertsgang und Handschaltung: weiter hoechstens 4 min.
   const TUT_MAX_S = 240;
   const TUT_SCHWELLE = 0.5;      // Gas, Bremse, Lenkausschlag
-  // Ziel des Motorklang-Schritts. Die Ansage sagt "Ford Mustang"; steht schon der Mustang v2
+  // Ziel des Motorklang-Schritts. Die Ansage sagt "FMC Stallion" (bis v2.1.22 "Ford Mustang"); steht schon der Mustang v2
   // drin, wird es der andere Mustang.
   const TUT_MOTOR = 'mustang2v';
   const TUT_MOTOR_ERSATZ = 'mustang';
@@ -547,7 +545,7 @@
     if (p && typeof padNativ === 'function') p = padNativ(p);
     return p || null;
   }
-  let tutVoiceGain = null, tutQuelle = null;
+  let tutVoiceGain = null, tutQuelle = null, tutLauter = null;
   const tutBuffers = new Map();
   // v1.7.28 BESTELLT: "add voice recordings for the tutorial but not guided setup". Die Clips der virtuellen Fuehrung
   // (Karten von K_VIRTUELL, Feld ton) und der Probefahrt (VF_TUT_SCHRITTE, 60d-virtuell.js). Wortlaut = Kartentext.
@@ -568,7 +566,7 @@
         }
         if (!audioCtx && typeof initEngineSound === 'function') initEngineSound();
         if (!audioCtx) return;
-        // Sprache der Clips: de (Kerstin) oder en (falls vorhanden). Wechselt die Sprache,
+        // Sprache der Clips: de oder en (falls vorhanden). Wechselt die Sprache,
         // werden die alten Puffer verworfen und die neuen geladen.
         const sp = (lang === 'en') ? 'en' : 'de';
         if (tutSprache !== sp) { tutBuffers.clear(); tutSprache = sp; }
@@ -598,7 +596,7 @@
     if (tutQuelle) {
       tutQuelle.onended = null;
       try { tutQuelle.stop(); } catch (e) { /* schon aus */ }
-      tutQuelle = null;
+      tutQuelle = null; if (tutLauter) { tutLauter(); tutLauter = null; }
     }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ohne Sprachausgabe */ }
   }
@@ -613,12 +611,12 @@
         tutVoiceGain.gain.value = 1.0;
         tutVoiceGain.connect(tonZiel('ui'));
       }
-      const q = audioCtx.createBufferSource();
+      const q = audioCtx.createBufferSource(), auf = stimmeSenken();   // Motor leiser, solange gesprochen wird (80m)
       q.buffer = buf;
       q.connect(tutVoiceGain);
-      q.onended = () => { if (tutQuelle === q) { tutQuelle = null; tutClipFertig(); } };
+      q.onended = () => { auf(); if (tutQuelle === q) { tutQuelle = null; tutLauter = null; tutClipFertig(); } };
       q.start(audioCtx.currentTime + 0.02);
-      tutQuelle = q;
+      tutQuelle = q; tutLauter = auf;
       return buf.duration + 0.02;
     } catch (e) { return null; }
   }
@@ -638,7 +636,7 @@
         if (d !== null) return d;
       }
       // Deutsch ohne Clip bleibt still wie bis 1.3.92 (der Text steht da): die Geraetestimme las den
-      // deutschen Satz sonst mit en-US-Stimme oder mit einer ganz anderen Stimme als Kerstin vor.
+      // deutschen Satz sonst mit en-US-Stimme oder mit einer ganz anderen Stimme als die Aufnahmen vor.
       if (lang === 'de') return tutLesedauer(de);
     }
     // EN ohne Clip / ES: Geraetestimme, eine weibliche, wenn sie sich am Namen erkennen laesst.

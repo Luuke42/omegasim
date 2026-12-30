@@ -157,6 +157,7 @@
 
     const bahn = simBahn(tiles);
     const uhrStart = rennZeitJetzt();
+    if (typeof npcRennZaehlerNeu === 'function') npcRennZaehlerNeu();
     simState = {
       tiles, bahn, runden, doppelt, geliehen,
       // Die eigene Uhr der Simulation. Sie laeuft mit der Wandzeit, bei doppelter
@@ -319,7 +320,12 @@
         // "deliberately UNSIGNED" steht dort genau deshalb als Gegensatz dazu) - das
         // Vorzeichen bleibt jetzt erhalten.
         const v = g.engine.state.speedKmh || 0;
-        a.s += simEinheitenProSek(v) * dt;
+        // v2.1.35: INNEN IST DER WEG KUERZER. a.s zaehlt auf der Mittellinie; wer in der Kurve innen liegt, kommt darauf
+        // bei gleichem Tempo schneller voran. Ohne das war es in der Simulation gleich, auf welcher Seite einer angreift,
+        // auf der Bahn entscheidet es das Manoever. Derselbe Versatz wie im Ueberholplan (UEB_HUB, 6,5 cm neben der
+        // Mitte bei vollem Ausschlag, 90a2-npc-ueberholplan.js): wie weit ein echtes Auto wirklich geht, meldet es nicht.
+        const teil = a.kachel === undefined || a.kachel === null ? null : st.tiles[a.kachel];
+        a.s += simEinheitenProSek(v) * dt / (teil ? spurWeg(teil.type, g.querSoll || 0, UEB_HUB) : 1);
         // Rueckwaerts ueber die Ziellinie: KEINE Runde abziehen, nur den Weg im Kreis
         // halten. Eine "negative Runde" ist keine Groesse, die diese App irgendwo
         // fuehrt - eine Rueckwaertsfahrt ueber die Linie waere ohnehin ein Sonderfall,
@@ -470,6 +476,7 @@
         if (beruehrt) {
           if (!st.kontaktAn[key] && st.uhr - (st.kontaktSeit[key] || -1e9) > SIM_KONTAKT_SPERRE_MS) {
             st.kontakte++;
+            if (typeof npcRennZaehler === 'object') npcRennZaehler.beruehrungen++;
             st.kontaktSeit[key] = st.uhr;
             // Die engste gemessene Lage mitfuehren - sie sagt, WIE dicht es war.
             if (dl < st.kontaktEngst) st.kontaktEngst = dl;

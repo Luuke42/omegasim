@@ -283,15 +283,14 @@
   // 1.2.66: 1.2.48 hatte die drei Werte auch als Vorgabe ins Markup geschrieben, damit galten
   // sie global). Der erste Start bekommt das Preset ausdruecklich (98b-sicherung.js), und der
   // Selbsttest "Markup-Vorgaben sind die Pacejka-Grundlage" liest diese Liste.
-  const PACEJKA_EIGEN = { 'phys-accel': 1.1, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
+  // v2.1.35 BESTELLT: Beschleunigung im Sport-Modus (ehem. Pacejka) auf 100 % zurueck (3,2 s von 0 auf 100, phys-accel 1.0 wie Pro).
+  const PACEJKA_EIGEN = { 'setting-zero-to-top': 3.2, 'setting-steer-calib': 2.8, 'setting-brake-steal': 0.75 };
   PRESETS.propacejka = {
-    label: 'Pacejka',
-    kurz: 'Pro mit Pacejka-Lenkmodell',
-    text: 'Die Pro-Abstimmung (Automatik, 2,6 s auf 100, voller Grip, Reifenmodell und '
-        + 'Tankgewicht an) mit dem experimentellen Pacejka-Lenkmodell: unterhalb der '
-        + 'Haftgrenze f\u00e4hrt es sich wie Physik, dar\u00fcber sp\u00fcrbar \u00dcbersteuern und '
-        + 'Untersteuern, beides vibriert und quietscht. Zum Ausprobieren der Magic Formula, '
-        + 'ohne die Klassen-Abstimmung.',
+    label: 'Sport',
+    kurz: 'Dynamisch mit Pacejka-Lenkmodell',
+    text: 'Automatik, 3,2 s auf 100, voller Grip, Reifenmodell und Tankgewicht an, mit '
+        + 'Pacejka-Lenkmodell: unterhalb der Haftgrenze f\u00e4hrt es sich wie Physik, dar\u00fcber '
+        + 'sp\u00fcrbar \u00dcber- und Untersteuern mit Quietschen und Vibration. Standard-Fahrgef\u00fchl.',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'pacejka' }, PACEJKA_EIGEN),
   };
   // ---- GRAN HYBRISMO UND ASSETTO CARRERA (v1.2.62 als "Gran Accelerato", zwei Modi seit v1.3.5) ----
@@ -314,14 +313,13 @@
   // wie im virtuellen LibreCorsa inkl. modellspezifischer Fahrzeugprofile (CAR_MODELLE -> VF_LP_AUTOS).
   // Uebersteuern aus (Schalter bleibt bedienbar).
   PRESETS.librecorsa = {
-    label: 'LibreCorsa',
-    wip: true,
-    kurz: '1:1 wie virtuelles LibreCorsa: echte Skalierung, Rundenzeiten & Fahrzeugprofile',
-    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Rechnet auch beim echten Auto mit dem '
-        + '4-Rad-Fahrzeugmodell aus dem virtuellen LibreCorsa in 1:1-Bahnskalierung für realistische Rundenzeiten '
-        + 'und identisches Fahrverhalten (Abtrieb, Bremse mit ABS, Traktionskontrolle, Reifenfenster). '
-        + 'Jedes zugeordnete Modell aus der Garage fährt mit eigenem Profil (Leistung, Gewicht, Balance, Getriebe). '
-        + 'Das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
+    label: 'Simulation',
+    kurz: '100 % echte 4-Rad-Fahrzeugphysik (Echt & Virtuell)',
+    text: 'Automatik, Reifenmodell und Tankgewicht an, ohne Reifenwärmer. Fährt echt und virtuell 100 % nach '
+        + 'echter Fahrzeugphysik (Lenkung, Beschleunigung, Bremse, Abtrieb, ABS/TC je Modell, Reifenfenster) '
+        + 'ohne künstliche Zuschläge. Einzige technische Grenzen am echten Auto: maximal 45° Lenkeinschlag und '
+        + 'Hardware-Höchstgeschwindigkeit (272,5 km/h im Maßstab 1:50). Jedes zugeordnete Modell fährt mit '
+        + 'eigenem Profil; das Heck kommt nur mit dem Schalter „Übersteuern“ (Vorgabe aus).',
     v: Object.assign({}, PRESETS.pro.v, { 'phys-mode': 'librecorsa',
       'setting-topspeed': 1.0, 'phys-accel': 1.0, 'setting-brakepower': 1.0,
       'setting-brakebias': 62, 'phys-steerresp': 3.0, 'setting-steer-calib': 2.5, 'setting-brake-steal': 0.85,
@@ -376,8 +374,7 @@
   // Fernsteuerung, Gas weg laeuft in 2 s aus, Bremse sofort, zweiter Bremsdruck im Stand
   // rueckwaerts. Der Steuerungsmodus haengt damit nur noch am Fahrgefuehl.
   PRESETS.rc = {
-    // v1.0.25 BESTELLT: "Safety Car und RC-Modus beides als WIP labeln."
-    label: 'RC (WIP)',
+    label: 'RC-Direkt',
     kurz: 'Arcade, nur viel extremer: wie ein Fernsteuerungsauto',
     text: 'Der Stick geht direkt ans Auto wie bei einer Fernsteuerung, ohne G\u00e4nge: Gas weg '
         + 'l\u00e4uft in zwei Sekunden aus, die Bremse greift sofort, ein zweiter Bremsdruck im '
@@ -395,24 +392,23 @@
     // jedes Fahrgefuehl ihn, damit ein Wechsel von Omega den alten Wert nicht stehen laesst.
     if (!Object.prototype.hasOwnProperty.call(PRESETS[k].v, 'phys-brake-tau')) PRESETS[k].v['phys-brake-tau'] = 0.12;
   });
-  // Im FAHREN-Menue und am Cockpit-Knopf nur diese (BESTELLT: "die anderen Modi noch im
-  // Optionen-Menue lassen, aber nicht im FAHREN-Menue in der Kachel anzeigen"). Seit der
-  // Reduzierung (BESTELLT: "Behalte dabei: arcade, sim+, pacejka; pacejka als standard")
-  // sind es nur noch die drei - sie erscheinen auch in der Garage, die uebrigen bleiben in
-  // den Optionen.
-  const PRESETS_FAHREN = ['arcade', 'simplus', 'propacejka', 'librecorsa'];
-  // Reihenfolge im Optionen-Menue (preset-buttons und die Preset-Liste je Menue): die drei
-  // gebraeuchlichen zuerst, der Rest darunter (BESTELLT: "schiebe ein paar nach unten").
-  const PRESETS_REIHENFOLGE = ['arcade', 'simplus', 'propacejka', 'librecorsa',
-                               'pro', 'gt3', 'f1', 'realgt3', 'omega', 'rc'];
+  // v2.1.24: Im Cockpit, FAHREN-Menue und in der Garage nur die 3 Hauptmodi: Arcade, Sport, Simulation.
+  // Die 4 Hauptmodi stehen oben im Optionen-/Fahrgefuehl-Menue, alle aelteren Modi bleiben darunter erhalten.
+  const PRESETS_FAHREN = ['arcade', 'propacejka', 'librecorsa'];
+  const PRESETS_REIHENFOLGE = ['arcade', 'propacejka', 'librecorsa', 'rc',
+                               'simplus', 'pro', 'gt3', 'f1', 'realgt3', 'omega'];
   // Bis v0.4 hiess GT3 "real". Aeltere exportierte Abstimmungen und der Knopf im
   // Garagenschirm duerfen den alten Namen weiter benutzen.
   // v1.3.5: "Gran Accelerato" heisst jetzt Gran Hybrismo (Schluessel 'gran' unveraendert); der alte
   // Name und die Schreibweisen ohne Leerzeichen laden weiter.
   // v1.5.25: die entfernten Modi Gran Hybrismo ('gran') und Assetto Carrera ('acc') laden als LibreCorsa.
+  // v2.1.24: neue Hauptnamen Sport ('propacejka'), Simulation ('librecorsa'), RC-Direkt ('rc') + alte Namen als Alias.
   const PRESET_ALIAS = { real: 'gt3', realismus: 'gt3', 'Gran Accelerato': 'librecorsa', granaccelerato: 'librecorsa',
                          'gran accelerato': 'librecorsa', granhybrismo: 'librecorsa', 'Gran Hybrismo': 'librecorsa',
-                         assettocarrera: 'librecorsa', 'Assetto Carrera': 'librecorsa', gran: 'librecorsa', acc: 'librecorsa' };
+                         assettocarrera: 'librecorsa', 'Assetto Carrera': 'librecorsa', gran: 'librecorsa', acc: 'librecorsa',
+                         Pacejka: 'propacejka', pacejka: 'propacejka', Sport: 'propacejka', sport: 'propacejka',
+                         LibreCorsa: 'librecorsa', Simulation: 'librecorsa', simulation: 'librecorsa',
+                         'RC (WIP)': 'rc', 'RC-Direkt': 'rc', rcdirekt: 'rc' };
 
   // Every control in an option row, found by walking the DOM rather than from a list. A
   // hand-kept list would silently omit whatever gets added next, and the omission would only

@@ -33,6 +33,7 @@ ALTE_IDS = ['oval', 'schlange', 'kehre', 'weitblick']
 NEU_NACH_S = 6 * 3600
 MODI = ['hotlap', 'rennen']
 PRESETS = ['pro', 'arcade']
+EXTRA_PRESETS = {'propacejka', 'librecorsa'}
 FELDER = ('zeit_ms', 'auto', 'fahrer', 'geraet', 'zeitpunkt', 'runden', 'runden_ms')
 MAX = 500
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -69,8 +70,19 @@ def kennungen():
     return ids
 
 
+def tag_anonym(wert):
+    s = str(wert or '').strip()
+    m = re.match(r'^(\d{4}-\d{2}-\d{2})', s)
+    return m.group(1) if m else ''
+
+
 def eintrag(j):
-    zeiten = [{k: z.get(k) for k in FELDER} for z in (j.get('zeiten') or [])][:MAX]
+    zeiten = []
+    for z in (j.get('zeiten') or [])[:MAX]:
+        row = {k: z.get(k) for k in FELDER}
+        if row.get('zeitpunkt'):
+            row['zeitpunkt'] = tag_anonym(row['zeitpunkt'])
+        zeiten.append(row)
     return {'anzahl': j.get('anzahl', len(zeiten)), 'zeiten': zeiten}
 
 
@@ -78,10 +90,19 @@ def main():
     ids = kennungen()
     listen = {'%s|%s|%s' % (i, m, p): {'anzahl': 0, 'zeiten': []} for i in ids for m in MODI for p in PRESETS}
     j = holen({'alle': 1})
+    id_set = set(ids)
     if isinstance(j.get('listen'), dict):
         for schl, l in j['listen'].items():
-            # v1.6.56: virtuelle Listen (Schluessel mit '|v') nur, wenn es Zeiten gibt
-            if schl in listen or (schl.endswith('|v') and schl[:-2] in listen):
+            # v1.6.56: virtuelle Listen (Schluessel mit '|v') und neue Presets (propacejka/librecorsa) nur, wenn es Zeiten gibt
+            parts = schl.split('|')
+            bekannt_extra = (
+                len(parts) in (3, 4)
+                and parts[0] in id_set
+                and parts[1] in MODI
+                and parts[2] in EXTRA_PRESETS
+                and (len(parts) == 3 or parts[3] == 'v')
+            )
+            if schl in listen or (schl.endswith('|v') and schl[:-2] in listen) or bekannt_extra:
                 listen[schl] = eintrag(l)
     else:
         print('Apps Script kennt alle=1 noch nicht - vier alte Strecken einzeln')

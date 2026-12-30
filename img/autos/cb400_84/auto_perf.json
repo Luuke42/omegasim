@@ -1,0 +1,482 @@
+{
+ "name": "Murasama CB400 (1984)",
+ "kennung": "cb400_84",
+ "motorrad": true,
+ "moto": {
+  "rakeDeg": 26.0,
+  "steerHead": [
+   -0.0,
+   0.8385,
+   0.4202
+  ],
+  "frontAxle": [
+   0.0,
+   0.3318,
+   0.7131
+  ],
+  "rearAxle": [
+   0.0,
+   0.3314,
+   -0.677
+  ],
+  "pelvisPivot": [
+   -0.0,
+   0.892,
+   -0.268
+  ],
+  "torsoPivot": [
+   -0.0,
+   0.984,
+   -0.2487
+  ],
+  "neckPivot": [
+   -0.0,
+   1.3412,
+   -0.102
+  ],
+  "hipL": [
+   0.0911,
+   0.8975,
+   -0.2701
+  ],
+  "hipR": [
+   -0.0911,
+   0.8975,
+   -0.2701
+  ],
+  "shoulderL": [
+   0.1556,
+   1.3411,
+   -0.0901
+  ],
+  "elbowL": [
+   0.3077,
+   1.1327,
+   -0.0031
+  ],
+  "wristL": [
+   0.308,
+   1.045,
+   0.221
+  ],
+  "shoulderR": [
+   -0.1556,
+   1.3411,
+   -0.0901
+  ],
+  "elbowR": [
+   -0.3077,
+   1.1327,
+   -0.0031
+  ],
+  "wristR": [
+   -0.308,
+   1.045,
+   0.221
+  ],
+  "forkParts": [
+   "CB400_FrontFork_Paint",
+   "CB400_FrontFork_Chrome",
+   "CB400_FrontFork_Metal",
+   "CB400_FrontFork_Headlight",
+   "CB400_FrontFork_HeadlightGlass"
+  ],
+  "frontWheel": "CB400_Wheel_F",
+  "rearWheel": "CB400_Wheel_R",
+  "pelvisPart": "Rider_Pelvis",
+  "torsoPart": "Rider_Torso",
+  "headPart": "Rider_Head",
+  "legLPart": "Rider_Leg_L",
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
+ },
+ "quelle": "1984er CB400N Euro-Umbau in Blender 5.3 (tools/blender_cb400_84.py) auf Basis von Alex.Ka. (Sketchfab f121301624174b179ca4d50158797b03, CC BY 4.0) & asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0), markenfrei",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schritt": 32,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.0,
+    0.935,
+    0.595,
+    0.095
+   ]
+  ],
+  "rueck": [
+   [
+    0.0,
+    0.77,
+    -1.02,
+    0.075
+   ]
+  ],
+  "brems": [
+   [
+    0.0,
+    0.77,
+    -1.02,
+    0.105
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.25,
+  "hoch": 1.22
+ },
+ "glas": {
+  "alpha": 0.2,
+  "tint": [
+   0.85,
+   0.9,
+   0.95
+  ],
+  "glanz": 0.95
+ },
+ "physik": {
+  "masse": 250.5,
+  "schwerpunktHoehe": 0.56,
+  "radstand": 1.39,
+  "a": 0.695,
+  "b": 0.695,
+  "vorderachse": 0.7131,
+  "hinterachse": -0.677,
+  "laenge": 2.085,
+  "breite": 0.745,
+  "hoehe": 1.54,
+  "massenVerteilung": 0.49,
+  "lenkGrad": 28.0,
+  "bremsVorn": 0.78,
+  "cx": 0.58,
+  "stirnflaeche": 0.68,
+  "auftriebVorn": 0.0,
+  "auftriebHinten": 0.0,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 1200.0,
+  "begrenzer": 11000.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3318,
+    "breite": 0.104,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.32
+   },
+   "hinten": {
+    "radius": 0.3314,
+    "breite": 0.132,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.36
+   }
+  },
+  "gefedert": 222.0,
+  "feder": {
+   "vorn": {
+    "k": 18500.0,
+    "druck": 1400.0,
+    "zug": 2100.0,
+    "weg": 0.11,
+    "stab": 0.0
+   },
+   "hinten": {
+    "k": 24000.0,
+    "druck": 1800.0,
+    "zug": 2600.0,
+    "weg": 0.095,
+    "stab": 0.0
+   }
+  }
+ },
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "cb400_rot.webp",
+  "neutral": "cb400_rot.webp",
+  "list": [
+   {
+    "id": "rot",
+    "name": "Monza Rot / Weiß",
+    "tex": "cb400_rot.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "schwarz",
+    "name": "Jet Schwarz / Gold",
+    "tex": "cb400_schwarz.webp",
+    "vorschau": "vorschau_schwarz.webp"
+   },
+   {
+    "id": "racing",
+    "name": "Endurance #40 (Weiß / Blau / Rot)",
+    "tex": "cb400_racing.webp",
+    "vorschau": "vorschau_racing.webp"
+   }
+  ]
+ },
+ "steckbrief": {
+  "jahr": 1984,
+  "klasse": "Rennmotorrad / Classic Sport",
+  "motor": "395 cm³ R2 360° luftgekühlt, 43 PS @ 9.500/min",
+  "antrieb": "Kette · 6-Gang · 175 kg",
+  "gewicht": "175 kg (+ Fahrer)",
+  "charakter": "1984er Euro-Sportmotorrad mit 5-Doppelspeichen-Comstar-Alus, Doppelscheibe, 2-in-2-Megaphonen & aktivem Hanging-Off-Fahrer"
+ },
+ "vr_eye": [
+  0.0,
+  1.4988,
+  0.0774
+ ],
+ "cockpitFov": 72,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "CB400_FrontFork_Chrome",
+  "CB400_FrontFork_Metal"
+ ],
+ "ecken": 39086,
+ "indizes": 136107,
+ "indexAb": 547204,
+ "teile": [
+  {
+   "name": "CB400_Chassis_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "cb400_rot.webp",
+   "ecke0": 0,
+   "ecken": 770,
+   "index0": 0,
+   "indizes": 3678
+  },
+  {
+   "name": "CB400_Chassis_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 770,
+   "ecken": 5490,
+   "index0": 3678,
+   "indizes": 18549
+  },
+  {
+   "name": "CB400_Chassis_Engine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 6260,
+   "ecken": 4112,
+   "index0": 22227,
+   "indizes": 15147
+  },
+  {
+   "name": "CB400_Chassis_Seat",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 10372,
+   "ecken": 1247,
+   "index0": 37374,
+   "indizes": 5610
+  },
+  {
+   "name": "CB400_Taillight",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 11619,
+   "ecken": 116,
+   "index0": 42984,
+   "indizes": 396,
+   "licht": "rueck"
+  },
+  {
+   "name": "CB400_FrontFork_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "cb400_rot.webp",
+   "ecke0": 11735,
+   "ecken": 96,
+   "index0": 43380,
+   "indizes": 432
+  },
+  {
+   "name": "CB400_FrontFork_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 11831,
+   "ecken": 3150,
+   "index0": 43812,
+   "indizes": 12705
+  },
+  {
+   "name": "CB400_FrontFork_Metal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 14981,
+   "ecken": 3416,
+   "index0": 56517,
+   "indizes": 12648
+  },
+  {
+   "name": "CB400_FrontFork_Headlight",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 18397,
+   "ecken": 80,
+   "index0": 69165,
+   "indizes": 360,
+   "licht": "front"
+  },
+  {
+   "name": "CB400_FrontFork_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "cb400_glass.webp",
+   "ecke0": 18477,
+   "ecken": 80,
+   "index0": 69525,
+   "indizes": 360
+  },
+  {
+   "name": "CB400_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 18557,
+   "ecken": 5650,
+   "index0": 69885,
+   "indizes": 14406
+  },
+  {
+   "name": "CB400_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_metal.webp",
+   "ecke0": 24207,
+   "ecken": 5655,
+   "index0": 84291,
+   "indizes": 14184
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 29862,
+   "ecken": 182,
+   "index0": 98475,
+   "indizes": 528
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 30044,
+   "ecken": 1137,
+   "index0": 99003,
+   "indizes": 4338
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 31181,
+   "ecken": 1261,
+   "index0": 103341,
+   "indizes": 4878
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 32442,
+   "ecken": 2039,
+   "index0": 108219,
+   "indizes": 8253
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 34481,
+   "ecken": 2215,
+   "index0": 116472,
+   "indizes": 8853
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 36696,
+   "ecken": 291,
+   "index0": 125325,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 36987,
+   "ecken": 905,
+   "index0": 126669,
+   "indizes": 4005
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 37892,
+   "ecken": 277,
+   "index0": 130674,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cb400_rider.webp",
+   "ecke0": 38169,
+   "ecken": 917,
+   "index0": 131958,
+   "indizes": 4149
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0029163509607315063,
+   0.8253683589864522,
+   -0.017638981342315674,
+   1.4591853070070641e-05,
+   2.5194912199736476e-05,
+   3.2327191293499715e-05
+  ],
+  "uv": [
+   0.5014531314373016,
+   0.49581241607666016,
+   1.5184389215897141e-05,
+   1.510093780179032e-05
+  ]
+ }
+}

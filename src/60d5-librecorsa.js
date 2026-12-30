@@ -60,8 +60,8 @@
     kW: 408, motor: 'grund', antrieb: 'rwd', splitV: 0, jMot: 0.115, wirk: 0.93, schlepp: 105,
     gaenge: [104, 143, 180, 216, 252, 288], rueck: 62, sUp: 0.030, sDown: 0.050, tauAuf: 0.065,
     vorspann: 95, sperrZug: 0.40, sperrSchub: 0.30,
-    // Bremse: groesste Verzoegerung der Anlage in g, Anteil vorn
-    bremsG: 2.35, bremsV: 0.665,
+    // Bremse: groesste Verzoegerung der Anlage in g, Anteil vorn; serienmaessige Fahrhilfen (v2.1.24)
+    bremsG: 2.35, bremsV: 0.665, hatAbs: true, hatTc: true,
     lenk: 20, lenkTempo: 1,
   };
   // ---- Bauarten: was ein Front-, Mittel- und Heckmotor-GT3 anders macht ------------------------------------------------
@@ -73,24 +73,25 @@
     mitte: { iz: 1800, vorn: 0.440, motor: 'v10', h: 0.415, alH: 5.0, sV: 62e3, sH: 44e3, sperrSchub: 0.18, lenkTempo: 1.08, einlV: 0.25, tauAuf: 0.075 },
     // Heckmotor: 60 % der Last auf den Antriebsraedern: Traktion, leichte Vorderachse, dreht beim Lupfen ein.
     heck: { iz: 1990, vorn: 0.405, motor: 'boxer', h: 0.425, fzH: 4000, alH: 5.2, sV: 58e3, sH: 48e3, sperrSchub: 0.24, sperrZug: 0.44, tauAuf: 0.060 },
-    // Formel-Rennwagen (2026er F1): 798 kg, 720+ kW, 8-Gang nahtlos (18 ms), massiver Abtrieb, Carbonbremsen.
+    // Formel-Rennwagen (2026er F1): 798 kg, 720+ kW, 8-Gang nahtlos (18 ms), massiver Abtrieb, Carbonbremsen, per Reglement ohne ABS/TC.
     formel: {
       m: 798, iz: 1220, ix: 280, iy: 1180, vorn: 0.455, h: 0.27, spurV: 1.66, spurH: 1.60,
       rV: 0.360, rH: 0.360, jV: 1.05, jH: 1.25, mRad: 26, fzV: 1900, fzH: 2250, hubMax: 0.035,
       kV: 380e3, kH: 400e3, sV: 165e3, sH: 145e3, dV: 10500, dH: 11200, anti: 0.45, rzV: 0.04, rzH: 0.06,
       ca: 4.20, caH0: 0.050, cwA: 1.12, nickV: 8.5, nickH: 3.0,
-      muV: 2.15, muH: 2.48, muLV: 1.88, muLH: 1.92, last: 0.12, alV: 6.2, alH: 4.8, kaV: 0.092, kaH: 0.090,
+      muV: 2.15, muH: 2.48, muLV: 1.88, muLH: 1.92, last: 0.12, alV: 6.2, alH: 4.8, kaV: 0.096, kaH: 0.102,
+      abH: 0.16, wH: 6.2,
       kW: 720, motor: 'v10', jMot: 0.075, gaenge: [124, 160, 194, 228, 262, 294, 326, 354], sUp: 0.018, sDown: 0.026,
-      sperrZug: 0.45, sperrSchub: 0.25, vorspann: 85, bremsG: 4.50, bremsV: 0.615,
-      lenk: 18, lenkTempo: 1.22, tauAuf: 0.038, gQuer: 2.30, gQuerV: 5.2e-4,
+      sperrZug: 0.45, sperrSchub: 0.25, vorspann: 85, bremsG: 3.85, bremsV: 0.615, hatAbs: false, hatTc: false,
+      lenk: 18, lenkTempo: 1.22, tauAuf: 0.048, gQuer: 2.30, gQuerV: 5.2e-4,
     },
-    // Klassische 60er/70er/80er Le-Mans- & Gruppe-5-Rennwagen: leicht, breiter Grenzbereich, 5-Gang Kulisse, weniger Abtrieb.
+    // Klassische 60er/70er/80er Le-Mans- & Gruppe-5-Rennwagen: leicht, breiter Grenzbereich, 5-Gang Kulisse, rein mechanisch (kein ABS/TC).
     klassik_renn: {
       mRad: 32, kR: 255e3, dR: 620, jV: 1.05, jH: 1.38, hubMax: 0.065,
       kV: 132e3, kH: 148e3, sV: 44e3, sH: 28e3, dV: 6800, dH: 7600, rzV: 0.06, rzH: 0.10, anti: 0.18,
-      muV: 1.54, muH: 1.82, muLV: 1.44, muLH: 1.46, last: 0.14, alV: 8.6, alH: 6.6, kaV: 0.115, kaH: 0.112,
-      abV: 0.24, abH: 0.16, wV: 3.6, wH: 6.2, einlV: 0.34, einlH: 0.36,
-      sperrZug: 0.48, sperrSchub: 0.16, vorspann: 70, bremsG: 1.85, bremsV: 0.635,
+      muV: 1.54, muH: 1.82, muLV: 1.44, muLH: 1.46, last: 0.14, alV: 8.6, alH: 6.6, kaV: 0.118, kaH: 0.120,
+      abV: 0.22, abH: 0.14, wV: 3.8, wH: 7.0, einlV: 0.34, einlH: 0.36,
+      sperrZug: 0.48, sperrSchub: 0.16, vorspann: 70, bremsG: 1.54, bremsV: 0.635, hatAbs: false, hatTc: false,
       sUp: 0.140, sDown: 0.165, lenk: 23, lenkTempo: 1.04, gQuer: 1.48, gQuerV: 9.0e-5,
     },
     // Leichte Mittelmotor-Supercars & Trackday-Sportwagen: direkt, agil, Strassen-/Semi-Slick-Reifen, hohes Tempo.
@@ -99,61 +100,61 @@
       kV: 155e3, kH: 170e3, sV: 54e3, sH: 34e3, dV: 7800, dH: 8600, rzV: 0.06, rzH: 0.10, anti: 0.22,
       muV: 1.66, muH: 1.94, muLV: 1.52, muLH: 1.52, last: 0.13, alV: 7.8, alH: 5.9, kaV: 0.106, kaH: 0.104,
       abV: 0.28, abH: 0.18, wV: 3.0, wH: 5.4, einlV: 0.30, einlH: 0.32,
-      sperrZug: 0.38, sperrSchub: 0.22, vorspann: 80, bremsG: 2.05, bremsV: 0.655,
+      sperrZug: 0.38, sperrSchub: 0.22, vorspann: 80, bremsG: 2.05, bremsV: 0.655, hatAbs: true, hatTc: true,
       sUp: 0.095, sDown: 0.115, lenk: 22, lenkTempo: 1.05, gQuer: 1.52, gQuerV: 1.1e-4,
     },
-    // Klassische Heckmotor-Strassenautos (Kaefer / Fusca): stark hecklastig, weich gefedert, schmale Spur, spuerbare Lastwechsel.
+    // Klassische Heckmotor-Strassenautos (Kaefer / Fusca): stark hecklastig, weich gefedert, rein mechanisch (kein ABS/TC).
     klassik_strasse: {
       mRad: 28, kR: 215e3, dR: 540, jV: 0.90, jH: 1.08, hubMax: 0.085,
       kV: 66e3, kH: 76e3, sV: 30e3, sH: 13e3, dV: 4600, dH: 5200, rzV: 0.08, rzH: 0.13, anti: 0.12,
       ca: 0.26, caH0: 0.04, cwA: 0.84, nickV: 2.0, nickH: 1.0,
-      muV: 1.24, muH: 1.52, muLV: 1.22, muLH: 1.26, last: 0.14, alV: 9.8, alH: 6.9, kaV: 0.122, kaH: 0.120,
-      abV: 0.22, abH: 0.14, wV: 4.0, wH: 6.8, einlV: 0.40, einlH: 0.42,
-      sperrZug: 0.26, sperrSchub: 0.16, vorspann: 45, bremsG: 1.42, bremsV: 0.610,
-      sUp: 0.175, sDown: 0.195, lenk: 26, lenkTempo: 0.94, tauAuf: 0.080, gQuer: 1.22, gQuerV: 2.0e-5,
+      muV: 1.24, muH: 1.52, muLV: 1.22, muLH: 1.26, last: 0.14, alV: 9.8, alH: 6.9, kaV: 0.124, kaH: 0.126,
+      abV: 0.20, abH: 0.13, wV: 4.2, wH: 7.2, einlV: 0.40, einlH: 0.42,
+      sperrZug: 0.26, sperrSchub: 0.16, vorspann: 45, bremsG: 1.24, bremsV: 0.610, hatAbs: false, hatTc: false,
+      sUp: 0.175, sDown: 0.195, lenk: 26, lenkTempo: 0.94, tauAuf: 0.085, gQuer: 1.22, gQuerV: 2.0e-5,
     },
-    // Schwerer klassischer Bus / Van (VW Caravelle T3): hoher Schwerpunkt, starkes Wanken/Nicken, gutmuetige Strassenreifen.
+    // Schwerer klassischer Bus / Van (Hansa T3): hoher Schwerpunkt, starkes Wanken/Nicken, rein mechanisch (kein ABS/TC).
     bus: {
       mRad: 44, kR: 250e3, dR: 620, jV: 1.35, jH: 1.50, hubMax: 0.095,
       kV: 84e3, kH: 96e3, sV: 36e3, sH: 14e3, dV: 6800, dH: 7600, rzV: 0.11, rzH: 0.16, anti: 0.10,
       ca: 0.10, caH0: 0.03, cwA: 1.52, nickV: 1.2, nickH: 0.8,
-      muV: 1.04, muH: 1.28, muLV: 1.02, muLH: 1.06, last: 0.13, alV: 11.2, alH: 7.8, kaV: 0.130, kaH: 0.128,
-      abV: 0.20, abH: 0.13, wV: 4.4, wH: 7.2, einlV: 0.46, einlH: 0.48,
-      sperrZug: 0.22, sperrSchub: 0.16, vorspann: 40, bremsG: 1.25, bremsV: 0.650,
+      muV: 1.04, muH: 1.28, muLV: 1.02, muLH: 1.06, last: 0.13, alV: 11.2, alH: 7.8, kaV: 0.132, kaH: 0.132,
+      abV: 0.19, abH: 0.12, wV: 4.5, wH: 7.4, einlV: 0.46, einlH: 0.48,
+      sperrZug: 0.22, sperrSchub: 0.16, vorspann: 40, bremsG: 1.08, bremsV: 0.650, hatAbs: false, hatTc: false,
       sUp: 0.210, sDown: 0.225, lenk: 27, lenkTempo: 0.78, tauAuf: 0.095, gQuer: 1.04, gQuerV: 1.0e-5,
     },
-    // Asphalt-Rallye-Abstimmung (Allrad-Gruppe-A/WRC/B): kurzes Getriebe, weich, flink, echte Allradtraktion.
+    // Asphalt-Rallye-Abstimmung (Allrad-Gruppe-A/WRC/B): kurzes Getriebe, weich, flink, echte Allradtraktion, ohne ABS/TC.
     rally_asphalt: {
       mRad: 36, kR: 260e3, dR: 620, jV: 1.10, jH: 1.25, hubMax: 0.085,
       antrieb: 'awd', splitV: 0.42,
       kV: 108e3, kH: 102e3, sV: 36e3, sH: 28e3, dV: 6400, dH: 6200, rzV: 0.08, rzH: 0.12, anti: 0.18,
       ca: 0.90, caH0: 0.04, cwA: 0.96, nickV: 3.0, nickH: 1.5,
-      muV: 1.58, muH: 1.86, muLV: 1.48, muLH: 1.52, last: 0.13, alV: 8.4, alH: 6.4, kaV: 0.112, kaH: 0.110,
-      abV: 0.25, abH: 0.17, wV: 3.4, wH: 5.8, einlV: 0.34, einlH: 0.36,
-      sperrZug: 0.55, sperrSchub: 0.28, vorspann: 95, bremsG: 1.85, bremsV: 0.630,
+      muV: 1.58, muH: 1.86, muLV: 1.48, muLH: 1.52, last: 0.13, alV: 8.4, alH: 6.4, kaV: 0.116, kaH: 0.116,
+      abV: 0.23, abH: 0.15, wV: 3.6, wH: 6.4, einlV: 0.34, einlH: 0.36,
+      sperrZug: 0.55, sperrSchub: 0.28, vorspann: 95, bremsG: 1.56, bremsV: 0.630, hatAbs: false, hatTc: false,
       sUp: 0.082, sDown: 0.092, lenk: 24, lenkTempo: 1.12, tauAuf: 0.095, gQuer: 1.46, gQuerV: 6.0e-5,
     },
-    // Historische RWD-Rallye-Klassiker (70er/80er): leicht, langer Federweg, spielerisches Heck, 5-Gang H-Schaltung.
+    // Historische RWD-Rallye-Klassiker (70er/80er): leicht, langer Federweg, spielerisches Heck, rein mechanisch (kein ABS/TC).
     rally_rwd: {
       mRad: 30, kR: 235e3, dR: 580, jV: 0.96, jH: 1.14, hubMax: 0.092,
       antrieb: 'rwd', splitV: 0,
       kV: 88e3, kH: 92e3, sV: 30e3, sH: 22e3, dV: 5400, dH: 5600, rzV: 0.08, rzH: 0.13, anti: 0.15,
       ca: 0.38, caH0: 0.04, cwA: 0.88, nickV: 2.2, nickH: 1.2,
-      muV: 1.46, muH: 1.72, muLV: 1.38, muLH: 1.42, last: 0.14, alV: 9.0, alH: 6.8, kaV: 0.118, kaH: 0.115,
-      abV: 0.24, abH: 0.15, wV: 3.8, wH: 6.4, einlV: 0.38, einlH: 0.40,
-      sperrZug: 0.58, sperrSchub: 0.22, vorspann: 75, bremsG: 1.68, bremsV: 0.610,
-      sUp: 0.150, sDown: 0.165, lenk: 26, lenkTempo: 1.08, tauAuf: 0.072, gQuer: 1.38, gQuerV: 3.5e-5,
+      muV: 1.46, muH: 1.72, muLV: 1.38, muLH: 1.42, last: 0.14, alV: 9.0, alH: 6.8, kaV: 0.120, kaH: 0.122,
+      abV: 0.22, abH: 0.14, wV: 4.0, wH: 7.0, einlV: 0.38, einlH: 0.40,
+      sperrZug: 0.58, sperrSchub: 0.22, vorspann: 75, bremsG: 1.44, bremsV: 0.610, hatAbs: false, hatTc: false,
+      sUp: 0.150, sDown: 0.165, lenk: 26, lenkTempo: 1.08, tauAuf: 0.082, gQuer: 1.38, gQuerV: 3.5e-5,
     },
-    // Historische FWD-Rallye-Klassiker (Mini Cooper S, Lancia Fulvia): echter Frontantrieb, superleicht, wendig.
+    // Historische FWD-Rallye-Klassiker (Albion/Piemonte): echter Frontantrieb, superleicht, wendig, rein mechanisch (kein ABS/TC).
     rally_fwd: {
       mRad: 24, kR: 220e3, dR: 540, jV: 0.82, jH: 0.78, hubMax: 0.088,
       antrieb: 'fwd', splitV: 1.0,
       kV: 84e3, kH: 78e3, sV: 28e3, sH: 24e3, dV: 5000, dH: 4800, rzV: 0.07, rzH: 0.11, anti: 0.16,
       ca: 0.22, caH0: 0.03, cwA: 0.78, nickV: 1.8, nickH: 1.0,
-      muV: 1.44, muH: 1.66, muLV: 1.38, muLH: 1.36, last: 0.13, alV: 8.8, alH: 6.6, kaV: 0.118, kaH: 0.116,
-      abV: 0.24, abH: 0.15, wV: 3.8, wH: 6.2, einlV: 0.36, einlH: 0.38,
-      sperrZug: 0.52, sperrSchub: 0.14, vorspann: 55, bremsG: 1.60, bremsV: 0.665,
-      sUp: 0.165, sDown: 0.178, lenk: 26, lenkTempo: 1.10, tauAuf: 0.070, gQuer: 1.34, gQuerV: 2.5e-5,
+      muV: 1.44, muH: 1.66, muLV: 1.38, muLH: 1.36, last: 0.13, alV: 8.8, alH: 6.6, kaV: 0.120, kaH: 0.118,
+      abV: 0.22, abH: 0.14, wV: 4.0, wH: 6.6, einlV: 0.36, einlH: 0.38,
+      sperrZug: 0.52, sperrSchub: 0.14, vorspann: 55, bremsG: 1.38, bremsV: 0.665, hatAbs: false, hatTc: false,
+      sUp: 0.165, sDown: 0.178, lenk: 26, lenkTempo: 1.10, tauAuf: 0.076, gQuer: 1.34, gQuerV: 2.5e-5,
     },
   };
   // Garage: jedes der 57 Fahrzeuge mit eigenem authentischem Fahrverhalten, Antriebskonzept (RWD/AWD/FWD),
@@ -166,7 +167,7 @@
     amggt3evo:     { art: 'front', m: 1335, l: 2.687, vorn: 0.495, kW: 408, motor: 'v8', gaenge: [108, 146, 183, 220, 255, 290], sUp: 0.032, sDown: 0.050 },
     bmwm4gt3:      { art: 'front', m: 1325, l: 2.917, vorn: 0.495, kW: 412, motor: 'grund', gaenge: [104, 142, 179, 215, 251, 288], sUp: 0.030, sDown: 0.048 },
     archerr9:      { art: 'front', m: 1315, l: 2.760, vorn: 0.500, kW: 410, motor: 'v8', gaenge: [106, 144, 182, 218, 255, 292], sUp: 0.034, sDown: 0.052 },
-    corvettec6r:   { art: 'front', m: 1245, iz: 2040, l: 2.685, vorn: 0.495, kW: 442, motor: 'v8', ca: 2.38, cwA: 1.22, gaenge: [112, 150, 188, 226, 264, 304], sUp: 0.038, sDown: 0.056 },
+    corvettec6r:   { art: 'front', m: 1245, iz: 2040, l: 2.685, vorn: 0.495, kW: 442, motor: 'v8', ca: 2.38, cwA: 1.22, gaenge: [112, 150, 188, 226, 264, 304], sUp: 0.038, sDown: 0.056, hatAbs: true, hatTc: false },
     corvettec7:    { art: 'front', m: 1290, l: 2.710, vorn: 0.492, kW: 412, motor: 'v8', gaenge: [108, 146, 184, 220, 256, 292], sUp: 0.032, sDown: 0.050 },
     vantagegte:    { art: 'front', m: 1295, l: 2.754, vorn: 0.490, kW: 404, motor: 'v8', gaenge: [106, 144, 182, 218, 254, 290], sUp: 0.030, sDown: 0.048 },
     corvettec8r:   { art: 'mitte', m: 1295, l: 2.618, vorn: 0.435, kW: 412, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 289], sUp: 0.028, sDown: 0.045 },
@@ -175,21 +176,21 @@
     ferrari296gt3: { art: 'mitte', m: 1285, l: 2.660, vorn: 0.435, kW: 415, motor: 'v10', gaenge: [106, 143, 180, 216, 253, 288], sUp: 0.026, sDown: 0.042 },
     p992gt3r:      { art: 'heck',  m: 1300, l: 2.507, vorn: 0.400, kW: 416, motor: 'boxer', gaenge: [106, 144, 180, 216, 252, 286], sUp: 0.030, sDown: 0.048 },
     gt3:           { art: 'heck',  m: 1310, l: 2.457, vorn: 0.402, kW: 408, motor: 'boxer', gaenge: [104, 142, 179, 215, 251, 286], sUp: 0.030, sDown: 0.048 },
-    // Audi RS5 DTM (Class 1): deutlich leichter, extrem hoher Abtrieb, 6-Gang Paddle
+    // Vektor RS5 DTM (Class 1): deutlich leichter, extrem hoher Abtrieb, 6-Gang Paddle (nur ABS, kein TC)
     audirs5: {
       art: 'front', m: 1110, iz: 1760, ix: 390, iy: 1680, l: 2.750, vorn: 0.485, h: 0.37,
       fzV: 2950, fzH: 3150, ca: 2.95, caH0: 0.050, cwA: 1.30, kW: 450, motor: 'v8', tauAuf: 0.048,
       gaenge: [106, 142, 178, 214, 250, 286], sUp: 0.025, sDown: 0.038,
       kV: 225e3, kH: 240e3, dV: 9800, dH: 10600, sV: 84e3, sH: 52e3,
-      muV: 1.92, muH: 2.26, bremsG: 2.65, bremsV: 0.650, lenkTempo: 1.08, gQuer: 1.78, gQuerV: 2.2e-4,
+      muV: 1.92, muH: 2.26, bremsG: 2.65, bremsV: 0.650, hatAbs: true, hatTc: false, lenkTempo: 1.08, gQuer: 1.78, gQuerV: 2.2e-4,
     },
-    // Maserati MC12 GT1: 1150 kg, 6,0 l V12, langer Radstand, hohes Tempo, 6-Gang sequentiell
+    // Valenti MC12 GT1: 1150 kg, 6,0 l V12, langer Radstand, hohes Tempo, 6-Gang sequentiell (nur ABS, kein TC)
     mc12gt1: {
       art: 'mitte', m: 1150, iz: 1740, ix: 400, iy: 1720, l: 2.800, vorn: 0.430, h: 0.38,
       fzV: 2700, fzH: 3580, ca: 2.68, caH0: 0.052, cwA: 1.18, kW: 465, motor: 'flat12', tauAuf: 0.056,
       gaenge: [112, 150, 190, 230, 272, 316], sUp: 0.036, sDown: 0.052,
       kV: 210e3, kH: 225e3, dV: 9400, dH: 10200, sV: 74e3, sH: 50e3,
-      muV: 1.90, muH: 2.24, bremsG: 2.55, bremsV: 0.655, lenkTempo: 1.06, gQuer: 1.72, gQuerV: 1.9e-4,
+      muV: 1.90, muH: 2.24, bremsG: 2.55, bremsV: 0.655, hatAbs: true, hatTc: false, lenkTempo: 1.06, gQuer: 1.72, gQuerV: 1.9e-4,
     },
     // Ferrari 499P LMH Hypercar: 1060 kg, 500 kW, Allrad-Hybrid-E-Achse, 7-Gang Xtrac sequentiell
     ferrari499p: {
@@ -229,13 +230,13 @@
       muV: 1.66, muH: 1.92, muLV: 1.58, muLH: 1.62, sperrZug: 0.54, sperrSchub: 0.28, vorspann: 95,
       bremsG: 1.98, bremsV: 0.645, lenk: 22, lenkTempo: 1.06, gQuer: 1.54, gQuerV: 8.0e-5,
     },
-    // 1989 Lamborghini Countach 25th Anniversary (5,2 l V12 Sauger, offenes 5-Gang-Schaltgetriebe, breite Hinterreifen)
+    // 1989 Torero Countach 25th Anniversary (5,2 l V12 Sauger, offenes 5-Gang-Schaltgetriebe, rein mechanisch ohne ABS/TC)
     countach89: {
       art: 'supercar', m: 1490, iz: 2240, ix: 510, iy: 2180, l: 2.500, vorn: 0.420, h: 0.40, spurV: 1.54, spurH: 1.61,
-      fzV: 3200, fzH: 4450, ca: 0.48, caH0: 0.040, cwA: 0.86, kW: 335, motor: 'flat12', tauAuf: 0.062,
+      fzV: 3200, fzH: 4450, ca: 0.48, caH0: 0.040, cwA: 0.86, kW: 335, motor: 'flat12', tauAuf: 0.072,
       gaenge: [88, 138, 190, 242, 295], sUp: 0.145, sDown: 0.165,
       kV: 132e3, kH: 148e3, dV: 6900, dH: 7700, sV: 44e3, sH: 30e3,
-      muV: 1.52, muH: 1.82, bremsG: 1.84, bremsV: 0.635, lenk: 23, lenkTempo: 0.98, gQuer: 1.44, gQuerV: 5.5e-5,
+      muV: 1.52, muH: 1.82, bremsG: 1.58, bremsV: 0.635, hatAbs: false, hatTc: false, abH: 0.15, wH: 6.4, lenk: 23, lenkTempo: 0.98, gQuer: 1.44, gQuerV: 5.5e-5,
     },
     kongei: {
       art: 'supercar', m: 1280, iz: 1860, ix: 420, iy: 1820, l: 2.660, vorn: 0.440, h: 0.39, spurV: 1.65, spurH: 1.68,
@@ -249,7 +250,7 @@
       fzV: 3500, fzH: 4450, ca: 1.10, caH0: 0.046, cwA: 0.80, kW: 405, motor: 'turbo', tauAuf: 0.098,
       gaenge: [98, 152, 210, 272, 338], sUp: 0.130, sDown: 0.150,
       kV: 146e3, kH: 160e3, dV: 7600, dH: 8400, sV: 50e3, sH: 32e3,
-      muV: 1.60, muH: 1.88, bremsG: 1.92, lenkTempo: 1.00, gQuer: 1.48, gQuerV: 8.5e-5,
+      muV: 1.60, muH: 1.88, bremsG: 1.92, hatAbs: true, hatTc: false, lenkTempo: 1.00, gQuer: 1.48, gQuerV: 8.5e-5,
     },
     cavallo360: {
       art: 'supercar', m: 1390, iz: 1920, ix: 460, iy: 1880, l: 2.620, vorn: 0.435, h: 0.41, spurV: 1.64, spurH: 1.62,
@@ -263,14 +264,14 @@
       fzV: 3250, fzH: 4120, ca: 0.58, caH0: 0.042, cwA: 0.72, kW: 206, motor: 'boxer', tauAuf: 0.052,
       gaenge: [76, 122, 168, 216, 268], sUp: 0.125, sDown: 0.145,
       kV: 134e3, kH: 146e3, dV: 7000, dH: 7600, sV: 46e3, sH: 32e3,
-      muV: 1.56, muH: 1.84, bremsG: 1.88, lenkTempo: 1.10, gQuer: 1.44, gQuerV: 5.5e-5,
+      muV: 1.56, muH: 1.84, bremsG: 1.88, hatAbs: true, hatTc: false, lenkTempo: 1.10, gQuer: 1.44, gQuerV: 5.5e-5,
     },
     spirit300: {
       art: 'supercar', m: 1440, iz: 2380, ix: 540, iy: 2280, l: 2.735, vorn: 0.515, h: 0.46, spurV: 1.56, spurH: 1.60, rV: 0.318, rH: 0.327,
       fzV: 3900, fzH: 3700, ca: 1.05, caH0: 0.04, cwA: 0.88, kW: 365, motor: 'turbo', tauAuf: 0.090,
       gaenge: [86, 126, 168, 212, 256, 294], sUp: 0.110, sDown: 0.130,
       kV: 138e3, kH: 146e3, dV: 7400, dH: 7900, sV: 48e3, sH: 28e3,
-      muV: 1.58, muH: 1.84, bremsG: 1.90, lenkTempo: 0.94, gQuer: 1.44, gQuerV: 7.0e-5,
+      muV: 1.58, muH: 1.84, bremsG: 1.90, hatAbs: true, hatTc: false, lenkTempo: 0.94, gQuer: 1.44, gQuerV: 7.0e-5,
     },
     vortexgt: {
       art: 'supercar', m: 1070, iz: 1480, ix: 390, iy: 1460, l: 2.490, vorn: 0.430, h: 0.40, spurV: 1.66, spurH: 1.64, rV: 0.336, rH: 0.364,
@@ -288,10 +289,10 @@
     },
     spider: {
       art: 'supercar', m: 900, iz: 1180, ix: 310, iy: 1120, l: 2.515, vorn: 0.440, h: 0.37, spurV: 1.62, spurH: 1.60, rV: 0.325, rH: 0.350,
-      mRad: 30, kR: 255e3, jV: 1.00, jH: 1.25, fzV: 2100, fzH: 2700, ca: 1.35, caH0: 0.048, cwA: 0.86, kW: 255, motor: 'boxer', tauAuf: 0.052,
+      mRad: 30, kR: 255e3, jV: 1.00, jH: 1.25, fzV: 2100, fzH: 2700, ca: 1.35, caH0: 0.048, cwA: 0.86, kW: 255, motor: 'boxer', tauAuf: 0.062,
       gaenge: [84, 122, 160, 198, 236, 268], sUp: 0.048, sDown: 0.064,
       kV: 112e3, kH: 120e3, dV: 6000, dH: 6600, sV: 48e3, sH: 22e3,
-      muV: 1.60, muH: 1.96, alV: 8.0, alH: 5.7, bremsG: 2.05, lenkTempo: 1.14, gQuer: 1.52, gQuerV: 1.0e-4,
+      muV: 1.60, muH: 1.96, alV: 8.0, alH: 5.7, bremsG: 1.68, hatAbs: false, hatTc: false, abH: 0.14, wH: 6.6, lenkTempo: 1.14, gQuer: 1.52, gQuerV: 1.0e-4,
     },
     // ---- Historische Rennwagen (5-Gang Transaxle / Kulisse & GT40) ----
     porsche917k: {
@@ -357,6 +358,15 @@
       art: 'bus', m: 1750, iz: 2850, ix: 880, iy: 2900, l: 2.515, vorn: 0.490, h: 0.58, spurV: 1.62, spurH: 1.58, rV: 0.325, rH: 0.350,
       fzV: 4550, fzH: 4750, kW: 132, motor: 'classic',
       gaenge: [52, 86, 120, 154, 184], sUp: 0.215, sDown: 0.230,
+    },
+    // 2013 FMC B-Max 1.0 EcoBoost (125 PS / 92 kW, 1279 kg, 5-Gang Frontantrieb, Serien-ABS & ESP/TC)
+    fmc_bmax: {
+      art: 'klassik_strasse', m: 1279, iz: 1980, ix: 540, iy: 2040, l: 2.489, vorn: 0.585, h: 0.56, spurV: 1.492, spurH: 1.482, rV: 0.309, rH: 0.309,
+      antrieb: 'fwd', splitV: 1.0, mRad: 29, kR: 225e3, fzV: 3670, fzH: 2600, ca: 0.08, cwA: 0.81, kW: 92, motor: 'turbo', tauAuf: 0.095,
+      gaenge: [52, 88, 128, 166, 196], sUp: 0.145, sDown: 0.165,
+      kV: 44e3, kH: 38e3, dV: 4300, dH: 3700, sV: 22e3, sH: 14e3,
+      muV: 1.24, muH: 1.38, muLV: 1.18, muLH: 1.22, alV: 9.2, alH: 7.4,
+      bremsG: 1.35, bremsV: 0.68, hatAbs: true, hatTc: true, lenk: 30, lenkTempo: 0.98, gQuer: 1.14, gQuerV: 1.2e-5,
     },
     // ---- Rallye & Offroad (alle 21 Fahrzeuge mit eigenem Antrieb, Getriebe & Fahrwerk) ----
     baja: {
@@ -463,6 +473,22 @@
     },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
+  // v2.1.24: Serienmaessige Fahrhilfen je Fahrzeug (ABS / TC). Unbekannte / Standard-GT3 haben beides.
+  function vfLpAutoHilfen(id) {
+    const K = id ? VF_LP_AUTOS[id] : null;
+    const A = K && K.art ? VF_LP_ART[K.art] : null;
+    const hatAbs = K && K.hatAbs !== undefined ? !!K.hatAbs : (A && A.hatAbs !== undefined ? !!A.hatAbs : !!VF_LP_GRUND.hatAbs);
+    const hatTc = K && K.hatTc !== undefined ? !!K.hatTc : (A && A.hatTc !== undefined ? !!A.hatTc : !!VF_LP_GRUND.hatTc);
+    return { abs: hatAbs, tc: hatTc };
+  }
+  function vfLcEffektivStufen(id) {
+    const S = typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 5, abs: 5 };
+    const alle = typeof vfLcHilfenModus === 'function' && vfLcHilfenModus() === 'alle';
+    const H = vfLpAutoHilfen(id);
+    const hatTc = alle || H.tc;
+    const hatAbs = alle || H.abs;
+    return { tc: hatTc ? S.tc : 0, abs: hatAbs ? S.abs : 0, hatTc, hatAbs, werkTc: H.tc, werkAbs: H.abs };
+  }
 
   // Aus den Zahlen oben ein rechenfertiger Wagen (Achsabstaende, Uebersetzungen, Drehmomenttabelle). ab: Verschiebung des
   // Schwerpunkts (Anteil des Radstands), wenn das gewaehlte Modell keine eigene Bauart hat (wie bisher, vfHandlingProfil).
@@ -588,7 +614,9 @@
     const nRad = i * wAntr / VF_LP_RAD;                                     // Drehzahl, die die Antriebsraeder verlangen
     z.sSeit += dt;
     const gas = E.gas;
-    z.last += (gas - z.last) * Math.min(1, dt / (gas > z.last ? W.tauAuf : 0.030));
+    // v2.1.24: Mechanische Autos ohne TC bekommen eine etwas sanftere Gas-Aufbaurampe (gutmuetige Dosierbarkeit an Pad/Tastatur).
+    const tauGasAuf = E.tc === 0 && !W.hatTc ? Math.max(W.tauAuf, 0.095) : W.tauAuf;
+    z.last += (gas - z.last) * Math.min(1, dt / (gas > z.last ? tauGasAuf : 0.030));
     if (z.n > VF_LP_NMAX) z.begr = 1; else if (z.n < VF_LP_NMAX - 130) z.begr = 0;
     const schl = W.schlepp * (0.35 + 0.65 * z.n / VF_LP_NMAX) * Math.max(0, Math.min(1, (z.n - VF_LP_NLEER) / 900));
     let voll = vfLpMoment(W, z.n) * E.leistung * (z.begr ? 0 : 1) * z.nachS;
@@ -641,8 +669,13 @@
       let mk;
       if (z.sPh === 2) { mk = Math.sign(dn) * W.mMax * (z.sR > 0 ? 0.62 : 0.5); if (z.sR > 0) mot = Math.min(mot, 0); }
       else {
-        const nS = 3300 + 3300 * z.last, zu = Math.max(0, Math.min(1, (z.n - 1900) / (nS - 1900)));
-        mk = Math.sign(dn) * W.mMax * 1.25 * zu * Math.sqrt(zu) * (gas > 0.02 || nRad > 2100 ? 1 : 0) * (1 - 0.85 * z.tcC);
+        // v2.1.39: Natuerliches Anfahren statt hochdrehendem CVT-Plateau (vorher 3300+3300*last = 6600/min ueber ~70 km/h):
+        // Kupplung greift progressiv ab ~2050-2300/min (Strasse ~2900/min, Rennwagen ~3550/min) sauber zu, sodass die Drehzahl
+        // hoerbar mit dem Tempo hochzieht.
+        const stra = W.art === 'klassik_strasse' || W.art === 'bus' || W.kW < 220;
+        const nS = (stra ? 2050 : 2300) + (stra ? 850 : 1250) * z.last;
+        const zu = Math.max(0, Math.min(1, (z.n - 1750) / (nS - 1750)));
+        mk = Math.sign(dn) * W.mMax * 1.65 * zu * Math.sqrt(zu) * (gas > 0.02 || nRad > 1950 ? 1 : 0) * (1 - 0.85 * z.tcC);
       }
       const vor = dn;
       z.n += (mot - mk) / W.jMot / VF_LP_RAD * dt;
@@ -652,8 +685,16 @@
       else if (z.sPh === 2 && nRad < VF_LP_NLEER + 300) z.sPh = 0;
     }
     if (z.nachS < 1) z.nachS = Math.min(1, z.nachS + dt / 0.030);
-    // ---- 5. Bremse: Druck je Rad, das ABS senkt ihn nach dem Schlupf ------------------------------------------------------
-    const ped = E.bremse, bGes = W.bremsM * E.bremsK, regelt = E.abs > 0 && vx > 2.4;
+    // ---- 5. Bremse: Druck je Rad, das ABS senkt ihn nach dem Schlupf; ohne ABS progressive Druckpunkt-Kennlinie (v2.1.24) -
+    const pedRoh = E.bremse, bGes = W.bremsM * E.bremsK, regelt = E.abs > 0 && vx > 2.4;
+    // Ohne ABS: fühlbares Druckpunkt-Plateau bei 70–82 % Pedalweg (sauber modulierbar an Gamepad/Touch, ab >82 % echte Blockierkraft)
+    const ped = (E.abs === 0 && pedRoh > 0.002)
+      ? (pedRoh <= 0.70 ? pedRoh * 0.88 : (pedRoh <= 0.82 ? 0.616 + (pedRoh - 0.70) * 0.80 : 0.712 + (pedRoh - 0.82) * 1.60))
+      : pedRoh;
+    // Ohne ABS in der Kurve ganz leicht nach vorn stabilisiert (+2,4 %), damit starkes Anbremsen eher schiebt als unkontrolliert auskeilt
+    const bremsVEff = (E.abs === 0 && pedRoh > 0.25)
+      ? Math.min(0.76, E.bremsV + 0.024 * Math.min(1, Math.abs(z.delta) / 0.14))
+      : E.bremsV;
     let mB0 = 0, mB1 = 0, mB2 = 0, mB3 = 0, absHit = 0;
     if (ped > 0.002 || z.absP[0] < 1 || z.absP[1] < 1 || z.absP[2] < 1) {
       for (let k = 0; k < 3; k++) {
@@ -672,7 +713,7 @@
         z.absAn[k] = Math.max(0, z.absAn[k] - dt / 0.22);
         if (z.absAn[k] > 0.05 && ped > p - 0.02) absHit = Math.max(absHit, k === 2 ? 0.6 * z.absAn[k] : z.absAn[k]);
       }
-      const bv = bGes * E.bremsV * 0.5 * W.rV, bh = bGes * (1 - E.bremsV) * 0.5 * W.rH;
+      const bv = bGes * bremsVEff * 0.5 * W.rV, bh = bGes * (1 - bremsVEff) * 0.5 * W.rH;
       mB0 = Math.min(ped, z.absP[0]) * bv; mB1 = Math.min(ped, z.absP[1]) * bv; mB2 = mB3 = Math.min(ped, z.absP[2]) * bh;
     } else { z.absAn[0] = z.absAn[1] = z.absAn[2] = 0; }
     z.absZeit = absHit;
@@ -763,7 +804,13 @@
       const o = z.rad[k];
       o.fz = F; o.d = Dy; o.dx = Dx; o.fx = Fx; o.fy = Fy; o.al = Math.atan2(Vy, Math.max(0.5, Math.abs(Vx))); o.alL = Math.atan(sy[k]);
       o.kap = Math.min(1.5, Math.abs(sx[k])); o.nutz = rho; o.gleit = z.vg[k]; o.sq = Math.sqrt(sy[k] * sy[k] / 0.0092 + sx[k] * sx[k] / 0.0144); o.temp = 0.5 * (z.T[k] + z.Tk[k]);
-      if (vorn) { if (F > 300 && rho > nutzV) nutzV = rho; if (vx > 3 && w[k] * R < 0.45 * vx) block = Math.max(block, 1 - w[k] * R / vx); }
+      if (vorn) {
+        if (F > 300 && rho > nutzV) nutzV = rho;
+        if (vx > 3 && w[k] * R < 0.78 * vx) {
+          const slipB = 1 - w[k] * R / vx;
+          block = Math.max(block, slipB >= 0.55 ? slipB : (slipB - 0.22) * 0.75);
+        }
+      }
       else if (F > 300 && rho > nutzH) nutzH = rho;
       if (E.warm) vfLpWaerme(z, k, F, Math.abs(Fx * vs) + Math.abs(Fy * Vy), v, vorn ? (k === 0 ? mB0 : mB1) : mB2, E, dt);
     }
@@ -899,7 +946,8 @@
   // Schlupfs der groessten Kraft) ueber die Fahrtrichtung hinaus.
   const VF_LP_LENK = { ueber: 1.34, taste: 0.86, gegen: 0.50, tauRein: 0.055, tauTempo: 0.095, tauRaus: 0.042, grad: 90, gradTempo: 20, ueberTempo: 1.12, gradRaus: 125, nachlauf: 0.85, tauNach: 0.075 };
   function vfLpLenkung(z, u, E, taste, dt, ohneHilfe) {
-    const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, lock = W.lenk * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
+    const W = z.W, L = VF_LP_LENK, G = Math.PI / 180, maxGrad = typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45;
+    const lock = Math.min(maxGrad, W.lenk) * G, vx = Math.max(0, z.vx), v2 = Math.max(16, vx * vx);
     if (taste) {   // Tasten kennen nur ganz oder gar nicht: die Hand faehrt den Weg ab, bei Tempo langsamer
       const rate = Math.abs(u) > Math.abs(z.tasten) && u * z.tasten >= 0 ? 4.6 / (1 + vx / 38) : 7.5;
       z.tasten += Math.max(-rate * dt, Math.min(rate * dt, u - z.tasten)); u = z.tasten;
@@ -983,7 +1031,7 @@
     let g = Math.max(0, ty), b = Math.max(0, -ty);
     if (pedalRawGas > 0.01 && pedalRawBrake > 0.01 && !(VF.p2 && VF.p2.getauscht)) { g = pedalRawGas; b = pedalRawBrake; }   // linker Fuss bremst: beide Pedale zugleich
     if (z.takt % 10 === 0) {   // alles, was sich nur langsam aendert (50-mal je Sekunde)
-      const S = vfLcStufen(), F = VF.frei;
+      const S = vfLcEffektivStufen(z.W && z.W.id), F = VF.frei;
       E.tc = S.tc; E.abs = S.abs;
       E.masse = (1 + 0.065 * Math.max(0, Math.min(2, C.fuelWeightEffect === undefined ? 1 : C.fuelWeightEffect)) * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
       E.leistung = st.setupLeistung || 1; E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
@@ -1087,11 +1135,15 @@
     if (e.vfLp !== z || e.update !== vfLpMotorUpdate) vfLpMotorAn(e, z);
     // v2.1.11: Jedes Fahrzeug mit eigenem Profil (W.id) behaelt sein echtes Getriebe (z. B. 412P = 5 Gaenge, F1 = 8, 499P = 7, Fusca/Mini = 4)!
     if (!W.id && e.config.gears && e.config.gears.length !== W.i.length) vfLpGangzahl(W, e.config.gears.length);
-    const skala = (echt ? TACHO_SCALE : REAL_SCALE) / 3.6, jeM = (VF.tempoFaktor || 1) * 100 * TRACK_UNITS_PER_CM / 3.6 / skala, E = z.E;
+    // v2.1.38: 100 % echte Fahrzeugphysik und exakte Massstabs- & Tachoparitaet auf allen Strecken:
+    // skala = TACHO_SCALE / 3.6 -> Tacho (st.speedKmh * TACHO_SCALE) === z.vx * 3.6 (0 % Abweichung).
+    // jeM = VF.frei.massstab auf 1:1-Rennstrecken, VF_EINHEITEN_JE_M auf gebauten 1:50-Bahnen (exakt 1:50,
+    // identische Bahngeschwindigkeit, Kurvenradien und Raddrehung wie beim echten 1:50-Auto).
+    const skala = TACHO_SCALE / 3.6, jeM = echt ? VF.frei.massstab : VF_EINHEITEN_JE_M, E = z.E;
     vfLpAbgleich(z, st, skala);
     vfLpEingabe(z, st, e, skala, jeM, dt);
     vfLpGetriebe(z, E, st, e, dt);
-    vfLpLenkung(z, u, E, !(VF.p2 && VF.p2.getauscht) && !!steerClaim[SRC.KEY], dt);
+    vfLpLenkung(z, u, E, !(VF.p2 && VF.p2.getauscht) && !!steerClaim[SRC.KEY], dt, e.config.lenkHilfe === false);
     vfLpGrund(z, E, jeM, dt);
     vfLpSchritt(z, E, dt);
     z.takt++;
@@ -1120,7 +1172,8 @@
     D.absPh = z.absZeit > 0.05 ? ((D.absPh || 0) + dt * 14) % 1 : 0;
     D.aV = (z.rad[0].alL + z.rad[1].alL) * 0.5; D.aH = (z.rad[2].alL + z.rad[3].alL) * 0.5;
     if (z.takt % 5 === 0) {
-      VF.lenkIst = z.delta / (W.lenk * Math.PI / 180);
+      const lockRad = Math.min(typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45, W.lenk) * Math.PI / 180;
+      VF.lenkIst = z.delta / lockRad;
       if (st.tyreTemp4 && st.tyreTemp4.length === 4) { for (let k = 0; k < 4; k++) st.tyreTemp4[k] = z.rad[k].temp; st.tyreTempC = (z.rad[0].temp + z.rad[1].temp + z.rad[2].temp + z.rad[3].temp) / 4; }
       vfRauchSchritt(dt * 5, v, false);
     }
@@ -1140,7 +1193,7 @@
   function vfLpBild(dt) {
     const z = VF.lp, d = VF.modell && VF.modell.d;
     if (!z) return;
-    const W = z.W, tf = (VF.tempoFaktor || 1) * 100 * TRACK_UNITS_PER_CM / 3.6, je = VF_EINHEITEN_JE_M, skala = (VF.frei && VF.frei.massstab > 0 ? TACHO_SCALE : REAL_SCALE) / 3.6, jeM = tf / skala;
+    const W = z.W, je = VF_EINHEITEN_JE_M, echt = !!(VF.frei && VF.frei.massstab > 0), jeM = echt ? VF.frei.massstab : je;
     VF.lenkWinkel = z.delta; VF.pitch = 0;
     VF.raddreh = ((VF.raddreh || 0) + (z.w[0] + z.w[1]) * 0.5 * W.rV * jeM / (0.335 * je) * dt) % (Math.PI * 2);
     if (!d || !d.reifen || !d.reifen.vorn) return;
@@ -1167,7 +1220,7 @@
     const W = (P && P.wagen) || vfLpStandard || (vfLpStandard = vfLpWagen('', 0));
     let q = z.lp;
     if (!q || q.W !== W) { q = z.lp = vfLpNeu(W); const T0 = z.tempStart !== undefined ? z.tempStart : 83; q.T.fill(T0); q.Tk.fill(T0); z.vyAlt = z.rAlt = 0; }
-    const E = q.E, S = vfLcStufen(), n = Math.max(1, Math.round(dt / 0.002)), h = dt / n;
+    const E = q.E, S = vfLcEffektivStufen(W && W.id), n = Math.max(1, Math.round(dt / 0.002)), h = dt / n;
     q.vy += (z.vy || 0) - z.vyAlt; q.r += (z.r || 0) - z.rAlt;
     if (!(Math.abs(q.vx - vx) < 1.5)) for (let k = 0; k < 4; k++) q.w[k] = vx / W.R[k];
     q.vx = vx; q.delta = Math.max(-1, Math.min(1, lenk)) * P.lenkGrad * Math.PI / 180;
@@ -1215,9 +1268,53 @@
     vwkaefer:    'kaefer',
   };
   const LC_ECHT_LAYOUT_ART = { front: 'front', mid: 'mitte', rear: 'heck' };
-  const LC_ECHT_VOLL_KMH = 4.0 * (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 68.125) / 50;   // 5,45 km/h real bei Byte 127
+  // v2.1.38: 100 % echte Fahrzeugphysik ohne kuenstliche Faktoren (Echt & Virtuell identisch):
+  // - LC_ECHT_VOLL_KMH = 4.0 -> 4.0 * TACHO_SCALE = 272.5 km/h (= 50 * 5.45 km/h gemessene Vollgas-Bodengeschwindigkeit).
+  // - Leistung 1.0x, Bremse 1.0x, identische Gas-/Bremsrampen wie virtuell (11/16, 15/18).
+  // - Einzige technische Grenzen des echten Carrera-Hybrid-Autos: Lenkung max. 45 Grad (STEER_MAX_DEG)
+  //   und technischer Hoechstgeschwindigkeits-Deckel bei vollKmh * TACHO_SCALE (1:50 = 272,5 km/h, 1:43 = 234,4, 1:36 = 196,2).
+  // - Virtuelle Autos nutzen exakt dasselbe 4-Rad-Modell auf exaktem 1:50-Massstab (ohne Hardware-Vmax-Deckel).
+  const LC_ECHT_VOLL_KMH = 4.0;
+  const LC_ECHT_LEISTUNG_FAKTOR = 1.0;
+  const LC_ECHT_BREMS_FAKTOR = 1.0;
+  const LC_ECHT_GAS_AUF = 11, LC_ECHT_GAS_AB = 16;
+  const LC_ECHT_BREMS_AUF = 15, LC_ECHT_BREMS_AB = 18;
+  // v2.1.37 / v2.1.38: Massstabs-Preset fuer echte BLE-Autos im Modus Simulation (Standard 1:50 = Faktor 1,00;
+  // 1:43 = 50/43 = 1,1628; 1:36 = 50/36 = 1,3889). Skaliert BLE-Tempo, Vmax-Deckel und Ackermann-Kruemmung
+  // gemeinsam exakt geometrisch fuer den gewaehlten Massstab M; virtuelles Fahren bleibt 1:50 bzw. 1:1.
+  const LC_ECHT_MASSSTAB_BASIS = 50;
+  function lcEchtMassstab(cfg) {
+    const m = cfg && Number(cfg.lcEchtMassstab);
+    return m === 43 || m === 36 ? m : LC_ECHT_MASSSTAB_BASIS;
+  }
+  function lcEchtMassstabFaktor(cfg) {
+    return LC_ECHT_MASSSTAB_BASIS / lcEchtMassstab(cfg);
+  }
+  function lcEchtVollKmh(cfg) {
+    const f = cfg && cfg.lcEchtTempo > 0 ? Math.max(0.8, Math.min(1.2, cfg.lcEchtTempo)) : 1;
+    return LC_ECHT_VOLL_KMH / (f * lcEchtMassstabFaktor(cfg));
+  }
   const LC_CH_RADSTAND_M = 0.054;
-  const LC_CH_LOCK_RAD = 26 * Math.PI / 180;
+  // v2.1.41: Reale Carrera-Hybrid-Lenkgeometrie & Servo-Kennlinie (gemessen auf echter CH-Bahn):
+  //  - Mechanischer Vorderrad-Volleinschlag bei Byte 7 = 127 liegt bei ~25 Grad (Wendekreis ~11,6 cm), NICHT 45 Grad
+  //    (STEER_MAX_DEG = 45 ist nur der nominelle Anzeigemassstab aus 40-physics.js).
+  //  - Reale CH-Autos haben ab Werk eine geschwindigkeitsabhaengige Firmware-Lenkdaempfung + Starrachsen-Schieben
+  //    proportional zur Boden-PWM (vf = v_boden / 1,514 m/s) sowie ein mechanisches Lenkspiel / Totband (~Byte 28..35).
+  //  - lcEchtServoAusWinkel invertiert genau diese CH-Hardware-Kennlinie C^inf-stetig (0 -> 0, linear um die Mitte,
+  //    streng monoton in Kruemmung und Tempo), sodass das echte Auto auf derselben CH-Bahn exakt dieselben Kurvenradien
+  //    und Rundenzeiten wie der virtuelle Simulationsmodus faehrt.
+  const LC_CH_LOCK_RAD = 25 * Math.PI / 180;
+  const LC_CH_FW_K = 4.6;
+  const LC_CH_TOT = 0.28;
+  const LC_CH_KNIE = 0.14;
+  function lcEchtServoAusWinkel(deltaBahn, vFloorMs) {
+    const sgn = Math.sign(deltaBahn);
+    if (!sgn) return 0;
+    const vf = Math.max(0, vFloorMs || 0) / 1.514;
+    const y = Math.min(1, (Math.abs(deltaBahn) / LC_CH_LOCK_RAD) * (1 + LC_CH_FW_K * vf));
+    const s = Math.min(1, y + LC_CH_TOT * Math.tanh(y / LC_CH_KNIE) * (1 - y));
+    return sgn * s;
+  }
 
   function lcEchtAutoFuer(modellId) {
     if (!modellId) return '';
@@ -1258,7 +1355,7 @@
   function lcEchtSchritt(engine, inputs, dt) {
     const st = engine.state, cfg = engine.config;
     const safeDt = Math.max(0.001, Math.min(0.25, Number.isFinite(dt) ? dt : 0.045));
-    const skala = REAL_SCALE / 3.6;
+    const skala = TACHO_SCALE / 3.6;
     const gLen = cfg.gears && cfg.gears.length ? cfg.gears.length : 6;
     const autoId = lcEchtAutoFuer(engine.lcAutoId || '');
     const sig = autoId + '|' + (engine.layoutName || 'neutral') + '|' + gLen;
@@ -1297,12 +1394,14 @@
         z.kmhAus = kmhIn;
       } else {
         const alt = z.kmhAus === z.kmhAus ? z.kmhAus * skala : 0;
-        if (Math.abs(alt) > 0.5 && neu * alt > 0) {
+        if (Math.abs(alt) > 0.5 && neu * alt > 0 && Math.abs(neu - alt) <= 4) {
           const f = neu / alt;
           z.vx *= f; z.vy *= f;
           for (let k = 0; k < 4; k++) z.w[k] *= f;
         } else {
-          z.vx = neu; z.vy = 0; z.r = 0;
+          z.vx = neu; z.vy = 0; z.r = 0; z.delta = 0; z.nachl = 0;
+          E.bremse = 0; E.gas = 0;
+          z.sx.fill(0); z.sy.fill(0);
           for (let k = 0; k < 4; k++) z.w[k] = neu / W.R[k];
         }
         if (Math.abs(neu - alt) > 4) z.gangNeu = true;
@@ -1314,12 +1413,19 @@
     const bremsIn = Math.max(0, Math.min(1, inputs.brake || 0));
     const rohLenk = Math.max(-1, Math.min(1, inputs.steering === undefined ? 0 : inputs.steering));
     const u = typeof lenkKennlinie === 'function' ? lenkKennlinie(rohLenk, cfg.steerExpo) : rohLenk;
-    const absLvl = typeof lcAbsStufeLies === 'function' ? lcAbsStufeLies(cfg, st) : 5;
-    const tcLvl = typeof lcTcStufeLies === 'function' ? lcTcStufeLies(cfg, st) : 5;
+    const rawAbs = typeof lcAbsStufeLies === 'function' ? lcAbsStufeLies(cfg, st) : 5;
+    const rawTc = typeof lcTcStufeLies === 'function' ? lcTcStufeLies(cfg, st) : 5;
+    const alleHilfen = typeof vfLcHilfenModus === 'function' && vfLcHilfenModus() === 'alle';
+    const werkHilfen = vfLpAutoHilfen(W.id);
+    const absLvl = (alleHilfen || werkHilfen.abs) ? rawAbs : 0;
+    const tcLvl = (alleHilfen || werkHilfen.tc) ? rawTc : 0;
     E.abs = absLvl;
     E.tc = tcLvl;
-    E.masse = st.massFactor || 1;
-    E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1);
+    // v2.1.41: Identische Tankmassen-Formel wie virtuell (vfLpEingabe: max. +6,5 % statt 40-physics.js +30 %),
+    // damit Beschleunigung, Bremsweg und Rundenzeiten bei vollem Tank exakt 1:1 zu Virtuell sind.
+    const fwEcht = Math.max(0, Math.min(2, cfg.fuelWeightEffect === undefined ? 1 : cfg.fuelWeightEffect));
+    E.masse = (1 + 0.065 * fwEcht * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
+    E.leistung = (st.setupLeistung || 1) * (cfg.accelerationFactor > 0 ? cfg.accelerationFactor : 1) * LC_ECHT_LEISTUNG_FAKTOR;
     E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
     const dreck = (cfg.dirtyAirMax || 0) * Math.max(0, Math.min(2, cfg.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0));
     E.luftV = (1 + 0.6 * (st.setupAero || 0)) * Math.max(0.35, 1 - 2.6 * dreck);
@@ -1327,7 +1433,7 @@
     const bias = st.setupBias > 0 ? st.setupBias : (cfg.brakeBias || 0.62);
     E.bremsV = bias > 0.4 && bias < 0.85 ? Math.max(0.55, Math.min(0.76, W.bremsV + (bias - 0.62) * 0.8)) : W.bremsV;
     const bremsSlider = Math.max(0.25, Math.min(2.5, (cfg.brakeDecelBase || 0.72) / 0.72));
-    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider;
+    E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1) * bremsSlider * LC_ECHT_BREMS_FAKTOR;
     E.grip = cfg.gripScale > 0 ? cfg.gripScale : 1;
     E.nass = (typeof weather !== 'undefined' && weather === 'rain') || E.grip < 0.75;
     E.warm = cfg.tyreEffect > 0;
@@ -1341,11 +1447,16 @@
     z.mu.fill(oelMu); z.zieh.fill(0); z.zs.fill(0); z.zsV.fill(0);
     if (z.ortNeu) { z.z = 0; z.vz = 0; z.ortNeu = false; }
 
-    // Tempolimit (Boxengasse, Gelb, Abseits): sonst bestimmt jedes Auto sein Vmax aus Motor, Getriebe & Luftwiderstand.
+    // Tempolimit (Boxengasse, Gelb, Abseits) und technischer Hardware-Deckel des echten BLE-Autos
+    // (1:50: 4.0 * TACHO_SCALE = 272,5 km/h = 5,45 km/h echt; 1:43: 234,4 km/h; 1:36: 196,2 km/h).
+    const vollKmh = lcEchtVollKmh(cfg);
+    const echtVmaxMs = vollKmh * skala;
     const revAnteil = inputs.apFaehrt ? 1 : Math.max(0.05, Math.min(1, cfg.reverseTempo === undefined ? 1 : cfg.reverseTempo));
-    E.vMax = cfg.speedLimitFactor < 1
+    const limitMs = cfg.speedLimitFactor < 1
       ? (cfg.topSpeedKmh || 4) * cfg.speedLimitFactor * skala
       : (st.driveMode === 'reverse' ? (W.rueck / 3.6) * revAnteil : 1e9);
+    const hartDeckel = st.driveMode !== 'reverse' && echtVmaxMs < limitMs;
+    E.vMax = Math.min(limitMs, echtVmaxMs);
 
     const isKey = typeof steerClaim !== 'undefined' && typeof SRC !== 'undefined' && !!steerClaim[SRC.KEY] && engine.spieler === 1;
     const ohneHilfe = cfg.lenkHilfe === false;
@@ -1358,24 +1469,36 @@
       if (st.driveMode === 'reverse') {
         // Im Rueckwaertsgang: Gas faehrt rueckwaerts, Bremse verzoegert.
         if (Math.abs(z.vx) > E.vMax * 0.985) { g = 0; if (Math.abs(z.vx) > E.vMax * 1.01) b = Math.max(b, 0.25); }
+      } else if (hartDeckel) {
+        // Technischer Vmax-Deckel des echten Autos: volle Beschleunigung bis direkt davor, dann sanft bei 100 % PWM halten.
+        if (z.vx > E.vMax * 0.992) {
+          const rest = Math.max(0, (E.vMax - z.vx) / (0.008 * E.vMax));
+          g = Math.min(g, rest);
+        }
       } else if (z.vx > E.vMax * 0.985) {
         g = 0;
         if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
       }
-      E.gas += Math.max(-h * 16, Math.min(h * 11, g - E.gas));
-      E.bremse += Math.max(-h * 18, Math.min(h * 15, b - E.bremse));
+      E.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, g - E.gas));
+      E.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, b - E.bremse));
       if (g < 0.02 && b < 0.14 && st.driveMode !== 'neutral' && Math.abs(z.vx) < 1.1) E.bremse = Math.max(E.bremse, 0.14);
 
       vfLpGetriebe(z, E, st, engine, h);
       vfLpLenkung(z, u, E, isKey, h, ohneHilfe);
       vfLpSchritt(z, E, h);
+      if (hartDeckel && z.vx > E.vMax) {
+        z.vx = E.vMax;
+        for (let k = 0; k < 4; k++) if (z.w[k] * W.R[k] > E.vMax) z.w[k] = E.vMax / W.R[k];
+      }
 
-      // Ohne Schalter "Uebersteuern" bleibt das Heck sicher eingefangen (kein unkontrollierter Dreher auf der Bahn).
+      // Ohne Schalter "Uebersteuern" bleibt das Heck sicher eingefangen (kein unkontrollierter Dreher auf der Bahn),
+      // wobei die Ziel-Gierrate strikt am realen Reifen- und Abtriebslimit bleibt (nie unphysikalische rKin bei Hochtempo).
       if (!cfg.pacejkaUebersteuern && !cfg.zevOel && z.vx > 4) {
         const beta = Math.atan2(z.vy, z.vx);
         if (Math.abs(beta) > 0.13) {
           z.vy *= Math.max(0, 1 - 14 * h);
-          const rKin = Math.tan(z.delta) * z.vx / W.l;
+          const rMax = ((W.gQuer || 1.6) + (W.gQuerV || 1.6e-4) * z.vx * z.vx) * 9.81 * Math.min(1, E.grip) / z.vx;
+          const rKin = Math.max(-rMax, Math.min(rMax, Math.tan(z.delta) * z.vx / W.l));
           z.r += (rKin - z.r) * Math.min(1, 8 * h);
         }
       }
@@ -1437,7 +1560,8 @@
       }
     }
 
-    const lock = W.lenk * Math.PI / 180;
+    const maxGrad = typeof STEER_MAX_DEG === 'number' ? STEER_MAX_DEG : 45;
+    const lock = Math.min(maxGrad, W.lenk) * Math.PI / 180;
     st.dampedSteering = Math.max(-1, Math.min(1, z.delta / lock));
     st.pacNutzV = maxNutzV;
     st.pacNutzH = maxNutzH;
@@ -1458,31 +1582,24 @@
       if (!st.pacZustand) st.pacRichtung = 0;
     }
 
-    // 1:1 Bahngeschwindigkeit -> BLE motorPWM (gemessen 5,45 km/h real bei motorPWM = 1,0 & topSpeedScale = 1,0)
+    // Exakte 1:M-Bahngeschwindigkeit -> BLE motorPWM (1:50: 4.0 * TACHO_SCALE = 272.5 km/h = 5.45 km/h echt)
     let output;
     if (E.rueck) {
-      output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / LC_ECHT_VOLL_KMH);
+      output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / vollKmh);
       if (gasIn > 0.02) output = Math.min(output, -cfg.minMoveThrottle * gasIn * cfg.reverseOutputSpan);
       output = Math.max(-cfg.reverseOutputSpan, Math.min(0, output));
     } else {
-      output = Math.min(1, Math.max(0, st.speedKmh) / LC_ECHT_VOLL_KMH);
+      output = Math.min(1, Math.max(0, st.speedKmh) / vollKmh);
       if (gasIn > 0.02 && !E.leer) output = Math.max(output, cfg.minMoveThrottle * gasIn);
       if (gasIn <= 0.02 && Math.abs(st.speedKmh) < cfg.crawlCutoffKmh && v < 2.0) output = 0;
     }
 
-    // 1:1 Kurvenfuehrung -> BLE servoAngle fuer das echte 1:50 Carrera-Hybrid-Auto
-    // v2.0.55 / v2.0.61:
-    //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel:
-    //    dort darf die Physik die Querlage nicht beschneiden (sonst sind Scheitel & Boxengasse +1 unerreichbar).
-    //  - In Selbststeuern ('aus'): Die bisherige rein geometrische 1/v^2-Ackermann-Umrechnung
-    //    (atan(0.054 * REAL_SCALE * kappa) / 26 Grad) lieferte ab 100 km/h nur noch 0,19..0,05 (Byte 7 = 24..7)
-    //    und verschwand vollstaendig im mechanischen Lenkspiel / der Firmware-Daempfung realer Autos.
-    //    Jetzt bildet der normierte LibreCorsa-Vorderradeinschlag (z.delta / vollNorm aus vfLpLenkung)
-    //    zusammen mit realer Untersteuer-Wirkung (st.pacUnter), Fahrzeug-Querhaftung/Abtrieb (W.gQuer + W.gQuerV*v^2),
-    //    Reifengrip (E.grip), Bremsblockieren (maxBlock) und einer sauber dosierbaren Geschwindigkeitskurve
-    //    das Fahrverhalten direkt aufs echte Lenkservo ab:
-    //      45 km/h ~ 0,94 (Byte 120) | 75 km/h ~ 0,83 (105) | 100 km/h ~ 0,68 (86) |
-    //      150 km/h ~ 0,51 (65)      | 200 km/h ~ 0,36 (46)
+    // Kalibrierte physikalische 1:M-Kurvenkruemmung -> BLE servoAngle (v2.1.41)
+    //  - Im Mitlenken-Modus ('quer'/'voll') bedeutet Byte 7 die gewuenschte QUERLAGE (-1..+1), keinen Radwinkel.
+    //  - In Selbststeuern ('aus'): reale Bahn-Kruemmung kappa_bahn = M * (z.r / v) ueber den Radstand des
+    //    Carrera-Hybrid-Autos (5,4 cm) und die inverse CH-Servo-/Firmware-Kennlinie (lcEchtServoAusWinkel)
+    //    auf Byte 7 abgebildet. Untersteuern, ABS=0-Blockieren, Reifengrip, Abtrieb, Fahrzeugunterschiede
+    //    und Massstab (1:50/1:43/1:36) kommen unmittelbar aus dem 4-Rad-Modell (z.r & z.delta).
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
     const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
@@ -1491,40 +1608,19 @@
     if (istEchtQuer) {
       servoOut = u + zug * 0.4;
     } else {
-      const vxAbs = Math.abs(z.vx);
-      const v2 = Math.max(16, vxAbs * vxAbs);
-      const G = Math.PI / 180;
-      const spV = W.alV * G;
-      const ueberF = ohneHilfe ? 1.55 : 1;
-      const vollRef = Math.min(
-        lock,
-        W.l * (W.gQuer + W.gQuerV * v2) * 9.81 * Math.min(1, E.grip) / v2
-          + (isKey ? VF_LP_LENK.taste : (VF_LP_LENK.ueber + (VF_LP_LENK.ueberTempo - VF_LP_LENK.ueber) * Math.min(1, vxAbs / 62)) * ueberF) * spV
-          - 0.8 * W.alH * G + 0.02
-      );
-      let lenkAnteil = Math.max(-1, Math.min(1, z.delta / Math.max(0.035, vollRef)));
+      const M = lcEchtMassstab(cfg);
+      const vAbs = Math.hypot(z.vx, z.vy);
+      const tanKin = (LC_CH_RADSTAND_M * M / Math.max(1.5, W.l)) * Math.tan(z.delta);
+      const tanDyn = vAbs > 0.25 ? (LC_CH_RADSTAND_M * M * z.r / vAbs) : tanKin;
+      const dynBlend = Math.max(0, Math.min(1, (vAbs - 0.8) / 1.2));
+      let tanBahn = E.rueck ? tanKin : (tanKin + (tanDyn - tanKin) * dynBlend);
       if (!ueberAn) {
-        if (Math.abs(u) < 0.03) lenkAnteil = 0;
-        else if (lenkAnteil * u < 0) lenkAnteil = 0;
+        if (Math.abs(u) < 0.03) tanBahn = 0;
+        else if (u !== 0 && tanBahn * u < 0) tanBahn = 0;
       }
-      // Reale Geschwindigkeits-Lenkkurve fuer 1:50-Servos (volle Autoritaet in Haarnadeln,
-      // satt steuerbar bei 100..200 km/h, trotzdem streng monoton progressiv):
-      // 45 km/h ~ 0,97 (Byte 123) | 75 km/h ~ 0,86 (109) | 100 km/h ~ 0,72 (91) |
-      // 150 km/h ~ 0,53 (67)      | 200 km/h ~ 0,38 (48)
-      const kmhReal = vxAbs * 3.6;
-      const tempoF = 1 / (1 + 0.78 * Math.pow(Math.max(0, kmhReal - 40) / 100, 1.65));
-      // Fahrzeugspezifischer Grip-/Abtriebsunterschied (z. B. F1 > GT3 > Kaefer bei Tempo) & Nass-/Kaltgrip
-      const gAuto = (W.gQuer || 1.6) + (W.gQuerV || 1e-4) * v2;
-      const gRef = 1.68 + 1.2e-4 * v2;
-      const autoGripF = Math.max(0.76, Math.min(1.16, Math.pow(gAuto / gRef, 0.55)));
-      const bodenGripF = Math.pow(Math.max(0.35, Math.min(1, E.grip)), 0.45);
-      // Echtes LibreCorsa-Untersteuern blendet ueber Haarnadel-Tempo (>75 km/h) sanft ein,
-      // damit enge 45..75 km/h Haarnadeln vollen Anschlag behalten und 100..200 km/h streng monoton bleiben.
-      const uBlend = Math.max(0, Math.min(1, (kmhReal - 75) / 55));
-      const unterF = 1 - 0.24 * uBlend * (1 - Math.max(0.30, Math.min(1, st.pacUnter)));
-      const blockF = maxBlock > 0.05 ? Math.max(0.28, 1 - 0.65 * maxBlock) : 1;
-      const ueberZuschlag = ueberAn && st.pacUeber > 0.02 ? (st.pacRichtung * st.pacUeber) : 0;
-      servoOut = (lenkAnteil * tempoF * autoGripF * bodenGripF * unterF * blockF + ueberZuschlag) * trim + zug;
+      const deltaBahn = Math.atan(tanBahn);
+      const vFloorMs = E.rueck ? 0 : (vAbs / M);
+      servoOut = lcEchtServoAusWinkel(deltaBahn, vFloorMs) * trim + zug;
     }
     engine.outputs.servoAngle = Math.max(-1, Math.min(1, servoOut));
     engine.outputs.motorPWM = Math.max(-1, Math.min(1, output));

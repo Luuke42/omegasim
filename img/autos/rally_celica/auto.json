@@ -1,195 +1,372 @@
 {
- "name": "Toyota Celica GT-Four (1993)",
- "kennung": "rally_celica",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3234,
- "indizes": 10482,
- "indexAb": 103488,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.528,
-    0.642,
-    2.023,
-    0.095
-   ],
-   [
-    -0.528,
-    0.642,
-    2.023,
-    0.095
-   ]
+  "name": "Takeda GT-Four (1993)",
+  "kennung": "rally_celica",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6514,
+  "indizes": 25266,
+  "indexAb": 208448,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.528,
+        0.642,
+        2.023,
+        0.095
+      ],
+      [
+        -0.528,
+        0.642,
+        2.023,
+        0.095
+      ]
+    ],
+    "rueck": [
+      [
+        0.565,
+        0.677,
+        -2.0,
+        0.12
+      ],
+      [
+        -0.565,
+        0.677,
+        -2.0,
+        0.12
+      ]
+    ],
+    "brems": [
+      [
+        0.565,
+        0.677,
+        -2.0,
+        0.138
+      ],
+      [
+        -0.565,
+        0.677,
+        -2.0,
+        0.138
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.88,
+    "hoch": 1.14
+  },
+  "physik": {
+    "masse": 1200.0,
+    "schwerpunktHoehe": 0.49,
+    "radstand": 2.5192,
+    "a": 1.2092,
+    "b": 1.31,
+    "vorderachse": 1.2596,
+    "hinterachse": -1.2596,
+    "laenge": 4.405,
+    "breite": 1.818,
+    "hoehe": 1.157,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.72,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.328,
+        "breite": 0.2542,
+        "spur": 1.5534,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.328,
+        "breite": 0.2542,
+        "spur": 1.5534,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 1056.0
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Kraftvoller Castrol-Allrad-Klassiker mit hoher Stabilität über Kuppen",
+      "en": "Powerful AWD legend with strong crest stability and turbo punch",
+      "es": "Clásico AWD muy estable en rasantes y fuerte empuje turbo"
+    },
+    "motor": {
+      "de": "2,0 l R4 Turbo 3S-GTE (ca. 330 PS)",
+      "en": "2.0 L I4 Turbo 3S-GTE (~330 hp)",
+      "es": "2,0 L L4 Turbo 3S-GTE (~330 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Toyota Celica",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1978,
+      "index0": 0,
+      "indizes": 5346
+    },
+    {
+      "name": "L_front_wheel_geo #370579.006_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1978,
+      "ecken": 324,
+      "index0": 5346,
+      "indizes": 960,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370579.004_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2302,
+      "ecken": 324,
+      "index0": 6306,
+      "indizes": 960,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2626,
+      "ecken": 282,
+      "index0": 7266,
+      "indizes": 1488
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2908,
+      "ecken": 326,
+      "index0": 8754,
+      "indizes": 1728
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3234,
+      "index0": 10482,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3974,
+      "index0": 13794,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4874,
+      "index0": 17874,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5614,
+      "index0": 21186,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.565,
-    0.677,
-    -2.0,
-    0.12
-   ],
-   [
-    -0.565,
-    0.677,
-    -2.0,
-    0.12
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3275,
+    1.0617,
+    0.1501
   ],
-  "brems": [
-   [
-    0.565,
-    0.677,
-    -2.0,
-    0.138
-   ],
-   [
-    -0.565,
-    0.677,
-    -2.0,
-    0.138
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.88,
-  "hoch": 1.14
- },
- "physik": {
-  "masse": 1200.0,
-  "schwerpunktHoehe": 0.49,
-  "radstand": 2.5192,
-  "a": 1.2092,
-  "b": 1.31,
-  "vorderachse": 1.2596,
-  "hinterachse": -1.2596,
-  "laenge": 4.405,
-  "breite": 1.818,
-  "hoehe": 1.157,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.72,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.328,
-    "breite": 0.2542,
-    "spur": 1.5534,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.328,
-    "breite": 0.2542,
-    "spur": 1.5534,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 5.1,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 1056.0
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Kraftvoller Castrol-Allrad-Klassiker mit hoher Stabilität über Kuppen",
-   "en": "Powerful AWD legend with strong crest stability and turbo punch",
-   "es": "Clásico AWD muy estable en rasantes y fuerte empuje turbo"
-  },
-  "motor": {
-   "de": "2,0 l R4 Turbo 3S-GTE (ca. 330 PS)",
-   "en": "2.0 L I4 Turbo 3S-GTE (~330 hp)",
-   "es": "2,0 L L4 Turbo 3S-GTE (~330 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.5032,
+    "glasY": [
+      1.069777,
+      -0.511559,
+      0.020824,
+      -0.248666,
+      -0.024441,
+      0.081604
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3514,
+          0.885,
+          0.7954
+        ],
+        "gelenk": [
+          0.1223,
+          0.925,
+          0.8166
+        ],
+        "unten": [
+          0.3316,
+          0.9094,
+          0.7706
+        ],
+        "oben": [
+          -0.0878,
+          0.8948,
+          0.8502
+        ],
+        "achse": [
+          0.0964,
+          0.8901,
+          0.4455
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3316,
+            0.9094,
+            0.7706
+          ],
+          [
+            0.2266,
+            0.9136,
+            0.7905
+          ],
+          [
+            0.1216,
+            0.9128,
+            0.8105
+          ],
+          [
+            0.0167,
+            0.9066,
+            0.8304
+          ],
+          [
+            -0.0878,
+            0.8948,
+            0.8502
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0135,
+          0.9134,
+          0.7993
+        ],
+        "gelenk": [
+          -0.2237,
+          0.9516,
+          0.7462
+        ],
+        "unten": [
+          -0.0325,
+          0.936,
+          0.7711
+        ],
+        "oben": [
+          -0.4119,
+          0.9267,
+          0.7091
+        ],
+        "achse": [
+          -0.0564,
+          0.8926,
+          0.4474
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0325,
+            0.936,
+            0.7711
+          ],
+          [
+            -0.1274,
+            0.9399,
+            0.7556
+          ],
+          [
+            -0.2224,
+            0.9394,
+            0.7401
+          ],
+          [
+            -0.3172,
+            0.9349,
+            0.7246
+          ],
+          [
+            -0.4119,
+            0.9267,
+            0.7091
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Toyota Celica",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1978,
-   "index0": 0,
-   "indizes": 5346
-  },
-  {
-   "name": "L_front_wheel_geo #370579.006_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1978,
-   "ecken": 324,
-   "index0": 5346,
-   "indizes": 960,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370579.004_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2302,
-   "ecken": 324,
-   "index0": 6306,
-   "indizes": 960,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2626,
-   "ecken": 282,
-   "index0": 7266,
-   "indizes": 1488
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2908,
-   "ecken": 326,
-   "index0": 8754,
-   "indizes": 1728
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3275,
-  1.0617,
-  0.1501
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 5.1,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

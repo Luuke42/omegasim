@@ -1,7 +1,7 @@
 {
- "ecken": 32369,
- "indizes": 78663,
- "indexAb": 453166,
+ "ecken": 30380,
+ "indizes": 95259,
+ "indexAb": 425320,
  "teile": [
   {
    "name": "Object_10_scheinwerfer",
@@ -59,18 +59,18 @@
    "gruppe": "auto",
    "tex": "tx_undermetal.webp",
    "ecke0": 840,
-   "ecken": 2489,
+   "ecken": 1878,
    "index0": 2124,
-   "indizes": 4467
+   "indizes": 5064
   },
   {
    "name": "Object_13",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_headlightmetal.webp",
-   "ecke0": 3329,
+   "ecke0": 2718,
    "ecken": 568,
-   "index0": 6591,
+   "index0": 7188,
    "indizes": 939
   },
   {
@@ -78,9 +78,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_metal.webp",
-   "ecke0": 3897,
+   "ecke0": 3286,
    "ecken": 397,
-   "index0": 7530,
+   "index0": 8127,
    "indizes": 696
   },
   {
@@ -88,9 +88,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "tx_scheinwerferglas.webp",
-   "ecke0": 4294,
+   "ecke0": 3683,
    "ecken": 64,
-   "index0": 8226,
+   "index0": 8823,
    "indizes": 216
   },
   {
@@ -98,29 +98,29 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_seating.webp",
-   "ecke0": 4358,
-   "ecken": 2499,
-   "index0": 8442,
-   "indizes": 6534
+   "ecke0": 3747,
+   "ecken": 2179,
+   "index0": 9039,
+   "indizes": 7404
   },
   {
    "name": "Object_19",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_interior.webp",
-   "ecke0": 6857,
-   "ecken": 4004,
-   "index0": 14976,
-   "indizes": 8088
+   "ecke0": 5926,
+   "ecken": 3465,
+   "index0": 16443,
+   "indizes": 9162
   },
   {
    "name": "Object_20",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_dashcontrols.webp",
-   "ecke0": 10861,
+   "ecke0": 9391,
    "ecken": 5,
-   "index0": 23064,
+   "index0": 25605,
    "indizes": 9
   },
   {
@@ -128,9 +128,9 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_lights.webp",
-   "ecke0": 10866,
+   "ecke0": 9396,
    "ecken": 663,
-   "index0": 23073,
+   "index0": 25614,
    "indizes": 1596
   },
   {
@@ -138,9 +138,9 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_lights.webp",
-   "ecke0": 11529,
+   "ecke0": 10059,
    "ecken": 230,
-   "index0": 24669,
+   "index0": 27210,
    "indizes": 696
   },
   {
@@ -148,9 +148,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_mirrors.webp",
-   "ecke0": 11759,
+   "ecke0": 10289,
    "ecken": 8,
-   "index0": 25365,
+   "index0": 27906,
    "indizes": 12
   },
   {
@@ -158,39 +158,39 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_handles.webp",
-   "ecke0": 11767,
-   "ecken": 1078,
-   "index0": 25377,
-   "indizes": 1746
+   "ecke0": 10297,
+   "ecken": 802,
+   "index0": 27918,
+   "indizes": 1974
   },
   {
    "name": "Object_5",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_steeringwheel.webp",
-   "ecke0": 12845,
-   "ecken": 822,
-   "index0": 27123,
-   "indizes": 1803
+   "ecke0": 11099,
+   "ecken": 621,
+   "index0": 29892,
+   "indizes": 2040
   },
   {
    "name": "Object_6",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "tx_bodymetal.webp",
-   "ecke0": 13667,
-   "ecken": 5152,
-   "index0": 28926,
-   "indizes": 12876
+   "ecke0": 11720,
+   "ecken": 4934,
+   "index0": 31932,
+   "indizes": 15795
   },
   {
    "name": "Object_7",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_logo.webp",
-   "ecke0": 18819,
+   "ecke0": 16654,
    "ecken": 60,
-   "index0": 41802,
+   "index0": 47727,
    "indizes": 138
   },
   {
@@ -198,9 +198,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_hoodinterior.webp",
-   "ecke0": 18879,
+   "ecke0": 16714,
    "ecken": 88,
-   "index0": 41940,
+   "index0": 47865,
    "indizes": 228
   },
   {
@@ -208,73 +208,155 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_black.webp",
-   "ecke0": 18967,
-   "ecken": 6188,
-   "index0": 42168,
-   "indizes": 11628
+   "ecke0": 16802,
+   "ecken": 5104,
+   "index0": 48093,
+   "indizes": 11652
   },
   {
-   "name": "Object_16_fl",
+   "name": "WISCHER_ORIG_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_black.webp",
+   "ecke0": 21906,
+   "ecken": 690,
+   "index0": 59745,
+   "indizes": 1518
+  },
+  {
+   "name": "Tire_Countach_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tires.webp",
    "achse": "vorn",
-   "ecke0": 25155,
-   "ecken": 1442,
-   "index0": 53796,
-   "indizes": 6000
+   "tex": "tx_countach_tire.webp",
+   "ecke0": 22596,
+   "ecken": 833,
+   "index0": 61263,
+   "indizes": 4608
   },
   {
-   "name": "Object_17_fl",
+   "name": "Rim_Countach_Barrel_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheelmetal.webp",
    "achse": "vorn",
-   "ecke0": 26597,
-   "ecken": 2153,
-   "index0": 59796,
-   "indizes": 6363
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 23429,
+   "ecken": 588,
+   "index0": 65871,
+   "indizes": 3168
   },
   {
-   "name": "Object_16_rl",
+   "name": "Rim_Countach_Face_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_tires.webp",
-   "achse": "hinten",
-   "ecke0": 28750,
-   "ecken": 1435,
-   "index0": 66159,
-   "indizes": 6165
+   "achse": "vorn",
+   "tex": "tx_countach_rim_face.webp",
+   "ecke0": 24017,
+   "ecken": 1011,
+   "index0": 69039,
+   "indizes": 5394
   },
   {
-   "name": "Object_17_rl",
+   "name": "Rim_Countach_Bolts_vorn",
    "rolle": "rad",
    "gruppe": "rad",
-   "tex": "tx_wheelmetal.webp",
+   "achse": "vorn",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 25028,
+   "ecken": 1044,
+   "index0": 74433,
+   "indizes": 1740
+  },
+  {
+   "name": "Rim_Countach_Cap_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "vorn",
+   "tex": "tx_countach_cap.webp",
+   "ecke0": 26072,
+   "ecken": 128,
+   "index0": 76173,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_Countach_Rotor_vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "vorn",
+   "tex": "tx_countach_rotor.webp",
+   "ecke0": 26200,
+   "ecken": 288,
+   "index0": 76749,
+   "indizes": 1512
+  },
+  {
+   "name": "Tire_Countach_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
    "achse": "hinten",
-   "ecke0": 30185,
-   "ecken": 2184,
-   "index0": 72324,
-   "indizes": 6339
+   "tex": "tx_countach_tire.webp",
+   "ecke0": 26488,
+   "ecken": 833,
+   "index0": 78261,
+   "indizes": 4608
+  },
+  {
+   "name": "Rim_Countach_Barrel_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 27321,
+   "ecken": 588,
+   "index0": 82869,
+   "indizes": 3168
+  },
+  {
+   "name": "Rim_Countach_Face_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_rim_face.webp",
+   "ecke0": 27909,
+   "ecken": 1011,
+   "index0": 86037,
+   "indizes": 5394
+  },
+  {
+   "name": "Rim_Countach_Bolts_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_chrome.webp",
+   "ecke0": 28920,
+   "ecken": 1044,
+   "index0": 91431,
+   "indizes": 1740
+  },
+  {
+   "name": "Rim_Countach_Cap_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_cap.webp",
+   "ecke0": 29964,
+   "ecken": 128,
+   "index0": 93171,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_Countach_Rotor_hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "achse": "hinten",
+   "tex": "tx_countach_rotor.webp",
+   "ecke0": 30092,
+   "ecken": 288,
+   "index0": 93747,
+   "indizes": 1512
   }
  ],
- "format": "k16",
- "quant": {
-  "pos": [
-   0.004794001579284668,
-   0.508846640586853,
-   -0.0027904510498046875,
-   3.223359961350647e-05,
-   3.078799006609105e-05,
-   6.409868983167074e-05
-  ],
-  "uv": [
-   0.5002685750368983,
-   0.5005297064781189,
-   1.5202793509423392e-05,
-   1.5146104687064314e-05
-  ]
- },
+ "name": "Torero Cuneo V12 (1989)",
  "livree": {
   "paint": "tx_bodymetal.webp",
   "list": [
@@ -296,6 +378,114 @@
     "tex": "countach89_livree_giallo.webp",
     "vorschau": "vorschau_giallo.webp"
    }
+  ]
+ },
+ "haube": {
+  "vor": 1.18,
+  "hoch": 0.99
+ },
+ "vr_eye": [
+  0.358,
+  0.865,
+  0.165
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "Object_18",
+  "Object_19",
+  "Object_20",
+  "Object_22",
+  "Object_23",
+  "Object_5"
+ ],
+ "lod": "Performance-Fassung: 31753 statt 34505 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.004794001579284668,
+   0.5088145732879639,
+   -0.003111124038696289,
+   3.2233610527775973e-05,
+   3.078751711441279e-05,
+   6.408890337002057e-05
+  ],
+  "uv": [
+   0.49999998871842877,
+   0.5,
+   1.5259255082295334e-05,
+   1.5335549119881877e-05
+  ]
+ },
+ "wischer": {
+  "arm": "WISCHER_ORIG_0",
+  "pivot": [
+   0.0013,
+   0.75,
+   1.0848
+  ],
+  "gelenk": [
+   -0.2677,
+   0.7843,
+   1.0135
+  ],
+  "unten": [
+   0.0024,
+   0.7568,
+   1.0838
+  ],
+  "oben": [
+   -0.5377,
+   0.8118,
+   0.9432
+  ],
+  "achse": [
+   0.0087,
+   0.9437,
+   0.3308
+  ],
+  "winkel": [
+   -102.0,
+   0.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.023,
+    0.7561,
+    1.0773
+   ],
+   [
+    -0.1474,
+    0.7729,
+    1.0433
+   ],
+   [
+    -0.2683,
+    0.7878,
+    1.0181
+   ],
+   [
+    -0.3965,
+    0.8036,
+    0.9824
+   ],
+   [
+    -0.5133,
+    0.8071,
+    0.9479
+   ]
+  ],
+  "blatt": null,
+  "art": "mono",
+  "glasZ0": 1.0252,
+  "glasY": [
+   0.71029,
+   -0.341514,
+   0.022622,
+   0.013653,
+   -0.253431,
+   0.10358
   ]
  }
 }

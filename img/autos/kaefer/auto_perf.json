@@ -1,8 +1,7 @@
 {
- "lod": "Performance-Fassung: 93335 statt 212550 Dreiecke (tools/modell_perf.py, Quadrik)",
- "ecken": 64475,
- "indizes": 280005,
- "indexAb": 902650,
+ "ecken": 110605,
+ "indizes": 394329,
+ "indexAb": 1548470,
  "teile": [
   {
    "name": "Front",
@@ -10,78 +9,78 @@
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
    "ecke0": 0,
-   "ecken": 3773,
+   "ecken": 5024,
    "index0": 0,
-   "indizes": 18660
+   "indizes": 19368
   },
   {
    "name": "Heck",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_gelb.png",
-   "ecke0": 3773,
-   "ecken": 3870,
-   "index0": 18660,
-   "indizes": 19251
+   "ecke0": 5024,
+   "ecken": 4634,
+   "index0": 19368,
+   "indizes": 19362
   },
   {
    "name": "Streifen vorn",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_gelb.png",
-   "ecke0": 7643,
-   "ecken": 1134,
-   "index0": 37911,
-   "indizes": 3825
+   "ecke0": 9658,
+   "ecken": 1287,
+   "index0": 38730,
+   "indizes": 3990
   },
   {
    "name": "Streifen hinten",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 8777,
-   "ecken": 1130,
-   "index0": 41736,
-   "indizes": 3666
+   "ecke0": 10945,
+   "ecken": 1214,
+   "index0": 42720,
+   "indizes": 3402
   },
   {
    "name": "Unterboden",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_unterboden.png",
-   "ecke0": 9907,
-   "ecken": 3282,
-   "index0": 45402,
-   "indizes": 10701
+   "ecke0": 12159,
+   "ecken": 1392,
+   "index0": 46122,
+   "indizes": 3972
   },
   {
    "name": "Spiegel",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_gelb.png",
-   "ecke0": 13189,
-   "ecken": 692,
-   "index0": 56103,
-   "indizes": 1746
+   "ecke0": 13551,
+   "ecken": 672,
+   "index0": 50094,
+   "indizes": 1773
   },
   {
    "name": "Auspuff",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 13881,
-   "ecken": 1333,
-   "index0": 57849,
-   "indizes": 4500
+   "ecke0": 14223,
+   "ecken": 413,
+   "index0": 51867,
+   "indizes": 1710
   },
   {
    "name": "Rücklichter",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "kaefer_ruecklicht.png",
-   "ecke0": 15214,
-   "ecken": 874,
-   "index0": 62349,
+   "ecke0": 14636,
+   "ecken": 766,
+   "index0": 53577,
    "indizes": 1044
   },
   {
@@ -89,9 +88,9 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "kaefer_glas.png",
-   "ecke0": 16088,
-   "ecken": 4313,
-   "index0": 63393,
+   "ecke0": 15402,
+   "ecken": 4310,
+   "index0": 54621,
    "indizes": 9000
   },
   {
@@ -99,9 +98,9 @@
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "kaefer_scheinwerfer.png",
-   "ecke0": 20401,
+   "ecke0": 19712,
    "ecken": 2021,
-   "index0": 72393,
+   "index0": 63621,
    "indizes": 7200
   },
   {
@@ -109,39 +108,39 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_rad.png",
-   "ecke0": 22422,
-   "ecken": 983,
-   "index0": 79593,
-   "indizes": 4758
+   "ecke0": 21733,
+   "ecken": 2708,
+   "index0": 70821,
+   "indizes": 13044
   },
   {
    "name": "Felge",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_felge.png",
-   "ecke0": 23405,
-   "ecken": 9509,
-   "index0": 84351,
-   "indizes": 32487
+   "ecke0": 24441,
+   "ecken": 25340,
+   "index0": 83865,
+   "indizes": 89022
   },
   {
    "name": "Fuchs-Einsatz",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 32914,
-   "ecken": 12659,
-   "index0": 116838,
-   "indizes": 48579
+   "ecke0": 49781,
+   "ecken": 31988,
+   "index0": 172887,
+   "indizes": 131850
   },
   {
    "name": "Scheinwerfer",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "kaefer_reflektor.png",
-   "ecke0": 45573,
+   "ecke0": 81769,
    "ecken": 6158,
-   "index0": 165417,
+   "index0": 304737,
    "indizes": 36900
   },
   {
@@ -149,9 +148,9 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "kaefer_kennzeichen.webp",
-   "ecke0": 51731,
+   "ecke0": 87927,
    "ecken": 8,
-   "index0": 202317,
+   "index0": 341637,
    "indizes": 12
   },
   {
@@ -159,9 +158,9 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_schwarz.png",
-   "ecke0": 51739,
+   "ecke0": 87935,
    "ecken": 36,
-   "index0": 202329,
+   "index0": 341649,
    "indizes": 36
   },
   {
@@ -169,41 +168,104 @@
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_innen.png",
-   "ecke0": 51775,
-   "ecken": 902,
-   "index0": 202365,
-   "indizes": 5577
+   "ecke0": 87971,
+   "ecken": 1017,
+   "index0": 341685,
+   "indizes": 2085
   },
   {
    "name": "Lenkrad",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_lenkrad.png",
-   "ecke0": 52677,
-   "ecken": 9012,
-   "index0": 207942,
-   "indizes": 55386
+   "ecke0": 88988,
+   "ecken": 14826,
+   "index0": 343770,
+   "indizes": 23181
   },
   {
    "name": "Fahrer",
    "rolle": "dekor",
    "gruppe": "auto",
    "tex": "kaefer_fahrer.png",
-   "ecke0": 61689,
-   "ecken": 2786,
-   "index0": 263328,
-   "indizes": 16677
+   "ecke0": 103814,
+   "ecken": 3511,
+   "index0": 366951,
+   "indizes": 12594
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 107325,
+   "index0": 379545,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 108065,
+   "index0": 382857,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 108965,
+   "index0": 386937,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 109705,
+   "index0": 390249,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
   }
  ],
+ "name": "Hansa 1303 RS",
+ "haube": {
+  "vor": 0.1,
+  "hoch": 1.24,
+  "seite": 0.26,
+  "neigung": 6,
+  "fov": 70,
+  "fovH": 95
+ },
+ "vr_eye": [
+  0.375,
+  1.128,
+  -0.022
+ ],
+ "cockpitFov": 68,
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Lenkrad",
+  "Innenraum",
+  "Kasten Kofferraum",
+  "Spiegel"
+ ],
+ "lod": "Performance-Fassung: 126515 statt 212550 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
  "format": "k16",
  "quant": {
   "pos": [
-   0.0031549930572509766,
-   0.4911515563726425,
-   -0.04336506128311157,
-   2.8970000195751353e-05,
-   3.0246693686991917e-05,
-   6.124271473209498e-05
+   0.0028580427169799805,
+   0.4912792891263962,
+   -0.043524324893951416,
+   2.8993558646463536e-05,
+   3.025059190024774e-05,
+   6.12575872433314e-05
   ],
   "uv": [
    0.5,
@@ -212,11 +274,141 @@
    1.5259254737998596e-05
   ]
  },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Lenkrad",
-  "Innenraum",
-  "Kasten Kofferraum",
-  "Spiegel"
- ]
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.4404,
+  "glasY": [
+   1.304668,
+   -0.939904,
+   -1.549798,
+   -0.103664,
+   -0.070942,
+   0.120638
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3,
+     0.9937,
+     0.6652
+    ],
+    "gelenk": [
+     0.1367,
+     1.054,
+     0.6578
+    ],
+    "unten": [
+     0.2854,
+     1.0302,
+     0.6524
+    ],
+    "oben": [
+     -0.013,
+     1.0586,
+     0.64
+    ],
+    "achse": [
+     0.0228,
+     0.5271,
+     0.8495
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.2854,
+      1.0302,
+      0.6524
+     ],
+     [
+      0.211,
+      1.0389,
+      0.6493
+     ],
+     [
+      0.1364,
+      1.0467,
+      0.6462
+     ],
+     [
+      0.0618,
+      1.0533,
+      0.6431
+     ],
+     [
+      -0.013,
+      1.0586,
+      0.64
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0115,
+     0.9969,
+     0.6692
+    ],
+    "gelenk": [
+     -0.1602,
+     1.0534,
+     0.6577
+    ],
+    "unten": [
+     -0.0263,
+     1.0302,
+     0.6579
+    ],
+    "oben": [
+     -0.2938,
+     1.0582,
+     0.6343
+    ],
+    "achse": [
+     -0.0112,
+     0.5265,
+     0.8501
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0263,
+      1.0302,
+      0.6579
+     ],
+     [
+      -0.093,
+      1.0387,
+      0.652
+     ],
+     [
+      -0.1599,
+      1.0461,
+      0.6461
+     ],
+     [
+      -0.2268,
+      1.0526,
+      0.6402
+     ],
+     [
+      -0.2938,
+      1.0582,
+      0.6343
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ }
 }

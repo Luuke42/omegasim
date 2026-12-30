@@ -52,8 +52,7 @@
   // geladen wird." Gezeigt wird der aelteste noch laufende Grund mit Namen; 'klang' ist die
   // Klammer um alle Klanggruppen und steht nur, wenn keine Gruppe mehr laeuft.
   const LADE_NAMEN = { update: 'Suche nach Updates', 'klang-motor': 'Motorklänge', 'klang-effekte': 'Effekte',
-    'klang-stimmen': 'Stimmen', 'klang-ansagen': 'Ansagen', 'klang-zahlen': 'Zahlen', 'klang-umgebung': 'Umgebung',
-    'klang-ereignisse': 'Rennereignisse', klang: 'Klänge',
+    'klang-stimmen': 'Stimmen', 'klang-umgebung': 'Umgebung', klang: 'Klänge',
     // v1.3.58: beim Oeffnen des Challenges-Tabs (72d-ch-vorschau.js).
     'ch-community': 'Challenges', 'ch-strecken': 'Strecken' };
   // v1.3.58: je Platz eine Auswahl der Gruende. Der Startschirm zeigt die Challenges-Abrufe nicht

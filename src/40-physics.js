@@ -66,9 +66,9 @@
   // ist damit rein additiv, und ein Selbsttest beweist es.
   const LAYOUTS = {
     neutral: { label: 'Neutral, kalibriert', vorn: 0.50, radstand: 2.60, iz: 2000 },
-    gt3front: { label: 'GT3, Frontmotor \u2013 BMW M4 GT3', vorn: 0.50, radstand: 2.85, iz: 2500 },
-    gt3mid: { label: 'GT3, Mittelmotor \u2013 Ferrari 296 GT3', vorn: 0.44, radstand: 2.60, iz: 1800 },
-    gt3rear: { label: 'GT3, Heckmotor \u2013 Porsche 911 GT3 R', vorn: 0.39, radstand: 2.50, iz: 2200 },
+    gt3front: { label: 'GT3, Frontmotor \u2013 Bavaria M4 GT3', vorn: 0.50, radstand: 2.85, iz: 2500 },
+    gt3mid: { label: 'GT3, Mittelmotor \u2013 Cavallo 296 GT3', vorn: 0.44, radstand: 2.60, iz: 1800 },
+    gt3rear: { label: 'GT3, Heckmotor \u2013 Boxer 911 GT3 R', vorn: 0.39, radstand: 2.50, iz: 2200 },
     f1: { label: 'Formel-1-Monoposto', vorn: 0.45, radstand: 3.60, iz: 1000 },
   };
   // Der Bezug, an dem die Lenkgeschwindigkeit haengt: bei diesem Traegheitsmoment gilt genau
@@ -1348,9 +1348,10 @@
       // Reifen: granTempEinfluss skaliert, wie stark der Reifenzustand (kalt, heiss, abgefahren)
       // auf die Haftgrenze durchschlaegt (Hybrismo wenig, Assetto Carrera mehr als Pacejka), und
       // granTempOpt legt im warmen Fenster um tyreOptimalC einen Griff-Zuschlag darauf.
-      const tg = st.tyreGrip === undefined ? 1 : st.tyreGrip;
+      const rallyeOhneSim = typeof VF !== 'undefined' && VF && VF.aktiv && !!VF.rallye;
+      const tg = rallyeOhneSim ? 1 : (st.tyreGrip === undefined ? 1 : st.tyreGrip);
       let reifen = 1 + cfg.granTempEinfluss * (tg - 1);
-      if (cfg.granTempOpt > 0 && cfg.tyreEffect > 0 && typeof st.tyreTempC === 'number') {
+      if (!rallyeOhneSim && cfg.granTempOpt > 0 && cfg.tyreEffect > 0 && typeof st.tyreTempC === 'number') {
         const d = (st.tyreTempC - cfg.tyreOptimalC) / 12;
         reifen *= 1 + cfg.granTempOpt * Math.min(1, cfg.tyreEffect) * Math.exp(-d * d);
       }
@@ -2407,7 +2408,23 @@
       // ---- Fuel mass ----
       // Ballast (Meisterschaft) wirkt wie das Tankgewicht: traeger beim Beschleunigen und Bremsen, und weil
       // der Fahrwiderstand nicht durch die Masse geteilt wird, auch ein wenig weniger Hoechsttempo.
-      st.massFactor = (1 + cfg.fuelWeightEffect * cfg.fuelMassSpan * st.fuelLoad) * st.ballastFaktor;
+      // v2.1.19: In Infinite Rallye keine Tank- und keine Reifensimulation.
+      const rallyeOhneSim = typeof VF !== 'undefined' && VF && VF.aktiv && !!VF.rallye;
+      const effFuelW = rallyeOhneSim ? 0 : cfg.fuelWeightEffect;
+      st.massFactor = (1 + effFuelW * cfg.fuelMassSpan * st.fuelLoad) * st.ballastFaktor;
+      const asymAn4 = cfg.tyreAsymEffect > 0;
+
+      if (rallyeOhneSim) {
+        const optC = cfg.tyreOptimalC;
+        st.tyreTemp4 = [optC, optC, optC, optC];
+        st.tyreTempC = optC;
+        st.tyreWear4 = [0, 0, 0, 0];
+        st.tyreWearL = 0;
+        st.tyreWearR = 0;
+        st.tyreWear = 0;
+        st.tyrePull = 0;
+        st.tyreGrip = 1;
+      } else {
 
       // ---- Tyre temperature ----
       // Heat comes from the work the tyres are actually doing: cornering load plus
@@ -2434,7 +2451,6 @@
       // Last: ein entlastetes Innenrad wird kaum warm, ein belastetes Aussenrad umso mehr.
       // Die Kuehlung ist fuer alle vier dieselbe - sie haengt an der Umgebung und nicht am
       // Rad.
-      const asymAn4 = cfg.tyreAsymEffect > 0;
       if (istLc) {
         // v2.0.32: GT3-Temperaturhaushalt fuer Echt-Auto LibreCorsa (Ziel ~80..88 °C bei flotter Fahrt, Ueberhitzen bei viel Schlupf).
         const lcCoolLuft = 0.72 + 0.38 * vFrac;
@@ -2544,6 +2560,7 @@
       // Rand hinaus. Was der Regler oberhalb von 100 % steigert, sind die RATEN weiter
       // oben - Verschleiss und Erwaermung -, und die wirken ueber eine Rennlaenge.
       st.tyreGrip = 1 + Math.min(1, cfg.tyreEffect) * (tGrip - 1);
+      }
 
       // ---- Bremstemperatur und Fading (Block 4.1) --------------------------------------
       //

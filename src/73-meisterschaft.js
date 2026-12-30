@@ -36,7 +36,7 @@
     ['letztes', 'Wie letztes Ergebnis'], ['zufall', 'Zufall']];
   const MEISTER_GLOBAL = [
     { id: 'fahrgefuehl', l: 'Fahrgefühl', w: [['garage', 'Wie in der Garage'], ['p1', 'Alle wie Spieler 1'],
-      ['arcade', 'Alle: Arcade'], ['simplus', 'Alle: Sim+'], ['pro', 'Alle: Pro'], ['propacejka', 'Alle: Pacejka'], ['librecorsa', 'Alle: LibreCorsa (WIP)'], ['omega', 'Alle: Omega'], ['rc', 'Alle: RC (WIP)']] },
+      ['arcade', 'Alle: Arcade'], ['simplus', 'Alle: Sim+'], ['pro', 'Alle: Pro'], ['propacejka', 'Alle: Sport'], ['librecorsa', 'Alle: Simulation'], ['omega', 'Alle: Omega'], ['rc', 'Alle: RC-Direkt']] },
     { id: 'start1', l: 'Startaufstellung 1. Event', w: [['zufall', 'Zufall'], ['beste_zuletzt', 'Beste zuletzt'],
       ['beste_zuerst', 'Beste zuerst'], ['garage', 'Garagen-Reihenfolge']] },
     { id: 'punkte', l: 'Punkte', w: [['f1', 'F1 · 25-18-15-12-10'], ['klassisch', 'Klassisch · 10-6-4-3-2'],
@@ -210,7 +210,7 @@
       const platz = typeof spielerPlatzVonRolle === 'function' ? spielerPlatzVonRolle(c.role) : 0;
       if (platz && typeof strafeMsVon === 'function') total += strafeMsVon(platz);
       const key = c.id ? 'c:' + c.id : 'c:spieler';
-      // v1.4.54: Farbe/Modell/Name fuer die Sieger- und Meisteransage (meisterNameFolge).
+      // v1.4.54: Farbe/Modell/Name fuer die Sieger- und Meisteransage (meisterNameText).
       info[key] = { name: c.name, farbe: c.farbe, rolle: c.role, farbeId: c.farbeId, modellId: c.modellId, alias: c.alias || '' };
       // v1.7.116: Runden unter rundeMinMs() (Fehlzaehlung) nicht als schnellste Runde werten.
       const msGueltig = typeof rundeMinMs === 'function' ? ms.filter((x) => x >= rundeMinMs()) : ms;
@@ -705,35 +705,15 @@
     }
     // v1.3.129: Ansage am Event-Ende - welches Event es war und was als Naechstes kommt,
     // bzw. ganz am Ende, dass die Meisterschaft vorbei ist und wer gesamt gewonnen hat.
-    // Gesprochen wird Deutsch oder Englisch (Spanisch nutzt die englische Stimme), darum
-    // der Formatname aus I18N_EN und nicht ueber t().
     if (!abgebrochen) {
-      const de = lang === 'de';
-      const gesamt = meister.plan.events.length;
+      const gesamt = meister.plan.events.length, spr = lang === 'de' ? 'de' : 'en';
       // v1.4.54: Sieger dieses Rennens und am Ende der Meister mit Fanfare (eigene Schalter, WIP).
       const siegerKey = meisterIstRennen(ev) && m.reihe.length ? m.reihe[0] : null;
       const sieger = siegerKey && lauf.fahrer[siegerKey] ? Object.assign({ key: siegerKey }, lauf.fahrer[siegerKey]) : null;
       const meisterTop = lauf.fertig ? meisterTabelle(lauf)[0] : null;
-      let text;
-      if (lauf.fertig) {
-        const top = meisterTabelle(lauf)[0];
-        text = top
-          ? (de ? 'Meisterschaft vorbei. Gewonnen hat ' + top.name + ' mit ' + top.pkt + ' Punkten.'
-                : 'Championship over. Winner: ' + top.name + ' with ' + top.pkt + ' points.')
-          : (de ? 'Meisterschaft vorbei.' : 'Championship over.');
-      } else {
-        const naechstes = meister.plan.events[lauf.idx];
-        const nf = naechstes ? meisterFormat(naechstes) : null;
-        const nfName = nf ? (de ? nf.name : (I18N_EN[nf.name] || nf.name)) : (de ? 'keins' : 'none');
-        text = de ? 'Event ' + (idx + 1) + ' von ' + gesamt + ' beendet. Nächstes Event: ' + nfName + '.'
-                  : 'Event ' + (idx + 1) + ' of ' + gesamt + ' finished. Next event: ' + nfName + '.';
-        // v1.4.33: mit Erfolgsballast, wer am meisten traegt (nur Text, Geraetestimme wie der Rest).
-        const kg = meisterBallastFuer(lauf, lauf.idx), top = meisterTabelle(lauf)[0];
-        if (top && kg[top.key] > 0) {
-          text += de ? ' Erfolgsballast: ' + top.name + ' trägt ' + kg[top.key] + ' Kilo.'
-                     : ' Success ballast: ' + top.name + ' carries ' + kg[top.key] + ' kilos.';
-        }
-      }
+      // v1.4.33: mit Erfolgsballast, wer am meisten traegt.
+      const spitze = meisterTabelle(lauf)[0] || null, kg = !lauf.fertig && spitze ? meisterBallastFuer(lauf, lauf.idx)[spitze.key] || 0 : 0;
+      const ende = { nr: idx + 1, von: gesamt, fertig: !!lauf.fertig, x: spitze, pkt: spitze ? spitze.pkt : 0, naechstes: meister.plan.events[lauf.idx], kg };
       meisterNachErgebnis(() => {
         let mein = false;
         if (sieger) mein = meisterAnsagen('sieger', { nr: idx + 1, x: sieger }) || mein;
@@ -741,7 +721,7 @@
         // Der Abschluss ersetzt "Meisterschaft vorbei ..."; ohne Warteschlange braeche die alte Ansage die neue ab.
         const ersetzt = lauf.fertig && meisterAnsageAn.abschluss;
         const sofort = typeof ansageWarteschlange !== 'undefined' && !ansageWarteschlange;
-        if (typeof ansage === 'function' && !ersetzt && !(mein && sofort)) ansage('meister', text);
+        if (typeof ansage === 'function' && !ersetzt && !(mein && sofort)) ansage('meister', meisterAnsageSatz('ende', ende, spr), meisterAnsageSatz('ende', ende, spr, true));
       });
     }
     // Erst das Rennergebnis sehen lassen, dann den Stand.
@@ -836,11 +816,9 @@
   // Events und eine Abschlussfanfare mit Gesamtgewinner. Je Rennen sollen auch Gewinner angesagt werden
   // (Ansagen optional uebers Ansagen-Menue machen)."
   //
-  // ANSAGEN: vier Schalter in Optionen > Ansagen (Vorgabe an, WIP). Gesprochen aus festen Piper-Bausteinen
-  // (audio/meisterschaft.json, tools/voice_meisterschaft.py) plus den vorhandenen Zahlen- und Autonamen-Clips
-  // (zahlen.json, rennstand-erweitert.json, rennereignisse.json fuer Zahlen ueber 60); fehlt ein Baustein oder
-  // traegt ein Auto einen eigenen Namen, spricht die Geraetestimme den ganzen Satz. Immer ueber die Ansagen-
-  // Warteschlange (bzw. ansagenSofort, wenn sie aus ist); Sieger und Abschluss erst nach der Ergebnisansage.
+  // ANSAGEN: vier Schalter in Optionen > Ansagen (Vorgabe an, WIP). Gesprochen vom Streckensprecher (80m-stimmen.js); traegt ein Auto
+  // einen eigenen Namen, spricht die Geraetestimme den ganzen Satz. Immer ueber die Ansagen-Warteschlange (bzw. ansagenSofort, wenn sie
+  // aus ist); Sieger und Abschluss erst nach der Ergebnisansage.
   const MEISTER_ANSAGE_SCHALTER = { willkommen: 'setting-announce-meister-willkommen', intro: 'setting-announce-meister-intro',
     sieger: 'setting-announce-meister-sieger', abschluss: 'setting-announce-meister-abschluss' };
   const meisterAnsageAn = { willkommen: true, intro: true, sieger: true, abschluss: true };
@@ -853,128 +831,40 @@
       if (!el.checked && typeof ansagenArtStoppen === 'function') ansagenArtStoppen('meister-' + art);
     });
   });
-  // Die festen Bausteine, Wort fuer Wort wie TEXTE in tools/voice_meisterschaft.py (Selbsttest vergleicht).
-  const MEISTER_CLIP_TEXT = {
-    willkommen: ['Willkommen zur Meisterschaft.', 'Welcome to the championship.'],
-    events_an: ['Events stehen an.', 'events lie ahead.'],
-    event_einer: ['Ein Event steht an.', 'One event lies ahead.'],
-    event: ['Event', 'Event'], von: ['von', 'of'],
-    format_training: ['Training.', 'Practice.'], format_qualifying: ['Qualifying.', 'Qualifying.'],
-    format_runden: ['Rennen über', 'Race over'], format_endurance: ['Endurance über', 'Endurance over'],
-    umfang_runden: ['Runden.', 'laps.'], umfang_minuten: ['Minuten.', 'minutes.'],
-    umfang_eine_runde: ['eine Runde.', 'one lap.'], umfang_eine_minute: ['eine Minute.', 'one minute.'],
-    wetter_regen: ['Bei Regen.', 'In the rain.'], wetter_wechsel: ['Bei wechselhaftem Wetter.', 'In changeable weather.'],
-    ballast: ['Mit Erfolgsballast.', 'With success ballast.'],
-    sieger_event: ['Sieger von Event', 'Winner of event'], meister_ist: ['Meister ist', 'The champion is'],
-    mit: ['mit', 'with'], punkten: ['Punkten.', 'points.'], einem_punkt: ['einem Punkt.', 'one point.'],
-  };
-  function meisterClipWort(key, spr) { const x = MEISTER_CLIP_TEXT[key]; return x ? x[spr === 'de' ? 0 : 1] : ''; }
-  // Zahlen: bis 60 aus zahlen.json, darueber wie die Rennereignisse (number_61 ... hundred_N).
-  function meisterZahlFolge(n) {
-    n = Math.max(0, Math.round(n || 0));
-    if (n <= 60) return ['n:' + n];
-    return typeof rennEreignisZahlFolge === 'function' ? rennEreignisZahlFolge(n) : null;
-  }
-  // Ein Fahrer aus lauf.fahrer bzw. der Tabelle: Farbe + Modell (+ "von Spieler n") aus den Rennstand-Clips.
-  // null = nicht aus Clips sagbar (eigener Name, Mehrspieler-Telefon ohne Autodaten).
-  function meisterNameFolge(x) {
-    if (!x || String(x.alias || '').trim() || !x.farbeId || /^mp/.test(x.rolle || '') || /^mp:/.test(x.key || '')) return null;
-    const folge = ['e:farbe_' + (x.farbeId !== 'keine' ? x.farbeId : 'unbekannt'),
-      'e:modell_' + ((typeof carModellWert === 'function' && carModellWert(x.modellId)) || 'auto')];
-    const nr = typeof rennstandSpielerNr === 'function' ? rennstandSpielerNr(x.rolle) : 0;
-    if (nr) folge.push('e:spieler' + nr);
-    return folge;
-  }
-  function meisterNameText(x, spr) {
-    const de = spr === 'de', L = de ? 'de' : 'en';
-    const alias = String((x && x.alias) || '').trim();
+  // Ein Fahrer aus lauf.fahrer bzw. der Tabelle: eigener Name, sonst Farbe + Marke (davor "Spieler n"), beim Mehrspieler-Telefon dessen Name.
+  // ohne: ohne eigenen Namen (die Aufnahmen kennen keine Namen).
+  function meisterNameText(x, spr, ohne) {
+    const alias = ohne ? '' : String((x && x.alias) || '').trim();
     if (alias) return alias;
-    if (x && x.farbeId && typeof RENNSTAND_FARBWORT !== 'undefined' && !/^mp/.test(x.rolle || '')) {
-      const farbe = RENNSTAND_FARBWORT[L][x.farbeId] || (de ? 'der' : 'the');
-      const modell = RENNSTAND_MODELLWORT[L][(typeof carModellWert === 'function' && carModellWert(x.modellId)) || ''] || (de ? 'Wagen' : 'car');
-      const nr = typeof rennstandSpielerNr === 'function' ? rennstandSpielerNr(x.rolle) : 0;
-      return farbe + ' ' + modell + (nr ? (de ? ' von Spieler ' : ' driven by player ') + nr : '');
+    if (x && x.farbeId && !/^mp/.test(x.rolle || '')) return ansageAuto({ farbeId: x.farbeId, modellId: x.modellId, role: x.rolle }, spr, true);
+    return String((x && x.name) || (spr === 'de' ? 'unbekannt' : 'unknown'));
+  }
+  function meisterPunkteText(pkt, de) {
+    const p = Math.max(0, Math.round(pkt || 0));
+    return p === 1 ? (de ? 'Mit einem Punkt.' : 'With one point.') : (de ? 'Mit ' : 'With ') + p + (de ? ' Punkten.' : ' points.');
+  }
+  const MEISTER_NAECHSTES = { training: ['Training', 'practice'], qualifying: ['Qualifying', 'qualifying'], runden: ['Rennen', 'race'], endurance: ['Endurance', 'endurance'] };
+  const MEISTER_WORT = { training: ['Training. ', 'Practice. '], qualifying: ['Qualifying. ', 'Qualifying. '], runden: ['Rennen über ', 'Race over '], endurance: ['Endurance über ', 'Endurance over '] };
+  // Rein, ohne Ton (der Selbsttest ruft sie): der Satz je Ansage, null = unbekannte Art.
+  //   willkommen { n }   intro { nr, von, ev, ballast }   sieger { nr, x }   abschluss { x, pkt }   ende { nr, von, fertig, x, pkt, naechstes, kg }
+  function meisterAnsageSatz(art, d, spr, ohne) {
+    const de = spr === 'de', w = (a, b) => (de ? a : b);
+    if (art === 'willkommen') return w('Willkommen zur Meisterschaft! ', 'Welcome to the championship! ') + ((d.n | 0) === 1 ? w('Ein Event steht an.', 'One event lies ahead.') : (d.n | 0) + w(' Events stehen an.', ' events lie ahead.'));
+    if (art === 'intro') {
+      const ev = d.ev || {}, f = meisterFormat(ev), u = Math.max(1, ev.umfang | 0), runden = f.einheit === 'Runden';
+      const wort = MEISTER_WORT[f.id][de ? 0 : 1], lang1 = u === 1 ? (runden ? w('eine Runde.', 'one lap.') : w('eine Minute.', 'one minute.')) : u + (runden ? w(' Runden.', ' laps.') : w(' Minuten.', ' minutes.'));
+      let s = 'Event ' + d.nr + w(' von ', ' of ') + d.von + '. ' + wort + (wort.endsWith('. ') ? lang1.charAt(0).toUpperCase() + lang1.slice(1) : lang1);
+      if (ev.wetter === 'rain') s += w(' Bei Regen.', ' In the rain.'); else if (ev.wetter === 'wechsel') s += w(' Bei wechselhaftem Wetter.', ' In changeable weather.');
+      return s + (d.ballast ? w(' Mit Erfolgsballast.', ' With success ballast.') : '');
     }
-    return String((x && x.name) || (de ? 'unbekannt' : 'unknown'));
-  }
-  // Rein, ohne Ton (der Selbsttest ruft sie): { folge: Clip-Schluessel | null, text } je Ansage.
-  //   willkommen { n }   intro { nr, von, ev, ballast }   sieger { nr, x }   abschluss { x, pkt }
-  function meisterAnsageTeile(art, d, spr) {
-    const de = spr === 'de';
-    const W = (k) => meisterClipWort(k, spr);
-    let folge = [], text = '';
-    const zahl = (n) => { const z = meisterZahlFolge(n); if (z && folge) folge.push(...z); else folge = null; };
-    const name = (x) => { const f = meisterNameFolge(x); if (f && folge) folge.push(...f); else folge = null; };
-    if (art === 'willkommen') {
-      const n = d.n | 0;
-      folge.push('m:willkommen');
-      if (n === 1) { folge.push('m:event_einer'); text = W('willkommen') + ' ' + W('event_einer'); }
-      else { zahl(n); if (folge) folge.push('m:events_an'); text = W('willkommen') + ' ' + n + ' ' + W('events_an'); }
-    } else if (art === 'intro') {
-      const ev = d.ev || {}, f = meisterFormat(ev), u = Math.max(1, ev.umfang | 0);
-      folge.push('m:event'); zahl(d.nr); if (folge) folge.push('m:von'); zahl(d.von);
-      text = W('event') + ' ' + d.nr + ' ' + W('von') + ' ' + d.von + '. ';
-      const formatKey = 'format_' + f.id;
-      if (folge) folge.push('m:' + formatKey);
-      text += W(formatKey) + ' ';
-      const runden = f.einheit === 'Runden';
-      if (u === 1) {
-        const k = runden ? 'umfang_eine_runde' : 'umfang_eine_minute';
-        if (folge) folge.push('m:' + k);
-        text += W(k);
-      } else {
-        zahl(u);
-        const k = runden ? 'umfang_runden' : 'umfang_minuten';
-        if (folge) folge.push('m:' + k);
-        text += u + ' ' + W(k);
-      }
-      if (ev.wetter === 'rain' || ev.wetter === 'wechsel') {
-        const k = ev.wetter === 'rain' ? 'wetter_regen' : 'wetter_wechsel';
-        if (folge) folge.push('m:' + k);
-        text += ' ' + W(k);
-      }
-      if (d.ballast) { if (folge) folge.push('m:ballast'); text += ' ' + W('ballast'); }
-    } else if (art === 'sieger') {
-      folge.push('m:sieger_event'); zahl(d.nr); name(d.x);
-      text = W('sieger_event') + ' ' + d.nr + ': ' + meisterNameText(d.x, spr) + '.';
-    } else if (art === 'abschluss') {
-      const p = Math.max(0, Math.round(d.pkt || 0));
-      folge.push('m:meister_ist'); name(d.x);
-      if (folge) folge.push('m:mit');
-      if (p === 1) { if (folge) folge.push('m:einem_punkt'); }
-      else { zahl(p); if (folge) folge.push('m:punkten'); }
-      text = W('meister_ist') + ' ' + meisterNameText(d.x, spr) + ' ' + W('mit') + ' ' + (p === 1 ? W('einem_punkt') : p + ' ' + W('punkten'));
-    } else return null;
-    // Englischer Satzanfang gross ("events lie ahead" steht im Satz klein).
-    if (!de) text = text.replace(/\. ([a-z])/g, (_, c) => '. ' + c.toUpperCase());
-    return { folge, text: text.trim() };
-  }
-  const meisterClips = { buffers: {}, laden: {} };
-  async function meisterClipsLaden(spr) {
-    const quelle = spr === 'de' ? 'de' : 'en';
-    if (meisterClips.buffers[quelle]) return meisterClips.buffers[quelle];
-    if (typeof audioCtx === 'undefined' || !audioCtx) return null;
-    if (meisterClips.laden[quelle]) return meisterClips.laden[quelle];
-    meisterClips.laden[quelle] = (async () => {
-      try {
-        const res = await fetch('audio/meisterschaft.json');
-        if (!res.ok) throw Error('HTTP ' + res.status);
-        const manifest = await res.json(), satz = {};
-        const entries = Object.entries(manifest[quelle] || {});
-        for (let i = 0; i < entries.length; i += 6) {
-          await Promise.all(entries.slice(i, i + 6).map(async ([key, file]) => {
-            const response = await fetch('audio/' + file);
-            if (!response.ok) throw Error(file);
-            satz['m:' + key] = await audioCtx.decodeAudioData(await response.arrayBuffer());
-          }));
-        }
-        meisterClips.buffers[quelle] = satz; return satz;
-      } catch (err) {
-        log('Meisterschafts-Clips fehlen (' + err.message + '); Geraetestimme.', 'info');
-        return null;
-      } finally { delete meisterClips.laden[quelle]; }
-    })();
-    return meisterClips.laden[quelle];
+    if (art === 'sieger') return w('Sieger von Event ', 'Winner of event ') + d.nr + ': ' + meisterNameText(d.x, spr, ohne) + '.';
+    if (art === 'abschluss') return w('Meister ist ', 'The champion is ') + meisterNameText(d.x, spr, ohne) + '! ' + meisterPunkteText(d.pkt, de);
+    if (art === 'ende' && d.fertig) return w('Meisterschaft vorbei.', 'Championship over.') + (d.x ? ' ' + meisterAnsageSatz('abschluss', d, spr, ohne) : '');
+    if (art === 'ende') {
+      return 'Event ' + d.nr + w(' von ', ' of ') + d.von + w(' beendet.', ' finished.') + (d.naechstes ? w(' Nächstes Event: ', ' Next event: ') + MEISTER_NAECHSTES[meisterFormat(d.naechstes).id][de ? 0 : 1] + '.' : '')
+        + (d.x && d.kg > 0 ? w(' Erfolgsballast: ', ' Success ballast: ') + meisterNameText(d.x, spr, ohne) + '. ' + w('Mit ', 'With ') + d.kg + w(' Kilo.', ' kilos.') : '');
+    }
+    return null;
   }
   const meisterAnsageLog = [];
   function meisterPauseMs(ms) { return new Promise((r) => setTimeout(r, ms)); }
@@ -982,9 +872,9 @@
   function meisterAnsagen(art, d, optionen) {
     if (!meisterAnsageAn[art] || typeof soundEnabled === 'undefined' || !soundEnabled) return false;
     const spr = lang === 'de' ? 'de' : 'en';
-    const teile = meisterAnsageTeile(art, d, spr);
-    if (!teile) return false;
-    meisterAnsageLog.push({ art, text: teile.text, folge: teile.folge, fanfare: !!(optionen && optionen.fanfare) });
+    const text = meisterAnsageSatz(art, d, spr);
+    if (!text) return false;
+    meisterAnsageLog.push({ art, text, fanfare: !!(optionen && optionen.fanfare) });
     if (meisterAnsageLog.length > 20) meisterAnsageLog.shift();
     const spielen = async (gueltig) => {
       if (optionen && optionen.fanfare && typeof playRaceEndFanfare === 'function') {
@@ -992,18 +882,7 @@
         await meisterPauseMs(((fan && fan.dauer) || 2) * 1000 + 250);
         if (!gueltig()) return;
       }
-      let folge = null;
-      if (teile.folge) {
-        const [m, b, v] = await Promise.all([meisterClipsLaden(spr),
-          typeof rennstandClipsLaden === 'function' ? rennstandClipsLaden(spr, true) : null,
-          typeof rennEreignisClipsLaden === 'function' ? rennEreignisClipsLaden(spr) : null]);
-        if (!gueltig()) return;
-        const satz = Object.assign({}, b || {}, v || {}, m || {});
-        folge = teile.folge.map((k) => satz[k]);
-        if (!folge.every(Boolean)) folge = null;
-      }
-      if (folge) await ansagenPufferSpielen(folge, { stadion: true });
-      else await ansagenTextSpielen(teile.text, spr);
+      await ansagenSprechen(text, spr, 'sprecher', { gueltig, ersatz: meisterAnsageSatz(art, d, spr, true) });
     };
     const erlaubt = () => !!meisterAnsageAn[art] && soundEnabled;
     if (typeof ansageWarteschlange !== 'undefined' && !ansageWarteschlange) return ansagenSofort('meister-' + art, spielen, erlaubt);

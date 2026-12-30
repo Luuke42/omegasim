@@ -44,40 +44,16 @@ still. Mit dem Schalter aus gilt das Verhalten vor diesem PR: jede neue Ansage b
 die laufende sofort, nichts wird nachgeholt, und die Schlange laeuft gar nicht; die
 Rennereignisse beenden dann ebenfalls die laufende Ansage und spielen direkt.
 
-## Sprachdateien mit Piper
+## Sprachdateien
 
-```powershell
-py tools/voice_rennereignisse.py --piper 'C:\tools\piper'
-py tools/voice_rennereignisse.py --check
-py tools/build.py
-py tools/build.py --check
-```
-
-Der Parameter ist der vorhandene Modellordner wie bei voice_zahlen.py:
-`piper/piper.exe`, `de_DE-thorsten-medium.onnx`, `en_US-ljspeech-medium.onnx`
-und beide `.onnx.json`-Dateien. FFmpeg muss im PATH sein, NumPy in derselben
-Python-Umgebung installiert. Das Skript laedt nichts herunter.
-
-116 neue OGG-Bausteine plus `audio/rennereignisse.json`. Vorhandene Zahlen-
-und Fahrzeugclips bleiben unveraendert. Die Zahlen 61–99 und Hunderter
-verhindern das ziffernweise Vorlesen grosser Strafzeiten (GUI: bis 900 s insgesamt).
-Zehntelsekunden und die Singularform einer Sekunde sind beruecksichtigt.
-Clips unter `audio/` einchecken; Modelle und audio-work nicht einchecken.
-
-Erst nach Erzeugung erneut bauen: build.py aktualisiert die Dateiliste/Hashes
-in app-update.json. Die APK uebernimmt dieselben Assets via tools/apk_www.py.
-Fehlende Clips koennen im Browser auf Geraete-TTS zurueckfallen; ohne TTS in der
-Android-WebView bleiben sie stumm mit Protokollhinweis. Deshalb vor APK/Deployment
-immer den Clip-Check ausfuehren. Kein partieller Satz, wenn ein Baustein fehlt.
+Es sprechen die Aufnahmen des Streckensprechers, siehe [stimmen.md](stimmen.md). Zehntelsekunden, die Singularform einer Sekunde und
+grosse Strafzeiten (GUI: bis 900 s insgesamt) sind enthalten. Kein partieller Satz, wenn ein Baustein fehlt.
 
 ## Pruefung
 
-Optional: `py tools/test_rennereignisse.py` (Playwright + Chromium nur fuer den Test).
-Die Audiopruefungen benutzen synthetische Puffer und einen Stimmen-Mock, keine
-Piper-Stimmen und keine echten Autos. Sie pruefen Prioritaet, Nicht-Unterbrechung,
-Offline-Clip-Pfad, Pause, Schwellen/Hysterese, Reset und Settings nach Neuladen.
-Vorhandene Ansagen-/Rennstandtests werden mitgeprueft; alte synchrone Clip-Proben
-sind vom Queue-Test isoliert. Der fruehere Selbsttest, der absichtliche Abbrueche
+Die Selbsttests der App pruefen Prioritaet, Nicht-Unterbrechung, Pause, Schwellen/Hysterese
+und Reset; dass es zu jedem Satz Aufnahmen gibt, prueft "Stimmen: jeder Satz der App hat
+Aufnahmen". Der fruehere Selbsttest, der absichtliche Abbrueche
 forderte ("Ansage: stapelt sich nicht"), gilt seit 1.3.39 wieder fuer den Schalter
 "Ansagen in Warteschlange" aus; beide Wege prueft "Ansagen v1.3.39: Warteschlange
 abschaltbar ...".
@@ -93,14 +69,12 @@ spaeteren Rundenzeit-Zuschlag. Nicht pauschal Website-Daten loeschen.
 Alle drei neuen Ereignisarten spielen ihre Sprachclips ueber `rennstandGain()`
 ab, denselben Web-Audio-Bus wie das Rennintro. Die bestehenden Rennstand-Regler
 steuern damit auch hier Hall (0–100 %), Lautstaerke und Tempo. Die Hall-Impulse
-werden nicht in die OGG-Dateien eingebrannt, sondern live angewandt. Keine neuen
-Piper-Dateien erforderlich. Die bestehende Intro-Pitch-Behandlung bleibt gleich.
+werden nicht in die OGG-Dateien eingebrannt, sondern live angewandt.
+Die bestehende Intro-Pitch-Behandlung bleibt gleich.
 
 Die Warteschlange bleibt bis zum Ende des Nachhalls (1,2 s bei aktivem Hall)
 belegt. Laufende Saetze werden nicht unterbrochen. Beim Abbruch wird auch der
 Nachhall-Wartetimer entfernt. Der Standardpfad fuer Rundenzeit-/Warnclips bleibt
 unveraendert.
 
-Fehlen benoetigte Clips, bleibt die Geraetestimme als Fallback erhalten und
-die App protokolliert, dass dieser Pfad keinen Hall ermoeglicht. Fuer garantierten
-Stadionhall alle Piper-Dateien mit deployen; Hall-Regler muss groesser als 0 sein.
+Eigene Autonamen spricht die Geraetestimme; dieser Pfad ermoeglicht keinen Hall.

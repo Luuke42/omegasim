@@ -124,38 +124,11 @@
              modellId: carModellWert(car.modellId) || '', nr: autoGelbSpielerNr(car),
              alias: String(car.alias || '').trim() };
   }
-  // Der Satz fuer die Geraetestimme. Autoname wie im Rennstand (rennstandText): Fahrername, wenn so
-  // eingestellt, sonst Farbe + Modell (oder Name) + "von Spieler n".
-  function autoGelbText(x, spr) {
-    const de = spr === 'de', L = de ? 'de' : 'en', Z = ZEV_ZAHL[L];
-    let w;
-    if (x.text) w = x.text;
-    else if (x.alias && rennstandNamensart === 'fahrer') w = x.alias;
-    else {
-      const fw = RENNSTAND_FARBWORT[L][x.farbeId] || (de ? 'der' : 'the');
-      w = fw + ' ' + (x.alias || RENNSTAND_MODELLWORT[L][x.modellId] || RENNSTAND_MODELLWORT[L]['']);
-      if (x.nr) w += (de ? ' von Spieler ' : ' driven by player ') + x.nr;
-    }
-    w = w.charAt(0).toUpperCase() + w.slice(1);
-    const k = x.sektor > 0 ? (de ? ' in Sektor ' : ' in sector ') + (Z[x.sektor] || x.sektor) : '';
-    return de ? 'Gelbe Flagge. ' + w + ' hat einen Unfall gebaut' + k + '.'
-              : 'Yellow flag. ' + w + ' has crashed' + k + '.';
-  }
-  // Die Clipfolge, wenn keine Geraetestimme spricht: der vorhandene Zufallsevent-Satz "Gelbe Flagge
-  // [in Sektor X]. Abbremsen auf achtzig." und danach das Auto aus den Rennstand-Bausteinen
-  // ("Der rote BMW von Spieler eins"). Einen Clip "hat einen Unfall gebaut" gibt es nicht.
-  function autoGelbClipFolge(art, x) {
-    if (art === 'ende') return ['z:gruen_' + (x.sektor || 0)];
-    const l = ['z:gelb_' + (x.sektor || 0)];
-    if (!x.text) {
-      l.push('e:farbe_' + x.farbeId, 'e:modell_' + (x.modellId || 'auto'));
-      if (x.nr) l.push('e:spieler' + x.nr);
-    }
-    return l;
-  }
-  function autoGelbStimme() {
-    return typeof rennstandWebSpeechVerfuegbar === 'function' && rennstandWebSpeechVerfuegbar()
-      && rennstandStimmenModus !== 'clips';
+  // Der Satz: "Gelbe Flagge in Sektor 2. Unfall: Spieler 2, der rote BMW." Autoname wie im Rennstand (ansageAuto, 80c). ohne: ohne eigenen Namen;
+  // ein Auto auf einem anderen Telefon (x.text) kennen die Aufnahmen gar nicht, dann bleibt der Satz von der gelben Flagge.
+  function autoGelbText(x, spr, ohne) {
+    const de = spr === 'de', gelb = (de ? 'Gelbe Flagge' : 'Yellow flag') + (x.sektor > 0 ? (de ? ' in Sektor ' : ' in sector ') + x.sektor : '') + '. ';
+    return gelb + (x.text && ohne ? (de ? 'Abbremsen auf 80!' : 'Slow down to 80!') : (de ? 'Unfall: ' : 'Accident: ') + (x.text || ansageAuto(x, spr, ohne)) + '.');
   }
   // Ueber die Ansagen-Warteschlange (80a) wie die Zufallsevents, etwas hoeher eingereiht (25 statt 22).
   function autoGelbAnsage(art, x) {
@@ -164,20 +137,8 @@
     if (l.length > 30) l.shift();
     if (typeof soundEnabled === 'undefined' || !soundEnabled) return false;
     const spr = lang === 'de' ? 'de' : 'en';
-    const spielen = async (gueltig) => {
-      if (art === 'start' && autoGelbStimme()) {
-        if (gueltig()) await ansagenTextSpielen(autoGelbText(x, spr), spr);
-        return;
-      }
-      const z = await zevClipsLaden(spr);
-      const e = art === 'start' && !x.text ? await rennstandClipsLaden(spr, true) : null;
-      if (!gueltig()) return;
-      const satz = Object.assign({}, e || {}, z || {});
-      const folge = autoGelbClipFolge(art, x).map((k) => satz[k]);
-      if (folge.every(Boolean)) await ansagenPufferSpielen(folge, { stadion: true });
-      else if (folge[0]) await ansagenPufferSpielen([folge[0]], { stadion: true });
-      else await ansagenTextSpielen(art === 'start' ? autoGelbText(x, spr) : zevAnsageText('gruen_' + (x.sektor || 0), spr), spr);
-    };
+    const spielen = (gueltig) => (art === 'start' ? ansagenSprechen(autoGelbText(x, spr), spr, 'sprecher', { gueltig, ersatz: autoGelbText(x, spr, true) })
+      : ansagenSprechen(zevAnsageText('gruen_' + (x.sektor || 0), spr), spr, 'sprecher', { gueltig }));
     const erlaubt = () => soundEnabled;
     if (typeof ansageWarteschlange !== 'undefined' && !ansageWarteschlange) return ansagenSofort('event-autogelb', spielen, erlaubt);
     return rennAnsagen.einreihen('event-autogelb', 25, spielen, erlaubt);

@@ -1,0 +1,306 @@
+{
+ "ecken": 44153,
+ "indizes": 111168,
+ "indexAb": 618142,
+ "teile": [
+  {
+   "name": "SBK_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sbk_corse.webp",
+   "ecke0": 0,
+   "ecken": 4352,
+   "index0": 0,
+   "indizes": 18648
+  },
+  {
+   "name": "SBK_FrontFork_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "sbk_corse.webp",
+   "ecke0": 4352,
+   "ecken": 578,
+   "index0": 18648,
+   "indizes": 2418
+  },
+  {
+   "name": "SBK_FrontFork_Lower",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 4930,
+   "ecken": 2401,
+   "index0": 21066,
+   "indizes": 5601
+  },
+  {
+   "name": "SBK_FrontFork_Upper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 7331,
+   "ecken": 2941,
+   "index0": 26667,
+   "indizes": 5598
+  },
+  {
+   "name": "SBK_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 10272,
+   "ecken": 6392,
+   "index0": 32265,
+   "indizes": 11457
+  },
+  {
+   "name": "SBK_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 16664,
+   "ecken": 4382,
+   "index0": 43722,
+   "indizes": 11202
+  },
+  {
+   "name": "SBK_Body_Frame",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 21046,
+   "ecken": 5988,
+   "index0": 54924,
+   "indizes": 11697
+  },
+  {
+   "name": "SBK_Body_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 27034,
+   "ecken": 6323,
+   "index0": 66621,
+   "indizes": 11808
+  },
+  {
+   "name": "SBK_Windscreen",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "sbk_glass.webp",
+   "ecke0": 33357,
+   "ecken": 221,
+   "index0": 78429,
+   "indizes": 1152
+  },
+  {
+   "name": "SBK_Headlight",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "licht": "front",
+   "ecke0": 33578,
+   "ecken": 336,
+   "index0": 79581,
+   "indizes": 1440
+  },
+  {
+   "name": "SBK_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "sbk_glass.webp",
+   "ecke0": 33914,
+   "ecken": 186,
+   "index0": 81021,
+   "indizes": 540
+  },
+  {
+   "name": "SBK_Taillight",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "licht": "rueck",
+   "ecke0": 34100,
+   "ecken": 344,
+   "index0": 81561,
+   "indizes": 2040
+  },
+  {
+   "name": "SBK_ExtMirrorGlass",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 34444,
+   "ecken": 64,
+   "index0": 83601,
+   "indizes": 360
+  },
+  {
+   "name": "SBK_ExtDash",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_metal.webp",
+   "ecke0": 34508,
+   "ecken": 149,
+   "index0": 83961,
+   "indizes": 840
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 34657,
+   "ecken": 299,
+   "index0": 84801,
+   "indizes": 741
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 34956,
+   "ecken": 1644,
+   "index0": 85542,
+   "indizes": 4947
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 36600,
+   "ecken": 1060,
+   "index0": 90489,
+   "indizes": 3561
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 37660,
+   "ecken": 2148,
+   "index0": 94050,
+   "indizes": 5340
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 39808,
+   "ecken": 2259,
+   "index0": 99390,
+   "indizes": 5343
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 42067,
+   "ecken": 291,
+   "index0": 104733,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 42358,
+   "ecken": 757,
+   "index0": 106077,
+   "indizes": 1905
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 43115,
+   "ecken": 277,
+   "index0": 107982,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "sbk_rider.webp",
+   "ecke0": 43392,
+   "ecken": 761,
+   "index0": 109266,
+   "indizes": 1902
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.006363317370414734,
+   0.7066714671782393,
+   -0.022155046463012695,
+   1.372996412205566e-05,
+   2.156887061521949e-05,
+   3.177075454880023e-05
+  ],
+  "uv": [
+   0.5001732707023621,
+   0.4999478030949831,
+   1.5145329773929931e-05,
+   1.5138773424444875e-05
+  ]
+ },
+ "name": "Valenti Corse V4 RR",
+ "livree": {
+  "paint": "sbk_corse.webp",
+  "neutral": "sbk_corse.webp",
+  "list": [
+   {
+    "id": "corse",
+    "name": "Rosso Corse #74",
+    "tex": "sbk_corse.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "tricolore",
+    "name": "Tricolore Carbon #11",
+    "tex": "sbk_tricolore.webp",
+    "vorschau": "vorschau_tricolore.webp"
+   },
+   {
+    "id": "bianco",
+    "name": "Bianco Corsa #21",
+    "tex": "sbk_bianco.webp",
+    "vorschau": "vorschau_bianco.webp"
+   }
+  ]
+ },
+ "haube": {
+  "vor": 0.36,
+  "hoch": 1.12
+ },
+ "vr_eye": [
+  0.0,
+  1.2574,
+  0.3097
+ ],
+ "cockpitFov": 72,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "SBK_FrontFork_Upper",
+  "SBK_ExtMirrorGlass",
+  "SBK_ExtDash"
+ ],
+ "lod": "Performance-Fassung: 37056 statt 42136 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+}

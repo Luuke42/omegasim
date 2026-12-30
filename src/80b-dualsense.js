@@ -203,7 +203,9 @@
     const an = !!(dsVibEl.trig ? dsVibEl.trig.checked : true);
     if (!an || !physicsEnabled || !st) return { physik: false };
     const lcAktiv = typeof VF !== 'undefined' && VF.aktiv && typeof vfHandling === 'function' && vfHandling() === 'librecorsa' && VF.dyn && VF.dyn.rad;
-    const lcStf = lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null;
+    const lcStf = lcAktiv && typeof vfLcEffektivStufen === 'function'
+      ? vfLcEffektivStufen(typeof vfAutoWahl === 'function' ? vfAutoWahl() : '')
+      : (lcAktiv && typeof vfLcStufen === 'function' ? vfLcStufen() : null);
     // v2.0.32: Echt-Auto LibreCorsa GT3 speist dieselben Live-Signale (ABS, Blockieren, TC, Schlupf) in die Trigger.
     const lcEcht = !lcAktiv && !!(physEngine && physEngine.config && physEngine.config.granArt === 'librecorsa');
     const absOk = !!(dsVibEl.abs && dsVibEl.abs.isConnected ? dsVibEl.abs.checked : (dsVibEl.abs = $('vib-abs')) ? dsVibEl.abs.checked : true);

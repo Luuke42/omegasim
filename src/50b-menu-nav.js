@@ -95,6 +95,8 @@
     // v1.4.33: das Setup-Fenster eines Autos (98i-setup.js) liegt ueber der Garage.
     if (typeof setupFensterOffen === 'function' && setupFensterOffen()) return $('setup-fenster');
     // v1.5: das Fenster der KI-Persoenlichkeit eines NPCs (98j-ki-persoenlichkeit.js), ebenso.
+    // v2.1.40: das Drivatar-Auswahl-Popup (98p-drivatar.js) liegt ggf. ueber dem KI-Fenster oder den Optionen.
+    if (typeof dvAuswahlOffen === 'function' && dvAuswahlOffen()) return $('dv-wahl-popup');
     if (typeof kiFensterOffen === 'function' && kiFensterOffen()) return $('ki-fenster');
     if (typeof showFensterOffen === 'function' && showFensterOffen()) return $('show-fenster');
     if (typeof karFensterOffen === 'function' && karFensterOffen()) return $('kar-fenster');
@@ -168,9 +170,101 @@
   //
   // Nur SICHTBARE Zeilen zaehlen - offsetParent ist null bei jedem display:none, egal
   // ob ueber eine Media-Query, ein bedingtes Feature oder eine geschlossene Unterseite.
+  function menuNavIstVGarage(host) {
+    const h = host || menuNavContainer();
+    return !!(h && h.id === 'tab-vgarage');
+  }
+  function menuNavVGarageZweispaltig() {
+    const vor = $('vg-vorschau'), opt = $('vg-optionen');
+    if (!vor || !opt) return false;
+    const r1 = vor.getBoundingClientRect(), r2 = opt.getBoundingClientRect();
+    return r1.width > 0 && r2.width > 0 && r1.right <= r2.left + 8;
+  }
+  function menuNavVGarageRows(host) {
+    const rows = [];
+    const kopf = host.querySelector('.vg-kopf');
+    if (kopf) {
+      ['#vg-zurueck', '#vg-einstellungen'].forEach((sel) => {
+        const b = kopf.querySelector(sel);
+        if (b && !b.disabled && menuNavSichtbar(b)) {
+          rows.push({ el: b, kind: 'button', control: b, zeile: kopf, vgZone: 'kopf', vgKey: b.id });
+        }
+      });
+    }
+    const vor = host.querySelector('#vg-vorschau');
+    if (vor) {
+      const bild = vor.querySelector('.vf-vorschau[data-vf-auto-wahl]');
+      if (bild && menuNavSichtbar(bild)) {
+        rows.push({ el: bild, kind: 'button', control: bild, vgZone: 'links', vgKey: 'vf-vorschau' });
+      }
+      const gyro = vor.querySelector('.vg-gyro-badge');
+      if (gyro && !gyro.disabled && menuNavSichtbar(gyro)) {
+        rows.push({ el: gyro, kind: 'button', control: gyro, vgZone: 'links', vgKey: 'vg-gyro' });
+      }
+      const losZeile = vor.querySelector('.vf-los-zeile');
+      if (losZeile && menuNavSichtbar(losZeile)) {
+        [...losZeile.querySelectorAll('button:not(.opt-info-btn)')]
+          .filter((b) => !b.disabled && menuNavSichtbar(b))
+          .forEach((b, bi) => {
+            rows.push({
+              el: b, kind: 'button', control: b, zeile: losZeile, vgZone: 'links',
+              vgKey: 'los:' + (b.dataset.vf || bi),
+            });
+          });
+      }
+    }
+    const opt = host.querySelector('#vg-optionen');
+    if (opt) {
+      [...opt.children].forEach((ch, ci) => {
+        if (!menuNavSichtbar(ch)) return;
+        if (ch.classList.contains('opt-row') || ch.classList.contains('gk-zeile')) {
+          const control = menuNavControlFor(ch) || ((ch.dataset.xSprung || typeof ch.onclick === 'function') ? ch : null);
+          if (!control) return;
+          rows.push({
+            el: ch, kind: menuNavKindOf(control), control, vgZone: 'rechts',
+            vgKey: ch.dataset.vgKey || ('opt:' + ci),
+          });
+        } else if (ch.tagName === 'BUTTON' && !ch.disabled) {
+          rows.push({
+            el: ch, kind: 'button', control: ch, vgZone: 'rechts',
+            vgKey: ch.dataset.vgKey || ('btn:' + (ch.dataset.ziel || ci)),
+          });
+        }
+      });
+    }
+    return rows;
+  }
+  function menuNavVGarageStand() {
+    if (menuNavContextKey !== 'tab-vgarage') return null;
+    const rows = menuNavRows();
+    const cur = rows[menuNavIndex];
+    if (!cur) return null;
+    return {
+      vgKey: cur.vgKey || '',
+      armed: !!menuNavArmed,
+      gezeigt: !!(menuNavGezeigt || (cur.el && cur.el.classList.contains('menu-nav-sel'))),
+    };
+  }
+  function menuNavVGarageWiederherstellen(stand) {
+    if (!stand || menuNavContextKey !== 'tab-vgarage') return;
+    const rows = menuNavRows();
+    if (!rows.length) return;
+    if (stand.vgKey) {
+      const idx = rows.findIndex((r) => r.vgKey === stand.vgKey);
+      if (idx >= 0) menuNavIndex = idx;
+    }
+    menuNavIndex = Math.max(0, Math.min(rows.length - 1, menuNavIndex));
+    const neu = rows[menuNavIndex];
+    menuNavArmed = !!(stand.armed && neu && (neu.kind === 'range' || neu.kind === 'select' || neu.kind === 'toggle'));
+    if (stand.gezeigt) {
+      menuNavGezeigt = true;
+      menuNavRender();
+    }
+  }
   function menuNavRows() {
     const host = menuNavContainer();
     if (!host) return [];
+    if (host.id === 'tab-vgarage') return menuNavVGarageRows(host);
     // .k-kachel/.k-knopf: die Kacheln des ACC-Menues (Hauptmenue, Fahren) samt der Knoepfe
     // IN einer Kachel (Scan/Editor/Laden auf STRECKE). Alle Kacheln werden RAEUMLICH
     // angesteuert (menuNavRaum), nicht mehr in einer Liste.
@@ -264,7 +358,7 @@
   // Zeile gemerkt, beim Zurueckkommen steht die Auswahl wieder dort. Nicht fuer Dialoge
   // (#k-frage, Tutorial): die fangen immer oben an.
   const menuNavMerk = {};
-  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup', 'renntyp-popup'];
+  const MENU_NAV_OHNE_MERK = ['k-frage', 'k-tour-karte', 'mp-ready-screen', 'setup-fenster', 'ki-fenster', 'dv-wahl-popup', 'show-fenster', 'kar-fenster', 'zl-fenster', 'vf-strecke-popup', 'vf-auto-popup', 'renntyp-popup'];
   function menuNavMerkLeeren() { Object.keys(menuNavMerk).forEach((k) => { delete menuNavMerk[k]; }); }
   function menuNavEnsureContext() {
     const key = menuNavContextNow();
@@ -284,6 +378,11 @@
         menuNavGezeigt = true;
       } else {
         menuNavIndex = 0;
+        if (key === 'tab-vgarage') {
+          const r0 = menuNavRows();
+          const iVor = r0.findIndex((r) => r.vgKey === 'vf-vorschau');
+          if (iVor >= 0) menuNavIndex = iVor;
+        }
         menuNavGezeigt = false;
       }
     }
@@ -372,14 +471,141 @@
     const rows = menuNavRows();
     return rows.length > 0 && rows.every((r) => r.kind === 'tile');
   }
+  // v2.1.40: In der virtuellen Garage navigiert links/rechts frei zwischen den Bereichen;
+  // erst nach X (menuNavArmed) verstellt links/rechts eine Einstellungszeile.
+  function menuNavVGarageSeitwaerts(dir, gehalten, rows) {
+    if (menuNavIndex >= rows.length) menuNavIndex = 0;
+    const row = rows[menuNavIndex];
+    if (!row) return false;
+    if (menuNavArmed && ['range', 'select', 'toggle'].includes(row.kind)) {
+      menuNavGezeigt = true;
+      menuNavAdjustGehalten(dir, gehalten !== false);
+      return true;
+    }
+    if (gehalten === false) { menuNavSeitSperre = null; return true; }
+    if (menuNavSeitSperre === dir) return true;
+    menuNavSeitSperre = dir;
+    if (!menuNavGezeigt && !row.el.classList.contains('menu-nav-sel')) {
+      menuNavGezeigt = true;
+      menuNavRender();
+      menuNavTonBewegen();
+      return true;
+    }
+    menuNavGezeigt = true;
+    menuNavTextfeldLoesen();
+    // 1. Geschwister in derselben horizontalen Zeile (.vg-kopf: Zurueck <-> Optionen, .vf-los-zeile: Losfahren <-> AR <-> ?).
+    if (row.zeile) {
+      const geschw = rows.map((r, i) => i).filter((i) => rows[i].zeile === row.zeile);
+      const pos = geschw.indexOf(menuNavIndex);
+      if (dir === 'right' && pos >= 0 && pos + 1 < geschw.length) {
+        menuNavIndex = geschw[pos + 1]; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+      }
+      if (dir === 'left' && pos > 0) {
+        menuNavIndex = geschw[pos - 1]; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+      }
+    }
+    // 2. Querformat: zwischen linker Vorschauspalte und rechter Optionsspalte wechseln.
+    if (menuNavVGarageZweispaltig()) {
+      const a = row.el.getBoundingClientRect();
+      const ay = row.vgKey === 'vf-vorschau' ? Math.min(a.top + 36, a.top + a.height / 2) : (a.top + a.height / 2);
+      if (dir === 'right' && row.vgZone === 'links') {
+        const ziele = rows.map((r, i) => i).filter((i) => rows[i].vgZone === 'rechts');
+        if (ziele.length) {
+          let best = ziele[0], bestD = Infinity;
+          ziele.forEach((i) => {
+            const b = rows[i].el.getBoundingClientRect();
+            const d = Math.abs((b.top + b.height / 2) - ay);
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          menuNavIndex = best; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+        }
+      }
+      if (dir === 'left' && row.vgZone === 'rechts') {
+        const ziele = [];
+        const gesehen = new Set();
+        rows.forEach((r, i) => {
+          if (r.vgZone !== 'links') return;
+          if (r.zeile) {
+            if (gesehen.has(r.zeile)) return;
+            gesehen.add(r.zeile);
+            const iLos = rows.findIndex((x) => x.zeile === r.zeile && x.vgKey === 'los:los');
+            ziele.push(iLos >= 0 ? iLos : i);
+          } else {
+            ziele.push(i);
+          }
+        });
+        if (ziele.length) {
+          let best = ziele[0], bestD = Infinity;
+          ziele.forEach((i) => {
+            const b = rows[i].el.getBoundingClientRect();
+            const innen = ay >= b.top && ay <= b.bottom;
+            const d = innen ? 0 : Math.min(Math.abs(ay - b.top), Math.abs(ay - b.bottom));
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          menuNavIndex = best; menuNavArmed = false; menuNavRender(); menuNavTonBewegen(); return true;
+        }
+      }
+    }
+    return true;
+  }
+  function menuNavVGarageMove(dir, rows) {
+    if (menuNavIndex >= rows.length) menuNavIndex = 0;
+    const cur = rows[menuNavIndex];
+    menuNavArmed = false;
+    if (!menuNavGezeigt && !cur.el.classList.contains('menu-nav-sel')) {
+      menuNavGezeigt = true;
+      menuNavRender();
+      menuNavTonBewegen();
+      return;
+    }
+    const zeileVon = (r) => r.zeile || r.el;
+    let spur;
+    if (menuNavVGarageZweispaltig()) {
+      const rechts = cur.vgZone === 'rechts' || cur.vgKey === 'vg-einstellungen';
+      spur = rows.map((r, i) => i).filter((i) => {
+        const r = rows[i];
+        return rechts ? (r.vgKey === 'vg-einstellungen' || r.vgZone === 'rechts')
+          : (r.vgKey === 'vg-zurueck' || r.vgZone === 'links');
+      });
+    } else {
+      spur = rows.map((r, i) => i);
+    }
+    const kompakt = [];
+    const gesehen = new Set();
+    spur.forEach((i) => {
+      const r = rows[i];
+      const z = zeileVon(r);
+      if (gesehen.has(z)) return;
+      gesehen.add(z);
+      if (r.zeile && z === zeileVon(cur)) kompakt.push(menuNavIndex);
+      else if (r.zeile && r.vgZone === 'links') {
+        const iLos = spur.find((j) => rows[j].zeile === r.zeile && rows[j].vgKey === 'los:los');
+        kompakt.push(iLos !== undefined ? iLos : i);
+      } else kompakt.push(i);
+    });
+    const k = Math.max(0, kompakt.findIndex((i) => zeileVon(rows[i]) === zeileVon(cur)));
+    menuNavIndex = kompakt[((k + (dir === 'up' ? -1 : 1)) % kompakt.length + kompakt.length) % kompakt.length];
+    menuNavGezeigt = true;
+    menuNavRender();
+    menuNavTonBewegen();
+  }
+  function menuNavAbwaehlen() {
+    if (!menuNavArmed) return false;
+    menuNavArmed = false;
+    menuNavRender();
+    menuNavTonAbwaehlen();
+    return true;
+  }
   // Links/rechts: auf Kacheln zum Nachbarn, auf einer Einstellungszeile DIREKT den Wert -
   // ohne vorheriges Anwaehlen, seit links/rechts keine Tabs mehr wechselt (das tun L1/R1).
+  // In der virtuellen Garage (v2.1.40): frei nach links/rechts navigieren, X waehlt zum Aendern an.
   // Gibt zurueck, ob die Taste verbraucht wurde.
   function menuNavSeitwaerts(dir, gehalten) {
     if (typeof optInfoOffen === 'function' && optInfoOffen()) return true;
     menuNavEnsureContext();
     const rows = menuNavRows();
     if (!rows.length) return false;
+    if (menuNavIstVGarage()) return menuNavVGarageSeitwaerts(dir, gehalten, rows);
     if (menuNavIstRaum()) { if (gehalten !== false) return menuNavRaum(dir); return true; }
     const row = rows[menuNavIndex];
     if (!row) return false;
@@ -416,6 +642,7 @@
     menuNavEnsureContext();
     const rows = menuNavRows();
     if (!rows.length) return;
+    if (menuNavIstVGarage()) { menuNavVGarageMove(dir, rows); return; }
     if (rows.every((r) => r.kind === 'tile')) { menuNavRaum(dir); return; }
     menuNavArmed = false;
     // Der ERSTE Tastendruck in einem frischen Menue zeigt nur Zeile 0 - er bewegt noch
@@ -573,8 +800,11 @@
       // kann, sondern direkt viele".
       const n = row.control.options.length;
       const i0 = row.control.selectedIndex;
-      const roh = i0 + (dir === 'left' ? -1 : 1);
-      const i1 = Math.max(0, Math.min(n - 1, roh));
+      const schritt = dir === 'left' ? -1 : 1;
+      let i1 = i0;
+      for (let j = i0 + schritt; j >= 0 && j < n; j += schritt) {
+        if (!row.control.options[j].hidden) { i1 = j; break; }
+      }
       if (i1 !== i0) {
         row.control.selectedIndex = i1;
         row.control.dispatchEvent(new Event('change', { bubbles: true }));

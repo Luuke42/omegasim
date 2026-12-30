@@ -6,13 +6,23 @@
   //
   // Uebernommen aus Hybrid-Dash 4.0 von Mo Kamit (MIT-Lizenz), Datei 98zd-hd4-ki.js ("The driver
   // brain"), angepasst an OmegaSim 1.5:
-  //   - ein Schalter JE NPC und ab Werk AUS: das Fahrverhalten echter Autos aendert sich nur, wer es
-  //     will (der Fahrercharakter je Rennen in den Optionen bleibt davon unberuehrt);
   //   - die fuenf Eigenschaften kommen wie bei Mokamit aus dem Namen (bleiben also gleich), lassen
   //     sich aber im Fenster einzeln verstellen;
   //   - engere Grenzen als bei Mokamit (0,85 bis 1,04 statt 0,78 bis 1,14), weil echte Autos unter
   //     etwa 35 % die Bahn nicht mehr lesen und ueber der eingestellten Stufe abfliegen;
   //   - ein Haken statt zwei: kiTempo() in ghostTick (90-ghosts.js) erkennt den Kachelwechsel selbst.
+  //
+  // v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Dieselben Fahrer wie im virtuellen Fahren. Angreifer, Metronom, Stratege, Neuling,
+  // Routinier gibt es auf beiden Seiten. Ein Auto sollte überall derselbe Fahrer sein, und der Typ sollte in der Rennübersicht stehen.
+  // Heute ist die Persönlichkeit je Auto von Hand einzuschalten."
+  //   - Der TYP kommt aus dem Namen des Autos, seine Werte aus derselben Tabelle wie beim virtuellen Gegner (NF_TYP, 60d6). Bis v2.1.29
+  //     waren die fuenf Werte frei gezogen und der Typ nur die Ueberschrift dazu.
+  //   - Faehrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer (kiFahrerVirtuell, aus vfNpcStarten).
+  //   - Er faehrt ab Werk mit, aber DEZENT: Tempowellen, Zoegern unter Druck, Vorsicht nach einem Abflug, Reifenschonung, nie schneller
+  //     als die eingestellte Stufe. AUSGEPRAEGT gibt Streckengedaechtnis und Angriffstempo dazu (0,85 bis 1,04). Fuer alle in den Optionen
+  //     (ghost-fahrer), je Auto im Fenster.
+  //   - Angriffslust, Verteidigung, Fehler, Kurventempo und Boxenfenster wurden je Rennen gewuerfelt (charakterZiehen, 90-ghosts.js).
+  //     Jetzt folgen sie dem Fahrer (kiCharakter), in derselben Spanne.
   //
   // Was die KI tut (nur bei Gruen im Rennen, nie unter Gelb, in der Box oder in der Startrunde):
   //   1. Streckengedaechtnis: je Kachel ein Tempofaktor. Neue Strecke: Besichtigungstempo; jede
@@ -34,6 +44,7 @@
     { id: 'lern', name: 'Lerntempo', text: 'Wie schnell eine neue Strecke Kachel für Kachel schneller wird.' },
     { id: 'pflege', name: 'Reifenschonung', text: 'Allein auf der Strecke fährt ein schonender Fahrer einen haltbaren Rhythmus statt Qualifikationsrunden.' },
   ];
+  // Die Typen; ihre Grundwerte stehen in NF_TYP (60d6-npc-fahrer.js), nur das Lerntempo gibt es dort nicht.
   const KI_TYPEN = [
     { id: 'aggressor', name: 'Angreifer', text: 'Spät auf der Bremse, als Erster im Angriff.' },
     { id: 'metronom', name: 'Metronom', text: 'Runde für Runde auf eine Zehntel genau.' },
@@ -41,6 +52,8 @@
     { id: 'rookie', name: 'Neuling', text: 'Schnell, aber wackelt unter Druck.' },
     { id: 'veteran', name: 'Routinier', text: 'Kennt eine Strecke nach drei Runden und macht selten Fehler.' },
   ];
+  const KI_LERN = { aggressor: 0.5, metronom: 0.5, stratege: 0.5, rookie: 0.35, veteran: 0.9 };
+  const KI_STAERKEN = ['Aus', 'Dezent', 'Ausgeprägt'];   // 0, 1, 2 wie ghostCfg.fahrer
 
   function kiLesen() {
     try {
@@ -73,24 +86,71 @@
     try { return currentTrackTiles && currentTrackTiles.length >= 3 ? bestzeitSchluessel(currentTrackTiles) : null; } catch (e) { return null; }
   }
 
-  // ---- Persoenlichkeit: aus dem Namen, einzeln verstellbar ----
-  function kiVorgabe(car) {
-    const name = (car && car.device && car.device.name ? car.device.name : '') + '|' + (kiAutoId(car) || '');
-    const r = (salz) => Math.round(kiZufall01(name, salz) * 10) / 10;
-    return { an: false, mut: r('mut'), konstanz: r('konstanz'), nerven: r('nerven'), lern: r('lern'), pflege: r('pflege') };
+  // ---- Persoenlichkeit: Typ aus dem Namen, Werte aus dem Typ, einzeln verstellbar ----
+  function kiName(car) { return (car && car.device && car.device.name ? car.device.name : '') + '|' + (kiAutoId(car) || ''); }
+  function kiTypAusName(name) { return KI_TYPEN[Math.floor(kiZufall01(name, 'typ') * KI_TYPEN.length)].id; }
+  function kiTypGrund(typ) { const g = NF_TYP[typ]; return { mut: g.mut, konstanz: g.konstanz, nerven: g.nerven, lern: KI_LERN[typ], pflege: g.pflege }; }
+  // Die Werte eines Fahrers: Grundwert des Typs, je Name hoechstens 0,08 daneben, auf Zehntel wie die Knoepfe im Fenster.
+  function kiFahrerWerte(name, typ) {
+    const g = kiTypGrund(typ), w = {};
+    for (const k of Object.keys(g)) w[k] = Math.round(kiKlemme(g[k] + (kiZufall01(name, k) - 0.5) * 0.16, 0, 1) * 10) / 10;
+    return w;
   }
+  function kiVorgabe(car, typ) {
+    const name = kiName(car), T = typ || kiTypAusName(name);
+    return Object.assign({ typ: T }, kiFahrerWerte(name, T));
+  }
+  // Welcher Typ passt zu den Werten? Der bisherige bleibt, bis ein anderer deutlich naeher liegt (einzelne Werte sind von Hand verstellbar).
+  function kiTypNaechster(p, bisher) {
+    const abstand = (typ) => { const g = kiTypGrund(typ); return Math.sqrt(Object.keys(g).reduce((s, k) => s + (p[k] - g[k]) * (p[k] - g[k]), 0)); };
+    let best = bisher, bd = abstand(bisher) - 0.15;
+    for (const x of KI_TYPEN) { const d = abstand(x.id); if (d < bd) { bd = d; best = x.id; } }
+    return best;
+  }
+  function kiEigen(car) { const id = kiAutoId(car), p = id ? kiD().personen[id] : null; return p && typeof p === 'object' ? p : {}; }
   function kiPerson(car) {
-    const id = kiAutoId(car);
-    const p = Object.assign(kiVorgabe(car), (id && kiD().personen[id]) || {});
+    const eigen = kiEigen(car), vor = kiVorgabe(car, NF_TYP[eigen.typ] ? eigen.typ : ''), p = Object.assign({}, vor);
+    for (const e of KI_EIGENSCHAFTEN) if (typeof eigen[e.id] === 'number') p[e.id] = eigen[e.id];
     p.lernrate = 0.6 + 0.8 * p.lern;
-    // Der Typ ist die Ueberschrift der staerksten Eigenschaft: er beschreibt die Zahlen, er setzt sie nicht.
-    let typ = 'metronom';
-    if (p.mut > 0.66 && p.mut >= p.konstanz) typ = 'aggressor';
-    else if (p.nerven < 0.3) typ = 'rookie';
-    else if (p.lernrate > 1.15 && p.nerven > 0.6) typ = 'veteran';
-    else if (p.pflege > 0.65) typ = 'stratege';
-    p.typ = KI_TYPEN.find((x) => x.id === typ);
+    p.typ = KI_TYPEN.find((x) => x.id === kiTypNaechster(p, vor.typ));
     return p;
+  }
+  // Wie stark der Fahrer wirkt: 0 aus, 1 dezent, 2 ausgepraegt. Eigene Wahl je Auto oder null; bis v2.1.29 stand dort true/false.
+  function kiStaerkeEigen(car) { const a = kiEigen(car).an; return a === true ? 2 : a === false ? 0 : a === 0 || a === 1 || a === 2 ? a : null; }
+  function kiStaerke(car) {
+    if (!car || car.role !== 'ghost') return 0;
+    const s = kiStaerkeEigen(car);
+    return s !== null ? s : ghostCfg.fahrer === 0 || ghostCfg.fahrer === 2 ? ghostCfg.fahrer : 1;
+  }
+  // Was der Fahrer im Rennen aendert: dieselben fuenf Groessen wie frueher der gewuerfelte Fahrercharakter, in derselben Spanne (0,75 bis
+  // 1,25, zwei Runden). Dezent faehrt niemand Kurven schneller als eingestellt.
+  function kiCharakter(car) {
+    const P = kiPerson(car), r = (x) => Math.round(x * 1000) / 1000, box = Math.round(kiZufall01(kiName(car), 'box') * 2 - 1);
+    return {
+      angriff: r(0.75 + 0.5 * P.mut),
+      verteidigung: r(0.75 + 0.25 * P.mut + 0.25 * P.nerven),
+      fehler: r(1.25 - 0.3 * P.konstanz - 0.2 * P.nerven),
+      kurvenAbzug: r(kiKlemme(1 + 0.625 * (0.6 - P.mut), kiStaerke(car) === 2 ? 0.85 : 1, 1.25)),
+      pitVersatz: kiKlemme(Math.round((P.pflege - 0.6) * 4) + box, -2, 2),
+    };
+  }
+  // Antritt am Start (0 = spaet, 1 = frueh) fuer startReaktionZiehen, null ohne Fahrer.
+  function kiStartWert(car) {
+    if (!kiStaerke(car)) return null;
+    return kiKlemme(NF_TYP[kiPerson(car).typ.id].start + (kiZufall01(kiName(car), 'start') - 0.5) * 0.16, 0, 1);
+  }
+  // Der Fahrertyp fuer Rennuebersicht und Startaufstellung. Mit Drivatar faehrt dort eine echte Person, ihr Name steht schon da.
+  function kiTypKurz(car) {
+    if (!kiStaerke(car) || (typeof dvWahlImTakt === 'function' && dvWahlImTakt(car))) return '';
+    return t(kiPerson(car).typ.name);
+  }
+  // Wer sitzt in diesem virtuellen Gegner? Faehrt das Modell als NPC in der Garage, dann dessen Fahrer, sonst immer derselbe zu Auto und
+  // Lackierung. belegt: Set der schon vergebenen Garagenautos (zwei gleiche Modelle, zwei Fahrer).
+  function kiFahrerVirtuell(auto, livree, belegt) {
+    const echt = garage.find((c) => c.role === 'ghost' && !c.sim && !(belegt && belegt.has(c)) && c.modellId && lcEchtAutoFuer(carModellWert(c.modellId)) === auto);
+    if (echt) { if (belegt) belegt.add(echt); const P = kiPerson(echt); return { typ: P.typ.id, werte: P, echt }; }
+    const name = auto + '|' + (livree || ''), typ = kiTypAusName(name);
+    return { typ, werte: kiFahrerWerte(name, typ), echt: null };
   }
   function kiPersonSetzen(car, aenderung) {
     const id = kiAutoId(car);
@@ -105,13 +165,14 @@
     }
     kiSchmutzig = true; kiSichern();
     if (car.kiZ) car.kiZ.P = null;
+    if (car.ghost && typeof charakterZiehen === 'function') car.ghost.charakter = charakterZiehen(car);
   }
-  function kiAn(car) { return !!(car && car.role === 'ghost' && kiPerson(car).an); }
+  function kiAn(car) { return kiStaerke(car) > 0; }
 
   // ---- Streckengedaechtnis ----
   function kiSpeicher(car, anlegen) {
     const sk = kiStreckeKey(), id = kiAutoId(car);
-    if (!sk || !id) return null;
+    if (!sk || !id || car.sim) return null;
     const n = currentTrackTiles.length;
     const d = kiD();
     let s = d.strecken[sk];
@@ -138,7 +199,7 @@
     return car.kiZ;
   }
   function kiNah(car, st, now) {
-    if (st.nah && now - st.nahAt < 220) return st.nah;
+    if (st.nah && now >= st.nahAt && now - st.nahAt < 220) return st.nah;
     let vorn = null, hinten = null;
     try { vorn = ghostAhead(car); } catch (e) { vorn = null; }
     try { hinten = ghostHinterMir(car); } catch (e) { hinten = null; }
@@ -148,26 +209,28 @@
   // Nur bei Gruen im laufenden Rennen, nicht in der Box und nicht in der Startrunde.
   function kiLage(car) {
     try {
-      if (raceState !== 'racing' && raceState !== 'finishing') return false;
+      if (raceState !== 'racing' && raceState !== 'finishing' && !(car.sim && typeof simAn === 'function' && simAn())) return false;   // v2.1.36: auch in der Rennsimulation
       if (flagState !== 'green' || raceFormationLap) return false;
     } catch (e) { return false; }
     return !(car.ghost && car.ghost.pit);
   }
 
   // Beim Wechsel auf eine neue Kachel: die gerade gefahrene bewerten, Gegner nachfuehren.
-  function kiKachel(car, st, k, n, now) {
-    const m = kiSpeicher(car, true);
-    if (!m) return;
+  function kiKachel(car, st, k, n, now, voll) {
     const P = st.P;
     const offs = (car.race && car.race.offLap) || 0;
     if (st.offsVor === null) st.offsVor = offs;
-    if (offs > st.offsVor) {
-      // Abgeflogen: Kachel und Anfahrt merken, die naechsten Sekunden vorsichtig.
+    const ab = offs > st.offsVor;
+    // Abgeflogen: die naechsten Sekunden vorsichtig.
+    if (ab) st.vorsichtBis = now + 3500 + 3000 * (1 - P.nerven);
+    const m = voll ? kiSpeicher(car, true) : null;
+    if (!m) { st.offsVor = offs; return; }
+    if (ab) {
+      // Und Kachel und Anfahrt merken.
       m.ab[k] = Math.min(9, (m.ab[k] || 0) + 1);
       m.f[k] = Math.max(0.88, m.f[k] * 0.95);
       const vor = (k - 1 + n) % n;
       m.f[vor] = Math.max(0.90, m.f[vor] * 0.97);
-      st.vorsichtBis = now + 3500 + 3000 * (1 - P.nerven);
     } else {
       // Sauber: etwas mehr Vertrauen, erst zuegig, dann in Zehnteln. Wo er schon abflog, liegt die Decke tiefer.
       const decke = 1.0 + 0.04 * P.mut - 0.02 * Math.min(3, m.ab[k] || 0) / 3;
@@ -185,7 +248,7 @@
       const r = m.rivalen[st.vorn] || (m.rivalen[st.vorn] = { vorbei: 0, verloren: 0, zone: {} });
       r.vorbei++; r.zone[k] = (r.zone[k] || 0) + 1;
       const anderer = garage.find((c) => kiAutoId(c) === st.vorn);
-      if (anderer && kiAn(anderer)) {
+      if (anderer && kiStaerke(anderer) === 2) {
         const m2 = kiSpeicher(anderer, true);
         if (m2) { const r2 = m2.rivalen[st.id] || (m2.rivalen[st.id] = { vorbei: 0, verloren: 0, zone: {} }); r2.verloren++; }
       }
@@ -198,25 +261,30 @@
   function kiTempo(car) {
     // v1.7.78: Drivatar (98p-drivatar.js). v1.8.151: nicht mehr hier, sondern am Ende der Tempokette in ghostTick
     // (dvZielTempo), damit Kurven- und Haarnadel-Deckel ihn nicht wieder auf das Mittel-Tempo druecken.
-    if (!kiAn(car) || !car.ghost || !kiLage(car)) return 1;
+    const stark = car && car.ghost ? kiStaerke(car) : 0, voll = stark === 2;
+    if (!stark || !kiLage(car)) return 1;
+    // Ein Drivatar faehrt die Runde einer Person mit deren eigener Streuung; der dezente Fahrer redet da nicht hinein.
+    if (!voll && typeof dvWahlImTakt === 'function' && dvWahlImTakt(car)) return 1;
     const n = currentTrackTiles ? currentTrackTiles.length : 0;
     const ti = car.ghost.tileIndex;
     if (!n || ti === null || ti === undefined) return 1;
-    const now = performance.now();
+    const now = rennZeitJetzt();   // v2.1.36: die Renn-Uhr (vorher performance.now), eine Pause zaehlt nicht mit
     const st = kiZustand(car);
-    const dt = st.letzt ? Math.min(0.2, (now - st.letzt) / 1000) : 0.045;
+    const dt = st.letzt ? Math.max(0, Math.min(0.2, (now - st.letzt) / 1000)) : 0.045;
     st.letzt = now;
     const k = ((ti % n) + n) % n;
-    if (st.kachel !== null && st.kachel !== k) kiKachel(car, st, st.kachel, n, now);
+    if (st.kachel !== null && st.kachel !== k) kiKachel(car, st, st.kachel, n, now, voll);
     st.kachel = k;
-    const m = kiSpeicher(car, true);
+    const m = voll ? kiSpeicher(car, true) : null;
     const P = st.P;
     let f = 1;
     // 1. was er ueber diese Kachel weiss (und schon ueber die naechste)
     if (m) f *= 0.6 * m.f[k] + 0.4 * m.f[(k + 1) % n];
     // 2. das Menschliche
     st.phase += dt * (0.05 + 0.04 * P.mut);
-    f *= 1 + 0.02 * (1 - P.konstanz) * Math.sin(st.phase);
+    const welle = 0.02 * (1 - P.konstanz) * Math.sin(st.phase);
+    // Dezent: dieselbe Welle halb so hoch, dazu Grundabstand unterhalb der Stufe nach Mut und Pflege (nie ueber 1,0).
+    f *= voll ? 1 + welle : (1 - 0.01 * (1 - P.konstanz) + welle / 2) * (1 - 0.022 * (1 - P.mut) - 0.008 * P.pflege);
     const nah = kiNah(car, st, now);
     const hintenNah = nah.hinten && nah.hinten.gap < 0.7;
     const vornNah = nah.vorn && nah.vorn.gap < 2.5;
@@ -224,12 +292,12 @@
       if (!st.druckSeit) st.druckSeit = now;
       if (now - st.druckSeit > 5000) {
         if (now > st.zoegernBis && Math.random() < dt * 0.05 * (1 - P.nerven)) st.zoegernBis = now + 450;
-        else if (P.nerven > 0.6) f *= 1.008;
+        else if (voll && P.nerven > 0.6) f *= 1.008;
       }
     } else st.druckSeit = 0;
     if (now < st.zoegernBis) f *= 0.92;
     if (now < st.vorsichtBis) f *= 0.96;
-    const allein = (!nah.vorn || nah.vorn.gap > 4) && (!nah.hinten || nah.hinten.gap > 4);
+    const allein = (!nah.vorn || nah.vorn.gap > 2.2) && (!nah.hinten || nah.hinten.gap > 2.2);
     if (allein && (car.ghost.laps || 0) >= 2) f *= 1 - 0.014 * P.pflege;
     // 3. Gegner: angreifen, wo es schon geklappt hat; Geduld, wo es nie klappt
     if (vornNah && m) {
@@ -240,7 +308,7 @@
         else if (r.verloren > r.vorbei + 2) f *= 0.992;
       } else if (nah.vorn.gap < 1.2) f *= 1 + 0.008 * P.mut;
     }
-    f = kiKlemme(f, KI_GRENZE[0], KI_GRENZE[1]);
+    f = kiKlemme(f, KI_GRENZE[0], voll ? KI_GRENZE[1] : 1);
     st.faktor = f;
     return f;
   }
@@ -329,10 +397,10 @@
     const d = $('ki-dialog');
     if (!car || !d) return;
     if (garage.indexOf(car) < 0 || car.role !== 'ghost') { kiSchliessen(); return; }
-    const P = kiPerson(car);
+    const P = kiPerson(car), stark = kiStaerke(car), eigen = kiStaerkeEigen(car);
     const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const scroll = d.scrollTop;
-    kiFenster.classList.toggle('ki-aus', !P.an);
+    kiFenster.classList.toggle('ki-aus', !stark);
     d.innerHTML = '';
     const h = document.createElement('h2');
     h.className = 'ki-kopf';
@@ -342,11 +410,20 @@
     typ.className = 'muted ki-typ';
     typ.textContent = t(P.typ.name) + ': ' + t(P.typ.text);
     d.appendChild(typ);
-    // An/Aus
-    const schalten = () => { kiPersonSetzen(car, { an: !P.an }); kiZeichnen(); };
+    // Vorgabe (aus den Optionen), aus, dezent, ausgepraegt
+    const STUFEN = [undefined, 0, 1, 2], stufe = (r) => { const i = eigen === null ? 0 : eigen + 1; kiPersonSetzen(car, { an: STUFEN[(i + r + 4) % 4] }); kiZeichnen(); };
     d.appendChild(kiWertZeile('ki-an', t('Menschliche KI'),
-      t('Ab Werk aus. An: dieser NPC lernt die Strecke Kachel für Kachel, merkt sich Abflüge und Überholstellen und fährt mit den Eigenschaften unten. Das Tempo bleibt in engen Grenzen um die eingestellte Stufe (85 bis 104 %), unter Gelb, in der Box und in der Startrunde gilt es nicht.'),
-      esc(P.an ? t('An') : t('Aus')), schalten, schalten));
+      t('Die Vorgabe steht in den Optionen unter NPC-Fahrer. Dezent: Das Tempo schwankt leicht, der Fahrer zögert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Ausgeprägt: Dazu lernt er die Strecke Teil für Teil, merkt sich Abflüge und Überholstellen und fährt mit 85 bis 104 % der Stufe. Unter Gelb, in der Box und in der Startrunde gilt es nicht.'),
+      esc(eigen === null ? t('Vorgabe') + ' (' + t(KI_STAERKEN[stark]) + ')' : t(KI_STAERKEN[stark])), () => stufe(-1), () => stufe(1)));
+    // Der Fahrertyp: einer von fuenf, setzt die fuenf Werte darunter
+    const typWahl = (r) => {
+      const neu = KI_TYPEN[(KI_TYPEN.indexOf(P.typ) + r + KI_TYPEN.length) % KI_TYPEN.length].id;
+      kiPersonSetzen(car, { typ: neu === kiTypAusName(kiName(car)) ? undefined : neu, mut: undefined, konstanz: undefined, nerven: undefined, lern: undefined, pflege: undefined });
+      kiZeichnen();
+    };
+    d.appendChild(kiWertZeile('ki-fahrertyp', t('Fahrertyp'),
+      t('Kommt aus dem Namen des Autos und bleibt gleich. Fährt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Eine andere Wahl setzt die fünf Eigenschaften unten neu.'),
+      esc(t(P.typ.name)), () => typWahl(-1), () => typWahl(1)));
     if (typeof dvKiZeilen === 'function') dvKiZeilen(car, d, esc);   // v1.7.78
     // Die fuenf Eigenschaften
     KI_EIGENSCHAFTEN.forEach((e) => {
@@ -358,11 +435,21 @@
       z.dataset.feld = e.id;
       d.appendChild(z);
     });
+    // Was das im Rennen heisst (kiCharakter)
+    if (stark) {
+      const c = kiCharakter(car), p = (x) => Math.round(x * 100), w = document.createElement('div');
+      w.className = 'ki-wissen ki-wirkung';
+      w.textContent = t('Im Rennen: Angriffslust {a} %, Verteidigung {v} %, Fehler {f} %, Abzug in Kurven {k} %').replace('{a}', p(c.angriff)).replace('{v}', p(c.verteidigung))
+        .replace('{f}', p(c.fehler)).replace('{k}', p(c.kurvenAbzug))
+        + (c.pitVersatz ? ', ' + (c.pitVersatz > 0 ? t('Box {n} Rd. später') : t('Box {n} Rd. früher')).replace('{n}', Math.abs(c.pitVersatz)) : '');
+      d.appendChild(w);
+    }
     // Streckengedaechtnis
     const m = kiSpeicher(car, false);
     const wissen = document.createElement('div');
     wissen.className = 'ki-wissen';
-    if (!kiStreckeKey()) wissen.textContent = t('Keine Strecke im Editor.');
+    if (stark !== 2) wissen.textContent = t('Streckengedächtnis nur bei „Ausgeprägt“.');
+    else if (!kiStreckeKey()) wissen.textContent = t('Keine Strecke im Editor.');
     else if (!m) wissen.textContent = t('Kennt diese Strecke noch nicht und beginnt mit Besichtigungstempo.');
     else {
       const gefahr = m.ab.map((x, i) => (x > 0 ? 'T' + (i + 1) : null)).filter(Boolean);
@@ -396,7 +483,7 @@
       z.appendChild(b);
       knoepfe.appendChild(z);
     };
-    knopf('ki-standard', t('Eigenschaften aus dem Namen'), () => { kiPersonSetzen(car, { mut: undefined, konstanz: undefined, nerven: undefined, lern: undefined, pflege: undefined }); kiZeichnen(); });
+    knopf('ki-standard', t('Eigenschaften aus dem Namen'), () => { kiPersonSetzen(car, { typ: undefined, mut: undefined, konstanz: undefined, nerven: undefined, lern: undefined, pflege: undefined }); kiZeichnen(); });
     knopf('ki-vergessen', t('Strecke vergessen'), () => {
       const sk = kiStreckeKey(), dd = kiD();
       if (sk && dd.strecken[sk]) { delete dd.strecken[sk].fahrer[kiAutoId(car)]; kiSchmutzig = true; kiSichern(); }
@@ -416,10 +503,9 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.act = 'ki';
-    const P = kiPerson(car);
-    const dvx = typeof dvWahl === 'function' ? dvWahl(car) : null;
-    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + (P.an ? t(P.typ.name) : (dvx ? '' : t('Aus')))
-      + (dvx ? (P.an ? ' + ' : '') + t('Drivatar') + ' ' + dvx.fahrer : '')));
+    const dvx = typeof dvWahl === 'function' ? dvWahl(car) : null, stark = kiStaerke(car);
+    const typ = stark && !(dvx && stark === 1) ? t(kiPerson(car).typ.name) : dvx ? '' : t('Aus');   // dezent und mit Drivatar faehrt die Person allein
+    b.appendChild(document.createTextNode(t('KI-Persönlichkeit') + ' · ' + typ + (dvx ? (typ ? ' + ' : '') + t('Drivatar') + ' ' + dvx.fahrer : '')));
     const w = document.createElement('span');
     w.className = 'wip-tag';
     w.textContent = 'WIP';
@@ -458,14 +544,15 @@
     return f;
   }
 
-  stAdd('KI-Persoenlichkeit v1.5: Knopf je NPC (WIP), Fenster mit fuenf Eigenschaften, ab Werk aus', () => {
+  stAdd('KI-Persoenlichkeit v1.5: Knopf je NPC (WIP), Fenster mit fuenf Eigenschaften, ab Werk dezent', () => {
+    const merkF = ghostCfg.fahrer; ghostCfg.fahrer = 1;
     const f = kiTestRahmen((f, car) => {
       garAufAuto = car; garVirtuellAuf = false; garKameraAuf = false; renderGarage();
       const b = $('gar-list').querySelector('.gar-a-rechts [data-act="ki"]');
       if (!b) { f.push('kein KI-Knopf beim NPC'); return; }
       if (!b.querySelector('.wip-tag')) f.push('Knopf ohne WIP');
-      if (kiAn(car)) f.push('ab Werk an');
-      if (kiTempo(car) !== 1) f.push('aus, aber Faktor ' + kiTempo(car));
+      if (kiStaerke(car) !== 1 || b.textContent.indexOf(t(kiPerson(car).typ.name)) < 0) f.push('ab Werk nicht dezent: ' + kiStaerke(car) + ', ' + b.textContent);
+      if (kiTempo(car) !== 1) f.push('ohne Rennen Faktor ' + kiTempo(car));
       b.click();
       if (!kiFensterOffen()) { f.push('Klick oeffnet nicht'); return; }
       if (typeof menuNavContainer === 'function' && menuNavContainer() !== $('ki-fenster')) f.push('Steuerkreuz bleibt in der Garage');
@@ -476,11 +563,16 @@
       $('ki-dialog').querySelector('.ki-wert[data-feld="mut"] [data-d="1"]').click();
       const nachher = kiPerson(car).mut;
       if (Math.abs(nachher - Math.min(1, vorher + 0.1)) > 1e-9) f.push('Mut ' + vorher + ' -> ' + nachher);
-      $('ki-dialog').querySelector('.ki-an [data-d="1"]').click();
-      if (!kiAn(car)) f.push('Schalter schaltet nicht ein');
-      // Bleibt gespeichert, auch nach dem Neuladen der Ablage.
+      // Vorgabe, aus, dezent, ausgepraegt, wieder Vorgabe
+      const st = [kiStaerkeEigen(car)];
+      for (let i = 0; i < 4; i++) { $('ki-dialog').querySelector('.ki-an [data-d="1"]').click(); st.push(kiStaerkeEigen(car)); }
+      if (st.join() !== ',0,1,2,') f.push('Stufen ' + st.join());
+      $('ki-dialog').querySelector('.ki-an [data-d="-1"]').click();
+      if (kiStaerke(car) !== 2) f.push('zurueck fuehrt nicht auf ausgepraegt: ' + kiStaerke(car));
+      // Bleibt gespeichert, auch nach dem Neuladen der Ablage. Die alte Ablage (true/false) gilt weiter.
       kiSichern(); kiDaten = null;
-      if (!kiAn(car) || Math.abs(kiPerson(car).mut - nachher) > 1e-9) f.push('nicht gespeichert');
+      if (kiStaerke(car) !== 2 || Math.abs(kiPerson(car).mut - nachher) > 1e-9) f.push('nicht gespeichert');
+      kiPersonSetzen(car, { an: false }); if (kiAn(car)) f.push('alt aus wirkt noch'); kiPersonSetzen(car, { an: true }); if (kiStaerke(car) !== 2) f.push('alt an ist nicht ausgepraegt');
       $('ki-dialog').querySelector('[data-act="ki-standard"]').click();
       if (Math.abs(kiPerson(car).mut - kiVorgabe(car).mut) > 1e-9) f.push('Standard stellt Mut nicht zurueck');
       if (!kiAn(car)) f.push('Standard schaltet die KI aus');
@@ -490,7 +582,8 @@
       if ($('gar-list').querySelector('.gar-a-rechts [data-act="ki"]')) f.push('Spieler hat einen KI-Knopf');
       car.role = 'ghost';
     });
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC-Knopf mit WIP, ab Werk aus (Faktor 1), fuenf Eigenschaften, gespeichert, Kreis schliesst' };
+    ghostCfg.fahrer = merkF;
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'NPC-Knopf mit WIP, ab Werk dezent, vier Stufen je Auto, fuenf Eigenschaften, gespeichert, Kreis schliesst' };
   });
 
   stAdd('KI-Persoenlichkeit v1.5: lernt die Strecke, Abflug kostet, Faktor bleibt in 0,85 bis 1,04, nie unter Gelb', () => {

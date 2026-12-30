@@ -662,9 +662,13 @@
     const physJetzt = spielerPhysikAn(z) || !!z.apTakt;   // v1.2.4: eigener Modus je Spieler
     // v1.1.3: RC wie Auto 1 - Lenkung roh, Gas durch rcGas (vorher fuhr die Bremse sofort rueckwaerts).
     let steer = physJetzt ? z.outSteer : z.steer;
+    if (!z.apLenkt && typeof boxMitlenkLenkVon === 'function') steer = boxMitlenkLenkVon(z, steer);   // 28.12.2026: in die Boxenbucht wie Auto 1
     if (!z.rcLage) z.rcLage = rcLageNeu();
     let throttle = physJetzt ? z.outThrottle : rcGas(z.throttle, undefined, z.rcLage);
-    if (!physJetzt) { try { if (fruehstartGasPruefen(z.nr, z.throttle)) throttle = 0; } catch (e) { /* beim Laden */ } }
+    if (!physJetzt) {
+      boxTickVon(z); throttle = Math.min(throttle, boxDeckelVon(z));   // 28.12.2026: Boxenstopp auch im RC-Modus (sonst aus physicsStepVon)
+      try { if (fruehstartGasPruefen(z.nr, z.throttle)) throttle = 0; } catch (e) { /* beim Laden */ }
+    }
     // ---- DIE ZWEI GLOBALEN, DIE NICHT IN config STEHEN -----------------------------
     //
     // BESTELLT: "Globale einstellungen gelten für beide autos gleichermaßen."

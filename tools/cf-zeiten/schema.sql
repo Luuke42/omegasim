@@ -1,5 +1,5 @@
 -- OmegaSim Zeiten & Telemetrie (Cloudflare D1 / SQLite)
--- Drop-in-Ersatz fuer tools/challenges-apps-script.gs (Challenges, Community, Streckenzeiten, Spuren/Drivatare)
+-- Drop-in-Ersatz fuer tools/challenges-apps-script.gs (Challenges, Community, Streckenzeiten, Spuren/Drivatare, Studie)
 
 CREATE TABLE IF NOT EXISTS zeiten (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -85,6 +85,14 @@ CREATE TABLE IF NOT EXISTS spuren (
 );
 CREATE INDEX IF NOT EXISTS idx_spuren_liste ON spuren(liste, zeit_ms);
 CREATE INDEX IF NOT EXISTS idx_spuren_code  ON spuren(code, zeit_ms);
+
+CREATE TABLE IF NOT EXISTS studie_teilnahmen (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  zeitpunkt  TEXT    NOT NULL,
+  geraet     TEXT    NOT NULL,
+  daten_json TEXT    NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_studie_geraet ON studie_teilnahmen(geraet, id);
 
 CREATE TABLE IF NOT EXISTS rate_limits (
   schluessel TEXT    PRIMARY KEY,

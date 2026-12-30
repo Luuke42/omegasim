@@ -676,7 +676,7 @@
     // stehen, damit man sieht, dass die Grenze beim Programm liegt und nicht beim Getriebe.
     f1: { label: 'Formel 1, 8-Gang', gears: F1_GEARS,
           upshiftRpm: 8850, downshiftRpm: 5600, shiftMs: 40 },
-    p412: { label: 'Ferrari 412P, 5-Gang Transaxle', gears: P412_GEARS,
+    p412: { label: 'Cavallo 412P, 5-Gang Transaxle', gears: P412_GEARS,
             upshiftRpm: 8600, downshiftRpm: 3400, shiftMs: 350 },
   };
   // Das Produkt, aus dem die Uebersetzungen kommen. Steht hier als Konstante, damit der

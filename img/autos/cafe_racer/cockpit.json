@@ -1,0 +1,143 @@
+{
+ "version": 2,
+ "style": "moto_cafe_racer",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  1.4357,
+  0.036
+ ],
+ "cockpitFov": 72,
+ "cockpitNeig": 10.0,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "Cafe_FrontFork_Chrome",
+  "Cafe_FrontFork_Metal"
+ ],
+ "hide_old_interior": false,
+ "lenkrad": {
+  "pivot": [
+   0.0,
+   0.872,
+   0.398
+  ],
+  "tilt_deg": -64.0,
+  "faktor": -0.35
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.432,
+    1.116,
+    0.218
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.432,
+    1.116,
+    0.218
+   ],
+   "yaw": -14.0
+  }
+ },
+ "ecken": 5190,
+ "indizes": 15909,
+ "indexAb": 72660,
+ "teile": [
+  {
+   "name": "INT_Cafe_Bars",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 3550,
+   "index0": 0,
+   "indizes": 12765,
+   "rough": 0.22,
+   "metal": 0.82,
+   "tex": "cafe_metal.webp"
+  },
+  {
+   "name": "INT_Cafe_MirrorHousings",
+   "gruppe": "fest",
+   "rolle": "cockpit",
+   "ecke0": 3550,
+   "ecken": 1524,
+   "index0": 12765,
+   "indizes": 2808,
+   "rough": 0.22,
+   "metal": 0.85,
+   "tex": "cafe_metal.webp"
+  },
+  {
+   "name": "INT_Cafe_LiveSpeedo",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit_emissive",
+   "ecke0": 5074,
+   "ecken": 29,
+   "index0": 15573,
+   "indizes": 84,
+   "rough": 0.14,
+   "metal": 0.82
+  },
+  {
+   "name": "INT_Cafe_LiveTach",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit_emissive",
+   "ecke0": 5103,
+   "ecken": 29,
+   "index0": 15657,
+   "indizes": 84,
+   "rough": 0.14,
+   "metal": 0.82
+  },
+  {
+   "name": "INT_Cafe_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 5132,
+   "ecken": 29,
+   "index0": 15741,
+   "indizes": 84,
+   "rough": 0.04,
+   "metal": 0.94
+  },
+  {
+   "name": "INT_Cafe_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 5161,
+   "ecken": 29,
+   "index0": 15825,
+   "indizes": 84,
+   "rough": 0.04,
+   "metal": 0.94
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.8911648988723755,
+   0.38362622261047363,
+   1.482295954336954e-05,
+   8.543813858360527e-06,
+   6.0086437011946e-06
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

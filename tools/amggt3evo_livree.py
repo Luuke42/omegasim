@@ -374,7 +374,7 @@ def _build_greenhell_badge(w_mm=420, h_mm=96):
     f2 = _font(int(17 * SS))
     d.text((int(104 * SS), int(16 * SS)), "GREEN HELL", font=f1, fill=(246, 248, 250, 255), stroke_width=int(2 * SS), stroke_fill=(10, 12, 14, 230))
     d.rectangle([int(104 * SS), int(58 * SS), W - int(18 * SS), int(63 * SS)], fill=(138, 252, 46, 255))
-    d.text((int(104 * SS), int(67 * SS)), "OMG GT3   •   EIFEL 24H EDITION", font=f2, fill=(195, 245, 160, 255))
+    d.text((int(104 * SS), int(67 * SS)), "MERCORA GT3   •   EIFEL 24H EDITION", font=f2, fill=(195, 245, 160, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -396,15 +396,15 @@ def _build_nordschleife_crest(w_mm=220, h_mm=160, line_col=(138, 252, 46, 255), 
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-def _build_omg_banner(w_px=1024, h_px=220, text_col=(246, 248, 250, 255), bar_col=None, sub_label="OMG"):
-    """Crisp motorsport '///// OMG' banner for rear wing, hood, rear bumper & endplates."""
+def _build_omg_banner(w_px=1024, h_px=220, text_col=(246, 248, 250, 255), bar_col=None, sub_label="MERCORA"):
+    """Crisp motorsport '///// MERCORA' banner for rear wing, hood, rear bumper & endplates."""
     SS = 2
     W, H = w_px * SS, h_px * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if bar_col is None:
         bar_col = text_col
-    f = _font(int(128 * SS))
+    f = _font(int((104 if len(sub_label) > 4 else 128) * SS))
     bb = f.getbbox(sub_label)
     tw = bb[2] - bb[0]
     th = bb[3] - bb[1]
@@ -508,9 +508,9 @@ def _build_mamba_plate_22(w_mm=390, h_mm=330):
     d.rectangle([px0, py0 + top_h, px1, py1 - bot_h], fill=(246, 248, 250, 255))
     d.rectangle([px0, py1 - bot_h, px1, py1], fill=(250, 224, 18, 255))
 
-    f_hdr = _font(int(56 * SS))
-    bb = f_hdr.getbbox("OMEGA")
-    d.text(((px0 + px1 - (bb[2] - bb[0])) // 2 - bb[0], py0 + (top_h - (bb[3] - bb[1])) // 2 - bb[1]), "OMEGA", font=f_hdr, fill=(248, 250, 252, 255))
+    f_hdr = _font(int(44 * SS))
+    bb = f_hdr.getbbox("SOLANGOL")
+    d.text(((px0 + px1 - (bb[2] - bb[0])) // 2 - bb[0], py0 + (top_h - (bb[3] - bb[1])) // 2 - bb[1]), "SOLANGOL", font=f_hdr, fill=(248, 250, 252, 255))
 
     f_num = _font_narrow(int(146 * SS))
     bb = f_num.getbbox("22")
@@ -619,9 +619,9 @@ def _build_eifel_door_plate(w_mm=430, h_mm=330):
     bb = f_num.getbbox("4")
     d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(16 * SS) + top_h + ((H - int(32 * SS) - top_h - bot_h) - (bb[3] - bb[1])) // 2 - bb[1]), "4", font=f_num, fill=(18, 20, 24, 255))
 
-    f_bot = _font(int(48 * SS))
-    bb = f_bot.getbbox("24H OMEGA")
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H - int(12 * SS) - bot_h + (bot_h - (bb[3] - bb[1])) // 2 - bb[1]), "24H OMEGA", font=f_bot, fill=(248, 250, 252, 255))
+    f_bot = _font(int(44 * SS))
+    bb = f_bot.getbbox("24H GT3")
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H - int(12 * SS) - bot_h + (bot_h - (bb[3] - bb[1])) // 2 - bb[1]), "24H GT3", font=f_bot, fill=(248, 250, 252, 255))
 
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
@@ -649,8 +649,8 @@ def _build_gt_challenge_crest(w_mm=190, h_mm=190):
     f2 = _font(int(24 * SS))
     bb1 = f1.getbbox("GT")
     d.text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], int(46 * SS) - bb1[1]), "GT", font=f1, fill=(214, 28, 36, 255))
-    bb2 = f2.getbbox("OMEGA CUP")
-    d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(116 * SS) - bb2[1]), "OMEGA CUP", font=f2, fill=(18, 32, 74, 255))
+    bb2 = f2.getbbox("GT SERIES")
+    d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(116 * SS) - bb2[1]), "GT SERIES", font=f2, fill=(18, 32, 74, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -760,8 +760,8 @@ def _build_pink_plate_1(w_mm=430, h_mm=200):
     f1 = _font(int(56 * SS))
     f2 = _font(int(54 * SS))
     f_num = _font_narrow(int(138 * SS))
-    bb1 = f1.getbbox("OMEGA")
-    d.text((int(152 * SS) - (bb1[2] - bb1[0]) // 2 - bb1[0], int(60 * SS) - (bb1[3] - bb1[1]) // 2 - bb1[1]), "OMEGA", font=f1, fill=(248, 250, 252, 255))
+    bb1 = f1.getbbox("ALDER")
+    d.text((int(152 * SS) - (bb1[2] - bb1[0]) // 2 - bb1[0], int(60 * SS) - (bb1[3] - bb1[1]) // 2 - bb1[1]), "ALDER", font=f1, fill=(248, 250, 252, 255))
     bb2 = f2.getbbox("GT3")
     d.text((int(138 * SS) - (bb2[2] - bb2[0]) // 2 - bb2[0], int(141 * SS) - (bb2[3] - bb2[1]) // 2 - bb2[1]), "GT3", font=f2, fill=(250, 224, 22, 255))
     bbn = f_num.getbbox("1")
@@ -770,7 +770,7 @@ def _build_pink_plate_1(w_mm=430, h_mm=200):
 
 
 def _build_pink_omega_logo(w_mm=780, h_mm=240, with_sub=True):
-    """Bold cobalt-blue 'OMEGA' with crisp blue water-wave emblem & subtitle (replaces BWT on doors, nose & rear!)."""
+    """Bold cobalt-blue 'VISTAIR' with crisp blue water-wave emblem & subtitle (replaces BWT on doors, nose & rear!)."""
     SS = 2
     W, H = w_mm * SS, h_mm * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -779,11 +779,11 @@ def _build_pink_omega_logo(w_mm=780, h_mm=240, with_sub=True):
     cx, cy = int(112 * SS), int(104 * SS)
     d.ellipse([cx - int(74 * SS), cy - int(74 * SS), cx + int(74 * SS), cy + int(74 * SS)], outline=(16, 86, 198, 255), width=int(20 * SS))
     d.arc([cx - int(44 * SS), cy - int(44 * SS), cx + int(44 * SS), cy + int(44 * SS)], 20, 250, fill=(48, 152, 240, 255), width=int(14 * SS))
-    f = _font(int(128 * SS))
-    d.text((int(204 * SS), int(30 * SS)), "OMEGA", font=f, fill=(16, 86, 198, 255))
+    f = _font(int(114 * SS))
+    d.text((int(204 * SS), int(36 * SS)), "VISTAIR", font=f, fill=(16, 86, 198, 255))
     if with_sub:
         f2 = _font(int(28 * SS))
-        d.text((int(210 * SS), int(176 * SS)), "PURE RACING TECHNOLOGY", font=f2, fill=(28, 96, 192, 255))
+        d.text((int(210 * SS), int(176 * SS)), "PURE WATER TECHNOLOGY", font=f2, fill=(28, 96, 192, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -817,8 +817,8 @@ def _build_pink_endplate_omg(w_px=360, h_px=220):
     d = ImageDraw.Draw(im)
     d.ellipse([int(36 * SS), int(34 * SS), W - int(36 * SS), H - int(34 * SS)], outline=(248, 250, 252, 255), width=int(10 * SS))
     f = _font(int(88 * SS))
-    bb = f.getbbox("OMG")
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1] - int(4 * SS)), "OMG", font=f, fill=(248, 250, 252, 255))
+    bb = f.getbbox("VSR")
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], (H - (bb[3] - bb[1])) // 2 - bb[1] - int(4 * SS)), "VSR", font=f, fill=(248, 250, 252, 255))
     return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
 
 
@@ -1086,12 +1086,12 @@ def build_amggt3evo_mamba(pos_map, nrm_map, valid):
         if np.any(wing_ep):
             c[wing_ep] = _carbon_weave(y[wing_ep], z[wing_ep], amp=2.2)
 
-        wing_banner = _build_omg_banner(1024, 220, text_col=(246, 248, 250, 255), bar_col=(246, 248, 250, 255), sub_label="OMG")
+        wing_banner = _build_omg_banner(1024, 220, text_col=(246, 248, 250, 255), bar_col=(246, 248, 250, 255), sub_label="MERCORA")
         H_wb, W_wb = wing_banner.shape[:2]
         wing_top = wing_blade & (ny > 0.35) & (y > 1.14) & (z > -2.35) & (z < -1.96) & (ax < 0.88)
         _blend_plate(c, wing_top, wing_banner, lambda: x[wing_top] * (W_wb / 1.56) + W_wb * 0.5, lambda: (z[wing_top] + 2.16) * (H_wb / 0.31) + H_wb * 0.5)
 
-        ep_badge = _build_endplate_badge(360, 220, "OMEGA", "GT3", col1=(248, 250, 252, 255), col2=(252, 226, 22, 255), bar_col=(22, 168, 62, 255))
+        ep_badge = _build_endplate_badge(360, 220, "MERCORA", "GT3", col1=(248, 250, 252, 255), col2=(252, 226, 22, 255), bar_col=(22, 168, 62, 255))
         H_ep, W_ep = ep_badge.shape[:2]
         wing_ep_out = wing_ep & (np.abs(nx) > 0.35) & (y > 1.03) & (y < 1.25) & (z > -2.34) & (z < -1.94)
         _blend_plate(c, wing_ep_out, ep_badge, lambda: np.where(x[wing_ep_out] > 0.0, -2.14 - z[wing_ep_out], z[wing_ep_out] + 2.14) * (W_ep / 0.36) + W_ep * 0.5, lambda: (1.14 - y[wing_ep_out]) * (H_ep / 0.21) + H_ep * 0.5)
@@ -1178,8 +1178,8 @@ def build_amggt3evo_eifel(pos_map, nrm_map, valid):
         c[hood_z & (ax > 0.318) & (ax < 0.335)] = WHITE_CRISP
         c[hood_z & (ax > 0.340) & (ax < 0.375)] = MATTE_BLK
 
-        # 3) GIANT BOLD YELLOW 'OMEGASIM' ACROSS THE BLUE/BLACK DIAGONAL DOOR SPLIT (exact BILSTEIN spot in Photo 4 & 5!)
-        omega_yel = _build_wordmark("OMEGASIM", w_px=760, h_px=170, fill=(252, 224, 18, 255), stroke=(14, 18, 24, 190), stroke_w=3, italic=False, font_size=112)
+        # 3) GIANT BOLD YELLOW 'CORTEX' ACROSS THE BLUE/BLACK DIAGONAL DOOR SPLIT (exact BILSTEIN spot in Photo 4 & 5!)
+        omega_yel = _build_wordmark("CORTEX", w_px=760, h_px=170, fill=(252, 224, 18, 255), stroke=(14, 18, 24, 190), stroke_w=3, italic=False, font_size=122)
         H_oy, W_oy = omega_yel.shape[:2]
         door_omega_m = seite & (z > -0.92) & (z < -0.02) & (y > 0.42) & (y < 0.70)
         _blend_plate(
@@ -1188,8 +1188,8 @@ def build_amggt3evo_eifel(pos_map, nrm_map, valid):
             lambda: (0.55 - y[door_omega_m]) * (H_oy / 0.185) + H_oy * 0.5,
         )
 
-        # Small crisp yellow 'OMEGA' on the matte-black rear quarter above the rear wheel arch (replaces MANNOL in Photo 4!)
-        omega_sm = _build_wordmark("OMEGA", w_px=420, h_px=110, fill=(252, 222, 18, 255), italic=True, font_size=76)
+        # Small crisp yellow 'SOLANGOL' on the matte-black rear quarter above the rear wheel arch
+        omega_sm = _build_wordmark("SOLANGOL", w_px=460, h_px=110, fill=(252, 222, 18, 255), italic=True, font_size=68)
         H_os, W_os = omega_sm.shape[:2]
         rq_m = seite & (z > -1.58) & (z < -1.04) & (y > 0.68) & (y < 0.86)
         _blend_plate(
@@ -1198,7 +1198,7 @@ def build_amggt3evo_eifel(pos_map, nrm_map, valid):
             lambda: (0.765 - y[rq_m]) * (H_os / 0.10) + H_os * 0.5,
         )
 
-        # 4) Exact N24h '#4' Door Numberplate (EIFEL 24H / 4 / 24H OMEGA) right ahead of 'OMEGASIM'!
+        # 4) Exact N24h '#4' Door Numberplate (EIFEL 24H / 4 / 24H GT3) right ahead of 'CORTEX'!
         eifel_plate = _build_eifel_door_plate(430, 330)
         H_ep4, W_ep4 = eifel_plate.shape[:2]
         door_n4 = seite & (z > -0.04) & (z < 0.48) & (y > 0.36) & (y < 0.78)
@@ -1208,7 +1208,7 @@ def build_amggt3evo_eifel(pos_map, nrm_map, valid):
             lambda: (0.56 - y[door_n4]) * (H_ep4 / 0.35) + H_ep4 * 0.5,
         )
 
-        # Round white GT OMEGA CUP badge ahead of #4 plate (exact Photo 4 roundel spot!)
+        # Round white GT SERIES badge ahead of #4 plate (exact Photo 4 roundel spot!)
         gt_cup = _build_gt_challenge_crest(190, 190)
         H_gc, W_gc = gt_cup.shape[:2]
         cup_m = seite & (z > 0.48) & (z < 0.74) & (y > 0.36) & (y < 0.60)
@@ -1218,8 +1218,8 @@ def build_amggt3evo_eifel(pos_map, nrm_map, valid):
             lambda: (0.48 - y[cup_m]) * (H_gc / 0.22) + H_gc * 0.5,
         )
 
-        # 5) Crisp White '///// OMG' across Sky-Blue Front Hood Nose (upright from FRONT: u = +x, v = z - z_c!) & Rear Bumper Center (upright from REAR!)
-        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="OMG")
+        # 5) Crisp White '///// MERCORA' across Sky-Blue Front Hood Nose & Rear Bumper Center
+        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="MERCORA")
         H_ow, W_ow = omg_wh.shape[:2]
         hood_omg_m = (ny > 0.42) & (z > 1.66) & (z < 2.08) & (ax < 0.54)
         _blend_plate(c, hood_omg_m, omg_wh, lambda: x[hood_omg_m] * (W_ow / 0.96) + W_ow * 0.5, lambda: (z[hood_omg_m] - 1.87) * (H_ow / 0.24) + H_ow * 0.5)
@@ -1227,8 +1227,8 @@ def build_amggt3evo_eifel(pos_map, nrm_map, valid):
         rb_omg_m = (nz < -0.45) & (z < -2.10) & (y > 0.44) & (y < 0.66) & (ax < 0.52)
         _blend_plate(c, rb_omg_m, omg_wh, lambda: (-x[rb_omg_m]) * (W_ow / 0.88) + W_ow * 0.5, lambda: (0.55 - y[rb_omg_m]) * (H_ow / 0.17) + H_ow * 0.5)
 
-        # Dark-navy 'OMEGASIM' cleanly centered on flat sky-blue lower rear bumper right below ///// OMG (zero corner clip!)
-        omega_dk = _build_wordmark("OMEGASIM", w_px=640, h_px=140, fill=(14, 34, 82, 255), italic=False, font_size=96)
+        # Dark-navy 'CORTEX' cleanly centered on flat sky-blue lower rear bumper right below ///// MERCORA
+        omega_dk = _build_wordmark("CORTEX", w_px=640, h_px=140, fill=(14, 34, 82, 255), italic=False, font_size=104)
         H_od, W_od = omega_dk.shape[:2]
         rb_center_m = (nz < -0.45) & (z < -2.08) & (y > 0.26) & (y < 0.43) & (ax < 0.42)
         _blend_plate(
@@ -1526,8 +1526,8 @@ def build_amggt3evo_pink(pos_map, nrm_map, valid):
             lambda: (0.53 - y[door_om]) * (H_ob / 0.255) + H_ob * 0.5,
         )
 
-        # 4) Front White Nose Cobalt-Blue 'OMEGA', Hood '#1' Plate & White 'APEX' Scoop Text (upright from FRONT: u=+x, v=z-z_c!)
-        omega_nose = _build_wordmark("OMEGA", w_px=680, h_px=180, fill=(10, 66, 178, 255), font_size=132)
+        # 4) Front White Nose Cobalt-Blue 'VISTAIR', Hood '#1' Plate & White 'APEX' Scoop Text
+        omega_nose = _build_wordmark("VISTAIR", w_px=680, h_px=180, fill=(10, 66, 178, 255), font_size=122)
         H_on, W_on = omega_nose.shape[:2]
         nose_om = (ny > 0.35) & (z > 1.74) & (z < 2.12) & (ax < 0.50)
         _blend_plate(c, nose_om, omega_nose, lambda: x[nose_om] * (W_on / 0.86) + W_on * 0.5, lambda: (z[nose_om] - 1.93) * (H_on / 0.24) + H_on * 0.5)
@@ -1554,14 +1554,14 @@ def build_amggt3evo_pink(pos_map, nrm_map, valid):
         mirrors = (ax > 0.84) & (y > 0.81) & (y < 0.99) & (z > -0.14) & (z < 0.36)
         c[mirrors] = WHITE_CRISP
 
-        # 8) Signature HOT-PINK Rear Wing Mainplane with White '///// OMG' + CRIMSON-RED Endplates with White Oval 'OMG' (exact Photos 1-4!)
+        # 8) Signature HOT-PINK Rear Wing Mainplane with White '///// MERCORA' + CRIMSON-RED Endplates with White Oval 'VSR'
         wing_all = (y > 1.00) & (z < -1.88)
         wing_blade = wing_all & (ax < 0.935)
         wing_ep = wing_all & (ax >= 0.935)
         c[wing_blade] = PINK_BASE
         c[wing_ep] = PINK_RED_EP
 
-        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="OMG")
+        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="MERCORA")
         H_ow, W_ow = omg_wh.shape[:2]
         wing_top = wing_blade & (ny > 0.35) & (y > 1.14) & (z > -2.35) & (z < -1.96) & (ax < 0.88)
         _blend_plate(c, wing_top, omg_wh, lambda: x[wing_top] * (W_ow / 1.56) + W_ow * 0.5, lambda: (z[wing_top] + 2.16) * (H_ow / 0.31) + H_ow * 0.5)
@@ -1706,7 +1706,7 @@ def build_amggt3evo_all():
             },
             {
                 "id": "pink",
-                "name": "Omega #1 (Pink / Blau)",
+                "name": "Vistair #1 (Pink / Blau)",
                 "tex": "amggt3evo_livree_pink.webp",
                 "vorschau": "vorschau_pink.webp",
                 "radTex": {

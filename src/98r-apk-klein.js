@@ -2,8 +2,8 @@
   // BESTELLT: "the new app is over 100mb big ... Can you not simplify it? Should be less than 50 mb ideally".
   // Werkzeuge (alle in tools/): modell_klein.py (gt3, amggt, caravelle: volle Fassung 2,0 / 0,5 / 1,7 Mio. -> 0,25-0,28 Mio.
   // Dreiecke, leichte Fassungen 60-75 Tsd.), bin_kompakt.py (leichte Fassungen im Eckenformat k16, vfBinEntpacken),
-  // bilder_klein.py (Auto-Texturen PNG -> WebP, JPG und Hintergruende neu kodiert), audio_klein.py (Sprachansagen mit
-  // Vorbis-Qualitaet 0, Motorschleifen mit gleicher Laenge und
+  // bilder_klein.py (Auto-Texturen PNG -> WebP, JPG und Hintergruende neu kodiert), audio_klein.py (Motorschleifen mit
+  // Vorbis-Qualitaet 0, gleicher Laenge und gleicher
   // Naht, Puffer per tonSchleifeKuerzen auf die genaue Laenge), apk_www.py (keine volle Fassung mit leichter in der APK).
   stAdd('Klein v1.8.78: Automodelle verkleinert, leichte Fassungen kompakt (k16), Texturen als WebP da, Motorschleifen genau lang', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
@@ -72,7 +72,7 @@
       const alle = Object.values(L).flatMap((e) => Object.values(e.loops || {}));
       const ohne = alle.filter((x) => !(x.samples > 0 && x.rate > 0));
       if (ohne.length) f.push(ohne.length + ' Schleifen ohne samples, z. B. ' + ohne[0].file);
-      for (const p of alle.filter((x, i) => i % 40 === 0).concat([{ file: 'zahl_minute_de.ogg' }, { file: 'tutorial_abschluss_de.ogg' }])) {
+      for (const p of alle.filter((x, i) => i % 40 === 0).concat([{ file: 'tutorial_abschluss_de.ogg' }])) {
         const ctx = new C(1, 22050, 22050), roh = await ctx.decodeAudioData(await hol('audio/' + p.file, 'bin'));
         if (!(roh.length > 2000)) f.push(p.file + ' leer');
         if (!p.samples) continue;

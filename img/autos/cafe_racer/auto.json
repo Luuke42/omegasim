@@ -1,0 +1,459 @@
+{
+ "name": "Albion 900 Café Racer",
+ "kennung": "cafe_racer",
+ "motorrad": true,
+ "moto": {
+  "rakeDeg": 26.0,
+  "steerHead": [
+   0.0,
+   0.872,
+   0.398
+  ],
+  "frontAxle": [
+   0.0,
+   0.3117,
+   0.705
+  ],
+  "rearAxle": [
+   0.0,
+   0.3117,
+   -0.705
+  ],
+  "pelvisPivot": [
+   -0.0,
+   0.858,
+   -0.345
+  ],
+  "torsoPivot": [
+   -0.0,
+   0.9485,
+   -0.3235
+  ],
+  "neckPivot": [
+   -0.0,
+   1.2873,
+   -0.1501
+  ],
+  "hipL": [
+   0.0901,
+   0.8635,
+   -0.3469
+  ],
+  "hipR": [
+   -0.0901,
+   0.8635,
+   -0.3469
+  ],
+  "shoulderL": [
+   0.154,
+   1.2891,
+   -0.1395
+  ],
+  "elbowL": [
+   0.3091,
+   1.0883,
+   -0.0486
+  ],
+  "wristL": [
+   0.299,
+   1.03,
+   0.182
+  ],
+  "shoulderR": [
+   -0.154,
+   1.2891,
+   -0.1395
+  ],
+  "elbowR": [
+   -0.3094,
+   1.0882,
+   -0.0497
+  ],
+  "wristR": [
+   -0.299,
+   1.03,
+   0.181
+  ],
+  "forkParts": [
+   "Cafe_FrontFork_Chrome",
+   "Cafe_FrontFork_Metal",
+   "Cafe_FrontFork_Headlight",
+   "Cafe_FrontFork_HeadlightGlass"
+  ],
+  "frontWheel": "Cafe_Wheel_F",
+  "rearWheel": "Cafe_Wheel_R",
+  "pelvisPart": "Rider_Pelvis",
+  "torsoPart": "Rider_Torso",
+  "headPart": "Rider_Head",
+  "legLPart": "Rider_Leg_L",
+  "legRPart": "Rider_Leg_R",
+  "upperArmLPart": "Rider_UpperArm_L",
+  "forearmLPart": "Rider_Forearm_L",
+  "upperArmRPart": "Rider_UpperArm_R",
+  "forearmRPart": "Rider_Forearm_R"
+ },
+ "quelle": "Albion 900 Café Racer in Blender 5.3 (tools/blender_cafe_racer.py) auf Basis von kowalski_30 (Sketchfab 0147bd2a14584c519af85f4da4873424, CC BY 4.0) & asset_for_games (Sketchfab e4e97df9865d466c8359fbb23e757308, CC BY 4.0), markenfrei",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [
+   [
+    0.0,
+    0.901,
+    0.528,
+    0.088
+   ]
+  ],
+  "rueck": [
+   [
+    0.0,
+    0.774,
+    -0.814,
+    0.07
+   ]
+  ],
+  "brems": [
+   [
+    0.0,
+    0.774,
+    -0.814,
+    0.1
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.22,
+  "hoch": 1.18
+ },
+ "glas": {
+  "alpha": 0.22,
+  "tint": [
+   0.96,
+   0.92,
+   0.8
+  ],
+  "glanz": 0.95
+ },
+ "physik": {
+  "masse": 268.0,
+  "schwerpunktHoehe": 0.54,
+  "radstand": 1.41,
+  "a": 0.705,
+  "b": 0.705,
+  "vorderachse": 0.705,
+  "hinterachse": -0.705,
+  "laenge": 2.033,
+  "breite": 0.9714,
+  "hoehe": 1.5886,
+  "massenVerteilung": 0.5,
+  "lenkGrad": 28.0,
+  "bremsVorn": 0.78,
+  "cx": 0.56,
+  "stirnflaeche": 0.66,
+  "auftriebVorn": 0.0,
+  "auftriebHinten": 0.0,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leerlauf": 1050.0,
+  "begrenzer": 8500.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3117,
+    "breite": 0.142,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.35
+   },
+   "hinten": {
+    "radius": 0.3117,
+    "breite": 0.142,
+    "spur": 0.0,
+    "bodenfreiheit": 0.0,
+    "mu": 1.4
+   }
+  },
+  "gefedert": 238.0,
+  "feder": {
+   "vorn": {
+    "k": 19500.0,
+    "druck": 1450.0,
+    "zug": 2200.0,
+    "weg": 0.105,
+    "stab": 0.0
+   },
+   "hinten": {
+    "k": 25500.0,
+    "druck": 1850.0,
+    "zug": 2700.0,
+    "weg": 0.09,
+    "stab": 0.0
+   }
+  }
+ },
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "cafe_teal.webp",
+  "neutral": "cafe_teal.webp",
+  "list": [
+   {
+    "id": "teal",
+    "name": "Classic Teal / Leder",
+    "tex": "cafe_teal.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "brg",
+    "name": "British Racing Green / Gold",
+    "tex": "cafe_brg.webp",
+    "vorschau": "vorschau_brg.webp"
+   },
+   {
+    "id": "silver",
+    "name": "Raw Alloy / Schwarz",
+    "tex": "cafe_silver.webp",
+    "vorschau": "vorschau_silver.webp"
+   }
+  ]
+ },
+ "steckbrief": {
+  "jahr": 1974,
+  "klasse": "Café Racer / Classic Twin",
+  "motor": "898 cm³ Parallel-Twin 270°, 78 PS @ 7.600/min",
+  "antrieb": "Kette · 5-Gang · 193 kg",
+  "gewicht": "193 kg (+ Fahrer)",
+  "charakter": "Klassischer britischer 900er Café Racer mit gekreuzten Chrom-Speichenrädern, gesteppter Braunledersitzbank, Rundscheinwerfer & 9-teilig artikuliertem Fahrer"
+ },
+ "vr_eye": [
+  0.0,
+  1.4357,
+  0.036
+ ],
+ "cockpitFov": 72,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "Cafe_FrontFork_Chrome",
+  "Cafe_FrontFork_Metal"
+ ],
+ "pbr": {
+  "tex": "cafe_teal.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "ecken": 27820,
+ "indizes": 103674,
+ "indexAb": 890240,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Cafe_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "cafe_teal.webp",
+   "ecke0": 0,
+   "ecken": 1132,
+   "index0": 0,
+   "indizes": 6600
+  },
+  {
+   "name": "Cafe_Body_Chassis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 1132,
+   "ecken": 5009,
+   "index0": 6600,
+   "indizes": 14472
+  },
+  {
+   "name": "Cafe_Body_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 6141,
+   "ecken": 1224,
+   "index0": 21072,
+   "indizes": 6600
+  },
+  {
+   "name": "Cafe_Body_Seat",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 7365,
+   "ecken": 1159,
+   "index0": 27672,
+   "indizes": 4647
+  },
+  {
+   "name": "Cafe_Body_Taillight",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "licht": "rueck",
+   "ecke0": 8524,
+   "ecken": 183,
+   "index0": 32319,
+   "indizes": 720
+  },
+  {
+   "name": "Cafe_FrontFork_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 8707,
+   "ecken": 4217,
+   "index0": 33039,
+   "indizes": 11031
+  },
+  {
+   "name": "Cafe_FrontFork_Metal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 12924,
+   "ecken": 1286,
+   "index0": 44070,
+   "indizes": 6825
+  },
+  {
+   "name": "Cafe_FrontFork_Headlight",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "licht": "front",
+   "ecke0": 14210,
+   "ecken": 231,
+   "index0": 50895,
+   "indizes": 720
+  },
+  {
+   "name": "Cafe_FrontFork_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "cafe_glass.webp",
+   "ecke0": 14441,
+   "ecken": 90,
+   "index0": 51615,
+   "indizes": 600
+  },
+  {
+   "name": "Cafe_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 14531,
+   "ecken": 2741,
+   "index0": 52215,
+   "indizes": 9687
+  },
+  {
+   "name": "Cafe_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 17272,
+   "ecken": 3129,
+   "index0": 61902,
+   "indizes": 10590
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 20401,
+   "ecken": 223,
+   "index0": 72492,
+   "indizes": 741
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 20624,
+   "ecken": 1248,
+   "index0": 73233,
+   "indizes": 5916
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 21872,
+   "ecken": 1119,
+   "index0": 79149,
+   "indizes": 4500
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 22991,
+   "ecken": 1527,
+   "index0": 83649,
+   "indizes": 6000
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 24518,
+   "ecken": 1537,
+   "index0": 89649,
+   "indizes": 5997
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 26055,
+   "ecken": 291,
+   "index0": 95646,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 26346,
+   "ecken": 598,
+   "index0": 96990,
+   "indizes": 2700
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 26944,
+   "ecken": 277,
+   "index0": 99690,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 27221,
+   "ecken": 599,
+   "index0": 100974,
+   "indizes": 2700
+  }
+ ]
+}

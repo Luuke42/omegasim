@@ -3,12 +3,8 @@
   let rennintroAn = false, rennintroGeneration = 0, rennintroTimer = null;
   let rennintroStartGeneration = 0;
   let rennintroFertig = null, rennintroQuellen = [], rennintroAktiv = false;
-  const rennintroBuffers = new Map();
   // Die vollstaendige Aufstellung braucht bei mehreren Autos mehr als 40 Sekunden.
-  // Begrenzte parallele Downloads verhindern lange serielle Clip-Ladezeiten.
-  // Ladelimit 20 s statt 10 s: auf langsamen Handys reichte das beim ersten Start nicht.
-  // Einmal geladene Clips bleiben in rennintroBuffers; reisst das Limit, laufen die
-  // Downloads im Hintergrund weiter und fuellen den Speicher fuer den naechsten Start.
+  // Ladelimit 20 s: das Paket des Streckensprechers (80m) ist eine Datei; reisst das Limit, laedt sie fuer den naechsten Start weiter.
   const RENINTRO_LADE_MS = 20000, RENINTRO_MAX_MS = 180000;
 
   function rennintroAbbrechen() {
@@ -35,89 +31,31 @@
     });
   }
 
-  function rennintroTeilnehmerFolge(aufstellung) {
-    const folge = [];
-    const cars = Array.isArray(aufstellung) ? aufstellung : [];
-    if (cars.length === 1) folge.push('i:teilnehmer_einer');
-    else folge.push('i:teilnehmer_anfang', ...rennstandZahlFolge(cars.length), 'i:teilnehmer_ende');
-    cars.forEach((car, i) => {
-      const farbeId = car && car.farbeId;
-      const farbe = CAR_COLORS.some((c) => c.id === farbeId) && farbeId !== 'keine'
-        ? farbeId : 'unbekannt';
-      const modell = carModellWert(car && car.modellId) || 'auto';
-      folge.push('i:startposition', ...rennstandZahlFolge(i + 1), 'i:startposition_wagen',
-        'i:startfarbe_' + farbe, 'i:startmodell_' + modell);
-    });
-    return folge;
-  }
-
-  function rennintroFolge(modus, limit, wetter, pflichtstopps = 0, aufstellung = []) {
-    const folge = ['i:willkommen', 'i:modus_' + modus];
-    const n = Number.isFinite(limit) ? Math.max(0, Math.round(limit)) : 0;
-    if (modus === 'laps' && n > 0) {
-      folge.push('i:distanz');
-      if (n === 1) folge.push('i:runde');
-      else folge.push(...rennstandZahlFolge(n), 'i:runden');
-    } else if (['practice', 'bestzeit', 'qualifying', 'endurance'].includes(modus)) {
-      if (n > 0) {
-        folge.push('i:zeitlimit');
-        if (n === 1) folge.push('i:minute');
-        else folge.push(...rennstandZahlFolge(n), 'i:minuten');
-      }
-      else folge.push('i:ohne_limit');
+  const RENNINTRO_MODUS = {
+    practice: ['Das Training beginnt gleich.', 'Practice is about to begin.'], laps: ['Das Rundenrennen beginnt gleich.', 'The lap race is about to begin.'],
+    endurance: ['Das Endurance-Rennen beginnt gleich.', 'The endurance race is about to begin.'], qualifying: ['Das Qualifying beginnt gleich.', 'Qualifying is about to begin.'],
+    bestzeit: ['Der Time Attack beginnt gleich.', 'Time attack is about to begin.'], knockout: ['Das Knockout-Rennen beginnt gleich.', 'The knockout race is about to begin.'],
+    derby: ['Das Derby beginnt gleich.', 'The derby is about to begin.'],
+  };
+  // Das Intro als Liste von Saetzen; ein Satz, den die Aufnahmen nicht hergeben, faellt allein weg (rennintroVorAmpel).
+  function rennintroSaetze(modus, limit, wetter, pflichtstopps, aufstellung, spr) {
+    const de = spr === 'de', i = de ? 0 : 1, ganz = (x) => (Number.isFinite(x) ? Math.max(0, Math.round(x)) : 0), l = [de ? 'Willkommen am Start!' : 'Welcome to the starting grid!'];
+    if (RENNINTRO_MODUS[modus]) l.push(RENNINTRO_MODUS[modus][i]);
+    const n = ganz(limit), stopps = ganz(pflichtstopps), cars = Array.isArray(aufstellung) ? aufstellung : [];
+    if (modus === 'laps' && n > 0) l.push((de ? 'Die Renndistanz beträgt ' : 'The race distance is ') + (n === 1 ? (de ? 'eine Runde.' : 'one lap.') : n + (de ? ' Runden.' : ' laps.')));
+    else if (['practice', 'bestzeit', 'qualifying', 'endurance'].includes(modus)) {
+      if (n > 0) l.push((de ? 'Das Zeitlimit beträgt ' : 'The time limit is ') + (n === 1 ? (de ? 'eine Minute.' : 'one minute.') : n + (de ? ' Minuten.' : ' minutes.')));
+      else l.push(de ? 'Wir fahren ohne Zeitlimit.' : 'There is no time limit.');
     }
-    const stopps = Number.isFinite(pflichtstopps) ? Math.max(0, Math.round(pflichtstopps)) : 0;
-    if (stopps === 0) folge.push('i:boxenstopps_keine');
-    else if (stopps === 1) folge.push('i:boxenstopp_einer');
-    else folge.push('i:boxenstopps_anzahl', ...rennstandZahlFolge(stopps), 'i:boxenstopps_pflicht');
-    folge.push(...rennintroTeilnehmerFolge(aufstellung));
-    folge.push(wetter === 'rain' ? 'i:wetter_regen' : 'i:wetter_trocken', 'i:bereit');
-    return folge;
-  }
-
-  // Fehlt ein einzelner Clip (nicht im Manifest, HTTP-Fehler, nicht dekodierbar), wird nur
-  // er ausgelassen. Vorher brach ein einzelner Fehler das ganze Intro ab, obwohl der
-  // Optionstext "fehlende Aufnahmen werden ausgelassen" verspricht. Nur ein Abbruch
-  // (Stopp, Neustart) bricht das Laden ab.
-  async function rennintroClipsLaden(folge, spr, signal) {
-    const quelle = spr === 'de' ? 'de' : 'en';
-    const satz = {}, manifests = {}, fehlend = [];
-    const keys = [...new Set(folge)];
-    let cursor = 0;
-    const laden = async (key) => {
-      if (signal.aborted) throw new Error('Laden abgebrochen');
-      try { await ladenEiner(key); } catch (e) {
-        if (signal.aborted) throw e;
-        fehlend.push(key + ' (' + e.message + ')');
-      }
-    };
-    const ladenEiner = async (key) => {
-      const cacheKey = quelle + ':' + key;
-      if (rennintroBuffers.has(cacheKey)) { satz[key] = rennintroBuffers.get(cacheKey); return; }
-      const prefix = key.slice(0, 2), name = key.slice(2);
-      if (prefix !== 'n:' && prefix !== 'i:') throw new Error('Unbekannter Clip: ' + key);
-      if (!manifests[prefix]) {
-        const path = prefix === 'n:' ? 'audio/zahlen.json' : 'audio/rennintro.json';
-        manifests[prefix] = (async () => {
-          const res = await fetch(path, { signal });
-          if (!res.ok) throw new Error(path + ' HTTP ' + res.status);
-          return (await res.json())[quelle];
-        })();
-      }
-      const katalog = await manifests[prefix];
-      const file = katalog && katalog[name];
-      if (!file) throw new Error('Clip fehlt: ' + key);
-      const res = await fetch('audio/' + file, { signal });
-      if (!res.ok) throw new Error(file + ' HTTP ' + res.status);
-      const buffer = await audioCtx.decodeAudioData(await res.arrayBuffer());
-      if (signal.aborted) throw new Error('Laden abgebrochen');
-      rennintroBuffers.set(cacheKey, buffer); satz[key] = buffer;
-    };
-    // Hoechstens sechs Requests gleichzeitig; jedes Manifest nur einmal anfordern.
-    await Promise.all(Array.from({ length: Math.min(6, keys.length) }, async () => {
-      while (cursor < keys.length) await laden(keys[cursor++]);
-    }));
-    return { satz, fehlend };
+    if (stopps === 1) l.push(de ? 'Ein Boxenstopp ist Pflicht.' : 'One pit stop is mandatory.');
+    else if (stopps > 1) l.push(stopps + (de ? ' Boxenstopps sind Pflicht.' : ' pit stops are mandatory.'));
+    else if (modus === 'laps' || modus === 'endurance') l.push(de ? 'Es sind keine Pflichtboxenstopps vorgesehen.' : 'There are no mandatory pit stops.');
+    l.push(cars.length === 1 ? (de ? 'Wir haben heute einen Teilnehmer am Start.' : 'Today we have one competitor on the grid.')
+      : (de ? 'Wir haben heute ' : 'Today we have ') + cars.length + (de ? ' Teilnehmer am Start.' : ' competitors on the grid.'));
+    cars.forEach((car, k) => l.push((de ? 'Auf Position ' : 'In position ') + (k + 1) + ': ' + ansageAuto(car || {}, spr, true) + '.'));
+    l.push(wetter === 'rain' ? (de ? 'Wir starten im Regen.' : 'We start in the rain.') : (de ? 'Wir starten bei trockener Strecke.' : 'We start on a dry track.'));
+    l.push(de ? 'Gleich beginnt die Startampel.' : 'The starting lights will begin shortly.', de ? 'Macht euch bereit!' : 'Get ready!');
+    return l;
   }
 
   // Challenges ausgenommen: sie haben ihren eigenen Ablauf ("Auto muss stehen, dann kommt
@@ -133,16 +71,14 @@
     rennintroAbbrechen();
     const token = rennintroGeneration, spr = lang;
     const aufstellung = rennintroStartaufstellung();
-    const folge = rennintroFolge(raceMode, raceLimit, raceWxStart, racePitRequired, aufstellung);
-    const controller = new AbortController();
+    const saetze = rennintroSaetze(raceMode, raceLimit, raceWxStart, racePitRequired, aufstellung, stimmeSprache(spr));
     rennintroAktiv = true;
     return new Promise((resolve) => {
-      let erledigt = false;
-      // abbrechen = false beim Ladelimit: die Downloads laufen weiter in den Speicher.
-      const fertig = (ok, abbrechen = true) => {
+      let erledigt = false, auf = null;
+      const fertig = (ok) => {
         if (erledigt) return;
         erledigt = true;
-        if (abbrechen) controller.abort();
+        if (auf) auf();
         if (token === rennintroGeneration) {
           if (rennintroTimer !== null) clearTimeout(rennintroTimer);
           rennintroTimer = null; rennintroFertig = null;
@@ -159,26 +95,27 @@
       rennintroFertig = fertig;
       rennintroTimer = setTimeout(() => {
         log('Rennintro: Ladezeit ueberschritten; Start ohne Intro.', 'info');
-        fertig(false, false);
+        fertig(false);
       }, RENINTRO_LADE_MS);
       (async () => {
         try {
           if (!audioCtx) initEngineSound();
           await audioCtx.resume();
-          const { satz, fehlend } = await rennintroClipsLaden(folge, spr, controller.signal);
+          const geraet = stimmeNurGeraet(), einzeln = geraet ? [] : await Promise.all(saetze.map((x) => stimmeSatz(x, spr, 'sprecher', RENINTRO_LADE_MS)));
           if (erledigt || token !== rennintroGeneration || !rennintroAn || !soundEnabled
               || spr !== lang || raceState !== 'countdown' || rennstandLautstaerke <= 0) {
             fertig(false); return;
           }
-          if (fehlend.length) {
-            log('Rennintro: ' + fehlend.length + ' Aufnahme(n) fehlen und werden ausgelassen: '
-              + fehlend.slice(0, 4).join(', ') + (fehlend.length > 4 ? ' …' : ''), 'info');
+          if (geraet) {   // Option "Ansagestimme": nur die Stimme des Geraets
+            clearTimeout(rennintroTimer); rennintroTimer = setTimeout(() => fertig(false), RENINTRO_MAX_MS);
+            auf = () => { if (ansagenAktuellStop) ansagenAktuellStop(); };
+            fertig(await ansagenTextSpielen(saetze.join(' '), spr, RENINTRO_MAX_MS, 'sprecher')); return;
           }
-          const spielbar = folge.filter((key) => satz[key]);
+          const fehlend = saetze.filter((x, i) => !einzeln[i]), spielbar = einzeln.filter(Boolean).flat();
+          if (fehlend.length) log('Rennintro: ' + fehlend.length + ' Satz/Saetze ohne Aufnahme ausgelassen: ' + fehlend.slice(0, 4).join(' '), 'info');
           if (!spielbar.length) throw new Error('keine Aufnahme ladbar');
           if (audioCtx.state !== 'running') throw new Error('Audiokontext nicht aktiv');
-          const tempo = rennstandTempoWert(rennstandTempo);
-          const dauer = spielbar.reduce((sum, key) => sum + satz[key].duration / tempo + 0.08, 0);
+          const dauer = spielbar.reduce((sum, x) => sum + x.buffer.duration + (x.pause || 0), 0) / rennstandTempoWert(rennstandTempo);
           if (!Number.isFinite(dauer) || dauer <= 0 || dauer * 1000 > RENINTRO_MAX_MS)
             throw new Error('Ungueltige oder zu lange Ansage');
           clearTimeout(rennintroTimer);
@@ -186,15 +123,8 @@
             log('Rennintro: Wiedergabe-Timeout; Start ohne weitere Ansage.', 'info');
             fertig(false);
           }, Math.min(RENINTRO_MAX_MS, Math.ceil((dauer + 1) * 1000)));
-          let bei = audioCtx.currentTime + 0.03;
-          spielbar.forEach((key, i) => {
-            const src = audioCtx.createBufferSource();
-            src.buffer = satz[key]; src.playbackRate.value = tempo;
-            src.connect(rennstandGain());
-            rennintroQuellen.push(src);
-            if (i === spielbar.length - 1) src.onended = () => fertig(true);
-            src.start(bei); bei += src.buffer.duration / tempo + 0.08;
-          });
+          rennintroQuellen = stimmePlanen(spielbar, 'sprecher').quellen; auf = stimmeSenken();
+          rennintroQuellen[rennintroQuellen.length - 1].onended = () => fertig(true);
         } catch (err) {
           if (!erledigt && token === rennintroGeneration)
             log('Rennintro nicht ladbar (' + err.message + '); Start ohne Intro.', 'info');

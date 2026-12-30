@@ -1,0 +1,133 @@
+{
+ "version": 2,
+ "style": "moto_superbike_v4",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  1.2574,
+  0.3097
+ ],
+ "cockpitFov": 72,
+ "cockpitNeig": 11.0,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "SBK_FrontFork_Upper",
+  "SBK_ExtMirrorGlass",
+  "SBK_ExtDash"
+ ],
+ "hide_old_interior": false,
+ "lenkrad": {
+  "pivot": [
+   0.0,
+   0.891,
+   0.4617
+  ],
+  "tilt_deg": -66.0,
+  "faktor": -0.35
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.3187,
+    1.0855,
+    0.5938
+   ],
+   "yaw": 12.0
+  },
+  "R": {
+   "pos": [
+    -0.3187,
+    1.0855,
+    0.5938
+   ],
+   "yaw": -12.0
+  }
+ },
+ "ecken": 5478,
+ "indizes": 26277,
+ "indexAb": 76692,
+ "teile": [
+  {
+   "name": "INT_SBK_ClipOns",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 4955,
+   "index0": 0,
+   "indizes": 23511,
+   "rough": 0.24,
+   "metal": 0.76,
+   "tex": "sbk_metal.webp"
+  },
+  {
+   "name": "INT_SBK_DashBezel",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 4955,
+   "ecken": 450,
+   "index0": 23511,
+   "indizes": 2550,
+   "rough": 0.24,
+   "metal": 0.14,
+   "tex": "sbk_metal.webp"
+  },
+  {
+   "name": "INT_LiveDash",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 5405,
+   "ecken": 15,
+   "index0": 26061,
+   "indizes": 48,
+   "rough": 0.12,
+   "metal": 0.14
+  },
+  {
+   "name": "INT_SBK_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 5420,
+   "ecken": 29,
+   "index0": 26109,
+   "indizes": 84,
+   "rough": 0.04,
+   "metal": 0.94
+  },
+  {
+   "name": "INT_SBK_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 5449,
+   "ecken": 29,
+   "index0": 26193,
+   "indizes": 84,
+   "rough": 0.04,
+   "metal": 0.94
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   3.5762786865234375e-07,
+   0.8862151503562927,
+   0.5173535346984863,
+   1.1642052088468648e-05,
+   6.966914744104571e-06,
+   4.231736960291597e-06
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

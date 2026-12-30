@@ -604,6 +604,26 @@
     $('setting-pac-ueber').addEventListener('change', ueber);
     ueber();
   }
+  if ($('setting-lc-echt-tempo')) {
+    const lcTempo = () => {
+      const v = Math.max(0.8, Math.min(1.2, parseFloat($('setting-lc-echt-tempo').value) || 1));
+      physEngine.config.lcEchtTempo = physEngine2.config.lcEchtTempo = v;
+      if ($('setting-lc-echt-tempo-val')) $('setting-lc-echt-tempo-val').textContent = Math.round(v * 100) + '%';
+    };
+    $('setting-lc-echt-tempo').addEventListener('input', lcTempo);
+    $('setting-lc-echt-tempo').addEventListener('change', lcTempo);
+    lcTempo();
+  }
+  if ($('setting-lc-echt-massstab')) {
+    const lcMass = () => {
+      const raw = parseInt($('setting-lc-echt-massstab').value, 10);
+      const v = raw === 43 || raw === 36 ? raw : 50;
+      physEngine.config.lcEchtMassstab = physEngine2.config.lcEchtMassstab = v;
+    };
+    $('setting-lc-echt-massstab').addEventListener('input', lcMass);
+    $('setting-lc-echt-massstab').addEventListener('change', lcMass);
+    lcMass();
+  }
   // ---- RUECKWAERTSGANG: GAS UND BREMSE ZUSAMMEN (WIP) ------------------------------------
   // BESTELLT: "Rueckwaertsgang ausloesen, wenn im Stand Gas und Bremse gleichzeitig gedrueckt werden, wie in der
   // Original-App. Ich fahre nur rueckwaerts, wenn beide Tasten gedrueckt sind. Ich fahre wieder vorwaerts, wenn
@@ -2294,12 +2314,13 @@
         fuss.textContent = t('P{n} Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
           .replace('{n}', zBox.nr)
           .replace('{a}', Math.round(Math.abs(zBox.motor.state.speedKmh) * TACHO_SCALE))
-          .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE));
+          .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE)) + (boxKurz(zBox.nr) ? ' \u00b7 ' + boxKurz(zBox.nr) : '');
       } else {
         const offen = [];
         if (zBox.tank.stand < 100 - 0.05) offen.push('tankt');
         if (zBox.schaden.wert > 0.05) offen.push('repariert');
-        fuss.textContent = zBox.box.fertig ? ('P' + zBox.nr + ' Boxenstopp: fertig, losfahren!')
+        if (zBox.box.reifenS > 0 && !zBox.box.reifenFertig) offen.push('Reifenwechsel');
+        fuss.textContent = zBox.box.fertig ? boxFertigZeile(zBox.nr)
           : ('P' + zBox.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
       }
     } else if (fuss) {
@@ -2312,13 +2333,14 @@
         const schwelle = PIT_STANDSTILL_KMH * REAL_SCALE;
         fuss.textContent = t('P2 Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
           .replace('{a}', Math.round(kmh))
-          .replace('{b}', Math.round(schwelle));
+          .replace('{b}', Math.round(schwelle)) + (boxKurz(2) ? ' \u00b7 ' + boxKurz(2) : '');
       } else if (lage === 'service') {
         const offen = [];
         if (tankZweiStand() < 100 - 0.05) offen.push('tankt');
         if (schadenVon(2) > 0.05) offen.push('repariert');
+        if (boxZwei.reifenS > 0 && !boxZwei.reifenFertig) offen.push('Reifenwechsel');
         fuss.textContent = boxZweiFertig()
-          ? 'P2 Boxenstopp: fertig, losfahren!'
+          ? boxFertigZeile(2)
           : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
       } else {
         fuss.textContent = (drei || vier) ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
@@ -2817,6 +2839,7 @@
       $('race-pit-text').textContent = pitState === 'limited'
         ? 'PIT LIMITER ENGAGED \u00b7 '
           + Math.round(PIT_SPEED_FACTOR * physEngine.config.topSpeedKmh * TACHO_SCALE) + ' KM/H'
+          + (boxKurz(1) ? ' \u00b7 ' + boxKurz(1) : '')
         : (pitSpielAktiv()
           ? 'PIT GAME \u00b7 ' + pitSpielRest().toFixed(1) + 's \u00b7 \u2713 ' + pitSpiel.treffer
             + '/' + PIT_SPIEL_ANZAHL
@@ -4011,7 +4034,7 @@
   function physicsStepVon(z) {
     // v1.7.116: in der Pause den Zeitstempel verwerfen, sonst grosses dt beim Weiterfahren.
     if (rennPauseAktiv()) { z.lastTime = null; return; }
-    z.apTakt = false;
+    z.apTakt = false; z.apLenkt = false;
     // v1.2.4: eigener Modus je Spieler (spielerPhysikAn, 49-spieler.js).
     if (!spielerPhysikAn(z)) {
       if (!autopilotGreiftFuer(z.nr)) { if (z.apVorher) apUebergabeVon(z); z.apVorher = false; z.lastTime = null; return; }
@@ -4072,7 +4095,7 @@
     let bremse = gasKennlinie(Math.max(0, -z.throttle), z.motor.config.brakeGamma);
     const ap2 = autopilot(bremse, z.nr);
     if (!ap2 && z.apVorher) apUebergabeVon(z);   // v1.7.140: Uebergabe ohne Temposprung auch fuer Spieler 2/3
-    z.apVorher = !!ap2;
+    z.apVorher = !!ap2; z.apLenkt = !!(ap2 && ap2.lenkt);
     if (ap2) {
       gas = ap2.throttle;
       bremse = ap2.brake;
@@ -4109,6 +4132,7 @@
       }
       if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && z.derbyTot) { gas = 0; bremse = 1; }
     } catch (e) { /* beim Laden */ }
+    if (boxGesperrtVon(z)) gas = 0;   // Raeder ab: auch der Autopilot unter Gelb faehrt nicht los
     // Und das Rumpeln, an seinen eigenen Pad. Bis v0.6.45 waere es der Pad von Spieler 1
     // gewesen; jetzt hat jeder Stoss eine Adresse.
     if (abseitsJetztFuer(z.nr)) {

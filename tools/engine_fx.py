@@ -80,8 +80,7 @@ def real_crank_from_recording(mp3_path, crank_end):
     """A real starter/crank recording, cut down to the app's own cranking window.
 
     ffmpeg resamples straight to the project's SR and to mono while decoding - one call,
-    no separate resampler needed (unlike voice_synth.py, which resamples numpy arrays
-    because System.Speech only ever gives it the OS's own rate).
+    no separate resampler needed.
 
     GEMESSEN an freesound_community-car-engine-start-44357.mp3: seine RMS-Huelle (50-ms-
     Fenster) steigt ab 0,15 s, erreicht ihr Maximum bei 0,85 s und faellt danach auf ein

@@ -1,0 +1,23 @@
+Murasama CB400 (1984, cb400_84) — Markenfreier 1984er CB400N Euro-Umbau + 3D-Rennfahrer
+======================================================================================
+
+Dieses OmegaSim-Fahrzeug basiert auf zwei CC-BY-4.0-Modellen von Sketchfab,
+umgebaut und entmarktet in Blender 5.3 (tools/blender_cb400_84.py & tools/cb400_84/*):
+
+1. Motorrad-Basis:
+   Titel:  Honda CB 750 F Super Sport 1970
+   Autor:  Alex.Ka.
+   Quelle: https://sketchfab.com/3d-models/f121301624174b179ca4d50158797b03
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Gabel geradegestellt, markenfrei entbrandet, Hauptstaender & 4-in-1-Auspuff
+   entfernt, Umbau auf 1984er CB400N Euro (5-Doppelspeichen-Reverse-Comstar-Felgen,
+   Doppelscheibenbremse vorn, symmetrische 2-in-2-Chrom-Megaphone, 3 Euro-Lackierungen).
+
+2. 3D-Rennfahrer:
+   Titel:  race driver
+   Autor:  asset_for_games
+   Quelle: https://sketchfab.com/3d-models/e4e97df9865d466c8359fbb23e757308
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Texturen bereinigt (Leder-Rennhandschuhe, markenfreie Retro-Jacke, dunkles
+   Visier, Nomex-Sturmhaube), per 83-Knochen-IK exakt auf Sitz, Rasten & Lenker posiert
+   und in 5 animierte Koerperteile fuer Hanging-Off & Knee-Down unterteilt.

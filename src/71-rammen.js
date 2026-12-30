@@ -48,16 +48,27 @@
   function rammAb() { const el = $('race-ramm-ab'); return el ? (parseInt(el.value, 10) || 0) : 0; }
   function rammStrafeS() { const el = $('race-ramm-strafe'); return el ? (parseFloat(el.value) || 5) : 5; }
   function rammReset() { rammEreignisse = []; rammStand = new Map(); }
-  function rammEintrag(car) {
-    if (!rammStand.has(car)) rammStand.set(car, { rams: 0, offen: 0, verbuesst: 0 });
+  // v2.1.29 (Vorschlag 1.6): auf demselben Konto stehen die Tempostrafen aus der Boxengasse (e.tempo, boxTempoPruefen in 70-race.js).
+  // Spieler 1 ohne echtes Auto (virtuelle Fahrt) fuehrt sein Konto unter RAMM_OHNE_AUTO.
+  const RAMM_OHNE_AUTO = { alias: 'P1' };
+  function rammEintrag(auto) {
+    const car = auto || RAMM_OHNE_AUTO;
+    if (!rammStand.has(car)) rammStand.set(car, { rams: 0, offen: 0, verbuesst: 0, tempo: 0 });
     return rammStand.get(car);
   }
-  function rammStrafeOffen(car) { const e = car && rammStand.get(car); return e ? e.offen : 0; }
-  function rammStrafeAbsitzen(car) {
-    const e = car && rammStand.get(car);
+  function rammStrafeOffen(car) { const e = rammStand.get(car || RAMM_OHNE_AUTO); return e ? e.offen : 0; }
+  // Der Teil der offenen Strafe, der aus der Boxengasse kommt (Sekunden).
+  function rammTempoOffen(car) { const e = rammStand.get(car || RAMM_OHNE_AUTO); return e ? Math.min(e.offen, e.tempo || 0) : 0; }
+  // "STRAFE 5 s", bei einer reinen Tempostrafe mit dem Grund.
+  function rammStrafeText(car) {
+    const s = rammStrafeOffen(car);
+    return t('STRAFE') + ' ' + s + ' s' + (s > 0 && rammTempoOffen(car) === s ? ': ' + t('zu schnell in der Boxengasse') : '');
+  }
+  function rammStrafeAbsitzen(auto) {
+    const car = auto || RAMM_OHNE_AUTO, e = rammStand.get(car);
     if (!e || !(e.offen > 0)) return 0;
     const s = e.offen;
-    e.verbuesst += s; e.offen = 0;
+    e.verbuesst += s; e.offen = 0; e.tempo = 0;
     log(garageLabel(car) + ': Strafe ' + s + ' s abgesessen.', 'info');
     return s;
   }
@@ -111,7 +122,10 @@
   // Die Bytes eines Ghosts (eigenes gleitendes Mittel, dieselbe Schwelle wie bei Spielern).
   function rammMessenGeist(car, bytes) {
     if (!car || !car.ghost || !car.ghost.running || car.ghost.pit) return;
-    if (raceState !== 'racing' || !(rammAb() > 0)) return;
+    if (raceState !== 'racing') return;
+    const strafeAn = rammAb() > 0;
+    const zaehlen = car.role === 'ghost' && typeof npcRennZaehler === 'object';
+    if (!strafeAn && !zaehlen) return;
     const L = car.rammL || (car.rammL = { avg1: null, avg3: null, letzter: 0 });
     const v1 = s8signed(bytes[1]), v3 = s8signed(bytes[3]);
     if (L.avg1 === null) { L.avg1 = v1; L.avg3 = v3; return; }
@@ -122,12 +136,13 @@
     const jetzt = rennZeitJetzt();
     if (dev > crashThreshold && jetzt - L.letzter > CRASH_REFRACTORY_MS) {
       L.letzter = jetzt;
-      crashEreignis(car, crashRichtung(d1, d3));
+      if (zaehlen) npcRennZaehler.beruehrungen++;
+      if (strafeAn) crashEreignis(car, crashRichtung(d1, d3));
     }
   }
   // Rotes Label im Rennergebnis: Strafe nicht abgesessen.
   function rammerLabel(car) {
-    return rammStrafeOffen(car) > 0
+    return car && rammStrafeOffen(car) > rammTempoOffen(car)
       ? ' <span class="rammer-tag" title="Strafe nicht abgesessen">[' + t('RAMMER') + ']</span>' : '';
   }
 

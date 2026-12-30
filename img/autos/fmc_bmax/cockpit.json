@@ -1,0 +1,153 @@
+{
+ "version": 2,
+ "style": "street_2013_fmc_bmax",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "vr_eye": [
+  0.345,
+  1.21,
+  -0.06
+ ],
+ "cockpitFov": 66,
+ "cockpitNeig": 4.5,
+ "cockpitAusblenden": [
+  "INT_Cabin"
+ ],
+ "hide_old_interior": true,
+ "lenkrad": {
+  "pivot": [
+   0.328,
+   0.9032,
+   0.3973
+  ],
+  "tilt_deg": 24.5,
+  "faktor": 2.6
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.935,
+    0.99,
+    0.63
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.935,
+    0.99,
+    0.63
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.34,
+    -1.9785
+   ],
+   "yaw": 0.0
+  }
+ },
+ "ecken": 4468,
+ "indizes": 17358,
+ "indexAb": 62552,
+ "teile": [
+  {
+   "name": "INT_BMax_cockpit_cockpit_fmc_bmax_interior",
+   "gruppe": "cockpit",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 3379,
+   "index0": 0,
+   "indizes": 11094,
+   "rough": 0.58,
+   "metal": 0.08,
+   "tex": "fmc_bmax_interior.webp"
+  },
+  {
+   "name": "INT_BMax_cockpit_cockpit_emissive",
+   "gruppe": "cockpit",
+   "rolle": "cockpit_emissive",
+   "ecke0": 3379,
+   "ecken": 4,
+   "index0": 11094,
+   "indizes": 6,
+   "rough": 0.14,
+   "metal": 0.08
+  },
+  {
+   "name": "INT_BMax_fest_spiegel_m",
+   "gruppe": "fest",
+   "rolle": "spiegel_m",
+   "ecke0": 3383,
+   "ecken": 4,
+   "index0": 11100,
+   "indizes": 6,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_BMax_fest_spiegel_l",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 3387,
+   "ecken": 4,
+   "index0": 11106,
+   "indizes": 6,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_BMax_fest_spiegel_r",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 3391,
+   "ecken": 4,
+   "index0": 11112,
+   "indizes": 6,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_BMax_lenkrad_cockpit_fmc_bmax_interior",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 3395,
+   "ecken": 1044,
+   "index0": 11118,
+   "indizes": 6156,
+   "rough": 0.58,
+   "metal": 0.18,
+   "tex": "fmc_bmax_interior.webp"
+  },
+  {
+   "name": "INT_BMax_lenkrad_cockpit_fmc_bmax_details",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 4439,
+   "ecken": 29,
+   "index0": 17274,
+   "indizes": 84,
+   "rough": 0.58,
+   "metal": 0.18,
+   "tex": "fmc_bmax_details.webp"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.854363240301609,
+   -0.2605862617492676,
+   3.072609160567609e-05,
+   1.9642835335782875e-05,
+   4.4552866662465774e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

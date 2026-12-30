@@ -5,11 +5,11 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.364,
-  0.9347,
-  -0.296
+  0.915,
+  -0.415
  ],
  "cockpitFov": 68,
- "cockpitNeig": 3.5,
+ "cockpitNeig": 4.0,
  "cockpitAusblenden": [
   "SCREEN_SCREEN_0",
   "int_black_int_black_0",
@@ -53,8 +53,8 @@
   0
  ],
  "hide_old_interior": true,
- "ecken": 22897,
- "indizes": 78033,
+ "ecken": 25031,
+ "indizes": 86769,
  "teile": [
   {
    "name": "INT_VR_Cabin",
@@ -62,15 +62,15 @@
    "gruppe": "cockpit",
    "ecke0": 0,
    "index0": 0,
-   "indizes": 14976,
+   "indizes": 21936,
    "rough": 0.84
   },
   {
    "name": "INT_VR_Dash",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 3904,
-   "index0": 14976,
+   "ecke0": 5610,
+   "index0": 21936,
    "indizes": 4896,
    "rough": 0.8
   },
@@ -78,8 +78,8 @@
    "name": "INT_VR_Trim",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 5433,
-   "index0": 19872,
+   "ecke0": 7143,
+   "index0": 26832,
    "indizes": 7464,
    "rough": 0.34
   },
@@ -87,17 +87,17 @@
    "name": "INT_VR_Console",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 7835,
-   "index0": 27336,
-   "indizes": 3360,
+   "ecke0": 9545,
+   "index0": 34296,
+   "indizes": 3432,
    "rough": 0.4
   },
   {
    "name": "INT_VR_Controls",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 8771,
-   "index0": 30696,
+   "ecke0": 10497,
+   "index0": 37728,
    "indizes": 13392,
    "rough": 0.3
   },
@@ -105,8 +105,8 @@
    "name": "INT_VR_Seats",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 13457,
-   "index0": 44088,
+   "ecke0": 15183,
+   "index0": 51120,
    "indizes": 4788,
    "rough": 0.78
   },
@@ -114,8 +114,8 @@
    "name": "INT_VR_Harness",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 14769,
-   "index0": 48876,
+   "ecke0": 16495,
+   "index0": 55908,
    "indizes": 3096,
    "rough": 0.82
   },
@@ -123,17 +123,17 @@
    "name": "INT_VR_RollCage",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 15643,
-   "index0": 51972,
-   "indizes": 3300,
+   "ecke0": 17369,
+   "index0": 59004,
+   "indizes": 5004,
    "rough": 0.34
   },
   {
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 16593,
-   "index0": 55272,
+   "ecke0": 18727,
+   "index0": 64008,
    "indizes": 12,
    "rough": 0.06
   },
@@ -141,8 +141,8 @@
    "name": "INT_VR_ShiftLED",
    "rolle": "cockpit_shift",
    "gruppe": "cockpit",
-   "ecke0": 16601,
-   "index0": 55284,
+   "ecke0": 18735,
+   "index0": 64020,
    "indizes": 6,
    "rough": 0.1
   },
@@ -150,8 +150,8 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 16605,
-   "index0": 55290,
+   "ecke0": 18739,
+   "index0": 64026,
    "indizes": 72,
    "rough": 0.04
   },
@@ -159,8 +159,8 @@
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 16630,
-   "index0": 55362,
+   "ecke0": 18764,
+   "index0": 64098,
    "indizes": 72,
    "rough": 0.04
   },
@@ -168,8 +168,8 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 16655,
-   "index0": 55434,
+   "ecke0": 18789,
+   "index0": 64170,
    "indizes": 72,
    "rough": 0.04
   },
@@ -177,8 +177,8 @@
    "name": "INT_Wheel_corvettec7_0",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 16680,
-   "index0": 55506,
+   "ecke0": 18814,
+   "index0": 64242,
    "indizes": 36,
    "rough": 0.42,
    "tex": "img/autos/corvettec7/tx_steer_bolts.webp"
@@ -187,8 +187,8 @@
    "name": "INT_Wheel_corvettec7_1",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 16710,
-   "index0": 55542,
+   "ecke0": 18844,
+   "index0": 64278,
    "indizes": 2280,
    "rough": 0.42,
    "tex": "img/autos/corvettec7/tx_steer_carbon.webp"
@@ -197,8 +197,8 @@
    "name": "INT_Wheel_corvettec7_2",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 17178,
-   "index0": 57822,
+   "ecke0": 19312,
+   "index0": 66558,
    "indizes": 5628,
    "rough": 0.42,
    "tex": "img/autos/corvettec7/tx_steer_label.webp"
@@ -207,8 +207,8 @@
    "name": "INT_Wheel_corvettec7_3",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 18414,
-   "index0": 63450,
+   "ecke0": 20548,
+   "index0": 72186,
    "indizes": 3303,
    "rough": 0.42,
    "tex": "img/autos/corvettec7/tx_steer_metal.webp"
@@ -217,8 +217,8 @@
    "name": "INT_Wheel_corvettec7_4",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 19364,
-   "index0": 66753,
+   "ecke0": 21498,
+   "index0": 75489,
    "indizes": 6504,
    "rough": 0.42,
    "tex": "img/autos/corvettec7/tx_steer_mottled.webp"
@@ -227,8 +227,8 @@
    "name": "INT_Wheel_corvettec7_5",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 20539,
-   "index0": 73257,
+   "ecke0": 22673,
+   "index0": 81993,
    "indizes": 4776,
    "rough": 0.42,
    "tex": "img/autos/corvettec7/tx_steer_rubber.webp"
@@ -270,15 +270,15 @@
   }
  },
  "format": "k16",
- "indexAb": 320558,
+ "indexAb": 350434,
  "quant": {
   "pos": [
    0.0,
-   0.604998517781496,
-   -0.0625,
+   0.6059999950230122,
+   -0.030000001192092896,
    3.078630199240864e-05,
-   1.525920960294661e-05,
-   2.8000733026321798e-05
+   1.5289773195631814e-05,
+   2.8992584547910808e-05
   ],
   "uv": [
    0.4999646749929525,

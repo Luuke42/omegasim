@@ -1,0 +1,275 @@
+{
+ "ecken": 40686,
+ "indizes": 90813,
+ "indexAb": 569604,
+ "teile": [
+  {
+   "name": "Cafe_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "cafe_teal.webp",
+   "ecke0": 0,
+   "ecken": 1371,
+   "index0": 0,
+   "indizes": 6072
+  },
+  {
+   "name": "Cafe_Body_Chassis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 1371,
+   "ecken": 8437,
+   "index0": 6072,
+   "indizes": 13737
+  },
+  {
+   "name": "Cafe_Body_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 9808,
+   "ecken": 3220,
+   "index0": 19809,
+   "indizes": 5607
+  },
+  {
+   "name": "Cafe_Body_Seat",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 13028,
+   "ecken": 1835,
+   "index0": 25416,
+   "indizes": 3948
+  },
+  {
+   "name": "Cafe_Body_Taillight",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "licht": "rueck",
+   "ecke0": 14863,
+   "ecken": 183,
+   "index0": 29364,
+   "indizes": 720
+  },
+  {
+   "name": "Cafe_FrontFork_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 15046,
+   "ecken": 3961,
+   "index0": 30084,
+   "indizes": 9375
+  },
+  {
+   "name": "Cafe_FrontFork_Metal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 19007,
+   "ecken": 3336,
+   "index0": 39459,
+   "indizes": 5799
+  },
+  {
+   "name": "Cafe_FrontFork_Headlight",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "licht": "front",
+   "ecke0": 22343,
+   "ecken": 231,
+   "index0": 45258,
+   "indizes": 720
+  },
+  {
+   "name": "Cafe_FrontFork_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "cafe_glass.webp",
+   "ecke0": 22574,
+   "ecken": 90,
+   "index0": 45978,
+   "indizes": 600
+  },
+  {
+   "name": "Cafe_Wheel_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 22664,
+   "ecken": 4182,
+   "index0": 46578,
+   "indizes": 8232
+  },
+  {
+   "name": "Cafe_Wheel_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_metal.webp",
+   "ecke0": 26846,
+   "ecken": 4296,
+   "index0": 54810,
+   "indizes": 9000
+  },
+  {
+   "name": "Rider_Pelvis",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 31142,
+   "ecken": 223,
+   "index0": 63810,
+   "indizes": 741
+  },
+  {
+   "name": "Rider_Torso",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 31365,
+   "ecken": 1640,
+   "index0": 64551,
+   "indizes": 5028
+  },
+  {
+   "name": "Rider_Head",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 33005,
+   "ecken": 1112,
+   "index0": 69579,
+   "indizes": 3825
+  },
+  {
+   "name": "Rider_Leg_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 34117,
+   "ecken": 2061,
+   "index0": 73404,
+   "indizes": 5097
+  },
+  {
+   "name": "Rider_Leg_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 36178,
+   "ecken": 2205,
+   "index0": 78501,
+   "indizes": 5094
+  },
+  {
+   "name": "Rider_UpperArm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 38383,
+   "ecken": 291,
+   "index0": 83595,
+   "indizes": 1344
+  },
+  {
+   "name": "Rider_Forearm_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 38674,
+   "ecken": 869,
+   "index0": 84939,
+   "indizes": 2295
+  },
+  {
+   "name": "Rider_UpperArm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 39543,
+   "ecken": 277,
+   "index0": 87234,
+   "indizes": 1284
+  },
+  {
+   "name": "Rider_Forearm_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "cafe_rider.webp",
+   "ecke0": 39820,
+   "ecken": 866,
+   "index0": 88518,
+   "indizes": 2295
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.7944118287996389,
+   -7.736682891845703e-05,
+   1.482295954336954e-05,
+   2.4236327177949622e-05,
+   3.102217754671709e-05
+  ],
+  "uv": [
+   0.5006915591657162,
+   0.4984034597873688,
+   1.5162096934137075e-05,
+   1.5134478261481199e-05
+  ]
+ },
+ "name": "Albion 900 Café Racer",
+ "livree": {
+  "paint": "cafe_teal.webp",
+  "neutral": "cafe_teal.webp",
+  "list": [
+   {
+    "id": "teal",
+    "name": "Classic Teal / Leder",
+    "tex": "cafe_teal.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "brg",
+    "name": "British Racing Green / Gold",
+    "tex": "cafe_brg.webp",
+    "vorschau": "vorschau_brg.webp"
+   },
+   {
+    "id": "silver",
+    "name": "Raw Alloy / Schwarz",
+    "tex": "cafe_silver.webp",
+    "vorschau": "vorschau_silver.webp"
+   }
+  ]
+ },
+ "haube": {
+  "vor": 0.22,
+  "hoch": 1.18
+ },
+ "vr_eye": [
+  0.0,
+  1.4357,
+  0.036
+ ],
+ "cockpitFov": 72,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "Cafe_FrontFork_Chrome",
+  "Cafe_FrontFork_Metal"
+ ],
+ "lod": "Performance-Fassung: 30271 statt 34558 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
+}

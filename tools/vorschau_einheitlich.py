@@ -712,9 +712,9 @@ def render_car_all_liveries(model_dir, fallback_wheel, samples=36):
         build_mesh_object(f"body_{i}", pos_bl, nrm_bl, uv, faces, mat, flip_winding=fw_flag)
         mat_slots.append((mat, tex_name, kind))
 
-    # Build 4 wheels for ground vehicles only (NEVER on aircraft/helis/drones)
+    # Build 4 wheels for 4-wheel ground vehicles only (NEVER on aircraft/helis/drones/motorcycles)
     own_rad = [t for t in meta["teile"] if t.get("gruppe") == "rad"]
-    if not is_air:
+    if not is_air and not meta.get("motorrad"):
         if own_rad:
             w_dir, w_verts, w_idx, w_parts = model_dir, verts, idx_all, own_rad
             use_fb = False

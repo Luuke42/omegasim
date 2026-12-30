@@ -9,8 +9,6 @@ ganzer Puffer geschleift (80-sound.js, kein loopStart/loopEnd), sie behalten so 
 Abtastrate haette am Schleifenende einen Knacks durch den Resampler gegeben.
 
 Was neu kodiert wird:
-- Sprachansagen (Dateien aus den SPRACHE-Listen). Ihre Laenge darf sich um bis zu 1 % oder 600 Samples (27 ms) aendern
-  (Vorbis-Rahmen am Anfang/Ende), bei Sprache hoert man das nicht.
 - Motorschleifen (audio/loops.json). Sampleanzahl (ffmpeg) muss gleich bleiben, und der Schritt an der Schleifennaht
   (letztes -> erstes Sample) darf nicht groesser sein als der groessere von: alter Nahtschritt, 99. Perzentil der
   Schritte innerhalb der Datei. Dazu schreibt das Werkzeug je Schleife "samples" (genaue Laenge bei "rate" Hz) in
@@ -19,6 +17,7 @@ Was neu kodiert wird:
   Puffer jetzt auf "samples" (tonSchleifeKuerzen), damit spielt jede Schleife genau so wie ffmpeg sie dekodiert.
 - Geraeusche aus fx.json und ambience.json (Bremse, Reifen, Gras, Boxen, Publikum) bleiben unberuehrt: sie werden
   ohne Kuerzung geschleift.
+- Gesprochenes (stimme_*.ogg, tutorial_*.ogg) auch: das schreibt tools/stimme.py schon klein, als Opus.
 Jede Datei muss mindestens 15 % kleiner werden, sonst bleibt das Original.
 
 Aufruf: python tools/audio_klein.py [--probe]   (braucht ffmpeg im PATH)
@@ -30,7 +29,6 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 import json
-import re
 
 import numpy as np
 
@@ -38,21 +36,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 AUDIO = os.path.join(REPO, 'audio')
 PROBE = '--probe' in sys.argv
-# Sprachansagen: werden einmal abgespielt, nie geschleift
-SPRACHE = ('meisterschaft.json', 'rennereignisse.json', 'rennintro.json', 'rennstand-erweitert.json', 'tutorial.json',
-           'voice.json', 'zahlen.json', 'zufallsevents.json')
-
-
-def sprachdateien():
-    out = set()
-    for n in SPRACHE:
-        p = os.path.join(AUDIO, n)
-        if os.path.isfile(p):
-            out.update(re.findall(r'[A-Za-z0-9_.-]+\.ogg', open(p, encoding='utf-8').read()))
-    return out
-
-
-SPRACH = sprachdateien()
 LOOPS_JSON = os.path.join(AUDIO, 'loops.json')
 SCHLEIFEN = {x['file'] for e in json.load(open(LOOPS_JSON, encoding='utf-8')).values() for x in e.get('loops', {}).values()}
 
@@ -82,18 +65,17 @@ def eine(n):
                        check=True, timeout=120)
         g2 = os.path.getsize(tmp)
         b = pcm(tmp)
-        if not len(a) or (len(a) != len(b) and not (n in SPRACH and abs(len(a) - len(b)) <= max(0.01 * len(a), 600))):
+        if not len(a) or len(a) != len(b):
             return n, g, g, 'Laenge %d -> %d, bleibt' % (len(a), len(b))
-        if n in SCHLEIFEN:
-            ok, alt, neu, p99 = naht_ok(a, b)
-            if not ok:
-                return n, g, g, 'Naht %.3f -> %.3f (99. Perzentil %.3f), bleibt' % (alt, neu, p99)
-            # Gleichanteil: der Selbsttest "Tonschleifen heil" verlangt hoechstens 0,01 (sonst knackt das Einsetzen).
-            # Vorbis q0 hebt ihn bei bassigen Schleifen an (amggt3_low 0,0008 -> 0,0096, sd_toro_low2 0,0082 -> 0,0108);
-            # steigt er um mehr als 0,002, bleibt die alte Datei.
-            dc_a, dc_b = abs(float(np.mean(a))), abs(float(np.mean(b)))
-            if dc_b > dc_a + 0.002:
-                return n, g, g, 'Gleichanteil %.4f -> %.4f, bleibt' % (dc_a, dc_b)
+        ok, alt, neu, p99 = naht_ok(a, b)
+        if not ok:
+            return n, g, g, 'Naht %.3f -> %.3f (99. Perzentil %.3f), bleibt' % (alt, neu, p99)
+        # Gleichanteil: der Selbsttest "Tonschleifen heil" verlangt hoechstens 0,01 (sonst knackt das Einsetzen).
+        # Vorbis q0 hebt ihn bei bassigen Schleifen an (amggt3_low 0,0008 -> 0,0096, sd_toro_low2 0,0082 -> 0,0108);
+        # steigt er um mehr als 0,002, bleibt die alte Datei.
+        dc_a, dc_b = abs(float(np.mean(a))), abs(float(np.mean(b)))
+        if dc_b > dc_a + 0.002:
+            return n, g, g, 'Gleichanteil %.4f -> %.4f, bleibt' % (dc_a, dc_b)
         if g2 > g * 0.85:
             return n, g, g, ''
         if not PROBE:
@@ -122,7 +104,7 @@ def samples_eintragen():
 
 
 def main():
-    namen = sorted(n for n in os.listdir(AUDIO) if n.endswith('.ogg') and (n in SPRACH or n in SCHLEIFEN))
+    namen = sorted(n for n in os.listdir(AUDIO) if n.endswith('.ogg') and n in SCHLEIFEN)
     with ThreadPoolExecutor(8) as ex:
         erg = list(ex.map(eine, namen))
     for n, g, g2, msg in erg:

@@ -1,0 +1,468 @@
+{
+  "name": "FMC B-Max",
+  "kennung": "fmc_bmax",
+  "quelle": "OmegaSim 2013 FMC B-Max Umbau in Blender 5.3 (tools/blender_fmc_bmax.py) auf Basis 2013 MPV-Karosserie (Dejo, CC BY 4.0) & 2013 Interieur (ddiaz-design, CC BY-NC-SA 4.0), markenfrei",
+  "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.62,
+        0.69,
+        1.845,
+        0.14
+      ],
+      [
+        -0.62,
+        0.69,
+        1.845,
+        0.14
+      ]
+    ],
+    "rueck": [
+      [
+        0.68,
+        0.945,
+        -1.875,
+        0.12
+      ],
+      [
+        -0.68,
+        0.945,
+        -1.875,
+        0.12
+      ],
+      [
+        0.0,
+        1.443,
+        -1.662,
+        0.06
+      ]
+    ]
+  },
+  "glas": {
+    "alpha": 0.26,
+    "tint": [
+      0.68,
+      0.78,
+      0.84
+    ],
+    "glanz": 0.94
+  },
+  "physik": {
+    "masse": 1279.0,
+    "schwerpunktHoehe": 0.56,
+    "radstand": 2.489,
+    "a": 1.033,
+    "b": 1.456,
+    "vorderachse": 1.2965,
+    "hinterachse": -1.1925,
+    "laenge": 4.077,
+    "breite": 1.751,
+    "hoehe": 1.604,
+    "massenVerteilung": 0.585,
+    "lenkGrad": 30.0,
+    "bremsVorn": 0.68,
+    "cx": 0.34,
+    "stirnflaeche": 2.38,
+    "auftriebVorn": 0.04,
+    "auftriebHinten": 0.06,
+    "fluegelVorn": 0.0,
+    "fluegelHinten": 0.02,
+    "leerlauf": 850.0,
+    "begrenzer": 6500.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.309,
+        "breite": 0.205,
+        "spur": 1.504,
+        "bodenfreiheit": 0.0,
+        "mu": 1.18
+      },
+      "hinten": {
+        "radius": 0.309,
+        "breite": 0.205,
+        "spur": 1.496,
+        "bodenfreiheit": 0.0,
+        "mu": 1.24
+      }
+    },
+    "gefedert": 1140.0,
+    "feder": {
+      "vorn": {
+        "k": 44000.0,
+        "druck": 3400.0,
+        "zug": 5200.0,
+        "weg": 0.09,
+        "stab": 22000.0
+      },
+      "hinten": {
+        "k": 38000.0,
+        "druck": 2900.0,
+        "zug": 4400.0,
+        "weg": 0.095,
+        "stab": 14000.0
+      }
+    }
+  },
+  "perf": "auto_perf",
+  "livree": {
+    "paint": "fmc_bmax_weiss.webp",
+    "neutral": "fmc_bmax_weiss.webp",
+    "list": [
+      {
+        "id": "weiss",
+        "name": "Frozen Weiß",
+        "tex": "fmc_bmax_weiss.webp",
+        "vorschau": "vorschau.webp"
+      },
+      {
+        "id": "braun",
+        "name": "Burnished Glow Braun",
+        "tex": "fmc_bmax_braun.webp",
+        "vorschau": "vorschau_braun.webp"
+      },
+      {
+        "id": "silber",
+        "name": "Tectonic Silber",
+        "tex": "fmc_bmax_silber.webp",
+        "vorschau": "vorschau_silber.webp"
+      },
+      {
+        "id": "blau",
+        "name": "Deep Impact Blau",
+        "tex": "fmc_bmax_blau.webp",
+        "vorschau": "vorschau_blau.webp"
+      },
+      {
+        "id": "rot",
+        "name": "Race Rot",
+        "tex": "fmc_bmax_rot.webp",
+        "vorschau": "vorschau_rot.webp"
+      },
+      {
+        "id": "schwarz",
+        "name": "Panther Schwarz",
+        "tex": "fmc_bmax_schwarz.webp",
+        "vorschau": "vorschau_schwarz.webp"
+      }
+    ]
+  },
+  "steckbrief": {
+    "jahr": 2013,
+    "klasse": "Kompaktvan (MPV)",
+    "motor": "1,0 l R3 EcoBoost Turbo, 125 PS",
+    "antrieb": "Frontantrieb · 5-Gang",
+    "gewicht": "1.279 kg",
+    "charakter": "B-Säulen-loser Kompaktvan mit Schiebetüren, Panoramadach und gutmütigem Frontantrieb"
+  },
+  "vr_eye": [
+    0.345,
+    1.21,
+    -0.06
+  ],
+  "spiegel3d": {
+    "L": {
+      "pos": [
+        0.935,
+        0.99,
+        0.63
+      ],
+      "yaw": 14.0
+    },
+    "R": {
+      "pos": [
+        -0.935,
+        0.99,
+        0.63
+      ],
+      "yaw": -14.0
+    },
+    "M": {
+      "pos": [
+        0.0,
+        1.34,
+        -1.9785
+      ],
+      "yaw": 0.0
+    }
+  },
+  "cockpitFov": 66,
+  "cockpitAusblenden": [
+    "INT_Cabin"
+  ],
+  "ecken": 27312,
+  "indizes": 100530,
+  "indexAb": 873984,
+  "haube": {
+    "vor": 1.32,
+    "hoch": 1.15
+  },
+  "teile": [
+    {
+      "name": "Karosserie",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_weiss.webp",
+      "ecke0": 0,
+      "ecken": 9366,
+      "index0": 0,
+      "indizes": 32940
+    },
+    {
+      "name": "BMax_auto_fmc_bmax_glass_glas",
+      "rolle": "glas",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_glass.webp",
+      "ecke0": 9366,
+      "ecken": 854,
+      "index0": 32940,
+      "indizes": 3720
+    },
+    {
+      "name": "BMax_auto_fmc_bmax_details_anbau",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_details.webp",
+      "ecke0": 10220,
+      "ecken": 7021,
+      "index0": 36660,
+      "indizes": 28956
+    },
+    {
+      "name": "WISCHER_ORIG_0",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_details.webp",
+      "ecke0": 17241,
+      "ecken": 48,
+      "index0": 65616,
+      "indizes": 276
+    },
+    {
+      "name": "WISCHER_ORIG_1",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_details.webp",
+      "ecke0": 17289,
+      "ecken": 48,
+      "index0": 65892,
+      "indizes": 276
+    },
+    {
+      "name": "BMax_auto_fmc_bmax_details_front_scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_details.webp",
+      "ecke0": 17337,
+      "ecken": 3286,
+      "index0": 66168,
+      "indizes": 13080,
+      "licht": "front"
+    },
+    {
+      "name": "BMax_auto_fmc_bmax_glass_scheinwerferglas",
+      "rolle": "scheinwerferglas",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_glass.webp",
+      "ecke0": 20623,
+      "ecken": 146,
+      "index0": 79248,
+      "indizes": 390
+    },
+    {
+      "name": "BMax_auto_fmc_bmax_details_rueck_ruecklicht",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_details.webp",
+      "ecke0": 20769,
+      "ecken": 224,
+      "index0": 79638,
+      "indizes": 858,
+      "licht": "rueck"
+    },
+    {
+      "name": "BMax_auto_fmc_bmax_details",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_details.webp",
+      "ecke0": 20993,
+      "ecken": 96,
+      "index0": 80496,
+      "indizes": 552
+    },
+    {
+      "name": "INT_Cabin",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "fmc_bmax_interior.webp",
+      "ecke0": 21089,
+      "ecken": 3268,
+      "index0": 81048,
+      "indizes": 10320
+    },
+    {
+      "name": "Reifen_BMax",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "fmc_bmax_wheel.webp",
+      "ecke0": 24357,
+      "ecken": 1248,
+      "index0": 91368,
+      "indizes": 3456
+    },
+    {
+      "name": "Felge_BMax",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "fmc_bmax_wheel.webp",
+      "ecke0": 25605,
+      "ecken": 1707,
+      "index0": 94824,
+      "indizes": 5706
+    }
+  ],
+  "pbr": {
+    "tex": "fmc_bmax_weiss.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
+  },
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.8576,
+    "glasY": [
+      1.183399,
+      -0.605507,
+      -0.140939,
+      -0.120528,
+      0.037706,
+      0.015552
+    ],
+    "paare": [
+      {
+        "arm": "WISCHER_ORIG_0",
+        "pivot": [
+          0.5604,
+          1.054,
+          1.184
+        ],
+        "gelenk": [
+          0.29,
+          1.054,
+          1.21
+        ],
+        "unten": [
+          0.56,
+          1.054,
+          1.1798
+        ],
+        "oben": [
+          0.02,
+          1.054,
+          1.2402
+        ],
+        "achse": [
+          0.0681,
+          0.8195,
+          0.5691
+        ],
+        "winkel": [
+          -78.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.5596,
+            1.0471,
+            1.176
+          ],
+          [
+            0.4053,
+            1.0471,
+            1.1932
+          ],
+          [
+            0.329,
+            1.0471,
+            1.2097
+          ],
+          [
+            0.1747,
+            1.0471,
+            1.2268
+          ],
+          [
+            0.0204,
+            1.0471,
+            1.244
+          ]
+        ],
+        "blatt": null
+      },
+      {
+        "arm": "WISCHER_ORIG_1",
+        "pivot": [
+          -0.5804,
+          1.054,
+          1.164
+        ],
+        "gelenk": [
+          -0.31,
+          1.054,
+          1.19
+        ],
+        "unten": [
+          -0.58,
+          1.054,
+          1.1601
+        ],
+        "oben": [
+          -0.04,
+          1.054,
+          1.2199
+        ],
+        "achse": [
+          -0.0717,
+          0.8217,
+          0.5654
+        ],
+        "winkel": [
+          0.0,
+          78.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.5804,
+            1.0471,
+            1.164
+          ],
+          [
+            -0.4262,
+            1.0471,
+            1.1811
+          ],
+          [
+            -0.3481,
+            1.0471,
+            1.1817
+          ],
+          [
+            -0.1938,
+            1.0471,
+            1.1989
+          ],
+          [
+            -0.0396,
+            1.0471,
+            1.216
+          ]
+        ],
+        "blatt": null
+      }
+    ]
+  }
+}

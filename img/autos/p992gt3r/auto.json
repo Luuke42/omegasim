@@ -1,13 +1,9 @@
 {
- "name": "Porsche 992 GT3 R (vecarz)",
+ "name": "Boxer 992 GT3 R",
  "kennung": "p992gt3r",
  "quelle": "\\",
  "lizenz": "CC BY-NC-SA 4.0, siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 61103,
- "indizes": 206160,
- "indexAb": 1955296,
- "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
   "front": [
@@ -113,6 +109,186 @@
   },
   "gefedert": 1150.0
  },
+ "perf": "auto_perf",
+ "livree": {
+  "paint": "p992gt3r_ext_carpaint_inst.jpg",
+  "neutral": "p992gt3r_livree_neutral.jpg",
+  "list": [
+   {
+    "id": "loewe",
+    "name": "Orange / Grau",
+    "tex": "p992gt3r_livree_loewe.jpg",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "drache",
+    "name": "Rot / Gold",
+    "tex": "p992gt3r_livree_drache.jpg",
+    "vorschau": "vorschau_drache.webp",
+    "anbauTex": {
+     "p992gt3r_ext_schwarz.jpg": "p992gt3r_drache_anbau.jpg",
+     "p992gt3r_ext_banner.jpg": "p992gt3r_drache_banner.jpg"
+    },
+    "glanz": 1.8,
+    "radTex": {
+     "p992gt3r_ext_rim.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_0.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_1.jpg": "p992gt3r_felge_gold.jpg",
+     "p992gt3r_ext_rim_2.jpg": "p992gt3r_felge_gold.jpg"
+    }
+   },
+   {
+    "id": "gelb",
+    "name": "Gelb / Schwarz",
+    "tex": "p992gt3r_livree_gelb.jpg",
+    "vorschau": "vorschau_gelb.webp"
+   },
+   {
+    "id": "wrs",
+    "name": "Weiß / Rot / Schwarz",
+    "tex": "p992gt3r_livree_wrs.jpg",
+    "vorschau": "vorschau_wrs.webp"
+   }
+  ]
+ },
+ "markenErsetzt": true,
+ "schwarzTeile": true,
+ "vr_eye": [
+  0.299,
+  0.94,
+  -0.185
+ ],
+ "cockpitFov": 66,
+ "lenkrad": {
+  "pivot": [
+   0.2989,
+   0.7138,
+   0.2757
+  ],
+  "tilt_deg": 29.38,
+  "faktor": 2.6,
+  "teile": [
+   "INT_Steer",
+   "INT_Steer_Carbon"
+  ]
+ },
+ "wischer": {
+  "art": "mono",
+  "arm": "EXT_Mechanics_1",
+  "blatt": "EXT_Mechanics_0",
+  "pivot": [
+   0.0048,
+   0.763,
+   1.123
+  ],
+  "gelenk": [
+   -0.0235,
+   1.016,
+   0.613
+  ],
+  "unten": [
+   -0.014,
+   0.8592,
+   0.8787
+  ],
+  "oben": [
+   -0.03,
+   1.1264,
+   0.34
+  ],
+  "achse": [
+   0.0,
+   0.8958,
+   0.4444
+  ],
+  "winkel": [
+   -49,
+   45
+  ],
+  "park": 0,
+  "glasZ0": 0.62,
+  "glasY": [
+   0.992887,
+   -0.496066,
+   -0.099342,
+   -0.252512,
+   -0.165033,
+   -0.165474
+  ],
+  "lippen": [
+   [
+    -0.014,
+    0.8592,
+    0.8787
+   ],
+   [
+    -0.0167,
+    0.9435,
+    0.7476
+   ],
+   [
+    -0.0118,
+    1.0026,
+    0.636
+   ],
+   [
+    -0.0218,
+    1.05,
+    0.546
+   ],
+   [
+    -0.0228,
+    1.1264,
+    0.3523
+   ]
+  ]
+ },
+ "spiegel3d": {
+  "L": {
+   "pos": [
+    0.932,
+    0.854,
+    0.286
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.925,
+    0.854,
+    0.27
+   ],
+   "yaw": -14.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.21,
+    -2.236
+   ],
+   "yaw": 0.0
+  }
+ },
+ "cockpitAusblenden": [
+  "MIRROR",
+  "INT_Steer",
+  "INT_Steer_Carbon",
+  "INT_Carbon_1",
+  "INT_Carbon_0",
+  "INT_Carbon",
+  "EXT_Banner",
+  "AUX_LIGHT_Porsche992"
+ ],
+ "cockpitNeig": 3.5,
+ "pbr": {
+  "tex": "p992gt3r_ext_carpaint_inst.jpg",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "ecken": 66165,
+ "indizes": 206160,
+ "indexAb": 2117280,
+ "schritt": 32,
  "teile": [
   {
    "name": "EXT_Mechanics_1",
@@ -540,7 +716,7 @@
    "gruppe": "auto",
    "tex": "p992gt3r_ext_schwarz.jpg",
    "ecke0": 17544,
-   "ecken": 19125,
+   "ecken": 5062,
    "index0": 61230,
    "indizes": 17778
   },
@@ -549,7 +725,7 @@
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_carpaint_inst.jpg",
-   "ecke0": 17544,
+   "ecke0": 22606,
    "ecken": 19125,
    "index0": 79008,
    "indizes": 45852
@@ -559,7 +735,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_mechanics.jpg",
-   "ecke0": 36669,
+   "ecke0": 41731,
    "ecken": 3438,
    "index0": 124860,
    "indizes": 10368
@@ -569,7 +745,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_details.jpg",
-   "ecke0": 40107,
+   "ecke0": 45169,
    "ecken": 1485,
    "index0": 135228,
    "indizes": 2862
@@ -579,7 +755,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_grid_2.png",
-   "ecke0": 41592,
+   "ecke0": 46654,
    "ecken": 66,
    "index0": 138090,
    "indizes": 168
@@ -589,7 +765,7 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_banner.jpg",
-   "ecke0": 41658,
+   "ecke0": 46720,
    "ecken": 357,
    "index0": 138258,
    "indizes": 1560
@@ -599,7 +775,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_windows.webp",
-   "ecke0": 42015,
+   "ecke0": 47077,
    "ecken": 918,
    "index0": 139818,
    "indizes": 4002
@@ -609,7 +785,7 @@
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_front.jpg",
-   "ecke0": 42933,
+   "ecke0": 47995,
    "ecken": 7196,
    "index0": 143820,
    "indizes": 22104
@@ -619,7 +795,7 @@
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_emissive_light_rear.jpg",
-   "ecke0": 50129,
+   "ecke0": 55191,
    "ecken": 1675,
    "index0": 165924,
    "indizes": 7482
@@ -629,7 +805,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_glass_emissive_front.webp",
-   "ecke0": 51804,
+   "ecke0": 56866,
    "ecken": 1752,
    "index0": 173406,
    "indizes": 6114
@@ -639,7 +815,7 @@
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "p992gt3r_ext_glass_emissive_rear.webp",
-   "ecke0": 53556,
+   "ecke0": 58618,
    "ecken": 1069,
    "index0": 179520,
    "indizes": 5370
@@ -650,7 +826,7 @@
    "gruppe": "rad",
    "tex": "p992gt3r_mi_tyre_flex_dry_r_0.jpg",
    "achse": "hinten",
-   "ecke0": 54625,
+   "ecke0": 59687,
    "ecken": 477,
    "index0": 184890,
    "indizes": 2454
@@ -661,7 +837,7 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim_2.jpg",
    "achse": "hinten",
-   "ecke0": 55102,
+   "ecke0": 60164,
    "ecken": 1596,
    "index0": 187344,
    "indizes": 5454
@@ -672,7 +848,7 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim_1.jpg",
    "achse": "hinten",
-   "ecke0": 56698,
+   "ecke0": 61760,
    "ecken": 1175,
    "index0": 192798,
    "indizes": 2727
@@ -683,7 +859,7 @@
    "gruppe": "rad",
    "tex": "p992gt3r_mi_tyre_flex_dry_r.jpg",
    "achse": "vorn",
-   "ecke0": 57873,
+   "ecke0": 62935,
    "ecken": 477,
    "index0": 195525,
    "indizes": 2451
@@ -694,7 +870,7 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim_0.jpg",
    "achse": "vorn",
-   "ecke0": 58350,
+   "ecke0": 63412,
    "ecken": 1593,
    "index0": 197976,
    "indizes": 5457
@@ -705,115 +881,10 @@
    "gruppe": "rad",
    "tex": "p992gt3r_ext_rim.jpg",
    "achse": "vorn",
-   "ecke0": 59943,
+   "ecke0": 65005,
    "ecken": 1160,
    "index0": 203433,
    "indizes": 2727
   }
- ],
- "perf": "auto_perf",
- "livree": {
-  "paint": "p992gt3r_ext_carpaint_inst.jpg",
-  "neutral": "p992gt3r_livree_neutral.jpg",
-  "list": [
-   {
-    "id": "loewe",
-    "name": "Orange / Grau",
-    "tex": "p992gt3r_livree_loewe.jpg",
-    "vorschau": "vorschau.webp"
-   },
-   {
-    "id": "drache",
-    "name": "Rot / Gold",
-    "tex": "p992gt3r_livree_drache.jpg",
-    "vorschau": "vorschau_drache.webp",
-    "anbauTex": {
-     "p992gt3r_ext_schwarz.jpg": "p992gt3r_drache_anbau.jpg",
-     "p992gt3r_ext_banner.jpg": "p992gt3r_drache_banner.jpg"
-    },
-    "glanz": 1.8,
-    "radTex": {
-     "p992gt3r_ext_rim.jpg": "p992gt3r_felge_gold.jpg",
-     "p992gt3r_ext_rim_0.jpg": "p992gt3r_felge_gold.jpg",
-     "p992gt3r_ext_rim_1.jpg": "p992gt3r_felge_gold.jpg",
-     "p992gt3r_ext_rim_2.jpg": "p992gt3r_felge_gold.jpg"
-    }
-   },
-   {
-    "id": "gelb",
-    "name": "Gelb / Schwarz",
-    "tex": "p992gt3r_livree_gelb.jpg",
-    "vorschau": "vorschau_gelb.webp"
-   },
-   {
-    "id": "wrs",
-    "name": "Weiß / Rot / Schwarz",
-    "tex": "p992gt3r_livree_wrs.jpg",
-    "vorschau": "vorschau_wrs.webp"
-   }
-  ]
- },
- "markenErsetzt": true,
- "schwarzTeile": true,
- "vr_eye": [
-  0.299,
-  0.94,
-  -0.185
- ],
- "cockpitFov": 66,
- "lenkrad": {
-  "pivot": [
-   0.2989,
-   0.7138,
-   0.2757
-  ],
-  "tilt_deg": 29.38,
-  "faktor": 2.6,
-  "teile": [
-   "INT_Steer",
-   "INT_Steer_Carbon"
-  ]
- },
- "spiegel3d": {
-  "L": {
-   "pos": [
-    0.932,
-    0.854,
-    0.286
-   ],
-   "yaw": 14.0
-  },
-  "R": {
-   "pos": [
-    -0.925,
-    0.854,
-    0.27
-   ],
-   "yaw": -14.0
-  },
-  "M": {
-   "pos": [
-    0.0,
-    1.21,
-    -2.236
-   ],
-   "yaw": 0.0
-  }
- },
- "cockpitAusblenden": [
-  "MIRROR",
-  "INT_Steer",
-  "INT_Steer_Carbon",
-  "INT_Carbon_1",
-  "INT_Carbon_0",
-  "INT_Carbon",
-  "EXT_Banner",
-  "AUX_LIGHT_Porsche992"
- ],
- "cockpitNeig": 3.5,
- "pbr": {
-  "tex": "p992gt3r_ext_carpaint_inst.jpg",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
+ ]
 }

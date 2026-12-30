@@ -1,195 +1,372 @@
 {
- "name": "Ford RS200 (1986)",
- "kennung": "rally_rs200",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 2990,
- "indizes": 10710,
- "indexAb": 95680,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.576,
-    0.624,
-    1.896,
-    0.098
-   ],
-   [
-    -0.576,
-    0.624,
-    1.896,
-    0.098
-   ]
+  "name": "FMC RS200 (1986)",
+  "kennung": "rally_rs200",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6270,
+  "indizes": 25494,
+  "indexAb": 200640,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.576,
+        0.624,
+        1.896,
+        0.098
+      ],
+      [
+        -0.576,
+        0.624,
+        1.896,
+        0.098
+      ]
+    ],
+    "rueck": [
+      [
+        0.596,
+        0.703,
+        -1.897,
+        0.1
+      ],
+      [
+        -0.596,
+        0.703,
+        -1.897,
+        0.1
+      ]
+    ],
+    "brems": [
+      [
+        0.596,
+        0.703,
+        -1.897,
+        0.115
+      ],
+      [
+        -0.596,
+        0.703,
+        -1.897,
+        0.115
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.88,
+    "hoch": 1.08
+  },
+  "physik": {
+    "masse": 1050.0,
+    "schwerpunktHoehe": 0.46,
+    "radstand": 2.6203,
+    "a": 1.2577,
+    "b": 1.3626,
+    "vorderachse": 1.3101,
+    "hinterachse": -1.3101,
+    "laenge": 4.037,
+    "breite": 1.803,
+    "hoehe": 1.326,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.96,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3414,
+        "breite": 0.2417,
+        "spur": 1.5545,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3414,
+        "breite": 0.2417,
+        "spur": 1.5545,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 924.0
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Mittelmotor-Gruppe-B-Prototyp mit blitzschnellem Einlenken",
+      "en": "Mid-engine Group B silhouette weapon with instant turn-in",
+      "es": "Prototipo Grupo B de motor central muy ágil"
+    },
+    "motor": {
+      "de": "1,8 l R4 Turbo BDT (ca. 450 PS)",
+      "en": "1.8 L I4 Turbo BDT (~450 hp)",
+      "es": "1,8 L L4 Turbo BDT (~450 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Ford RS200",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1728,
+      "index0": 0,
+      "indizes": 5094
+    },
+    {
+      "name": "L_front_wheel_geo #370591.001_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1728,
+      "ecken": 307,
+      "index0": 5094,
+      "indizes": 1080,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370591_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2035,
+      "ecken": 307,
+      "index0": 6174,
+      "indizes": 1080,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2342,
+      "ecken": 322,
+      "index0": 7254,
+      "indizes": 1728
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2664,
+      "ecken": 326,
+      "index0": 8982,
+      "indizes": 1728
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 2990,
+      "index0": 10710,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3730,
+      "index0": 14022,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4630,
+      "index0": 18102,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5370,
+      "index0": 21414,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.596,
-    0.703,
-    -1.897,
-    0.1
-   ],
-   [
-    -0.596,
-    0.703,
-    -1.897,
-    0.1
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3195,
+    0.9919,
+    0.1802
   ],
-  "brems": [
-   [
-    0.596,
-    0.703,
-    -1.897,
-    0.115
-   ],
-   [
-    -0.596,
-    0.703,
-    -1.897,
-    0.115
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.88,
-  "hoch": 1.08
- },
- "physik": {
-  "masse": 1050.0,
-  "schwerpunktHoehe": 0.46,
-  "radstand": 2.6203,
-  "a": 1.2577,
-  "b": 1.3626,
-  "vorderachse": 1.3101,
-  "hinterachse": -1.3101,
-  "laenge": 4.037,
-  "breite": 1.803,
-  "hoehe": 1.326,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.96,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3414,
-    "breite": 0.2417,
-    "spur": 1.5545,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3414,
-    "breite": 0.2417,
-    "spur": 1.5545,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 4.9,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 924.0
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Mittelmotor-Gruppe-B-Prototyp mit blitzschnellem Einlenken",
-   "en": "Mid-engine Group B silhouette weapon with instant turn-in",
-   "es": "Prototipo Grupo B de motor central muy ágil"
-  },
-  "motor": {
-   "de": "1,8 l R4 Turbo BDT (ca. 450 PS)",
-   "en": "1.8 L I4 Turbo BDT (~450 hp)",
-   "es": "1,8 L L4 Turbo BDT (~450 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.5899,
+    "glasY": [
+      0.974203,
+      -0.570368,
+      0.022204,
+      -0.072337,
+      -0.024341,
+      -0.133473
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3075,
+          0.8046,
+          0.8629
+        ],
+        "gelenk": [
+          0.0694,
+          0.8514,
+          0.8381
+        ],
+        "unten": [
+          0.2863,
+          0.8305,
+          0.835
+        ],
+        "oben": [
+          -0.1479,
+          0.8401,
+          0.8278
+        ],
+        "achse": [
+          0.0305,
+          0.8721,
+          0.4884
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.2863,
+            0.8305,
+            0.835
+          ],
+          [
+            0.1779,
+            0.8362,
+            0.8332
+          ],
+          [
+            0.0693,
+            0.8395,
+            0.8314
+          ],
+          [
+            -0.0393,
+            0.8407,
+            0.8296
+          ],
+          [
+            -0.1479,
+            0.8401,
+            0.8278
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0118,
+          0.811,
+          0.867
+        ],
+        "gelenk": [
+          -0.2246,
+          0.8589,
+          0.8178
+        ],
+        "unten": [
+          -0.0311,
+          0.835,
+          0.8399
+        ],
+        "oben": [
+          -0.4175,
+          0.85,
+          0.7822
+        ],
+        "achse": [
+          -0.0203,
+          0.8723,
+          0.4885
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0311,
+            0.835,
+            0.8399
+          ],
+          [
+            -0.1275,
+            0.8418,
+            0.8255
+          ],
+          [
+            -0.2241,
+            0.847,
+            0.8111
+          ],
+          [
+            -0.3208,
+            0.8499,
+            0.7967
+          ],
+          [
+            -0.4175,
+            0.85,
+            0.7822
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Ford RS200",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1728,
-   "index0": 0,
-   "indizes": 5094
-  },
-  {
-   "name": "L_front_wheel_geo #370591.001_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1728,
-   "ecken": 307,
-   "index0": 5094,
-   "indizes": 1080,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370591_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2035,
-   "ecken": 307,
-   "index0": 6174,
-   "indizes": 1080,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2342,
-   "ecken": 322,
-   "index0": 7254,
-   "indizes": 1728
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2664,
-   "ecken": 326,
-   "index0": 8982,
-   "indizes": 1728
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3195,
-  0.9919,
-  0.1802
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 4.9,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

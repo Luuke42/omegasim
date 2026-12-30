@@ -1,546 +1,546 @@
 {
-  "stimme": "de_DE-kerstin-low",
+  "stimme": "Supertonic 3, F2",
   "de": {
     "voraussetzung": {
       "datei": "tutorial_voraussetzung_de.ogg",
-      "dauer": 7.22,
+      "dauer": 6.76,
       "text": "Für die Einführung brauchst du ein verbundenes Carrera Hybrid Auto und einen Controller. Ich warte, bis beides bereit ist.",
       "sprech": "Für die Einführung brauchst du ein verbundenes Karrera Hei-brid Auto und einen Kontroller. Ich warte, bis beides bereit ist."
     },
     "willkommen": {
       "datei": "tutorial_willkommen_de.ogg",
-      "dauer": 5.92,
+      "dauer": 6.54,
       "text": "Willkommen bei OmegaSim! In dieser Einführung lernst du die App kennen und drehst deine ersten Runden.",
-      "sprech": "Willkommen bei Omega-ßimm! In dieser Einführung lernst du die Äpp kennen und drehst deine ersten Runden."
+      "sprech": "Willkommen bei Omega-Ssimm! In dieser Einführung lernst du die Äpp kennen und drehst deine ersten Runden."
     },
     "gas": {
       "datei": "tutorial_gas_de.ogg",
-      "dauer": 2.37,
+      "dauer": 2.23,
       "text": "Drücke die Gas-Taste, um zu beschleunigen.",
       "sprech": "Drücke die Gas-Taste, um zu beschleunigen."
     },
     "bremse": {
       "datei": "tutorial_bremse_de.ogg",
-      "dauer": 2.51,
+      "dauer": 2.33,
       "text": "Drücke jetzt die Bremstaste, um zu bremsen.",
       "sprech": "Drücke jetzt die Bremstaste, um zu bremsen."
     },
     "links": {
       "datei": "tutorial_links_de.ogg",
-      "dauer": 0.89,
+      "dauer": 0.92,
       "text": "Lenke nach links.",
       "sprech": "Lenke nach links."
     },
     "rechts": {
       "datei": "tutorial_rechts_de.ogg",
-      "dauer": 1.14,
+      "dauer": 1.22,
       "text": "Und jetzt nach rechts.",
       "sprech": "Und jetzt nach rechts."
     },
     "gut": {
       "datei": "tutorial_gut_de.ogg",
-      "dauer": 0.64,
+      "dauer": 0.55,
       "text": "Sehr gut!",
       "sprech": "Sehr gut!"
     },
     "prima": {
       "datei": "tutorial_prima_de.ogg",
-      "dauer": 0.46,
+      "dauer": 0.6,
       "text": "Prima!",
       "sprech": "Prima!"
     },
     "arcade": {
       "datei": "tutorial_arcade_de.ogg",
-      "dauer": 5.62,
+      "dauer": 5.01,
       "text": "Fahr jetzt ein paar Runden im Arcade-Modus. Das Auto lenkt direkt ein und bremst kräftig.",
-      "sprech": "Fahr jetzt ein paar Runden im Ahkehd-Modus. Das Auto lenkt direkt ein und bremst kräftig."
+      "sprech": "Fahr jetzt ein paar Runden im Arkeid-Modus. Das Auto lenkt direkt ein und bremst kräftig."
     },
     "pacejka": {
       "datei": "tutorial_pacejka_de.ogg",
-      "dauer": 2.94,
+      "dauer": 2.4,
       "text": "Nun wird ein realistischeres Einlenken simuliert.",
       "sprech": "Nun wird ein realistischeres Einlenken simuliert."
     },
     "beschleunigung": {
       "datei": "tutorial_beschleunigung_de.ogg",
-      "dauer": 3.66,
+      "dauer": 3.3,
       "text": "Das Auto beschleunigt jetzt langsamer, wie ein echter Rennwagen.",
       "sprech": "Das Auto beschleunigt jetzt langsamer, wie ein echter Rennwagen."
     },
     "untersteuern": {
       "datei": "tutorial_untersteuern_de.ogg",
-      "dauer": 7.02,
+      "dauer": 6.56,
       "text": "Fährst du zu schnell in eine Kurve, schiebt das Auto geradeaus. Das ist Untersteuern. Bremse also vor der Kurve.",
       "sprech": "Fährst du zu schnell in eine Kurve, schiebt das Auto geradeaus. Das ist Untersteuern. Bremse also vor der Kurve."
     },
     "box_erklaerung": {
       "datei": "tutorial_box_erklaerung_de.ogg",
-      "dauer": 7.02,
+      "dauer": 7.66,
       "text": "Zeit für einen Boxenstopp. Gleich erscheinen Tasten auf dem Schirm. Drückst du sie schnell und richtig, ist die Crew schneller.",
       "sprech": "Zeit für einen Boxenstopp. Gleich erscheinen Tasten auf dem Schirm. Drückst du sie schnell und richtig, ist die Mannschaft schneller."
     },
     "box": {
       "datei": "tutorial_box_de.ogg",
-      "dauer": 2.79,
+      "dauer": 2.34,
       "text": "Tippe jetzt die Boxenstopp-Taste und halte an.",
       "sprech": "Tippe jetzt die Boxenstopp-Taste und halte an."
     },
     "box_fertig": {
       "datei": "tutorial_box_fertig_de.ogg",
-      "dauer": 2.91,
+      "dauer": 2.02,
       "text": "Die Regenreifen sind drauf. Fahr weiter.",
       "sprech": "Die Regenreifen sind drauf. Fahr weiter."
     },
     "motor": {
       "datei": "tutorial_motor_de.ogg",
-      "dauer": 2.86,
-      "text": "Der Motorsound wird nun geändert zu Ford Mustang.",
-      "sprech": "Der Motorsound wird nun geändert zu Ford Mass-täng."
+      "dauer": 2.65,
+      "text": "Der Motorsound wird nun geändert zu FMC Stallion.",
+      "sprech": "Der Motorsound wird nun geändert zu FMC Stallion."
     },
     "garage": {
       "datei": "tutorial_garage_de.ogg",
-      "dauer": 3.68,
+      "dauer": 3.52,
       "text": "Im Garagenmenü passt du den Motorsound für jedes Auto einzeln an.",
-      "sprech": "Im Garaschenmenü passt du den Motorsound für jedes Auto einzeln an."
+      "sprech": "Im Garagenmenü passt du den Motorsound für jedes Auto einzeln an."
     },
     "optionen": {
       "datei": "tutorial_optionen_de.ogg",
-      "dauer": 4.82,
+      "dauer": 4.53,
       "text": "Ansagen, Tastenbelegung, Fahrverhalten und vieles mehr stellst du im Optionenmenü ein.",
       "sprech": "Ansagen, Tastenbelegung, Fahrverhalten und vieles mehr stellst du im Optionenmenü ein."
     },
     "abschluss": {
       "datei": "tutorial_abschluss_de.ogg",
-      "dauer": 4.72,
+      "dauer": 3.99,
       "text": "Du hast die Einführung abgeschlossen. Herzlich willkommen bei OmegaSim!",
-      "sprech": "Du hast die Einführung abgeschlossen. Herzlich willkommen bei Omega-ßimm!"
+      "sprech": "Du hast die Einführung abgeschlossen. Herzlich willkommen bei Omega-Ssimm!"
     },
     "rolle": {
       "datei": "tutorial_rolle_de.ogg",
-      "dauer": 5.92,
+      "dauer": 5.96,
       "text": "Dein Auto ist verbunden, hat aber nicht die Rolle Spieler 1. Stelle sie in der Garage auf Spieler 1.",
       "sprech": "Dein Auto ist verbunden, hat aber nicht die Rolle Spieler 1. Stelle sie in der Garage auf Spieler 1."
     },
     "modus_frage": {
       "datei": "tutorial_modus_frage_de.ogg",
-      "dauer": 4.82,
+      "dauer": 4.79,
       "text": "Fährst du auf der Bahn oder auf dem Boden? Wähle mit dem Steuerkreuz und bestätige.",
       "sprech": "Fährst du auf der Bahn oder auf dem Boden? Wähle mit dem Steuerkreuz und bestätige."
     },
     "modus_bahn": {
       "datei": "tutorial_modus_bahn_de.ogg",
-      "dauer": 1.76,
+      "dauer": 1.14,
       "text": "Gut, wir fahren auf der Bahn.",
       "sprech": "Gut, wir fahren auf der Bahn."
     },
     "modus_boden": {
       "datei": "tutorial_modus_boden_de.ogg",
-      "dauer": 3.28,
+      "dauer": 2.28,
       "text": "Gut, wir fahren auf dem Boden, ohne Streckenteile.",
       "sprech": "Gut, wir fahren auf dem Boden, ohne Streckenteile."
     },
     "licht": {
       "datei": "tutorial_licht_de.ogg",
-      "dauer": 2.76,
+      "dauer": 2.78,
       "text": "Schalte das Licht mit der Licht-Taste aus und wieder ein.",
       "sprech": "Schalte das Licht mit der Licht-Taste aus und wieder ein."
     },
     "arcade_boden": {
       "datei": "tutorial_arcade_boden_de.ogg",
-      "dauer": 5.82,
+      "dauer": 5.14,
       "text": "Fahr jetzt ein wenig herum, im Arcade-Modus. Das Auto lenkt direkt ein und bremst kräftig.",
-      "sprech": "Fahr jetzt ein wenig herum, im Ahkehd-Modus. Das Auto lenkt direkt ein und bremst kräftig."
+      "sprech": "Fahr jetzt ein wenig herum, im Arkeid-Modus. Das Auto lenkt direkt ein und bremst kräftig."
     },
     "regen": {
       "datei": "tutorial_regen_de.ogg",
-      "dauer": 4.22,
+      "dauer": 3.95,
       "text": "Jetzt fängt es an zu regnen. Mit Trockenreifen rutscht das Auto viel mehr.",
       "sprech": "Jetzt fängt es an zu regnen. Mit Trockenreifen rutscht das Auto viel mehr."
     },
     "reifen": {
       "datei": "tutorial_reifen_de.ogg",
-      "dauer": 6.02,
+      "dauer": 5.01,
       "text": "Wähle für den Boxenstopp Regenreifen. Drücke dazu die Reifen-Taste, bis Regen angezeigt wird.",
       "sprech": "Wähle für den Boxenstopp Regenreifen. Drücke dazu die Reifen-Taste, bis Regen angezeigt wird."
     },
     "rueckwaerts": {
       "datei": "tutorial_rueckwaerts_de.ogg",
-      "dauer": 5.02,
+      "dauer": 4.86,
       "text": "Jetzt fährst du rückwärts. Halte an, drücke die Runterschalt-Taste und gib dann Gas.",
       "sprech": "Jetzt fährst du rückwärts. Halte an, drücke die Runterschalt-Taste und gib dann Gas."
     },
     "vorwaerts": {
       "datei": "tutorial_vorwaerts_de.ogg",
-      "dauer": 2.8,
+      "dauer": 2.09,
       "text": "Mit der Hochschalt-Taste geht es wieder vorwärts.",
       "sprech": "Mit der Hochschalt-Taste geht es wieder vorwärts."
     },
     "schalten": {
       "datei": "tutorial_schalten_de.ogg",
-      "dauer": 5.92,
+      "dauer": 5.34,
       "text": "Jetzt schaltest du selbst, die Automatik ist aus. Schalte mit der Hochschalt-Taste einen Gang hoch.",
       "sprech": "Jetzt schaltest du selbst, die Automatik ist aus. Schalte mit der Hochschalt-Taste einen Gang hoch."
     },
     "runter": {
       "datei": "tutorial_runter_de.ogg",
-      "dauer": 2.93,
+      "dauer": 2.58,
       "text": "Und mit der Runterschalt-Taste wieder einen Gang runter.",
       "sprech": "Und mit der Runterschalt-Taste wieder einen Gang runter."
     },
     "automatik": {
       "datei": "tutorial_automatik_de.ogg",
-      "dauer": 2.31,
+      "dauer": 1.83,
       "text": "Ab jetzt schaltet wieder die Automatik.",
       "sprech": "Ab jetzt schaltet wieder die Automatik."
     },
     "vk_modus": {
       "datei": "tutorial_vk_modus_de.ogg",
-      "dauer": 8.42,
+      "dauer": 8.38,
       "text": "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Carrera-Auto auf deiner gebauten Bahn oder einer freien Strecke.",
       "sprech": "Hier schaltest du zwischen echtem und virtuellem Fahren um. Virtuell fährst du ohne Karrera-Auto auf deiner gebauten Bahn oder einer freien Strecke."
     },
     "vk_auto": {
       "datei": "tutorial_vk_auto_de.ogg",
-      "dauer": 9.12,
+      "dauer": 8.16,
       "text": "Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik.",
-      "sprech": "Die Autos-Kachel zeigt dein virtuelles Auto. Garasche öffnet die virtuelle Garasche: Auto, Lackfarbe, Fahrgefühl, N P Zehs und Grafik."
+      "sprech": "Die Autos-Kachel zeigt dein virtuelles Auto. Garage öffnet die virtuelle Garage: Auto, Lackfarbe, Fahrgefühl, NPCs und Grafik."
     },
     "vk_strecke": {
       "datei": "tutorial_vk_strecke_de.ogg",
-      "dauer": 5.82,
+      "dauer": 5.42,
       "text": "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung.",
       "sprech": "Die gebaute Bahn aus dem Editor oder eine freie Strecke wie die Törnerschleife, dazu die Fahrtrichtung."
     },
     "vk_renn": {
       "datei": "tutorial_vk_renn_de.ogg",
-      "dauer": 6.22,
+      "dauer": 5.66,
       "text": "Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs.",
-      "sprech": "Training, Runden, Taim Ättäck und mehr. Meisterschaft und Karriere fahren virtuell mit drei N P Zehs."
+      "sprech": "Training, Runden, Time Attack und mehr. Meisterschaft und Karriere fahren virtuell mit drei NPCs."
     },
     "vk_start": {
       "datei": "tutorial_vk_start_de.ogg",
-      "dauer": 8.32,
+      "dauer": 8.78,
       "text": "Startet die Fahrt. Lenken mit Gamepad, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen > Virtuell ein.",
       "sprech": "Startet die Fahrt. Lenken mit Kontroller, Tastatur (Pfeile) oder am Handy mit Touch oder Neigen; die Lenkkurve stellst du in Optionen, Virtuell ein."
     },
     "vk_fahrt": {
       "datei": "tutorial_vk_fahrt_de.ogg",
-      "dauer": 9.92,
+      "dauer": 10.71,
       "text": "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Options beendet die Fahrt, nach einem Rennen siehst du das Ergebnis.",
       "sprech": "Oben die Knöpfe: Box, Gelbe Flagge, Licht, Wetter, Kamera, Zurücksetzen und automatisches Zurücksetzen. Opschens beendet die Fahrt, nach einem Rennen siehst du das Ergebnis."
     },
     "vk_probe": {
       "datei": "tutorial_vk_probe_de.ogg",
-      "dauer": 10.72,
+      "dauer": 11.17,
       "text": "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Vulture auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück.",
-      "sprech": "Mit „Los geht's“ startet eine kurze Probefahrt mit dem Waltscher auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück."
+      "sprech": "Mit „Los gehts“ startet eine kurze Probefahrt mit dem Waltscher auf Balkonia: losfahren, lenken, eine Runde, Drift und zum Schluss der Helikopter. Deine Einstellungen kommen danach zurück."
     },
     "vt_gas": {
       "datei": "tutorial_vt_gas_de.ogg",
-      "dauer": 8.52,
+      "dauer": 8.48,
       "text": "Gib Gas, bis der Tacho 60 km/h zeigt: Gamepad R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben.",
-      "sprech": "Gib Gas, bis der Tacho 60 Kilometer pro Stunde zeigt: Kontroller R zwei, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben."
+      "sprech": "Gib Gas, bis der Tacho 60 Kilometer pro Stunde zeigt: Kontroller R2, Tastatur Pfeil hoch, am Handy die rechte Fläche nach oben schieben."
     },
     "vt_lenk": {
       "datei": "tutorial_vt_lenk_de.ogg",
-      "dauer": 8.82,
+      "dauer": 9.25,
       "text": "Lenke einmal deutlich nach links und einmal nach rechts: Gamepad linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen.",
       "sprech": "Lenke einmal deutlich nach links und einmal nach rechts: Kontroller linker Stick, Tastatur Pfeile links und rechts, am Handy die linke Fläche oder Neigen."
     },
     "vt_runde": {
       "datei": "tutorial_vt_runde_de.ogg",
-      "dauer": 11.62,
+      "dauer": 11.4,
       "text": "Das ist der normale Fahrmodus (GT3). Fahr bis über Start/Ziel und bleib auf der Bahn. Bremsen: Gamepad L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten.",
-      "sprech": "Das ist der normale Fahrmodus G T drei. Fahr bis über Start und Ziel und bleib auf der Bahn. Bremsen: Kontroller L zwei, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten."
+      "sprech": "Das ist der normale Fahrmodus G T drei. Fahr bis über Start und Ziel und bleib auf der Bahn. Bremsen: Kontroller L2, Tastatur Pfeil runter, am Handy die rechte Fläche nach unten."
     },
     "vt_drift": {
       "datei": "tutorial_vt_drift_de.ogg",
-      "dauer": 8.52,
+      "dauer": 8.79,
       "text": "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist.",
       "sprech": "Jetzt der Drift-Modus: das Heck bricht leichter aus. In der Kurve einlenken, Gas geben und den Drift mit Gegenlenken halten, bis der Balken voll ist."
     },
     "vt_heli": {
       "datei": "tutorial_vt_heli_de.ogg",
-      "dauer": 7.82,
+      "dauer": 8.29,
       "text": "Zum Schluss der RC Stunt Copter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor.",
-      "sprech": "Zum Schluss der R C Stant Kopter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor."
+      "sprech": "Zum Schluss der Er Zeh Stant Kopter: linker Stick steigen und drehen, rechter Stick neigen und rollen. Flieg tief durch das erste Tor."
     },
     "vt_fertig": {
       "datei": "tutorial_vt_fertig_de.ogg",
-      "dauer": 2.64,
+      "dauer": 2.62,
       "text": "Geschafft! Deine Einstellungen sind wieder da.",
       "sprech": "Geschafft! Deine Einstellungen sind wieder da."
     }
   },
-  "en_stimme": "en_US-ljspeech-medium",
+  "en_stimme": "Supertonic 3, F2",
   "en": {
     "voraussetzung": {
       "datei": "tutorial_voraussetzung_en.ogg",
-      "dauer": 6.62,
+      "dauer": 5.87,
       "text": "For this introduction you need a connected Carrera Hybrid car and a controller. I'll wait until both are ready.",
       "sprech": "For this introduction you need a connected Carrera Hybrid car and a controller. I'll wait until both are ready."
     },
     "willkommen": {
       "datei": "tutorial_willkommen_en.ogg",
-      "dauer": 5.92,
+      "dauer": 5.67,
       "text": "Welcome to OmegaSim! In this introduction you'll get to know the app and drive your first laps.",
       "sprech": "Welcome to Omega Sim! In this introduction you'll get to know the app and drive your first laps."
     },
     "gas": {
       "datei": "tutorial_gas_en.ogg",
-      "dauer": 2.07,
+      "dauer": 1.66,
       "text": "Press the throttle button to speed up.",
       "sprech": "Press the throttle button to speed up."
     },
     "bremse": {
       "datei": "tutorial_bremse_en.ogg",
-      "dauer": 2.62,
+      "dauer": 1.66,
       "text": "Now press the brake button to slow down.",
       "sprech": "Now press the brake button to slow down."
     },
     "links": {
       "datei": "tutorial_links_en.ogg",
-      "dauer": 1.1,
+      "dauer": 0.68,
       "text": "Steer left.",
       "sprech": "Steer left."
     },
     "rechts": {
       "datei": "tutorial_rechts_en.ogg",
-      "dauer": 1.45,
+      "dauer": 0.94,
       "text": "And now steer right.",
       "sprech": "And now steer right."
     },
     "gut": {
       "datei": "tutorial_gut_en.ogg",
-      "dauer": 0.89,
+      "dauer": 0.74,
       "text": "Very good!",
       "sprech": "Very good!"
     },
     "prima": {
       "datei": "tutorial_prima_en.ogg",
-      "dauer": 0.61,
+      "dauer": 0.62,
       "text": "Great!",
       "sprech": "Great!"
     },
     "arcade": {
       "datei": "tutorial_arcade_en.ogg",
-      "dauer": 5.52,
+      "dauer": 4.45,
       "text": "Now drive a few laps in Arcade mode. The car steers directly and brakes strongly.",
       "sprech": "Now drive a few laps in Arcade mode. The car steers directly and brakes strongly."
     },
     "pacejka": {
       "datei": "tutorial_pacejka_en.ogg",
-      "dauer": 3.52,
+      "dauer": 2.56,
       "text": "Now a more realistic steering response is simulated.",
       "sprech": "Now a more realistic steering response is simulated."
     },
     "beschleunigung": {
       "datei": "tutorial_beschleunigung_en.ogg",
-      "dauer": 4.02,
+      "dauer": 2.69,
       "text": "The car now accelerates more slowly, like a real race car.",
       "sprech": "The car now accelerates more slowly, like a real race car."
     },
     "untersteuern": {
       "datei": "tutorial_untersteuern_en.ogg",
-      "dauer": 7.12,
+      "dauer": 6.19,
       "text": "If you drive into a corner too fast, the car pushes straight ahead. That's understeer. So brake before the corner.",
       "sprech": "If you drive into a corner too fast, the car pushes straight ahead. That's understeer. So brake before the corner."
     },
     "box_erklaerung": {
       "datei": "tutorial_box_erklaerung_en.ogg",
-      "dauer": 7.82,
+      "dauer": 6.97,
       "text": "Time for a pit stop. Buttons will appear on the screen. If you press them quickly and correctly, the crew will be faster.",
       "sprech": "Time for a pit stop. Buttons will appear on the screen. If you press them quickly and correctly, the crew will be faster."
     },
     "box": {
       "datei": "tutorial_box_en.ogg",
-      "dauer": 2.57,
+      "dauer": 1.81,
       "text": "Now press the pit stop button and stop.",
       "sprech": "Now press the pit stop button and stop."
     },
     "box_fertig": {
       "datei": "tutorial_box_fertig_en.ogg",
-      "dauer": 2.65,
+      "dauer": 1.77,
       "text": "The rain tyres are on. Keep driving.",
       "sprech": "The rain tyres are on. Keep driving."
     },
     "motor": {
       "datei": "tutorial_motor_en.ogg",
-      "dauer": 3.05,
-      "text": "The engine sound will now change to Ford Mustang.",
-      "sprech": "The engine sound will now change to Ford Mustang."
+      "dauer": 2.52,
+      "text": "The engine sound will now change to FMC Stallion.",
+      "sprech": "The engine sound will now change to FMC Stallion."
     },
     "garage": {
       "datei": "tutorial_garage_en.ogg",
-      "dauer": 4.32,
+      "dauer": 3.79,
       "text": "In the garage menu you can adjust the engine sound for each car individually.",
       "sprech": "In the garage menu you can adjust the engine sound for each car individually."
     },
     "optionen": {
       "datei": "tutorial_optionen_en.ogg",
-      "dauer": 5.82,
+      "dauer": 4.74,
       "text": "In the options menu you can set announcements, button mapping, driving behaviour and much more.",
       "sprech": "In the options menu you can set announcements, button mapping, driving behaviour and much more."
     },
     "abschluss": {
       "datei": "tutorial_abschluss_en.ogg",
-      "dauer": 3.77,
+      "dauer": 3.02,
       "text": "You have completed the introduction. Welcome to OmegaSim!",
       "sprech": "You have completed the introduction. Welcome to Omega Sim!"
     },
     "rolle": {
       "datei": "tutorial_rolle_en.ogg",
-      "dauer": 6.22,
+      "dauer": 4.93,
       "text": "Your car is connected, but it doesn't have the Player 1 role. Set it to Player 1 in the garage.",
       "sprech": "Your car is connected, but it doesn't have the Player 1 role. Set it to Player 1 in the garage."
     },
     "modus_frage": {
       "datei": "tutorial_modus_frage_en.ogg",
-      "dauer": 4.72,
+      "dauer": 4.15,
       "text": "Are you driving on the track or on the floor? Choose with the d-pad and confirm.",
       "sprech": "Are you driving on the track or on the floor? Choose with the d-pad and confirm."
     },
     "modus_bahn": {
       "datei": "tutorial_modus_bahn_en.ogg",
-      "dauer": 2.08,
+      "dauer": 1.58,
       "text": "Good, we'll drive on the track.",
       "sprech": "Good, we'll drive on the track."
     },
     "modus_boden": {
       "datei": "tutorial_modus_boden_en.ogg",
-      "dauer": 3.62,
+      "dauer": 2.4,
       "text": "Good, we'll drive on the floor, without track pieces.",
       "sprech": "Good, we'll drive on the floor, without track pieces."
     },
     "licht": {
       "datei": "tutorial_licht_en.ogg",
-      "dauer": 2.72,
+      "dauer": 2.35,
       "text": "Switch the lights off and on with the lights button.",
       "sprech": "Switch the lights off and on with the lights button."
     },
     "arcade_boden": {
       "datei": "tutorial_arcade_boden_en.ogg",
-      "dauer": 6.02,
+      "dauer": 4.82,
       "text": "Now drive around a bit, in Arcade mode. The car steers directly and brakes strongly.",
       "sprech": "Now drive around a bit, in Arcade mode. The car steers directly and brakes strongly."
     },
     "regen": {
       "datei": "tutorial_regen_en.ogg",
-      "dauer": 4.52,
+      "dauer": 3.62,
       "text": "Now it starts to rain. With dry tyres the car will slide much more.",
       "sprech": "Now it starts to rain. With dry tyres the car will slide much more."
     },
     "reifen": {
       "datei": "tutorial_reifen_en.ogg",
-      "dauer": 5.62,
+      "dauer": 4.27,
       "text": "For the pit stop choose rain tyres. Press the tyre button until rain is shown.",
       "sprech": "For the pit stop choose rain tyres. Press the tyre button until rain is shown."
     },
     "rueckwaerts": {
       "datei": "tutorial_rueckwaerts_en.ogg",
-      "dauer": 6.22,
+      "dauer": 4.24,
       "text": "Now you'll drive in reverse. Stop, press the down shift button and then give gas.",
       "sprech": "Now you'll drive in reverse. Stop, press the down shift button and then give gas."
     },
     "vorwaerts": {
       "datei": "tutorial_vorwaerts_en.ogg",
-      "dauer": 2.59,
+      "dauer": 1.89,
       "text": "With the up shift button you go forward again.",
       "sprech": "With the up shift button you go forward again."
     },
     "schalten": {
       "datei": "tutorial_schalten_en.ogg",
-      "dauer": 5.62,
+      "dauer": 4.16,
       "text": "Now you'll shift yourself, the automatic is off. Shift up with the up shift button.",
       "sprech": "Now you'll shift yourself, the automatic is off. Shift up with the up shift button."
     },
     "runter": {
       "datei": "tutorial_runter_en.ogg",
-      "dauer": 2.69,
+      "dauer": 1.93,
       "text": "And shift down again with the down shift button.",
       "sprech": "And shift down again with the down shift button."
     },
     "automatik": {
       "datei": "tutorial_automatik_en.ogg",
-      "dauer": 2.23,
+      "dauer": 1.91,
       "text": "From now on the automatic shifts again.",
       "sprech": "From now on the automatic shifts again."
     },
     "vk_modus": {
       "datei": "tutorial_vk_modus_en.ogg",
-      "dauer": 8.02,
+      "dauer": 7.41,
       "text": "Here you switch between real and virtual driving. Virtually you drive without a Carrera car on your built track or on a free track.",
       "sprech": "Here you switch between real and virtual driving. Virtually you drive without a Carrera car on your built track or on a free track."
     },
     "vk_auto": {
       "datei": "tutorial_vk_auto_en.ogg",
-      "dauer": 9.62,
+      "dauer": 7.25,
       "text": "The cars tile shows your virtual car. Garage opens the virtual garage: car, paint colour, handling, NPCs and graphics.",
-      "sprech": "The cars tile shows your virtual car. Garage opens the virtual garage: car, paint colour, handling, N P Cs and graphics."
+      "sprech": "The cars tile shows your virtual car. Garage opens the virtual garage: car, paint colour, handling, NPCs and graphics."
     },
     "vk_strecke": {
       "datei": "tutorial_vk_strecke_en.ogg",
-      "dauer": 5.82,
+      "dauer": 4.86,
       "text": "The track built in the editor or a free track like the Törnerschleife, plus the driving direction.",
-      "sprech": "The track built in the editor or a free track like the Toerner Shlyfe, plus the driving direction."
+      "sprech": "The track built in the editor or a free track like the Törnerschleife, plus the driving direction."
     },
     "vk_renn": {
       "datei": "tutorial_vk_renn_en.ogg",
-      "dauer": 7.82,
+      "dauer": 5.7,
       "text": "Practice, laps, Time Attack and more. Championship and career run with three NPCs in virtual mode.",
-      "sprech": "Practice, laps, Time Attack and more. Championship and career run with three N P Cs in virtual mode."
+      "sprech": "Practice, laps, Time Attack and more. Championship and career run with three NPCs in virtual mode."
     },
     "vk_start": {
       "datei": "tutorial_vk_start_en.ogg",
-      "dauer": 8.32,
+      "dauer": 8.07,
       "text": "Starts the drive. Steer with a gamepad, the keyboard (arrows) or on a phone with touch or tilt; set the steering curve in Options > Virtual.",
       "sprech": "Starts the drive. Steer with a gamepad, the keyboard (arrows) or on a phone with touch or tilt; set the steering curve in Options > Virtual."
     },
     "vk_fahrt": {
       "datei": "tutorial_vk_fahrt_en.ogg",
-      "dauer": 11.72,
+      "dauer": 8.49,
       "text": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result.",
       "sprech": "The buttons at the top: pit, yellow flag, lights, weather, camera, reset and automatic reset. Options ends the drive; after a race you see the result."
     },
     "vk_probe": {
       "datei": "tutorial_vk_probe_en.ogg",
-      "dauer": 10.52,
+      "dauer": 9.39,
       "text": "\"Let's go\" starts a short test drive with the Vulture on Balkonia: drive off, steer, one lap, drift and finally the helicopter. Your settings come back afterwards.",
       "sprech": "Let's go starts a short test drive with the Vulture on Balkonia: drive off, steer, one lap, drift and finally the helicopter. Your settings come back afterwards."
     },
     "vt_gas": {
       "datei": "tutorial_vt_gas_en.ogg",
-      "dauer": 9.42,
+      "dauer": 8.89,
       "text": "Accelerate until the speedometer shows 60 km/h: gamepad R2, keyboard arrow up, on the phone push the right pad upwards.",
-      "sprech": "Accelerate until the speedometer shows 60 kilometres per hour: gamepad R two, keyboard arrow up, on the phone push the right pad upwards."
+      "sprech": "Accelerate until the speedometer shows 60 kilometres per hour: gamepad R2, keyboard arrow up, on the phone push the right pad upwards."
     },
     "vt_lenk": {
       "datei": "tutorial_vt_lenk_en.ogg",
-      "dauer": 9.02,
+      "dauer": 7.06,
       "text": "Steer clearly left once and right once: gamepad left stick, keyboard arrows left and right, on the phone the left pad or tilting.",
       "sprech": "Steer clearly left once and right once: gamepad left stick, keyboard arrows left and right, on the phone the left pad or tilting."
     },
     "vt_runde": {
       "datei": "tutorial_vt_runde_en.ogg",
-      "dauer": 11.82,
+      "dauer": 10.57,
       "text": "This is the normal handling (GT3). Drive across start/finish and stay on the track. Braking: gamepad L2, keyboard arrow down, on the phone the right pad downwards.",
-      "sprech": "This is the normal handling G T three. Drive across start finish and stay on the track. Braking: gamepad L two, keyboard arrow down, on the phone the right pad downwards."
+      "sprech": "This is the normal handling G T three. Drive across start finish and stay on the track. Braking: gamepad L2, keyboard arrow down, on the phone the right pad downwards."
     },
     "vt_drift": {
       "datei": "tutorial_vt_drift_en.ogg",
-      "dauer": 8.92,
+      "dauer": 8.4,
       "text": "Now the drift mode: the rear steps out more easily. Turn in at a corner, accelerate and hold the drift with countersteering until the bar is full.",
       "sprech": "Now the drift mode: the rear steps out more easily. Turn in at a corner, accelerate and hold the drift with countersteering until the bar is full."
     },
     "vt_heli": {
       "datei": "tutorial_vt_heli_en.ogg",
-      "dauer": 8.72,
+      "dauer": 7.37,
       "text": "Finally the RC Stunt Copter: left stick climbs and turns, right stick pitches and rolls. Fly low through the first gate.",
       "sprech": "Finally the R C Stunt Copter: left stick climbs and turns, right stick pitches and rolls. Fly low through the first gate."
     },
     "vt_fertig": {
       "datei": "tutorial_vt_fertig_en.ogg",
-      "dauer": 2.05,
+      "dauer": 1.71,
       "text": "Done! Your settings are back.",
       "sprech": "Done! Your settings are back."
     }

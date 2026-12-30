@@ -195,15 +195,21 @@
   // ---- Aufzeichnen im Rennen und in der freien Fahrt (nur Felder fuellen) ----
   let skLauf = null;          // { tiles, runden: [{ ms, gelesen, ungueltig }] }
   let skGelesen = [];         // gelesene Teile seit der letzten Ueberfahrt
-  let skFreiLauf = null;      // freie Fahrt auf echter Bahn (raceState === 'idle')
+  let skFreiLauf = null;      // freie Fahrt auf echter Bahn (raceState === 'idle' | 'finished')
   let skFreiTimer = null;
+  let skTrainTimer = null;
   let skSitzungTimer = null;
   let skSitzungPending = null;
   let skLetzterKey = '';
   let skEditorModus = null;   // null = folgt fahrModusVirtuell(), 'r' = Echt, 'v' = Virtuell
+  function skGelesenLeeren() { if (skGelesen.length) skGelesen.length = 0; }
   function skTeilGelesen(code) {
+    if (typeof garageScan !== 'undefined' && garageScan && garageScan.aktiv) {
+      if (skGelesen.length) skGelesen = [];
+      return;
+    }
     const imRennen = raceState === 'racing' || raceState === 'finishing';
-    const imFrei = raceState === 'idle'
+    const imFrei = (raceState === 'idle' || raceState === 'finished')
       && (typeof trackMode === 'undefined' || trackMode === 'on')
       && !(typeof vfAktiv === 'function' && vfAktiv())
       && !(typeof challengeLaeuft === 'function' && challengeLaeuft())
@@ -218,7 +224,24 @@
     if (!lauf || !lauf.runden.length) return null;
     return skAuswerten(lauf);
   }
+  function skTrainAbschliessen(ausTimer) {
+    if (skTrainTimer !== null) { clearTimeout(skTrainTimer); skTrainTimer = null; }
+    const lauf = skLauf;
+    skLauf = null;
+    if (!lauf || !lauf.runden.length) return null;
+    const erg = skAuswerten(lauf);
+    // v2.1.39: Im endlosen Training nach einer Ruhepause auch ohne "Abbrechen" senden, sobald das Auto steht.
+    if (ausTimer && erg && erg.gesendet && typeof raceMode !== 'undefined' && raceMode === 'practice'
+        && !(typeof challengeLaeuft === 'function' && challengeLaeuft())) {
+      const steht = !(typeof physEngine !== 'undefined' && physEngine && physEngine.state && Math.abs(physEngine.state.speedKmh || 0) > 1);
+      if (steht && typeof chAusgangSenden === 'function') {
+        try { chAusgangSenden(true); } catch (e) { /* egal */ }
+      }
+    }
+    return erg;
+  }
   function skFreieRunde(ms, ungueltig) {
+    if (typeof garageScan !== 'undefined' && garageScan && garageScan.aktiv) return null;
     if (typeof challengeLaeuft === 'function' && challengeLaeuft()) return null;
     if (typeof vfAktiv === 'function' && vfAktiv()) return null;
     if (typeof trackMode !== 'undefined' && trackMode !== 'on') return null;
@@ -242,10 +265,11 @@
       skFreiLauf.runden.push({ ms: Math.round(ms), gelesen, ungueltig: !!ungueltig });
     }
     if (skFreiTimer !== null) clearTimeout(skFreiTimer);
+    const warteMs = Math.max(25000, Math.min(90000, Math.round((Number(ms) || 10000) * 2.2)));
     skFreiTimer = setTimeout(() => {
       skFreiTimer = null;
       try { skFreiAbschliessen(); } catch (e) { if (typeof log === 'function') log('Streckenzeiten: ' + e.message, 'warn'); }
-    }, 12000);
+    }, warteMs);
     return skFreiLauf.runden.length;
   }
   function skStreckeGeaendert() {
@@ -254,9 +278,12 @@
     if (skFreiLauf && skFreiLauf.key !== key) {
       try { skFreiAbschliessen(); } catch (e) { /* egal */ }
     }
+    if (skLauf && !skLauf.freiId && Array.isArray(skLauf.tiles) && skLauf.tiles.length >= 3 && skSchluessel(skLauf.tiles) !== key) {
+      try { skTrainAbschliessen(false); } catch (e) { /* egal */ }
+    }
     if (key !== skLetzterKey) {
       skLetzterKey = key;
-      if (typeof raceState !== 'undefined' && raceState === 'idle') skGelesen = [];
+      if (typeof raceState !== 'undefined' && (raceState === 'idle' || raceState === 'finished')) skGelesen = [];
       if (skSeiteOffen('edit')) skEditorZeichnen();
     }
   }
@@ -290,9 +317,19 @@
     skGelesen = [];
     if (!skLauf || skLauf.runden.length >= 200) return;
     skLauf.runden.push({ ms: Math.round(ms), gelesen, ungueltig: !!ungueltig });
+    // v2.1.39: Im Training (ohne Ziellinie) gemessene Runden nach einer Ruhepause sichern & online senden.
+    if (typeof raceMode !== 'undefined' && raceMode === 'practice') {
+      if (skTrainTimer !== null) clearTimeout(skTrainTimer);
+      const warteMs = Math.max(25000, Math.min(90000, Math.round((Number(ms) || 10000) * 2.2)));
+      skTrainTimer = setTimeout(() => {
+        skTrainTimer = null;
+        try { skTrainAbschliessen(true); } catch (e) { if (typeof log === 'function') log('Streckenzeiten: ' + e.message, 'warn'); }
+      }, warteMs);
+    }
   }
   // Aus finishRace() (nicht bei Challenges, die haben ihre eigenen Listen).
   function skSitzungEnde() {
+    if (skTrainTimer !== null) { clearTimeout(skTrainTimer); skTrainTimer = null; }
     const lauf = skLauf;
     skLauf = null; skGelesen = [];
     if (!lauf || !lauf.runden.length) return;
@@ -312,6 +349,7 @@
     }, 250);
   }
   function skAllesFlushJetzt() {
+    if (skTrainTimer !== null) { clearTimeout(skTrainTimer); skTrainTimer = null; }
     if (skSitzungTimer !== null) {
       clearTimeout(skSitzungTimer);
       skSitzungTimer = null;
@@ -376,7 +414,7 @@
     const strafenOk = typeof onlineSpeichernErlaubt !== 'function' || onlineSpeichernErlaubt();
     const teilen = skSyncAn() && !!o.url && strafenOk;
     if (skSyncAn() && !!o.url && !strafenOk) showHudToast(t('Online-Speicherung aus: Bahn-Strafen sind deaktiviert'));
-    const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '',
+    const e = { zeit: Math.min(...gueltig), runden, datum: zeitTagMs(), fahrer: o.fahrer || '',
       auto: lauf.auto !== undefined && lauf.auto !== '' ? String(lauf.auto) : ((typeof playerCar !== 'undefined' && playerCar) ? garageLabel(playerCar) : ''),
       geraet: chGeraet(),
       quote: Math.round(quote * 100) / 100, geteilt: teilen, code,
@@ -487,18 +525,18 @@
     if (skIstV(key)) {
       return (skVLokalAlle()[key.slice(0, -2)] || []).map((z) => ({ zeit_ms: +z.zeit, fahrer: z.fahrer || '', auto: z.auto || '',
         geraet: z.geraet || chGeraet(), runden_ms: Array.isArray(z.runden) ? z.runden.map(Number) : [], quelle: 'lokal',
-        fahrgefuehl: skFgGueltig(z.fahrgefuehl) }));
+        fahrgefuehl: skFgGueltig(z.fahrgefuehl), tag: zeitTagIso(z.datum, { echt: true }) }));
     }
     const eig = (skLokalAlle()[key] || []).map((z) => ({ zeit_ms: +z.zeit, fahrer: z.fahrer || '', auto: z.auto || '',
       geraet: z.geraet || chGeraet(), runden_ms: Array.isArray(z.runden) ? z.runden.map(Number) : [], quelle: 'lokal',
-      fahrgefuehl: skFgGueltig(z.fahrgefuehl) }));
+      fahrgefuehl: skFgGueltig(z.fahrgefuehl), tag: zeitTagIso(z.datum, { echt: true }) }));
     const alle = typeof bestzeitLesen === 'function' ? bestzeitLesen() : {};
     Object.keys(alle).forEach((k) => {
       const bz = alle[k];
       if (!bz || !bz.fahrer || skSchluesselAusCode(bz.code || k) !== key) return;
       Object.values(bz.fahrer).forEach((f) => {
         if (f && f.beste > 0) eig.push({ zeit_ms: +f.beste, fahrer: chOnline().fahrer || '', auto: f.name || '',
-          geraet: chGeraet(), runden_ms: [], quelle: 'lokal', fahrgefuehl: 'unbekannt' });
+          geraet: chGeraet(), runden_ms: [], quelle: 'lokal', fahrgefuehl: 'unbekannt', tag: zeitTagIso(f.datum, { echt: true }) });
       });
     });
     return eig;
@@ -556,7 +594,7 @@
     const strafenOk = typeof onlineSpeichernErlaubt !== 'function' || onlineSpeichernErlaubt();
     const teilen = skSyncAn() && !!o.url && strafenOk;
     if (skSyncAn() && !!o.url && !strafenOk) showHudToast(t('Online-Speicherung aus: Bahn-Strafen sind deaktiviert'));
-    const e = { zeit: Math.min(...gueltig), runden, datum: Date.now(), fahrer: o.fahrer || '', auto: String(lauf.auto || '').slice(0, 40),
+    const e = { zeit: Math.min(...gueltig), runden, datum: zeitTagMs(), fahrer: o.fahrer || '', auto: String(lauf.auto || '').slice(0, 40),
       geraet: chGeraet(), geteilt: teilen, fahrgefuehl: skFgGueltig(lauf.fahrgefuehl), name: lauf.name || '' };
     skVLokalSpeichern(lauf.key, e);
     if (teilen) {
@@ -727,10 +765,13 @@
     return Promise.all(varianten.map((k, i) => abfrage(k).catch((e) => { if (i === 0) throw e; return null; }))).then((js) => {
       const gesehen = new Set(), zeiten = [];
       js.forEach((j) => (j ? j.zeiten : []).forEach((x) => {
-        const id = [x.geraet, x.zeit_ms, x.zeitpunkt, x.fahrer, x.fahrgefuehl].join('|');
+        const tag = zeitTagIso(x.zeitpunkt, { echt: true });
+        const xSauber = x && x.zeitpunkt ? Object.assign({}, x, { zeitpunkt: tag }) : x;
+        const rSig = Array.isArray(xSauber.runden_ms) ? xSauber.runden_ms.join(',') : '';
+        const id = [xSauber.geraet, xSauber.zeit_ms, tag, xSauber.fahrer, xSauber.fahrgefuehl, rSig].join('|');
         if (gesehen.has(id)) return;
         gesehen.add(id);
-        zeiten.push(x);
+        zeiten.push(xSauber);
       }));
       zeiten.sort((a, b) => (+a.zeit_ms || 0) - (+b.zeit_ms || 0));
       z.zeiten = zeiten; z.fehler = false; z.stand = Date.now();
@@ -745,7 +786,8 @@
     const on = skOnline.zeiten[key];
     const online = on && Array.isArray(on.zeiten) ? on.zeiten.map((z) => ({ zeit_ms: +z.zeit_ms, fahrer: String(z.fahrer || ''),
       auto: String(z.auto || ''), geraet: String(z.geraet || ''), fahrgefuehl: skFgGueltig(z.fahrgefuehl),
-      runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms.map(Number) : [], quelle: 'online' })) : [];
+      runden_ms: Array.isArray(z.runden_ms) ? z.runden_ms.map(Number) : [], quelle: 'online',
+      tag: zeitTagIso(z.zeitpunkt, { echt: true }) })) : [];
     const da = (z) => online.some((x) => x.geraet === z.geraet && Math.abs(x.zeit_ms - z.zeit_ms) < 2);
     const lokal = skLokal(key).filter((z) => !da(z));
     return { eintraege: online.concat(lokal).filter((z) => z.zeit_ms > 0), online: !!(on && Array.isArray(on.zeiten)),
@@ -833,6 +875,14 @@
   }
   function skWer(z) { return (z.fahrer || t('ohne Namen')) + (z.auto ? ' · ' + z.auto : ''); }
   function skMarke(td, z) {
+    const tagTxt = zeitTagAnzeige(z.tag || z.zeitpunkt || z.datum);
+    if (tagTxt) {
+      const sp = document.createElement('span');
+      sp.className = 'sk-tag';
+      sp.textContent = tagTxt;
+      td.appendChild(document.createTextNode(' '));
+      td.appendChild(sp);
+    }
     if (z.quelle !== 'lokal') return;
     const m = document.createElement('span');
     m.className = 'sk-lokal';
@@ -883,7 +933,7 @@
     st.textContent = (!skUrl() ? t('Nur auf diesem Gerät (keine Online-Adresse eingestellt).')
       : a.laedt && !a.online ? t('Lade Bestenliste …')
       : a.online ? t('Online-Bestenliste') + ': ' + (eintraege.length - lokalN) + ' ' + t('Zeiten')
-        + (a.stand ? ' · ' + t('Stand') + ' ' + new Date(a.stand).toLocaleTimeString(lang === 'en' ? 'en-GB' : lang === 'es' ? 'es-ES' : 'de-DE', { hour: '2-digit', minute: '2-digit' }) : '')
+        + (a.stand && zeitTagAnzeige(a.stand) ? ' · ' + t('Stand') + ' ' + zeitTagAnzeige(a.stand) : '')
       : a.fehler ? t('Online-Bestenliste nicht erreichbar, hier stehen deine eigenen Zeiten.')
       : t('Lade Bestenliste …'))
       + (lokalN ? ' · ' + t('nur lokal') + ': ' + lokalN : '')
@@ -945,8 +995,11 @@
   function skEditorZeichnen() {
     const host = $('sk-editor-inhalt');
     if (!host) return;
-    if (typeof raceState !== 'undefined' && raceState === 'idle' && skFreiLauf) {
+    if (typeof raceState !== 'undefined' && (raceState === 'idle' || raceState === 'finished') && skFreiLauf) {
       try { skFreiAbschliessen(); } catch (e) { /* egal */ }
+    }
+    if (typeof raceMode !== 'undefined' && raceMode === 'practice' && skLauf && skLauf.runden && skLauf.runden.length) {
+      try { skTrainAbschliessen(false); } catch (e) { /* egal */ }
     }
     const tiles = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) || [];
     if (tiles.length < 3) {

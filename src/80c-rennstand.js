@@ -1,6 +1,6 @@
   // =========================================================================
-  // Rennstand aus lokalen Rennwertungsdaten und vorproduzierten Piper-Clips.
-  // Keine Namen-TTS, kein Onlinedienst und keine native Android-Erweiterung.
+  // Rennstand aus lokalen Rennwertungsdaten. Gesprochen von den Aufnahmen des Streckensprechers (80m-stimmen.js),
+  // bei eigenen Autonamen von der Stimme des Geraets. Kein Onlinedienst.
   // =========================================================================
   let rennstandAn = false, rennstandIntervall = 5;
   let rennstandTempo = 1, rennstandLautstaerke = 1, rennstandBus = null;
@@ -14,8 +14,7 @@
   let rennstandKompressor = null, rennstandWartend = null, rennstandSatzRunde = null;
   let rennstandErgebnisGeplant = false, rennstandErgebnisGesprochen = false;
   let rennstandGeneration = 0, rennstandTimer = null, rennstandBis = 0;
-  let rennstandQuellen = [], rennstandGemeldet = new Set();
-  const rennstandBuffers = {}, rennstandLaden = {};
+  let rennstandQuellen = [], rennstandGemeldet = new Set(), rennstandLauter = null;   // rennstandLauter: hebt die Absenkung wieder auf (80m)
   const rennstandMesspunkte = new Map();
   let rennstandMessGeneration = 0, rennstandMessTimer = null;
   let rennstandWarteSekunden = 30;
@@ -24,7 +23,7 @@
   // AUTOBEZEICHNUNG ("Porsche" -> "der rote Porsche") oder ein FAHRERNAME
   // ("Max Mustermann" -> "Max Mustermann", ohne Farbe). Standard: Autobezeichnung.
   let rennstandErgebnisAn = true, rennstandNamensart = 'auto', rennstandSprache = null;
-  // Stimme: bisheriges Auto-Verhalten beibehalten, optional Clips oder System-TTS erzwingen.
+  // Ansagestimme fuer ALLE Ansagen: Aufnahmen und fuer Namen die Geraetestimme (auto), nur Aufnahmen (clips), nur Geraetestimme (browser).
   let rennstandStimmenModus = 'auto', rennstandBrowserStimme = '';
 
   function rennstandWarteWert(wert) {
@@ -45,7 +44,7 @@
     rennstandWartend = null; rennstandSatzRunde = null;
     for (const q of rennstandQuellen) { try { q.stop(); } catch (e) {} }
     rennstandQuellen = [];
-    rennstandBis = 0;
+    rennstandBis = 0; if (rennstandLauter) rennstandLauter();
     rennstandTestGeneration++;
     if (rennstandTestTimer !== null) clearTimeout(rennstandTestTimer);
     rennstandTestTimer = null;
@@ -202,99 +201,8 @@
     return true;
   }
 
-  // Alle vorhandenen Zahlen 0..60 sprechen normal. Groessere ganze Zahlen werden
-  // ziffernweise gelesen, nicht still auf 60 gekappt und nicht falsch zusammengesetzt.
-  function rennstandZahlFolge(n) {
-    if (!Number.isFinite(n)) return [];
-    n = Math.max(0, Math.round(n));
-    return n <= 60 ? ['n:' + n] : String(n).split('').map((z) => 'n:' + z);
-  }
-
-  // Die Browser-TTS liest eine deutsche Ziffer mit abschliessendem Punkt als Ordinalzahl
-  // ("3." -> "dritte"). Deshalb Rundenzahlen fuer diesen Pfad ausschreiben, parallel zu
-  // den vorproduzierten Zahlclips: 0..60 als Grundzahl, darueber ziffernweise.
-  function rennstandRundenzahlText(wert) {
-    const zahl = Number(wert);
-    const n = Number.isFinite(zahl) ? Math.max(0, Math.round(zahl)) : 0;
-    const bisZwanzig = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs',
-      'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn',
-      'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn', 'zwanzig'];
-    const einheiten = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben',
-      'acht', 'neun'];
-    const zehner = { 2: 'zwanzig', 3: 'dreißig', 4: 'vierzig',
-      5: 'fünfzig', 6: 'sechzig' };
-    if (n <= 20) return bisZwanzig[n];
-    if (n <= 60) {
-      const rest = n % 10, dekade = Math.floor(n / 10);
-      return rest ? einheiten[rest] + 'und' + zehner[dekade] : zehner[dekade];
-    }
-    const ziffern = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
-    return String(n).split('').map((z) => ziffern[Number(z)]).join(' ');
-  }
-
-  function rennstandFarbe(hex) {
-    const c = CAR_COLORS.find((x) => String(x.hex).toLowerCase() === String(hex || '').toLowerCase());
-    return c ? 'r:farbe_' + c.id : null;
-  }
-
   function rennstandSpielerNr(role) {
     return role === 'player' ? 1 : role === 'player2' ? 2 : role === 'player3' ? 3 : role === 'player4' ? 4 : 0;
-  }
-
-  function rennstandClipFolge(rows, runde, ergebnis = false) {
-    const folge = [];
-    const add = (key, pause = 0.055) => folge.push({ key, pause });
-    const zahl = (n) => rennstandZahlFolge(n).forEach((key) => add(key));
-    const ende = () => {
-      if (folge.length) folge[folge.length - 1].pause = 0.32;
-    };
-    const wagen = (x) => {
-      // Explizite ID hat Vorrang; Hex-Rueckfall fuer alte Daten und bestehende Tests.
-      const farbe = CAR_COLORS.find((c) => c.id === x.farbeId)
-        || CAR_COLORS.find((c) =>
-          String(c.hex).toLowerCase() === String(x.farbe || '').toLowerCase());
-      // Bei 'keine' nur den Artikel sprechen: 'der BMW', kein Farbwort.
-      add('e:farbe_' + (farbe && farbe.id !== 'keine' ? farbe.id : 'unbekannt'));
-      add('e:modell_' + (carModellWert(x.modellId) || 'auto'));
-      // Garage-Rollen, nicht Ranglistenplatz: NPCs erhalten keinen Spielerzusatz.
-      const nr = rennstandSpielerNr(x.role);
-      if (nr) add('e:spieler' + nr);
-    };
-    const sekunden = (z) => {
-      if (z === 10) { add('e:eine_sekunde'); return; }
-      zahl(Math.floor(z / 10));
-      if (z % 10) { add('n:komma', 0.02); zahl(z % 10); }
-      add('e:sekunden');
-    };
-    const rueckstand = (x) => {
-      if (x.rundenZurueck > 0) {
-        if (x.rundenZurueck === 1) add('e:eine_runde');
-        else { zahl(x.rundenZurueck); add('e:runden'); }
-        return;
-      }
-      if (!Number.isFinite(x.msZurueck)) { add('e:unbekannt'); return; }
-      const z = Math.max(0, Math.round(x.msZurueck / 100));
-      if (z === 0) { add('e:gleich'); return; }
-      const minuten = Math.floor(z / 600), rest = z % 600;
-      if (!minuten) { sekunden(rest); return; }
-      if (minuten === 1) add('e:eine_minute');
-      else { zahl(minuten); add('e:minuten'); }
-      if (rest) { add('e:und'); sekunden(rest); }
-      else add('e:rueckstand');
-    };
-    // Rundennummer wie bisher: vollendete Bezugsrunden.
-    // Messrunde = vollendete Bezugsrunde. Den bereits vorhandenen Rundenclip
-    // verwenden: fuer 'zwischenstand' wurden keine neuen Aufnahmen ausgeliefert.
-    if (!ergebnis) { add('e:runde'); zahl(runde); ende(); }
-    for (const x of rows.slice(0, 3)) {
-      if (x.platz === 1) { add(ergebnis ? 'e:gewonnen' : 'e:fuehrt_start'); wagen(x); }
-      else {
-        add(x.platz === 2 ? 'e:zweiter' : 'e:dritter');
-        rueckstand(x); wagen(x);
-      }
-      ende();
-    }
-    return folge;
   }
 
   // ---- Autonamen ueber die Stimme des Geraets (v1.1.35) ----------------------------
@@ -318,11 +226,6 @@
         rennstandBrowserVoiceKey(v) === rennstandBrowserStimme) || null;
     } catch (e) { return null; }
   }
-  function rennstandStimmeNoetig(rows) {
-    if (!rennstandWebSpeechVerfuegbar() || rennstandStimmenModus === 'clips') return false;
-    if (rennstandStimmenModus === 'browser') return true;
-    return rows.slice(0, 3).some((x) => rennstandNameVon(x));
-  }
   const RENNSTAND_FARBWORT = {
     de: { weiss: 'der weiße', schwarz: 'der schwarze', rot: 'der rote', blau: 'der blaue',
           gruen: 'der grüne', gelb: 'der gelbe', lila: 'der lilafarbene', orange: 'der orangene',
@@ -332,67 +235,67 @@
           mehrfarbig: 'the multicoloured' },
   };
   // Gesprochen, nicht geschrieben: "911" liest die deutsche Stimme sonst "neunhundertelf".
+  // Wer hier einen Namen aendert, muss ihn auch in tools/stimme_texte.py (MODELLE) aendern und neu sprechen (tools/stimme.py: sprechen, hoeren,
+  // packen sprecher_de sprecher_en). Bis dahin sagt der Sprecher bei diesem Auto "Wagen" (ansageAuto), und der Selbsttest "Stimmen" wird rot.
   const RENNSTAND_MODELLWORT = {
-    de: { '': 'Wagen', bmw: 'BMW', porsche911: 'Porsche Neun Elf', fordmustang: 'Ford Mustang',
-          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
-          redbull: 'Red Bull', vwkaefer: 'VW Käfer' },
-    en: { '': 'car', bmw: 'BMW', porsche911: 'Porsche nine eleven', fordmustang: 'Ford Mustang',
-          ferrari: 'Ferrari', audi: 'Audi', mclaren: 'McLaren', mercedes: 'Mercedes',
-          redbull: 'Red Bull', vwkaefer: 'Volkswagen Beetle' },
+    de: { '': 'Wagen', bmw: 'Bavaria', porsche911: 'Boxer Neun Elf', fordmustang: 'FMC Stallion',
+          ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
+          redbull: 'Formel GP', vwkaefer: 'Hansa 1303' },
+    en: { '': 'car', bmw: 'Bavaria', porsche911: 'Boxer nine eleven', fordmustang: 'FMC Stallion',
+          ferrari: 'Cavallo', audi: 'Vektor', mclaren: 'Apex GT', mercedes: 'Mercora',
+          redbull: 'Formula GP', vwkaefer: 'Hansa 1303' },
   };
-  // Derselbe Satzbau wie rennstandClipFolge(), nur als Text. Fahrername: nur der Name, ohne
-  // Farbe und ohne "von Spieler eins" - der Name sagt schon, wer es ist. Autobezeichnung:
-  // der Name steht an der Stelle der Marke ("der rote Porsche s42").
-  function rennstandText(rows, runde, ergebnis, spr) {
-    const de = spr === 'de', L = de ? 'de' : 'en';
-    const wagen = (x) => {
-      const name = rennstandNameVon(x);
-      if (name && rennstandNamensart === 'fahrer') return name;
-      const farbe = CAR_COLORS.find((c) => c.id === x.farbeId)
-        || CAR_COLORS.find((c) => String(c.hex).toLowerCase() === String(x.farbe || '').toLowerCase());
-      const fw = (farbe && RENNSTAND_FARBWORT[L][farbe.id]) || (de ? 'der' : 'the');
-      const nr = rennstandSpielerNr(x.role);
-      return fw + ' ' + (name || RENNSTAND_MODELLWORT[L][carModellWert(x.modellId)])
-        + (nr ? (de ? ' von Spieler ' : ' driven by player ') + nr : '');
-    };
-    // z in Zehntelsekunden, wie in rennstandClipFolge().
-    const sek = (z) => {
-      if (z === 10) return de ? 'einer Sekunde' : 'one second';
-      const t = z % 10 ? (z / 10).toFixed(1) : String(z / 10);
-      return (de ? t.replace('.', ',') : t) + (de ? ' Sekunden' : ' seconds');
-    };
+  // Das Auto, wie es angesagt wird. Fahrername: nur der Name, ohne Farbe und ohne "Spieler eins" - der Name sagt schon, wer es ist.
+  // Autobezeichnung: der Name steht an der Stelle der Marke ("Spieler 2, der rote Porsche s42"). x: { farbeId | farbe, modellId, alias, nr | role }
+  // Bis v2.1.x hiess es "der rote Porsche von Spieler 2"; die Aufnahmen betonen das Auto als Satzende, deshalb steht es jetzt dort.
+  function ansageAuto(x, spr, ohneNamen) {
+    const de = spr === 'de', L = de ? 'de' : 'en', name = ohneNamen ? '' : rennstandNameVon(x);
+    if (name && rennstandNamensart === 'fahrer') return name;
+    const farbe = CAR_COLORS.find((c) => c.id === x.farbeId) || CAR_COLORS.find((c) => String(c.hex).toLowerCase() === String(x.farbe || '').toLowerCase());
+    const nr = x.nr || rennstandSpielerNr(x.role), der = ((farbe && RENNSTAND_FARBWORT[L][farbe.id]) || (de ? 'der' : 'the')) + ' ', marke = RENNSTAND_MODELLWORT[L][carModellWert(x.modellId)];
+    // Eine Marke ohne Aufnahme (umbenannt, noch nicht gesprochen) heisst "Wagen". Sonst laese die Geraetestimme den ganzen Satz, und in der Android-App bliebe er stumm.
+    return (nr ? (de ? 'Spieler ' : 'player ') + nr + ', ' : '') + der + (name || (marke && stimmeKennt(der + marke + '.', spr, 'sprecher') ? marke : RENNSTAND_MODELLWORT[L]['']));
+  }
+  // z in Zehntelsekunden: "3,4 Sekunden", "einer Sekunde" / "3.4 seconds", "one second"
+  function ansageSekunden(z, de) {
+    if (z === 10) return de ? 'einer Sekunde' : 'one second';
+    return (z % 10 ? (z / 10).toFixed(1).replace('.', de ? ',' : '.') : String(z / 10)) + (de ? ' Sekunden' : ' seconds');
+  }
+  // Der Satz des Streckensprechers. Das Auto steht immer am Ende: dort ist die Betonung in den Aufnahmen richtig, und man hoert es am besten.
+  // ohneNamen: Farbe und Marke statt der Garagennamen (Aufnahmen kennen keine Namen).
+  function rennstandText(rows, runde, ergebnis, spr, ohneNamen) {
+    const de = spr === 'de', wagen = (x) => ansageAuto(x, spr, ohneNamen);
     const rueck = (x) => {
       if (x.rundenZurueck > 0) {
         return x.rundenZurueck === 1 ? (de ? 'einer Runde Rückstand' : 'one lap behind')
           : x.rundenZurueck + (de ? ' Runden Rückstand' : ' laps behind');
       }
-      if (!Number.isFinite(x.msZurueck)) return de ? 'unbekanntem Rückstand' : 'an unknown gap';
+      if (!Number.isFinite(x.msZurueck)) return null;
       const z = Math.max(0, Math.round(x.msZurueck / 100));
-      if (z === 0) return de ? 'gleichem Wertungsstand' : 'equal race time';
+      if (z === 0) return '';
       const min = Math.floor(z / 600), rest = z % 600;
       const minText = min === 1 ? (de ? 'einer Minute' : 'one minute')
         : min + (de ? ' Minuten' : ' minutes');
-      const teil = !min ? sek(rest) : rest ? minText + (de ? ' und ' : ' and ') + sek(rest) : minText;
+      const teil = !min ? ansageSekunden(rest, de) : rest ? minText + (de ? ' und ' : ' and ') + ansageSekunden(rest, de) : minText;
       return teil + (de ? ' Rückstand' : ' behind');
     };
     const saetze = [];
-    if (!ergebnis) saetze.push((de ? 'Nach Runde ' + rennstandRundenzahlText(runde)
-      : 'After lap ' + runde) + '.');
+    if (!ergebnis) saetze.push(runde === 1 ? (de ? 'Nach einer Runde:' : 'After one lap:') : (de ? 'Nach ' + runde + ' Runden:' : 'After ' + runde + ' laps:'));
     for (const x of rows.slice(0, 3)) {
       if (x.platz === 1) {
-        saetze.push((ergebnis ? (de ? 'Gewonnen hat ' : 'The winner is ')
-          : (de ? 'Es führt aktuell ' : 'Currently leading is ')) + wagen(x) + '.');
-      } else {
-        saetze.push((x.platz === 2 ? (de ? 'Dahinter mit ' : 'Next, with ')
-          : (de ? 'Auf Platz drei mit ' : 'In third place, with '))
-          + rueck(x) + (de ? ' ' : ', ') + wagen(x) + '.');
+        saetze.push((ergebnis ? (de ? 'Gewonnen hat ' : 'The winner is ') : (de ? 'Es führt ' : 'In the lead is ')) + wagen(x) + (ergebnis ? '!' : '.'));
+        continue;
       }
+      const r = rueck(x), ort = de ? (x.platz === 2 ? 'Dahinter' : 'Auf Platz drei') : (x.platz === 2 ? 'Next' : 'In third place');
+      if (r === null) saetze.push(ort + (de ? ': ' : ', ') + wagen(x) + '.');   // kein gemessener Abstand: keinen erfinden
+      else if (r === '') saetze.push(ort + (de ? ' zeitgleich ' : ', on equal time, ') + wagen(x) + '.');
+      else saetze.push(ort + (de ? ' mit ' : ', ') + r + ', ' + wagen(x) + '.');
     }
     return saetze.join(' ');
   }
-  function rennstandSprechen(rows, runde, ergebnis) {
+  // Der ganze Satz mit der Stimme des Geraets.
+  function rennstandSprechen(text, runde) {
     try {
-      const text = rennstandText(rows, runde, ergebnis, lang);
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang === 'de' ? 'de-DE' : 'en-US';
       const browserStimme = rennstandBrowserStimmeFinden();
@@ -401,7 +304,9 @@
       // Web Speech kann die Stimme unabhaengig von der Sprechrate transponieren.
       u.pitch = rennstandPitchRatio(rennstandTonhoehe);
       u.volume = Math.min(1, rennstandLautstaerke);
+      const auf = stimmeSenken();
       const fertig = () => {
+        auf();
         if (rennstandSprache !== u) return;
         rennstandSprache = null; lapAnsageBeendet();
       };
@@ -412,7 +317,7 @@
       // Ohne Warteschlange wie vor PR #11: vorher abbrechen.
       if (!ansageWarteschlange) window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
-      rennstandSatzRunde = ergebnis ? null : runde;
+      rennstandSatzRunde = runde;
       announceCalls++;
       return true;
     } catch (err) {
@@ -421,110 +326,40 @@
       return false;
     }
   }
-
-  async function rennstandClipsLaden(spr, force = false) {
-    if (!audioCtx || (!force && !(rennstandAn || rennstandErgebnisAn))) return null;
-    const quelle = spr === 'de' ? 'de' : 'en'; // Spanisch wie vorhandene Clips: Englisch.
-    if (rennstandBuffers[quelle]) return rennstandBuffers[quelle];
-    if (rennstandLaden[quelle]) return rennstandLaden[quelle];
-    rennstandLaden[quelle] = (async () => {
-      try {
-        const satz = {};
-        for (const [path, prefix] of [['audio/zahlen.json', 'n:'], ['audio/rennstand-erweitert.json', 'e:']]) {
-          const res = await fetch(path);
-          if (!res.ok) throw new Error(path + ' HTTP ' + res.status);
-          const manifest = await res.json();
-          const entries = Object.entries(manifest[quelle] || {});
-          if (!entries.length) throw new Error('Sprache fehlt in ' + path);
-          // Kleine Pakete begrenzen parallele Decodes auf Mobilgeraeten.
-          for (let i = 0; i < entries.length; i += 4) {
-            await Promise.all(entries.slice(i, i + 4).map(async ([key, file]) => {
-              const response = await fetch('audio/' + file);
-              if (!response.ok) throw new Error(file + ' HTTP ' + response.status);
-              satz[prefix + key] = await audioCtx.decodeAudioData(await response.arrayBuffer());
-            }));
-          }
-        }
-        rennstandBuffers[quelle] = satz;
-        return satz;
-      } catch (err) {
-        log('Rennstand-Aufnahmen nicht ladbar (' + err.message + '). Keine unvollstaendige Ansage.', 'info');
-        return null;
-      } finally { delete rennstandLaden[quelle]; }
-    })();
-    return rennstandLaden[quelle];
+  // Aufnahmen abspielen und bis zum Ende des Halls als beschaeftigt gelten.
+  function rennstandAbspielen(satz, runde) {
+    const p = stimmePlanen(satz, 'sprecher'), auf = stimmeSenken();
+    rennstandQuellen = p.quellen; rennstandSatzRunde = runde;
+    rennstandBis = p.ende + (rennstandHall > 0 ? RENNSTAND_HALL_DAUER : 0);
+    const uhr = setTimeout(() => rennstandLauter && rennstandLauter(), Math.max(0, (p.ende - audioCtx.currentTime) * 1000));
+    rennstandLauter = () => { clearTimeout(uhr); rennstandLauter = null; auf(); };
+    announceCalls++;
   }
 
   async function rennstandSpielen(rows, runde, ergebnis = false, messung = null) {
     const token = rennstandGeneration, spr = lang;
-    if (rennPauseAktiv() || rennstandBeschaeftigt() || ansagenWarten() || lapAnsageBeschaeftigt()
-        || performance.now() < lapAnsageRuheBis) return false;
-    const perStimme = rennstandStimmeNoetig(rows);
-    const satz = perStimme ? null : await rennstandClipsLaden(spr);
-    if (token !== rennstandGeneration || spr !== lang
-        || !(ergebnis ? rennstandErgebnisAn : rennstandAn) || !soundEnabled
+    const besetzt = () => rennPauseAktiv() || rennstandBeschaeftigt() || ansagenWarten() || lapAnsageBeschaeftigt() || performance.now() < lapAnsageRuheBis;
+    if (besetzt() || !rows.length) return false;
+    // Den eingefrorenen Messstand der benannten Runde sprechen, nicht die inzwischen aktuelle Rundenzahl oder Ortung nach dem Laden.
+    let text = rennstandText(rows, runde, ergebnis, spr, rennstandStimmenModus === 'clips');
+    let satz = await stimmeSatz(text, spr, 'sprecher', 12000);
+    if (!satz && !stimmeGeraetDarf()) satz = await stimmeSatz(text = rennstandText(rows, runde, ergebnis, spr, true), spr, 'sprecher', 12000);
+    // Nach dem asynchronen Laden alles erneut pruefen. Keine Rundenzeit abbrechen.
+    if (token !== rennstandGeneration || spr !== lang || !(ergebnis ? rennstandErgebnisAn : rennstandAn) || !soundEnabled
         || rennstandLautstaerke <= 0 || !['laps', 'endurance'].includes(raceMode)
-        || !audioCtx || !(ergebnis ? raceState === 'finished'
-          : ['racing', 'finishing'].includes(raceState)) || (!perStimme && !satz)) return false;
-    // Auch nach dem asynchronen Laden erneut pruefen. Keine Rundenzeit abbrechen.
-    if (rennPauseAktiv() || rennstandBeschaeftigt() || ansagenWarten() || lapAnsageBeschaeftigt()
-        || performance.now() < lapAnsageRuheBis) return false;
-    // Pitch-Shift vor dem Einplanen berechnen. Er veraendert nicht die Clipdauer;
-    // die Sprechgeschwindigkeit wird erst bei playbackRate angewandt.
-    if (token !== rennstandGeneration || spr !== lang || !soundEnabled
-        || rennstandLautstaerke <= 0 || !['laps', 'endurance'].includes(raceMode)
-        || !audioCtx || !(ergebnis ? raceState === 'finished'
-          : ['racing', 'finishing'].includes(raceState)) || (!perStimme && !satz)
-        || rennPauseAktiv() || rennstandBeschaeftigt() || ansagenWarten() || lapAnsageBeschaeftigt()
-        || performance.now() < lapAnsageRuheBis) return false;
-    // Den eingefrorenen Messstand der benannten Runde sprechen, nicht die
-    // inzwischen aktuelle Rundenzahl oder Ortung nach dem asynchronen Clip-Laden.
-    if (!rows.length || (messung && !rennstandMessstandGueltig(messung))) return false;
-    if (perStimme) return rennstandSprechen(rows, runde, ergebnis);
-    const folge = rennstandClipFolge(rows, runde, ergebnis);
-    const fehlendeClips = [...new Set(folge.filter((x) => !satz[x.key]).map((x) => x.key))];
-    if (fehlendeClips.length) {
-      log('Rennstand: benoetigte Clips fehlen (' + fehlendeClips.join(', ')
-        + '), Ansage ausgelassen.', 'info');
-      return false;
-    }
-    const sprechtempo = rennstandTempoWert(rennstandTempo);
-    const pitch = rennstandTonhoeheWert(rennstandTonhoehe);
-    const pitchRatio = rennstandPitchRatio(pitch);
-    const effektivTempo = sprechtempo * pitchRatio;
-    try {
-      const vorbereitet = folge.map((x) => ({ x, buffer: rennstandPitchBuffer(satz[x.key], pitch) }));
-      let t0 = audioCtx.currentTime + 0.03;
-      for (const item of vorbereitet) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = item.buffer;
-        src.playbackRate.value = effektivTempo;
-        src.connect(rennstandGain());
-        src.onended = () => { rennstandQuellen = rennstandQuellen.filter((q) => q !== src); };
-        src.start(t0); rennstandQuellen.push(src);
-        t0 += (src.buffer.duration + item.x.pause * pitchRatio) / effektivTempo;
-      }
-      rennstandBis = t0 + (rennstandHall > 0 ? RENNSTAND_HALL_DAUER : 0); rennstandSatzRunde = ergebnis ? null : runde;
-      announceCalls++;
-      return true;
-    } catch (err) {
+        || !audioCtx || !(ergebnis ? raceState === 'finished' : ['racing', 'finishing'].includes(raceState)) || besetzt()) return false;
+    if (messung && !rennstandMessstandGueltig(messung)) return false;
+    if (!satz && !rennstandWebSpeechVerfuegbar()) { log('Rennstand: Aufnahmen fehlen, Ansage ausgelassen.', 'info'); return false; }
+    if (!satz) return rennstandSprechen(text, ergebnis ? null : runde);
+    try { rennstandAbspielen(satz, ergebnis ? null : runde); return true; } catch (err) {
       rennstandAbbrechen();
       log('Rennstand-Wiedergabe fehlgeschlagen: ' + err.message, 'info');
       return false;
     }
   }
 
-
-  function rennstandTestClipFolge() {
-    // Lokale Piper-Aufnahmen: der Test benutzt exakt denselben Effektpfad wie das Rennen.
-    return [
-      { key: 'e:runde', pause: 0.08 },
-      { key: 'n:5', pause: 0.42 },
-      { key: 'e:fuehrt_start', pause: 0.05 },
-      { key: 'e:farbe_rot', pause: 0.05 },
-      { key: 'e:modell_porsche911', pause: 0.32 },
-    ];
-  }
+  const RENNSTAND_PROBE = { de: 'Nach 5 Runden: Es führt der rote Boxer Neun Elf. Dahinter mit 3,4 Sekunden Rückstand, der blaue Bavaria.',
+    en: 'After 5 laps: In the lead is the red Boxer Nine Eleven. Next, 3.4 seconds behind, the blue Bavaria.' };
 
   function rennstandTestSetBusy(busy) {
     const button = $('setting-announce-stand-test');
@@ -543,9 +378,7 @@
 
   function rennstandBrowserTestSprechen(token, spr) {
     if (!rennstandWebSpeechVerfuegbar()) throw new Error('Browser-/Systemstimme ist nicht verfuegbar');
-    const text = spr === 'de'
-      ? 'Wir sind in Runde fünf. Es führt der rote Porsche.'
-      : 'We are on lap five. The red Porsche is leading.';
+    const text = RENNSTAND_PROBE[stimmeSprache(spr)];
     const u = new SpeechSynthesisUtterance(text);
     u.lang = spr === 'de' ? 'de-DE' : 'en-US';
     const browserStimme = rennstandBrowserStimmeFinden();
@@ -599,34 +432,13 @@
       if (!audioCtx) throw new Error('AudioContext nicht verfuegbar');
       const ctx = audioCtx;
       const resume = ctx.state !== 'running' ? ctx.resume() : Promise.resolve();
-      const satzPromise = rennstandClipsLaden(spr, true);
+      const satzPromise = stimmeSatz(RENNSTAND_PROBE[stimmeSprache(spr)], spr, 'sprecher', 20000);
       await Promise.all([resume, satzPromise]);
       const satz = await satzPromise;
       if (token !== rennstandTestGeneration || spr !== lang || ctx !== audioCtx) return false;
-      if (!satz) throw new Error('Rennstand-Clips konnten nicht geladen werden');
-      const folge = rennstandTestClipFolge();
-      const fehlend = folge.filter((x) => !satz[x.key]).map((x) => x.key);
-      if (fehlend.length) throw new Error('Testclips fehlen: ' + fehlend.join(', '));
-
-      const pitch = rennstandTonhoeheWert(rennstandTonhoehe);
-      const pitchRatio = rennstandPitchRatio(pitch);
-      const tempo = rennstandTempoWert(rennstandTempo);
-      const effektivTempo = tempo * pitchRatio;
-      const vorbereitet = folge.map((x) => ({ x, buffer: rennstandPitchBuffer(satz[x.key], pitch) }));
-      let t0 = audioCtx.currentTime + 0.03;
-      for (const item of vorbereitet) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = item.buffer;
-        src.playbackRate.value = effektivTempo;
-        src.connect(rennstandGain());
-        src.onended = () => { rennstandQuellen = rennstandQuellen.filter((q) => q !== src); };
-        src.start(t0); rennstandQuellen.push(src);
-        t0 += (src.buffer.duration + item.x.pause * pitchRatio) / effektivTempo;
-      }
-      rennstandTestStatus(lang === 'de'
-        ? 'Nach Runde 5 – Es führt aktuell der rote Porsche 911.' : 'Sample is playing with the current settings.');
-      rennstandBis = t0 + (rennstandHall > 0 ? RENNSTAND_HALL_DAUER : 0);
-      rennstandSatzRunde = null;
+      if (!satz) throw new Error('Aufnahmen konnten nicht geladen werden');
+      rennstandAbspielen(satz, null);
+      rennstandTestStatus(lang === 'de' ? 'Beispiel spielt mit den jetzigen Einstellungen.' : 'Sample is playing with the current settings.');
       const dauer = Math.max(0, (rennstandBis - audioCtx.currentTime) * 1000);
       rennstandTestTimer = setTimeout(() => {
         if (token !== rennstandTestGeneration) return;
@@ -634,7 +446,6 @@
         rennstandTestSetBusy(false);
         rennstandTestStatus('');
       }, dauer);
-      announceCalls++;
       return true;
     } catch (err) {
       if (token === rennstandTestGeneration) {
@@ -803,7 +614,7 @@
       rennstandAn = rennstandSchalter.checked;
       rennstandMesspunkte.clear(); rennstandMessGeneration++;
       rennstandAbbrechen();
-      if (rennstandAn) rennstandClipsLaden(lang);
+      if (rennstandAn && audioCtx) stimmeLaden('sprecher', lang);
     });
   }
   if (rennstandRegler) {
@@ -822,7 +633,7 @@
     rennstandErgebnisAn = rennstandErgebnisSchalter.checked;
     rennstandErgebnisSchalter.addEventListener('change', () => {
       rennstandErgebnisAn = rennstandErgebnisSchalter.checked;
-      if (rennstandErgebnisAn) rennstandClipsLaden(lang);
+      if (rennstandErgebnisAn && audioCtx) stimmeLaden('sprecher', lang);
     });
   }
   const rennstandNamensWahl = $('setting-announce-stand-namensart');
@@ -843,13 +654,14 @@
       rennstandStimmenModus = modus;
       rennstandStimmenModusWahl.value = modus;
       const hinweis = $('setting-announce-stand-voice-help');
-      if (hinweis)       hinweis.textContent = !rennstandWebSpeechVerfuegbar()
-        ? 'Diese Plattform bietet keine Browserstimme; es werden vorproduzierte Clips verwendet.'
+      if (hinweis) hinweis.textContent = !rennstandWebSpeechVerfuegbar()
+        ? 'Dieses Gerät hat keine eigene Stimme; es sprechen immer die Aufnahmen, eigene Autonamen fallen weg.'
         : modus === 'browser'
-          ? 'Browserstimme für alle Rennstand-Ansagen. Tempo und Pitch gelten; Hall und Lautstärke-Boost nur bei Clips.'
+          ? 'Alle Ansagen spricht die Stimme des Geräts. Hall, Funkklang und Lautstärken über 100 % gibt es dann nicht.'
           : modus === 'clips'
-            ? 'Immer die vorproduzierten Clips verwenden. Eigene Garagennamen werden dabei nicht gesprochen.'
-            : 'Automatisch: bei eigenen Garagennamen Browserstimme, sonst vorproduzierte Clips.';
+            ? 'Alle Ansagen kommen von den Aufnahmen. Eigene Autonamen werden dabei nicht gesprochen, sondern Farbe und Marke.'
+            : 'Automatisch: die Aufnahmen; nur Sätze mit eigenen Autonamen spricht die Stimme des Geräts.';
+      if (modus !== 'browser' && audioCtx && typeof stimmenLaden === 'function') stimmenLaden();
     };
     rennstandStimmenModusWahl.addEventListener('change', lesen);
     lesen();
@@ -934,7 +746,6 @@
 
   i18nOnLangChange(() => {
     rennstandAbbrechen();
-    if (rennstandAn) rennstandClipsLaden(lang);
     rennstandBrowserStimmenAktualisieren();
     const anzeige = $('setting-announce-stand-pitch-val');
     if (anzeige) anzeige.textContent = rennstandTonhoeheText(rennstandTonhoehe);

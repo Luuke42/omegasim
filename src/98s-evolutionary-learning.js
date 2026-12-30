@@ -23,8 +23,8 @@
   //    als auch im eingebauten Trockenlauf (Physik-Simulation zum schnellen
   //    Ausprobieren ohne Hardware).
 
-  const EVO_STORE = 'omegasim-evo-learn-v1';
-  const EVO_V_MIN = 0.36;
+  const EVO_STORE = 'omegasim-evo-learn-v2';
+  const EVO_V_MIN = 0.20;
   const EVO_V_MAX = 1.00;
   const EVO_OFFTRACK_MS = 850;       // anhaltendes 0x00 -> Abflug erkannt
   const EVO_STALL_MS = 2400;         // kein Kachelwechsel trotz Gas -> haengt/Abflug
@@ -203,18 +203,20 @@
     for (let i = 0; i < n; i++) {
       const tight = evoTileTight(tiles[i]);
       const nextTight = evoTileTight(tiles[(i + 1) % n]);
+      const next2Tight = evoTileTight(tiles[(i + 2) % n]);
       const turn = evoTileTurn(tiles[i]);
       const nextTurn = evoTileTurn(tiles[(i + 1) % n]);
-      // Sicherer Startpunkt (Generation 0): kommt auf echten Bahnen i.d.R. ohne Abflug herum
-      const vBase = tight >= 2 ? 0.38 : tight >= 1.2 ? 0.46 : tight >= 1 ? 0.50 : tight > 0 ? 0.58 : 0.68;
-      const bBase = nextTight >= 2 ? 0.65 : nextTight >= 1 ? 0.35 : nextTight > 0 ? 0.15 : 0.05;
-      // Einfache Aussen-Innen-Ideallinie als Startgen: in Kurven nach innen (+turn), vor Kurven leicht aussen (-nextTurn)
-      const qBase = turn !== 0 ? turn * 0.55 : (nextTurn !== 0 ? -nextTurn * 0.35 : 0);
+      // Sicherer Startpunkt (Phase 1): kommt bereits in Generation 1 zuverlaessig ohne Abflug herum,
+      // bevor Phase 2 gezielt Tempo hochzieht und die Seitenlage (Ideallinie) variiert.
+      const vBase = tight >= 2 ? 0.29 : tight >= 1.2 ? 0.37 : tight >= 1 ? 0.44 : tight > 0 ? 0.54 : 0.62;
+      const bBase = nextTight >= 2 ? 0.86 : nextTight >= 1 ? 0.58 : (next2Tight >= 2 ? 0.48 : (nextTight > 0 ? 0.26 : 0.08));
+      // Milder Startwert fuer die Seitenlage, damit Evolution die Aussen-Innen-Aussen-Linie aktiv erlernt
+      const qBase = turn !== 0 ? turn * 0.24 : (nextTurn !== 0 ? -nextTurn * 0.16 : 0);
       v.push(Number(vBase.toFixed(3)));
       b.push(Number(bBase.toFixed(3)));
       q.push(Number(qBase.toFixed(3)));
     }
-    return { v, b, q, brakeGain: 1.0, lineGain: 0.9 };
+    return { v, b, q, brakeGain: 1.08, lineGain: 0.95 };
   }
 
   function evoCloneGenom(g) {
@@ -229,11 +231,12 @@
 
   function evoCrossover(gA, gB) {
     const n = gA.v.length;
-    const cut = 1 + Math.floor(Math.random() * Math.max(1, n - 1));
+    const cut1 = 1 + Math.floor(Math.random() * Math.max(1, n - 2));
+    const cut2 = cut1 + 1 + Math.floor(Math.random() * Math.max(1, n - cut1));
     const out = evoCloneGenom(gA);
     for (let i = 0; i < n; i++) {
-      // Segment-Crossover + leichte Mittelung an der Schnittstelle
-      if (i >= cut) {
+      // Sektor-Crossover (erhaelt zusammenhaengende Kurvenkombinationen)
+      if (i >= cut1 && i < cut2) {
         out.v[i] = gB.v[i];
         out.b[i] = gB.b[i];
         out.q[i] = gB.q[i];
@@ -244,41 +247,148 @@
     return out;
   }
 
-  function evoMutate(parent, sigma, tiles, crashTiles, creditAssign) {
+  // Dauerhafte Fehler-Korrektur fuer Unfallkachel k (und die 2 Anbrems-Kacheln davor)
+  function evoApplyCrashCredit(g, crashTiles, sigma, tiles, aggressive) {
+    const n = g.v.length;
+    const touched = [];
+    const drop = Math.max(aggressive ? 0.065 : 0.038, sigma * (aggressive ? 1.15 : 0.85));
+    for (const k of crashTiles) {
+      const idx = ((k % n) + n) % n;
+      const prev = (idx - 1 + n) % n;
+      const prev2 = (idx - 2 + n) % n;
+      const turn = evoTileTurn(tiles[idx]);
+      g.v[idx] = Number(evoClamp(g.v[idx] - drop * (0.85 + Math.random() * 0.4), EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.v[prev] = Number(evoClamp(g.v[prev] - drop * 0.72, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.v[prev2] = Number(evoClamp(g.v[prev2] - drop * 0.35, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+      g.b[prev] = Number(evoClamp(g.b[prev] + drop * 1.9, 0, 1).toFixed(3));
+      g.b[prev2] = Number(evoClamp(g.b[prev2] + drop * 1.1, 0, 1).toFixed(3));
+      // Bei Kurven-Abflug sofort kluge Aussen-Innen-Seitenlage nachsteuern!
+      if (turn !== 0) {
+        g.q[idx] = Number(evoClamp(g.q[idx] + turn * 0.22, -0.92, 0.92).toFixed(3));
+        if (evoTileTurn(tiles[prev]) === 0) {
+          g.q[prev] = Number(evoClamp(g.q[prev] - turn * 0.24, -0.92, 0.92).toFixed(3));
+        }
+      }
+      if (touched.indexOf(idx) < 0) touched.push(idx);
+      if (touched.indexOf(prev) < 0) touched.push(prev);
+    }
+    if (aggressive) {
+      g.brakeGain = Number(evoClamp(g.brakeGain + 0.08, 0.65, 1.65).toFixed(3));
+    }
+    return touched;
+  }
+
+  function evoMutate(parent, sigma, tiles, crashTiles, creditAssign, mode) {
     const n = parent.v.length;
     const g = evoCloneGenom(parent);
     const mutatedTiles = [];
     const crashSet = new Set(creditAssign && Array.isArray(crashTiles) ? crashTiles : []);
 
-    // Gezielte Kreditvergabe (Credit Assignment): Unfallkachel k und Vorgaenger k-1 bremsen/drosseln!
+    // Gezielte Kreditvergabe (Credit Assignment): Unfallkachel k und Anbremszone k-1/k-2 korrigieren
     if (creditAssign && crashSet.size > 0) {
-      for (const k of crashSet) {
-        const idx = ((k % n) + n) % n;
-        const prev = (idx - 1 + n) % n;
-        const drop = Math.max(0.035, sigma * 0.85);
-        g.v[idx] = Number(evoClamp(g.v[idx] - drop * (0.7 + Math.random() * 0.6), EVO_V_MIN, EVO_V_MAX).toFixed(3));
-        g.v[prev] = Number(evoClamp(g.v[prev] - drop * 0.65, EVO_V_MIN, EVO_V_MAX).toFixed(3));
-        g.b[prev] = Number(evoClamp(g.b[prev] + drop * 1.4, 0, 1).toFixed(3));
-        mutatedTiles.push(idx, prev);
-      }
+      const touched = evoApplyCrashCredit(g, crashSet, sigma, tiles, mode === 'safe');
+      for (const tIdx of touched) if (mutatedTiles.indexOf(tIdx) < 0) mutatedTiles.push(tIdx);
     }
 
-    // Mutationen auf 2 bis max. ceil(n/3) Kacheln: lokal genug, damit man sieht, was wirkt
+    if (mode === 'safe') {
+      // Phase 1 (noch keine saubere Runde): Kurven gezielt entschaerfen & sauber durchkommen
+      for (let i = 0; i < n; i++) {
+        const tight = evoTileTight(tiles[i]);
+        const turn = evoTileTurn(tiles[i]);
+        if (tight > 0) {
+          g.v[i] = Number(evoClamp(g.v[i] - (0.025 + Math.random() * 0.045) * Math.min(2, tight), EVO_V_MIN, EVO_V_MAX).toFixed(3));
+          const prev = (i - 1 + n) % n;
+          g.b[prev] = Number(evoClamp(g.b[prev] + 0.12, 0, 1).toFixed(3));
+          if (turn !== 0) {
+            g.q[i] = Number(evoClamp(g.q[i] * 0.6 + turn * 0.35, -0.90, 0.90).toFixed(3));
+            if (evoTileTurn(tiles[prev]) === 0) g.q[prev] = Number(evoClamp(g.q[prev] * 0.6 - turn * 0.28, -0.90, 0.90).toFixed(3));
+          }
+          if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
+        }
+      }
+      return { genome: g, mutatedTiles };
+    }
+
+    if (mode === 'line') {
+      // Phase 2 — Kluge Seitenlagen-Suche: variiert Kurven-Triplets (Anfahrt -> Scheitel -> Ausgang) & S-Kurven
+      const curveIdxs = [];
+      for (let i = 0; i < n; i++) if (evoTileTurn(tiles[i]) !== 0) curveIdxs.push(i);
+      const picks = Math.max(1, Math.min(3, Math.ceil(curveIdxs.length * 0.45)));
+      for (let p = 0; p < picks && curveIdxs.length; p++) {
+        const c = curveIdxs[Math.floor(Math.random() * curveIdxs.length)];
+        const prev = (c - 1 + n) % n;
+        const next = (c + 1) % n;
+        const turn = evoTileTurn(tiles[c]);
+        const prevTurn = evoTileTurn(tiles[prev]);
+        const nextTurn = evoTileTurn(tiles[next]);
+        const stepQ = Math.max(0.10, sigma * 1.9);
+        // Scheitel nach innen (+turn) mit gezielter Variation
+        const qApex = turn * (0.58 + Math.random() * 0.34);
+        g.q[c] = Number(evoClamp(g.q[c] * 0.45 + qApex * 0.55 + evoGauss() * stepQ * 0.4, -0.92, 0.92).toFixed(3));
+        // Anfahrt: vor Einzelkurve weit aussen (-turn); bei S-Kurve fliessender Uebergang!
+        if (prevTurn === 0) {
+          const qIn = -turn * (0.45 + Math.random() * 0.42);
+          g.q[prev] = Number(evoClamp(g.q[prev] * 0.45 + qIn * 0.55 + evoGauss() * stepQ * 0.35, -0.92, 0.92).toFixed(3));
+        } else if (prevTurn === -turn) {
+          // S-Kurve / Schikane: Uebergang glaetten statt wild hin-und-her
+          g.q[prev] = Number(evoClamp(prevTurn * (0.35 + Math.random() * 0.30), -0.88, 0.88).toFixed(3));
+        }
+        // Ausgang: weit raus tragen lassen (-turn), ausser naechste Kurve geht in Gegenrichtung
+        if (nextTurn === 0) {
+          const qOut = -turn * (0.38 + Math.random() * 0.42);
+          g.q[next] = Number(evoClamp(g.q[next] * 0.5 + qOut * 0.5 + evoGauss() * stepQ * 0.35, -0.92, 0.92).toFixed(3));
+        }
+        // Bessere Linie erlaubt direkt etwas mehr Kurventempo!
+        if (!crashSet.has(c) && (evo.crashHeat[c] || 0) < 3) {
+          g.v[c] = Number(evoClamp(g.v[c] + (0.28 + Math.random() * 0.55) * sigma, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+        }
+        if (mutatedTiles.indexOf(c) < 0) mutatedTiles.push(c);
+        if (mutatedTiles.indexOf(prev) < 0) mutatedTiles.push(prev);
+      }
+      g.lineGain = Number(evoClamp(g.lineGain + (0.04 + evoGauss() * sigma * 0.45), 0.55, 1.30).toFixed(3));
+      return { genome: g, mutatedTiles };
+    }
+
+    if (mode === 'pace') {
+      // Phase 2 — Tempo-Schub: zieht gezielt Geraden & sichere Kurven (wenig Crash-Hitze) an
+      const kCount = Math.max(2, Math.min(n, Math.ceil(n * 0.42)));
+      for (let m = 0; m < kCount; m++) {
+        const i = Math.floor(Math.random() * n);
+        if (crashSet.has(i)) continue;
+        const heat = evo.crashHeat[i] || 0;
+        const tight = evoTileTight(tiles[i]);
+        const bias = tight === 0 ? 0.85 : (heat === 0 ? 0.55 : 0.18);
+        const dv = (Math.abs(evoGauss()) * 0.65 + bias) * sigma * (heat > 2 ? 0.45 : 1.0);
+        g.v[i] = Number(evoClamp(g.v[i] + dv, EVO_V_MIN, EVO_V_MAX).toFixed(3));
+        // Bremspunkt etwas spaeter setzen, wenn sicher
+        if (heat === 0 && Math.random() < 0.55) {
+          g.b[i] = Number(evoClamp(g.b[i] - Math.abs(evoGauss()) * sigma * 0.65, 0, 1).toFixed(3));
+        }
+        // Kleine Seitenlagen-Anpassung mitnehmen
+        if (Math.random() < 0.45) {
+          g.q[i] = Number(evoClamp(g.q[i] + evoGauss() * sigma * 1.1, -0.92, 0.92).toFixed(3));
+        }
+        if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
+      }
+      return { genome: g, mutatedTiles };
+    }
+
+    // Standard-Mutation (Fein-Exploration rund um Champion)
     const kCount = Math.max(2, Math.min(n, Math.ceil(n * 0.35)));
     for (let m = 0; m < kCount; m++) {
       const i = Math.floor(Math.random() * n);
       if (crashSet.has(i)) continue;
-      // Leicht positiver Druck nach oben (+0.22 * sigma), damit die KI aktiv Bestzeiten sucht
-      const dv = (evoGauss() + 0.22) * sigma;
-      const db = evoGauss() * sigma * 0.9;
-      const dq = evoGauss() * sigma * 1.4;
+      const heat = evo.crashHeat[i] || 0;
+      const dv = (evoGauss() + (heat === 0 ? 0.32 : 0.08)) * sigma;
+      const db = evoGauss() * sigma * 0.85;
+      const dq = evoGauss() * sigma * 1.5;
       g.v[i] = Number(evoClamp(g.v[i] + dv, EVO_V_MIN, EVO_V_MAX).toFixed(3));
       g.b[i] = Number(evoClamp(g.b[i] + db, 0, 1).toFixed(3));
       g.q[i] = Number(evoClamp(g.q[i] + dq, -0.92, 0.92).toFixed(3));
       if (mutatedTiles.indexOf(i) < 0) mutatedTiles.push(i);
     }
-    g.brakeGain = Number(evoClamp(g.brakeGain + evoGauss() * sigma * 0.5, 0.6, 1.6).toFixed(3));
-    g.lineGain = Number(evoClamp(g.lineGain + evoGauss() * sigma * 0.5, 0.4, 1.3).toFixed(3));
+    g.brakeGain = Number(evoClamp(g.brakeGain + evoGauss() * sigma * 0.45, 0.65, 1.65).toFixed(3));
+    g.lineGain = Number(evoClamp(g.lineGain + evoGauss() * sigma * 0.45, 0.55, 1.30).toFixed(3));
     return { genome: g, mutatedTiles };
   }
 
@@ -352,7 +462,6 @@
 
   // ---- Population einer Generation bauen ----
   function evoBuildGeneration(prevResults) {
-    const n = evo.tiles.length;
     if (!evo.parent) evo.parent = evoBasisGenom(evo.tiles);
     const crashTiles = [];
     if (Array.isArray(prevResults)) {
@@ -360,32 +469,70 @@
         if (r.crashed && r.crashTile !== null && r.crashTile !== undefined) crashTiles.push(r.crashTile);
       }
     }
+    // Phase 1 (noch keine saubere Runde): Eltern-Genom IMMER dauerhaft aus dem weitesten Versuch
+    // + Crash-Kreditvergabe weiterentwickeln, damit das Auto nie in einer Abflug-Schleife haengenbleibt!
+    if (!evo.best && Array.isArray(prevResults) && prevResults.length) {
+      const furthest = prevResults.slice().sort((a, b) => (b.progress || 0) - (a.progress || 0))[0];
+      if (furthest && furthest.genome) {
+        evo.parent = evoCloneGenom(furthest.genome);
+      }
+      if (crashTiles.length) {
+        evoApplyCrashCredit(evo.parent, new Set(crashTiles), Math.max(evo.sigma, 0.08), evo.tiles, true);
+      }
+    }
+
     evo.gen++;
     evo.candIdx = 0;
     evo.genResults = [];
     evo.pop = [];
 
-    // Generation 1 startet mit dem sicheren Basis-Genom (oder geladenem Best-Genom) als Referenz
-    if (evo.gen === 1 && !evo.best) {
-      evo.pop.push({ genome: evoCloneGenom(evo.parent), origin: 'Basis', mutatedTiles: [] });
-    } else if (evo.best) {
-      // Elitismus: Referenz-Kind mit kleiner Fein-Exploration rund um den Champion
-      const fine = evoMutate(evo.best.genome, evo.sigma * 0.55, evo.tiles, crashTiles, evo.creditAssign);
-      evo.pop.push({ genome: fine.genome, origin: 'Fein-Mut.', mutatedTiles: fine.mutatedTiles });
+    // Phase 1: Erst sicher um die Strecke kommen!
+    if (!evo.best) {
+      evo.pop.push({
+        genome: evoCloneGenom(evo.parent),
+        origin: evo.gen === 1 ? 'Basis' : 'Sicher-Korr.',
+        mutatedTiles: [],
+      });
+      while (evo.pop.length < evo.lambda) {
+        const idxSlot = evo.pop.length;
+        const mut = evoMutate(evo.parent, Math.max(evo.sigma, 0.08), evo.tiles, crashTiles, true, idxSlot === 1 ? 'safe' : 'line');
+        evo.pop.push({
+          genome: mut.genome,
+          origin: idxSlot === 1 ? 'Sicherheits-Lauf' : 'Linien-Check',
+          mutatedTiles: mut.mutatedTiles,
+        });
+      }
+      return;
     }
 
-    // Optional Crossover der 2 besten sauberen Kandidaten aus der vorigen Generation
+    // Phase 2 (saubere Runde geschafft!): Tempo gezielt anziehen + Seitenlage klug variieren!
+    // Slot 1: Tempo-Schub auf sicheren Kacheln & Geraden
+    const pace = evoMutate(evo.best.genome, evo.sigma, evo.tiles, crashTiles, evo.creditAssign, 'pace');
+    evo.pop.push({ genome: pace.genome, origin: 'Tempo-Schub', mutatedTiles: pace.mutatedTiles });
+
+    // Slot 2: Kluge Seitenlagen-Variation (Aussen-Innen-Aussen & S-Kurven)
+    if (evo.pop.length < evo.lambda) {
+      const line = evoMutate(evo.best.genome, evo.sigma * 0.9, evo.tiles, crashTiles, evo.creditAssign, 'line');
+      evo.pop.push({ genome: line.genome, origin: 'Linien-Suche', mutatedTiles: line.mutatedTiles });
+    }
+
+    // Slot 3: Sektor-Crossover der 2 besten sauberen Kandidaten (falls verfuegbar)
     const cleanPrev = (prevResults || []).filter((r) => !r.crashed).sort((a, b) => b.fitness - a.fitness);
     if (evo.useCrossover && cleanPrev.length >= 2 && evo.pop.length < evo.lambda) {
       const childX = evoCrossover(cleanPrev[0].genome, cleanPrev[1].genome);
-      const mutX = evoMutate(childX, evo.sigma * 0.7, evo.tiles, crashTiles, evo.creditAssign);
+      const mutX = evoMutate(childX, evo.sigma * 0.65, evo.tiles, crashTiles, evo.creditAssign, 'std');
       evo.pop.push({ genome: mutX.genome, origin: 'Crossover', mutatedTiles: mutX.mutatedTiles });
     }
 
+    // Restliche Slots: Fein-Mutation & Exploration rund um den Champion
     while (evo.pop.length < evo.lambda) {
-      const base = evo.best ? evo.best.genome : evo.parent;
-      const mut = evoMutate(base, evo.sigma, evo.tiles, crashTiles, evo.creditAssign);
-      evo.pop.push({ genome: mut.genome, origin: crashTiles.length && evo.creditAssign ? 'Crash-Mut.' : 'Mutation', mutatedTiles: mut.mutatedTiles });
+      const isFine = evo.pop.length === evo.lambda - 1;
+      const mut = evoMutate(evo.best.genome, isFine ? evo.sigma * 0.55 : evo.sigma, evo.tiles, crashTiles, evo.creditAssign, isFine ? 'std' : 'pace');
+      evo.pop.push({
+        genome: mut.genome,
+        origin: crashTiles.length && evo.creditAssign ? 'Crash-Mut.' : (isFine ? 'Fein-Mut.' : 'Mutation'),
+        mutatedTiles: mut.mutatedTiles,
+      });
     }
   }
 
@@ -398,24 +545,31 @@
   function evoSollTempoUndQuer(genome, tileIdx, phase) {
     const n = evo.tiles.length;
     const i = ((tileIdx % n) + n) % n;
-    const next = (i + 1) % n;
-    const next2 = (i + 2) % n;
     let target = genome.v[i];
-    // Brems-Vorwegnahme zum Ende der Kachel vor engerer Folge-Kachel
-    const vNext = genome.v[next];
-    const bAnt = genome.b[i] || 0;
-    const bStart = evoClamp(1 - bAnt * 0.85, 0.15, 0.95);
-    if (vNext < target && phase >= bStart) {
-      const f = evoClamp((phase - bStart) / Math.max(0.08, 1 - bStart), 0, 1);
-      target = target + (vNext - target) * f * evoClamp(genome.brakeGain, 0.6, 1.6);
-      target = Math.max(vNext, target);
-    }
-    // Haarnadel 2 Kacheln voraus sanft mit einbeziehen
-    if (evoTileTight(evo.tiles[next2]) >= 2 && genome.v[next2] < target && phase > 0.5) {
-      target = Math.min(target, (target + genome.v[next2]) * 0.55);
+    const bGain = evoClamp(genome.brakeGain || 1.0, 0.65, 1.65);
+
+    // Kinematische Mehrkachel-Bremsvorschau (1..3 Kacheln voraus): verhindert Verbremsen vor Haarnadeln!
+    const lenCur = evoSimTileLenM(evo.tiles[i]);
+    let distM = Math.max(0, (1 - evoClamp(phase, 0, 1)) * lenCur);
+    for (let k = 1; k <= 3 && k < n; k++) {
+      const j = (i + k) % n;
+      const vAhead = genome.v[j];
+      if (vAhead < target) {
+        const bPrev = evoClamp(genome.b[(j - 1 + n) % n] || 0.25, 0, 1);
+        // Hohes b = frueher anbremsen (kleinere erlaubte Verzoegerung = mehr Reserve)
+        const aEnv = (0.52 - 0.34 * bPrev) / bGain;
+        const vAllow = Math.sqrt(vAhead * vAhead + 2 * Math.max(0.08, aEnv) * distM);
+        if (vAllow < target) target = vAllow;
+      }
+      distM += evoSimTileLenM(evo.tiles[j]);
     }
     target = evoClamp(target, EVO_V_MIN, EVO_V_MAX);
-    const quer = evoClamp((genome.q[i] || 0) * (genome.lineGain || 1), -0.95, 0.95);
+    // Weicher Seitenlagen-Uebergang in die Folge-Kachel fuer fliessende Ideallinie
+    const q0 = genome.q[i] || 0;
+    const q1 = genome.q[(i + 1) % n] || 0;
+    const blend = evoClamp((phase - 0.65) / 0.35, 0, 1);
+    const qSmooth = q0 + (q1 - q0) * blend * 0.45;
+    const quer = evoClamp(qSmooth * (genome.lineGain || 1), -0.95, 0.95);
     return { target, quer };
   }
 
@@ -516,14 +670,15 @@
     // Naechster Kandidat oder Generationswechsel
     evo.candIdx++;
     if (evo.candIdx >= evo.pop.length) {
-      // 1/5-Erfolgsregel nach Rechenberg
-      if (evo.adaptSigma && evo.gen > 1) {
-        const prevRefFit = evo.best ? evo.best.fitness : 0;
+      // 1/5-Erfolgsregel nach Rechenberg — erst aktiv sobald mindestens eine saubere Runde steht
+      // (sonst wuerde sigma in Phase 1 verhungern, bevor der erste Durchlauf steht!)
+      if (evo.adaptSigma && evo.gen > 1 && evo.best) {
+        const prevRefFit = evo.best.fitness || 0;
         const verbessert = evo.genResults.filter((r) => !r.crashed && (r.status === 'Neue Bestzeit' || r.fitness >= prevRefFit * 0.995)).length;
         const quote = verbessert / Math.max(1, evo.genResults.length);
         const altS = evo.sigma;
-        if (quote > 0.22) evo.sigma = evoClamp(evo.sigma * 1.22, 0.025, 0.26);
-        else if (quote < 0.18) evo.sigma = evoClamp(evo.sigma * 0.82, 0.025, 0.26);
+        if (quote > 0.22) evo.sigma = evoClamp(evo.sigma * 1.22, 0.03, 0.26);
+        else if (quote < 0.18) evo.sigma = evoClamp(evo.sigma * 0.85, 0.03, 0.26);
         if (Math.abs(evo.sigma - altS) > 0.002) {
           evoNarrate(
             '<b>Generation ' + evo.gen + ' abgeschlossen</b> (' + verbessert + '/' + evo.genResults.length
@@ -858,20 +1013,25 @@
   function evoSimKurvenLimit(tile, prevTile, genome, idx) {
     const tight = evoTileTight(tile);
     const turn = evoTileTurn(tile);
-    // Physisches Haftlimit abhaengig von Kurventyp + Fahrgefuehl (Grip & Pacejka) + gewaehlter Ideallinie!
+    // Physisches Haftlimit abhaengig von Kurventyp + Fahrgefuehl (Grip & LibreCorsa) + gewaehlter Seitenlage!
     const prof = evoPresetProfil(evo.presetKey);
-    const gripBonus = 0.85 + 0.15 * evoClamp(prof.grip, 0.5, 1.3);
+    const gripBonus = 0.86 + 0.14 * evoClamp(prof.grip, 0.5, 1.3);
     const pacejkaPenalty = prof.pacejka ? 0.94 : 1.0;
-    let baseLim = tight >= 2 ? 0.45 : tight >= 1.2 ? 0.56 : tight >= 1 ? 0.64 : tight > 0 ? 0.82 : 1.15;
-    // Gute Ideallinie (innen in der Kurve, leicht aussen davor) bringt bis zu +10 % mehr Kurvenspeed!
-    const qCur = (genome.q[idx] || 0) * (genome.lineGain || 1);
+    let baseLim = tight >= 2 ? 0.46 : tight >= 1.2 ? 0.57 : tight >= 1 ? 0.65 : tight > 0 ? 0.83 : 1.15;
+    // Kluge Seitenlage (Aussen anfahren -> innen am Scheitel -> weit raus tragen) vergroessert den Kurvenradius
+    // und bringt bis zu +16 % mehr Kurventempo; zackiges Hin-und-Her kostet Haftung!
     const n = evo.tiles.length;
-    const qPrev = (genome.q[(idx - 1 + n) % n] || 0) * (genome.lineGain || 1);
+    const lg = genome.lineGain || 1;
+    const qCur = evoClamp((genome.q[idx] || 0) * lg, -0.95, 0.95);
+    const qPrev = evoClamp((genome.q[(idx - 1 + n) % n] || 0) * lg, -0.95, 0.95);
+    const qNext = evoClamp((genome.q[(idx + 1) % n] || 0) * lg, -0.95, 0.95);
+    const nextTurn = evoTileTurn(evo.tiles[(idx + 1) % n]);
     let lineBonus = 1.0;
     if (turn !== 0) {
       const innenTreffer = evoClamp(qCur * turn, -1, 1);        // +1 = innen am Scheitel
       const anfahrtAussen = evoClamp(-qPrev * turn, -1, 1);     // +1 = aussen angefahren
-      lineBonus = 0.93 + 0.08 * innenTreffer + 0.04 * anfahrtAussen;
+      const ausgangWeit = nextTurn === 0 ? evoClamp(-qNext * turn, -1, 1) : evoClamp(qNext * nextTurn, -1, 1) * 0.6;
+      lineBonus = 0.91 + 0.105 * innenTreffer + 0.065 * anfahrtAussen + 0.045 * ausgangWeit;
     }
     return baseLim * gripBonus * pacejkaPenalty * lineBonus;
   }
@@ -896,14 +1056,20 @@
 
     const { target, quer } = evoSollTempoUndQuer(genome, evo.tileIndex, evo.tilePhase);
     const err = target - vNorm;
-    const throttle = err > 0.01 ? evoClamp(0.35 + err * 2.4, 0, 1) : 0;
-    const brake = err < -0.01 ? evoClamp(-err * 3.2, 0, 1) : 0;
+    const throttle = err > 0.008 ? evoClamp(0.35 + err * 2.5, 0, 1) : 0;
+    const brake = err < -0.008 ? evoClamp(-err * 4.2, 0, 1) : 0;
     e.update({ steering: quer, throttle, brake, headlights: true }, simDt);
 
     const vNow = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
-    const realMs = Math.max(0.18, vNow * 2.55 * evo.simSpeedMul); // ~2.55 m/s bei Vollgas
+    // Geometrischer Wegvorteil am Scheitel + leichter Scrub-Verlust bei unnoetigem Zickzack auf Geraden
+    const turn = evoTileTurn(curTile);
+    const qPrev = (genome.q[(evo.tileIndex - 1 + n) % n] || 0) * (genome.lineGain || 1);
+    const qCur = (genome.q[evo.tileIndex] || 0) * (genome.lineGain || 1);
+    const apexShort = turn !== 0 ? (1 - 0.045 * evoClamp(qCur * turn, -0.8, 1)) : 1;
+    const scrubSlow = turn === 0 ? (1 - 0.025 * Math.min(1, Math.abs(qCur - qPrev))) : 1;
+    const realMs = Math.max(0.18, vNow * 2.55 * evo.simSpeedMul * scrubSlow); // ~2.55 m/s bei Vollgas
     const ds = realMs * simDt;
-    evo.tilePhase += ds / lenM;
+    evo.tilePhase += ds / Math.max(0.25, lenM * apexShort);
     evo.simS += simDt * 1000;
 
     // Haftungspruefung in Kurven (mit kleinem realistischem Rauschen)
@@ -957,7 +1123,7 @@
     if (evo.engine) {
       // Fliegender Start mit typischem Start/Ziel-Tempo
       const g = evoAktuellesGenom();
-      const v0 = g ? evoClamp(g.v[startIdx] * 0.88, 0.36, 0.92) : 0.55;
+      const v0 = g ? evoClamp(g.v[startIdx] * 0.85, EVO_V_MIN, 0.90) : 0.48;
       evo.engine.state.speedKmh = evo.engine.config.topSpeedKmh * v0;
       evo.engine.state.virtualSpeed = v0;
     }
@@ -1262,8 +1428,35 @@
       for (let j = a; j <= b; j++) seg.push(sx(pts[j]) + ',' + sy(pts[j]));
       if (i === n - 1) seg.push(sx(pts[0]) + ',' + sy(pts[0]));
       const col = evoSpeedColor(genome.v[i] !== undefined ? genome.v[i] : 0.55);
-      svg += '<polyline fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" points="' + seg.join(' ') + '"/>';
-      // Crash-Markierung auf Kachelmitte
+      svg += '<polyline fill="none" stroke="' + col + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" points="' + seg.join(' ') + '"/>';
+    }
+    // Gelernte Ideallinie (Seitenlage q[i]) als feine weisse Spur auf dem Band einzeichnen!
+    const linePts = [];
+    for (let j = 0; j < pts.length; j++) {
+      const pPrev = pts[(j - 1 + pts.length) % pts.length];
+      const pCur = pts[j];
+      const pNext = pts[(j + 1) % pts.length];
+      const tx = pNext.x - pPrev.x, ty = pNext.y - pPrev.y;
+      const tl = Math.hypot(tx, ty) || 1;
+      // Rechts-Normale in SVG-Koordinaten (y nach unten: Rechtskurve -> +y bei +x)
+      const nx = -ty / tl, ny = tx / tl;
+      const tf = (j / pts.length) * n;
+      const ti = Math.floor(tf) % n;
+      const ph = tf - Math.floor(tf);
+      const qA = (genome.q[ti] || 0), qB = (genome.q[(ti + 1) % n] || 0);
+      const qVal = evoClamp((qA + (qB - qA) * ph) * (genome.lineGain || 1), -0.95, 0.95);
+      const lx = (pCur.x * sc + ox) + nx * qVal * 4.5;
+      const ly = (pCur.y * sc + oy) + ny * qVal * 4.5;
+      linePts.push(lx.toFixed(1) + ',' + ly.toFixed(1));
+    }
+    if (linePts.length >= 4) {
+      linePts.push(linePts[0]);
+      svg += '<polyline fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" opacity="0.92" points="' + linePts.join(' ') + '"/>';
+    }
+    // Crash-Markierungen ueber dem Band
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(i * perTile);
+      const b = Math.min(pts.length - 1, Math.ceil((i + 1) * perTile));
       const mid = pts[Math.min(pts.length - 1, Math.floor((a + b) * 0.5))];
       if (evo.crashHeat[i] > 0) {
         svg += '<circle cx="' + sx(mid) + '" cy="' + sy(mid) + '" r="6" fill="var(--bad)" stroke="#fff" stroke-width="1.2"/>';
@@ -1276,7 +1469,7 @@
       const cp = pts[pIdx];
       svg += '<circle cx="' + sx(cp) + '" cy="' + sy(cp) + '" r="5.5" fill="#ffffff" stroke="#0b1220" stroke-width="2"/>';
     }
-    svg += '<text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" fill="var(--muted)" font-size="9.5">Blau = langsam/bremst \u00b7 Gr\u00fcn/Gelb = mittel \u00b7 Rot = Vollgas \u00b7 roter Kreis = Abfl\u00fcge</text>';
+    svg += '<text x="' + (W / 2) + '" y="' + (H - 3) + '" text-anchor="middle" fill="var(--muted)" font-size="9.5">Blau = bremst \u00b7 Gr\u00fcn/Gelb = mittel \u00b7 Rot = Vollgas \u00b7 wei\u00dfe Linie = Seitenlage \u00b7 Kreis = Abfl\u00fcge</text>';
     svg += '</svg>';
     host.innerHTML = svg;
   }

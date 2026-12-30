@@ -715,7 +715,9 @@
     const tank = typeof fuel !== 'undefined' ? Math.max(0, Math.min(100, fuel)) : 100;
     const fuelL = typeof fuelLiters === 'function' ? fuelLiters(tank) : String(Math.round(tank));
     const lc = typeof vfHandling === 'function' && vfHandling() === 'librecorsa';
-    const stf = lc && typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 0, abs: 0 };
+    const stf = lc && typeof vfLcEffektivStufen === 'function'
+      ? vfLcEffektivStufen(typeof vfAutoWahl === 'function' ? vfAutoWahl() : '')
+      : (lc && typeof vfLcStufen === 'function' ? Object.assign({ hatTc: true, hatAbs: true }, vfLcStufen()) : { tc: 0, abs: 0, hatTc: false, hatAbs: false });
     const dyn = (typeof VF !== 'undefined' && VF.dyn) || {};
     const load = Math.max(0, Math.min(1, st.engineLoad || 0));
     const boost = Math.max(0, Math.min(1, load * rpmFrac));

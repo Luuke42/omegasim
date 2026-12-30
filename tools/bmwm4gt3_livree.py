@@ -456,9 +456,9 @@ def _build_r99_plate_99(w_mm=470, h_mm=310):
     # Subtle bottom-left red '24h' corner tab
     d.polygon(P([(12, 240), (96, 240), (84, 298), (12, 298)]), fill=(216, 26, 36, 255))
 
-    f_hdr = _font(int(40 * SS))
-    bb = f_hdr.getbbox("OMEGA OIL")
-    d.text((int(224 * SS) - (bb[2] - bb[0]) // 2 - bb[0], int(46 * SS) - (bb[3] - bb[1]) // 2 - bb[1]), "OMEGA OIL", font=f_hdr, fill=(248, 250, 252, 255))
+    f_hdr = _font(int(36 * SS))
+    bb = f_hdr.getbbox("KRONOS OIL")
+    d.text((int(224 * SS) - (bb[2] - bb[0]) // 2 - bb[0], int(46 * SS) - (bb[3] - bb[1]) // 2 - bb[1]), "KRONOS OIL", font=f_hdr, fill=(248, 250, 252, 255))
 
     f_num = _font_narrow(int(172 * SS))
     bb = f_num.getbbox("99")
@@ -515,7 +515,7 @@ def _build_r99_rocker_bar(w_mm=840, h_mm=100):
         bx = int((278 + k * 24) * SS)
         d.polygon([(bx + int(18 * SS), int(22 * SS)), (bx + int(34 * SS), int(22 * SS)), (bx + int(16 * SS), int(78 * SS)), (bx, int(78 * SS))], fill=col)
     d.text((int(366 * SS), int(16 * SS)), "50", font=f2, fill=(248, 250, 252, 255))
-    d.text((int(468 * SS), int(24 * SS)), "OMEGA SPORT", font=f1, fill=(246, 248, 252, 255))
+    d.text((int(468 * SS), int(24 * SS)), "BAVARIA GT", font=f1, fill=(246, 248, 252, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -541,8 +541,8 @@ def _build_r99_wing_top(w_px=1024, h_px=200):
     for k, col in enumerate([(42, 166, 238, 255), (26, 68, 168, 255), (218, 28, 36, 255)]):
         bx = int((86 + k * 34) * SS)
         d.polygon([(bx + int(32 * SS), int(34 * SS)), (bx + int(56 * SS), int(34 * SS)), (bx + int(24 * SS), int(166 * SS)), (bx, int(166 * SS))], fill=col)
-    f = _font(int(108 * SS))
-    d.text((int(228 * SS), int(36 * SS)), "50  OMEGA", font=f, fill=(248, 250, 252, 255))
+    f = _font(int(104 * SS))
+    d.text((int(224 * SS), int(36 * SS)), "50  KRONOS", font=f, fill=(248, 250, 252, 255))
     return np.asarray(im.resize((w_px, h_px), Image.LANCZOS))
 
 
@@ -1012,7 +1012,7 @@ def build_bmwm4gt3_rowe99(orig_hi, orig_lum, pos_map, nrm_map, part_map, name_to
             lambda: (0.46 - y[door_99]) * (H_p99 / 0.32) + H_p99 * 0.5,
         )
 
-        omega_wh = _build_r99_wordmark("OMEGA", 820, 210, fill=(248, 250, 252, 255), italic=True, font_size=148)
+        omega_wh = _build_r99_wordmark("KRONOS", 820, 210, fill=(248, 250, 252, 255), italic=True, font_size=142)
         H_ow, W_ow = omega_wh.shape[:2]
         door_om = seite & (z > -0.76) & (z < 0.02) & (y > 0.32) & (y < 0.64)
         _blend_plate(
@@ -1021,8 +1021,8 @@ def build_bmwm4gt3_rowe99(orig_hi, orig_lum, pos_map, nrm_map, part_map, name_to
             lambda: (0.48 - y[door_om]) * (H_ow / 0.23) + H_ow * 0.5,
         )
 
-        # 3B) Giant Bold Crimson-Red 'OMEGA' on Pure White Front Nose & Lower Rear Bumper (exact Photos 33959, 33960, 33961!)
-        omega_red = _build_r99_wordmark("OMEGA", 820, 210, fill=(224, 30, 36, 255), italic=True, font_size=152)
+        # 3B) Giant Bold Crimson-Red 'KRONOS' on Pure White Front Nose & Lower Rear Bumper (exact Photos 33959, 33960, 33961!)
+        omega_red = _build_r99_wordmark("KRONOS", 820, 210, fill=(224, 30, 36, 255), italic=True, font_size=146)
         H_or, W_or = omega_red.shape[:2]
         nose_red_m = is_body & (ny > 0.28) & (z > 1.80) & (z < 2.30) & (ax < 0.56)
         _blend_plate(c, nose_red_m, omega_red, lambda: x[nose_red_m] * (W_or / 0.96) + W_or * 0.5, lambda: (z[nose_red_m] - 2.06) * (H_or / 0.28) + H_or * 0.5)
@@ -1100,7 +1100,7 @@ def build_bmwm4gt3_all():
             },
             {
                 "id": "rowe99",
-                "name": "Omega #99 (Gelb / Silber)",
+                "name": "Kronos #99 (Gelb / Silber)",
                 "tex": "bmwm4gt3_livree_rowe99.webp",
                 "vorschau": "vorschau_rowe99.webp",
             },

@@ -356,10 +356,15 @@
     if (tc !== K.tc) { K.tc = tc; sag({ tc }); }
     const laut = extrasOn ? knallVolume * (K.fern ? 0.8 : 1) : 0;
     if (laut !== K.knallLaut) { K.knallLaut = laut; sag({ knallLaut: laut }); }
-    // ANFAHREN: im ersten Gang schleift die Kupplung, bis das Auto die Drehzahl eingeholt hat. Die Physik rechnet dort die
-    // Drehzahl aus dem Tempo, der Motor broellte also bei Vollgas im Leerlauf los. Nur der Ton, nicht die Anzeige.
-    const schleift = gang === 0 && st.driveMode !== 'neutral' && st.driveMode !== 'reverse' && l > 0.3 && !st.isShifting;
-    K.schleif += ((schleift ? 0.38 * l : 0) - K.schleif) * (1 - Math.exp(-dt / 0.11));
+    // ANFAHREN: im ersten Gang schleift die Kupplung sanft, bis das Auto die Drehzahl eingeholt hat.
+    // v2.1.39: Simulation (LibreCorsa, st.lcAutoId) rechnet die Kupplung bereits physikalisch selbst - hier nicht
+    // noch einmal kuenstlich anheben. Fuer 40-physics (Hybrid-Echt/echtes Auto) sanfteres Niveau (0,16 statt 0,38,
+    // 220 ms statt 110 ms), damit der Klang beim Anfahren nicht schrill oben kleben bleibt, sondern natuerlich hochzieht.
+    const lcKupplung = !!(st && st.lcAutoId);
+    const vAbsKmh = st && Number.isFinite(st.speedKmh) ? Math.abs(st.speedKmh) : null;
+    const tempoFade = vAbsKmh === null ? 1 : Math.max(0, Math.min(1, (42 - vAbsKmh) / 28));
+    const schleift = !lcKupplung && gang === 0 && st.driveMode !== 'neutral' && st.driveMode !== 'reverse' && l > 0.25 && !st.isShifting && tempoFade > 0.01;
+    K.schleif += ((schleift ? 0.16 * l * tempoFade : 0) - K.schleif) * (1 - Math.exp(-dt / 0.22));
     if (Number.isFinite(rpm)) rpm = Math.max(rpm, P.min + K.schleif * (P.max - P.min));
     if (wach) {
       const r = Number.isFinite(rpm) ? Math.max(P.min * 0.7, Math.min(P.max * 1.06, rpm)) * (Number.isFinite(dop) ? dop : 1) : P.min;

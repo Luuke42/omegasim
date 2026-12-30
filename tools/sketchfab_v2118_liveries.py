@@ -344,21 +344,21 @@ def _plate_apex_tab(w=220, h=76, style="red"):
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
-def _plate_omega_mark(w=180, h=180, fg=(228, 246, 20, 255), bg=(0, 0, 0, 0)):
+def _plate_endplate_mark(glyph="D", w=180, h=180, fg=(228, 246, 20, 255), bg=(0, 0, 0, 0)):
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), bg)
     d = ImageDraw.Draw(im)
-    _text_centered(d, (0, 0, W, H), "Ω", _font(int(142 * SS), "bold"), fg)
+    _text_centered(d, (0, 0, W, H), glyph, _font(int(138 * SS), "italic"), fg)
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
 # ---------------------------------------------------------------------------
-# 1. ASTON MARTIN VANTAGE GTE — OMEGA #28 (MINT / WEISS)
+# 1. ARCHER V8 GTE (vantagegte) — DURAMEX #28 (MINT / WEISS)
 # ---------------------------------------------------------------------------
 
 def _plate_vantage_n24_28(w=400, h=320):
-    """Slanted crimson-framed N24h #28 door/hood plate (OMEGA OIL / 28 / 24H)."""
+    """Slanted crimson-framed N24h #28 door/hood plate (SOLANGOL 24H / 28)."""
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -373,7 +373,7 @@ def _plate_vantage_n24_28(w=400, h=320):
     top_h = int(76 * SS)
     t_poly = [(sh + 6, 14), (W - 16, 14), (W - 16 - int(sh * top_h / H), 14 + top_h), (sh + 6 - int(sh * top_h / H), 14 + top_h)]
     d.polygon(t_poly, fill=(212, 28, 36, 255))
-    _text_centered(d, (int(sh * 0.7), 16, W - int(sh * 0.5), 14 + top_h), "OMEGA 24H", _font(int(36 * SS), "italic"), (250, 250, 252, 255))
+    _text_centered(d, (int(sh * 0.7), 16, W - int(sh * 0.5), 14 + top_h), "SOLANGOL 24H", _font(int(30 * SS), "italic"), (250, 250, 252, 255))
     _text_centered(d, (int(28 * SS), 14 + top_h, W - int(28 * SS), H - int(20 * SS)), "28", _font(int(172 * SS), "narrow"), (18, 22, 28, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
@@ -429,14 +429,14 @@ def build_vantagegte():
     # Thin white edge stripe along bottom of carbon rocker
     c[(y >= 0.10) & (y <= 0.14) & (z > -1.20) & (z < 1.20) & (ax > 0.85)] = WHITE
 
-    # 3. Decals — 100% trademark-free!
+    # 3. Decals — 100% trademark-free & unique sponsor identity (DURAMEX / PRO RACE / SOLANGOL)!
     pl_28 = _plate_vantage_n24_28()
-    pl_omega_w = _plate_text("OMEGA", w=700, h=170, fg=(248, 250, 252, 255), kind="italic", size=128)
-    pl_web_w = _plate_text("omegasim.de", w=520, h=96, fg=(244, 248, 246, 255), kind="bold", size=58)
-    pl_rocker = _plate_text("OMEGA RACING", w=680, h=110, fg=(246, 250, 248, 255), kind="italic", size=68)
+    pl_omega_w = _plate_text("DURAMEX", w=740, h=170, fg=(248, 250, 252, 255), kind="italic", size=114)
+    pl_web_w = _plate_text("duramex-tech.eu", w=560, h=96, fg=(244, 248, 246, 255), kind="bold", size=52)
+    pl_rocker = _plate_text("PRO RACE TEAM", w=680, h=110, fg=(246, 250, 248, 255), kind="italic", size=66)
     pl_apex = _plate_apex_tab(style="white")
     pl_fran = _plate_franelli_tab(style="clean")
-    pl_om_sym = _plate_omega_mark(fg=(246, 250, 248, 255))
+    pl_om_sym = _plate_endplate_mark("D", fg=(246, 250, 248, 255))
 
     # Doors (L & R): #28 forward, OMEGA behind it, omegasim.de above, OMEGA RACING on rocker!
     _blend_both_sides(c, x, y, z, nx, ny, nz, pl_28, z0=0.04, z1=0.62, y0=0.32, y1=0.72)
@@ -468,7 +468,7 @@ def build_vantagegte():
         os.path.join(cdir, out_fn), "WEBP", quality=90, method=5
     )
     _update_auto_livree(cdir, paint_tex, [
-        {"id": "omega28", "name": "Omega #28 (Mint / Weiß)", "tex": out_fn, "vorschau": "vorschau.webp"}
+        {"id": "omega28", "name": "Duramex #28 (Mint / Weiß)", "tex": out_fn, "vorschau": "vorschau.webp"}
     ])
     print(f"  [OK] vantagegte -> {out_fn}", flush=True)
 
@@ -486,7 +486,7 @@ def _plate_gtmasters_13(w=360, h=360):
     d.rectangle([4, 4, W - 4, H - 4], fill=(248, 250, 252, 255), outline=(22, 26, 34, 255), width=8)
     # Green top band
     d.rectangle([10, 10, W - 10, int(92 * SS)], fill=(14, 146, 86, 255))
-    _text_centered(d, (10, 10, W - 10, int(92 * SS)), "OMEGA", _font(int(56 * SS), "bold"), (248, 250, 252, 255))
+    _text_centered(d, (10, 10, W - 10, int(92 * SS)), "ALDER", _font(int(56 * SS), "bold"), (248, 250, 252, 255))
     # Yellow bottom band
     d.rectangle([10, H - int(84 * SS), W - 10, H - 10], fill=(246, 204, 16, 255))
     _text_centered(d, (10, H - int(84 * SS), W - 10, H - 10), "GT3", _font(int(52 * SS), "bold"), (18, 22, 28, 255))
@@ -496,12 +496,12 @@ def _plate_gtmasters_13(w=360, h=360):
 
 
 def _plate_omg_engineering(w=720, h=360, fg=(18, 66, 198, 255), box_bg=(16, 48, 148, 255), box_fg=(248, 250, 252, 255)):
-    """Signature bold serif 'OMG' + boxed 'ENGINEERING' matching the #13 Corvette visual balance (100% trademark-free!)."""
+    """Signature bold serif 'ktv' + boxed 'ENGINEERING' matching the #13 Vulture C7 visual balance (100% trademark-free!)."""
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    _text_centered(d, (0, int(8 * SS), W, int(252 * SS)), "omg", _font(int(218 * SS), "serif"), fg)
+    _text_centered(d, (0, int(8 * SS), W, int(252 * SS)), "ktv", _font(int(228 * SS), "serif"), fg)
     d.rectangle([int(42 * SS), int(260 * SS), W - int(42 * SS), int(336 * SS)], fill=box_bg)
     _text_centered(d, (int(42 * SS), int(260 * SS), W - int(42 * SS), int(336 * SS)), "ENGINEERING", _font(int(54 * SS), "bold"), box_fg)
     return np.asarray(im.resize((w, h), Image.LANCZOS))
@@ -642,25 +642,25 @@ def _plate_c7_flames_hood(w=1000, h=900):
     for cx, yt, hw, wv in ((310, 540, 44, 16), (500, 600, 56, -12), (690, 540, 44, -16)):
         d.polygon(_v_tongue(cx, 260, yt, hw, wv), fill=(246, 134, 22, 175))
 
-    # Crisp dark 'OMEGA' + 'GROUP' across yellow hood (replacing FUJIMAKI GROUP)
-    _text_centered(d, (int(160 * SS), int(230 * SS), int(840 * SS), int(360 * SS)),
-                   "OMEGA", _font(int(108 * SS), "italic"), (20, 22, 28, 255))
+    # Crisp dark 'FUJIYAMA' + 'GROUP' across yellow hood
+    _text_centered(d, (int(120 * SS), int(230 * SS), int(880 * SS), int(360 * SS)),
+                   "FUJIYAMA", _font(int(92 * SS), "italic"), (20, 22, 28, 255))
     _text_centered(d, (int(280 * SS), int(362 * SS), int(720 * SS), int(422 * SS)),
                    "GROUP", _font(int(48 * SS), "bold"), (20, 22, 28, 255))
-    # Crisp white 'OMEGA CORSA' below on red nose
-    _text_centered(d, (int(240 * SS), int(530 * SS), int(760 * SS), int(610 * SS)),
-                   "OMEGA CORSA", _font(int(52 * SS), "italic"), (248, 250, 252, 255),
+    # Crisp white 'VULTURE CORSA' below on red nose
+    _text_centered(d, (int(220 * SS), int(530 * SS), int(780 * SS), int(610 * SS)),
+                   "VULTURE CORSA", _font(int(48 * SS), "italic"), (248, 250, 252, 255),
                    stroke_width=int(3 * SS), stroke_fill=(140, 18, 16, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
 def _plate_flammen9_door_logo(w=620, h=220):
-    """Bold stacked motorsport door graphic: 'OMEGA / APEX GT' (replacing TRANSFORMERS / BINGO)."""
+    """Bold stacked motorsport door graphic: 'VULTURE / APEX GT'."""
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    _text_centered(d, (0, int(8 * SS), W, int(118 * SS)), "OMEGA", _font(int(92 * SS), "narrow"),
+    _text_centered(d, (0, int(8 * SS), W, int(118 * SS)), "VULTURE", _font(int(86 * SS), "narrow"),
                    (16, 20, 28, 255), stroke_width=int(6 * SS), stroke_fill=(252, 214, 28, 255))
     _text_centered(d, (0, int(118 * SS), W, int(208 * SS)), "APEX GT", _font(int(72 * SS), "italic"),
                    (248, 250, 252, 255), stroke_width=int(6 * SS), stroke_fill=(18, 38, 128, 255))
@@ -726,15 +726,15 @@ def build_corvettec7():
     rocker_m = (y < 0.22) & (z > -1.05) & (z < 0.95) & (ax > 0.78)
     c[rocker_m] = DARK
 
-    # Decals for #13
+    # Decals for #13 (KTV ENGINEERING / VULTURE — zero Omega spam!)
     pl_13 = _plate_gtmasters_13()
     pl_omg_b = _plate_omg_engineering(fg=(18, 66, 198, 255), box_bg=(16, 48, 148, 255), box_fg=(248, 250, 252, 255))
     pl_omg_w = _plate_omg_engineering(fg=(248, 250, 254, 255), box_bg=(248, 250, 254, 255), box_fg=(18, 66, 198, 255))
     pl_roof13 = _plate_roof_13()
-    pl_eu = _plate_text("OMEGA EUROPE", w=600, h=100, fg=(244, 248, 252, 255), kind="italic", size=62)
-    pl_mot = _plate_text("OMEGA motorsport", w=460, h=96, fg=(214, 28, 34, 255), bg=(248, 250, 252, 255), kind="italic", size=44)
+    pl_eu = _plate_text("VALENTI EUROPE", w=600, h=100, fg=(244, 248, 252, 255), kind="italic", size=58)
+    pl_mot = _plate_text("VULTURE racing", w=460, h=96, fg=(214, 28, 34, 255), bg=(248, 250, 252, 255), kind="italic", size=44)
     pl_fran = _plate_franelli_tab(style="yellow")
-    pl_rear_w = _plate_text("OMEGASIM", w=560, h=120, fg=(248, 250, 252, 255), kind="bold", size=84)
+    pl_rear_w = _plate_text("VULTURE", w=560, h=120, fg=(248, 250, 252, 255), kind="italic", size=88)
 
     # Doors (L & R): #13 forward, giant blue serif omg ENGINEERING behind!
     _blend_both_sides(c, x, y, z, nx, ny, nz, pl_13, z0=0.22, z1=0.66, y0=0.30, y1=0.72)
@@ -797,13 +797,13 @@ def build_corvettec7():
     pl_9 = _plate_white_9()
     pl_door9 = _plate_flammen9_door_logo()
     pl_apex_r = _plate_apex_tab(style="white")
-    pl_roof9 = _plate_text("OMEGA CUP", w=600, h=140, fg=(22, 26, 36, 255), kind="italic", size=88)
+    pl_roof9 = _plate_text("GT3 ASIA CUP", w=600, h=140, fg=(22, 26, 36, 255), kind="italic", size=78)
 
     _blend_both_sides(c9, x, y, z, nx, ny, nz, pl_9, z0=0.22, z1=0.52, y0=0.38, y1=0.64)
     _blend_both_sides(c9, x, y, z, nx, ny, nz, pl_door9, z0=-0.62, z1=0.18, y0=0.36, y1=0.68)
     _blend_both_sides(c9, x, y, z, nx, ny, nz, pl_apex_r, z0=-0.22, z1=0.32, y0=0.14, y1=0.24)
     _blend_top_from_front(c9, x, y, z, ny, pl_roof9, x0=-0.46, x1=0.46, z_back=-0.48, z_front=0.05, y_min=0.96)
-    _blend_top_from_front(c9, x, y, z, ny, _plate_text("OMEGASIM", w=340, h=90, fg=(248, 250, 252, 255), bg=(20, 24, 34, 255), kind="italic", size=48),
+    _blend_top_from_front(c9, x, y, z, ny, _plate_text("VALENTI", w=340, h=90, fg=(248, 250, 252, 255), bg=(20, 24, 34, 255), kind="italic", size=50),
                           x0=-0.24, x1=0.24, z_back=1.88, z_front=2.06, y_min=0.36)
 
     canvas9[valid] = c9
@@ -814,33 +814,33 @@ def build_corvettec7():
     )
 
     _update_auto_livree(cdir, paint_tex, [
-        {"id": "omega13", "name": "Omega #13 (Blau / Türkis)", "tex": fn_13, "vorschau": "vorschau.webp"},
-        {"id": "flammen9", "name": "Omega #9 (Flammen)", "tex": fn_9, "vorschau": "vorschau_flammen9.webp"},
+        {"id": "omega13", "name": "KTV #13 (Blau / Türkis)", "tex": fn_13, "vorschau": "vorschau.webp"},
+        {"id": "flammen9", "name": "Flammen #9 (Rot / Blau)", "tex": fn_9, "vorschau": "vorschau_flammen9.webp"},
     ])
     print(f"  [OK] corvettec7 -> {fn_13} & {fn_9}", flush=True)
 
 
 # ---------------------------------------------------------------------------
-# 3. AUDI R8 LMS GT3 — OMEGA #6 (BLAU / WEISS)
+# 3. VEKTOR R8 GT3 (audir8lms) — VEKTOR SPORT #6 (BLAU / WEISS)
 # ---------------------------------------------------------------------------
 
 def _plate_supergt_6(w=340, h=380):
-    """Super GT #6 yellow numberplate (OMEGA top / big bold '6' / white bottom 'omegasim.de')."""
+    """Super GT #6 yellow numberplate (SUPER GT top / big bold '6' / white bottom 'vektor-gt.jp')."""
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), (250, 206, 18, 255))
     d = ImageDraw.Draw(im)
     d.rectangle([4, 4, W - 4, H - 4], fill=(250, 206, 18, 255), outline=(22, 24, 30, 255), width=8)
     d.rectangle([10, 10, W - 10, int(68 * SS)], fill=(232, 140, 14, 255))
-    _text_centered(d, (10, 10, W - 10, int(68 * SS)), "OMEGA GT", _font(int(36 * SS), "bold"), (248, 250, 252, 255))
+    _text_centered(d, (10, 10, W - 10, int(68 * SS)), "SUPER GT", _font(int(36 * SS), "bold"), (248, 250, 252, 255))
     d.rectangle([10, H - int(96 * SS), W - 10, H - 10], fill=(248, 250, 252, 255))
-    _text_centered(d, (10, H - int(96 * SS), W - 10, H - 10), "omegasim.de", _font(int(34 * SS), "bold"), (18, 86, 178, 255))
+    _text_centered(d, (10, H - int(96 * SS), W - 10, H - 10), "vektor-gt.jp", _font(int(34 * SS), "bold"), (18, 86, 178, 255))
     _text_centered(d, (10, int(72 * SS), W - 10, H - int(98 * SS)), "6", _font(int(190 * SS), "bold"), (18, 20, 26, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
 def _plate_omega_sport_red(w=860, h=190):
-    """Signature crimson slanted parallelogram + bold crimson 'Omega Sport' (exact #6 Super GT visual weight!)."""
+    """Signature crimson slanted parallelogram + bold crimson 'Vektor Sport' (exact #6 Super GT visual weight!)."""
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -850,7 +850,7 @@ def _plate_omega_sport_red(w=860, h=190):
                (int(150 * SS), int(38 * SS)), (int(106 * SS), int(152 * SS))],
               fill=(218, 24, 34, 255))
     _text_centered(d, (int(164 * SS), int(14 * SS), W - int(12 * SS), H - int(14 * SS)),
-                   "Omega Sport", _font(int(102 * SS), "bold"), (218, 24, 34, 255))
+                   "Vektor Sport", _font(int(100 * SS), "bold"), (218, 24, 34, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
@@ -896,15 +896,15 @@ def build_audir8lms():
     rocker = (y < 0.22) & (z > -1.25) & (z < 1.25)
     c[rocker] = _carbon_weave(x[rocker], z[rocker], CARBON)
 
-    # Decals — 100% trademark-free!
+    # Decals — 100% trademark-free (Vektor Sport / zalder / APEX / FRANELLI)!
     pl_6 = _plate_supergt_6()
     pl_os = _plate_omega_sport_red()
     pl_os_rear = _plate_omega_sport_red(w=520, h=110)
-    pl_web_w = _plate_text("omegasim", w=520, h=120, fg=(248, 250, 254, 255), kind="italic", size=88)
+    pl_web_w = _plate_text("zalder", w=520, h=120, fg=(248, 250, 254, 255), kind="italic", size=92)
     pl_apex = _plate_apex_tab(style="red")
     pl_fran = _plate_franelli_tab(style="black_red")
-    pl_gt_tag = _plate_text("OMEGA GT", w=420, h=100, fg=(20, 24, 34, 255), kind="bold", size=64)
-    pl_sun = _plate_text("OMEGA SPORT", w=600, h=110, fg=(20, 22, 26, 255), kind="bold", size=68)
+    pl_gt_tag = _plate_text("SUPER GT", w=420, h=100, fg=(20, 24, 34, 255), kind="bold", size=64)
+    pl_sun = _plate_text("VEKTOR SPORT", w=600, h=110, fg=(20, 22, 26, 255), kind="bold", size=64)
 
     # Doors (L & R): Yellow #6 forward, bold crimson parallelogram + 'Omega Sport' across door, white 'omegasim' below,
     # red APEX behind fuel cap on white rear-quarter sash, black/red FRANELLI on lower rocker!
@@ -931,17 +931,17 @@ def build_audir8lms():
         os.path.join(cdir, fn_6), "WEBP", quality=90, method=5
     )
     _update_auto_livree(cdir, paint_tex, [
-        {"id": "omega6", "name": "Omega #6 (Blau / Weiß)", "tex": fn_6, "vorschau": "vorschau.webp"}
+        {"id": "omega6", "name": "Vektor Sport #6 (Blau / Weiß)", "tex": fn_6, "vorschau": "vorschau.webp"}
     ])
     print(f"  [OK] audir8lms -> {fn_6}", flush=True)
 
 
 # ---------------------------------------------------------------------------
-# 4. LAMBORGHINI HURACAN GT3 — OMEGA #786 (NEONGELB / CARBON)
+# 4. TORERO V10 GT3 (huracangt3) — RENZETTI #786 (NEONGELB / CARBON)
 # ---------------------------------------------------------------------------
 
 def _plate_n24_786(w=360, h=380):
-    """N24h #786 door/hood plate: blue/yellow 'APEX OIL' top, tall black '786', emerald 'OMEGA' bottom."""
+    """N24h #786 door/hood plate: blue/yellow 'APEX OIL' top, tall black '786', emerald 'SOLANGOL' bottom."""
     SS = 2
     W, H = w * SS, h * SS
     im = Image.new("RGBA", (W, H), (248, 250, 252, 255))
@@ -950,9 +950,9 @@ def _plate_n24_786(w=360, h=380):
     # Top blue band with acid-yellow text
     d.rectangle([10, 10, W - 10, int(74 * SS)], fill=(20, 48, 124, 255))
     _text_centered(d, (10, 10, W - 10, int(74 * SS)), "APEX OIL", _font(int(42 * SS), "italic"), (246, 228, 34, 255))
-    # Bottom emerald green band with white OMEGA
+    # Bottom emerald green band with white SOLANGOL
     d.rectangle([10, H - int(84 * SS), W - 10, H - 10], fill=(16, 148, 78, 255))
-    _text_centered(d, (10, H - int(84 * SS), W - 10, H - 10), "OMEGA", _font(int(48 * SS), "bold"), (248, 250, 252, 255))
+    _text_centered(d, (10, H - int(84 * SS), W - 10, H - 10), "SOLANGOL", _font(int(40 * SS), "bold"), (248, 250, 252, 255))
     # Big condensed 786
     _text_centered(d, (10, int(76 * SS), W - 10, H - int(88 * SS)), "786", _font(int(172 * SS), "narrow"), (16, 20, 26, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
@@ -1012,24 +1012,24 @@ def build_huracangt3():
     line_front = (z > 1.38) & (z < 2.05) & (ax > 0.40) & (np.abs(y - (0.20 + (2.05 - z) * 0.26)) < 0.014)
     c[line_door_top | line_door_bot | line_front] = BLACK
 
-    # Decals — 100% trademark-free!
+    # Decals — 100% trademark-free & unique sponsor identity (RENZETTI / TEAM TORERO / VTRONIX 360°)!
     pl_786 = _plate_n24_786()
-    pl_omega_blk = _plate_text("O M E G A", w=780, h=140, fg=(14, 16, 20, 255), kind="clean", size=92)
-    pl_omega_yel = _plate_text("O M E G A", w=820, h=150, fg=(232, 250, 24, 255), kind="clean", size=98)
+    pl_omega_blk = _plate_text("RENZETTI", w=740, h=140, fg=(14, 16, 20, 255), kind="clean", size=92)
+    pl_omega_yel = _plate_text("R E N Z E T T I", w=880, h=150, fg=(232, 250, 24, 255), kind="clean", size=86)
     pl_786_out = _plate_text("786", w=360, h=190, fg=(22, 24, 28, 255), kind="italic", size=144,
                              stroke=7, stroke_fill=(232, 250, 24, 255))
-    pl_roof_team = _plate_text("TEAM OMEGA", w=620, h=150, fg=(22, 24, 28, 255), kind="italic", size=84,
+    pl_roof_team = _plate_text("TEAM TORERO", w=640, h=150, fg=(22, 24, 28, 255), kind="italic", size=80,
                                stroke=5, stroke_fill=(232, 250, 24, 255))
-    pl_roof_web = _plate_text("omegasim.de", w=520, h=86, fg=(238, 244, 248, 255), kind="bold", size=48)
+    pl_roof_web = _plate_text("renzetti-gt.de", w=520, h=86, fg=(238, 244, 248, 255), kind="bold", size=48)
     pl_apex = _plate_apex_tab(style="white")
     pl_fran = _plate_franelli_tab(style="clean")
-    pl_nose_tag = _plate_text("OMEGASIM 360°", w=580, h=110, fg=(16, 18, 22, 255), kind="italic", size=62)
-    pl_om_blk = _plate_omega_mark(fg=(14, 16, 20, 255))
+    pl_nose_tag = _plate_text("VTRONIX 360°", w=580, h=110, fg=(16, 18, 22, 255), kind="italic", size=64)
+    pl_om_blk = _plate_endplate_mark("R", fg=(14, 16, 20, 255))
 
-    # Doors (L & R): #786 forward, sleek spaced matte-black 'O M E G A' across door, cyan FRANELLI over front arch,
+    # Doors (L & R): #786 forward, sleek matte-black 'RENZETTI' cleanly inside yellow door (clear of side intake!), cyan FRANELLI over front arch,
     # white/black APEX/// on front fender corner!
     _blend_both_sides(c, x, y, z, nx, ny, nz, pl_786, z0=0.22, z1=0.66, y0=0.26, y1=0.64)
-    _blend_both_sides(c, x, y, z, nx, ny, nz, pl_omega_blk, z0=-0.68, z1=0.20, y0=0.35, y1=0.56)
+    _blend_both_sides(c, x, y, z, nx, ny, nz, pl_omega_blk, z0=-0.42, z1=0.19, y0=0.36, y1=0.55)
     _blend_both_sides(c, x, y, z, nx, ny, nz, pl_fran, z0=0.92, z1=1.42, y0=0.62, y1=0.74)
     _blend_both_sides(c, x, y, z, nx, ny, nz, pl_apex, z0=1.52, z1=1.88, y0=0.36, y1=0.49)
 
@@ -1058,7 +1058,7 @@ def build_huracangt3():
         os.path.join(cdir, fn_786), "WEBP", quality=90, method=5
     )
     _update_auto_livree(cdir, paint_tex, [
-        {"id": "omega786", "name": "Omega #786 (Neongelb / Carbon)", "tex": fn_786, "vorschau": "vorschau.webp"}
+        {"id": "omega786", "name": "Renzetti #786 (Neongelb / Carbon)", "tex": fn_786, "vorschau": "vorschau.webp"}
     ])
     print(f"  [OK] huracangt3 -> {fn_786}", flush=True)
 

@@ -1,205 +1,382 @@
 {
- "name": "Subaru Impreza 555 WRC (1998)",
- "kennung": "rally_impreza",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 4261,
- "indizes": 13770,
- "indexAb": 136352,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.548,
-    0.568,
-    1.964,
-    0.102
-   ],
-   [
-    -0.548,
-    0.568,
-    1.964,
-    0.102
-   ]
+  "name": "Hokuto 555 WRC (1998)",
+  "kennung": "rally_impreza",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 7085,
+  "indizes": 27666,
+  "indexAb": 226720,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.548,
+        0.568,
+        1.964,
+        0.102
+      ],
+      [
+        -0.548,
+        0.568,
+        1.964,
+        0.102
+      ]
+    ],
+    "rueck": [
+      [
+        0.553,
+        0.683,
+        -2.024,
+        0.12
+      ],
+      [
+        -0.553,
+        0.683,
+        -2.024,
+        0.12
+      ]
+    ],
+    "brems": [
+      [
+        0.553,
+        0.683,
+        -2.024,
+        0.138
+      ],
+      [
+        -0.553,
+        0.683,
+        -2.024,
+        0.138
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.94,
+    "hoch": 1.08
+  },
+  "physik": {
+    "masse": 1230.0,
+    "schwerpunktHoehe": 0.48,
+    "radstand": 2.4314,
+    "a": 1.1671,
+    "b": 1.2643,
+    "vorderachse": 1.2157,
+    "hinterachse": -1.2157,
+    "laenge": 4.206,
+    "breite": 1.736,
+    "hoehe": 1.214,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.73,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3245,
+        "breite": 0.2585,
+        "spur": 1.5129,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3245,
+        "breite": 0.2585,
+        "spur": 1.5129,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 1082.4
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Legendärer 555-Boxer-Allrad mit tiefem Schwerpunkt und satten Drifts",
+      "en": "Iconic 555 boxer AWD with low CG and effortless long drifts",
+      "es": "Icónico bóxer AWD 555 de centro de gravedad bajo"
+    },
+    "motor": {
+      "de": "2,0 l F4 Boxer Turbo (ca. 320 PS)",
+      "en": "2.0 L Flat-4 Turbo (~320 hp)",
+      "es": "2,0 L Bóxer 4 Turbo (~320 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "alettone_geo",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 319,
+      "index0": 0,
+      "indizes": 888
+    },
+    {
+      "name": "Subaru Impreza",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 319,
+      "ecken": 2360,
+      "index0": 888,
+      "indizes": 7098
+    },
+    {
+      "name": "L_front_wheel_geo #370487.002_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2679,
+      "ecken": 472,
+      "index0": 7986,
+      "indizes": 1200,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370487.001_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 3151,
+      "ecken": 472,
+      "index0": 9186,
+      "indizes": 1200,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 3623,
+      "ecken": 312,
+      "index0": 10386,
+      "indizes": 1656
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 3935,
+      "ecken": 326,
+      "index0": 12042,
+      "indizes": 1728
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4261,
+      "index0": 13770,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5001,
+      "index0": 17082,
+      "indizes": 3636,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 672
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5673,
+      "index0": 20718,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 6413,
+      "index0": 24030,
+      "indizes": 3636,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 672
+    }
   ],
-  "rueck": [
-   [
-    0.553,
-    0.683,
-    -2.024,
-    0.12
-   ],
-   [
-    -0.553,
-    0.683,
-    -2.024,
-    0.12
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3126,
+    1.0452,
+    0.1626
   ],
-  "brems": [
-   [
-    0.553,
-    0.683,
-    -2.024,
-    0.138
-   ],
-   [
-    -0.553,
-    0.683,
-    -2.024,
-    0.138
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.94,
-  "hoch": 1.08
- },
- "physik": {
-  "masse": 1230.0,
-  "schwerpunktHoehe": 0.48,
-  "radstand": 2.4314,
-  "a": 1.1671,
-  "b": 1.2643,
-  "vorderachse": 1.2157,
-  "hinterachse": -1.2157,
-  "laenge": 4.206,
-  "breite": 1.736,
-  "hoehe": 1.214,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.73,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3245,
-    "breite": 0.2585,
-    "spur": 1.5129,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3245,
-    "breite": 0.2585,
-    "spur": 1.5129,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 4.9,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 1082.4
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Legendärer 555-Boxer-Allrad mit tiefem Schwerpunkt und satten Drifts",
-   "en": "Iconic 555 boxer AWD with low CG and effortless long drifts",
-   "es": "Icónico bóxer AWD 555 de centro de gravedad bajo"
-  },
-  "motor": {
-   "de": "2,0 l F4 Boxer Turbo (ca. 320 PS)",
-   "en": "2.0 L Flat-4 Turbo (~320 hp)",
-   "es": "2,0 L Bóxer 4 Turbo (~320 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.5363,
+    "glasY": [
+      1.035916,
+      -0.567142,
+      -0.03396,
+      -0.230277,
+      0.002928,
+      0.109119
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.333,
+          0.7827,
+          0.9193
+        ],
+        "gelenk": [
+          0.0731,
+          0.8272,
+          0.925
+        ],
+        "unten": [
+          0.3214,
+          0.8086,
+          0.8935
+        ],
+        "oben": [
+          -0.1754,
+          0.7951,
+          0.9424
+        ],
+        "achse": [
+          0.0683,
+          0.8581,
+          0.5089
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3214,
+            0.8086,
+            0.8935
+          ],
+          [
+            0.1971,
+            0.8151,
+            0.9057
+          ],
+          [
+            0.0727,
+            0.8154,
+            0.918
+          ],
+          [
+            -0.0516,
+            0.8087,
+            0.9302
+          ],
+          [
+            -0.1754,
+            0.7951,
+            0.9424
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0128,
+          0.8044,
+          0.9232
+        ],
+        "gelenk": [
+          -0.2587,
+          0.8467,
+          0.869
+        ],
+        "unten": [
+          -0.035,
+          0.8292,
+          0.8963
+        ],
+        "oben": [
+          -0.4795,
+          0.8228,
+          0.8279
+        ],
+        "achse": [
+          -0.0545,
+          0.8596,
+          0.5081
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.035,
+            0.8292,
+            0.8963
+          ],
+          [
+            -0.1461,
+            0.8347,
+            0.8792
+          ],
+          [
+            -0.2574,
+            0.8349,
+            0.8621
+          ],
+          [
+            -0.3685,
+            0.8306,
+            0.845
+          ],
+          [
+            -0.4795,
+            0.8228,
+            0.8279
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "alettone_geo",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 319,
-   "index0": 0,
-   "indizes": 888
-  },
-  {
-   "name": "Subaru Impreza",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 319,
-   "ecken": 2360,
-   "index0": 888,
-   "indizes": 7098
-  },
-  {
-   "name": "L_front_wheel_geo #370487.002_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2679,
-   "ecken": 472,
-   "index0": 7986,
-   "indizes": 1200,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370487.001_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 3151,
-   "ecken": 472,
-   "index0": 9186,
-   "indizes": 1200,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 3623,
-   "ecken": 312,
-   "index0": 10386,
-   "indizes": 1656
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 3935,
-   "ecken": 326,
-   "index0": 12042,
-   "indizes": 1728
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3126,
-  1.0452,
-  0.1626
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 4.9,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

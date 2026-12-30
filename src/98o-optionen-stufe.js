@@ -33,7 +33,7 @@
   const OPT_NUR_ECHT = ['setting-ontrack', 'setting-battery-comp', 'setting-battery-ref', 'setting-announce-battery', 'setting-announce-battery-crit', 'pit-trigger'];
   // Regler ohne sinnvolle Werkseinstellung (kein Punkt, kein Zuruecksetzen).
   const OPT_OHNE_WERK = ['setting-sprache', 'setting-announce-stand-browser-voice', 'setting-announce-stand-browser-voice-key', 'ghost-motor', 'mw-cyl',
-    'sess-plot-pick', 'race-wx-seed', 'sim-ghosts', 'sim-laps', 'sim-fast'];
+    'sess-plot-pick', 'race-wx-seed', 'sim-ghosts', 'sim-laps', 'sim-fast', 'ghost-verhalten'];
   // Seiten mit Zuruecksetzen-Knopf.
   const OPT_SEITEN = ['sub-opt-general', 'sub-opt-feel', 'sub-opt-sound', 'sub-opt-ansagen', 'sub-opt-vibration', 'sub-opt-ghosts', 'sub-opt-npcbox', 'sub-opt-safetycar', 'tab-control'];   // v1.8.105: NPC-Boxenstopp
 
@@ -153,6 +153,7 @@
       if (!el || OPT_OHNE_WERK.includes(el.id) || !optAbweichend(el)) return;
       if (presetSet(el.id, optWerk(el))) n++;
     });
+    if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
     optGeaendertMarkieren(s);
     return n;
   }
@@ -177,7 +178,7 @@
       text: 'Für mehrere Spieler: Arcade-Fahrgefühl, kein Schaden, kurze Rennen (5 Runden), Rennstand-Ansagen und Ambiente an.',
       v: { 'setting-crash-schaden': false, 'race-mode': 'laps', 'race-limit': 5, 'setting-announce-stand': true, 'amb-enable': true, 'setting-autoshift': true } },
     simulation: { name: 'Simulation', fahr: 'propacejka',
-      text: 'Pro (Pacejka), Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.',
+      text: 'Sport, Handschaltung, Tankverbrauch und Reifenverschleiß normal (mal 1), Schaden an, Bremsfading und drei Sektoren.',
       v: { 'setting-fuel-drain': 1, 'setting-tyres': 1, 'setting-crash-damage': true, 'setting-crash-schaden': true, 'setting-autoshift': false,
         'setting-brake-fade': true, 'sector-count': '3' },
       vf: { 'omegasim-vf-schaltung': 'manuell' } },
@@ -276,8 +277,8 @@
   const OPT_SETUP = [
     { titel: 'Ansicht', text: 'Wie viele Optionen willst du sehen? Einfach zeigt nur die wichtigsten, Erweitert alle. Umschalten geht jederzeit oben in den Optionen.',
       wahl: [['Einfach', { stufe: 'einfach' }], ['Erweitert', { stufe: 'erweitert' }]] },
-    { titel: 'Fahrgefühl', text: 'Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Pro (Pacejka) und LibreCorsa sind fordernd.',
-      wahl: [['Arcade', { fahr: 'arcade' }], ['Sim+', { fahr: 'simplus' }], ['Pro (Pacejka)', { fahr: 'propacejka' }], ['LibreCorsa', { fahr: 'librecorsa' }]] },
+    { titel: 'Fahrgefühl', text: 'Wie soll sich das Auto anfühlen? Arcade verzeiht viel, Sim+ ist ausgewogen, Sport und Simulation sind fordernd.',
+      wahl: [['Arcade', { fahr: 'arcade' }], ['Sim+', { fahr: 'simplus' }], ['Sport', { fahr: 'propacejka' }], ['Simulation', { fahr: 'librecorsa' }]] },
     { titel: 'Rundenzeiten', text: 'Nach jeder Runde: die Zeit ansagen oder nur der Rundenton?',
       wahl: [['Ansagen', { v: { 'setting-announce': true } }], ['Nur Ton', { v: { 'setting-announce': false } }]] },
     { titel: 'Hintergrundgeräusche', text: 'Streckenambiente (Publikum, Umgebung) beim Fahren?',

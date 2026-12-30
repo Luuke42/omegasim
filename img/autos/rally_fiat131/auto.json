@@ -1,207 +1,384 @@
 {
- "name": "Fiat 131 Abarth Rally (1978)",
- "kennung": "rally_fiat131",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3063,
- "indizes": 11562,
- "indexAb": 98016,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.578,
-    0.58,
-    1.837,
-    0.08
-   ],
-   [
-    -0.578,
-    0.58,
-    1.837,
-    0.08
-   ],
-   [
-    0.432,
-    0.58,
-    1.846,
-    0.08
-   ],
-   [
-    -0.432,
-    0.58,
-    1.846,
-    0.08
-   ]
+  "name": "Piemonte 131 Rally (1978)",
+  "kennung": "rally_fiat131",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6343,
+  "indizes": 26346,
+  "indexAb": 202976,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.578,
+        0.58,
+        1.837,
+        0.08
+      ],
+      [
+        -0.578,
+        0.58,
+        1.837,
+        0.08
+      ],
+      [
+        0.432,
+        0.58,
+        1.846,
+        0.08
+      ],
+      [
+        -0.432,
+        0.58,
+        1.846,
+        0.08
+      ]
+    ],
+    "rueck": [
+      [
+        0.58,
+        0.554,
+        -2.179,
+        0.092
+      ],
+      [
+        -0.58,
+        0.554,
+        -2.179,
+        0.092
+      ]
+    ],
+    "brems": [
+      [
+        0.58,
+        0.554,
+        -2.179,
+        0.106
+      ],
+      [
+        -0.58,
+        0.554,
+        -2.179,
+        0.106
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.92,
+    "hoch": 1.12
+  },
+  "physik": {
+    "masse": 980.0,
+    "schwerpunktHoehe": 0.47,
+    "radstand": 2.4352,
+    "a": 1.315,
+    "b": 1.1202,
+    "vorderachse": 1.2176,
+    "hinterachse": -1.2176,
+    "laenge": 3.999,
+    "breite": 1.758,
+    "hoehe": 1.162,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.67,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.2996,
+        "breite": 0.2523,
+        "spur": 1.5128,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.2996,
+        "breite": 0.2523,
+        "spur": 1.5128,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 862.4
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Leichtes kantiges Hecktriebler-Coupé mit gutmütigen Querwinkeln",
+      "en": "Nimble classic RWD boxer coupe with progressive slip angles",
+      "es": "Coupé clásico ligero de propulsión trasera muy noble"
+    },
+    "motor": {
+      "de": "2,0 l R4 16V DOHC (ca. 235 PS)",
+      "en": "2.0 L I4 16V DOHC (~235 hp)",
+      "es": "2,0 L L4 16V DOHC (~235 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Fiat 131",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1585,
+      "index0": 0,
+      "indizes": 4362
+    },
+    {
+      "name": "L_front_wheel_geo #370648.001_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1585,
+      "ecken": 246,
+      "index0": 4362,
+      "indizes": 960,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370648_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1831,
+      "ecken": 246,
+      "index0": 5322,
+      "indizes": 960,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2077,
+      "ecken": 644,
+      "index0": 6282,
+      "indizes": 3456
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2721,
+      "ecken": 342,
+      "index0": 9738,
+      "indizes": 1824
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3063,
+      "index0": 11562,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3803,
+      "index0": 14874,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4703,
+      "index0": 18954,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5443,
+      "index0": 22266,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.58,
-    0.554,
-    -2.179,
-    0.092
-   ],
-   [
-    -0.58,
-    0.554,
-    -2.179,
-    0.092
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3104,
+    1.0429,
+    0.1717
   ],
-  "brems": [
-   [
-    0.58,
-    0.554,
-    -2.179,
-    0.106
-   ],
-   [
-    -0.58,
-    0.554,
-    -2.179,
-    0.106
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.92,
-  "hoch": 1.12
- },
- "physik": {
-  "masse": 980.0,
-  "schwerpunktHoehe": 0.47,
-  "radstand": 2.4352,
-  "a": 1.315,
-  "b": 1.1202,
-  "vorderachse": 1.2176,
-  "hinterachse": -1.2176,
-  "laenge": 3.999,
-  "breite": 1.758,
-  "hoehe": 1.162,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.67,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.2996,
-    "breite": 0.2523,
-    "spur": 1.5128,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.2996,
-    "breite": 0.2523,
-    "spur": 1.5128,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 5.1,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 862.4
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Leichtes kantiges Hecktriebler-Coupé mit gutmütigen Querwinkeln",
-   "en": "Nimble classic RWD boxer coupe with progressive slip angles",
-   "es": "Coupé clásico ligero de propulsión trasera muy noble"
-  },
-  "motor": {
-   "de": "2,0 l R4 16V DOHC (ca. 235 PS)",
-   "en": "2.0 L I4 16V DOHC (~235 hp)",
-   "es": "2,0 L L4 16V DOHC (~235 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.6242,
+    "glasY": [
+      1.067671,
+      -0.788244,
+      0.013767,
+      -0.20801,
+      -0.079028,
+      0.017222
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3306,
+          0.8092,
+          0.912
+        ],
+        "gelenk": [
+          0.0933,
+          0.858,
+          0.914
+        ],
+        "unten": [
+          0.3099,
+          0.8395,
+          0.8901
+        ],
+        "oben": [
+          -0.1239,
+          0.8336,
+          0.9211
+        ],
+        "achse": [
+          0.0714,
+          0.7847,
+          0.6157
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3099,
+            0.8395,
+            0.8901
+          ],
+          [
+            0.2014,
+            0.846,
+            0.8979
+          ],
+          [
+            0.0928,
+            0.8472,
+            0.9056
+          ],
+          [
+            -0.0157,
+            0.8431,
+            0.9133
+          ],
+          [
+            -0.1239,
+            0.8336,
+            0.9211
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0127,
+          0.8311,
+          0.916
+        ],
+        "gelenk": [
+          -0.227,
+          0.8794,
+          0.8743
+        ],
+        "unten": [
+          -0.032,
+          0.8589,
+          0.8929
+        ],
+        "oben": [
+          -0.4198,
+          0.8623,
+          0.8389
+        ],
+        "achse": [
+          -0.046,
+          0.7865,
+          0.6159
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.032,
+            0.8589,
+            0.8929
+          ],
+          [
+            -0.1288,
+            0.8659,
+            0.8794
+          ],
+          [
+            -0.2259,
+            0.8687,
+            0.8659
+          ],
+          [
+            -0.3229,
+            0.8674,
+            0.8524
+          ],
+          [
+            -0.4198,
+            0.8623,
+            0.8389
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Fiat 131",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1585,
-   "index0": 0,
-   "indizes": 4362
-  },
-  {
-   "name": "L_front_wheel_geo #370648.001_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1585,
-   "ecken": 246,
-   "index0": 4362,
-   "indizes": 960,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370648_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1831,
-   "ecken": 246,
-   "index0": 5322,
-   "indizes": 960,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2077,
-   "ecken": 644,
-   "index0": 6282,
-   "indizes": 3456
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2721,
-   "ecken": 342,
-   "index0": 9738,
-   "indizes": 1824
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3104,
-  1.0429,
-  0.1717
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 5.1,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

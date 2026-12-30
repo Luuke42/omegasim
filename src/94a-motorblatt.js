@@ -10,7 +10,7 @@
   const MB_STORE = 'omegasim-motorblaetter', MB_PRAEFIX = 'eigen:', MB_PROBE = '~probe';
   // Feld -> Einheit und Nachkommastellen der Anzeige
   const MB_REGLER = { liter: [' l', 1], leerlauf: ['/min', 0], begrenzer: ['/min', 0], lader: [' bar', 1], rohr: [' m', 1], groesse: ['×', 2], ungleich: ['', 2], knallen: ['', 2], ansaugen: ['', 2], mechanik: ['', 2], hoehen: [' dB', 1], bass: [' dB', 1] };
-  const MB_BAUNAMEN = { R3: 'Reihen-3', R4: 'Reihen-4', 'R4-421': 'Reihen-4, Fächer 4-2-1', R5: 'Reihen-5', R6: 'Reihen-6', V4: 'V4', B4: 'Boxer-4, ungleiche Krümmer', 'B4-gleich': 'Boxer-4, gleiche Krümmer', V6: 'V6', 'V6-90': 'V6, 90 Grad', B6: 'Boxer-6', V8: 'V8, Cross-Plane', 'V8-X': 'V8, Cross-Plane, Bänke verbunden', 'V8-flach': 'V8, Flat-Plane', V10: 'V10', V12: 'V12' };
+  const MB_BAUNAMEN = { R2: 'Reihen-2', R3: 'Reihen-3', R4: 'Reihen-4', 'R4-421': 'Reihen-4, Fächer 4-2-1', R5: 'Reihen-5', R6: 'Reihen-6', V4: 'V4', B4: 'Boxer-4, ungleiche Krümmer', 'B4-gleich': 'Boxer-4, gleiche Krümmer', V6: 'V6', 'V6-90': 'V6, 90 Grad', B6: 'Boxer-6', V8: 'V8, Cross-Plane', 'V8-X': 'V8, Cross-Plane, Bänke verbunden', 'V8-flach': 'V8, Flat-Plane', V10: 'V10', V12: 'V12' };
   const MB_AUSPUFFNAMEN = { offen: 'offene Rohre', renn: 'Rennanlage', kurz: 'kurze Rohre', sport: 'Sportauspuff', kernig: 'kerniger Sportauspuff', serie: 'Serienauspuff', dumpf: 'dumpfe Töpfe', topf: 'kleiner Topf' };
   const MB_STIMMNAMEN = { neutral: 'neutral', dunkel: 'dunkel', rund: 'rund', hohl: 'hohl', nasal: 'nasal', blechern: 'blechern', heiser: 'heiser', scharf: 'scharf', voll: 'voll und breit' };
   let mbBasis = {}, mbProbe = null;

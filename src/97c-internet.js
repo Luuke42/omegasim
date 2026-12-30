@@ -540,6 +540,11 @@
         const sp = Math.hypot(VF.dp.vx, VF.dp.vy || 0);
         if (sp > 0.05) rich += Math.atan2(VF.dp.vy || 0, VF.dp.vx);
         vE = sp / rs * 100 * upc;
+      } else if (VF.lp && Number.isFinite(VF.lp.vx)) {
+        const sp = Math.hypot(VF.lp.vx, VF.lp.vy || 0);
+        if (sp > 0.05) rich += Math.atan2(VF.lp.vy || 0, VF.lp.vx);
+        const jeM = (VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : VF_EINHEITEN_JE_M;
+        vE = sp * jeM;
       } else if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
         const kmh = physEngine.state.speedKmh * (VF.tempoFaktor || 1);
         const vVoll = kmh * rs / 3.6;
@@ -1167,7 +1172,15 @@
   }
 
   // ---- Server ----------------------------------------------------------------------------------------------------
-  function imUrl() { try { return chOnline().url || CH_STANDARD_URL; } catch (e) { return CH_STANDARD_URL; } }
+  function imUrl() {
+    try {
+      const u = chOnline().url || CH_STANDARD_URL;
+      // Legacy Apps-Script-Raum-Fallback: falls CH_STANDARD_URL auf Cloudflare Zeiten (cf-zeiten) steht,
+      // fuer art='raum' weiter das Apps Script nutzen (Haupt-MP laeuft ueber IM_CF_STANDARD_URL).
+      if (u && /omegasim-zeiten\./.test(u) && typeof CH_ALT_GOOGLE_URL === 'string') return CH_ALT_GOOGLE_URL;
+      return u;
+    } catch (e) { return CH_STANDARD_URL; }
+  }
   async function imPost(d, timeoutMs) {
     const t0 = Date.now();
     // text/plain ohne JSON-Kopf: kein CORS-Vorabruf (wie chEintragSenden).
@@ -1513,7 +1526,7 @@
     const ra = typeof rammAb === 'function' ? rammAb() : (parseInt(($('race-ramm-ab') || {}).value, 10) || 0);
     const rs = typeof rammStrafeS === 'function' ? rammStrafeS() : (parseFloat(($('race-ramm-strafe') || {}).value) || 5);
     const ps = typeof racePitPenaltyS === 'number' ? racePitPenaltyS : (parseInt(($('race-pit-penalty') || {}).value, 10) || 10);
-    return { fl: fl ? 1 : 0, ra: Math.max(0, Math.min(5, ra | 0)), rs: Math.max(0, Math.min(60, Math.round(rs))), ps: Math.max(0, Math.min(300, ps | 0)) };
+    return { fl: fl ? 1 : 0, bt: boxTempoStrafeS(), ra: Math.max(0, Math.min(5, ra | 0)), rs: Math.max(0, Math.min(60, Math.round(rs))), ps: Math.max(0, Math.min(300, ps | 0)) };
   }
   // Laufzeit-Zwang aus dem Plan fuer virtuellStarten({ zwang }) (ueberschreibt nie Solo-localStorage).
   // v1.9.28 BESTELLT: "virtuelle Gaeste in einem echten Rennen fahren automatisch Pacejka (wie echte CH Autos)", damit der
@@ -2327,6 +2340,7 @@
       if ($('race-fehlles-ungueltig')) chSetzen('race-fehlles-ungueltig', !!plan.rg.fl);
       if (plan.rg.ra !== undefined) chSetzen('race-ramm-ab', String(plan.rg.ra));
       if (plan.rg.rs !== undefined) chSetzen('race-ramm-strafe', String(plan.rg.rs));
+      if (plan.rg.bt !== undefined && ['0', '5', '10'].includes(String(plan.rg.bt))) chSetzen('race-pit-tempo', String(plan.rg.bt));
       if (plan.rg.ps !== undefined) {
         chSetzen('race-pit-penalty', String(plan.rg.ps));
         if (typeof racePitPenaltyS !== 'undefined') racePitPenaltyS = Number(plan.rg.ps) || 0;
@@ -4212,6 +4226,14 @@
     } catch (e) { /* ohne Vorschau */ }
     return '';
   }
+  // v2.1.31: Feste Trainingsraeume einheitlich benennen (auch gegen noch nicht neu bereitgestellte Worker).
+  function imFestRaumName(r) {
+    const raw = (r && typeof r === 'object') ? (r.rname || '') : String(r || '');
+    const code = (r && typeof r === 'object') ? String(r.code || '').toUpperCase() : '';
+    if (code === 'DAY24' || raw === 'Tägliches Training (Pacejka)') return t('Tägliches Training (Hybrid-Echt)');
+    if (code === 'DAYGT' || raw === 'Tägliches Training (GT3)') return t('Tägliches Training (Simulation)');
+    return t(raw || 'Tägliches Training');
+  }
   function imBrowserZeichnen(raeume, jetzt) {
     const tb = $('im-liste');
     if (!tb) return;
@@ -4229,7 +4251,7 @@
     const now = Number.isFinite(jetzt) ? jetzt : imServerJetzt();
     tb.innerHTML = liste.map((r) => {
       const fest = !!r.fest;
-      const titel = fest ? t(r.rname || 'Tägliches Training') : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
+      const titel = fest ? imFestRaumName(r) : (r.rname ? (r.rname + (r.host ? ' (' + r.host + ')' : '')) : (r.host || r.code));
       const voll = (r.n || 0) >= (r.max || 8);
       const st = imBrowserStatusText(r, now);
       const alt = fest ? t('täglich') : imBrowserAlterText(r.alterS);
@@ -4400,8 +4422,8 @@
     const autoTeile = [];
     const zwFg = !!(p.preset || (fz && (fz.zwFg !== undefined ? fz.zwFg : fz.zw)));
     autoTeile.push(imFahrgefuehlName(fz, p.preset) + (zwFg ? ' (' + t('erzwungen') + ')' : ''));
-    // v1.9.28: Echter Host, virtuelle Gaeste fahren automatisch Pacejka (der Lokale Zwilling soll mithalten koennen).
-    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Pacejka (wie echte CH Autos), weil der Host echte Autos fährt'));
+    // v1.9.28/v2.1.31: Echter Host, virtuelle Gaeste fahren automatisch Hybrid-Echt (der Lokale Zwilling soll mithalten koennen).
+    if (fz && fz.m === 'r' && !(st && st.d)) autoTeile.push(t('Virtuelle Gäste fahren Hybrid-Echt (wie echte CH Autos), weil der Host echte Autos fährt'));
     if (fz && fz.zwAuto && fz.auto) {
       autoTeile.push(t('Fahrzeug') + ': ' + imAutoKurzName(fz.auto, fz.m === 'v') + ' (' + t('erzwungen') + ')');
     }
@@ -4512,7 +4534,7 @@
       ti.textContent = beitreten ? (fest ? t('Training starten') : (hatRj ? t('Rennen wieder beitreten') : t('Rennen beitreten'))) : t('Rennen für alle starten');
       const n = ((im.raum && im.raum.spieler) || []).filter((p) => imAktiv(p)).length;
       un.textContent = (im.startLaeuft ? t('Start für alle wird vorbereitet …')
-        : (fest ? t(im.raum.rname || 'Tägliches Training') : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
+        : (fest ? imFestRaumName(im.raum) : (t('Internet Multiplayer') + ' · ' + im.code + (beitreten ? ' · ' + t('läuft') : ''))))
         + ' · ' + n + (fest ? '/' + (im.raum.max || 8) : '') + ' ' + t('Fahrer');
     } else if (war && typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();   // normale Beschriftung zurueck
   }
@@ -4531,8 +4553,8 @@
     if (im.an && raum) {
       const fest = !!raum.fest;
       if ($('im-code')) $('im-code').textContent = im.code;
-      if ($('im-vis')) $('im-vis').textContent = fest ? (t(raum.rname || 'Tägliches Training') + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
-      if ($('im-plan')) $('im-plan').textContent = (fest ? t(raum.rname || 'Tägliches Training') : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
+      if ($('im-vis')) $('im-vis').textContent = fest ? (imFestRaumName(raum) + ' · 24/7') : (raum.pub === false ? t('Privat') : t('Öffentlich'));
+      if ($('im-plan')) $('im-plan').textContent = (fest ? imFestRaumName(raum) : t('Rennen')) + ': ' + imPlanText(raum.plan) + (!fest && raum.phase === 'rennen' ? ' · ' + t('läuft') : '');
       imUeberblickZeichnen(raum);
       imMeisterZeichnen();
       const meins = imStrecke();
@@ -4578,7 +4600,7 @@
       if ($('im-p2p-neu')) $('im-p2p-neu').hidden = !hatFallback;
       if (im.zuletztOk && !im.fehler && !im.startLaeuft) {
         imStatus(fest
-          ? (t(raum.rname || 'Tägliches Training') + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
+          ? (imFestRaumName(raum) + ' · ' + (raum.spieler || []).length + '/' + (raum.max || 8) + ' ' + t('Fahrer'))
           : (t('Verbunden') + ' · ' + (raum.spieler || []).length + ' ' + t('Fahrer') + (host ? ' · ' + t('du bist Host') : '')));
       }
     } else {
@@ -5768,7 +5790,7 @@
     const feld = $('im-code-feld');
     if (feld) feld.addEventListener('keydown', (e) => { if (e.key === 'Enter') imBeitreten(); });
     ['race-mode', 'race-limit', 'race-wx-start', 'race-wx-change', 'race-flying', 'race-pit-required', 'race-pit-penalty',
-     'race-ramm-ab', 'race-ramm-strafe', 'race-fehlles-ungueltig',
+     'race-ramm-ab', 'race-ramm-strafe', 'race-pit-tempo', 'race-fehlles-ungueltig',
      'race-fuel-start', 'race-auto-gelb', 'setting-crash-damage', 'setting-crash-schaden',
      'setting-fuel-drain', 'setting-tyres'].forEach((id) => {
       const el = $(id);

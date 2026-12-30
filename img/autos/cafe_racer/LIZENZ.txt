@@ -1,0 +1,25 @@
+Albion 900 Café Racer (cafe_racer) — Markenfreier Classic Café Racer + 9-teiliger 3D-Fahrer
+===========================================================================================
+
+Dieses OmegaSim-Fahrzeug basiert auf zwei CC-BY-4.0-Modellen von Sketchfab,
+aufbereitet, entmarktet und erweitert in Blender 5.3 (tools/blender_cafe_racer.py):
+
+1. Motorrad-Basis:
+   Titel:  Cafe Racer Motorcycle
+   Autor:  kowalski_30
+   Quelle: https://sketchfab.com/3d-models/0147bd2a14584c519af85f4da4873424
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Normierung auf OmegaSim-Massstab (1,410 m Radstand, Boden y=0), Trennung von
+   Vorder-/Hinterrad, lenkbarer Gabelgruppe und lackierbarem Tank/Seitendeckel, Verschweissen
+   & Optimierung der Geometrie, 36-Speichen-Chromraeder, klassische Chrom-Doppelinstrumente,
+   Lenkerendenspiegel, 3 Lackierungen (Classic Teal, British Racing Green #58, Raw Alloy)
+   sowie dediziertes Helm-POV-Cockpit mit Live-Instrumenten und Live-Spiegeln.
+
+2. 3D-Fahrer:
+   Titel:  race driver
+   Autor:  asset_for_games
+   Quelle: https://sketchfab.com/3d-models/e4e97df9865d466c8359fbb23e757308
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Texturen markenfrei ueberarbeitet (dunkelbraune Café-Lederjacke, Kevlar-Jeans,
+   braune Vintage-Stiefel, creme-goldener Retro-Integralhelm mit dunklem Visier), per 83-Knochen-IK
+   exakt auf Sitz, Rasten & Lenker posiert und in 9 live-animierte Koerperteile unterteilt.

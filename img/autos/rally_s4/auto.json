@@ -1,207 +1,384 @@
 {
- "name": "Lancia Delta S4 (1986)",
- "kennung": "rally_s4",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3250,
- "indizes": 11538,
- "indexAb": 104000,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.64,
-    0.54,
-    1.907,
-    0.08
-   ],
-   [
-    -0.64,
-    0.54,
-    1.907,
-    0.08
-   ],
-   [
-    0.48,
-    0.54,
-    1.91,
-    0.08
-   ],
-   [
-    -0.48,
-    0.54,
-    1.91,
-    0.08
-   ]
+  "name": "Torino Delta S4 (1986)",
+  "kennung": "rally_s4",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6530,
+  "indizes": 26322,
+  "indexAb": 208960,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.64,
+        0.54,
+        1.907,
+        0.08
+      ],
+      [
+        -0.64,
+        0.54,
+        1.907,
+        0.08
+      ],
+      [
+        0.48,
+        0.54,
+        1.91,
+        0.08
+      ],
+      [
+        -0.48,
+        0.54,
+        1.91,
+        0.08
+      ]
+    ],
+    "rueck": [
+      [
+        0.691,
+        0.645,
+        -2.032,
+        0.09
+      ],
+      [
+        -0.691,
+        0.645,
+        -2.032,
+        0.09
+      ]
+    ],
+    "brems": [
+      [
+        0.691,
+        0.645,
+        -2.032,
+        0.103
+      ],
+      [
+        -0.691,
+        0.645,
+        -2.032,
+        0.103
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.8,
+    "hoch": 1.06
+  },
+  "physik": {
+    "masse": 960.0,
+    "schwerpunktHoehe": 0.47,
+    "radstand": 2.3519,
+    "a": 1.1289,
+    "b": 1.223,
+    "vorderachse": 1.176,
+    "hinterachse": -1.176,
+    "laenge": 3.956,
+    "breite": 1.962,
+    "hoehe": 1.361,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 2.19,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3183,
+        "breite": 0.2575,
+        "spur": 1.6426,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3183,
+        "breite": 0.2575,
+        "spur": 1.6426,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 844.8
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Kompressor + Turbo Twincharger-Wahnsinn ohne Turboloch",
+      "en": "Twincharged supercharger + turbo Group B rocket with instant boost",
+      "es": "Grupo B con compresor y turbo sin retardo"
+    },
+    "motor": {
+      "de": "1,8 l R4 Kompressor+Turbo (ca. 490 PS)",
+      "en": "1.8 L I4 Twincharged (~490 hp)",
+      "es": "1,8 L L4 Twincharged (~490 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Lancia S4",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1536,
+      "index0": 0,
+      "indizes": 3858
+    },
+    {
+      "name": "L_front_wheel_geo #370583.009_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1536,
+      "ecken": 364,
+      "index0": 3858,
+      "indizes": 1200,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370583.008_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1900,
+      "ecken": 364,
+      "index0": 5058,
+      "indizes": 1200,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2264,
+      "ecken": 644,
+      "index0": 6258,
+      "indizes": 3456
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2908,
+      "ecken": 342,
+      "index0": 9714,
+      "indizes": 1824
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3250,
+      "index0": 11538,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3990,
+      "index0": 14850,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4890,
+      "index0": 18930,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5630,
+      "index0": 22242,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.691,
-    0.645,
-    -2.032,
-    0.09
-   ],
-   [
-    -0.691,
-    0.645,
-    -2.032,
-    0.09
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.327,
+    0.9835,
+    0.0249
   ],
-  "brems": [
-   [
-    0.691,
-    0.645,
-    -2.032,
-    0.103
-   ],
-   [
-    -0.691,
-    0.645,
-    -2.032,
-    0.103
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.8,
-  "hoch": 1.06
- },
- "physik": {
-  "masse": 960.0,
-  "schwerpunktHoehe": 0.47,
-  "radstand": 2.3519,
-  "a": 1.1289,
-  "b": 1.223,
-  "vorderachse": 1.176,
-  "hinterachse": -1.176,
-  "laenge": 3.956,
-  "breite": 1.962,
-  "hoehe": 1.361,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 2.19,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3183,
-    "breite": 0.2575,
-    "spur": 1.6426,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3183,
-    "breite": 0.2575,
-    "spur": 1.6426,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 5.1,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 844.8
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Kompressor + Turbo Twincharger-Wahnsinn ohne Turboloch",
-   "en": "Twincharged supercharger + turbo Group B rocket with instant boost",
-   "es": "Grupo B con compresor y turbo sin retardo"
-  },
-  "motor": {
-   "de": "1,8 l R4 Kompressor+Turbo (ca. 490 PS)",
-   "en": "1.8 L I4 Twincharged (~490 hp)",
-   "es": "1,8 L L4 Twincharged (~490 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.4065,
+    "glasY": [
+      1.045546,
+      -0.706235,
+      0.069099,
+      -0.094264,
+      -0.03751,
+      -0.239988
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3559,
+          0.7761,
+          0.7656
+        ],
+        "gelenk": [
+          0.0982,
+          0.8209,
+          0.7617
+        ],
+        "unten": [
+          0.3332,
+          0.8043,
+          0.7411
+        ],
+        "oben": [
+          -0.1371,
+          0.7998,
+          0.7672
+        ],
+        "achse": [
+          0.0551,
+          0.8335,
+          0.5498
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3332,
+            0.8043,
+            0.7411
+          ],
+          [
+            0.2156,
+            0.8093,
+            0.7477
+          ],
+          [
+            0.098,
+            0.8095,
+            0.7542
+          ],
+          [
+            -0.0197,
+            0.8062,
+            0.7607
+          ],
+          [
+            -0.1371,
+            0.7998,
+            0.7672
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0137,
+          0.791,
+          0.7696
+        ],
+        "gelenk": [
+          -0.2449,
+          0.8414,
+          0.7214
+        ],
+        "unten": [
+          -0.0346,
+          0.817,
+          0.7441
+        ],
+        "oben": [
+          -0.454,
+          0.8256,
+          0.6836
+        ],
+        "achse": [
+          -0.0311,
+          0.8337,
+          0.5514
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0346,
+            0.817,
+            0.7441
+          ],
+          [
+            -0.1393,
+            0.825,
+            0.729
+          ],
+          [
+            -0.2441,
+            0.83,
+            0.7139
+          ],
+          [
+            -0.3491,
+            0.8309,
+            0.6987
+          ],
+          [
+            -0.454,
+            0.8256,
+            0.6836
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Lancia S4",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1536,
-   "index0": 0,
-   "indizes": 3858
-  },
-  {
-   "name": "L_front_wheel_geo #370583.009_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1536,
-   "ecken": 364,
-   "index0": 3858,
-   "indizes": 1200,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370583.008_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1900,
-   "ecken": 364,
-   "index0": 5058,
-   "indizes": 1200,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2264,
-   "ecken": 644,
-   "index0": 6258,
-   "indizes": 3456
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2908,
-   "ecken": 342,
-   "index0": 9714,
-   "indizes": 1824
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.327,
-  0.9835,
-  0.0249
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 5.1,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

@@ -5,11 +5,11 @@
  "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
  "vr_eye": [
   0.325,
-  0.9219,
-  0.0302
+  0.91,
+  -0.02
  ],
  "cockpitFov": 68,
- "cockpitNeig": 3.5,
+ "cockpitNeig": 3.8,
  "cockpitAusblenden": [
   "CINTURE_OFF_SUB0_INT_CINTURA_0",
   "CINTURE_OFF_SUB1_INT_DETAILS_TEXT_0",
@@ -83,8 +83,8 @@
   0
  ],
  "hide_old_interior": true,
- "ecken": 28733,
- "indizes": 86799,
+ "ecken": 30945,
+ "indizes": 95727,
  "teile": [
   {
    "name": "INT_VR_Cabin",
@@ -92,15 +92,15 @@
    "gruppe": "cockpit",
    "ecke0": 0,
    "index0": 0,
-   "indizes": 14844,
+   "indizes": 22068,
    "rough": 0.84
   },
   {
    "name": "INT_VR_Dash",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 3818,
-   "index0": 14844,
+   "ecke0": 5616,
+   "index0": 22068,
    "indizes": 4896,
    "rough": 0.8
   },
@@ -108,8 +108,8 @@
    "name": "INT_VR_Trim",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 5347,
-   "index0": 19740,
+   "ecke0": 7143,
+   "index0": 26964,
    "indizes": 7464,
    "rough": 0.34
   },
@@ -117,8 +117,8 @@
    "name": "INT_VR_Console",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 7749,
-   "index0": 27204,
+   "ecke0": 9545,
+   "index0": 34428,
    "indizes": 3432,
    "rough": 0.4
   },
@@ -126,8 +126,8 @@
    "name": "INT_VR_Controls",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 8701,
-   "index0": 30636,
+   "ecke0": 10497,
+   "index0": 37860,
    "indizes": 13392,
    "rough": 0.3
   },
@@ -135,8 +135,8 @@
    "name": "INT_VR_Seats",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 13387,
-   "index0": 44028,
+   "ecke0": 15183,
+   "index0": 51252,
    "indizes": 4788,
    "rough": 0.78
   },
@@ -144,8 +144,8 @@
    "name": "INT_VR_Harness",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 14691,
-   "index0": 48816,
+   "ecke0": 16487,
+   "index0": 56040,
    "indizes": 3192,
    "rough": 0.82
   },
@@ -153,17 +153,17 @@
    "name": "INT_VR_RollCage",
    "rolle": "cockpit",
    "gruppe": "cockpit",
-   "ecke0": 15589,
-   "index0": 52008,
-   "indizes": 3300,
+   "ecke0": 17385,
+   "index0": 59232,
+   "indizes": 5004,
    "rough": 0.34
   },
   {
    "name": "INT_LiveDash",
    "rolle": "cockpit_emissive",
    "gruppe": "cockpit",
-   "ecke0": 16539,
-   "index0": 55308,
+   "ecke0": 18751,
+   "index0": 64236,
    "indizes": 12,
    "rough": 0.06
   },
@@ -171,8 +171,8 @@
    "name": "INT_VR_ShiftLED",
    "rolle": "cockpit_shift",
    "gruppe": "cockpit",
-   "ecke0": 16547,
-   "index0": 55320,
+   "ecke0": 18759,
+   "index0": 64248,
    "indizes": 6,
    "rough": 0.1
   },
@@ -180,8 +180,8 @@
    "name": "INT_Spiegel_M",
    "rolle": "spiegel_m",
    "gruppe": "fest",
-   "ecke0": 16551,
-   "index0": 55326,
+   "ecke0": 18763,
+   "index0": 64254,
    "indizes": 72,
    "rough": 0.04
   },
@@ -189,8 +189,8 @@
    "name": "INT_Spiegel_L",
    "rolle": "spiegel_l",
    "gruppe": "fest",
-   "ecke0": 16576,
-   "index0": 55398,
+   "ecke0": 18788,
+   "index0": 64326,
    "indizes": 72,
    "rough": 0.04
   },
@@ -198,8 +198,8 @@
    "name": "INT_Spiegel_R",
    "rolle": "spiegel_r",
    "gruppe": "fest",
-   "ecke0": 16601,
-   "index0": 55470,
+   "ecke0": 18813,
+   "index0": 64398,
    "indizes": 72,
    "rough": 0.04
   },
@@ -207,8 +207,8 @@
    "name": "INT_Wheel_audir8lms_0",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 16626,
-   "index0": 55542,
+   "ecke0": 18838,
+   "index0": 64470,
    "indizes": 2910,
    "rough": 0.42,
    "tex": "img/autos/audir8lms/tx_carbon.webp"
@@ -217,8 +217,8 @@
    "name": "INT_Wheel_audir8lms_1",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 17340,
-   "index0": 58452,
+   "ecke0": 19552,
+   "index0": 67380,
    "indizes": 4482,
    "rough": 0.42,
    "tex": "img/autos/audir8lms/tx_int_carpet_dark.webp"
@@ -227,8 +227,8 @@
    "name": "INT_Wheel_audir8lms_2",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 18283,
-   "index0": 62934,
+   "ecke0": 20495,
+   "index0": 71862,
    "indizes": 18399,
    "rough": 0.42,
    "tex": "img/autos/audir8lms/tx_int_details_text.webp"
@@ -237,8 +237,8 @@
    "name": "INT_Wheel_audir8lms_3",
    "rolle": "cockpit",
    "gruppe": "lenkrad",
-   "ecke0": 27069,
-   "index0": 81333,
+   "ecke0": 29281,
+   "index0": 90261,
    "indizes": 5466,
    "rough": 0.42,
    "tex": "img/autos/audir8lms/tx_int_plastic_dark.webp"
@@ -280,15 +280,15 @@
   }
  },
  "format": "k16",
- "indexAb": 402262,
+ "indexAb": 433230,
  "quant": {
   "pos": [
    0.0,
-   0.6074990518391132,
-   0.2774999737739563,
+   0.6084999926388264,
+   0.3075000047683716,
    2.9880681385558696e-05,
-   1.5488114577135446e-05,
-   3.0442213275068996e-05
+   1.55186617984164e-05,
+   3.135776950525227e-05
   ],
   "uv": [
    0.49587718554539606,

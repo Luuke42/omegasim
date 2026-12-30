@@ -1,0 +1,23 @@
+FMC B-Max (2013, fmc_bmax) — Markenfreier OmegaSim-Umbau
+=========================================================
+Erstellt in Blender 5.3 (tools/blender_fmc_bmax.py & tools/fmc_bmax/*)
+nach 2013er Kompaktvan-Referenzfotos (markenfrei, FMC-Emblem).
+
+Quellen & Urheber (Sketchfab):
+1) Karosserie-Basis: "2013 Ford C-max Titanium" von Dejo (tashamiletic)
+   https://sketchfab.com/3d-models/2013-ford-c-max-titanium-ae21290ed9724e73abdf7495d1313d4f
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+2) Innenraum- & Cockpit-Basis: "2013 Ford Fiesta ST" von Ddiaz Design (ddiaz-design)
+   https://sketchfab.com/3d-models/2013-ford-fiesta-st-1baa5c512e3c4ac3af4131fce9557ebe
+   Lizenz: CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+Änderungen (OmegaSim):
+- Präzisions-Umbau auf exakte 2013 B-Max Proportionen (4.077 x 1.751 x 1.604 m, Radstand 2.489 m)
+- Vollständig entmarkiert (FMC-Embleme, B-MAX-Schriftzug, deutsches Kennzeichen K BX 5018)
+- B-Max Frontgrill (4 Chrom-Lamellen + Keil-Nebelscheinwerfer), Zwillings-Mittelgriffe,
+  Schiebetür-Führungsschiene, Chrom-Fensterlinie mit D-Säulen-Knick, Front-Dachantenne,
+  17" Y-Speichen-Alufelgen, Two-Tone Cognac/Anthrazit Innenraum & 6-DOF VR-Cockpit.
+- 6 Lackierungen: Frozen Weiß (Standard), Burnished Glow Braun, Tectonic Silber,
+  Deep Impact Blau, Race Rot, Panther Schwarz.
+
+Gesamtlizenz dieses abgeleiteten Assets: CC BY-NC-SA 4.0

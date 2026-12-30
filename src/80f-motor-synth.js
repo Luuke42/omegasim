@@ -281,6 +281,7 @@
   // Die Bauarten: welche Zylinder nacheinander zuenden und in welchem Sammelrohr sie landen (A, B, ...). `ende` sagt, an welchem
   // Endrohr ein Sammler haengt; `vereint`: alle Sammler treffen sich vor den Endrohren. `winkel` nur bei ungleichem Zuendabstand.
   const MOTOR_BAUARTEN = {
+    R2: { folge: 'AB', enden: 2, ungleich: 0.04 },                     // 360-Grad-Parallel-Twin (1984 CB400N, zwei Megaphone)
     R3: { folge: 'AAA', enden: 1 },
     R4: { folge: 'AAAA', enden: 1 },                                   // vier Rohre auf eins
     'R4-421': { folge: 'ABAB', enden: 1, vereint: true },              // 1-3-4-2 in Paaren 1+4 und 2+3

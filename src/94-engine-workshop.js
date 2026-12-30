@@ -39,26 +39,26 @@
   // 'lader' merkt an, wo dieses Modell etwas nicht kann: es hat keinen Lader. Geometrie,
   // Kurbelwelle und Zuendfolge stimmen, der Ladedruck fehlt.
   const MW_PRESETS = [
-    { id: 'c6r', name: 'Corvette C6.R', motor: 'LS7.R 7.0 V8, Cross-Plane, OHV',
+    { id: 'c6r', name: 'Vulture C6.R', motor: 'LS7.R 7.0 V8, Cross-Plane, OHV',
       cyl: 8, layout: 'v', crank: 'cross', rpm: 7200,
       order: [1, 8, 7, 2, 6, 5, 4, 3], banking: 'oddeven', lader: false,
       // Tiefer Cross-Plane-Bass: langes Rohr, breiter Impuls, viel Saettigung. Der LS ist
       // ein Stossstangenmotor, also darf der Ventiltrieb hoerbar sein.
       gewaehlt: { pipe: 30, pulse: 4.2, decay: 165, drive: 3.4, clatter: 0.22,
                   scatter: 0.014, intake: 0.20, load: 1 } },
-    { id: 'z06gt3r', name: 'Corvette Z06 GT3.R', motor: 'LT6.R 5.5 V8, Flat-Plane, DOHC',
+    { id: 'z06gt3r', name: 'Vulture C8.R GT3', motor: 'LT6.R 5.5 V8, Flat-Plane, DOHC',
       cyl: 8, layout: 'v', crank: 'even', rpm: 8600,
       order: [1, 4, 3, 6, 8, 5, 2, 7], banking: 'oddeven', lader: false,
       // Flat-Plane heisst hier 'even': beide Baenke zuenden gleichmaessig, daraus kommt das
       // Kreischen statt des Blubberns. Kurzes Rohr, schmaler Impuls, wenig Saettigung.
       gewaehlt: { pipe: 19, pulse: 2.4, decay: 105, drive: 2.2, clatter: 0.10,
                   scatter: 0.010, intake: 0.34, load: 1 } },
-    { id: 'amggt3', name: 'Mercedes-AMG GT3', motor: 'M159 6.2 V8, Cross-Plane, DOHC',
+    { id: 'amggt3', name: 'Mercora GT3', motor: 'M159 6.2 V8, Cross-Plane, DOHC',
       cyl: 8, layout: 'v', crank: 'cross', rpm: 7700,
       order: [1, 5, 4, 2, 6, 3, 7, 8], banking: 'half', lader: false,
       gewaehlt: { pipe: 27, pulse: 3.8, decay: 150, drive: 3.0, clatter: 0.14,
                   scatter: 0.012, intake: 0.26, load: 1 } },
-    { id: 'f296gt3', name: 'Ferrari 296 GT3', motor: 'F163CE 3.0 V6 120 Grad, Twin-Turbo',
+    { id: 'f296gt3', name: 'Cavallo 296 GT3', motor: 'F163CE 3.0 V6 120 Grad, Twin-Turbo',
       cyl: 6, layout: 'v', crank: 'even', rpm: 8000,
       order: [1, 2, 3, 4, 5, 6], banking: 'oddeven', lader: true,
       // Ohne Lader bleibt der schmale, hohe Ton eines gleichmaessig zuendenden V6. Der
@@ -66,21 +66,21 @@
       // Zugestaendnis an das fehlende Modell, keine Nachbildung.
       gewaehlt: { pipe: 17, pulse: 2.2, decay: 95, drive: 2.0, clatter: 0.08,
                   scatter: 0.009, intake: 0.42, load: 1 } },
-    { id: 'm4gt3', name: 'BMW M4 GT3', motor: 'P58 3.0 Reihensechser, Twin-Turbo',
+    { id: 'm4gt3', name: 'Bavaria M4 GT3', motor: 'P58 3.0 Reihensechser, Twin-Turbo',
       cyl: 6, layout: 'inline', crank: 'even', rpm: 7200,
       order: [1, 5, 3, 6, 2, 4], banking: 'half', lader: true,
       // Ein Reihensechser hat einen Kruemmer und zuendet alle 120 Grad. Deshalb klingt er
       // glatt, und deshalb braucht er kein Klappern, um Charakter zu haben.
       gewaehlt: { pipe: 21, pulse: 2.8, decay: 120, drive: 2.4, clatter: 0.07,
                   scatter: 0.008, intake: 0.38, load: 1 } },
-    { id: 'huracan', name: 'Huracan GT3 / R8 LMS', motor: '5.2 V10 90 Grad, Split-Pin, DOHC',
+    { id: 'huracan', name: 'Torero V10 GT3 / Vektor R8', motor: '5.2 V10 90 Grad, Split-Pin, DOHC',
       cyl: 10, layout: 'v', crank: 'even', rpm: 8700,
       order: [1, 6, 5, 10, 2, 7, 3, 8, 4, 9], banking: 'half', lader: false,
       // Zehn Zuendungen auf 720 Grad sind 144 Grad Abstand, und die Split-Pin-Kurbelwelle
       // verteilt sie sauber auf beide Baenke. Hohe Zuendrate, kurzes Rohr, kaum Saettigung.
       gewaehlt: { pipe: 16, pulse: 2.0, decay: 90, drive: 1.9, clatter: 0.09,
                   scatter: 0.008, intake: 0.30, load: 1 } },
-    { id: 'vantagegt3', name: 'Aston Martin Vantage GT3',
+    { id: 'vantagegt3', name: 'Archer V8 GT3',
       motor: 'M177 4.0 V8, Cross-Plane, Twin-Turbo',
       cyl: 8, layout: 'v', crank: 'cross', rpm: 7200,
       order: [1, 5, 4, 2, 6, 3, 7, 8], banking: 'half', lader: true,

@@ -3770,6 +3770,7 @@
   .sk-block #sk-editor-auffrischen { margin-top: 8px; }
   .sk-lokal { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 0 5px;
     border: 1px solid var(--muted); border-radius: 4px; color: var(--muted); white-space: nowrap; }
+  .sk-tag { display: inline-block; font-size: 10px; font-weight: 500; color: var(--muted); opacity: .82; white-space: nowrap; }
   .sk-karte { max-width: 420px; display: flex; justify-content: center; background: rgba(0,0,0,.25);
     border-radius: 8px; overflow: hidden; margin: 6px 0; }
   .sk-karte svg { display: block; max-width: 100%; max-height: 280px; width: auto; height: auto; }
@@ -4335,14 +4336,15 @@
   .vf-gang { min-width: 1.35em; text-align: center; font-size: 2.6em; font-weight: 700; line-height: 1; padding: .02em .12em 0;
     border-bottom: 2px solid var(--vf-linie); background: rgba(255,255,255,.05); }
   .vf-acc.vf-schalt .vf-gang { background: var(--vf-linie); color: var(--k-blau-text, #04070c); }
-  .vf-acc-elek { display: flex; justify-content: center; gap: .25em; margin-top: 0; }
+  .vf-acc-elek { display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: .34em .44em; pointer-events: auto; }
   .vf-acc-elek[hidden] { display: none !important; }
-  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .52em; line-height: 1.05;
-    letter-spacing: .04em; padding: 1px 4px; min-height: 0; min-width: 0; border-radius: 2px;
+  .vf-lc-btn { pointer-events: auto; cursor: pointer; font-family: inherit; font-weight: 700; font-size: .58em; line-height: 1.05;
+    letter-spacing: .04em; padding: 2px 5px; min-height: 0; min-width: 0; border-radius: 2px;
     border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: #cfd6e2; }
   .vf-lc-btn:hover { border-color: rgba(255,255,255,.38); background: rgba(255,255,255,.12); color: #fff; }
   .vf-lc-tc.vf-lc-an { background: #f59e0b; border-color: #fbbf24; color: #111; }
   .vf-lc-abs.vf-lc-an { background: #38bdf8; border-color: #7dd3fc; color: #081320; }
+  .vf-lc-btn.vf-lc-aus { opacity: .45; color: #9aa4b4; border-style: dashed; }
   .vf-acc-reifen, .vf-acc-tank { padding: .4em .55em; display: grid; align-content: start; gap: .3em; justify-items: center; }
   .vf-reifen { display: grid; grid-template-columns: repeat(2, 2.3em); gap: 3px .55em; }
   .vf-reifen > i { display: block; font-style: normal; font-weight: 700; font-size: .78em; text-align: center; padding: .28em 0;
@@ -4357,6 +4359,32 @@
   .vf-hub-k { padding: .4em .6em; display: grid; gap: .25em; justify-items: center; min-width: 5em; }
   .vf-hub-lbl { font-size: .78em; opacity: .7; text-transform: uppercase; letter-spacing: .12em; }
   .vf-hub-k b { font-size: 1.5em; font-weight: 700; line-height: 1; }
+  /* v2.1.19: In Verfolgerkamera das untere HUD aufsplitten: km/h + Gang + Drehzahl nach rechts, Rest (Reifen, Tank, TC/ABS) nach links,
+     damit die Bildmitte ueber dem Auto frei bleibt. */
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    transform: none;
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-reifen { order: 1; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-tank { order: 2; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-elek { order: 3; }
+  .vf-schicht.vf-verfolger-ansicht:not(.vf-cockpit-ansicht):not(.vf-split):not(.vf-mit-touch) .vf-acc-kern { order: 4; margin-left: auto; }
+  @media (min-width: 920px) {
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc {
+      left: calc(max(12px, env(safe-area-inset-left)) + min(54vw, 62vh, 320px) + 8px);
+      right: calc(max(12px, env(safe-area-inset-right)) + min(26vw, 32vh, 150px) + 8px);
+      transform: none;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-reifen { order: 1; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-tank { order: 2; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-elek { order: 3; }
+    .vf-schicht.vf-verfolger-ansicht.vf-mit-touch:not(.vf-cockpit-ansicht):not(.vf-split) .vf-acc-kern { order: 4; margin-left: auto; }
+  }
   /* v2.0.30: In Cockpit-Ansicht unteres Mittel-HUD ausblenden und Rest kompakt unten rechts zeigen */
   .vf-schicht.vf-cockpit-ansicht .vf-acc, .vf-schicht.vf-cockpit-ansicht .vf-hub { display: none !important; }
   .vf-ck-rest { position: absolute; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
@@ -4406,6 +4434,10 @@
   .vf-schicht.vf-rallye-aktiv .vf-hud { width: max-content; min-width: 11.8em; max-width: min(21em, 46vw); }
   .vf-schicht.vf-rallye-aktiv .vf-hud > .vf-z { display: none; }
   .vf-schicht.vf-rallye-aktiv .vf-knoepfe [data-vf="wetter"] { display: none !important; }
+  /* v2.1.19: Bei Rallye keine Tank- und Reifensimulation und keine Anzeige dafuer. */
+  .vf-schicht.vf-rallye-aktiv .vf-acc-reifen,
+  .vf-schicht.vf-rallye-aktiv .vf-acc-tank,
+  .vf-schicht.vf-rallye-aktiv .vf-ck-rest { display: none !important; }
   .vf-r-belag { font-size: .88em; }
   .vf-r-meta { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vf-rallye-noten { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%);
@@ -4616,6 +4648,18 @@
     background: rgba(255,255,255,.12); transform: translateX(-50%); }
   .vf-touch-lenk::after { content: ""; position: absolute; inset: 0 50% 0 auto; width: 50%; height: 1px;
     background: rgba(255,255,255,.12); transform: translateY(-50%); }
+  /* v2.1.34: Motorrad-Touch-Stick links (2D-Steuerfeld fuer Lenken + Vor-/Zuruecklehnen, auch bei Neigen sichtbar). */
+  .vf-touch.vf-touch-moto .vf-touch-lenk {
+    width: min(44vw, 48vh, 236px); height: min(42vw, 46vh, 224px); border-radius: 26px;
+  }
+  .vf-touch.vf-touch-moto .vf-touch-lenk::before { inset: 0 auto 0 50%; width: 1px; height: 100%; background: rgba(255,255,255,.16); }
+  .vf-touch.vf-touch-moto .vf-touch-lenk::after { inset: 50% 0 auto 0; width: 100%; height: 1px; background: rgba(255,255,255,.16); }
+  .vf-touch.vf-touch-moto .vf-touch-lenk .vf-touch-knauf { width: 34%; height: 34%; border-radius: 50%; }
+  .vf-touch.vf-touch-moto.vf-touch-neigen .vf-touch-lenk { display: grid; }
+  .vf-touch-moto-vor, .vf-touch-moto-zurueck { display: none; left: 50%; transform: translateX(-50%); }
+  .vf-touch.vf-touch-moto .vf-touch-moto-vor { display: block; top: 5%; }
+  .vf-touch.vf-touch-moto .vf-touch-moto-zurueck { display: block; bottom: 5%; }
+  .vf-touch.vf-touch-moto .vf-touch-lenk-txt { top: 50%; bottom: auto; transform: translate(-50%, -50%); color: #f2f9ff; opacity: .94; font-size: calc(var(--vf-s) * .42); text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 8px rgba(0,0,0,.75); z-index: 2; }
   /* v1.6.113 BESTELLT: "Gas/Bremse-Rechteck vergroessern und etwas anheben, damit die Bremse nicht
      ganz am unteren Rand liegt." Groesser und um 24px angehoben (Bremse = unteres Ende des Rechtecks). */
   .vf-touch-gas { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(36px, calc(env(safe-area-inset-bottom) + 24px));
@@ -4781,9 +4825,23 @@
   .vg-vorschau .vf-los-zeile .primary { flex: 1 1 auto; min-height: 44px; font-size: 1.05em; }
   .vg-optionen { min-width: 0; }
   .vg-optionen .gar-a-titel { margin-top: 0; }
-  .vg-optionen .gk-zeile { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); align-items: center; gap: 4px 8px; }
+  .vg-optionen .vg-gruppe-titel { margin: 14px 0 6px; padding: 5px 10px; border-radius: 6px;
+    background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.03));
+    border-left: 3px solid var(--k-blau); font-size: 12.5px; letter-spacing: .1em; color: #f3f4f6; }
+  .vg-optionen .vg-gruppe-titel:first-child { margin-top: 0; }
+  .vg-optionen .vf-opt-weiter { margin: 8px 0 2px; }
+  .vg-optionen .gk-zeile { display: grid; grid-template-columns: minmax(84px, 36%) minmax(0, 1fr); align-items: center; gap: 4px 8px;
+    border-radius: 8px; transition: background .12s ease, box-shadow .12s ease; }
   .vg-optionen .gk-w { flex-wrap: wrap; justify-content: center; }
   .vg-optionen .gk-w > b { width: auto; flex: 1 1 6em; min-width: 0; }
+  #tab-vgarage .gk-zeile.menu-nav-sel { background: rgba(0,163,224,.14); outline: 2px solid var(--k-blau); outline-offset: -1px; }
+  #tab-vgarage .gk-zeile.menu-nav-armed { background: rgba(61,220,132,.18); outline: 3px solid var(--good, #3ddc84);
+    outline-offset: -1px; box-shadow: 0 0 12px rgba(61,220,132,.26); }
+  #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > button { color: var(--good, #3ddc84); transform: scale(1.22); }
+  #tab-vgarage .gk-zeile.menu-nav-armed .gk-w > b { color: #fff; }
+  #tab-vgarage .vg-zurueck.menu-nav-sel, #tab-vgarage .vf-opt-weiter.menu-nav-sel,
+  #tab-vgarage .vf-los-zeile button.menu-nav-sel, #tab-vgarage .vg-gyro-badge.menu-nav-sel {
+    outline: 3px solid var(--k-blau); outline-offset: 2px; border-radius: 8px; }
   .vg-optionen .vf-lack-palette { display: flex; flex-wrap: wrap; justify-content: center; flex: 1 1 100%; margin: 4px 0 0; }
   .vg-vorschau .vf-los-zeile .vf-hilfe { flex: 0 0 44px; min-height: 44px; }
   @media (orientation: portrait) {
@@ -5398,6 +5456,8 @@
   /* Frei: gruene Platte, weisse Schrift, wie das Startsignal. */
   .gt3-board.go { background: #1e9d4e; color: #ffffff;
     box-shadow: inset 0 0 0 4px #eafff1; }
+  /* Fertig, aber ein Auto kommt (boxAmpel): rote Platte. */
+  .gt3-board.halt { background: #c62828; color: #ffffff; box-shadow: inset 0 0 0 4px #ffe3e3; }
   /* Ein kurzes Aufblitzen beim Umschalten, damit der Wechsel auffaellt, auch wenn man
      gerade nicht hinsieht. Wer Bewegung abgeschaltet hat, bekommt die Platte ohne. */
   @keyframes boardPop { 0% { transform: scale(.88); } 60% { transform: scale(1.04); }
@@ -5650,8 +5710,30 @@
      dunkle Tinte - der wip-tag bringt seine eigene mit, und die ist hell. */
   .gar-roles button.on.zwei .wip-tag { background: rgba(6,18,31,.22); color: #06121f; }
   .gar-roles button.on.ghost { background: #7a6bd0; color: #f2eeff; }
-  /* ---- Evolutionary Learning (v2.0.59, Entwicklertools -> tab-evo) ---- */
+  /* ---- Evolutionary Learning (v2.0.59 / v2.1.34, Entwicklertools -> tab-evo) ---- */
   .evo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .evo-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .evo-field { display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+    padding: 10px 12px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--border);
+    min-width: 0; max-width: 100%; box-sizing: border-box; }
+  .evo-field .opt-label { font-size: 12px; font-weight: 600; white-space: normal; overflow-wrap: break-word; }
+  .evo-field .opt-label small { display: block; margin-top: 2px; font-weight: 400; color: var(--muted); }
+  .evo-field-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+  .evo-field select, .evo-grid .opt-row select { width: 100%; max-width: 100%; min-width: 0;
+    box-sizing: border-box; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+  .evo-field-row select { flex: 1 1 0; width: auto; min-width: 0; }
+  .evo-field-row button { flex: 0 0 auto; }
+  .evo-grid .opt-row { min-width: 0; max-width: 100%; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); padding: 9px 12px; gap: 10px; box-sizing: border-box; }
+  .evo-grid .opt-row .opt-label { min-width: 0; overflow-wrap: break-word; }
+  .evo-grid .opt-row > .row { min-width: 0; flex-shrink: 0; }
+  @media (max-width: 760px) {
+    .evo-grid { grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; }
+    .evo-vis-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .evo-grid { grid-template-columns: 1fr; }
+  }
   .evo-vis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 10px; }
   .evo-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-top: 10px; }
   .evo-kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -6692,7 +6774,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.18</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.41</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8124,6 +8206,19 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Simulation (echtes Fahren) neu kalibriert: Die BLE-Lenkung nutzt jetzt die inverse Kennlinie des echten Carrera-Hybrid-Servos (realer mechanischer Lenkanschlag rund 25&deg;, geschwindigkeitsabh&auml;ngige Firmware-D&auml;mpfung und Totzonen-Kompensation), sodass Autos im Simulationsmodus auch &uuml;ber 30 km/h pr&auml;zise durch enge Haarnadeln und schnelle Kurven einlenken, w&auml;hrend Untersteuern bei N&auml;sse, ABS-0-Blockieren, Modellunterschiede und Ma&szlig;stabs-Presets (1:50, 1:43, 1:36) direkt aus dem 4-Rad-Modell kommen. Zudem nutzt der echte Simulationsmodus jetzt dieselbe Tankmassen-Skalierung wie das virtuelle Fahren (+6,5 % statt +30 %), wodurch Beschleunigung, Bremsweg und Rundenzeiten auf derselben Carrera-Hybrid-Bahn exakt mit dem virtuellen Simulationsmodus &uuml;bereinstimmen.</li>
+        <li>Virtuelle Garage (Layout &amp; Controller) und strecken&uuml;bergreifende Drivatare (WIP): Auf der rechten Seite der virtuellen Garage entfallen die doppelten Zeilen Auto, Lackierung und Strecke (Fahrzeug und Lackierung bleiben links &uuml;ber das Vorschaubild, Strecke auf FAHREN). Die &uuml;brigen Einstellungen sind klar in zwei Bl&ouml;cke untereinander gegliedert: erst Auto (Handling, TC/ABS, Reifen, Tankverbrauch, Reifenverschlei&szlig;), darunter Umgebung (Tageszeit, Himmel, Wetter, NPCs, Gegnerfeld). Mit dem Controller navigiert das Steuerkreuz nun intuitiv in alle Richtungen zwischen linker Vorschau, rechter Liste und Kopfzeile; erst ein Druck auf X (Enter) w&auml;hlt eine Einstellungszeile zum &Auml;ndern per Links/Rechts an (X oder Kreis beendet das &Auml;ndern). Drivatare k&ouml;nnen jetzt auch auf unbekannten Strecken fahren: Aus allen gefahrenen Strecken einer Person lernt ein Kachel- und Kontext-Transfermodell das Tempo auf Geraden, Bremszonen, Kurven und Haarnadeln samt Bremscharakter und Streuung und projiziert daraus Zielzeiten f&uuml;r jede neue Bahn (echte und virtuelle NPCs). Ein Klick oder X auf &bdquo;Drivatar&ldquo; &ouml;ffnet eine Auswahl mit gemessenen und gesch&auml;tzten Rundenzeiten.</li>
+        <li>Virtuelles Handling, Anfahr-Sound und Online-Trainingszeiten: Im virtuellen Fahren steht das Rallye-Handling jetzt nur noch auf Infinite Rallye (automatisch) und dem Offroad-Kurs InDeQ Gravel Park bereit, das Drift-Handling nur noch f&uuml;r Sportwagen (Supercars &amp; Sportwagen); auf allen &uuml;brigen Kombinationen bleiben Simulation und Hybrid-Echt. Der Anfahr-Motorklang zieht jetzt nat&uuml;rlich mit der Geschwindigkeit hoch statt hochdrehend im ersten Gang kleben zu bleiben (sowohl in der LibreCorsa-Kupplung als auch im Motor-Synth). Rundenzeiten auf frisch gescannten Strecken im Training werden bei aktiviertem Online-Speichern f&uuml;r echtes und virtuelles Fahren zuverl&auml;ssig gesichert und hochgeladen (inklusive sauberem Kachel-Reset nach Scan/Anlauf und automatischer Sicherung in Ruhepausen), und Zeitstempel werden je Tag anonymisiert (nur Datum ohne exakte Uhrzeit).</li>
+        <li>Fahrgef&uuml;hl Simulation (echt und virtuell): 100 % echte Fahrzeugphysik ohne k&uuml;nstliche Leistungs-, Brems- oder Lenkzuschl&auml;ge. Lenkung (Ackermann-Kr&uuml;mmung aus dem 4-Rad-Modell, technisch begrenzt auf maximal 45&deg;), Beschleunigung, Bremsen, Pedalkennlinien und serienm&auml;&szlig;iges ABS/TC je Modell laufen beim echten und virtuellen Auto deckungsgleich. Auf gebauten 1:50-Bahnen fahren virtuelle Autos jetzt exakt im Ma&szlig;stab 1:50 (vorher 1:73,75) und mit exaktem Tacho ohne 7,6-%-Abweichung. Beim echten BLE-Auto greift der technische Vmax-Deckel bei voller Motorleistung (5,45 km/h echt = 272,5 km/h in 1:50, 234,4 km/h in 1:43, 196,2 km/h in 1:36), w&auml;hrend virtuelle Autos ihr volles reales Spitzentempo erreichen.</li>
+        <li>Echte NPCs: neuer Schalter &bdquo;Rennverhalten&ldquo; (WIP) ganz oben unter Optionen, NPCs mit den Stufen Ruhig, Rennen (Vorgabe, Werte wie bisher) und Realistisch. Er stellt alle neun Rennbausteine gemeinsam um, l&auml;sst den R&uuml;ckweg nach einem Abgang aber immer unber&uuml;hrt; &auml;ndert man unten einen Einzelschalter, zeigt er &bdquo;Eigene Einstellungen&ldquo;. Dazu protokolliert die App je Rennen eine NPC-Bilanz aus &Uuml;berholversuchen, Erfolgen, Abbr&uuml;chen, Ber&uuml;hrungen und Abfl&uuml;gen. Au&szlig;erdem neu im Fahrgef&uuml;hl Simulation f&uuml;r echte BLE-Autos: &bdquo;Simulation Echt-Ma&szlig;stab&ldquo; (WIP) mit den Presets 1:50 (Standard), 1:43 und 1:36, um das Tempo- und Lenkverhalten gr&ouml;&szlig;erer Ma&szlig;st&auml;be auf der echten Bahn nachzubilden; virtuelles Fahren bleibt unver&auml;ndert.</li>
+        <li>Ein Auto hat jetzt &#252;berall denselben Fahrer (WIP): Jeder echte NPC bekommt aus seinem Namen fest einen der f&#252;nf Fahrertypen aus dem virtuellen Fahren (Angreifer, Metronom, Stratege, Neuling oder Routinier) statt je Rennen neu zu w&#252;rfeln. F&#228;hrt dasselbe Modell virtuell als Gegner mit, sitzt dort derselbe Fahrer. Der Typ steht in der Startaufstellung und in der Renn&#252;bersicht und l&#228;sst sich in der Garage unter KI-Pers&#246;nlichkeit anpassen. Ab Werk l&#228;uft &#8222;NPC-Fahrer&#8220; auf &#8222;Dezent&#8220;: Tempowellen, Z&#246;gern unter Druck, Vorsicht nach Abfl&#252;gen und Reifenschonung, aber nie schneller als die eingestellte Stufe; &#8222;Ausgepr&#228;gt&#8220; schaltet zus&#228;tzlich das Streckenged&#228;chtnis und Angriffstempo (85 bis 104 Prozent) ein.</li>
+        <li>Echte NPCs &#252;berholen nach Rechnung statt nach W&#252;rfel (WIP): Aus den Zeiten je Bahnteil der letzten Runde wei&#223; die App, ob ein NPC vor der n&#228;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&#252;rzer ist. Nur dann setzt er an, sonst bleibt er dahinter. In der Rennsimulation gelingen damit 97 Prozent der Versuche, vorher waren es 19 Prozent, und beim &#220;berholen gab es keine Ber&#252;hrung. Das gilt auch hinter deinem Auto. Neben einem dritten Auto setzt niemand an, und der &#220;berholte kontert nicht sofort. Fahrfehler kosten echte NPCs nur noch Tempo, von der Linie tr&#228;gt sie keiner mehr. In der Rennsimulation ist der Weg innen jetzt k&#252;rzer als au&#223;en. Im Fahrgef&#252;hl Sport (ehemals Pacejka) steht die Beschleunigung wieder auf 100 Prozent (3,2 s auf 100 km/h statt 2,6 s).</li>
+        <li>Boxenstopp &#252;berarbeitet. Zwei Boxen auf der Bahn: Wer zuerst fragt, bekommt die n&#228;chste freie, die anderen warten der Reihe nach und h&#246;ren, wann ihre Box frei ist. Das Minispiel lohnt sich: ohne Tasten rund 4 s, gut gespielt 3 s, mit vier Fehlern &#252;ber 6 s. NPCs halten sich an dieselben Zeiten, Reifen und Tanken laufen auch bei ihnen gleichzeitig. Der doppelte Start-Ausdruck gilt jetzt f&#252;r alle vier Spieler. Neu (WIP): Wer im Rennen mit &#252;ber 100 km/h in die Bucht f&#228;hrt, bekommt 5 s Strafe (abschaltbar in den Renneinstellungen), und eine Ampel zeigt beim Losfahren, ob ein Auto kommt. Behoben: Auf dem Boxenteil z&#228;hlte die App ein Teil zu viel, wenn ein Auto auf der Hauptspur vorbeifuhr.</li>
+        <li>Virtuelle NPCs fahren jetzt ab Werk auf der Stufe Realistisch: mit Fahrertypen, &#220;berholen nach Tempounterschied, Fehlern unter Druck und eigener Boxenstrategie. Wer es ruhiger mag, stellt unter Optionen, Virtuelle NPCs zur&#252;ck auf Leicht, Mittel oder Dynamisch; eine schon gew&#228;hlte Stufe bleibt. In der Boxengasse ber&#252;hren sich NPCs nicht mehr: ein losfahrendes Auto wartet, bis die Gasse frei ist, und zur Einfahrt ordnen sie sich ein, statt nebeneinander zum Rand zu ziehen. Sie fahren auch nicht mehr eine halbe Runde langsam vor dem Stopp, umfahren stehende Autos sicherer und ziehen vor Kurven nicht mehr nach au&#223;en. Langsame Drivatare behalten ihre gelernte Zeit.</li>
+        <li>Der Streckensprecher kennt jetzt alle neuen Automarken. Seit der Umbenennung in 2.1.23 las die Stimme des Ger&#228;ts jeden Satz mit einem Auto vor, und in der Android-App fehlte der Satz ganz. Nun gibt es Aufnahmen f&#252;r Bavaria, Boxer Neun Elf, FMC Stallion, Cavallo, Vektor, Apex GT, Mercora, Formel GP und Hansa 1303, in jeder Farbe, auf Deutsch und Englisch: im Rennstand, bei der Vorstellung am Start, bei Unf&#228;llen, in der Meisterschaft und beim Ergebnis. Auch die Einf&#252;hrung sagt den neuen Namen. Kommt sp&#228;ter ein Name ohne Aufnahme dazu, hei&#223;t es &#8222;der rote Wagen&#8220;, statt mitten im Rennen die Stimme zu wechseln.</li>
+        <li>Virtuelle Gegner fahren jetzt wie Menschen (WIP): Jeder hat einen Fahrstil (Angreifer, Metronom, Stratege, Neuling, Routinier), reagiert am Start verschieden und macht selten Fehler, &#246;fter bei Regen, kalten oder alten Reifen und unter Druck. Sie suchen sich zum &#220;berholen eine freie Spur, verteidigen einmal und lassen dann Platz. Ein stehendes oder langsames Auto umfahren sie &#252;berall, auch in der Haarnadel. In der Box fahren sie eine glatte Linie, halten jeder an einem eigenen Platz, warten vor dem Losfahren auf eine freie Gasse und stoppen nicht mehr alle in derselben Runde, auch auf Zolder, Hockenheim, Sachsenring, Meppen und Nordschleife. Neue St&#228;rke &#8222;Realistisch&#8220; in Optionen, Virtuelle NPCs. In Hockenheim steht kein Mauerst&#252;ck mehr in der Boxenausfahrt.</li>
+        <li>Boxenstopp mit Bahnelement &#252;berarbeitet (WIP): Wer w&#228;hrend des Stopps noch umw&#228;hlt, bekommt genau das montiert und bezahlt auch die Zeit daf&#252;r, auch im Minispiel. Spieler 2 bis 4 werden wie Spieler 1 nur noch in der Box bedient, wenn die Strecke ein Boxenelement hat (ohne Element weiter &#252;berall), ihr Reifenwechsel kostet jetzt Zeit, und ihr Stopp beginnt auch mit Fahrhilfe. Zwei Autos fahren nicht mehr gleichzeitig in dieselbe Box: Es kommt &#8222;Box belegt&#8220; mit dem Namen, der Wunsch bleibt f&#252;r die n&#228;chste Runde stehen, und Menschen haben Vorrang vor NPCs. Im geteilten Bildschirm kann Spieler 2 in der virtuellen Box tanken und startet immer mit vollem Tank, ohne Schaden und mit frischen Reifen. Alle Boxenmeldungen erscheinen jetzt auch auf Englisch und Spanisch.</li>
+        <li>Alle Ansagen neu gesprochen (WIP), mit vier deutlich nat&#252;rlicheren Computerstimmen: Renningenieur im Funk, Streckensprecher, Beifahrerin in der Rallye und Einf&#252;hrung. Zeiten, Pl&#228;tze, Autos und Farben kommen als ganze S&#228;tze mit richtiger Betonung, auf jedem Ger&#228;t gleich, auch in der Android-App. Solange jemand spricht, wird der Motor leiser. Neu unter Optionen, Ansagen: Funkklang, Funk-Lautst&#228;rke, Motor leiser w&#228;hrend der Ansage und Kn&#246;pfe zum Probeh&#246;ren. Autos hei&#223;en jetzt zum Beispiel &#8222;Spieler 2, der rote BMW&#8220;. Die Beifahrerin spricht jeden Satz zu Ende, nennt die Meter bis zur n&#228;chsten Kurve und piept nicht mehr. Eigene Autonamen spricht weiter die Stimme des Ger&#228;ts, ebenso alles auf iPads und in Safari vor Version 18.4.</li>
         <li>Streckenklang neu (WIP), aus gemeinfreien Aufnahmen: Jeder Untergrund klingt anders (Asphalt, Kies, Erde, Gras, Matsch, Schnee, Eis, N&#228;sse), Steine schlagen gegen den Unterboden, Randsteine rattern dumpf im Takt ihrer Rippen. Regen prasselt je nach St&#228;rke, im Cockpit auch aufs Dach. Donner kommt mit der Entfernung verz&#246;gert, Blitze erhellen jetzt auch die virtuelle Welt. Dazu Wind und B&#246;en, V&#246;gel am Tag, Grillen in der Nacht, und beim Fliegen durch Baumkronen peitschen die Zweige. Reifen und Bremsen: dumpfes Schaben beim Rutschen, Zischen auf N&#228;sse, blockierende und durchdrehende R&#228;der, ABS, Bremsbel&#228;ge und ein kurzes Quietschen kurz vor dem Stillstand. Beim virtuellen Fahren bleibt das hohe Quietschen aus (Ausnahme LibreCorsa), einstellbar unter &#8222;Reifen beim virtuellen Fahren&#8220;. Alle Aufnahmen lassen sich in der Doku unter &#8222;T&#246;ne&#8220; einzeln anh&#246;ren. Vier Motoren nutzen als alte Schleifen jetzt die eines &#228;hnlichen Motors, der neue Motorklang &#228;ndert sich nicht.</li>
         <li>Sound &#252;berarbeitet (WIP): satterer Klang mit mehr Tiefe, etwas Nachhall der Strecke und ohne &#220;bersteuern. Im Cockpit (vor allem mit Kopfh&#246;rern und in VR) h&#246;rt man jetzt r&#228;umlich: Motor, Getriebe, Reifen, Fahrtwind und Gegner kommen aus ihrer Richtung, der Auspuff klingt durch die Karosserie ged&#228;mpft. F&#252;r echte Autos unter Optionen, Ton w&#228;hlbar: Au&#223;en, satter, Cockpit 3D oder Wie bisher. Die TV-Kamera h&#246;rt die echte Vorbeifahrt mit Doppler. Boxenstopp (Pressluftheber, Schlagschrauber, Tankkupplung, Ablassen als Startzeichen), Crash, Fanfaren, Glocke der letzten Runde, Flugzeuge und Hubschrauber klingen nach echten Aufnahmen. Beim Tanken steht der Motor (abschaltbar), in der Pause ist es still.</li>
       </ul>
@@ -8994,18 +9089,18 @@
       </p>
 
       <div class="evo-grid" style="margin-top:10px">
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Auto / Modus</div>
-          <div class="row" style="gap:6px">
-            <select id="evo-car" data-preset-skip style="flex:1"></select>
+          <div class="evo-field-row">
+            <select id="evo-car" data-preset-skip></select>
             <button type="button" id="evo-car-refresh" title="Garage neu einlesen">&#8635;</button>
           </div>
         </div>
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Fahrgef&uuml;hl (Physik-Preset)</div>
           <select id="evo-preset" data-preset-skip></select>
         </div>
-        <div class="opt-row" style="flex-direction:column; align-items:stretch; gap:4px">
+        <div class="evo-field">
           <div class="opt-label">Strecke <small id="evo-track-info" data-i18n-skip></small></div>
           <select id="evo-track-sample" data-preset-skip>
             <option value="current">Aktuelle Strecke (Editor / Scan)</option>
@@ -9018,22 +9113,28 @@
       </div>
 
       <div class="evo-grid" style="margin-top:10px">
-        <div class="opt-row"><div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
-          <div class="row" style="gap:6px; align-items:center">
-            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="width:95px">
+        <div class="evo-field">
+          <div class="opt-label">Population &lambda;<small>Kandidaten je Generation</small></div>
+          <div class="evo-field-row">
+            <input type="range" id="evo-lambda" data-preset-skip min="2" max="8" step="1" value="4" style="flex:1; min-width:0">
             <span class="opt-val" id="evo-lambda-val" data-i18n-skip>4</span>
-          </div></div>
-        <div class="opt-row"><div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
-          <div class="row" style="gap:6px; align-items:center">
-            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="width:95px">
+          </div>
+        </div>
+        <div class="evo-field">
+          <div class="opt-label">Mutation &sigma;<small>Wie stark Gene variieren</small></div>
+          <div class="evo-field-row">
+            <input type="range" id="evo-sigma" data-preset-skip min="2" max="25" step="1" value="10" style="flex:1; min-width:0">
             <span class="opt-val" id="evo-sigma-val" data-i18n-skip>10 %</span>
-          </div></div>
-        <div class="opt-row"><div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
+          </div>
+        </div>
+        <div class="evo-field">
+          <div class="opt-label">Trockenlauf-Tempo<small>Nur ohne echtes Auto</small></div>
           <select id="evo-simspeed" data-preset-skip>
             <option value="1">1&times; (Echtzeit)</option>
             <option value="5" selected>5&times; (flott)</option>
             <option value="20">20&times; (Zeitraffer)</option>
-          </select></div>
+          </select>
+        </div>
       </div>
 
       <div class="evo-grid" style="margin-top:6px">
@@ -12340,6 +12441,15 @@
           <option value="15">15 s</option>
           <option value="20">20 s</option>
         </select></div>
+      <div class="opt-row"><div class="opt-label">Zu schnell in der Boxengasse<span class="wip-tag">WIP</span><small>Das Limit ist 80&nbsp;km/h.
+          Wer im Rennen mit mehr als 100&nbsp;km/h in die Boxenbucht f&auml;hrt, steht beim Stopp so viel l&auml;nger. F&auml;hrt er durch, gilt
+          die Strafe beim n&auml;chsten Stopp, nach dem Ziel kommt sie zur Rennzeit dazu. Wer vorher den Boxenknopf dr&uuml;ckt, wird
+          rechtzeitig gebremst.</small></div>
+        <select id="race-pit-tempo">
+          <option value="0">aus</option>
+          <option value="5" selected>5 s</option>
+          <option value="10">10 s</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Abseits-Strafen &amp; Rundenpr&uuml;fung<span class="wip-tag">WIP</span><small>1 s abseits der Bahn ergibt +2 s Strafzeit. Werden mehr als 10 % der Streckenteile ausgelassen oder nicht erkannt, ist die Runde ung&uuml;ltig und z&auml;hlt nicht. Abschaltbar, dann werden Zeiten nicht online gespeichert.</small></div>
         <label class="tgl"><input type="checkbox" id="race-fehlles-ungueltig" checked><span></span></label></div>
       <!-- v1.3.88 ZUFALLSEVENTS (74-zufallsevents.js). Hauptschalter ab Werk aus, die Einzelschalter an:
@@ -12837,21 +12947,35 @@
           oder vom Pedal gehen. Beides vibriert und quietscht. Experimentell.</small></div>
         <select id="phys-mode">
           <option value="physik">Physik</option>
-          <option value="pacejka" selected>Pacejka (experimentell)</option>
-          <option value="librecorsa">LibreCorsa (WIP)</option>
+          <option value="pacejka" selected>Sport</option>
+          <option value="librecorsa">Simulation</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
-          <option value="aus">RC (experimentell)</option>
+          <option value="aus">RC-Direkt</option>
         </select></div>
       <!-- BESTELLT: "Eventuell sage ich spaeter, dass das Uebersteuern abgeschaltet werden
            soll" - deshalb von Anfang an ein eigener Schalter. -->
-      <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Pacejka, LibreCorsa)
-          <span class="wip-tag">experimentell</span>
-          <small>Im Modus Pacejka und LibreCorsa. An: unter Vollgas in der Kurve und beim Anbremsen
+      <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Sport, Simulation)
+          <small>Im Modus Sport und Simulation. An: unter Vollgas in der Kurve und beim Anbremsen
           kommt das Heck, das Auto lenkt von selbst weiter ein und verliert Vortrieb, bis du
           gegenlenkst oder vom Pedal gehst (h&ouml;chstens 2 s). Aus (Vorgabe): das Auto lenkt nie
           von selbst weiter, nur das Schieben &uuml;ber die Vorderr&auml;der bleibt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-pac-ueber"><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Simulation Echt-Ma&szlig;stab <span class="wip-tag">WIP</span>
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. Stellt ein, wie schnell und eng ein Auto im gew&auml;hlten Ma&szlig;stab &uuml;ber die Bahn fahren w&uuml;rde: 1:50 (Standard, bis 272,5 km/h), 1:43 (bis 234,4 km/h) oder 1:36 (bis 196,2 km/h). Motor-PWM, technischer Vmax-Deckel und Ackermann-Lenkkr&uuml;mmung (max. 45&deg;) skalieren geometrisch exakt mit; der Feinschieber Simulation Echt-Tempo wirkt weiter zus&auml;tzlich. Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+        <select id="setting-lc-echt-massstab" data-preset-skip>
+          <option value="50" selected>1:50 (Standard)</option>
+          <option value="43">1:43</option>
+          <option value="36">1:36</option>
+        </select></div>
+      <div class="opt-row"><div class="opt-label">Simulation Echt-Tempo
+          <small>Nur im Modus Simulation beim Fahren echter BLE-Autos. 100 % entspricht exakt der echten 1:50-Fahrzeugphysik ohne k&uuml;nstliche Faktoren (Vollgas = 5,45 km/h echt = 272,5 km/h im Ma&szlig;stab 1:50). Virtuelles Fahren bleibt 1:1 unver&auml;ndert.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-lc-echt-tempo" data-preset-skip min="0.8" max="1.2" step="0.05" value="1">
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-lc-echt-tempo-val">100%</span>
+        </div></div>
       <div class="opt-row" hidden><div class="opt-label">Haftgrenze (Pacejka)
           <span class="wip-tag">experimentell</span>
           <small>Nur im Modus Pacejka. Wo der Scheitel der Reifenkurve liegt, gemessen an der
@@ -12960,8 +13084,9 @@
           <b>Doppelter Start-Ausdruck</b>: zwei Ausdrucke im Abstand von 50&nbsp;cm. Kommt der
           zweite Musterkontakt innerhalb des Zeitfensters (darunter einstellbar, mindestens
           1&nbsp;s nach dem ersten), ist er eine Boxeneinfahrt: keine Runde, keine
-          Zeitansage. Danach piept es, das Tempolimit von 60&nbsp;km/h gilt 4&nbsp;s, und ein
-          Anhalten in dieser Zeit startet den Service.</small></div>
+          Zeitansage. Danach kommt ein Zeichen, das Tempolimit von 60&nbsp;km/h gilt 4&nbsp;s, und ein
+          Anhalten in dieser Zeit startet den Service. Gilt f&uuml;r jeden Spieler mit seinem eigenen
+          Auto. Der Boxenknopf l&ouml;st in dieser Einstellung nichts aus.</small></div>
         <select id="pit-trigger">
           <option value="anywhere" selected>&Uuml;berall halten</option>
           <option value="boxengasse">Carrera Hybrid Boxengasse (0x0E / 0x0F)</option>
@@ -12970,13 +13095,11 @@
         </select></div>
       <div class="opt-row"><div class="opt-label">Boxenstopp-Modus <span class="wip-tag">experimentell</span>
           <small>Standard: gemacht wird, was geplant ist, und losfahren beendet den Stopp.
-          Minigame: gewechselt wird alles, was simuliert wird &ndash; Reifen, Tank voll,
-          Reparatur &ndash;, und bis alles fertig ist, kommst du nicht los. In der Mitte
-          erscheinen nacheinander f&uuml;nf Tasten, Quadrat oder Kreis (Tastatur: K und I); darunter
-          stehen alle f&uuml;nf in einer Reihe, die erledigten blenden aus. Jede richtig gedr&uuml;ckte
-          k&uuml;rzt den Stopp um 8 Prozent (gr&uuml;ner Haken), alle f&uuml;nf k&uuml;rzen ihn um 40 Prozent;
-          eine falsche verl&auml;ngert ihn um 8 Prozent (rotes Kreuz); wer nichts dr&uuml;ckt, wartet die volle Zeit. Am Ende wartest du noch
-          mindestens eine Sekunde, bei falschen Tasten l&auml;nger. Abbrechen: Kreuz tippen.</small></div>
+          Minigame: gemacht wird auch, was geplant ist, aber du kommst erst los, wenn alles fertig ist. In der Mitte
+          stehen vier Tasten, Quadrat oder Kreis (Tastatur: K und I). Jede richtige spart bis zu 10&nbsp;Prozent der Arbeitszeit,
+          je schneller, desto mehr. Jede falsche kostet 10&nbsp;Prozent und danach noch 0,3&nbsp;Sekunden. Wer nichts dr&uuml;ckt,
+          steht so lange wie im Standardmodus, wer gut spielt, ist schneller. K&uuml;rzer als 3&nbsp;Sekunden wird kein Stopp.
+          Abbrechen: Kreuz tippen.</small></div>
         <select id="pit-modus" data-preset-skip>
           <option value="standard">Standard</option>
           <option value="minigame" selected>Minigame (experimentell)</option>
@@ -13752,8 +13875,8 @@
           Zylinderzahl, Kurbelwelle, Bankaufteilung und Z&uuml;ndfolge gerechnet &ndash; keine
           Aufnahme. Bei den aufgeladenen Originalen fehlt der Lader. Die sechs mit WIP sind
           noch nicht nach Geh&ouml;r gepr&uuml;ft; beim Maserati kommt dazu, dass dieses Modell
-          den Bankwinkel gar nicht darstellt, weshalb er sich vom Ferrari-V12 nur in Drehzahl
-          und Rohrl&auml;nge unterscheidet. Der Boxer-Rumpel des Subaru kommt aus ungleich
+          den Bankwinkel gar nicht darstellt, weshalb er sich vom Cavallo-V12 nur in Drehzahl
+          und Rohrl&auml;nge unterscheidet. Der Boxer-Rumpel des Hokuto kommt aus ungleich
           langen Kr&uuml;mmerrohren; das Modell tr&auml;gt feste Zeitversätze je Zylinder und
           damit die richtige Art von Unregelm&auml;&szlig;igkeit, aber ihr genaues Muster ist
           gew&auml;hlt und nicht aus Rohrl&auml;ngen gerechnet.</small></div>
@@ -13766,91 +13889,91 @@
                nennt ausdruecklich "DIESELBE REIHENFOLGE WIE IM MENUE" als Grund, warum
                zwei Listen zusammengehalten werden muessen. -->
           <optgroup label="GT3 und GT-Rennmotoren">
-          <option value="p992gt3r" selected>Porsche 911 GT3 R: Boxer-6, Einzeldrosseln</option>
-          <option value="m4gt3">BMW M4 GT3: Reihen-6</option>
-          <option value="mustang">Ford Mustang GT3: V8, Cross-Plane</option>
-          <option value="mustang2v">Ford Mustang GT3 v2: V8, Cross-Plane, 8340/min</option>
-          <option value="f296gt3">Ferrari 296 GT3: V6, 120 Grad</option>
-          <option value="amggt3">Mercedes-AMG GT3: V8, Cross-Plane</option>
-          <option value="c6r">Corvette C6.R: V8, Cross-Plane, OHV</option>
-          <option value="c5r">Corvette C5-R: V8, Cross-Plane, OHV, 7,0 l</option>
-          <option value="z06gt3r">Corvette Z06 GT3.R: V8, Flat-Plane</option>
-          <option value="vantagegt3">Aston Martin Vantage GT3: V8, Cross-Plane</option>
-          <option value="huracan">Huracan GT3 / R8 LMS: V10, Split-Pin</option>
+          <option value="p992gt3r" selected>Boxer 911 GT3 R: Boxer-6, Einzeldrosseln</option>
+          <option value="m4gt3">Bavaria M4 GT3: Reihen-6</option>
+          <option value="mustang">FMC Stallion GT3: V8, Cross-Plane</option>
+          <option value="mustang2v">FMC Stallion GT3 v2: V8, Cross-Plane, 8340/min</option>
+          <option value="f296gt3">Cavallo 296 GT3: V6, 120 Grad</option>
+          <option value="amggt3">Mercora GT3: V8, Cross-Plane</option>
+          <option value="c6r">Vulture C6.R: V8, Cross-Plane, OHV</option>
+          <option value="c5r">Vulture C5-R: V8, Cross-Plane, OHV, 7,0 l</option>
+          <option value="z06gt3r">Vulture C8.R GT3: V8, Flat-Plane</option>
+          <option value="vantagegt3">Archer V8 GT3: V8, Cross-Plane</option>
+          <option value="huracan">Torero V10 GT3 / Vektor R8: V10, Split-Pin</option>
           </optgroup>
           <optgroup label="Formel 1">
           <option value="f1_2026">Formel 1 2026: V6 Turbo-Hybrid, 1,6 l</option>
           </optgroup>
           <optgroup label="Langstrecken-Prototypen (WIP)">
-          <option value="listerstorm">Lister Storm LMP: Jaguar-V12, 60 Grad, 7,0 l</option>
+          <option value="listerstorm">Spider LMP: V12, 60 Grad, 7,0 l</option>
           </optgroup>
           <optgroup label="Tourenwagen, DTM und NASCAR (WIP)">
-          <option value="rs5dtm">Audi RS5 DTM 2019: Reihen-4 Turbo, 2,0 l</option>
-          <option value="impalanascar">Chevrolet Impala SS NASCAR: V8, OHV, 9000/min</option>
+          <option value="rs5dtm">Vektor RS5 DTM 2019: Reihen-4 Turbo, 2,0 l</option>
+          <option value="impalanascar">Stockcar V8: V8, OHV, 9000/min</option>
           </optgroup>
           <optgroup label="Historische Rennwagen (WIP)">
-          <option value="gt40">Ford GT40 Mk I: V8, Cross-Plane, 4,7 l</option>
-          <option value="lolat70">Lola T70 Mk3B: Chevrolet-V8, Cross-Plane</option>
-          <option value="f330p4">Ferrari 330 P4 / 412P: V12, 60 Grad</option>
-          <option value="mc12">Maserati MC12: V12, 65 Grad</option>
-          <option value="capri_zakspeed">Ford Capri Zakspeed Turbo 1981: Reihen-4, 1,7 l</option>
-          <option value="p935k4">Porsche 935 K4 Kremer 1981: Flat-6, Twin-Turbo</option>
+          <option value="gt40">FMC GT4 Mk I: V8, Cross-Plane, 4,7 l</option>
+          <option value="lolat70">Solis T70 Mk3B: V8, Cross-Plane</option>
+          <option value="f330p4">Cavallo 330 P4 / 412P: V12, 60 Grad</option>
+          <option value="mc12">Valenti MC12: V12, 65 Grad</option>
+          <option value="capri_zakspeed">FMC Gr. 5 Turbo 1981: Reihen-4, 1,7 l</option>
+          <option value="p935k4">Boxer 935 Turbo 1981: Flat-6, Twin-Turbo</option>
           </optgroup>
           <!-- EIGENE GRUPPE, und das ist keine Ordnungsfrage: beide sind Strassenmotoren
                mit Schalldaempfer, laengeren Rohren und niedrigeren Drehzahlen. Neben einem
                GT3 hoert man den Unterschied sonst als "leiser" statt als "anders". -->
           <optgroup label="Stra&szlig;en- und Rallyeklassiker (WIP)">
-          <option value="countach">Lamborghini Countach LP500: V12, 60 Grad, sechs Weber</option>
-          <option value="impreza99">Subaru Impreza WRX STI 1999: Boxer-4, Turbo</option>
+          <option value="countach">Torero Cuneo V12: V12, 60 Grad, sechs Vergaser</option>
+          <option value="impreza99">Hokuto 555 WRC 1999: Boxer-4, Turbo</option>
           </optgroup>
           <!-- EIGENE GRUPPE FUER DIE DREI AMERIKANER, und der Grund ist derselbe wie bei
                der Gruppe darueber: ihre Ersatzrohrlaengen liegen bei 38 bis 40 Zoll, also
                84 bis 89 Hz Resonanz gegen die 165 eines GT3. Neben einem Rennmotor hoert
                man das nicht als "anderer Motor", sondern als "dumpf". -->
           <optgroup label="Amerikanische Stra&szlig;enmotoren (WIP)">
-          <option value="demon">Dodge Challenger SRT Demon: HEMI-V8, Kompressor, 6,2 l</option>
-          <option value="mustang68">Ford Mustang 390 GT 1968: FE-V8, Cross-Plane, 6,4 l</option>
-          <option value="blazer90">Chevrolet Blazer 1990: Small-Block-V8, TBI, 5,7 l</option>
+          <option value="demon">Muscle V8 Kompressor: V8, Kompressor, 6,2 l</option>
+          <option value="mustang68">FMC Stallion 1968: V8, Cross-Plane, 6,4 l</option>
+          <option value="blazer90">Classic V8 Truck 1990: Small-Block-V8, 5,7 l</option>
           </optgroup>
           <!-- BESTELLT: "motorsounds: ford tudor slantback 1937 und vw käfer 1300
                (herbie)." Eigene Gruppe: beide sind vor 1970, ohne Rennbezug, und mit
                Abstand die am tiefsten drehenden im ganzen Satz - neben den Rennmotoren
                waeren sie dort verloren. -->
           <optgroup label="Alltagsklassiker vor 1970 (WIP)">
-          <option value="fordtudor37">Ford Tudor Slantback 1937: Flathead-V8, 3,6 l</option>
-          <option value="kaefer1300">VW K&auml;fer 1300: Boxer-4, luftgek&uuml;hlt</option>
-          <option value="boxster986">Porsche Boxster 986: 2,5 l Boxer-6 (WIP)</option>
+          <option value="fordtudor37">FMC Classic 1937: Flathead-V8, 3,6 l</option>
+          <option value="kaefer1300">Hansa 1300: Boxer-4, luftgek&uuml;hlt</option>
+          <option value="boxster986">Boxer 986: 2,5 l Boxer-6 (WIP)</option>
           </optgroup>
           <!-- v1.0.13 BESTELLT: Klaenge aus Speed Dreams. Echte Aufnahmen (CC0), anders als alle
                Gruppen darueber - deshalb eine eigene Gruppe. tools/sd_engines.py, audio/CREDITS.md. -->
           <optgroup label="Speed Dreams, Aufnahmen (WIP)">
-          <option value="sd_v8gt">Nissan GT-R GT500 2013: 3,4 l V8 (Vorbeifahrt)</option>
-          <option value="sd_v10">Audi R8 LMS: 5,2 l V10</option>
-          <option value="sd_v8muscle">Holden Commodore VF V8 Supercar: 5,0 l V8</option>
-          <option value="sd_v8alt">Shelby GT350 1965: 289 Hi-Po, 4,7 l V8</option>
-          <option value="sd_v12">Ferrari 575 GTC: 6,0 l V12</option>
-          <option value="sd_v12weich">Ferrari 599 GTB Fiorano: 6,0 l V12</option>
-          <option value="sd_toro">Lamborghini Murci&eacute;lago R-GT (Toro R-GT): 6,0 l V12</option>
+          <option value="sd_v8gt">Kurogane GT500: 3,4 l V8 (Vorbeifahrt)</option>
+          <option value="sd_v10">Vektor R8 GT3: 5,2 l V10</option>
+          <option value="sd_v8muscle">V8 Supercar: 5,0 l V8</option>
+          <option value="sd_v8alt">FMC GT350 1965: 289 Hi-Po, 4,7 l V8</option>
+          <option value="sd_v12">Cavallo 575 GTC: 6,0 l V12</option>
+          <option value="sd_v12weich">Cavallo 599 GT: 6,0 l V12</option>
+          <option value="sd_toro">Torero R-GT (Toro R-GT): 6,0 l V12</option>
           <option value="sd_v5r">Vulture V5.R (Speed Dreams): 7,0 l V8</option>
-          <option value="sd_lynx">Lynx 220 / Jaguar XJ220 (Speed Dreams): 3,5 l V6 Turbo</option>
-          <option value="sd_fmc">FMC GT4 / Ford GT40 Mk1 (Speed Dreams): 4,7 l V8</option>
-          <option value="sd_boxer">Boxer 96 / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
-          <option value="sd_boxer_dunkel">Porsche 911 GT3: Boxer-6, dunkel (Speed Dreams)</option>
-          <option value="sd_cavallo">Cavallo 360 / Ferrari 360 Modena (Speed Dreams): 3,6 l V8</option>
-          <option value="sd_nsx">Murasama NSX / Honda NSX (Speed Dreams): 3,0 l V6</option>
+          <option value="sd_lynx">Lynx 220 (Speed Dreams): 3,5 l V6 Turbo</option>
+          <option value="sd_fmc">FMC GT4 (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_boxer">Boxer 96 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_boxer_dunkel">Boxer 96: Boxer-6, dunkel (Speed Dreams)</option>
+          <option value="sd_cavallo">Cavallo 360 (Speed Dreams): 3,6 l V8</option>
+          <option value="sd_nsx">Murasama NSX (Speed Dreams): 3,0 l V6</option>
           <option value="sd_spirit">Spirit 300 (Speed Dreams): 3,0 l V6</option>
-          <option value="sd_archer">Archer R-9 / Aston Martin DBR9 (Speed Dreams): 6,0 l V12</option>
+          <option value="sd_archer">Archer R-9 (Speed Dreams): 6,0 l V12</option>
           <option value="sd_vortex">Vortex GT (Speed Dreams): 3,2 l V6</option>
-          <option value="sd_kongei">Kongei KK8S / Koenigsegg CC8S (Speed Dreams): 4,7 l V8</option>
-          <option value="sd_carson">Boxer 96 Carson Tuners Edition / Porsche 911 GT3 (Speed Dreams): 3,6 l Boxer-6</option>
+          <option value="sd_kongei">Kongei KK8S (Speed Dreams): 4,7 l V8</option>
+          <option value="sd_carson">Boxer 96 Carson Tuners Edition (Speed Dreams): 3,6 l Boxer-6</option>
           </optgroup>
           <!-- Live gerechnete Motoren (80f2), die keine eigenen Schleifen haben: mit den alten Schleifen
                leihen sie sich die eines aehnlichen Motors (motorErsatzFuer, 80g). -->
           <optgroup label="Weitere Motoren (WIP)">
-          <option value="amg_gt3">AMG GT3 v2: V8, Cross-Plane</option>
-          <option value="amg_gt3_dunkel">AMG GT3: V8, dunkel (Mercedes-AMG GT)</option>
-          <option value="fusca1500">Fusca 1500 Oettinger: Boxer-4 (Gnen54)</option>
-          <option value="huracan_gt3_evo">Hurac&aacute;n GT3 Evo: V10, Split-Pin</option>
+          <option value="amg_gt3">Mercora GT3 v2: V8, Cross-Plane</option>
+          <option value="amg_gt3_dunkel">Mercora GT3: V8, dunkel</option>
+          <option value="fusca1500">Hansa 1500 S: Boxer-4 (Gnen54)</option>
+          <option value="huracan_gt3_evo">Torero V10 GT3 Evo: V10, Split-Pin</option>
           </optgroup>
         </select></div>
       <!-- BESTELLT: "Spieler 1 und Spieler 2 sollen verschiedene Motorsounds haben
@@ -13894,13 +14017,13 @@
         <div class="mw-row"><label for="mb-bau">Bauart</label><div class="mw-ctl">
           <select id="mb-bau" data-preset-skip></select></div></div>
         <div class="mw-row"><label for="mb-liter">Hubraum</label><div class="mw-ctl">
-          <input type="range" id="mb-liter" data-preset-skip min="0.5" max="8.5" step="0.1" value="5">
+          <input type="range" id="mb-liter" data-preset-skip min="0.2" max="8.5" step="0.05" value="5">
           <span class="mw-val" id="mb-liter-val"></span></div></div>
         <div class="mw-row"><label for="mb-leerlauf">Leerlauf</label><div class="mw-ctl">
           <input type="range" id="mb-leerlauf" data-preset-skip min="500" max="4500" step="50" value="1000">
           <span class="mw-val" id="mb-leerlauf-val"></span></div></div>
         <div class="mw-row"><label for="mb-begrenzer">Begrenzer</label><div class="mw-ctl">
-          <input type="range" id="mb-begrenzer" data-preset-skip min="3500" max="15000" step="50" value="7500">
+          <input type="range" id="mb-begrenzer" data-preset-skip min="3500" max="18000" step="50" value="7500">
           <span class="mw-val" id="mb-begrenzer-val"></span></div></div>
         <div class="mw-row"><label for="mb-lader">Ladedruck</label><div class="mw-ctl">
           <input type="range" id="mb-lader" data-preset-skip min="0" max="3" step="0.1" value="0">
@@ -14166,11 +14289,11 @@
           der Gasse rollt.</small></div>
         <label class="tgl"><input type="checkbox" id="vib-box" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">&Uuml;bersteuern (Heck kommt)
-          <small>Nur im Modus Pacejka. Ein kr&auml;ftiger Sto&szlig;, wenn das Heck ausbricht &ndash; je weiter, desto
+          <small>Nur im Modus Sport. Ein kr&auml;ftiger Sto&szlig;, wenn das Heck ausbricht &ndash; je weiter, desto
           st&auml;rker; kam es unter Gas, ein kurzer zweiter Sto&szlig; hinterher. Sagt dir: gegenlenken oder vom Gas.</small></div>
         <label class="tgl"><input type="checkbox" id="vib-rutschen" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Untersteuern (Front schiebt)
-          <small>Nur im Modus Pacejka. Leises Brummen im schwachen Motor, solange die Vorderr&auml;der wirklich
+          <small>Nur im Modus Sport. Leises Brummen im schwachen Motor, solange die Vorderr&auml;der wirklich
           &uuml;ber der Haftgrenze sind &ndash; zu schnell in die Kurve, das Auto schiebt geradeaus. Seit v1.1.42 nicht
           mehr bei blo&szlig;em Gasgeben (die Lenkentlastung unter Gas l&ouml;ste es vorher dauernd aus).</small></div>
         <label class="tgl"><input type="checkbox" id="vib-untersteuern" checked><span></span></label></div>
@@ -14230,20 +14353,43 @@
 <div class="opt-head">Ansagen</div>
       <div class="opt-row"><div class="opt-label">Rundenzeiten ansagen
           <small>Nach jeder Runde die Zeit, und bei einer eigenen Bestzeit ein Wort dazu.
-          Gesprochen von der eingebauten Stimme des Browsers &ndash; kein Dienst, kein Netz,
-          nichts verl&auml;sst das Ger&auml;t. Absichtlich kurz gehalten, damit die Ansage
-          vor der n&auml;chsten Kurve fertig ist. Kommt eine zweite Runde herein, w&auml;hrend
-          noch geredet wird, entscheidet der Schalter &bdquo;Ansagen in Warteschlange&ldquo;, ob
-          sie wartet oder die alte Ansage abbricht. Ob es &uuml;berhaupt spricht, h&auml;ngt an den Stimmen des Systems
-          &ndash; unter Windows sind sie lokal vorhanden, auf Android k&ouml;nnen sie fehlen.
-          Fehlt eine, steht das einmal im Protokoll und nicht bei jeder Runde.</small></div>
+          Es spricht der Renningenieur: eine Computerstimme, deren Aufnahmen in der App liegen.
+          Kein Dienst, kein Netz, auf jedem Ger&auml;t dieselbe Stimme, auch in der Android-App.
+          Absichtlich kurz gehalten, damit die Ansage vor der n&auml;chsten Kurve fertig ist.
+          Kommt eine zweite Runde herein, w&auml;hrend noch geredet wird, entscheidet der Schalter
+          &bdquo;Ansagen in Warteschlange&ldquo;, ob sie wartet oder die alte Ansage abbricht.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Ansagen in Warteschlange <span class="wip-tag">WIP</span>
           <small>An: Eine laufende Ansage wird zu Ende gesprochen, neue warten, bis sie dran sind. Rennereignisse kommen vor wartenden Rundenzeiten; eine Rundenzeit, die l&auml;nger als 2,5 Sekunden warten m&uuml;sste, entf&auml;llt.
           Aus: keine Warteschlange. Jede neue Ansage beendet die laufende sofort, und nichts wird nachgeholt.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-queue" checked><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Funkklang <span class="wip-tag">WIP</span>
+          <small>Renningenieur und Rallye-Beifahrer klingen wie &uuml;ber Helmfunk, ohne Knacken und Rauschen. So sind sie im Motorl&auml;rm besser zu verstehen. Aus: ungefiltert.</small></div>
+        <label class="tgl"><input type="checkbox" id="setting-voice-funk" checked data-preset-skip><span></span></label></div>
+      <div class="opt-row"><div class="opt-label">Funk-Lautst&auml;rke <span class="wip-tag">WIP</span>
+          <small>Renningenieur und Rallye-Beifahrer. Der Streckensprecher hat weiter unten seine eigenen Regler.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-voice-volume" min="0" max="2" step="0.05" value="1" data-preset-skip>
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-voice-volume-val">100%</span>
+        </div></div>
+      <div class="opt-row"><div class="opt-label">Motor leiser w&auml;hrend der Ansage <span class="wip-tag">WIP</span>
+          <small>So viel leiser werden Motor, Reifen und Umgebung, solange jemand spricht. 0 dB: gar nicht. Wirkt nicht mit dem Klang &bdquo;Wie bisher&ldquo;.</small></div>
+        <div class="opt-slider">
+          <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
+          <input type="range" id="setting-voice-duck" min="0" max="12" step="1" value="5" data-preset-skip>
+          <button type="button" data-step="1" aria-label="mehr">+</button>
+          <span class="opt-val" id="setting-voice-duck-val">5 dB</span>
+        </div></div>
+      <div class="opt-row"><div class="opt-label">Stimmen testen <span class="wip-tag">WIP</span>
+          <small>Je ein Satz vom Renningenieur und vom Rallye-Beifahrer mit den jetzigen Reglern. Den Beifahrer schaltest du in den Optionen unter &bdquo;Virtuell&ldquo; ab.</small></div>
+        <div class="row" style="gap:8px; align-items:center">
+          <button type="button" id="voice-test-funk">Renningenieur</button>
+          <button type="button" id="voice-test-beifahrer">Beifahrer</button>
+        </div></div>
       <div class="opt-row"><div class="opt-label">Rennintro vor der Ampel <span class="wip-tag">WIP</span>
-          <small>Lokale Starts: Modus, Runden- oder Zeitlimit, Pflichtstopps, Startaufstellung und Startwetter als Piper-Aufnahmen.
+          <small>Lokale Starts: Der Streckensprecher nennt Modus, Runden- oder Zeitlimit, Pflichtstopps, Startaufstellung und Startwetter.
           Die Ampel beginnt erst danach; wer w&auml;hrend des Intros losf&auml;hrt, macht einen Fr&uuml;hstart.
           Standard aus; nicht in Challenges und nicht im WLAN-Mehrspieler.
           Nutzt Sprache, Sprechgeschwindigkeit, Lautst&auml;rke und Hall der Rennstand-Ansagen.
@@ -14254,7 +14400,7 @@
           Nach jeder eingestellten Zahl vollendeter Runden des f&uuml;hrenden Fahrzeugs.
           Die Ansage wartet auf die ersten drei Durchfahrten derselben Messrunde.
           Sekundenr&uuml;ckst&auml;nde stammen aus diesen Durchfahrtszeiten, nicht aus Live-Abst&auml;nden.
-          Nur Rundenrennen und Endurance. Vorproduzierte Clips, auch in der Android-App.</small></div>
+          Nur Rundenrennen und Endurance. Auch in der Android-App.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-stand" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Rennstand alle X Runden
           <small>1 bis 20, Standard 5. Zum Beispiel nach Runde 5, 10 und 15.</small></div>
@@ -14269,10 +14415,10 @@
           <small>Wie Rennstand und Ergebnis ein Auto mit eigenem Namen nennen. Autobezeichnungen: der Name steht statt der Marke hinter der Farbe, aus &bdquo;Porsche&ldquo; wird &bdquo;Gewonnen hat der rote Porsche&ldquo;. Fahrernamen: nur der Name, ohne Farbe, &bdquo;Gewonnen hat Max Mustermann&ldquo;. Autos ohne eigenen Namen hei&szlig;en immer nach Farbe und Marke. Eigene Namen spricht die Stimme des Ger&auml;ts, nicht die Aufnahmen; der Hall und Lautst&auml;rken &uuml;ber 100&nbsp;% wirken dann nicht. Hat das Ger&auml;t keine Stimme (Android-App), kommen Farbe und Marke. Standard: Autobezeichnungen.</small></div>
         <select id="setting-announce-stand-namensart" data-preset-skip><option value="auto" selected>Autobezeichnungen</option><option value="fahrer">Fahrernamen</option></select></div>
       <div class="opt-row"><div class="opt-label">Ansagestimme
-          <small id="setting-announce-stand-voice-help">Automatisch: bei eigenen Garagennamen Browserstimme, sonst vorproduzierte Clips.</small></div>
+          <small id="setting-announce-stand-voice-help">Automatisch: die Aufnahmen; nur Sätze mit eigenen Autonamen spricht die Stimme des Geräts.</small></div>
         <select id="setting-announce-stand-voice-mode" data-preset-skip>
           <option value="auto" selected>Automatisch</option>
-          <option value="clips">Vorproduzierte Stimme</option>
+          <option value="clips">Aufnahmen (Computerstimmen)</option>
           <option value="browser">Browser-/Gerätestimme</option>
         </select></div>
       <div class="opt-row"><div class="opt-label">Browser-/Gerätestimme
@@ -14290,7 +14436,7 @@
           <span class="opt-val" id="setting-announce-stand-speed-val">100%</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Rennstand-Stimmhöhe
-          <small>Unabhängig vom Sprechtempo: −6 bis +6 Halbtöne; Standard 0 = Originalstimme. Nur Rennstand- und Ergebnisansagen.</small></div>
+          <small>Unabhängig vom Sprechtempo: −6 bis +6 Halbtöne; Standard 0 = Originalstimme. Für alles, was der Streckensprecher sagt.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-announce-stand-pitch" min="-6" max="6" step="1" value="0" data-preset-skip>
@@ -14298,7 +14444,7 @@
           <span class="opt-val" id="setting-announce-stand-pitch-val" data-i18n-skip>0 Halbtöne</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Rennstand-Lautstärke
-          <small>Nur die Rennstand-Ansagen. Bis 200 % mit Boost; 0 % stumm. Regen, Motoren und Warnungen bleiben unverändert.</small></div>
+          <small>Der Streckensprecher: Rennstand, Ergebnis, Intro, Rennereignisse und Meisterschaft. Bis 200 % mit Boost; 0 % stumm. Regen, Motoren und Warnungen bleiben unverändert.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-announce-stand-volume" min="0" max="2" step="0.05" value="1" data-preset-skip>
@@ -14306,7 +14452,7 @@
           <span class="opt-val" id="setting-announce-stand-volume-val">100%</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Rennstand-Stadionhall
-          <small>Nur Rennstand und Ergebnis. 0 % ist trocken; dezenter Hall ab 20 %.</small></div>
+          <small>Nur der Streckensprecher. 0 % ist trocken; dezenter Hall ab 20 %.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="setting-announce-stand-reverb" min="0" max="1" step="0.05" value="0" data-preset-skip>
@@ -14314,7 +14460,7 @@
           <span class="opt-val" id="setting-announce-stand-reverb-val">0%</span>
         </div></div>
       <div class="opt-row"><div class="opt-label">Beispielansage testen
-          <small>Spielt die ausgewählte Stimme mit Tempo und Stimmhöhe. Vorproduzierte Clips nutzen auch Hall; die Browserstimme nutzt den gewählten Geräteton, aber keinen Hall oder Lautstärke-Boost.</small></div>
+          <small>Der Streckensprecher mit den jetzigen Reglern. Hall und Lautstärken über 100 % gibt es nur bei den Aufnahmen, nicht bei der Stimme des Geräts.</small></div>
         <div class="row" style="gap:8px; align-items:center">
           <button type="button" id="setting-announce-stand-test" data-i18n-skip>Testen</button>
           <span class="muted" id="setting-announce-stand-test-status" aria-live="polite"></span>
@@ -14322,7 +14468,7 @@
       <div class="opt-head">Erweiterte Rennereignisse</div>
       <div class="opt-row"><div class="opt-label">Schwere Besch&auml;digung ansagen <span class="wip-tag">WIP</span>
         <small>Farbe, Modell und Spieler. Nur bei aktivem Schaden; einmal unter der Zustandsgrenze. Nach Reparatur um 8 Prozentpunkte &uuml;ber die Grenze wieder freigegeben. Ersetzt dann die allgemeine Schadenswarnung.</small>
-        <small>F&uuml;r alle drei Rennereignisse: lokale Spieler 1 bis 3, Standard aus. Die Sprachclips nutzen Stadionhall, Lautst&auml;rke und Tempo der Rennstand-Regler. Fehlen die Clips, spricht die Ger&auml;testimme ohne Hall.</small></div>
+        <small>F&uuml;r alle drei Rennereignisse: lokale Spieler 1 bis 4, Standard aus. Es spricht der Streckensprecher, mit Hall, Lautst&auml;rke und Tempo der Rennstand-Regler.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-event-damage" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Zustandsgrenze f&uuml;r Schadensansage <span class="wip-tag">WIP</span>
         <small>Verbleibender Fahrzeugzustand in Prozent, 1 bis 100; Standard 30. Strikt darunter, nicht genau am Grenzwert.</small></div>
@@ -14345,7 +14491,7 @@
       <div class="opt-row"><div class="opt-label">Boxenstopp ansagen<small>Wenn der Stopp &uuml;ber den doppelten Start-Ausdruck ausgel&ouml;st wird: &bdquo;Boxenstopp eingeleitet&ldquo;. Nicht beim Knopf.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-pit" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Sektor-Bestzeiten ansagen <span class="wip-tag">WIP</span>
-        <small>Wenn ein Sektor schneller war als jeder fr&uuml;here dieser Sitzung: &bdquo;Sektor 2, Bestzeit, 4,3 Sekunden&ldquo;. Der Sektor pulsiert dabei auf der Streckenkarte.</small></div>
+        <small>Wenn ein Sektor schneller war als jeder fr&uuml;here dieser Sitzung: &bdquo;Sektor 2: 4,3 Sekunden. Bestzeit!&ldquo;. Der Sektor pulsiert dabei auf der Streckenkarte.</small></div>
         <label class="tgl"><input type="checkbox" id="setting-announce-sektor"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Startansage <span class="wip-tag">WIP</span>
         <small>Beim Start im Fenster &bdquo;Bringe die Autos in Position&ldquo; und an der Startampel der virtuellen Fahrt: &bdquo;Gentlemen, start your engines&ldquo; (immer englisch). Der Countdown beginnt, wenn der Satz gesprochen ist. Aus der Startampel von Gnen54.</small></div>
@@ -14408,6 +14554,20 @@
         einer Null.
       </p>
 <div class="opt-head">NPCs</div>
+      <!-- v2.1.37 (Vorschlag 2.1): ein Schalter fuer die Rennbausteine echter NPCs, Einzelschalter bleiben fuer Fortgeschrittene.
+           Vorgabe bleibt "Rennen" (genau die heutigen Werte); ghost-w-recovery und ghost-w-recovery-lenk bleiben unberuehrt. -->
+      <div class="opt-row"><div class="opt-label">Rennverhalten <span class="wip-tag">WIP</span>
+          <small>Stellt die Rennbausteine echter NPCs gemeinsam ein. Der R&uuml;ckweg nach einem Abgang bleibt dabei immer unber&uuml;hrt.
+          <br>Ruhig: nur Abstand halten und blaue Flagge, ohne &Uuml;berholman&ouml;ver und ohne NPC-Fahrer.
+          <br>Rennen: &Uuml;berholen nach Rechnung, Abstand halten und dezente NPC-Fahrer (Vorgabe, Werte wie bisher).
+          <br>Realistisch: alle Rennbausteine zusammen an (Tagesform, Fahrfehler, Windschatten, Verteidigen, blaue Flagge, Startreaktion und ausgepr&auml;gte NPC-Fahrer).
+          <br>Wird unten ein Einzelschalter verstellt, springt die Anzeige auf Eigene Einstellungen.</small></div>
+        <select id="ghost-verhalten" data-preset-skip>
+          <option value="ruhig">Ruhig</option>
+          <option value="rennen" selected>Rennen</option>
+          <option value="realistisch">Realistisch</option>
+          <option value="eigen" hidden>Eigene Einstellungen</option>
+        </select></div>
       <!-- BESTELLT (Phase 12, Punkt 13): "Leitplankenmodus nicht abschaltbar." Das
            Kontrollkaestchen ist raus, ghostCfg.railMode (90-ghosts.js) bleibt fest auf
            true - ein Ghost ohne Leitplanken-Modus lenkt ueberhaupt nicht (nur Gas plus
@@ -14525,27 +14685,10 @@
           alle war nicht zu unterscheiden, woran eine Beobachtung lag. Alle experimentell:
           keine ist am Auto gemessen, alle sind gew&auml;hlt.</small></div>
         <span class="muted" style="font-size:11px">&#9660;</span></div>
-      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver
-          <small>Ein Verfolger, der 0,9&nbsp;s dicht dran h&auml;ngt, setzt an: erst zur
-          Seite, dann Schub, dann vorne wieder einordnen. Der Vorausfahrende weicht zur
-          anderen Seite aus &ndash; zwei Autos auf 25&nbsp;cm Bahnbreite brauchen beide
-          H&auml;lften. Klappt es nach 5&nbsp;s nicht, bricht er ab und wartet 6&nbsp;s; ohne
-          diesen Abbruch klebte der Verfolger neben dem anderen, bis die Uhr ablief, und
-          genau dort ber&uuml;hren sie sich.
-          <br>Seit v0.5.44 auch in Kurven, und die Erlaubnis h&auml;ngt nicht an der
-          Kachelart, sondern am freien Platz: 1 minus dem Anteil des Anschlags, den die
-          Ideallinie hier schon belegt. Unter 30&nbsp;% passt kein zweites Auto daneben, und
-          die Wahrscheinlichkeit w&auml;chst mit dem Platz. Gemessen in 1500&nbsp;Takten:
-          bei 0,70&nbsp;Platz 34&nbsp;Versuche, bei 0,14 keiner &ndash; egal ob Gerade oder
-          Haarnadel. Auf deiner Vorgabestrecke haben 11 von 13&nbsp;Kacheln genug Platz.
-          Nur in eine Haarnadel hinein wird nicht angesetzt: ein Versuch dauert bis
-          zu 5&nbsp;s, eine Kachel rund 0,7 &ndash; wer davor ausholt, ist beim Einlenken
-          noch daneben.
-          <br>Die Seite ist die, auf der der andere nicht ist. Vorher war es die andere Seite
-          als die eigene Linie; auf einer Geraden ist das dasselbe, in einer Kurve nicht.
-          Wer viel Bahnbreite f&uuml;r die Ideallinie ausgibt (Regler &bdquo;Kurven
-          &ouml;ffnen&ldquo;), l&auml;sst weniger f&uuml;r &Uuml;berholman&ouml;ver &uuml;brig
-          &ndash; das ist derselbe Platz.</small></div>
+      <div class="opt-row"><div class="opt-label">&Uuml;berholman&ouml;ver <span class="wip-tag">WIP</span>
+          <small>Ein NPC setzt an, wenn die Rechnung aufgeht: Aus den Zeiten je Bahnteil der letzten Runde wei&szlig; die App, ob er vor der n&auml;chsten Haarnadel vorbeikommt und auf welcher Seite der Weg k&uuml;rzer ist. Reicht es nicht, bleibt er dahinter und rechnet beim n&auml;chsten Teil neu.
+          <br>Vorher gibt er Lichthupe, dann f&auml;hrt er zur Seite, bekommt 7&nbsp;% Schub und ordnet sich vorne wieder ein. Der Vorausfahrende h&auml;lt so lange die andere Seite. Zeigt sich unterwegs, dass es nicht reicht, bricht er ab, solange er noch dahinter ist, und wartet 6&nbsp;s.
+          <br>Ohne Strecke im Editor gibt es keine Zeiten je Teil. Dann w&uuml;rfelt er wie fr&uuml;her und gibt nach 5&nbsp;s auf.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-pass" checked><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Abstand halten
           <small>Ein NPC lupft das Gas, wenn er zu schnell auflaufen w&uuml;rde. Gerechnet
@@ -14564,8 +14707,8 @@
       <div class="opt-row"><div class="opt-label">Fahrfehler
           <small>Beim Anbremsen einer Kurve verbremst sich ein NPC gelegentlich: 5,5&nbsp;%
           Wahrscheinlichkeit je angebremster Kurve, dann 0,4 bis 0,9&nbsp;s mit 45&nbsp;%
-          weniger Tempo. Gew&uuml;rfelt wird einmal je Kurve und nicht je Takt &ndash; sonst
-          h&auml;ngt die Fehlerrate an der Rechenfrequenz statt am Rennen.</small></div>
+          weniger Tempo. Das Auto bleibt dabei auf seiner Linie, ein Fehler kostet nur Zeit.
+          Wer dahinter f&auml;hrt, kann ihn zum &Uuml;berholen nutzen.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-fehler"><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Windschatten
           <small>Wer auf einer Geraden dicht hinter einem anderen h&auml;ngt, f&auml;hrt bis
@@ -14589,17 +14732,18 @@
           Sekunden zu wehren und danach sechs Sekunden gesperrt zu sein. Der Schnellere
           bekommt die Ideallinie, kein Vier-Phasen-Man&ouml;ver n&ouml;tig.</small></div>
         <label class="tgl"><input type="checkbox" id="ghost-w-blau"><span></span></label></div>
-      <div class="opt-row"><div class="opt-label">Fahrercharakter
-          <small>Bisher sind alle NPCs derselbe Fahrer: ein globaler Satz Regler f&uuml;r
-          jeden. Mit dieser Einstellung w&uuml;rfelt jedes Auto zu Rennbeginn vier Faktoren
-          in einer Spanne von &plusmn;25&nbsp;% &ndash; Angriffslust, Verteidigung,
-          Fehlerneigung und Kurvenabzug &ndash; und ein eigenes Boxenfenster von bis zu zwei
-          Runden Versatz.
-          <br>Es ist kein neues Verhalten, sondern das vorhandene unterschiedlich
-          eingestellt. Das Tempo bleibt ausdr&uuml;cklich drau&szlig;en: daf&uuml;r gibt es
-          den Regler je Auto in der Garage. Angezeigt wird der Charakter dort ebenfalls,
-          sobald das Rennen l&auml;uft.</small></div>
-        <label class="tgl"><input type="checkbox" id="ghost-charakter"><span></span></label></div>
+      <!-- v2.1.36 BESTELLT (29.12.2026, Vorschlag 2.2): "Dieselben Fahrer wie im virtuellen Fahren. ... Ein Auto sollte überall derselbe
+           Fahrer sein, und der Typ sollte in der Rennübersicht stehen. Heute ist die Persönlichkeit je Auto von Hand einzuschalten."
+           Ersetzt das Kaestchen "Fahrercharakter" (ghost-charakter), das je Rennen gewuerfelt hat. -->
+      <div class="opt-row"><div class="opt-label">NPC-Fahrer <span class="wip-tag">WIP</span>
+          <small>In jedem NPC sitzt einer von f&uuml;nf Fahrern: Angreifer, Metronom, Stratege, Neuling oder Routinier. Der Typ kommt aus dem Namen des Autos und bleibt gleich, auch beim virtuellen Gegner mit demselben Modell. Er steht in der Startaufstellung und in der Renn&uuml;bersicht; &auml;ndern l&auml;sst er sich in der Garage unter KI-Pers&ouml;nlichkeit.
+          <br>Dezent: Das Tempo schwankt leicht, der Fahrer z&ouml;gert unter Druck, wird nach einem Abflug vorsichtig und schont allein die Reifen, ist aber nie schneller als die eingestellte Stufe. Angriffslust, Kurventempo und Boxenfenster folgen dem Typ.
+          <br>Ausgepr&auml;gt: Dazu lernt er die Strecke Teil f&uuml;r Teil und greift an, wo es schon geklappt hat. Das Tempo liegt dann zwischen 85 und 104&nbsp;% der Stufe.</small></div>
+        <select id="ghost-fahrer">
+          <option value="0">Aus</option>
+          <option value="1" selected>Dezent</option>
+          <option value="2">Ausgepr&auml;gt</option>
+        </select></div>
       <div class="opt-row"><div class="opt-label">Startreaktion
           <small>Bisher l&ouml;sen alle im selben Takt aus. Jetzt hat jedes Auto eine eigene
           Reaktionszeit zwischen 80 und 300&nbsp;ms &ndash; die Spanne, die ein Mensch am
@@ -14975,14 +15119,14 @@
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstrategie <span class="wip-tag">WIP</span>
           <small>Verteilt unterschiedliche Boxenstrategien mit Reifenmischungen (Weich, Mittel, Hart, Regen)
-          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank
-          (k&uuml;rzere Stopps); Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
-          Sprit und tankt punktgenau. Wie voll ein NPC tankt, verl&auml;ngert direkt seine Standzeit (22&nbsp;%/s).
-          Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
+          und Tankmengen auf die NPCs. Aggressiv f&auml;hrt weich mit k&uuml;rzeren Stints und leichterem Tank;
+          Ausdauer f&auml;hrt hart mit langen Stints und vollerem Tank; Spritsparer spart
+          Sprit und tankt punktgenau. Reifen und Tanken laufen gleichzeitig wie bei dir, die l&auml;ngere Arbeit z&auml;hlt
+          (Reifen rund 4&nbsp;s, Tanken 22&nbsp;%/s). Selten klemmt eine Radmutter. Aus: einheitlich ohne Strategie mit fester Standzeit.</small></div>
         <select id="npc-strategie">
           <option value="gemischt" selected>Gemischt (verschiedene Strategien)</option>
           <option value="ausgewogen">Alle Ausgewogen (Mittel)</option>
-          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stopps)</option>
+          <option value="aggressiv">Alle Aggressiv (Weich, kurze Stints)</option>
           <option value="ausdauer">Alle Ausdauer (Hart, 1-Stopp)</option>
           <option value="spritsparer">Alle Spritsparer (knapp tanken)</option>
           <option value="aus">Aus (einheitlich, feste Standzeit)</option>
@@ -15000,10 +15144,9 @@
         </select></div>
       <div class="opt-row"><div class="opt-label">NPC: Boxenstopp-L&auml;nge
           <span class="wip-tag">experimentell</span>
-          <small>Wie lange ein NPC steht. 5&nbsp;s ist die Mitte des Bandes und keine
-          Messung &ndash; wie lang ein Boxenstopp aussehen soll, ist Geschmack. Der eigene
-          Boxenstopp braucht zum Vergleich 4&nbsp;s f&uuml;r die Reifen und mindestens
-          3&nbsp;s Standzeit, wenn er vorgeschrieben ist.</small></div>
+          <small>Wie schnell die Crew eines NPC arbeitet. Bei 5&nbsp;s so schnell wie deine: Reifen in rund 4&nbsp;s,
+          getankt wird gleichzeitig. Ohne NPC-Verbrauch oder ohne Boxenstrategie steht er genau
+          so lange, wie hier eingestellt.</small></div>
         <div class="opt-slider">
           <button type="button" data-step="-1" aria-label="weniger">&minus;</button>
           <input type="range" id="ghost-pit-sec" min="3" max="10" step="0.5" value="5">

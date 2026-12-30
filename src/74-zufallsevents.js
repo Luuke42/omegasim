@@ -539,34 +539,32 @@
   }
 
   // ---- Ansagen -------------------------------------------------------------------------------
-  // Die Texte, Wort fuer Wort wie in tools/voice_zufallsevents.py (dort werden daraus die Clips).
-  const ZEV_ZAHL = { de: ['', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'],
-                     en: ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'] };
+  // Die Texte; gesprochen vom Streckensprecher (80m-stimmen.js).
   function zevAnsageText(key, sprache) {
-    const de = sprache === 'de', Z = ZEV_ZAHL[de ? 'de' : 'en'];
+    const de = sprache === 'de';
     const m = /^([a-z]+(?:_[a-z]+)?)_(\d+)(?:_(links|rechts))?$/.exec(key);
     if (key === 'teile_weg') return de ? 'Die Trümmerteile sind weggeräumt.' : 'The debris has been cleared.';
     if (key === 'leck_andere') return de ? 'Ein anderes Auto verliert Benzin.' : 'Another car is losing fuel.';
     if (!m) return key;
-    const art = m[1], k = +m[2], z = Z[k] || '', seite = m[3];
+    const art = m[1], k = +m[2], z = k, seite = m[3];
     switch (art) {
-      case 'dreck': return k ? (de ? 'Achtung, die Fahrbahn ist in Sektor ' + z + ' verschmutzt.' : 'Caution, the track is dirty in sector ' + z + '.')
-                             : (de ? 'Achtung, die Fahrbahn ist verschmutzt.' : 'Caution, the track is dirty.');
+      case 'dreck': return k ? (de ? 'Achtung, Schmutz auf der Fahrbahn in Sektor ' + z + '.' : 'Caution, dirt on the track in sector ' + z + '.')
+                             : (de ? 'Achtung, Schmutz auf der Fahrbahn!' : 'Caution, dirt on the track!');
       case 'oel': return k ? (de ? 'Achtung, Öl auf der Fahrbahn in Sektor ' + z + '.' : 'Caution, oil on the track in sector ' + z + '.')
-                           : (de ? 'Achtung, Öl auf der Fahrbahn.' : 'Caution, oil on the track.');
+                           : (de ? 'Achtung, Öl auf der Fahrbahn!' : 'Caution, oil on the track!');
       case 'sauber': return k ? (de ? 'Sektor ' + z + ' ist wieder sauber.' : 'Sector ' + z + ' is clean again.')
                               : (de ? 'Die Fahrbahn ist wieder sauber.' : 'The track is clean again.');
-      case 'gelb': return k ? (de ? 'Gelbe Flagge in Sektor ' + z + '. Abbremsen auf achtzig.' : 'Yellow flag in sector ' + z + '. Slow down to eighty.')
-                            : (de ? 'Gelbe Flagge auf der ganzen Strecke. Abbremsen auf achtzig.' : 'Yellow flag on the whole track. Slow down to eighty.');
-      case 'gruen': return k ? (de ? 'Grüne Flagge, Sektor ' + z + ' ist wieder frei.' : 'Green flag, sector ' + z + ' is clear.')
-                             : (de ? 'Grüne Flagge, die Strecke ist wieder frei.' : 'Green flag, the track is clear.');
+      case 'gelb': return k ? (de ? 'Gelbe Flagge in Sektor ' + z + '. Abbremsen auf 80!' : 'Yellow flag in sector ' + z + '. Slow down to 80!')
+                            : (de ? 'Gelbe Flagge auf der ganzen Strecke. Abbremsen auf 80!' : 'Yellow flag on the whole track. Slow down to 80!');
+      case 'gruen': return k ? (de ? 'Grüne Flagge, Sektor ' + z + ' ist wieder frei.' : 'Green flag, sector ' + z + ' is clear again.')
+                             : (de ? 'Grüne Flagge, die Strecke ist wieder frei.' : 'Green flag, the track is clear again.');
       case 'teile': {
         const s = de ? (seite === 'links' ? 'linke Seite' : 'rechte Seite') : (seite === 'links' ? 'left side' : 'right side');
-        return k ? (de ? 'Trümmerteile in Sektor ' + z + ', ' + s + '.' : 'Debris in sector ' + z + ', ' + s + '.')
-                 : (de ? 'Trümmerteile auf der Strecke, ' + s + '.' : 'Debris on track, ' + s + '.');
+        return k ? (de ? 'Trümmerteile in Sektor ' + z + '. L' : 'Debris in sector ' + z + '. L').slice(0, -1) + s.charAt(0).toUpperCase() + s.slice(1) + '.'
+                 : (de ? 'Trümmerteile auf der Strecke, ' + s + '.' : 'Debris on the track, ' + s + '.');
       }
       case 'strafe': return k ? (de ? 'Durchfahrtsstrafe für Spieler ' + z + '. Bitte in die Box.' : 'Drive-through penalty for player ' + z + '. Please come into the pits.')
-                              : (de ? 'Durchfahrtsstrafe. Bitte in die Box.' : 'Drive-through penalty. Please come into the pits.');
+                              : (de ? 'Durchfahrtsstrafe! Bitte in die Box.' : 'Drive-through penalty! Please come into the pits.');
       case 'strafe_ab': return k ? (de ? 'Spieler ' + z + ' hat die Durchfahrtsstrafe abgeleistet.' : 'Player ' + z + ' has served the drive-through penalty.')
                                  : (de ? 'Durchfahrtsstrafe abgeleistet.' : 'Drive-through penalty served.');
       case 'leck': return k ? (de ? 'Spieler ' + z + ', dein Tank verliert Benzin. Komm in die Box.' : 'Player ' + z + ', your tank is losing fuel. Come into the pits.')
@@ -574,7 +572,7 @@
       default: return key;
     }
   }
-  // Alle Schluessel, die es geben kann (der Generator erzeugt genau diese; ein Selbsttest vergleicht).
+  // Alle Schluessel, die es geben kann (der Selbsttest prueft, dass es zu jedem Satz Aufnahmen gibt).
   function zevAnsageSchluessel() {
     const l = [];
     for (let k = 0; k <= 10; k++) {
@@ -585,46 +583,12 @@
     l.push('teile_weg', 'leck_andere');
     return l;
   }
-  const zevClips = { buffers: {}, laden: {} };
-  async function zevClipsLaden(spr) {
-    const quelle = spr === 'de' ? 'de' : 'en';
-    if (zevClips.buffers[quelle]) return zevClips.buffers[quelle];
-    if (!audioCtx) return null;
-    if (zevClips.laden[quelle]) return zevClips.laden[quelle];
-    zevClips.laden[quelle] = (async () => {
-      try {
-        const res = await fetch('audio/zufallsevents.json');
-        if (!res.ok) throw Error('HTTP ' + res.status);
-        const manifest = await res.json(), satz = {};
-        const entries = Object.entries(manifest[quelle] || {});
-        for (let i = 0; i < entries.length; i += 6) {
-          await Promise.all(entries.slice(i, i + 6).map(async ([key, file]) => {
-            const response = await fetch('audio/' + file);
-            if (!response.ok) throw Error(file);
-            satz['z:' + key] = await audioCtx.decodeAudioData(await response.arrayBuffer());
-          }));
-        }
-        zevClips.buffers[quelle] = satz; return satz;
-      } catch (err) {
-        log('Zufallsevent-Clips fehlen (' + err.message + '); Geraetestimme.', 'info');
-        return null;
-      } finally { delete zevClips.laden[quelle]; }
-    })();
-    return zevClips.laden[quelle];
-  }
-  // Ueber denselben Weg wie die Rennereignisse (80e): Warteschlange bzw. sofort, Stadionhall mit den
-  // Piper-Clips; fehlt ein Clip, die Geraetestimme (ohne Hall); ohne beides bleibt der Toast/Banner.
+  // Ueber denselben Weg wie die Rennereignisse (80e): Warteschlange bzw. sofort.
   function zevAnsage(key) {
     const l = zev.ansageLog; l.push(key); if (l.length > 30) l.shift();
     if (typeof soundEnabled === 'undefined' || !soundEnabled) return false;
     const spr = lang === 'de' ? 'de' : 'en';
-    const spielen = async (gueltig) => {
-      const satz = await zevClipsLaden(spr);
-      if (!gueltig()) return;
-      const b = satz && satz['z:' + key];
-      if (b) await ansagenPufferSpielen([b], { stadion: true });
-      else await ansagenTextSpielen(zevAnsageText(key, spr), spr);
-    };
+    const spielen = (gueltig) => ansagenSprechen(zevAnsageText(key, spr), spr, 'sprecher', { gueltig });
     const erlaubt = () => soundEnabled;
     if (typeof ansageWarteschlange !== 'undefined' && !ansageWarteschlange) return ansagenSofort('event-zev', spielen, erlaubt);
     return rennAnsagen.einreihen('event-zev', 22, spielen, erlaubt);

@@ -41,8 +41,8 @@ const MODI = ['laps', 'time', 'practice', 'qualifying', 'endurance', 'knockout',
 const DAILY_TZ = 'Europe/Berlin';
 const DAILY_UMG_BAHN = { bo: 'rore', ba: 'kunststoff', tz: 'mittag', hm: 'klar', zm: 0, bm: 'modell', ma: 'aus', rf: 1, sn: 0 };
 const DAILY_ROOMS = [
-  { code: 'DAY24', name: 'Tägliches Training (Pacejka)', fg: 'schnell' },
-  { code: 'DAYGT', name: 'Tägliches Training (GT3)', fg: 'gt3' }
+  { code: 'DAY24', name: 'Tägliches Training (Hybrid-Echt)', fg: 'schnell' },
+  { code: 'DAYGT', name: 'Tägliches Training (Simulation)', fg: 'librecorsa' }
 ];
 // v1.8.278 BESTELLT: "Taegliche Strecken sollten laenger sein im Multiplayer-Raum. Im Singleplayer-Raum ist die
 // Laenge ok. Multiplayer-Laenge: mindestens so lang wie die Fallback-Strecke, mit Pitstop."

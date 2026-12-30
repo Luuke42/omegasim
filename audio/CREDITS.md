@@ -34,7 +34,7 @@ Schleifen" (Optionen, Ton). Fuer sie gilt alles, was unten steht.
 
 Drei klar getrennte Gruppen. Der Unterschied ist wichtig, weil nur eine davon
 fremdes Aufnahmematerial enthaelt, und eine dritte weder das eine noch das
-andere ist - eine Systemstimme, kein Mensch und keine Physik.
+andere ist - Computerstimmen, kein Mensch und keine Physik.
 
 ## Aufnahmen aus Speed Dreams (CC0) — seit v1.0.13
 
@@ -422,36 +422,6 @@ Baenke ungleich zuenden — daher das Blubbern.
 Die Fahrzeugnamen bezeichnen das nachempfundene Motorkonzept, nicht eine
 Aufnahme des jeweiligen Fahrzeugs.
 
-## Ansagen: eine Windows-Systemstimme, keine Aufnahme eines Menschen
-
-BESTELLT: "Kannst du die englischen und deutschen Ansagen zu Regen usw. aufnehmen
-und dann einen Funk-Filter draufsetzen, sodass es auch klappt, wenn ein Browser es
-nicht unterstuetzt? Rundenzeiten geht natuerlich nicht, das kann computergeneriert
-bleiben." "Aufgenommen" heisst hier: vorab in eine Datei gerendert, nicht von einem
-Menschen gesprochen. `tools/voice_synth.py` erzeugt die fuenf festen Meldungen
-(Schaden kritisch, Tank fast leer, Reifen abgefahren, Regen an, Regen aus) je
-einmal auf Deutsch und Englisch ueber die zwei auf dem Baurechner installierten
-Windows-Stimmen (`Microsoft Hedda Desktop` fuer Deutsch, `Microsoft Zira Desktop`
-fuer Englisch, ueber .NET System.Speech), dann durch einen Bandpass (320-3000 Hz),
-eine leichte Saettigung und einen Auf-/Abschaltklick, alles in `tools/voice_synth.py`
-selbst (numpy, keine weitere Bibliothek).
-
-Das ist derselbe Funk-Effekt, den ein fruehrer, inzwischen wieder entfernter
-Live-Filter in `ansage()` (`src/80-sound.js`) auf der ECHTEN Browserstimme
-versucht hatte - siehe der Kommentar dort. Er scheiterte an genau einer Stelle:
-`SpeechSynthesisUtterance` gibt der Seite keinen Audioknoten, es gibt also nichts,
-wo ein Filter dazwischen koennte. Eine vorab gerenderte Datei hat dieses Problem
-nicht - sie ist ein ganz normaler `AudioBuffer`, geladen und abgespielt genau wie
-jeder Motor- oder Effektton (`loadVoiceSamples()`/`playAnsageClip()` in
-`src/80-sound.js`, `audio/voice.json`).
-
-**Sie ersetzen die live gesprochene Ansage nicht.** Jeder Browser mit
-`speechSynthesis` hoert weiterhin die echte, live erzeugte Stimme wie bisher,
-unveraendert - die Aufnahmen greifen nur als Fallback, wenn es `speechSynthesis`
-gar nicht gibt. Rundenzeiten haben aus demselben Grund keine Aufnahme: sie tragen
-eine Zahl, die sich jede Runde aendert, eine feste Datei kann sie nicht sagen -
-sie bleiben live und fallen ohne `speechSynthesis` einfach aus, wie zuvor.
-
 ## Aus Pixabay-Aufnahmen geschnitten (lizenzfrei)
 
 Hier wird tatsaechlich Aufnahmematerial verwendet — die Pixabay-Lizenz erlaubt
@@ -666,38 +636,23 @@ einzelne pruefte eine Behauptung, die ohne ihn nur eine Absicht gewesen waere:
 Was **nicht** geprueft ist: wie es klingt. Dass die Zuendstruktur richtig ist, sagt nichts
 darueber, ob ein Motor ueberzeugt.
 
-## Rundenzeit-Ansage (seit v0.8.43)
+## Alles Gesprochene: Computerstimmen (seit v2.1.21)
 
-`audio/zahl_*.ogg` (Zahlen 0-60, "Komma", "Minute(n)", "Bestzeit", je Deutsch und Englisch),
-erzeugt mit `tools/voice_zahlen.py`, danach band-begrenzt wie die anderen Ansagen:
+Rundenzeiten, Warnungen, Statusansage, Rennintro, Rennstand, Ergebnis, Flaggen, Strafen, Zufallsereignisse, Meisterschaft,
+Rallye-Beifahrer (`stimme_*.ogg` mit `stimme_*.json`) und die Einfuehrung (`tutorial_*.ogg` mit `tutorial.json`) sprechen vier
+**Computerstimmen**. Es ist keine Aufnahme eines Menschen und keine Nachahmung einer bestimmten Person.
 
-* **Piper TTS** 2023.11.14-2, MIT-Lizenz, https://github.com/rhasspy/piper
-* **Deutsch:** Stimme `de_DE-thorsten-medium`, Datensatz Thorsten-Voice von Thorsten Mueller,
-  CC0 (https://github.com/thorstenMueller/Thorsten-Voice). Laut Modellkarte ist das Modell von
-  der englischen Piper-Stimme "lessac" feinabgestimmt, deren Datensatz (Blizzard Challenge 2013)
-  eigene Bedingungen hat.
-* **Englisch:** Stimme `en_US-ljspeech-medium`, Datensatz LJ Speech, gemeinfrei
-  (https://keithito.com/LJ-Speech-Dataset/), von Grund auf trainiert.
+* **Modell:** Supertonic 3 von Supertone Inc., https://huggingface.co/Supertone/supertonic-3, Modell-Lizenz BigScience Open RAIL-M
+  vom 18.08.2022. Am Erzeugten beansprucht der Lizenzgeber keine Rechte (Abschnitt 6); es muss als maschinell erzeugt erkennbar
+  sein (Anhang A). Deshalb heissen die Stimmen auch in der App Computerstimmen. Das Modell liegt weder im Repository noch in der App.
+* **Stimmen:** M1 (Renningenieur), M3 (Streckensprecher), F4 (Rallye-Beifahrer), F2 (Einfuehrung), je Deutsch und Englisch.
+* **Erzeugung:** auf dem eigenen Rechner mit `tools/stimme.py`, kein Onlinedienst. Alle Saetze stehen in `tools/stimme_texte.py`,
+  die Anleitung in `docs/stimmen.md`. Der Klang von Helmfunk und Stadion wird erst beim Abspielen gerechnet.
 
-Beide Stimmmodelle stammen von https://huggingface.co/rhasspy/piper-voices und sind nicht
-im Repository, nur die erzeugten Clips.
+Herstellerbezeichnungen (auch "Ford Mustang" in der Einfuehrung) nennen nur das vom Benutzer gewaehlte Auto oder den Motorklang; keine
+Beteiligung oder Unterstuetzung der Hersteller. Eigene Autonamen spricht die Stimme des Geraets, ebenso Spanisch in der Einfuehrung.
 
-## Rennstand-Ansage
-
-78 vorproduzierte Clips (`rennstand_ext_*.ogg`, 39 pro Sprache DE/EN).
-Erzeugung: `tools/voice_rennstand_erweitert.py`; Manifest:
-`audio/rennstand-erweitert.json`. Zahlenclips aus `audio/zahlen.json`
-werden wiederverwendet. Keine Stimmmodelle oder Roh-WAVs im PR.
-
-Stimmen und Funkfilter wie bei der Rundenzeit-Ansage: Piper,
-`de_DE-thorsten-medium` und `en_US-ljspeech-medium`. Die vorstehenden
-Herkunfts- und Lizenzhinweise zu Piper, Thorsten/lessac und LJ Speech gelten
-auch fuer diese erzeugten Aufnahmen. Modelle:
-https://huggingface.co/rhasspy/piper-voices
-
-Der deutsche Rundenanfang wird mit „Nach Runde.“ erzeugt. Fahrzeugmodelle
-umfassen auch VW Kaefer. Herstellerbezeichnungen dienen nur der vom Benutzer
-gewaehlten Fahrzeugkennung; keine Beteiligung oder Unterstuetzung der Hersteller.
+Bis v2.1.11 sprachen hier Piper-Stimmen (Thorsten, Kerstin, LJ Speech) und eine Windows-Stimme; diese Dateien sind nicht mehr dabei.
 
 ## Tiefer Schaltklang (v1.2.24)
 
@@ -705,68 +660,6 @@ gewaehlten Fahrzeugkennung; keine Beteiligung oder Unterstuetzung der Hersteller
 Schaltschlag `paddle_shift()` aus `tools/engine_fx.py` (eigene Rechnung, AGPL wie OmegaSim) plus
 12 ms später der Auspuffknall `sd_backfire_0.ogg` (Speed Dreams, **Free Art License 1.3**, siehe
 oben). Die bisherigen `shift_up.ogg` / `shift_down.ogg` bleiben für den Schalter „Schaltklang: alt“.
-
-## Tutorial-Stimme (v1.3.15, erweitert v1.3.31)
-
-32 Sprachclips je Sprache (`tutorial_*_de.ogg`; seit 1.3.94 auch `tutorial_*_en.ogg`, siehe unten; seit v1.3.31 auch Rolle, Bahn/Boden, Licht, Regen und Regenreifen; seit v1.3.66 ein Boxenstopp statt zwei, dazu Rueckwaertsgang und Handschaltung), Manifest mit Datei, Dauer und Wortlaut:
-`audio/tutorial.json`. Erzeugung: `tools/voice_tutorial.py` (Piper, danach ffmpeg: Stille
-abschneiden, Hochpass 70 Hz, Lautheit auf -16 LUFS, Ogg Vorbis). Kein Funkfilter.
-Piper bekommt je Clip einen eigenen Sprechtext mit Lautschreibung fuer englische Woerter
-(Einfuehrung statt Tutorial, Aepp, Ahkehd, Omega-ssimm, Mass-taeng, Kontroller, Mannschaft),
-der Schirm zeigt die normale Schreibung. Seit der Nachbesserung zu 1.3.24 laeuft Piper mit
-UTF-8-Eingabe; vorher wurden die Umlaute unter Windows als Zeichensalat gesprochen.
-
-* **Software:** piper-tts 1.8.0 (https://github.com/OHF-voice/piper1-gpl, GPL-3.0). Die Lizenz
-  des Programms erstreckt sich nicht auf die damit erzeugten Aufnahmen.
-* **Stimme:** `de_DE-kerstin-low` von https://huggingface.co/rhasspy/piper-voices (Modell MIT),
-  Datensatz "Kerstin", CC0. Das Modell ist nicht im Repository, nur die erzeugten Clips.
-
-* **Englische Stimme (seit 1.3.94, jetzt ljspeech):** `en_US-ljspeech-medium` von https://huggingface.co/rhasspy/piper-voices,
-  32 Clips `tutorial_*_en.ogg`, Abschnitt `en` in `audio/tutorial.json` (`en_stimme`). Erzeugung:
-  `tools/voice_tutorial.py --sprache en` (dieselbe Kette wie Deutsch; die englischen Texte stehen nur
-  im Manifest). Das Modell ist nicht im Repository.
-  Datensatz LJ Speech, gemeinfrei (https://keithito.com/LJ-Speech-Dataset/), von Grund auf trainiert;
-  dieselbe Stimme wie die englischen Rennansagen (Rundenzeit, Rennstand, Rennereignisse, Zufallsevents).
-
-Spanisch hat keine eigenen Aufnahmen: dort zeigt die App den uebersetzten Text und spricht ihn,
-wenn vorhanden, mit der Sprachausgabe des Geraets (speechSynthesis). Englisch ohne Clip ebenso;
-Deutsch ohne Clip bleibt still (der Text steht da).
-Die Nennung "Ford Mustang" bezeichnet nur den gewaehlten Motorklang; keine Beteiligung oder
-Unterstuetzung des Herstellers.
-
-## Erweiterte Rennereignis-Ansagen
-
-`rennereignis_*.ogg` werden lokal mit `tools/voice_rennereignisse.py` erzeugt:
-Piper und die bereits fuer `voice_zahlen.py` verwendeten Modelle
-`de_DE-thorsten-medium` / `en_US-ljspeech-medium`. Herkunft und Modellkarten
-wie im bestehenden Abschnitt zu den Zahlenclips. Funkfilter ohne Knacken
-aus `voice_zahlen.py`; keine Nutzerstimme und kein Onlinedienst.
-116 neue Satz-/Zahlbausteine; die bestehenden Zahlen- und Fahrzeugclips
-bleiben unveraendert. Die erzeugten Sprachdateien gehoeren in den PR.
-
-## Zufallsevent-Ansagen
-
-`zufallsevent_*.ogg` (Manifest `zufallsevents.json`) werden lokal mit
-`tools/voice_zufallsevents.py` erzeugt: Piper (MIT) mit denselben Stimmen wie die
-Zahlen- und Rennereignis-Clips, `de_DE-thorsten-medium` (Datensatz Thorsten-Voice,
-CC0) und `en_US-ljspeech-medium` (Datensatz LJ Speech, gemeinfrei). Herkunft und
-Modellkarten wie im Abschnitt zu den Zahlenclips. Dieselbe Nachbearbeitung
-(Funkfilter ohne Knacken aus `voice_zahlen.py`, Spitzenpegel 0,85) und dasselbe
-Format (22,05 kHz Mono-Vorbis) wie die Rennereignis-Clips; keine Nutzerstimme und
-kein Onlinedienst. 91 Saetze je Sprache (Verschmutzung, Oelspur, Gelbe Flagge,
-Truemmer links/rechts je Sektor 1-10 oder ganze Bahn, Durchfahrtsstrafe und
-Tank-Leck je Spieler).
-
-## Meisterschafts-Ansagen
-
-`meister_*.ogg` (Manifest `meisterschaft.json`) werden lokal mit
-`tools/voice_meisterschaft.py` erzeugt: Piper (MIT) mit denselben Stimmen wie die
-Zahlen-, Rennereignis- und Zufallsevent-Clips, `de_DE-thorsten-medium` (Datensatz
-Thorsten-Voice, CC0) und `en_US-ljspeech-medium` (Datensatz LJ Speech, gemeinfrei).
-Dieselbe Nachbearbeitung (Funkfilter ohne Knacken aus `voice_zahlen.py`) und dasselbe
-Format wie die Rennereignis-Clips; keine Nutzerstimme und kein Onlinedienst.
-21 feste Bausteine je Sprache (Willkommen, Event-Intro, Sieger, Meister); Zahlen und
-Autonamen setzt die App aus den vorhandenen Zahlen- und Rennstand-Clips zusammen.
 
 ## Abgeleitete Klaenge fuer die Eigenbauten von Gnen54 (PR vom 07.12.2026)
 

@@ -1,207 +1,384 @@
 {
- "name": "Alpine A110 1600S (1973)",
- "kennung": "rally_alpine",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3230,
- "indizes": 11994,
- "indexAb": 103360,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.6,
-    0.494,
-    1.514,
-    0.093
-   ],
-   [
-    -0.6,
-    0.494,
-    1.514,
-    0.093
-   ],
-   [
-    0.355,
-    0.419,
-    1.821,
-    0.08
-   ],
-   [
-    -0.355,
-    0.419,
-    1.821,
-    0.08
-   ]
+  "name": "Garonne A110 1600S (1973)",
+  "kennung": "rally_alpine",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6510,
+  "indizes": 26778,
+  "indexAb": 208320,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.6,
+        0.494,
+        1.514,
+        0.093
+      ],
+      [
+        -0.6,
+        0.494,
+        1.514,
+        0.093
+      ],
+      [
+        0.355,
+        0.419,
+        1.821,
+        0.08
+      ],
+      [
+        -0.355,
+        0.419,
+        1.821,
+        0.08
+      ]
+    ],
+    "rueck": [
+      [
+        0.48,
+        0.421,
+        -1.939,
+        0.09
+      ],
+      [
+        -0.48,
+        0.421,
+        -1.939,
+        0.09
+      ]
+    ],
+    "brems": [
+      [
+        0.48,
+        0.421,
+        -1.939,
+        0.103
+      ],
+      [
+        -0.48,
+        0.421,
+        -1.939,
+        0.103
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.85,
+    "hoch": 0.95
+  },
+  "physik": {
+    "masse": 710.0,
+    "schwerpunktHoehe": 0.42,
+    "radstand": 2.0977,
+    "a": 1.1327,
+    "b": 0.965,
+    "vorderachse": 1.0488,
+    "hinterachse": -1.0488,
+    "laenge": 3.818,
+    "breite": 1.633,
+    "hoehe": 0.986,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.32,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3002,
+        "breite": 0.2218,
+        "spur": 1.4131,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3002,
+        "breite": 0.2218,
+        "spur": 1.4131,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 624.8
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Fliegengewicht-Heckmotor-Klassiker, tänzelt spielend durch Serpentinen",
+      "en": "Featherlight rear-engine pioneer built for tight hairpins",
+      "es": "Clásico ultraligero de motor trasero para horquillas"
+    },
+    "motor": {
+      "de": "1,6 l R4 (ca. 175 PS)",
+      "en": "1.6 L I4 (~175 hp)",
+      "es": "1,6 L L4 (~175 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Renault Alpine",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1656,
+      "index0": 0,
+      "indizes": 4890
+    },
+    {
+      "name": "L_front_wheel_geo #370633.001_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1656,
+      "ecken": 324,
+      "index0": 4890,
+      "indizes": 1080,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370633_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1980,
+      "ecken": 324,
+      "index0": 5970,
+      "indizes": 1080,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2304,
+      "ecken": 644,
+      "index0": 7050,
+      "indizes": 3456
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2948,
+      "ecken": 282,
+      "index0": 10506,
+      "indizes": 1488
+    },
+    {
+      "name": "CHROME_WISCHER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3230,
+      "index0": 11994,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3970,
+      "index0": 15306,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "CHROME_WISCHER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4870,
+      "index0": 19386,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5610,
+      "index0": 22698,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.48,
-    0.421,
-    -1.939,
-    0.09
-   ],
-   [
-    -0.48,
-    0.421,
-    -1.939,
-    0.09
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.2874,
+    0.9147,
+    0.0152
   ],
-  "brems": [
-   [
-    0.48,
-    0.421,
-    -1.939,
-    0.103
-   ],
-   [
-    -0.48,
-    0.421,
-    -1.939,
-    0.103
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.85,
-  "hoch": 0.95
- },
- "physik": {
-  "masse": 710.0,
-  "schwerpunktHoehe": 0.42,
-  "radstand": 2.0977,
-  "a": 1.1327,
-  "b": 0.965,
-  "vorderachse": 1.0488,
-  "hinterachse": -1.0488,
-  "laenge": 3.818,
-  "breite": 1.633,
-  "hoehe": 0.986,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.32,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3002,
-    "breite": 0.2218,
-    "spur": 1.4131,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3002,
-    "breite": 0.2218,
-    "spur": 1.4131,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 65.0,
+  "cockpitNeig": 4.7,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 624.8
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Fliegengewicht-Heckmotor-Klassiker, tänzelt spielend durch Serpentinen",
-   "en": "Featherlight rear-engine pioneer built for tight hairpins",
-   "es": "Clásico ultraligero de motor trasero para horquillas"
-  },
-  "motor": {
-   "de": "1,6 l R4 (ca. 175 PS)",
-   "en": "1.6 L I4 (~175 hp)",
-   "es": "1,6 L L4 (~175 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.4061,
+    "glasY": [
+      0.927071,
+      -0.562124,
+      0.016254,
+      -0.235477,
+      0.176225,
+      -0.353167
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.2508,
+          0.7076,
+          0.7663
+        ],
+        "gelenk": [
+          0.0544,
+          0.7483,
+          0.7582
+        ],
+        "unten": [
+          0.2424,
+          0.7322,
+          0.739
+        ],
+        "oben": [
+          -0.1338,
+          0.7267,
+          0.7643
+        ],
+        "achse": [
+          0.0521,
+          0.8767,
+          0.4781
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.2424,
+            0.7322,
+            0.739
+          ],
+          [
+            0.1483,
+            0.7363,
+            0.7453
+          ],
+          [
+            0.0542,
+            0.7363,
+            0.7516
+          ],
+          [
+            -0.0399,
+            0.7331,
+            0.758
+          ],
+          [
+            -0.1338,
+            0.7267,
+            0.7643
+          ]
+        ],
+        "arm": "CHROME_WISCHER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0097,
+          0.7177,
+          0.7703
+        ],
+        "gelenk": [
+          -0.1951,
+          0.7602,
+          0.7244
+        ],
+        "unten": [
+          -0.0264,
+          0.7412,
+          0.7435
+        ],
+        "oben": [
+          -0.3617,
+          0.7394,
+          0.6923
+        ],
+        "achse": [
+          -0.0401,
+          0.8764,
+          0.4799
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0264,
+            0.7412,
+            0.7435
+          ],
+          [
+            -0.1102,
+            0.7462,
+            0.7307
+          ],
+          [
+            -0.1941,
+            0.7482,
+            0.7179
+          ],
+          [
+            -0.278,
+            0.7463,
+            0.7051
+          ],
+          [
+            -0.3617,
+            0.7394,
+            0.6923
+          ]
+        ],
+        "arm": "CHROME_WISCHER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Renault Alpine",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1656,
-   "index0": 0,
-   "indizes": 4890
-  },
-  {
-   "name": "L_front_wheel_geo #370633.001_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1656,
-   "ecken": 324,
-   "index0": 4890,
-   "indizes": 1080,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370633_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1980,
-   "ecken": 324,
-   "index0": 5970,
-   "indizes": 1080,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2304,
-   "ecken": 644,
-   "index0": 7050,
-   "indizes": 3456
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2948,
-   "ecken": 282,
-   "index0": 10506,
-   "indizes": 1488
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.2874,
-  0.9147,
-  0.0152
- ],
- "cockpitFov": 65.0,
- "cockpitNeig": 4.7,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

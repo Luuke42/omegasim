@@ -1,217 +1,394 @@
 {
- "name": "Audi Sport Quattro S1 (1985)",
- "kennung": "rally_quattro",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 2667,
- "indizes": 10158,
- "indexAb": 85344,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.626,
-    0.649,
-    1.866,
-    0.097
-   ],
-   [
-    -0.626,
-    0.649,
-    1.866,
-    0.097
-   ],
-   [
-    0.576,
-    0.475,
-    1.946,
-    0.09
-   ],
-   [
-    -0.576,
-    0.475,
-    1.946,
-    0.09
-   ]
+  "name": "Vektor S1 Sport 4x4 (1985)",
+  "kennung": "rally_quattro",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 5947,
+  "indizes": 24942,
+  "indexAb": 190304,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.626,
+        0.649,
+        1.866,
+        0.097
+      ],
+      [
+        -0.626,
+        0.649,
+        1.866,
+        0.097
+      ],
+      [
+        0.576,
+        0.475,
+        1.946,
+        0.09
+      ],
+      [
+        -0.576,
+        0.475,
+        1.946,
+        0.09
+      ]
+    ],
+    "rueck": [
+      [
+        0.726,
+        0.664,
+        -1.947,
+        0.097
+      ],
+      [
+        -0.726,
+        0.664,
+        -1.947,
+        0.097
+      ]
+    ],
+    "brems": [
+      [
+        0.726,
+        0.664,
+        -1.947,
+        0.112
+      ],
+      [
+        -0.726,
+        0.664,
+        -1.947,
+        0.112
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.89,
+    "hoch": 1.11
+  },
+  "physik": {
+    "masse": 1090.0,
+    "schwerpunktHoehe": 0.49,
+    "radstand": 2.2074,
+    "a": 1.0596,
+    "b": 1.1478,
+    "vorderachse": 1.1037,
+    "hinterachse": -1.1037,
+    "laenge": 4.243,
+    "breite": 1.849,
+    "hoehe": 1.148,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.74,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.328,
+        "breite": 0.2542,
+        "spur": 1.5939,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.328,
+        "breite": 0.2542,
+        "spur": 1.5939,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 959.2
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Kurzer Radstand, aggressiver 5-Zylinder-Turbo-Allrad der Gruppe B",
+      "en": "Short wheelbase, fierce Group B 5-cyl turbo AWD",
+      "es": "Batalla corta, agresivo 5 cilindros turbo AWD Grupo B"
+    },
+    "motor": {
+      "de": "2,1 l R5 Turbo (ca. 475 PS)",
+      "en": "2.1 L I5 Turbo (~475 hp)",
+      "es": "2,1 L L5 Turbo (~475 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "spoiler_geo",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 286,
+      "index0": 0,
+      "indizes": 924
+    },
+    {
+      "name": "Audi Quattro",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 286,
+      "ecken": 827,
+      "index0": 924,
+      "indizes": 2514
+    },
+    {
+      "name": "L_front_wheel_geo #370579.001_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1113,
+      "ecken": 324,
+      "index0": 3438,
+      "indizes": 960,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370579_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1437,
+      "ecken": 324,
+      "index0": 4398,
+      "indizes": 960,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 1761,
+      "ecken": 564,
+      "index0": 5358,
+      "indizes": 2976
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2325,
+      "ecken": 342,
+      "index0": 8334,
+      "indizes": 1824
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 2667,
+      "index0": 10158,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3407,
+      "index0": 13470,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4307,
+      "index0": 17550,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5047,
+      "index0": 20862,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.726,
-    0.664,
-    -1.947,
-    0.097
-   ],
-   [
-    -0.726,
-    0.664,
-    -1.947,
-    0.097
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3138,
+    1.0965,
+    -0.0147
   ],
-  "brems": [
-   [
-    0.726,
-    0.664,
-    -1.947,
-    0.112
-   ],
-   [
-    -0.726,
-    0.664,
-    -1.947,
-    0.112
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.89,
-  "hoch": 1.11
- },
- "physik": {
-  "masse": 1090.0,
-  "schwerpunktHoehe": 0.49,
-  "radstand": 2.2074,
-  "a": 1.0596,
-  "b": 1.1478,
-  "vorderachse": 1.1037,
-  "hinterachse": -1.1037,
-  "laenge": 4.243,
-  "breite": 1.849,
-  "hoehe": 1.148,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.74,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.328,
-    "breite": 0.2542,
-    "spur": 1.5939,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.328,
-    "breite": 0.2542,
-    "spur": 1.5939,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 4.9,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 959.2
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Kurzer Radstand, aggressiver 5-Zylinder-Turbo-Allrad der Gruppe B",
-   "en": "Short wheelbase, fierce Group B 5-cyl turbo AWD",
-   "es": "Batalla corta, agresivo 5 cilindros turbo AWD Grupo B"
-  },
-  "motor": {
-   "de": "2,1 l R5 Turbo (ca. 475 PS)",
-   "en": "2.1 L I5 Turbo (~475 hp)",
-   "es": "2,1 L L5 Turbo (~475 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.4334,
+    "glasY": [
+      1.107254,
+      -0.70974,
+      -0.029377,
+      -0.211736,
+      0.28154,
+      0.035128
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3543,
+          0.893,
+          0.6986
+        ],
+        "gelenk": [
+          0.1123,
+          0.9456,
+          0.6831
+        ],
+        "unten": [
+          0.3328,
+          0.9218,
+          0.6735
+        ],
+        "oben": [
+          -0.1093,
+          0.9335,
+          0.6766
+        ],
+        "achse": [
+          0.0477,
+          0.8157,
+          0.5764
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3328,
+            0.9218,
+            0.6735
+          ],
+          [
+            0.2225,
+            0.9298,
+            0.6743
+          ],
+          [
+            0.112,
+            0.9345,
+            0.6751
+          ],
+          [
+            0.0013,
+            0.9357,
+            0.6758
+          ],
+          [
+            -0.1093,
+            0.9335,
+            0.6766
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0136,
+          0.9067,
+          0.7025
+        ],
+        "gelenk": [
+          -0.2308,
+          0.9571,
+          0.6586
+        ],
+        "unten": [
+          -0.0332,
+          0.9337,
+          0.6784
+        ],
+        "oben": [
+          -0.4272,
+          0.9461,
+          0.623
+        ],
+        "achse": [
+          -0.0317,
+          0.8128,
+          0.5817
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0332,
+            0.9337,
+            0.6784
+          ],
+          [
+            -0.1316,
+            0.9413,
+            0.6646
+          ],
+          [
+            -0.2301,
+            0.946,
+            0.6507
+          ],
+          [
+            -0.3286,
+            0.9476,
+            0.6369
+          ],
+          [
+            -0.4272,
+            0.9461,
+            0.623
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "spoiler_geo",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 286,
-   "index0": 0,
-   "indizes": 924
-  },
-  {
-   "name": "Audi Quattro",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 286,
-   "ecken": 827,
-   "index0": 924,
-   "indizes": 2514
-  },
-  {
-   "name": "L_front_wheel_geo #370579.001_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1113,
-   "ecken": 324,
-   "index0": 3438,
-   "indizes": 960,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370579_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1437,
-   "ecken": 324,
-   "index0": 4398,
-   "indizes": 960,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 1761,
-   "ecken": 564,
-   "index0": 5358,
-   "indizes": 2976
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2325,
-   "ecken": 342,
-   "index0": 8334,
-   "indizes": 1824
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3138,
-  1.0965,
-  -0.0147
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 4.9,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

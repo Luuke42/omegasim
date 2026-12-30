@@ -1,195 +1,372 @@
 {
- "name": "Porsche 911 SC RS Rally (1984)",
- "kennung": "rally_porsche911",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 2688,
- "indizes": 10068,
- "indexAb": 86016,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.611,
-    0.596,
-    1.779,
-    0.112
-   ],
-   [
-    -0.611,
-    0.596,
-    1.779,
-    0.112
-   ]
+  "name": "Boxer 911 SC RS Rally (1984)",
+  "kennung": "rally_porsche911",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 5968,
+  "indizes": 24852,
+  "indexAb": 190976,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.611,
+        0.596,
+        1.779,
+        0.112
+      ],
+      [
+        -0.611,
+        0.596,
+        1.779,
+        0.112
+      ]
+    ],
+    "rueck": [
+      [
+        0.484,
+        0.465,
+        -1.998,
+        0.11
+      ],
+      [
+        -0.484,
+        0.465,
+        -1.998,
+        0.11
+      ]
+    ],
+    "brems": [
+      [
+        0.484,
+        0.465,
+        -1.998,
+        0.127
+      ],
+      [
+        -0.484,
+        0.465,
+        -1.998,
+        0.127
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.75,
+    "hoch": 1.04
+  },
+  "physik": {
+    "masse": 980.0,
+    "schwerpunktHoehe": 0.44,
+    "radstand": 2.2412,
+    "a": 1.2103,
+    "b": 1.0309,
+    "vorderachse": 1.1206,
+    "hinterachse": -1.1206,
+    "laenge": 4.152,
+    "breite": 1.788,
+    "hoehe": 1.091,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.6,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3233,
+        "breite": 0.2289,
+        "spur": 1.5477,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3233,
+        "breite": 0.2289,
+        "spur": 1.5477,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 862.4
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Heckmotor-Traktion am Ausgang und typisches Anbrems-Einlenken",
+      "en": "Signature rear-engine exit traction and late braking rotation",
+      "es": "Gran tracción de salida por motor trasero"
+    },
+    "motor": {
+      "de": "3,0 l F6 Boxer (ca. 290 PS)",
+      "en": "3.0 L Flat-6 (~290 hp)",
+      "es": "3,0 L Bóxer 6 (~290 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Porsche 911",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1486,
+      "index0": 0,
+      "indizes": 4764
+    },
+    {
+      "name": "L_front_wheel_geo #370591.005_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1486,
+      "ecken": 307,
+      "index0": 4764,
+      "indizes": 1080,
+      "achse": "vorn"
+    },
+    {
+      "name": "L_front_wheel_geo #370591.004_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1793,
+      "ecken": 307,
+      "index0": 5844,
+      "indizes": 1080,
+      "achse": "hinten"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2100,
+      "ecken": 322,
+      "index0": 6924,
+      "indizes": 1728
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2422,
+      "ecken": 266,
+      "index0": 8652,
+      "indizes": 1416
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 2688,
+      "index0": 10068,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3428,
+      "index0": 13380,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4328,
+      "index0": 17460,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5068,
+      "index0": 20772,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.484,
-    0.465,
-    -1.998,
-    0.11
-   ],
-   [
-    -0.484,
-    0.465,
-    -1.998,
-    0.11
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.2973,
+    1.0316,
+    -0.1265
   ],
-  "brems": [
-   [
-    0.484,
-    0.465,
-    -1.998,
-    0.127
-   ],
-   [
-    -0.484,
-    0.465,
-    -1.998,
-    0.127
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.75,
-  "hoch": 1.04
- },
- "physik": {
-  "masse": 980.0,
-  "schwerpunktHoehe": 0.44,
-  "radstand": 2.2412,
-  "a": 1.2103,
-  "b": 1.0309,
-  "vorderachse": 1.1206,
-  "hinterachse": -1.1206,
-  "laenge": 4.152,
-  "breite": 1.788,
-  "hoehe": 1.091,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.6,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3233,
-    "breite": 0.2289,
-    "spur": 1.5477,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3233,
-    "breite": 0.2289,
-    "spur": 1.5477,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 65.0,
+  "cockpitNeig": 4.6,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 862.4
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Heckmotor-Traktion am Ausgang und typisches Anbrems-Einlenken",
-   "en": "Signature rear-engine exit traction and late braking rotation",
-   "es": "Gran tracción de salida por motor trasero"
-  },
-  "motor": {
-   "de": "3,0 l F6 Boxer (ca. 290 PS)",
-   "en": "3.0 L Flat-6 (~290 hp)",
-   "es": "3,0 L Bóxer 6 (~290 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.3328,
+    "glasY": [
+      1.047926,
+      -0.821152,
+      0.036966,
+      -0.243411,
+      0.491803,
+      -0.2123
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3396,
+          0.8069,
+          0.6014
+        ],
+        "gelenk": [
+          0.1345,
+          0.8563,
+          0.5906
+        ],
+        "unten": [
+          0.3217,
+          0.8364,
+          0.5776
+        ],
+        "oben": [
+          -0.0535,
+          0.8438,
+          0.5866
+        ],
+        "achse": [
+          0.0538,
+          0.7907,
+          0.6098
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3217,
+            0.8364,
+            0.5776
+          ],
+          [
+            0.228,
+            0.8427,
+            0.5798
+          ],
+          [
+            0.1342,
+            0.8456,
+            0.5821
+          ],
+          [
+            0.0403,
+            0.8458,
+            0.5844
+          ],
+          [
+            -0.0535,
+            0.8438,
+            0.5866
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0131,
+          0.8193,
+          0.6052
+        ],
+        "gelenk": [
+          -0.1974,
+          0.8706,
+          0.5689
+        ],
+        "unten": [
+          -0.0297,
+          0.8471,
+          0.5828
+        ],
+        "oben": [
+          -0.3643,
+          0.8606,
+          0.5379
+        ],
+        "achse": [
+          -0.0262,
+          0.7836,
+          0.6208
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0297,
+            0.8471,
+            0.5828
+          ],
+          [
+            -0.1131,
+            0.8545,
+            0.5717
+          ],
+          [
+            -0.1967,
+            0.8598,
+            0.5604
+          ],
+          [
+            -0.2805,
+            0.8621,
+            0.5492
+          ],
+          [
+            -0.3643,
+            0.8606,
+            0.5379
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Porsche 911",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1486,
-   "index0": 0,
-   "indizes": 4764
-  },
-  {
-   "name": "L_front_wheel_geo #370591.005_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1486,
-   "ecken": 307,
-   "index0": 4764,
-   "indizes": 1080,
-   "achse": "vorn"
-  },
-  {
-   "name": "L_front_wheel_geo #370591.004_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1793,
-   "ecken": 307,
-   "index0": 5844,
-   "indizes": 1080,
-   "achse": "hinten"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2100,
-   "ecken": 322,
-   "index0": 6924,
-   "indizes": 1728
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2422,
-   "ecken": 266,
-   "index0": 8652,
-   "indizes": 1416
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.2973,
-  1.0316,
-  -0.1265
- ],
- "cockpitFov": 65.0,
- "cockpitNeig": 4.6,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

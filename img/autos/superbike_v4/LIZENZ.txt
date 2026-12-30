@@ -1,0 +1,25 @@
+Valenti Corse V4 RR (superbike_v4) — Markenfreies WSBK/MotoGP V4-Rennmotorrad + 3D-Rennfahrer
+==============================================================================================
+
+Dieses OmegaSim-Fahrzeug basiert auf zwei CC-BY-4.0-Modellen von Sketchfab,
+umgebaut, entmarktet und fuer Rennstrecken-Spezifikation aufbereitet in Blender 5.3
+(tools/blender_superbike_v4.py):
+
+1. Superbike-Basis:
+   Titel:  Race Superbike V4
+   Autor:  roy.3dartist
+   Quelle: https://sketchfab.com/3d-models/47f87e3d70f644289e34cbff91255d0c
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Auf exakt 1,469 m Radstand & OmegaSim-Koordinaten normiert, Kennzeichenhalter
+   und Heckblinker fuer reine Rennheck-Silhouette entfernt, alle Markenlogos vollstaendig
+   entfernt und durch 3 markenfreie 2048px WSBK-Rennlackierungen ersetzt, lenkbare USD-Gabel,
+   rotierende Slick-Raeder, CNC-Rennrasten & dediziertes Helm-POV-Cockpit mit Live-TFT-Display.
+
+2. 3D-Rennfahrer:
+   Titel:  race driver
+   Autor:  asset_for_games
+   Quelle: https://sketchfab.com/3d-models/e4e97df9865d466c8359fbb23e757308
+   Lizenz: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+   Aenderungen: Texturen bereinigt (moderne WSBK-Lederkombi, Knieschleifer, Carbon-Stiefel,
+   Iridium-Visier, Rennhandschuhe), per 83-Knochen-IK tief in Superbike-Rennhaltung auf
+   Rennsitz, hohe Rasten & tiefe Stummellenker posiert und in 9 animierte Koerperteile getrennt.

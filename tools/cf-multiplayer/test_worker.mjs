@@ -627,7 +627,7 @@ await test('11. Cross-network bridge: optional requested room code on POST /room
   assert.deepEqual(JSON.parse(guestWs.received[0]), { t: 'umzug_as', code: 'AB234' });
 });
 
-await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, built tracks with pit lane, forced handling+fuel+tyres, daily rotation, v1.8.278 long pool = client mirror', async () => {
+await test('12. Two Daily Practice rooms (DAY24 Hybrid-Echt & DAYGT Simulation): pinned, built tracks with pit lane, forced handling+fuel+tyres, daily rotation, v1.8.278 long pool = client mirror', async () => {
   const h = createMockHarness();
   const list0 = await (await h.call('/rooms')).json();
   assert.equal(list0.ok, true);
@@ -636,8 +636,11 @@ await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, bu
   const dGt3 = list0.raeume[1];
   assert.equal(dPac.code, 'DAY24');
   assert.equal(dGt3.code, 'DAYGT');
+  assert.equal(dPac.rname, 'Tägliches Training (Hybrid-Echt)');
+  assert.equal(dGt3.rname, 'Tägliches Training (Simulation)');
+  assert.equal(/Pacejka/i.test(dPac.rname), false, 'DAY24 room name must not contain Pacejka');
   assert.equal(dPac.fg, 'schnell');
-  assert.equal(dGt3.fg, 'gt3');
+  assert.equal(dGt3.fg, 'librecorsa');
   for (const d0 of [dPac, dGt3]) {
     assert.equal(d0.fest, true);
     assert.equal(d0.m, 'v');
@@ -656,7 +659,7 @@ await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, bu
   assert.equal(bad1.status, 409);
   assert.equal(bad2.status, 409);
 
-  // Join DAY24 (Pacejka) & DAYGT (GT3) and verify forced handling + fuel + tyre wear + built track with B
+  // Join DAY24 (Hybrid-Echt) & DAYGT (Simulation) and verify forced handling + fuel + tyre wear + built track with B
   const jGt3 = await (await h.call('/rooms/DAYGT/join', {
     method: 'POST',
     body: JSON.stringify({ name: 'GT3Driver', info: { m: 'v', a: 'boxer96' } })
@@ -666,7 +669,7 @@ await test('12. Two Daily Practice rooms (DAY24 Pacejka & DAYGT GT3): pinned, bu
   const xGt3 = JSON.parse(jGt3.raum.plan.x);
   assert.equal(xGt3.st.f, '');
   assert.ok(xGt3.st.c && xGt3.st.c.indexOf('B') >= 0);
-  assert.equal(xGt3.fz.fg, 'gt3');
+  assert.equal(xGt3.fz.fg, 'librecorsa');
   assert.equal(xGt3.fz.zwFg, 1);
   assert.equal(xGt3.fz.zwSpr, 1);
   assert.equal(xGt3.fz.zwRei, 1);

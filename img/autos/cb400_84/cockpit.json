@@ -1,0 +1,131 @@
+{
+ "version": 2,
+ "style": "moto_1984_cb400",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "vr_eye": [
+  0.0,
+  1.4988,
+  0.0774
+ ],
+ "cockpitFov": 72,
+ "cockpitNeig": 10.0,
+ "cockpitAusblenden": [
+  "Rider_Pelvis",
+  "Rider_Torso",
+  "Rider_Head",
+  "Rider_Leg_L",
+  "Rider_Leg_R",
+  "Rider_UpperArm_L",
+  "Rider_Forearm_L",
+  "Rider_UpperArm_R",
+  "Rider_Forearm_R",
+  "CB400_FrontFork_Chrome",
+  "CB400_FrontFork_Metal"
+ ],
+ "hide_old_interior": false,
+ "lenkrad": {
+  "pivot": [
+   -0.0,
+   0.8385,
+   0.4202
+  ],
+  "tilt_deg": -64.0,
+  "faktor": -0.35
+ },
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.4208,
+    1.2244,
+    0.2508
+   ],
+   "yaw": 14.0
+  },
+  "R": {
+   "pos": [
+    -0.4151,
+    1.228,
+    0.249
+   ],
+   "yaw": -14.0
+  }
+ },
+ "ecken": 8791,
+ "indizes": 28476,
+ "indexAb": 123074,
+ "teile": [
+  {
+   "name": "INT_CB400_Bars",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit",
+   "ecke0": 0,
+   "ecken": 8675,
+   "index0": 0,
+   "indizes": 28140,
+   "rough": 0.24,
+   "metal": 0.78,
+   "tex": "cb400_metal.webp"
+  },
+  {
+   "name": "INT_CB400_LiveSpeedo",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit_emissive",
+   "ecke0": 8675,
+   "ecken": 29,
+   "index0": 28140,
+   "indizes": 84,
+   "rough": 0.14,
+   "metal": 0.78
+  },
+  {
+   "name": "INT_CB400_LiveTach",
+   "gruppe": "lenkrad",
+   "rolle": "cockpit_emissive",
+   "ecke0": 8704,
+   "ecken": 29,
+   "index0": 28224,
+   "indizes": 84,
+   "rough": 0.14,
+   "metal": 0.78
+  },
+  {
+   "name": "INT_CB400_Spiegel_L",
+   "gruppe": "fest",
+   "rolle": "spiegel_l",
+   "ecke0": 8733,
+   "ecken": 29,
+   "index0": 28308,
+   "indizes": 84,
+   "rough": 0.04,
+   "metal": 0.92
+  },
+  {
+   "name": "INT_CB400_Spiegel_R",
+   "gruppe": "fest",
+   "rolle": "spiegel_r",
+   "ecke0": 8762,
+   "ecken": 29,
+   "index0": 28392,
+   "indizes": 84,
+   "rough": 0.04,
+   "metal": 0.92
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.002915695309638977,
+   0.8090645372867584,
+   0.46293963491916656,
+   1.4615204149662354e-05,
+   1.4729948138704626e-05,
+   7.284766921853875e-06
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   1.5259254737998596e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

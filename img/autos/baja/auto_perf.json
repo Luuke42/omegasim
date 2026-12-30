@@ -1,8 +1,8 @@
 {
  "lod": "Performance-Fassung: 172896 statt 366020 Dreiecke (Quadrik-Vereinfachung, 25.12.2026)",
- "ecken": 168127,
- "indizes": 518688,
- "indexAb": 2353778,
+ "ecken": 171407,
+ "indizes": 533472,
+ "indexAb": 2399698,
  "teile": [
   {
    "name": "INT_Innenhaut",
@@ -503,6 +503,46 @@
    "ecken": 3087,
    "index0": 513666,
    "indizes": 5022
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 168127,
+   "index0": 518688,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 168867,
+   "index0": 522000,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 169767,
+   "index0": 526080,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 170507,
+   "index0": 529392,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
   }
  ],
  "cockpitAusblenden": [
@@ -596,5 +636,143 @@
     0.095
    ]
   ]
+ },
+ "name": "Hansa Baja",
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.6455,
+  "glasY": [
+   1.182753,
+   -1.182619,
+   1.285779,
+   -0.376247,
+   0.542912,
+   0.055715
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3189,
+     0.9572,
+     0.8569
+    ],
+    "gelenk": [
+     0.1257,
+     0.9994,
+     0.8649
+    ],
+    "unten": [
+     0.3023,
+     0.9841,
+     0.8325
+    ],
+    "oben": [
+     -0.0521,
+     0.9761,
+     0.8826
+    ],
+    "achse": [
+     0.0916,
+     0.8516,
+     0.5162
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3023,
+      0.9841,
+      0.8325
+     ],
+     [
+      0.2136,
+      0.988,
+      0.8451
+     ],
+     [
+      0.1249,
+      0.9878,
+      0.8576
+     ],
+     [
+      0.0363,
+      0.9838,
+      0.8701
+     ],
+     [
+      -0.0521,
+      0.9761,
+      0.8826
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0123,
+     0.9807,
+     0.8607
+    ],
+    "gelenk": [
+     -0.1886,
+     1.0251,
+     0.8196
+    ],
+    "unten": [
+     -0.0281,
+     1.0064,
+     0.8356
+    ],
+    "oben": [
+     -0.3467,
+     1.008,
+     0.7874
+    ],
+    "achse": [
+     -0.0492,
+     0.8242,
+     0.5641
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0281,
+      1.0064,
+      0.8356
+     ],
+     [
+      -0.1077,
+      1.0119,
+      0.8236
+     ],
+     [
+      -0.1874,
+      1.0141,
+      0.8115
+     ],
+     [
+      -0.2671,
+      1.0128,
+      0.7995
+     ],
+     [
+      -0.3467,
+      1.008,
+      0.7874
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
  }
 }

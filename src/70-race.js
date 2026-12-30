@@ -858,6 +858,7 @@
         if (r.as && r.as.z !== null && r.as.i === 0) r.as.start = now;
         return;
       }
+      if (boxDoppeltVon(car, now)) return;
       r.lapZaehler = b[11];
       carLapCrossed(car);
       return;
@@ -900,6 +901,7 @@
     if (!isStartCode(code)) return;
     if (now - r.lastActed < TILE_REPEAT_BLOCK_MS) return;
     r.lastActed = now;
+    if (boxDoppeltVon(car, now)) return;
     r.lapZaehler = count;
     carLapCrossed(car);
   }
@@ -938,6 +940,7 @@
       // Auch im freien Fahren hoert Spieler 2 seine Runde - wie Auto 1 (dashLapTimes).
       if (spielerNrVon(car) >= 2 && r.lapStart !== null
           && now - r.lapStart > 2000) {
+        r.freiBeste = Math.min(r.freiBeste || Infinity, now - r.lapStart);   // fuer die Regel "halbe beste Runde" (boxDoppeltVon)
         playLapChime(false, spielerTonHoehe(spielerNrVon(car)));
       }
       r.lapStart = now;
@@ -1916,7 +1919,7 @@
         + `<span class="grid-handle" draggable="true" title="Ziehen zum Umsortieren">&#8942;&#8942;</span>`
         + gridAutoBild(car)
         // v1.9.14 BESTELLT: "Verbessere die Drivatars." NPC mit Drivatar: Helm, Name der Person und Herkunft.
-        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
+        + `<span class="grid-name">${carDot(car)}${garageLabel(car)}${typeof dvHelmFuerAuto === 'function' ? dvHelmFuerAuto(car, false, true) : ''} <small class="grid-wo">${wo}${typeof kiTypKurz === 'function' && kiTypKurz(car) ? ' · ' + kiTypKurz(car) : ''}${typeof meisterBallastGridText === 'function' ? meisterBallastGridText(car) : ''}</small></span>`
         + `<span class="grid-move">`
         + `<button data-mv="up" ${i === 0 ? 'disabled' : ''} aria-label="nach vorn">&#9650;</button>`
         + `<button data-mv="down" ${i === cars.length - 1 ? 'disabled' : ''} aria-label="nach hinten">&#9660;</button>`
@@ -2197,7 +2200,7 @@
       ? vfAutoName(vfAutoWahl()) : (car ? garageLabel(car) : '');
     f.runden += 1;
     const neu = f.beste === null || ms < f.beste;
-    if (neu) { f.beste = Math.round(ms); f.datum = Date.now(); if (autoName) f.auto = autoName; }
+    if (neu) { f.beste = Math.round(ms); f.datum = typeof zeitTagMs === 'function' ? zeitTagMs() : Date.now(); if (autoName) f.auto = autoName; }
     if (sterne > f.medaille) f.medaille = sterne;
     bestzeitSchreiben(alle);
     return { sterne, neu };
@@ -2343,6 +2346,7 @@
     raceRejoinAnlauf = false;
     raceWarBahnModus = istBahnModusAktiv();
     bahnStatResetP1();
+    if (typeof npcRennZaehlerNeu === 'function') npcRennZaehlerNeu();
     // v1.8.175: Training hat unbedingt kein Limit (auch nicht aus alten Presets/Plaenen).
     if (raceMode === 'practice') raceLimit = 0;
     // v1.7.116: eine noch ausstehende Sitzung des Vorrennens zuerst ablegen, dann die Nachziel-Reste loeschen,
@@ -2465,6 +2469,7 @@
     trackTimeReset();
     realSpeedReset();
     learnReset();
+    if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
     raceLapStart = null;
     $('race-results').style.display = 'none';
     if ($('race-results-leer')) $('race-results-leer').hidden = false;
@@ -2763,14 +2768,15 @@
   function racePenaltyMs() {
     const missed = Math.max(0, racePitRequired - racePitDone);
     // v1.3.88: dazu nicht abgeleistete Durchfahrtsstrafen der Zufallsevents (+20 s je Strafe).
-    return missed * racePitPenaltyS * 1000 + zevStrafeZeitMs(1);
+    // v2.1.29: und eine nicht abgesessene Tempostrafe aus der Boxengasse.
+    return missed * racePitPenaltyS * 1000 + zevStrafeZeitMs(1) + rammTempoOffen(playerCar) * 1000;
   }
   // Dieselbe Strafe fuer Spieler 2/3 (v1.0.12): je verpasstem Pflichtstopp racePitPenaltyS.
   function strafeMsVon(wer) {
     if (!wer || wer === 1) return racePenaltyMs();
     const z = typeof zusatzPlatz === 'function' ? zusatzPlatz(wer) : null;
     if (!z) return 0;
-    return Math.max(0, racePitRequired - (z.pitDone || 0)) * racePitPenaltyS * 1000 + zevStrafeZeitMs(wer);
+    return Math.max(0, racePitRequired - (z.pitDone || 0)) * racePitPenaltyS * 1000 + zevStrafeZeitMs(wer) + rammTempoOffen(z.car || z) * 1000;
   }
   // Welcher Spielerplatz faehrt dieses Auto (Rolle player, player2, player3)? 0 = keiner.
   function spielerPlatzVonRolle(rolle) {
@@ -2910,6 +2916,12 @@
     });
     // v1.0.30: mit dem Rennende verstummen die NPCs (80-sound.js).
     if (typeof ghostStimmenRennende === 'function') ghostStimmenRennende();
+    // v2.1.37 (Vorschlag 2.1): NPC-Rennbilanz ins Protokoll schreiben (Testabend mit echten Autos).
+    if (typeof npcRennZaehler === 'object' && typeof npcRennZaehlerText === 'function') {
+      const hatNpc = garage.some((c) => c.role === 'ghost')
+        || npcRennZaehler.versuche > 0 || npcRennZaehler.beruehrungen > 0 || npcRennZaehler.abfluege > 0;
+      if (hatNpc) log(npcRennZaehlerText(), 'info');
+    }
     if (willAuslaufen && garage.some(c => c.role === 'ghost' && c.ghost && c.ghost.auslauf)) {
       showHudToast(t('NPCs fahren die Runde zu Ende'));
     }
@@ -2924,6 +2936,7 @@
          ? `, letzte Runde unvollendet nach ${formatLapTime(racePartialMs)}` : '')
       + (missed > 0 ? `, ${missed} Pflichtstopp${missed === 1 ? '' : 's'} verpasst, `
                       + `+${missed * racePitPenaltyS} s Strafe` : '')
+      + (rammTempoOffen(playerCar) > 0 ? `, ${t('zu schnell in der Boxengasse')}: +${rammTempoOffen(playerCar)} s` : '')
       + ((typeof zusatzAktiv === 'function' ? zusatzAktiv() : []).map((z) => {
         const s = strafeMsVon(z.nr) / 1000;
         return s > 0 ? `, P${z.nr}: +${s} s Strafe` : '';
@@ -3848,11 +3861,11 @@
       autoSekGrenze(autoSekSp, counter, jetztT);
       renderSectors();
     }
-    // v2.0.55: Doppel-Lesung der Carrera Hybrid Boxengasse (0x0E Einfahrt -> 0x0F Bucht = EINE Kachel)
+    // v2.0.55 / v2.1.39: Doppel-Lesung der Carrera Hybrid Boxengasse (0x0E <-> 0x0F = EINE Kachel, beide Richtungen)
     // fuer Telemetrie, Drivatare, Challenges & Streckenzeiten zusammenfassen, sonst verfaelscht die
     // zweite Halbkachel die Teilezahl auf kurzen Strecken (< 90 % Quote -> keine Drivatar-Spur!).
-    const boxZweiteHaelfte = typeof CODE_BOX_BUCHT !== 'undefined' && typeof CODE_BOX_EIN !== 'undefined'
-      && type === CODE_BOX_BUCHT && dashLetzteKachelCode === CODE_BOX_EIN;
+    const boxZweiteHaelfte = typeof isCarreraBoxCode === 'function'
+      && isCarreraBoxCode(type) && isCarreraBoxCode(dashLetzteKachelCode) && type !== dashLetzteKachelCode;
     dashLetzteKachelCode = type;
     if (!boxZweiteHaelfte) {
       // Telemetrie (70b-telemetrie.js): jeder bestaetigte Teilwechsel mit Zeit.
@@ -3939,7 +3952,7 @@
     if (weg) $('race-status').textContent = t('Rennen läuft, Runde') + ' ' + raceLapTimes.length;
     log('Runde zurueckgenommen' + (weg ? ' (' + formatLapTime(weg.ms) + ')' : '') + ': '
         + warum, 'info');
-    showHudToast('KEINE RUNDE, BOXENEINFAHRT');
+    showHudToast(t('KEINE RUNDE, BOXENEINFAHRT'));
     return true;
   }
 
@@ -4114,8 +4127,8 @@
     return b;
   }
   function sektorAnsageText(nr, ms) {
-    const z = (ms / 1000).toFixed(1);
-    return t('Sektor') + ' ' + nr + ', ' + t('Bestzeit') + ', ' + (lang === 'en' ? z : z.replace('.', ',')) + ' ' + t('Sekunden');
+    const z = (ms / 1000).toFixed(1), de = lang === 'de';   // gesprochen wird deutsch oder englisch (80m)
+    return (de ? 'Sektor ' : 'Sector ') + nr + ': ' + (de ? z.replace('.', ',') + ' Sekunden. Bestzeit!' : z + ' seconds. Best time!');
   }
   function sektorEnde(nr, ms) {
     sektorKartePuls(nr);
@@ -4291,6 +4304,7 @@
       raceLapStart = now; raceStartedAt = now;
       raceVorlaufMs = raceGreenAt !== null ? Math.max(0, now - raceGreenAt) : 0;
       bahnStatP1.gelesen = [];
+      if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
       if (dashLapStart !== null) dashLapStart = now;
       autoSekSync(autoSekSp, dashLapZaehler, now);
       return false;
@@ -4307,6 +4321,7 @@
         if (raceLapStart !== null) raceVorlaufMs += Math.max(0, now - raceLapStart);
         raceLapStart = now;
         bahnStatP1.gelesen = [];
+        if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
         if (dashLapStart !== null) dashLapStart = now;
         autoSekSync(autoSekSp, dashLapZaehler, now);
         return false;
@@ -4346,6 +4361,7 @@
         raceLapStart = now;
         raceVorlaufMs = raceGreenAt !== null ? Math.max(0, now - raceGreenAt) : raceVorlaufMs;
         bahnStatP1.gelesen = [];
+        if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
         if (dashLapStart !== null) dashLapStart = now;
         autoSekSync(autoSekSp, dashLapZaehler, now);
         return false;
@@ -4387,6 +4403,7 @@
             bahnStatP1.fehllesRunden++;
             if (raceStrafenAktiv()) {
               raceLapStart = now;
+              if (typeof skGelesenLeeren === 'function') skGelesenLeeren();
               playLapChimeUngueltig();
               showHudToast(t('Runde ungültig') + ': ' + flErg.erkannt + '/' + flErg.soll + ' ' + t('Teile gelesen'));
               $('race-status').textContent = t('Runde ungültig (>10% Fehllesungen)');
@@ -5307,6 +5324,7 @@
   let dashBoxSeit = 0;            // Eintritt in die Boxengasse
   let dashBoxCodeSeit = 0;        // Zeitpunkt seit letztem Kachelzaehler-Wechsel in der Box
   let dashBoxBuchtSeit = 0;       // v2.0.58: Eintritt in die physische Boxenbucht (0x0f / 0x07), immun gegen Zaehler-Zittern
+  let dashBoxBuchtK = -1;         // v2.1.29: welche Bucht das ist (Kachelnummer, siehe boxHier)
   let dashBoxStandSeit = 0;       // v2.0.58: Beginn des Stillstands in 0x0f (auch fuer RC-Auto-Start)
   let dashBoxZaehler = null;      // letzter Kachelzaehler in der Box
   let dashBoxPending = -1;        // Entprellung: letzter Code (ohne 0xff)
@@ -5314,6 +5332,7 @@
   let dashBoxFremdSeen = 0;       // v2.0.58: aufeinanderfolgende Nicht-Box-Bahnkacheln (auch wechselnde Codes 0x02->0x04!)
   let dashBoxRechtsGelenkt = false; // v2.0.51: ab Bahnteilbeginn der Boxengasse nach rechts gelenkt?
   let dashBoxErstRechts = false;    // Rechtslenkung bereits beim ersten Rohpaket des Boxen-Codes
+  let dashBoxTempoGeprueft = false; // v2.1.29: Einfahrtstempo dieses Boxenbesuchs geprueft (boxTempoPruefen)
   let dashBoxStoppErledigt = false; // v2.0.55: Stopp in diesem Boxenbesuch abgeschlossen -> verhindert Endlos-Pit-Loop!
   let dashLetzteKachelCode = -1;    // v2.0.55: fuer 0x0E->0x0F-Deduplizierung in Telemetrie/Drivatar
   let pitBoxAutoAusgeloest = false;
@@ -5359,8 +5378,8 @@
   //       der Boxenkachel und auf 0x0E voll rechts (+1.0) — und falls Layout kein B / noch keine Ortung hat,
   //       durchgehend rechts (+1.0) auf der rechten Spur bis 0x0F erreicht ist; in 0x0F gerade (0).
   //     - In 'quer': auf 0x0E bei Rechtslenken voll rechts (+1.0), in 0x0F gerade (0).
-  //  3) In 'voll' OHNE Boxenwunsch (pitState === 'off'): an der Boxengasse sanft links (-0.20) bleiben
-  //     (wie pitBoxengasseMeiden bei NPCs), ausser der Fahrer drueckt bewusst hart rechts (>= 0.45) auf 0x0E.
+  //  3) In 'quer' & 'voll' OHNE Boxenwunsch (pitState === 'off', v2.1.34): an der Boxengasse links bleiben (-0.20),
+  //     damit Mitlenken-/Spurhalte-Autos NICHT jede Runde ungewollt in die Boxengasse abbiegen — Pitten NUR mit Pit-Limiter!
   function pitBoxMitlenkLenk(steerIn) {
     try {
       if (typeof VF !== 'undefined' && VF && VF.aktiv) return steerIn;
@@ -5373,6 +5392,9 @@
       }
       if (pitState === 'limited' && !dashBoxStoppErledigt) {
         if (dashInBoxBucht() && dashBoxBuchtSeit && (rennZeitJetzt() - dashBoxBuchtSeit) >= PIT_BOX_STAND_MS) return 0;
+        // 28.12.2026: steht schon jemand in der Bucht, daran vorbei; der Boxenwunsch bleibt fuer die naechste Runde. v2.1.29: mit 'voll' auch an
+        // jeder Bucht vorbei, die nicht die zugeteilte ist (boxVorbei). Mit 'quer' waehlt der Fahrer selbst, geholfen wird in jede freie.
+        if (!dashInBoxBucht() && (fh === 'voll' ? boxVorbei(1, playerCar) : boxBelegtVon(boxNaechste(playerCar), 1))) return fh === 'voll' && (dashInBox || boxNah(playerCar, false)) ? -0.20 : steerIn;
         if (fh === 'voll') {
           const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
           const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
@@ -5394,11 +5416,7 @@
           return 1.0;
         }
       }
-      if (fh === 'voll' && pitState === 'off' && !dashBoxStoppErledigt) {
-        if (dashInBox && typeof steerX === 'number' && steerX >= 0.45) {
-          dashBoxRechtsGelenkt = true;
-          return 1.0;
-        }
+      if (pitState === 'off' && !dashBoxStoppErledigt) {
         const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
         const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
         const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
@@ -5409,7 +5427,7 @@
             return pIdx === vor && currentTrackTiles[vor] && typeof tileTightness === 'function'
               && tileTightness(currentTrackTiles[vor].type) === 0;
           }));
-        if (anBox) return -0.20;
+        if (anBox) return fh === 'voll' ? -0.20 : Math.min(steerIn, -0.20);
       }
     } catch (e) { /* sicherer Rueckfall */ }
     return steerIn;
@@ -5417,7 +5435,7 @@
 
   function dashBoxZuruecksetzen() {
     dashInBox = false; dashBoxCode = 0; dashBoxSeit = 0; dashBoxCodeSeit = 0;
-    dashBoxBuchtSeit = 0; dashBoxStandSeit = 0;
+    dashBoxBuchtSeit = 0; dashBoxBuchtK = -1; dashBoxStandSeit = 0;
     dashBoxZaehler = null; dashBoxPending = -1; dashBoxSeen = 0; dashBoxFremdSeen = 0;
     dashBoxRechtsGelenkt = false; dashBoxErstRechts = false;
     dashBoxStoppErledigt = false; dashLetzteKachelCode = -1;
@@ -5485,7 +5503,7 @@
     }
     if (warServicing) {
       setPitState('off');
-      showHudToast('Boxengasse verlassen');
+      showHudToast(t('Boxengasse verlassen'));
     }
   }
   function dashBoxCodePruefen(code, counter) {
@@ -5512,7 +5530,7 @@
         dashBoxCodeSeit = now;
       }
       if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
-        if (!dashBoxBuchtSeit) dashBoxBuchtSeit = now;
+        if (!dashBoxBuchtSeit) { dashBoxBuchtSeit = now; dashBoxBuchtK = boxHier(playerCar); }
       } else {
         dashBoxBuchtSeit = 0;
         dashBoxStandSeit = 0;
@@ -5520,13 +5538,14 @@
       if (neu) {
         dashInBox = true;
         dashBoxSeit = now;
-        dashBoxStoppErledigt = false;
+        dashBoxStoppErledigt = false; dashBoxTempoGeprueft = false;
         dashBoxRechtsGelenkt = dashBoxErstRechts || boxLenktRechtsJetzt();
         dashBoxErstRechts = false;
         log('Carrera Hybrid Boxengasse erkannt (0x' + code.toString(16).padStart(2, '0') + ').', 'info');
       } else {
         dashBoxRechtsPruefen(now);
       }
+      if (dashBoxBuchtSeit && !dashBoxTempoGeprueft) { dashBoxTempoGeprueft = true; if (pitTriggerWirksam() === 'boxengasse') boxTempoPruefen(1); }
       dashBoxCode = code;
       dashBoxZaehler = counter;
       return;
@@ -5579,6 +5598,7 @@
   // v0.9.39: in TACHO-km/h, damit die Box auf dem Tacho 80 zeigt (siehe TACHO_SCALE).
   const PIT_SPEED_FACTOR = 80 / TACHO_SCALE / 4.0;
   let pitState = 'off';        // off | limited | servicing
+  let pitWunschAb = 0;         // seit wann Spieler 1 in die Box will (Reihenfolge in boxVergeben)
   let pitModus = 'minigame';   // Boxen-Minigame, siehe pitSpielStart()
   let pitSpiel = null;
   // v1.1.11 BESTELLT: "Pit-Minigame: mach nur 5 Button-Events, nach jedem 250 ms ausblenden. Sieh zu,
@@ -5608,8 +5628,14 @@
   // Vier sofortige richtige Druecke sparen 40 % von T - genau so viel wie bisher fuenf
   // Treffer zu je 8 %. Bei 0,5 s je Knopf sind es 30 %, bei 2 s und mehr nichts mehr.
   // DECKEL GEGEN WARTEN: die Arbeit laeuft in jedem Fall weiter. Ist sie fertig, endet das
-  // Spiel, auch wenn nicht alle vier gedrueckt sind - wer nichts drueckt, steht T + 1 s, wie
-  // ohne Druck bisher auch. Laenger als T * (1 + 4 * 10 %) + 2,2 s (vier Fehler) wird es nie.
+  // Spiel, auch wenn nicht alle vier gedrueckt sind - wer nichts drueckt, steht T + 1 s.
+  // Laenger als T * (1 + 4 * 10 %) + 2,2 s (vier Fehler) wird es nie.
+  //
+  // v2.1.29 BESTELLT ("Vorschläge: nicht 1.1, aber alle anderen unter 1."; 1.4: "Ein reiner Reifenwechsel dauert ohne Minispiel 4 Sekunden.
+  // Das Minispiel rechnet mit 5 Sekunden plus 1 Sekunde Erholung ... Wer gut spielt, sollte schneller sein als ohne Spiel."):
+  // Die Sekunde Erholung gehoert jetzt ZUR Arbeit statt obendrauf, T ist also die Arbeit minus diese Sekunde. Wer nichts drueckt, steht so
+  // lange wie im Standardmodus. Reiner Reifenwechsel: ohne Druck 4,0 s, gut gespielt 3,0 s, vier Fehler 6,4 s. Kuerzer als
+  // PIT_MANDATORY_STAND_S (3 s, Pflichtstopp) wird kein Stopp mit Arbeit, ohne Arbeit bleiben es PIT_EMPTY_STOP_S (5 s).
   const PIT_SPIEL_ANZAHL = 4;
   const PIT_SPIEL_BONUS = 0.10;
   const PIT_SPIEL_STRAFE = 0.10;
@@ -5658,6 +5684,7 @@
     }
     if (pitState === next) return;
     pitState = next;
+    if (next === 'limited') pitWunschAb = rennZeitJetzt();
     // Die Variante 'double' nennt ausdruecklich 60 km/h, die anderen fahren mit den
     // 80 km/h der Boxengasse. Ausnahme v2.0.59: in der Carrera Hybrid Boxengasse mit
     // Fahrhilfe ('quer'/'voll') gilt PIT_BOX_ANFAHRT_LIMIT (0,33 = ~90 km/h) — sicher unter
@@ -5696,7 +5723,7 @@
       pitDone = { refuel: false, tyres: false, repair: false };
       pitTyreElapsed = 0; pitEmptyElapsed = 0; pitStandElapsed = 0; pitReady = false;
       pitStrafeBis = null;
-      if (rammStrafeOffen(playerCar) > 0) showHudToast(t('STRAFE') + ' ' + rammStrafeOffen(playerCar) + ' s');
+      if (rammStrafeOffen(playerCar) > 0) showHudToast(rammStrafeText(playerCar));
       pitTyreTarget = Math.max(1.5, gaussian(PIT_TYRE_CHANGE_S, PIT_TYRE_CHANGE_SD));
       // MINIGAME: alles, was simuliert wird, und die Tastenfolge (siehe pitSpielStart).
       pitSpiel = null;
@@ -5729,7 +5756,7 @@
       // rolling in, which is the only time there is to think about it.
       pitPlan = makePitPlan();
       pitReady = false;
-      log(`Boxengasse: Tempolimit ${Math.round(PIT_SPEED_FACTOR * 100)}% aktiv. `
+      log(`Boxengasse: Tempolimit ${Math.round(limitPit * 100)}% aktiv. `
           + `Geplant: ${describePitPlan(pitPlan)}.`, 'info');
     } else {
       stopAllPitLoops();
@@ -5756,6 +5783,7 @@
         }
       } else if (pitServiceStart !== null && !stoodLongEnough && racePitRequired > 0
                  && (raceState === 'racing' || raceState === 'finishing')) {
+        showHudToast(t('Stopp zu kurz, kein Pflichtstopp'));
         log(`Boxenstopp zu kurz (${pitStandElapsed.toFixed(1)} s von `
             + `${PIT_MANDATORY_STAND_S.toFixed(0)} s), zählt nicht als Pflichtstopp.`, 'err');
       }
@@ -5782,6 +5810,16 @@
       .filter((ms) => ms >= 2000);
     return alle.length ? Math.min.apply(null, alle) : Infinity;
   }
+  function pitDoppeltSignal() {
+    // Nur HIER abbrechen: eine noch laufende Rundenansage der ersten Ueberfahrt soll der
+    // Boxen-Ansage nicht im Weg stehen.
+    ansagenArtStoppen('lap'); if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); lapAnsageBeendet(); }
+    ansage('pit', lang === 'de' ? 'Boxenstopp eingeleitet' : 'Pit stop initiated');
+    if (!pitSignalMechanisch('gasse')) {
+      playTone(880, 0.12, 'square', 0.16);
+      rennZeitTimeout(() => playTone(880, 0.12, 'square', 0.16), 180);
+    }
+  }
   function pitDoubleCheck(jetzt) {
     if (!pitLaneEnabled || pitTriggerWirksam() !== 'double') return false;
     const seit = jetzt - pitDoubleFirstAt;
@@ -5797,15 +5835,8 @@
       if (pitDoubleRunden === 0) retractLap('doppelter Start-Ausdruck, Boxeneinfahrt');
       pitDoubleArmedUntil = jetzt + PIT_DOUBLE_LIMIT_MS;
       setPitState('limited');
-      // Nur HIER abbrechen: eine noch laufende Rundenansage der ersten Ueberfahrt soll der
-      // Boxen-Ansage nicht im Weg stehen.
-      if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); lapAnsageBeendet(); }
-      ansage('pit', t('Boxenstopp eingeleitet'));
-      if (!pitSignalMechanisch('gasse')) {
-        playTone(880, 0.12, 'square', 0.16);
-        rennZeitTimeout(() => playTone(880, 0.12, 'square', 0.16), 180);
-      }
-      showHudToast('BOXENGASSE AKTIV, ' + PIT_DOUBLE_KMH + ' KM/H');
+      pitDoppeltSignal();
+      showHudToast(t('BOXENGASSE AKTIV') + ', ' + PIT_DOUBLE_KMH + ' KM/H');
       log('Boxengasse per doppeltem Ausdruck: zweiter Kontakt nach ' + seit
           + ' ms, Tempolimit ' + PIT_DOUBLE_KMH + ' km/h fuer '
           + (PIT_DOUBLE_LIMIT_MS / 1000) + ' s. Anhalten startet den Service.', 'info');
@@ -5820,7 +5851,7 @@
     // Just aborted: do not drag the car straight back in while it is still on the marker.
     if (rennZeitJetzt() < pitRearmBlockedUntil) return;
     setPitState('limited');
-    showHudToast('Boxengasse, Tempolimit');
+    showHudToast(t('Boxengasse, Tempolimit'));
   }
 
   // Driven from the control heartbeat so it advances at a steady rate regardless of how
@@ -5843,7 +5874,7 @@
         && now > pitDoubleArmedUntil && pitState === 'limited') {
       pitDoubleArmedUntil = 0;
       setPitState('off');
-      showHudToast('BOXENGASSE VORBEI');
+      showHudToast(t('BOXENGASSE VORBEI'));
       log('Boxengasse per doppeltem Ausdruck: nicht angehalten, Fenster abgelaufen.', 'info');
       return;
     }
@@ -5866,9 +5897,9 @@
     const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
-    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll'):
-    //  - Nach PIT_BOX_STAND_MS (220 ms) auf 0x0F oder bei Stillstand starten & Gas sperren, damit das Auto
-    //    sauber in die Bucht einziehen kann und die Firmware es danach nicht wieder herausschiesst.
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34):
+    //  - Pitten NUR wenn der Pit-Limiter aktiviert ist (pitState === 'limited')! Ohne Limiter wird KEIN
+    //    automatischer Stopp auf 0x0F ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
@@ -5877,7 +5908,7 @@
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
     if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse'
-        && (boxFirmwareHalt || boxRcStand) && now >= pitRearmBlockedUntil) {
+        && boxRcStand && now >= pitRearmBlockedUntil) {
       pitBoxAutoAusgeloest = true;
       physEngine.state.speedKmh = 0;
       if (typeof physEngine.state.virtualSpeed === 'number') physEngine.state.virtualSpeed = 0;
@@ -5886,6 +5917,7 @@
     }
 
     if (pitState === 'off') return;
+    if (pitState === 'limited') boxLeitungTick();
 
     const effektivSteht = stopped || boxFirmwareHalt;
     const vfOrtOk = typeof vfBoxOrtOk !== 'function' || vfBoxOrtOk();
@@ -5903,8 +5935,7 @@
     if (pitState === 'limited' && stopped && !amOrt && !pitOrtGemeldet) {
       pitOrtGemeldet = true;
       const aufEinfahrt = trig === 'boxengasse' && dashInBox && !inBucht;
-      showHudToast(aufEinfahrt ? t('In die Boxenbucht rechts fahren')
-        : (trig === 'boxengasse' || !vfOrtOk) ? t('In die Boxengasse fahren') : 'NEBEN DIE STRECKE FAHREN');
+      showHudToast(pitOrtText(aufEinfahrt, trig === 'boxengasse' || !vfOrtOk));
       log(aufEinfahrt
           ? 'Boxenstopp abgelehnt: Auto steht auf 0x0E (Hauptspur/Einfahrt) statt in der 0x0F-Boxenbucht.'
           : trig === 'boxengasse'
@@ -5927,7 +5958,7 @@
         }
         pitBoxAutoAusgeloest = false;
         setPitState('off');
-        showHudToast('Boxengasse verlassen');
+        showHudToast(t('Boxengasse verlassen'));
         return;
       }
       if (pitSpiel) { pitSpielTick(dt); return; }
@@ -5949,8 +5980,8 @@
           if (fuel >= ziel - 0.05) {
             fuel = ziel; pitDone.refuel = true;
             setPitLoop('fuel', false); pitChimeFuel();
-            showHudToast(ziel >= 100 ? `Tank voll, ${fuelLiters(100)} l`
-                                     : `Getankt auf ${fuelLiters(ziel)} l`);
+            showHudToast(ziel >= 100 ? `${t('Tank voll')}, ${fuelLiters(100)} l`
+                                     : `${t('Getankt auf')} ${fuelLiters(ziel)} l`);
           }
         }
       }
@@ -5960,14 +5991,14 @@
         damage -= fixDamage; pitDamageRepaired += fixDamage;
         if (damage <= 0.05) { damage = 0; pitDone.repair = true;
                               setPitLoop('repair', false); pitChimeRepair();
-                              showHudToast('Auto repariert'); }
+                              showHudToast(t('Auto repariert')); }
       }
       // --- tyres --- a fixed job with a per-stop duration, and the rattle is its clock
       if (p.tyres && !pitDone.tyres) {
         pitTyreElapsed += dt;
         if (pitTyreElapsed >= pitTyreTarget) {
           pitDone.tyres = true; setPitLoop('wrench', false); pitChimeTyres();
-          showHudToast(`Reifen gewechselt, ${pitTyreElapsed.toFixed(1)} s`);
+          showHudToast(`${t('Reifen gewechselt')}, ${pitTyreElapsed.toFixed(1)} s`);
         }
       }
       // The pad keeps buzzing while anything is still being worked on.
@@ -5975,7 +6006,7 @@
                             || (p.repair && !pitDone.repair)
                             || (p.tyres && !pitDone.tyres));
       // --- nothing to do: a flat standing time, so entering the pits still costs something
-      if (pitPlanEmpty(p)) pitEmptyElapsed += dt;
+      if (pitPlanEmpty(p)) pitEmptyElapsed = pitStandElapsed;   // ab dem Halten, auch wenn erst im Stand alles abgewaehlt wurde
 
       const allDone = pitPlanEmpty(p)
         ? pitEmptyElapsed >= (pitNurStrafe ? ZEV_STRAFE_STAND_S : PIT_EMPTY_STOP_S)
@@ -6003,7 +6034,7 @@
     stopAllPitLoops();
     if (!boxFertig('p1')) pitChimeReady();   // v2.1.6: das Auto fällt von den Hebern (80j)
     padRumble(0.35, 0.2, 200, 'box');
-    showHudToast('Fertig, losfahren!');
+    boxFertigSagen(1);
     log('Boxenstopp fertig.', 'info');
   }
 
@@ -6017,26 +6048,37 @@
   // angezeigt werden. Wenn ich nichts druecke, gehen sie automatisch weg, wenn die Zeit
   // abgelaufen ist." Ab Werk an (fuer den Nutzer zum Testen).
   //
-  // DIE ZEIT T ist die laengste Einzelarbeit, genau wie im Standardmodus: Reifen, Tanken
-  // auf voll, Reparatur ganz. Alles laeuft proportional zum Fortschritt p = (Standzeit +
-  // Bonus) / T. Jedes Symbol steht T/10 + 0,1 s lang; richtig gedrueckt gibt 5 % von T gut,
-  // alle zehn also die halbe Zeit; falsch kostet 5 %; nicht gedrueckt verschwindet es.
+  // DIE ZEIT T ist die laengste geplante Einzelarbeit, genau wie im Standardmodus, ohne die Sekunde Erholung am Ende.
+  // Alles laeuft proportional zum Fortschritt p = (Standzeit + Bonus) / T. Die Knoepfe: siehe PIT_SPIEL_ANZAHL.
   // Nur Auto 1 - Spieler 2 und die Ghosts fahren ihre eigenen Stopps.
   // pitModus und pitSpiel stehen oben bei pitState (zeitliche Todeszone: setPitState liest
   // pitSpiel, und das darf nie vor seiner Deklaration laufen).
   function pitSpielAktiv() { return !!pitSpiel && pitState === 'servicing' && !pitReady; }
-  function pitSpielDauer(pl) {
+  // Was ab JETZT noch dauert, bis die Crew fertig ist (beim Start: alles). strafe: der offene Rest der Rammstrafe, ohne Angabe die ganze.
+  // erhol: Sekunden je Arbeit, die in die Erholung am Ende fallen; am Anfang jeder Arbeit die ganze Sekunde.
+  function pitSpielDauer(pl, strafe, erhol) {
+    const e = erhol || pitSpielErhol(), crew = typeof karriereUpgrade === 'function' ? karriereUpgrade('crew') : 1;   // v1.5: Karriere-Upgrade Boxencrew (98l-karriere.js), ausserhalb der Karriere 1
     let t = 0;
-    if (pl.tyres) t = Math.max(t, pitTyreTarget);
-    if (pl.refuel) t = Math.max(t, Math.max(0, tankZielNorm(pl.refuel) - fuel) / PIT_FUEL_PER_SEC);
+    if (pl.tyres) t = Math.max(t, (pitTyreTarget - pitTyreElapsed) * crew - e.tyres);
+    if (pl.refuel) t = Math.max(t, Math.max(0, tankZielNorm(pl.refuel) - fuel) / PIT_FUEL_PER_SEC * crew - e.refuel);
     if (pl.repair) {
       let d = damage, sek = 0;
       while (d > 0.05 && sek < 120) { d -= Math.max(0.01, repairRateAt(d)) * 0.05; sek += 0.05; }
-      t = Math.max(t, sek);
+      t = Math.max(t, sek * crew - e.repair);
     }
-    // v1.5: Karriere-Upgrade Boxencrew (98l-karriere.js), ausserhalb der Karriere 1.
-    if (typeof karriereUpgrade === 'function') t *= karriereUpgrade('crew');
-    return Math.max(PIT_EMPTY_STOP_S, t) + rammStrafeOffen(playerCar);
+    const wenigstens = (pitPlanEmpty(pl) ? PIT_EMPTY_STOP_S : PIT_MANDATORY_STAND_S) - PIT_ERHOL_BASE - pitStandElapsed;
+    return Math.max(wenigstens, t, 0.05) + (strafe === undefined ? rammStrafeOffen(playerCar) : strafe);
+  }
+  function pitSpielErhol() { return { tyres: PIT_ERHOL_BASE, refuel: PIT_ERHOL_BASE, repair: PIT_ERHOL_BASE }; }
+  // Im Stand umgewaehlt: ab hier neu rechnen. Vorher stand die Dauer beim Halten fest und alles lief anteilig mit - eine spaet gewaehlte
+  // Arbeit war fast geschenkt. Was getan ist, bleibt getan, auch die erspielte Zeit.
+  function pitSpielNeuPlanen() {
+    const sp = pitSpiel; if (!sp || sp.erholBis) return;
+    const offen = 1 - Math.max(0, Math.min(1, (pitStandElapsed - sp.ab + sp.bonus) / sp.T));
+    sp.strafe *= offen;
+    for (const k of ['tyres', 'refuel', 'repair']) if (sp.plan[k]) sp.erhol[k] *= offen;   // anteilig wie die Arbeit selbst: Ab- und wieder Anwaehlen gewinnt keine Zeit
+    sp.plan = Object.assign({}, pitPlan);
+    sp.ab = pitStandElapsed; sp.bonus = 0; sp.fuel0 = fuel; sp.dmg0 = damage; sp.reif0 = pitTyreElapsed; sp.T = pitSpielDauer(pitPlan, sp.strafe, sp.erhol);
   }
   function pitSpielStart() {
     // v1.1.42 GEMELDET: "Es wird immer voll getankt, auch wenn ich ueber den Knopf eingestellt habe, dass
@@ -6058,7 +6100,7 @@
     if (folge.length) folge[folge.length - 1] = 'kreis';
     // ergebnis[k]: 'ok' | 'falsch' je gedruecktem Knopf; dranSeit: seit wann der aktuelle dran ist.
     pitSpiel = { T, bonus: 0, folge, ergebnis: [], reaktion: [], i: 0, fensterAb: 0, dranSeit: 0,
-                 vorbei: false, treffer: 0, fehler: 0, erholBis: 0, fuel0: fuel, dmg0: damage };
+                 vorbei: false, treffer: 0, fehler: 0, erholBis: 0, fuel0: fuel, dmg0: damage, reif0: 0, ab: 0, strafe: rammStrafeOffen(playerCar), erhol: pitSpielErhol(), plan: Object.assign({}, pitPlan) };
     // Die Tipp-Flaechen nur ohne Gamepad (einmal beim Start, nicht je Bild).
     const el = $('pit-spiel');
     if (el) el.classList.toggle('ps-touch', !(typeof padsSortiert === 'function' && padsSortiert().length));
@@ -6074,12 +6116,12 @@
     if (sp.vorbei || sp.i >= sp.folge.length) return true;
     if (pitStandElapsed < sp.fensterAb) return true;     // Prellschutz, siehe PIT_SPIEL_PAUSE
     const r = Math.max(0, pitStandElapsed - sp.dranSeit);
-    const gut = welche === sp.folge[sp.i];
+    const gut = welche === sp.folge[sp.i], arbeit = Math.max(0, sp.T - sp.strafe);   // eine Zeitstrafe laesst sich nicht wegspielen
     if (gut) {
-      sp.bonus += PIT_SPIEL_BONUS * sp.T * Math.max(0, 1 - r / PIT_SPIEL_REAKTION);
+      sp.bonus += PIT_SPIEL_BONUS * arbeit * Math.max(0, 1 - r / PIT_SPIEL_REAKTION);
       sp.treffer++;
     } else {
-      sp.bonus -= PIT_SPIEL_STRAFE * sp.T;
+      sp.bonus -= PIT_SPIEL_STRAFE * arbeit;
       sp.fehler++;
     }
     sp.ergebnis[sp.i] = gut ? 'ok' : 'falsch';
@@ -6113,7 +6155,7 @@
     const sp = pitSpiel, pl = pitPlan || {};
     pitStandElapsed += dt;
     // v1.3.62: kein Fenster mehr, das abliefe - der aktuelle Knopf wartet auf den Druck.
-    const anteil = Math.min(1, (pitStandElapsed + sp.bonus) / sp.T);
+    const anteil = Math.min(1, (pitStandElapsed - sp.ab + sp.bonus) / sp.T);   // sp.ab: seit wann diese Rechnung gilt (pitSpielNeuPlanen)
     if (pl.refuel) {
       const neu = sp.fuel0 + (tankZielNorm(pl.refuel) - sp.fuel0) * anteil;
       if (neu > fuel) { pitFuelGained += neu - fuel; raceFuelRefuelPct += neu - fuel; fuel = neu; }
@@ -6122,7 +6164,7 @@
       const neu = sp.dmg0 * (1 - anteil);
       if (neu < damage) { pitDamageRepaired += damage - neu; damage = neu; }
     }
-    if (pl.tyres) pitTyreElapsed = anteil * pitTyreTarget;
+    if (pl.tyres) pitTyreElapsed = sp.reif0 + Math.max(0, anteil) * (pitTyreTarget - sp.reif0);
     pitRumbleWhileWorking(anteil < 1);
     if (anteil >= 1 && !pitReady) {
       pitDone = { refuel: true, tyres: true, repair: true };
@@ -6131,7 +6173,7 @@
       // v1.0.45 BESTELLT: nach dem letzten Knopf mindestens 1 s Erholung, laenger je Fehler
       // (Strafzeit). Erst danach ist der Stopp vorbei und das Auto darf losfahren.
       if (!sp.erholBis) {
-        sp.erholBis = pitStandElapsed + PIT_ERHOL_BASE + sp.fehler * PIT_ERHOL_PRO_FEHLER;
+        sp.erholBis = Math.max(PIT_MANDATORY_STAND_S, pitStandElapsed + PIT_ERHOL_BASE + sp.fehler * PIT_ERHOL_PRO_FEHLER);
         setPitLoop('fuel', false); setPitLoop('repair', false);   // v2.1.6: getankt und repariert ist, nur die Freigabe fehlt noch
       }
       // Die Arbeit ist fertig: das Spiel endet, auch wenn nicht alle Knoepfe gedrueckt sind
@@ -6143,15 +6185,18 @@
       pitSpielMalen();      // blendet aus; sonst malt nur ein Druck (kein Zeitbalken mehr je Takt)
       log('Boxen-Minigame: ' + sp.treffer + ' von ' + PIT_SPIEL_ANZAHL + ' richtig, Reaktion '
           + sp.reaktion.map((x) => x.toFixed(2)).join('/') + ' s, '
-          + pitStandElapsed.toFixed(1) + ' s statt ' + sp.T.toFixed(1) + ' s.', 'info');
+          + pitStandElapsed.toFixed(1) + ' s statt ' + (sp.ab + sp.T + PIT_ERHOL_BASE).toFixed(1) + ' s.', 'info');
     }
     refreshPitThrottleLock();
     pitBoard();
     updateDamageFuelUI();
     updatePitUI();
   }
+  // Sekunden bis zur Freigabe, mit Erholung (Anzeige im Cockpit). Bis 2.1.27 stand sie in der letzten Sekunde schon auf 0,0.
   function pitSpielRest() {
-    return pitSpiel ? Math.max(0, pitSpiel.T - pitStandElapsed - pitSpiel.bonus) : 0;
+    const sp = pitSpiel; if (!sp) return 0;
+    if (sp.erholBis) return Math.max(0, sp.erholBis - pitStandElapsed);
+    return Math.max(PIT_MANDATORY_STAND_S - pitStandElapsed, Math.max(0, sp.T - (pitStandElapsed - sp.ab) - sp.bonus) + PIT_ERHOL_BASE + sp.fehler * PIT_ERHOL_PRO_FEHLER);
   }
   // Gemalt wird nur beim Start, bei jedem Druck und beim Ende - nichts davon im Takt.
   // v1.2.30: jeder Knopf hat seinen FESTEN Platz. v1.3.62: gedrueckte bleiben stehen, gruen
@@ -6212,6 +6257,7 @@
     pitDoubleFirstAt = 0;
     pitDoubleArmedUntil = 0;
     if (pitState !== 'off') setPitState('off');
+    for (const z of zusatzPlaetze()) { z.box.doppeltAb = 0; boxEndeVon(z, 'abgebrochen'); }
     // Die Zusatzoption gilt nur fuer 'double', also wird sie nur dort gezeigt. Ein
     // Ankreuzfeld, das in der gewaehlten Variante nichts bedeutet, ist eine Frage ohne
     // Antwort.
@@ -6284,6 +6330,7 @@
     if (pitState === 'servicing' && pitReady) {
       // Erst beim Umschlag den Zeitpunkt setzen, nicht bei jedem Durchlauf: sonst wuerde
       // das GO stehen bleiben, solange das Auto in der Box wartet.
+      if (boxAmpel(1) === 'rot') { pitGoUntil = 0; el.className = 'gt3-board on halt'; el.textContent = 'STOP'; return; }   // v2.1.29: ein Auto kommt
       if (!pitGoUntil) pitGoUntil = rennZeitJetzt() + 1000;
     }
     if (pitGoUntil && rennZeitJetzt() < pitGoUntil) {
@@ -6430,19 +6477,15 @@
   // ein eigenes Vorhaben - und eine halb verdoppelte Zustandsmaschine ist schlimmer als
   // eine schmale eigene, weil man ihr ansieht, dass sie vollstaendig sein wollte.
   //
-  // WAS AUTO 2 BEKOMMT, und es ist genau das, was den Modus fair macht: es kann tanken
-  // und sich reparieren lassen. Mit denselben Raten wie Auto 1 (PIT_FUEL_PER_SEC,
-  // repairRateAt) - ungleiche Raten waeren schlimmer als kein Stopp.
+  // WAS AUTO 2 BEKOMMT, und es ist genau das, was den Modus fair macht: tanken, reparieren und Reifen wechseln, mit denselben Raten und
+  // Zeiten wie Auto 1 (PIT_FUEL_PER_SEC, repairRateAt, PIT_TYRE_CHANGE_S). Mischung und Tankziel waehlt jeder an seinem Pad.
   //
-  // WAS ES NICHT BEKOMMT:
-  //   keine Vorwahl        es tankt voll und repariert ganz. Die Vorwahl ist ein
-  //                        Bedienvorgang auf dem Boxenschirm, und den gibt es nur einmal.
-  //   keinen Reifenwechsel die Reifenwahl (`tyres`) ist eine globale Einstellung - ein
-  //                        Wechsel "auf weich" fuer EIN Auto waere eine Aussage, die das
-  //                        Modell nicht trennen kann. Die Temperaturen kuehlen im Stand
-  //                        ohnehin von selbst, und die sind je Auto.
-  //   keine Ausloesung     durch ein Streckenmuster; es geht ueber den Knopf auf seinem
-  //                        Schirm. Das Ausfahrtmuster gehoert der Boxengasse von Auto 1.
+  // WAS ES NICHT BEKOMMT: Vorwahl auf dem Boxenschirm, Minigame, den doppelten Ausdruck als Ausloeser (er liest die Runden von Auto 1).
+  //
+  // WO ES HALTEN DARF UND WER ES HAELT (28.12.2026). BESTELLT: "pruef die Implementierung des Pitstops in verschiedenen Varianten mit dem
+  // Pitstop Bahnelement". Gefunden: Auto 2 bis 4 bekamen ihren Service ueberall, auch mit eingebauter Boxengasse; der Reifenwechsel kostete
+  // sie keine Zeit, dafuer standen sie immer mindestens 5 s; und mit Fahrhilfe (die Firmware haelt das Auto in der Bucht an und faehrt von
+  // selbst wieder los) begann ihr Stopp nicht. Jetzt gelten die Regeln von Auto 1 (pitLaneTick) fuer alle.
   //
   // DER TEMPODECKEL MUSS EIN EIGENER SEIN: der von Auto 1 laeuft ueber topSpeedScale in
   // sendControlValue(), und diesen Weg nimmt Auto 2 gar nicht (es geht ueber writeToCar,
@@ -6450,61 +6493,347 @@
   // heisst umgekehrt auch, dass das Boxenlimit von Auto 1 Auto 2 nicht ausbremst.
   const boxZwei = { lage: 'aus', standS: 0, getankt: 0, repariert: 0,
                     fertig: false, tankFertig: false, reparaturFertig: false,
-                    letzterTick: null, gemeldet: false };
+                    letzterTick: null, gemeldet: false,
+                    drin: false, buchtSeit: 0, stehtSeit: 0, fremd: 0, erledigt: false, sperreBis: 0, exitAb: 0, reifenS: 0, reifenFertig: false, leer: false, ortGemeldet: false };
 
   function boxZweiLage() { return boxZwei.lage; }
   function boxZweiFertig() { return boxZwei.fertig; }
-  function boxDeckelVon(z) { return z.box.lage === 'aus' ? 1 : PIT_SPEED_FACTOR; }
 
-  // Der Tempodeckel, den der Stopp auf Auto 2 legt. Dieselbe Zahl wie bei Auto 1, damit
-  // beide mit demselben Limit durch die Gasse rollen.
-  function boxZweiDeckel() {
-    return boxZwei.lage === 'aus' ? 1 : PIT_SPEED_FACTOR;
+  // Der Kachelcode DIESES Autos: 0x0e = Einfahrt (und Hauptspur daneben), 0x0f/0x07 = Bucht. 0x00 und 0xff heissen "Sensor dunkel" und
+  // zaehlen nicht; heraus ist es erst nach zwei Takten auf einer anderen Kachel.
+  function boxKachelTakt(z, now) {
+    const B = z.box, c = z.car ? z.car.tileCode : undefined;
+    if (!z.car || pitTriggerWirksam() !== 'boxengasse') { B.drin = false; B.buchtSeit = 0; B.erledigt = false; return; }
+    if (c === undefined || c === null || c === 0xff || c === TILE_OFFTRACK) return;
+    if (isBoxCode(c)) {
+      B.fremd = 0; B.drin = true; if (c === CODE_BOX_EIN) B.buchtSeit = 0; else if (!B.buchtSeit) { B.buchtSeit = now; B.buchtK = boxHier(z.car); }
+      if (B.buchtSeit && !B.tempoGeprueft && now - B.buchtSeit >= 80) { B.tempoGeprueft = true; boxTempoPruefen(z.nr); }   // ein einzelner Fehlleser zaehlt nicht
+    } else if (++B.fremd >= 2) { B.drin = false; B.buchtSeit = 0; B.erledigt = false; B.tempoGeprueft = false; }
+  }
+  // Geteilter Bildschirm in der virtuellen Fahrt: Spieler 2 hat dort kein echtes Auto.
+  function boxSplit(z) { return z.nr === 2 && typeof VF !== 'undefined' && !!VF && VF.aktiv && !!VF.p2; }
+  // Darf hier der Service beginnen? Dieselbe Regel wie amOrt bei Auto 1.
+  function boxOrtVon(z) {
+    if (boxSplit(z)) return !VF.boxN || !!VF.p2.inBox;
+    const wo = pitTriggerWirksam();
+    return !z.car || (wo === 'boxengasse' ? !!z.box.buchtSeit : wo === 'offtrack' ? !!z.abseits.aktiv : true);
+  }
+  function pitOrtText(aufEinfahrt, gasse) { return aufEinfahrt ? t('In die Boxenbucht rechts fahren') : gasse ? t('In die Boxengasse fahren') : t('NEBEN DIE STRECKE FAHREN'); }
+  // Mit Fahrhilfe haelt die Firmware das Auto in der Bucht an (und wuerde es von selbst wieder losschicken).
+  function boxFirmwareVon(z) { return !!z.car && !!z.box.buchtSeit && mitlenkenAktiv(z.car); }
+  // Raeder ab, oder die Firmware wartet auf die Freigabe: kein Gas.
+  function boxGesperrtVon(z) { const B = z.box; return B.lage === 'service' && !B.fertig && ((B.reifenS > 0 && !B.reifenFertig) || boxFirmwareVon(z)); }
+  // Der Tempodeckel des Stopps, danach mit Fahrhilfe die Ausfahrrampe wie bei Auto 1 (pitBoxExitThrottleDeckel).
+  function boxDeckelVon(z) {
+    const B = z.box;
+    if (B.lage !== 'aus') {
+      const wo = B.lage === 'angefordert' ? pitTriggerWirksam() : '';
+      return boxGesperrtVon(z) ? 0 : wo === 'double' ? PIT_DOUBLE_SPEED_FACTOR : wo === 'boxengasse' && z.car && mitlenkenAktiv(z.car) ? Math.max(PIT_SPEED_FACTOR, PIT_BOX_ANFAHRT_LIMIT) : PIT_SPEED_FACTOR;
+    }
+    if (!B.exitAb) return 1;
+    const p = Math.max(0, rennZeitJetzt() - B.exitAb) / PIT_BOX_EXIT_RAMPE_MS;
+    if (p >= 1) { B.exitAb = 0; return 1; }
+    return PIT_BOX_EXIT_MIN_THR + (1 - PIT_BOX_EXIT_MIN_THR) * p;
+  }
+  // Fuer Auto 2 unter altem Namen (Pruefstand, Selbsttest).
+  function boxZweiDeckel() { return boxDeckelVon(zusatzPlatz(2)); }
+
+  // ---- MEHRERE AUTOS, EINE BUCHT (28.12.2026) ----
+  // NPCs fuehren Buch ueber ihre Plaetze (pitPlaetze, 90-ghosts.js), Spieler nicht: beide konnten gleichzeitig hinein.
+  // Die naechste Bucht in Fahrtrichtung ab diesem Auto, als Kachelnummer (-1: keine im Layout).
+  function boxNaechste(car) {
+    const bi = pitBoxIndizes(), n = currentTrackTiles ? currentTrackTiles.length : 0, k = car && car.ghost ? car.ghost.tileIndex : null;
+    if (!bi.length) return -1;
+    return k === null || k === undefined ? bi[0] : bi.reduce((a, b) => ((b - k + n) % n < (a - k + n) % n ? b : a));
+  }
+  // Zu welcher Bucht gehoert der Ort dieses Autos? Zur naechstgelegenen, im Zweifel zur gerade passierten. Gemerkt wird sie beim Hineinfahren
+  // (buchtK, dashBoxBuchtK): beim Losfahren zaehlt der Ort schon weiter, waehrend der Kachelcode noch die Bucht meldet.
+  function boxHier(car) {
+    const bi = pitBoxIndizes(), n = currentTrackTiles ? currentTrackTiles.length : 0, k = car && car.ghost ? car.ghost.tileIndex : null;
+    if (!bi.length) return -1;
+    if (k === null || k === undefined) return bi[0];
+    const fern = (b) => Math.min((k - b + n) % n, (b - k + n) % n + 0.5);
+    return bi.reduce((a, b) => (fern(b) < fern(a) ? b : a));
+  }
+  // In welcher Bucht steht Spieler nr (-1: in keiner)? Waehrend des Service bleibt er darin, auch wenn der Kachelcode kurz flackert.
+  function boxStehtIn(nr) {
+    if (nr === 1) return pitState === 'servicing' || dashInBoxBucht() ? (dashBoxBuchtK >= 0 ? dashBoxBuchtK : boxHier(playerCar)) : -1;
+    const z = zusatzPlatz(nr);
+    return z && z.car && (z.box.lage === 'service' || z.box.buchtSeit) ? (z.box.buchtK >= 0 ? z.box.buchtK : boxHier(z.car)) : -1;
+  }
+  // Wer steht in Bucht k (ausser Spieler nr)? Name oder ''.
+  const BOX_ROLLT_KMH = 0.8;   // ab hier faehrt ein NPC wirklich hinaus und macht den Platz frei
+  function boxBelegtVon(k, nr) {
+    if (pitTriggerWirksam() !== 'boxengasse') return '';
+    pitPlaetzeAufraeumen();
+    for (const c of pitPlaetze) if (c && ['box_einfahrt', 'halt', 'stand'].includes(c.ghost.pit.phase) && pitKachelFuer(c.ghost.pit.platz) === k) return garageLabel(c);
+    // Ein NPC, der nach seinem Stopp erst anrollt, steht noch im Weg (probes/box_zwei.py: der naechste kam sonst bis auf 10 cm heran).
+    const raus = garage.find((c) => c && !spielerNrVon(c) && c.ghost && c.ghost.engine && c.ghost.tileIndex === k && (c.tileCode === CODE_BOX_BUCHT || c.tileCode === CODE_PIT) && Math.abs(c.ghost.engine.state.speedKmh || 0) < BOX_ROLLT_KMH);
+    if (raus) return garageLabel(raus);
+    if (nr !== 1 && boxStehtIn(1) === k) return 'P1';
+    const z = zusatzPlaetze().find((x) => x.nr !== nr && boxStehtIn(x.nr) === k);
+    return z ? 'P' + z.nr : '';
+  }
+  // Will ein Spieler in Bucht k, oder steht er schon darin? Dann bleibt der NPC draussen (pitPlatzSuchen, pitTick).
+  function boxSpielerAn(k) {
+    if (pitTriggerWirksam() !== 'boxengasse') return false;
+    if (boxStehtIn(1) === k || zusatzPlaetze().some((z) => boxStehtIn(z.nr) === k)) return true;
+    boxVergeben();
+    return Object.keys(boxLeitung).some((nr) => boxLeitung[nr].ziel === k);
   }
 
+  // ---- ZU SCHNELL IN DER BOXENGASSE (v2.1.29) ----
+  // BESTELLT ("Vorschlaege: nicht 1.1, aber alle anderen unter 1."), Vorschlag 1.6: "Zu schnell in der Boxengasse gibt eine Zeitstrafe". Geprueft wird
+  // einmal je Besuch, bei der Einfahrt in die Bucht: mehr als ein Viertel ueber dem Boxenlimit, auf dem Tacho also ab 100 km/h. Wer den Boxenknopf
+  // vorher drueckt, wird vom Limiter gebremst (auch mit Fahrhilfe, 90 km/h) und bekommt nie eine. Abgesessen wird sie wie die Rammstrafe: im selben
+  // Stopp laenger stehen, wer durchfaehrt beim naechsten, nach dem Ziel zaehlt sie zur Zeit (racePenaltyMs).
+  const PIT_TEMPO_TOLERANZ = 1.25;
+  function boxTempoStrafeS() { const el = $('race-pit-tempo'), v = el ? parseFloat(el.value) : 5; return Number.isFinite(v) ? v : 5; }
+  function boxTempoPruefen(nr) {
+    const z = nr > 1 ? zusatzPlatz(nr) : null, m = z ? z.motor : physEngine, s = boxTempoStrafeS(), v = Math.abs(m.state.speedKmh || 0);
+    const rennen = raceState === 'racing' || raceState === 'finishing' || (VF.aktiv && !VF.rennenEnde && (VF.modus === 'laps' || VF.modus === 'endurance'));
+    if (!(s > 0) || !rennen || raceFormationLap || !(z ? spielerPhysikAn(z) : physicsEnabled) || v <= m.config.topSpeedKmh * PIT_SPEED_FACTOR * PIT_TEMPO_TOLERANZ) return false;
+    const e = rammEintrag(z ? z.car || z : playerCar), P = nr > 1 ? 'P' + nr + ': ' : '';
+    e.offen += s; e.tempo = (e.tempo || 0) + s;
+    rennEreignisStrafe(nr, s);
+    showHudToast(P + t('Zu schnell in der Boxengasse') + ': ' + Math.round(v * TACHO_SCALE) + ' km/h, +' + s + ' s');
+    padRumble(0.5, 0.3, 250, 'box', nr);
+    log(P + 'zu schnell in der Boxengasse (' + Math.round(v * TACHO_SCALE) + ' km/h), ' + s + ' s Strafe beim Boxenstopp.', 'err');
+    return true;
+  }
+
+  // ---- AMPEL BEIM LOSFAHREN (v2.1.29) ----
+  // BESTELLT (Vorschlag 1.6): "eine kleine Ampel zeigt, ob beim Losfahren jemand kommt." Rot ("STOP" auf dem Boxenschild), solange ein anderes Auto
+  // auf der Hauptspur neben der Box ist oder sie in BOX_AMPEL_MS erreicht, gerechnet aus seinem Ort und der Zeit seiner letzten Teile. Sie zeigt nur
+  // an, losfahren geht trotzdem. Nur am echten Boxenelement: virtuelle Boxengassen haben ihre Ampel an der Ausfahrt (60k3-boxenampel.js).
+  const BOX_AMPEL_MS = 1500, BOX_AMPEL_NACH_MS = 250;
+  var boxAmpelRot = {};
+  // null = keine Ampel (kein Boxenelement, Auto nicht in der Bucht), '' = frei, sonst der Name des Autos, das kommt.
+  function boxVerkehr(nr) {
+    const k = pitTriggerWirksam() === 'boxengasse' ? boxStehtIn(nr) : -1, n = currentTrackTiles ? currentTrackTiles.length : 0, now = rennZeitJetzt();
+    if (k < 0 || n < 3) return null;
+    const ich = nr === 1 ? playerCar : zusatzPlatz(nr).car;
+    const c = garage.find((x) => {
+      const g = x && x !== ich ? x.ghost : null, i = g ? g.tileIndex : null;
+      if (i === null || i === undefined || !g.tileStart) return false;
+      const teil = Math.max(150, Math.min(1500, g.tileRing && g.tileRing.length ? Math.min.apply(null, g.tileRing) : 800)), seit = now - g.tileStart, d = (k - i + n) % n;
+      if (seit > Math.max(1200, teil * 2.5)) return false;   // steht oder ist weg
+      return d === 0 ? x.tileCode !== CODE_BOX_BUCHT && x.tileCode !== CODE_PIT : d * teil - seit < BOX_AMPEL_MS;
+    });
+    const R = boxAmpelRot[nr] || (boxAmpelRot[nr] = { bis: 0, wer: '', rot: false, mal: 0 });
+    if (c) { R.bis = now + BOX_AMPEL_NACH_MS; R.wer = garageLabel(c); }
+    return now < R.bis ? R.wer : '';
+  }
+  // Nach dem Service: 'rot', 'gruen' oder null. Springt sie auf Gruen, sagt sie es (Hinweis und Rumpeln, hoechstens dreimal je Stopp).
+  function boxAmpel(nr) {
+    const wer = boxVerkehr(nr), R = boxAmpelRot[nr];
+    if (wer === null) return null;
+    if (wer) { R.rot = true; return 'rot'; }
+    if (R.rot) {
+      R.rot = false;
+      if (++R.mal <= 3) { showHudToast((nr > 1 ? 'P' + nr + ': ' : '') + t('Frei, losfahren!')); padRumble(0.35, 0.2, 200, 'box', nr); }
+    }
+    return 'gruen';
+  }
+  function boxFertigZeile(nr) { return (boxVerkehr(nr) ? t('P{n} Boxenstopp: fertig, aber Auto kommt') : t('P{n} Boxenstopp: fertig, losfahren!')).replace('{n}', nr); }
+  function boxFertigSagen(nr) {
+    delete boxAmpelRot[nr];
+    showHudToast((nr > 1 ? 'P' + nr + ': ' : '') + (boxAmpel(nr) === 'rot' ? t('Fertig, aber Auto kommt') : t('Fertig, losfahren!')));
+  }
+
+  // ---- WER FAEHRT IN WELCHE BOX (v2.1.29) ----
+  // BESTELLT ("Vorschlaege: nicht 1.1, aber alle anderen unter 1."), Vorschlag 1.3: "freie Box vorschlagen ("Box 2 ist frei") und bei zwei
+  // besetzten eine Warteschlange statt "Box belegt, naechste Runde"". Wer zuerst fragt, bekommt zuerst: die naechste freie Bucht in
+  // Fahrtrichtung, moeglichst keine, auf die gerade ein NPC zufaehrt. Sie bleibt seine, bis jemand anders darin steht oder er an ihr vorbei ist.
+  // Ist keine frei, wartet er (ziel -1; platz 1 = der Naechste), sein Boxenwunsch bleibt an. NPCs bekommen nur, was uebrig ist (boxSpielerAn).
+  // Eintraege: Spielernummer -> { ziel: Kachel der Bucht oder -1, platz, weg: Teile bis dorthin, gesagt: letzter gemeldeter Stand }.
+  var boxLeitung = {}, boxLeitungAb = 0, boxLeitungRedet = 0;
+  function boxWuensche() {
+    const l = zusatzPlaetze().filter((z) => z.car && z.box.lage === 'angefordert').map((z) => ({ nr: z.nr, car: z.car, ab: z.box.wunschAb || 0 }));
+    if (pitState === 'limited' && playerCar) l.push({ nr: 1, car: playerCar, ab: pitWunschAb });
+    return l.sort((a, b) => a.ab - b.ab || a.nr - b.nr);
+  }
+  // Wieviele Teile sind es noch bis Bucht k (0 = auf ihrem Teil, auch ohne bekannten Ort)?
+  function boxWeg(car, k) {
+    const h = car && car.ghost ? car.ghost.tileIndex : null, n = currentTrackTiles ? currentTrackTiles.length : 0;
+    return h === null || h === undefined || !n ? 0 : (k - h + n) % n;
+  }
+  function boxVergeben() {
+    const L = boxLeitung, bi = pitTriggerWirksam() === 'boxengasse' ? pitBoxIndizes() : [], W = bi.length ? boxWuensche() : [];
+    for (const nr of Object.keys(L)) if (!W.some((w) => w.nr === +nr)) delete L[nr];
+    for (const w of W) {
+      const a = L[w.nr] || (L[w.nr] = { ziel: -1, platz: 0, weg: 0, gesagt: null });
+      if (a.ziel < 0) continue;
+      const d = boxWeg(w.car, a.ziel);
+      if (d > a.weg + 1 || bi.indexOf(a.ziel) < 0 || boxBelegtVon(a.ziel, w.nr)) a.ziel = -1; else a.weg = d;
+    }
+    let wartet = 0;
+    for (const w of W) {
+      const a = L[w.nr];
+      if (a.ziel < 0) {
+        const npc = (k) => pitPlaetze.some((c) => c && c.ghost && c.ghost.pit && pitKachelFuer(c.ghost.pit.platz) === k) ? 1 : 0;
+        const frei = bi.filter((k) => !W.some((x) => L[x.nr].ziel === k) && !boxBelegtVon(k, w.nr));
+        frei.sort((p, q) => npc(p) - npc(q) || boxWeg(w.car, p) - boxWeg(w.car, q));
+        if (frei.length) { a.ziel = frei[0]; a.weg = boxWeg(w.car, frei[0]); }
+      }
+      a.platz = a.ziel < 0 ? ++wartet : 0;
+    }
+  }
+  // Muss dieses Auto an der naechsten Bucht vorbei? Ja, wenn es wartet oder ihm eine andere zugeteilt ist. Weiss die App nicht, wo das Auto ist,
+  // und liegen mehrere Buchten auf der Strecke, dann schon, sobald eine davon besetzt ist.
+  function boxVorbei(nr, car) {
+    boxVergeben();
+    const a = boxLeitung[nr], k = car && car.ghost ? car.ghost.tileIndex : null;
+    if (!a) return !!boxBelegtVon(boxNaechste(car), nr);
+    if (a.ziel < 0) return true;
+    return k === null || k === undefined ? pitBoxIndizes().some((b) => !!boxBelegtVon(b, nr)) : boxNaechste(car) !== a.ziel;
+  }
+  // Was dieser Spieler wissen muss (leer: nichts Besonderes). vorher: seine letzte gemeldete Bucht, -1 = er hat gewartet, null = erste Meldung.
+  function boxText(nr, vorher) {
+    const a = boxLeitung[nr], bi = pitBoxIndizes();
+    if (!a) return '';
+    if (a.ziel >= 0) return bi.length > 1 ? t('Box {n} ist frei').replace('{n}', bi.indexOf(a.ziel) + 1) : vorher === -1 ? t('Box ist frei') : '';
+    const vorn = Object.keys(boxLeitung).find((x) => boxLeitung[x].ziel >= 0), wer = boxBelegtVon(bi[0], nr) || (vorn ? 'P' + vorn : '');
+    return (bi.length > 1 ? t('Alle Boxen besetzt') : t('Box belegt') + (wer ? ': ' + wer : '')) + ', '
+      + (a.platz === 1 ? t('du bist als Nächster dran') : t('Platz {n} in der Warteschlange').replace('{n}', a.platz));
+  }
+  // Kurz fuer die Anzeigen, die waehrend des Boxenwunschs stehen bleiben: "BOX 2" oder "WARTEN: PLATZ 1".
+  function boxKurz(nr) {
+    const a = boxLeitung[nr], bi = pitBoxIndizes();
+    return !a ? '' : a.ziel < 0 ? t('WARTEN: PLATZ {n}').replace('{n}', a.platz) : bi.length > 1 ? 'BOX ' + (bi.indexOf(a.ziel) + 1) : '';
+  }
+  function boxSagen(nr) {
+    const a = boxLeitung[nr], alt = a.gesagt, x = boxText(nr, alt ? alt.ziel : null);
+    a.gesagt = { ziel: a.ziel, platz: a.platz };
+    if (!x) return '';
+    showHudToast((nr > 1 ? 'P' + nr + ': ' : '') + x);
+    boxLeitungRedet = rennZeitJetzt() + 1500;
+    // Aus der Warteschlange dran: auch zu hoeren (Ratsche) und zu spueren, denn auf den Schirm sieht da niemand.
+    if (alt && alt.ziel < 0 && a.ziel >= 0) { pitEinzelklang(fxBuffers.pitRepair, 0, 0.34, 0.5); padRumble(0.35, 0.2, 200, 'box', nr); }
+    return x;
+  }
+  // Aus pitLaneTick und boxTickVon: neu vergeben und sagen, was sich fuer jemanden geaendert hat. Eine Meldung nach der anderen, freie Boxen zuerst.
+  function boxLeitungTick() {
+    const now = rennZeitJetzt();
+    if (now - boxLeitungAb < 200 && now >= boxLeitungAb) return;
+    boxLeitungAb = now; boxVergeben();
+    if (now < boxLeitungRedet && boxLeitungRedet - now <= 1500) return;
+    const neu = Object.keys(boxLeitung).filter((nr) => { const a = boxLeitung[nr], g = a.gesagt; return !g || g.ziel !== a.ziel || g.platz !== a.platz; });
+    neu.sort((a, b) => (boxLeitung[a].ziel < 0) - (boxLeitung[b].ziel < 0));
+    for (const nr of neu) if (boxSagen(+nr)) return;
+  }
+  // Gleich nach dem Knopfdruck. Rueckgabe: der gezeigte Text oder ''.
+  function boxBelegtMelden(nr) { boxVergeben(); return boxLeitung[nr] ? boxSagen(nr) : ''; }
+
+  // Einlenken in die Bucht mit Fahrhilfe, wie bei Auto 1 (pitBoxMitlenkLenk), aus Ort und Kachel DIESES Autos.
+  // Liegt die Bucht auf dieser Kachel oder direkt davor? wunsch: auch zwei Teile vorher; ohne bekannten Ort dann immer.
+  function boxNah(car, wunsch) {
+    const k = car && car.ghost ? car.ghost.tileIndex : null, n = currentTrackTiles ? currentTrackTiles.length : 0, bi = pitBoxIndizes();
+    if (k === null || k === undefined || n < 3 || !bi.length) return wunsch;
+    const eng = (d) => tileTightness(currentTrackTiles[(k + d) % n].type);   // das Teil, auf dem das Auto gerade ist (d = 0)
+    return bi.some((b) => { const d = (b - k + n) % n; return d === 0 || (d === 1 && (wunsch || eng(0) === 0)) || (d === 2 && wunsch && n >= 4 && eng(0) < 2); });
+  }
+  function boxMitlenkLenkVon(z, steer) {
+    const B = z.box;
+    if (!z.car || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv(z.car)) return steer;
+    const voll = fahrhilfeModusVon(z.car) === 'voll', rechts = z.steer || 0;
+    if (B.lage === 'service' || (B.erledigt && B.drin)) return voll ? 0 : Math.min(steer, 0);
+    if (B.lage === 'angefordert') {
+      if (B.buchtSeit) return rennZeitJetzt() - B.buchtSeit >= PIT_BOX_STAND_MS ? 0 : 1;
+      if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || boxNah(z.car, false) ? -0.2 : steer) : B.drin || boxNah(z.car, true) ? 1 : steer;
+      return B.drin && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
+    }
+    if (B.erledigt) return steer;
+    // v2.1.34: Ohne Pit-Limiter (B.lage === 'aus') bleiben 'quer' UND 'voll' links an der Boxengasse vorbei (kein ungewolltes Pitten!)
+    return (B.drin || boxNah(z.car, false)) ? (voll ? -0.2 : Math.min(steer, -0.2)) : steer;
+  }
+
+  // ---- DAS AUSDRUCKPAAR FUER SPIELER 2 BIS 4 (v2.1.29) ----
+  // BESTELLT ("Vorschlaege: nicht 1.1, aber alle anderen unter 1."), Vorschlag 1.5: "Auslöser "Doppelter Ausdruck" für alle Spieler. Das Ausdruckpaar
+  // wird nur bei Spieler 1 erkannt. Spieler 2 bis 4 dürfen mit dieser Einstellung überall halten." Dieselben Regeln wie pitDoubleCheck, je Auto.
+  // Aufgerufen vor carLapCrossed(). true: der zweite Kontakt eines Paares, er zaehlt nicht als Runde.
+  function boxDoppeltVon(car, jetzt) {
+    const z = zweiSpieler ? zusatzPlaetze().find((x) => x.car === car) : null;
+    if (!z || !pitLaneEnabled || pitTriggerWirksam() !== 'double') return false;
+    const B = z.box, r = car.race, seit = jetzt - (B.doppeltAb || 0);
+    const beste = Math.min.apply(null, r.laps.map((l) => l.ms).concat(r.freiBeste || Infinity).filter((ms) => ms >= 2000));
+    if (B.doppeltAb && seit >= PIT_DOUBLE_MIN_MS && seit <= PIT_DOUBLE_WINDOW_MS && seit < beste / 2) {
+      B.doppeltAb = 0;
+      if (pitDoubleRunden === 0) boxRundeZurueck(z);
+      if (B.lage === 'aus') boxLeeren(z, 'angefordert');
+      B.doppeltBis = jetzt + PIT_DOUBLE_LIMIT_MS;
+      pitDoppeltSignal(); padRumble(0.35, 0.2, 200, 'box', z.nr);
+      showHudToast('P' + z.nr + ': ' + t('BOXENGASSE AKTIV') + ', ' + PIT_DOUBLE_KMH + ' KM/H');
+      log('P' + z.nr + ': Boxengasse per doppeltem Ausdruck, zweiter Kontakt nach ' + seit + ' ms, Tempolimit ' + PIT_DOUBLE_KMH + ' km/h fuer '
+          + (PIT_DOUBLE_LIMIT_MS / 1000) + ' s. Anhalten startet den Service.', 'info');
+      return true;
+    }
+    B.doppeltAb = jetzt;
+    r.doppeltVor = { stand: raceState, lapStart: r.lapStart, n: r.laps.length, offLap: r.offLap, anlauf: r.anlauf, sek: r.sek ? JSON.parse(JSON.stringify(r.sek)) : null };
+    return false;
+  }
+  // "0 Runden": auch die erste Ueberfahrt des Paares zaehlt nicht (retractLap bei Auto 1). Zurueck auf den Stand unmittelbar vor ihr.
+  function boxRundeZurueck(z) {
+    const r = z.car.race, v = r.doppeltVor;
+    r.doppeltVor = null;
+    if (!v || v.stand !== raceState) return;
+    r.laps.length = Math.min(r.laps.length, v.n);
+    r.lapStart = v.lapStart; r.offLap = v.offLap; r.anlauf = v.anlauf; r.sek = v.sek;
+    rennstandAbbrechen();
+    if (typeof imRundeGefahren === 'function') imRundeGefahren();
+    log('P' + z.nr + ': Runde zurueckgenommen, doppelter Start-Ausdruck, Boxeneinfahrt.', 'info');
+  }
+
+  function boxLeeren(z, lage) {
+    Object.assign(z.box, { doppeltBis: 0, lage, standS: 0, getankt: 0, repariert: 0, fertig: false, tankFertig: false, reparaturFertig: false, gemeldet: false, letzterTick: null,
+      reifenS: 0, reifenFertig: false, leer: false, ortGemeldet: false, nurStrafe: false, strafeBis: null, exitAb: 0, wunschAb: lage === 'angefordert' ? rennZeitJetzt() : 0 });
+  }
   function boxAnfordernVon(z) {
-    if (!zweiSpieler || !z.car) {
-      showHudToast('P' + z.nr + ': KEIN AUTO ZUGETEILT');
+    if (!zweiSpieler || !(z.car || boxSplit(z))) {
+      showHudToast('P' + z.nr + ': ' + t('KEIN AUTO ZUGETEILT'));
       return false;
     }
+    if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft) { showHudToast(t('Derby: kein Boxenstopp')); return false; }
+    // Mit dem doppelten Ausdruck loest der Knopf nichts aus, wie bei Auto 1 (requestPitStop); abbrechen geht.
+    if (z.box.lage === 'aus' && pitTriggerWirksam() === 'double') { showHudToast('P' + z.nr + ': ' + t('NUR ÜBER DEN DOPPELTEN AUSDRUCK')); return false; }
     if (z.box.lage !== 'aus') {
-      // Nochmal druecken bricht ab - dieselbe Bedienung wie bei Auto 1 (dort zweimal kurz).
+      // Nochmal druecken bricht ab, aber nicht, solange die Raeder ab sind - beides wie bei Auto 1.
+      if (z.box.lage === 'service' && z.box.reifenS > 0 && !z.box.reifenFertig) { showHudToast('P' + z.nr + ': ' + t('Reifenwechsel läuft')); return false; }
       boxEndeVon(z, 'abgebrochen');
       return false;
     }
-    z.box.lage = 'angefordert';
-    z.box.standS = 0;
-    z.box.getankt = 0;
-    z.box.repariert = 0;
-    z.box.fertig = false;
-    z.box.tankFertig = false;
-    z.box.reparaturFertig = false;
-    z.box.gemeldet = false;
-    z.box.letzterTick = null;
-    showHudToast('P' + z.nr + ': BOXENSTOPP \u2013 ANHALTEN');
+    boxLeeren(z, 'angefordert');
+    if (!boxBelegtMelden(z.nr)) showHudToast('P' + z.nr + ': ' + t('Boxenstopp: anhalten'));
     log('P' + z.nr + ': Boxenstopp angefordert, Tempolimit '
-        + Math.round(PIT_SPEED_FACTOR * 100) + ' %. Zum Beginnen anhalten.', 'info');
+        + Math.round(boxDeckelVon(z) * 100) + ' %. Zum Beginnen anhalten.', 'info');
     return true;
   }
   function boxZweiAnfordern() { return boxAnfordernVon(zusatzPlatz(2)); }
 
   function boxEndeVon(z, warum) {
     if (z.box.lage === 'aus') return;
-    const getankt = z.box.getankt, rep = z.box.repariert, stand = z.box.standS;
+    const getankt = z.box.getankt, rep = z.box.repariert, stand = z.box.standS, imService = z.box.lage === 'service', now = rennZeitJetzt();
+    // Wie bei Auto 1: in diesem Besuch der Boxengasse kein zweiter Stopp, und mit Fahrhilfe sanft hinaus (die Firmware schiebt sonst stark an).
+    if (z.car && pitTriggerWirksam() === 'boxengasse') {
+      z.box.erledigt = z.box.drin; z.box.sperreBis = now + PIT_BOX_REARM_MS;
+      if (z.box.lage === 'service' && mitlenkenAktiv(z.car)) z.box.exitAb = now;
+    }
     z.box.lage = 'aus';
     z.box.fertig = false;
     z.box.letzterTick = null;
     stopPitLoopsFuer(z.nr); boxRaus(z.nr);
+    // v2.1.29 (Vorschlag 1.2 "Gleiche Zeitregel für alle"): ein Pflichtstopp zaehlt wie bei Auto 1 ab PIT_MANDATORY_STAND_S Stand, ob alles fertig
+    // wurde oder nicht. Vorher zaehlte hier jeder fertige Stopp, auch einer von 1 s, und ein abgebrochener von 10 s nicht.
+    if (imService && (raceState === 'racing' || raceState === 'finishing')) {
+      if (stand >= PIT_MANDATORY_STAND_S) {
+        z.pitDone = (z.pitDone || 0) + 1;
+        if (racePitRequired > 0 && z.pitDone <= racePitRequired) showHudToast('P' + z.nr + ': ' + t('Pflichtstopp') + ' ' + z.pitDone + '/' + racePitRequired);
+      } else if (racePitRequired > 0) showHudToast('P' + z.nr + ': ' + t('Stopp zu kurz, kein Pflichtstopp'));
+    }
     if (warum === 'abgebrochen') {
-      showHudToast('P' + z.nr + ': BOXENSTOPP ABGEBROCHEN');
+      showHudToast('P' + z.nr + ': ' + t('Boxenstopp abgebrochen'));
       log('P' + z.nr + ': Boxenstopp abgebrochen.', 'info');
       return;
-    }
-    if (raceState === 'racing' || raceState === 'finishing') {
-      z.pitDone = (z.pitDone || 0) + 1;
-      if (racePitRequired > 0 && z.pitDone <= racePitRequired) {
-        showHudToast('P' + z.nr + ': ' + t('Pflichtstopp') + ' ' + z.pitDone + '/' + racePitRequired);
-      }
     }
     log('P' + z.nr + ': Boxenstopp beendet nach ' + stand.toFixed(1) + ' s, '
         + fuelLiters(getankt) + ' l getankt, ' + Math.round(rep) + ' % repariert.', 'info');
@@ -6514,56 +6843,73 @@
   // Gerufen aus physicsStep2(), also im 45-ms-Takt von Auto 2 - dort gibt es ein
   // verlaessliches dt, und dieselbe Begruendung steht bei fuelTankTick().
   function boxTickVon(z) {
-    if (z.box.lage === 'aus') { z.box.letzterTick = null; return; }
-    const now = rennZeitJetzt();
-    const dt = z.box.letzterTick !== null
-      ? Math.max(0, Math.min(0.5, (now - z.box.letzterTick) / 1000)) : 0;
-    z.box.letzterTick = now;
-
+    const B = z.box, now = rennZeitJetzt();
+    boxKachelTakt(z, now);
     // Steht das Auto? Absolutwert, sonst erfuellt Rueckwaertsfahren die Bedingung - genau
     // diese Falle steht bei Auto 1 schon beschrieben.
-    const steht = Math.abs(z.motor.state.speedKmh) < PIT_STANDSTILL_KMH
-                  && Math.abs(z.throttle) < 0.1;
+    // Im RC-Modus rechnet keine Physik mit, da heisst stehen: Finger weg vom Gas.
+    const steht = (!(spielerPhysikAn(z) || z.apTakt) || Math.abs(z.motor.state.speedKmh) < PIT_STANDSTILL_KMH) && Math.abs(z.throttle) < 0.1;
+    const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && now - B.buchtSeit >= PIT_BOX_STAND_MS;
+    if (!steht || !inBucht) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
+    if (B.lage === 'aus') {
+      B.letzterTick = null;
+      // v2.1.34: Ohne Pit-Limiter loest NUR manuelles Fahren ('aus') im echten Stand auf 0x0F aus;
+      // mit Fahrhilfe ('quer' / 'voll') wird ausschliesslich bei aktiviertem Pit-Limiter (B.lage === 'angefordert') gepittet!
+      if (!inBucht || !pitLaneEnabled || now < B.sperreBis || boxFirmwareVon(z) || !(B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS)) return;
+      boxLeeren(z, 'angefordert');
+    }
+    const dt = B.letzterTick !== null ? Math.max(0, Math.min(0.5, (now - B.letzterTick) / 1000)) : 0;
+    B.letzterTick = now;
 
-    if (z.box.lage === 'angefordert') {
-      if (steht) {
-        z.box.lage = 'service';
-        rennEreignisBox(z.nr);
-        z.box.strafeBis = null;
-        // v1.3.88 STRAFSTOPP (Zufallsevents): nichts am Auto, nach ZEV_STRAFE_STAND_S frei.
-        z.box.nurStrafe = zevBoxStopp(z.nr);
-        if (z.box.nurStrafe) {
-          z.box.tankFertig = true; z.box.reparaturFertig = true;
-          showHudToast('P' + z.nr + ': ' + t('STRAFSTOPP'));
-          return;
-        }
-        const strafe = rammStrafeOffen(z.car);
-        showHudToast('P' + z.nr + ': ' + (strafe > 0 ? t('STRAFE') + ' ' + strafe + ' s' : 'SERVICE LAEUFT'));
-        // Reifen wie bei Auto 1: die gewaehlte Mischung, frisch und ungebraucht.
-        const neu = mischungErlaubt(pitMischungWahlVon(z));
-        if (neu !== z.reifen) {
-          z.reifen = neu;
-          mischungAnwenden(z.motor, z.reifen, wxGriff(wxRainLevel()));
-          log('P' + z.nr + ': ' + TYRE_MIX[z.reifen].name + ' montiert.', 'info');
-        }
-        z.mischungWunsch = null;
-        resetTyres(z.motor);
-        // Toene wie bei Auto 1: Schrauber kurz, Tanken und Reparatur, solange sie laufen.
-        setPitLoopFuer(z.nr, 'wrench', true);
-        rennZeitTimeout(() => setPitLoopFuer(z.nr, 'wrench', false), PIT_TYRE_CHANGE_S * 1000);
-        if (z.tank.stand < z.tankZiel - 0.05) setPitLoopFuer(z.nr, 'fuel', true);
-        if (schadenVon(z.nr) > 0.05) setPitLoopFuer(z.nr, 'repair', true);
+    if (B.lage === 'angefordert') {
+      if (B.doppeltBis && now > B.doppeltBis) {   // nach dem Ausdruckpaar nicht angehalten: durchgefahren, wie bei Auto 1
+        boxLeeren(z, 'aus'); showHudToast('P' + z.nr + ': ' + t('BOXENGASSE VORBEI'));
+        return;
       }
+      boxLeitungTick();
+      if (!steht && !haelt) { B.ortGemeldet = false; return; }
+      if (!boxOrtVon(z)) {
+        if (!B.ortGemeldet) { B.ortGemeldet = true; showHudToast('P' + z.nr + ': ' + pitOrtText(B.drin, boxSplit(z) || pitTriggerWirksam() === 'boxengasse')); }
+        return;
+      }
+      if (haelt) { z.motor.state.speedKmh = 0; if (typeof z.motor.state.virtualSpeed === 'number') z.motor.state.virtualSpeed = 0; }
+      B.lage = 'service';
+      rennEreignisBox(z.nr);
+      // v1.3.88 STRAFSTOPP (Zufallsevents): nichts am Auto, nach ZEV_STRAFE_STAND_S frei.
+      B.nurStrafe = zevBoxStopp(z.nr);
+      if (B.nurStrafe) {
+        B.tankFertig = true; B.reparaturFertig = true;
+        showHudToast('P' + z.nr + ': ' + t('STRAFSTOPP'));
+        return;
+      }
+      const konto = z.car || z;
+      showHudToast('P' + z.nr + ': ' + (rammStrafeOffen(konto) > 0 ? rammStrafeText(konto) : t('Service läuft')));
+      // Reifen wie bei Auto 1: die gewaehlte Mischung, frisch und ungebraucht, und der Wechsel dauert so lange wie dort.
+      const neu = mischungErlaubt(pitMischungWahlVon(z));
+      if (neu !== z.reifen) {
+        z.reifen = neu;
+        mischungAnwenden(z.motor, z.reifen, wxGriff(wxRainLevel()));
+        log('P' + z.nr + ': ' + TYRE_MIX[z.reifen].name + ' montiert.', 'info');
+      }
+      z.mischungWunsch = null;
+      resetTyres(z.motor);
+      B.reifenS = tyreSimOn() ? Math.max(1.5, gaussian(PIT_TYRE_CHANGE_S, PIT_TYRE_CHANGE_SD)) : 0;
+      const tanken = z.tank.stand < z.tankZiel - 0.05, reparieren = schadenVon(z.nr) > 0.05;
+      B.leer = !B.reifenS && !tanken && !reparieren;
+      if (B.reifenS) setPitLoopFuer(z.nr, 'wrench', true);
+      if (tanken) setPitLoopFuer(z.nr, 'fuel', true);
+      if (reparieren) setPitLoopFuer(z.nr, 'repair', true);
       return;
     }
 
-    // lage === 'service'
-    if (!steht) {
-      // Losgefahren. Fertig oder nicht - ein Stopp, den man abbricht, ist ein Abbruch.
-      boxEndeVon(z, z.box.fertig ? 'fertig' : 'abgebrochen');
+    // lage === 'service': losgefahren (gesperrt geht das nicht) oder aus der Bucht gerollt beendet ihn. Fertig oder nicht - ein Stopp, den man
+    // abbricht, ist ein Abbruch.
+    if ((!steht && !boxGesperrtVon(z)) || (z.car && pitTriggerWirksam() === 'boxengasse' && !B.drin)) {
+      boxEndeVon(z, B.fertig ? 'fertig' : 'abgebrochen');
       return;
     }
-    z.box.standS += dt;
+    B.standS += dt;
+    if (B.reifenS > 0 && !B.reifenFertig && B.standS >= B.reifenS) { B.reifenFertig = true; setPitLoopFuer(z.nr, 'wrench', false); pitChimeTyres(); }
 
     // --- Tanken, auf VOLL. Dieselbe Rate wie bei Auto 1, und BESTELLT: "Boxensound
     // fuer Player 2 soll da sein" - derselbe Chime wie Auto 1 (pitChimeFuel), Ton ist
@@ -6603,23 +6949,24 @@
     }
 
     const fertig = z.box.nurStrafe || ((z.box.tankFertig || z.tank.stand >= z.tankZiel - 0.05)
-                   && schadenVon(z.nr) <= 0.05);
+                   && schadenVon(z.nr) <= 0.05 && (!(z.box.reifenS > 0) || z.box.reifenFertig));
     // Und ein FLACHER MINDESTAUFENTHALT, wenn es nichts zu tun gab: sonst ist ein
-    // Boxenstopp bei vollem Tank und heilem Auto kostenlos. Dieselbe Zahl wie bei Auto 1.
-    let genug = z.box.standS >= (z.box.nurStrafe ? ZEV_STRAFE_STAND_S : PIT_EMPTY_STOP_S);
+    // Boxenstopp bei vollem Tank und heilem Auto kostenlos. Dieselbe Regel wie bei Auto 1 (pitPlanEmpty).
+    let genug = z.box.standS >= (z.box.nurStrafe ? ZEV_STRAFE_STAND_S : z.box.leer ? PIT_EMPTY_STOP_S : 0);
     if (fertig && genug) {
-      if (z.box.strafeBis === null || z.box.strafeBis === undefined) z.box.strafeBis = z.box.standS + rammStrafeOffen(z.car);
+      if (z.box.strafeBis === null || z.box.strafeBis === undefined) z.box.strafeBis = z.box.standS + rammStrafeOffen(z.car || z);
       genug = z.box.standS >= z.box.strafeBis;
     }
     if (fertig && genug && !z.box.fertig) {
       z.box.fertig = true;
       stopPitLoopsFuer(z.nr);
-      rammStrafeAbsitzen(z.car);
-      showHudToast('P' + z.nr + ': FERTIG, LOSFAHREN!');
+      rammStrafeAbsitzen(z.car || z);
+      boxFertigSagen(z.nr);
       if (!boxFertig(z.nr)) pitChimeReady();
       padRumble(0.35, 0.2, 200, 'box', z.nr);
       log('P' + z.nr + ': Boxenstopp fertig nach ' + z.box.standS.toFixed(1) + ' s.', 'info');
-    } else if (!fertig) {
+    } else if (z.box.fertig) boxAmpel(z.nr);
+    else if (!fertig) {
       // Brummen, solange gearbeitet wird - an SEINEN Pad.
       if (!z.box.gemeldet || now % 1000 < 60) {
         z.box.gemeldet = true;
@@ -7335,6 +7682,11 @@
   // Auto 1, weil nur Auto 1 in die Box fahren kann.
   function fuelTankTick(throttle, wer) {
     if (rennPauseAktiv()) return;
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye) {
+      physEngine.state.fuelLoad = 0;
+      fuelLastTickTime = rennZeitJetzt();
+      return;
+    }
     if (wer >= 2) return tankTickVon(zusatzPlatz(wer), throttle);
     const now = rennZeitJetzt();
     if (fuelLastTickTime !== null && pitState !== 'servicing') {
@@ -7742,7 +8094,7 @@
   function setPitLoopFuer(nr, which, on, pan) {
     const spec = PIT_LOOP_SPEC[which];
     if (!spec) return;
-    if (boxKlang(nr, which, on, () => { const z = zusatzPlatz(nr); return z ? z.box.standS / PIT_TYRE_CHANGE_S : 0; }) && on) return;   // v2.1.6 (80j)
+    if (boxKlang(nr, which, on, () => { const z = zusatzPlatz(nr); return z ? z.box.standS / (z.box.reifenS || PIT_TYRE_CHANGE_S) : 0; }) && on) return;   // v2.1.6 (80j)
     const l = pitLoopsZ[nr] || (pitLoopsZ[nr] = {});
     if (on && which === 'wrench' && fxBuffers.pitPaar) {
       if (l.wrench) return;
@@ -8636,7 +8988,8 @@
       let txt = '';
       if (typeof rammStrafeOffen === 'function' && z.id) {
         const car = garage.find((c) => c.device && String(c.device.id) === z.id);
-        if (car && rammStrafeOffen(car) > 0) txt = t('RAMMER');
+        if (car && rammStrafeOffen(car) > rammTempoOffen(car)) txt = t('RAMMER');
+        if (car && raceState !== 'finished' && rammTempoOffen(car) > 0) txt += (txt ? ' ' : '') + '+' + rammTempoOffen(car) + ' s';   // nach dem Ziel steckt sie in racePenaltyMs
       }
       if (eigen && raceState === 'finished' && racePenaltyMs() > 0) {
         txt += (txt ? ' ' : '') + '+' + Math.round(racePenaltyMs() / 1000) + ' s';
@@ -8669,6 +9022,7 @@
       const npcAuto = !eigen && z.id ? garage.find((c) => c.ghost && c.device && String(c.device.id) === z.id) : null;
       const eoZus = z.online && typeof eoOvZusatzText === 'function' ? eoOvZusatzText(z) : '';
       const npcVr = eoZus || (npcAuto && typeof npcVerbrauchKurz === 'function' ? npcVerbrauchKurz(npcAuto) : '');
+      const npcTyp = npcAuto && typeof kiTypKurz === 'function' ? kiTypKurz(npcAuto) : '';   // v2.1.36 (Vorschlag 2.2): "der Typ sollte in der Rennübersicht stehen"
       const stops = eigen ? racePitDone : ((npcAuto && npcAuto.ghost.npcStopps) || 0);
       // EIN P UND EINE ZAHL, wie gewuenscht: das P sagt "war drin", die Zahl wie oft. Bei
       // genau einem Stopp bleibt die 1 weg - eine 1 neben einem P liest man als Platz.
@@ -8686,7 +9040,7 @@
         + '<span class="ov-name" data-i18n-skip>' + z.name
         + (z.online && typeof eoBadgeHtml === 'function' ? ' ' + eoBadgeHtml(z.quelle) : '') + (z.dv || '')
         + (mitWo ? ' ' + eoWoHtml(!z.online) : '')
-        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcVr ? '<small class="ov-npc-vr">' + npcVr + '</small>' : '')) + '</span>'
+        + (z.anders ? '<small class="ov-npc-vr">' + t('andere Strecke') + '</small>' : (npcTyp || npcVr ? '<small class="ov-npc-vr">' + (npcTyp ? '<span class="ov-npc-typ">' + npcTyp + '</span>' : '') + (npcTyp && npcVr ? ' · ' : '') + npcVr + '</small>' : '')) + '</span>'
         + '<span class="ov-runden">' + z.runden + '</span>'
         + '<span class="ov-pit">' + p + '</span>'
         + mix
@@ -9052,6 +9406,15 @@
     return parts.join(' + ');
   }
 
+  // Dasselbe fuer die Meldung im Bild, in der Sprache der App (die deutsche Fassung oben steht nur im Protokoll).
+  function pitPlanWorte(p) {
+    if (pitPlanEmpty(p)) return t('Standzeit') + ' ' + PIT_EMPTY_STOP_S.toFixed(0) + ' s';
+    const z = tankZielNorm(p.refuel), l = [];
+    if (p.refuel) l.push(t('Tanken') + (z >= 100 ? '' : ' ' + fuelLiters(z) + ' l'));
+    if (p.tyres) l.push(t('Reifen')); if (p.repair) l.push(t('Reparieren'));
+    return l.join(' + ');
+  }
+
   // D-pad while a stop is armed. Returns true if the press was consumed, so the caller can
   // leave the normal D-pad bindings alone the rest of the time — the pad keeps its usual
   // job except during a pit stop, which is what was asked for.
@@ -9071,16 +9434,45 @@
   function pitReifenwechselLaeuft() {
     return pitState === 'servicing' && !!pitPlan && !!pitPlan.tyres && !!pitDone && !pitDone.tyres;
   }
+  // (28.12.2026) IM STAND UMGEWAEHLT. Vorher aenderte sich nur der Plan: neu gewaehlte Reifen liefen ihre 4 s ab und wurden als gewechselt
+  // gemeldet, montiert wurde aber nichts; wieder gewaehltes Tanken oder Reparieren blieb stumm.
+  function pitUmgewaehlt(which, an) {
+    if (which === 'tyres') {
+      pitDone.tyres = false; pitTyreElapsed = 0;
+      if (an) { fitTyresForWeather(); resetTyres(); }
+      setPitLoop('wrench', !!an);
+    } else if (which === 'refuel') {
+      // Ein neues Ziel kann die Arbeit wieder oeffnen (nein -> voll) oder schliessen (voll -> halb, und es ist schon mehr drin).
+      pitDone.refuel = !(tankZielNorm(an) > fuel + 0.05);
+      setPitLoop('fuel', !pitDone.refuel);
+    } else {
+      pitDone.repair = !(an && damage > 0.05);
+      setPitLoop('repair', !pitDone.repair);
+    }
+    pitSpielNeuPlanen();
+    refreshPitThrottleLock();
+  }
   function pitToggle(which, force) {
     if (pitState === 'off' || !pitPlan) return false;
+    const imStand = pitState === 'servicing' && !!pitDone;
+    // Fertig ist fertig, und eine abgesessene Strafe ist kein Service: ab da aendert Umwaehlen nichts mehr.
+    if (imStand && (pitReady || pitNurStrafe || (pitSpiel && pitSpiel.erholBis))) {
+      if (pitReady) showHudToast(t('Fertig, losfahren!')); else if (pitNurStrafe) showHudToast(t('STRAFSTOPP'));
+      return true;
+    }
+    // Die neuen Reifen sind schon drauf, abwaehlen ginge nur noch in der Anzeige.
+    if (which === 'tyres' && imStand && pitPlan.tyres && pitDone.tyres) {
+      showHudToast(t('Reifen montiert') + ': ' + mischungName(tyres));
+      return true;
+    }
     // v1.1.42: ein laufender Reifenwechsel laesst sich auch nicht abwaehlen (siehe requestPitStop).
     if (which === 'tyres' && pitReifenwechselLaeuft()) {
       showHudToast(t('Reifenwechsel läuft'));
       return true;
     }
     if (!pitJobAvailable(which)) {
-      showHudToast(which === 'refuel' ? 'Tanksimulation ist aus'
-                   : which === 'tyres' ? 'Reifensimulation ist aus' : 'Schadensmodell ist aus');
+      showHudToast(t(which === 'refuel' ? 'Tanksimulation ist aus'
+                   : which === 'tyres' ? 'Reifensimulation ist aus' : 'Schadensmodell ist aus'));
       return true;
     }
     const before = describePitPlan(pitPlan);
@@ -9088,26 +9480,9 @@
       ? (force === undefined ? tankZielWeiter(pitPlan[which]) : tankZielNorm(force))
       : (force === undefined ? !pitPlan[which] : !!force);
     pitPlan[which] = next;
-    // Einen laufenden Reifenwechsel abwaehlen heisst: die alten Reifen bleiben drauf. Was
-    // schon montiert ist, wird nicht abmontiert, die Uhr hoert nur auf zu zaehlen.
-    if (which === 'tyres' && !next && pitState === 'servicing') {
-      setPitLoop('wrench', false);
-      pitTyreElapsed = 0;
-      refreshPitThrottleLock();
-    }
-    // ---- EIN NEUES ZIEL KANN DIE ARBEIT WIEDER OEFFNEN ODER SCHLIESSEN -----------
-    //
-    // Wer mitten im Stopp von "voll" auf "halb" schaltet und schon darueber steht, ist
-    // fertig - und wer von "nein" auf "voll" schaltet, ist es nicht mehr. Ohne diese Zeile
-    // bliebe pitDone stehen, wie es beim Einfahren gesetzt wurde, und der Tank wuerde
-    // entweder nie oder ewig laufen.
-    if (which === 'refuel') {
-      pitDone.refuel = !(tankZielNorm(next) > fuel + 0.05);
-      if (pitDone.refuel) setPitLoop('fuel', false);
-    }
-    if (which === 'repair' && !next) setPitLoop('repair', false);
+    if (imStand) pitUmgewaehlt(which, next);
     const after = describePitPlan(pitPlan);
-    if (after !== before) showHudToast(`Boxenstopp: ${after}`);
+    if (after !== before) showHudToast(`${t('Boxenstopp')}: ${pitPlanWorte(pitPlan)}`);
     updatePitUI();
     return true;
   }
@@ -9154,7 +9529,7 @@
     // DERBY (v0.8.126): kein Boxenstopp - das Derby ist ein Ramm-Modus, der Stopp gaebe
     // nur eine Pause, in der man keine Gegner rammt.
     if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft) {
-      showHudToast('Derby: kein Boxenstopp');
+      showHudToast(t('Derby: kein Boxenstopp'));
       return;
     }
     const now = rennZeitJetzt();
@@ -9162,13 +9537,14 @@
 
     if (pitState === 'off') {
       if (pitTriggerWirksam() === 'double') {
-        showHudToast('NUR ÜBER DEN DOPPELTEN AUSDRUCK');
+        showHudToast(t('NUR ÜBER DEN DOPPELTEN AUSDRUCK'));
         log('Boxenstopp per Knopf abgelehnt: die Ausloesung steht auf "doppelter '
             + 'Ausdruck". Zweimal ueber den Start-Ausdruck fahren, innerhalb von '
             + (PIT_DOUBLE_WINDOW_MS / 1000) + ' s.', 'info');
         return;
       }
       setPitState('limited');
+      boxBelegtMelden(1);
       return;
     }
     // v1.1.42 BESTELLT: "Mach, dass ich den Boxenstopp nicht abbrechen kann, wenn Reifen gewechselt
@@ -9191,7 +9567,7 @@
     pitDoubleArmedUntil = 0;
     pitDoubleFirstAt = 0;
     setPitState('off');
-    showHudToast(wasServicing ? 'Boxenstopp abgebrochen' : 'Boxengasse abgebrochen');
+    showHudToast(t(wasServicing ? 'Boxenstopp abgebrochen' : 'Boxengasse abgebrochen'));
     log('Boxenstopp abgebrochen, kein Sprit, keine Reparatur.', 'info');
   }
 

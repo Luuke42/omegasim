@@ -1,217 +1,394 @@
 {
- "name": "Lancia Delta HF Integrale (1992)",
- "kennung": "rally_delta",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 3643,
- "indizes": 13308,
- "indexAb": 116576,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.62,
-    0.61,
-    1.936,
-    0.081
-   ],
-   [
-    -0.62,
-    0.61,
-    1.936,
-    0.081
-   ],
-   [
-    0.47,
-    0.61,
-    1.936,
-    0.08
-   ],
-   [
-    -0.47,
-    0.61,
-    1.936,
-    0.08
-   ]
+  "name": "Torino Delta HF 4x4 (1992)",
+  "kennung": "rally_delta",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6923,
+  "indizes": 28092,
+  "indexAb": 221536,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.62,
+        0.61,
+        1.936,
+        0.081
+      ],
+      [
+        -0.62,
+        0.61,
+        1.936,
+        0.081
+      ],
+      [
+        0.47,
+        0.61,
+        1.936,
+        0.08
+      ],
+      [
+        -0.47,
+        0.61,
+        1.936,
+        0.08
+      ]
+    ],
+    "rueck": [
+      [
+        0.671,
+        0.665,
+        -1.846,
+        0.118
+      ],
+      [
+        -0.671,
+        0.665,
+        -1.846,
+        0.118
+      ]
+    ],
+    "brems": [
+      [
+        0.671,
+        0.665,
+        -1.846,
+        0.136
+      ],
+      [
+        -0.671,
+        0.665,
+        -1.846,
+        0.136
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.94,
+    "hoch": 1.12
+  },
+  "physik": {
+    "masse": 1120.0,
+    "schwerpunktHoehe": 0.48,
+    "radstand": 2.4618,
+    "a": 1.1817,
+    "b": 1.2801,
+    "vorderachse": 1.2309,
+    "hinterachse": -1.2309,
+    "laenge": 3.902,
+    "breite": 1.771,
+    "hoehe": 1.282,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 1.86,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3049,
+        "breite": 0.2776,
+        "spur": 1.4411,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3049,
+        "breite": 0.2776,
+        "spur": 1.4411,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 985.6
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Sechsfacher Marken-Weltmeister, neutraler Allrad auf jedem Untergrund",
+      "en": "Six-time WRC champion, balanced AWD composure on every surface",
+      "es": "Seis veces campeón del mundo, equilibrado en todo terreno"
+    },
+    "motor": {
+      "de": "2,0 l R4 16V Turbo (ca. 340 PS)",
+      "en": "2.0 L I4 16V Turbo (~340 hp)",
+      "es": "2,0 L L4 16V Turbo (~340 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "alettone_geo #370553",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 76,
+      "index0": 0,
+      "indizes": 180
+    },
+    {
+      "name": "Lancia Delta",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 76,
+      "ecken": 2089,
+      "index0": 180,
+      "indizes": 5928
+    },
+    {
+      "name": "L_front_wheel_geo #370500.002_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2165,
+      "ecken": 246,
+      "index0": 6108,
+      "indizes": 960,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370500.001_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2411,
+      "ecken": 246,
+      "index0": 7068,
+      "indizes": 960,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2657,
+      "ecken": 644,
+      "index0": 8028,
+      "indizes": 3456
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 3301,
+      "ecken": 342,
+      "index0": 11484,
+      "indizes": 1824
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3643,
+      "index0": 13308,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4383,
+      "index0": 16620,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5283,
+      "index0": 20700,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 6023,
+      "index0": 24012,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.671,
-    0.665,
-    -1.846,
-    0.118
-   ],
-   [
-    -0.671,
-    0.665,
-    -1.846,
-    0.118
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3186,
+    1.0743,
+    0.1775
   ],
-  "brems": [
-   [
-    0.671,
-    0.665,
-    -1.846,
-    0.136
-   ],
-   [
-    -0.671,
-    0.665,
-    -1.846,
-    0.136
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.94,
-  "hoch": 1.12
- },
- "physik": {
-  "masse": 1120.0,
-  "schwerpunktHoehe": 0.48,
-  "radstand": 2.4618,
-  "a": 1.1817,
-  "b": 1.2801,
-  "vorderachse": 1.2309,
-  "hinterachse": -1.2309,
-  "laenge": 3.902,
-  "breite": 1.771,
-  "hoehe": 1.282,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 1.86,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3049,
-    "breite": 0.2776,
-    "spur": 1.4411,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3049,
-    "breite": 0.2776,
-    "spur": 1.4411,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 4.9,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 985.6
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Sechsfacher Marken-Weltmeister, neutraler Allrad auf jedem Untergrund",
-   "en": "Six-time WRC champion, balanced AWD composure on every surface",
-   "es": "Seis veces campeón del mundo, equilibrado en todo terreno"
-  },
-  "motor": {
-   "de": "2,0 l R4 16V Turbo (ca. 340 PS)",
-   "en": "2.0 L I4 16V Turbo (~340 hp)",
-   "es": "2,0 L L4 16V Turbo (~340 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.4288,
+    "glasY": [
+      1.180268,
+      -0.665717,
+      -0.010338,
+      -0.068738,
+      -0.005345,
+      -0.259854
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3472,
+          0.8763,
+          0.8531
+        ],
+        "gelenk": [
+          0.0937,
+          0.9238,
+          0.8386
+        ],
+        "unten": [
+          0.3248,
+          0.9047,
+          0.8279
+        ],
+        "oben": [
+          -0.1378,
+          0.9097,
+          0.8339
+        ],
+        "achse": [
+          0.0411,
+          0.8283,
+          0.5588
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3248,
+            0.9047,
+            0.8279
+          ],
+          [
+            0.2092,
+            0.9105,
+            0.8294
+          ],
+          [
+            0.0935,
+            0.9125,
+            0.8309
+          ],
+          [
+            -0.0221,
+            0.9121,
+            0.8324
+          ],
+          [
+            -0.1378,
+            0.9097,
+            0.8339
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.0134,
+          0.886,
+          0.8571
+        ],
+        "gelenk": [
+          -0.2401,
+          0.9384,
+          0.8106
+        ],
+        "unten": [
+          -0.0339,
+          0.9122,
+          0.832
+        ],
+        "oben": [
+          -0.4457,
+          0.9273,
+          0.7738
+        ],
+        "achse": [
+          -0.0227,
+          0.829,
+          0.5588
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0339,
+            0.9122,
+            0.832
+          ],
+          [
+            -0.1366,
+            0.9207,
+            0.8175
+          ],
+          [
+            -0.2395,
+            0.927,
+            0.8029
+          ],
+          [
+            -0.3426,
+            0.9299,
+            0.7884
+          ],
+          [
+            -0.4457,
+            0.9273,
+            0.7738
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "alettone_geo #370553",
-   "rolle": "anbau",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 76,
-   "index0": 0,
-   "indizes": 180
-  },
-  {
-   "name": "Lancia Delta",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 76,
-   "ecken": 2089,
-   "index0": 180,
-   "indizes": 5928
-  },
-  {
-   "name": "L_front_wheel_geo #370500.002_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2165,
-   "ecken": 246,
-   "index0": 6108,
-   "indizes": 960,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370500.001_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2411,
-   "ecken": 246,
-   "index0": 7068,
-   "indizes": 960,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2657,
-   "ecken": 644,
-   "index0": 8028,
-   "indizes": 3456
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 3301,
-   "ecken": 342,
-   "index0": 11484,
-   "indizes": 1824
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3186,
-  1.0743,
-  0.1775
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 4.9,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

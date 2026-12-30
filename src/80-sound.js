@@ -115,13 +115,7 @@
     // v1.3.31: je Gruppe ein eigener Grund, damit die Anzeige sagt, was gerade laedt.
     const mit = (grund, p) => (typeof ladeAnzeigeMit === 'function' ? ladeAnzeigeMit(grund, p) : p);
     const laeufe = [mit('klang-motor', loadEngineSamples()), mit('klang-effekte', loadFxSamples()),
-                    mit('klang-stimmen', loadVoiceSamples()), mit('klang-ansagen', rennstandClipsLaden(lang))];
-    if (!('speechSynthesis' in window)) laeufe.push(mit('klang-zahlen', zahlenClipsLaden(lang)));
-    laeufe.push(mit('klang-umgebung', loadAmbience()));
-    // PR #11 (Playdater1974): die Rennereignis-Clips nur laden, wenn eine Ereignisansage an ist.
-    if (Object.values(rennEreignisAn).some(Boolean)) {
-      laeufe.push(mit('klang-ereignisse', Promise.allSettled([rennEreignisClipsLaden(lang), rennstandClipsLaden(lang, true)])));
-    }
+                    mit('klang-stimmen', stimmenLaden()), mit('klang-umgebung', loadAmbience())];   // Stimmen: 80m
     mit('klang', Promise.allSettled(laeufe));
   }
   function unlockAudioOnFirstGesture() {
@@ -599,138 +593,6 @@
     }
   }
 
-  // ---- Vorab aufgenommene Ansagen, fuer Browser ohne speechSynthesis ----------------
-  //
-  // BESTELLT: "die englischen und deutschen Ansagen zu Regen usw. aufnehmen und einen
-  // Funk-Filter draufsetzen, sodass es auch klappt, wenn ein Browser es nicht
-  // unterstuetzt." Aufgenommen im Sinn von tools/voice_synth.py: eine Windows-Stimme
-  // (nicht der Nutzer), gerendert und band-begrenzt VOR dem Ausliefern - siehe die
-  // Begruendung dort und den Kommentar ueber ansage() weiter unten. Fuenf Meldungen
-  // ('damage', 'fuel', 'tyre', 'rainstart', 'rainstop'), keine mit 'lap': Rundenzeiten
-  // tragen eine Zahl, die sich jede Runde aendert, eine feste Aufnahme kann sie nicht
-  // sagen - das bleibt live speechSynthesis und faellt ohne sie einfach aus, wie bisher.
-  const voiceBuffers = {};
-
-  // v1.7.116: wie loadFxSamples, nur einmal je AudioContext laden.
-  let voiceLadeP = null, voiceLadeCtx = null;
-  function loadVoiceSamples() {
-    if (!audioCtx) return Promise.resolve();
-    if (voiceLadeP && voiceLadeCtx === audioCtx) return voiceLadeP;
-    voiceLadeCtx = audioCtx;
-    voiceLadeP = voiceSamplesLaden();
-    return voiceLadeP;
-  }
-  async function voiceSamplesLaden() {
-    if (!audioCtx) return;
-    if (!tonKannOgg()) return;
-    try {
-      const res = await fetch('audio/voice.json', { cache: 'reload' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const manifest = await res.json();
-      for (const key of Object.keys(manifest)) {
-        voiceBuffers[key] = {};
-        for (const spr of Object.keys(manifest[key])) {
-          const r = await fetch('audio/' + manifest[key][spr]);
-          if (!r.ok) throw new Error(manifest[key][spr]);
-          voiceBuffers[key][spr] = await audioCtx.decodeAudioData(await r.arrayBuffer());
-        }
-      }
-    } catch (err) {
-      // Duldsam wie loadFxSamples(): ohne audio/voice.json bleibt der Funk-Ersatz einfach
-      // aus, und Browser MIT speechSynthesis sind davon ohnehin nicht betroffen.
-      log('Keine Ansage-Aufnahmen gefunden, Funk-Ersatz bleibt aus.', 'info');
-      voiceLadeP = null; // v1.7.116
-    }
-  }
-
-  // ---- RUNDENZEIT AUS CLIPS (v0.8.43) ----
-  // BESTELLT: "kannst du die ganzen Zahlen von 1 bis 60 und 'Minute' selbst aufnehmen oder
-  // gibt es dafuer nicht einen MIT lizenzierten Katalog". Die Android-WebView der App hat
-  // kein speechSynthesis, dort blieb die Rundenzeit stumm. tools/voice_zahlen.py erzeugt mit
-  // Piper (Stimmen Thorsten / LJ Speech) je Sprache 0-60 und vier Woerter; hier werden sie
-  // lueckenlos im AudioContext aneinandergereiht. Geladen wird nur die gerade gewaehlte
-  // Sprache, und erst wenn es kein speechSynthesis gibt - der Browser braucht sie nicht.
-  const zahlenBuffers = { de: null, en: null };
-  let zahlenManifest = null, zahlenLaden = {}, zahlenQuellen = [];
-  async function zahlenClipsLaden(spr) {
-    if (!audioCtx || zahlenBuffers[spr] || zahlenLaden[spr] || !tonKannOgg()) return;
-    zahlenLaden[spr] = true;
-    try {
-      if (!zahlenManifest) {
-        const res = await fetch('audio/zahlen.json');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        zahlenManifest = await res.json();
-      }
-      // Spanisch hat keine eigenen Aufnahmen: die englischen als Platzhalter.
-      const sprQuelle = spr === 'es' ? 'en' : spr;
-      const satz = {};
-      for (const [k, datei] of Object.entries(zahlenManifest[sprQuelle] || {})) {
-        const r = await fetch('audio/' + datei);
-        if (!r.ok) throw new Error(datei);
-        satz[k] = await audioCtx.decodeAudioData(await r.arrayBuffer());
-      }
-      zahlenBuffers[spr] = satz;
-    } catch (err) {
-      log('Rundenzeit-Aufnahmen nicht ladbar (' + err.message + '), die Rundenansage bleibt aus.', 'info');
-    } finally {
-      zahlenLaden[spr] = false;
-    }
-  }
-  // Rundenzeit -> Clip-Schluessel, gleicher Wortlaut wie lapSpeechText(). Gerundet wird
-  // EINMAL auf Zehntel, damit 59,96 s nicht "59 Komma 10" wird, sondern "eine Minute null Komma null".
-  function lapClipFolge(ms, istBest) {
-    const z = Math.max(0, Math.round(ms / 100));
-    const m = Math.min(60, Math.floor(z / 600));
-    const s = Math.floor((z % 600) / 10);
-    const folge = [];
-    if (m === 1) folge.push('minute');
-    else if (m > 1) folge.push(String(m), 'minuten');
-    folge.push(String(s), 'komma', String(z % 10));
-    if (istBest) folge.push('bestzeit');
-    return folge;
-  }
-  function lapClipsSpielen(ms, istBest) {
-    if (!rennstandVorRundenzeit()) return false;
-    const satz = zahlenBuffers[lang];
-    if (!satz) { zahlenClipsLaden(lang); return false; }
-    if (!audioCtx || !soundEnabled) return false;
-    const folge = lapClipFolge(ms, istBest);
-    if (folge.some((k) => !satz[k])) return false;
-    // Abbrechen vor dem Sprechen, wie bei speechSynthesis in ansage().
-    for (const q of zahlenQuellen) { try { q.stop(); } catch (e) {} }
-    zahlenQuellen = [];
-    let t0 = audioCtx.currentTime + 0.03;
-    for (const k of folge) {
-      const src = audioCtx.createBufferSource();
-      src.buffer = satz[k];
-      const g = audioCtx.createGain();
-      g.gain.value = 1.0;
-      src.connect(g).connect(tonZiel('ui'));
-      src.onended = () => {
-        const warAktiv = zahlenQuellen.includes(src);
-        zahlenQuellen = zahlenQuellen.filter((q) => q !== src);
-        if (warAktiv && !zahlenQuellen.length) lapAnsageBeendet();
-      };
-      src.start(t0);
-      zahlenQuellen.push(src);
-      t0 += satz[k].duration + (k === 'komma' ? 0.02 : 0.06);
-    }
-    announceCancels++;
-    announceCalls++;
-    return true;
-  }
-
-  // Die aufgenommene Ansage abspielen, wenn es sie gibt - sonst false, genau wie ein
-  // gescheiterter ansage()-Aufruf. `key` ist meist gleich `art` (siehe ansage()), nur
-  // 'rain' hat zwei Aufnahmen (an/aus) und braucht den spezifischeren Schluessel.
-  function playAnsageClip(key) {
-    const satz = voiceBuffers[key];
-    // Spanisch hat keine eigene Aufnahme: die englische als Platzhalter.
-    const puffer = satz && (satz[lang] || satz.en);
-    if (!puffer) return false;
-    return playFx(puffer, 1.0, 0, 0, 'ui');
-  }
-
   // `seite` ist -1..1 und optional. Sie dient EINEM Zweck: einen Einmalklang dem Auto
   // zuzuordnen, das ihn erzeugt hat. Ohne Angabe bleibt er mittig, also genau wie bisher.
   function playFx(buffer, gainVal, seite, ab, art) {
@@ -928,8 +790,7 @@
   }
   function lapAnsageBeschaeftigt() {
     const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-    return !!(lapAnsageAktuell || zahlenQuellen.length
-      || (synth && (synth.speaking || synth.pending)));
+    return !!(lapAnsageAktuell || (synth && (synth.speaking || synth.pending)));
   }
 
   function lapSpeechText(ms, istBest) {
@@ -948,7 +809,7 @@
     } else {
       text = m + (m === 1 ? ' minute ' : ' minutes ') + zahl;
     }
-    if (istBest) text += de ? ', Bestzeit' : ', best lap';
+    if (istBest) text += de ? '. Bestzeit!' : '. Best lap!';   // eigener Satz: die Zeit endet mit gesenkter Stimme, dann die Freude (80m)
     return text;
   }
 
@@ -980,89 +841,38 @@
   const AKKU_KRITISCH_HYSTERESE = 0.15;
   // Je Auto ein Latch fuer die kritische Stufe (wie batteryLatchSet fuer 25 %).
   const batteryKritLatchSet = new Set();
-  // Hinweis im Cockpit immer; dann die eigene Aufnahme ('batterycrit', sobald tools/voice_synth.py sie gerendert hat),
-  // sonst die Live-Stimme, und ohne beides (App-WebView) wenigstens die Aufnahme "Akku fast leer".
+  // Hinweis im Cockpit immer, dann die Ansage. Kennt niemand den Namen des Autos (keine Aufnahme, keine Geraetestimme), kommt der Satz ohne ihn.
   function akkuKritischMelden(name) {
     if (!ansageAn.batterycrit) return false;
     const de = lang === 'de';
     const satz = de ? 'Session abbrechen, Box anfahren!' : 'Abort session, box now!';
     const text = name ? name + ': ' + satz : satz;
     if (typeof showHudToast === 'function') showHudToast(text);
-    if (ansage('batterycrit', text)) return true;
-    return playAnsageClip('battery');
+    return ansage('batterycrit', text, satz);
   }
   // JE Auto ein Latch fuer die Akku-Meldung: jedes Auto meldet unter 25 % einmal, erst nach
   // der Erholung wieder scharf. Ein gemeinsames Latch wuerde nur das ERSTE Auto melden.
   const batteryLatchSet = new Set();
 
-  // HIER STAND DER FUNKFILTER als Live-Effekt auf der Browserstimme, und er ist auf Bitte
-  // des Nutzers wieder heraus. Was er konnte: Knacken beim Aufschalten, ein Rauschteppich
-  // darunter, Knacken beim Loslassen, eine Stimme, die schneller und flacher spricht. Was
-  // er NICHT konnte, und was ihn am Ende halbherzig machte: die Stimme selbst
-  // bandbegrenzen - speechSynthesis liefert keinen Audioknoten, es gibt also nichts, wo
-  // ein Filter dazwischen koennte.
-  //
-  // DESHALB VORAB GERENDERT statt live gefiltert (tools/voice_synth.py): eine Datei ist
-  // ein ganz normaler AudioBuffer, genau wie Motor- und Effektton, und der Funk-Filter
-  // wirkt dort direkt auf die Stimme.
-  //
-  // BESTELLT (Korrektur): zuerst nur als Fallback fuer Browser ohne speechSynthesis
-  // gedacht - "damit es auch klappt, wenn ein Browser es nicht unterstuetzt". Gemessen
-  // hat fast jeder Browser speechSynthesis, also waere der Funk-Klang praktisch nie zu
-  // hoeren gewesen. Die Aufnahme hat jetzt IMMER Vorrang vor der Live-Stimme, fuer die
-  // fuenf Meldungen, die eine besitzen; live bleibt nur 'lap' (die Rundenzeit aendert
-  // sich jede Runde, eine feste Aufnahme kann sie nicht sagen) und der seltene Fall, dass
-  // die Aufnahme selbst fehlt (Datei nicht geladen, Sprache ohne Aufnahme).
-  function ansage(art, text, klangSchluessel) {
+  // HIER STAND DER FUNKFILTER als Live-Effekt auf der Browserstimme (Knacken, Rauschteppich), und er ist auf Bitte des
+  // Nutzers wieder heraus. Seit v2.1.21 sind alle Ansagen Aufnahmen fester Stimmen (80m-stimmen.js); der Renningenieur
+  // klingt dort nach Helmfunk, ohne Knacken und Rauschen. `ersatz` = derselbe Satz ohne Namen (siehe ansagenSprechen).
+  function ansage(art, text, ersatz) {
     if (art === 'pit' && rennEreignisAn.pit) return false;
     // v1.3.39: "Ansagen in Warteschlange" (80a-ansagen.js). An = Schlange aus PR #11,
-    // aus = der Weg von vorher, unten unveraendert als ansageSofort().
-    if (!ansageWarteschlange) return ansageSofort(art, text, klangSchluessel);
-    return ansagenEinreihen(art, text, klangSchluessel);
+    // aus = jede neue Meldung bricht die laufende ab, nichts wartet.
+    if (!ansageWarteschlange) return ansageSofort(art, text, ersatz);
+    return ansagenEinreihen(art, text, ersatz);
   }
-  // Der Weg vor PR #11 (Stand 1.3.38): jede Meldung bricht die laufende ab, nichts wartet.
-  // Einzige Ergaenzung: eine laufende Rennereignis-Meldung (die es vorher nicht gab) endet
-  // genauso (ansagenAllesStill bzw. ansagenEreignisStill).
-  function ansageSofort(art, text, klangSchluessel) {
-    if (!ansageAn[art]) return false;
-    // Waehrend einer Rennstand-/Ergebnisansage entfaellt diese Spielerzeit.
+  function ansageSofort(art, text, ersatz) {
+    if (!ansageAn[art] || !soundEnabled) return false;
+    // Waehrend einer Rennstand-/Ergebnisansage entfaellt diese Spielerzeit, und sie bricht auch keinen wartenden Rennstand ab.
     if (art === 'lap' && !rennstandVorRundenzeit()) return false;
     if (art !== 'lap') ansagenAllesStill();
-    else ansagenEreignisStill();
-    if (art !== 'lap' && playAnsageClip(klangSchluessel || art)) return true;
-    if (!('speechSynthesis' in window)) return false;
-    try {
-      // ABBRECHEN VOR DEM SPRECHEN. Zwei Meldungen kurz hintereinander duerfen sich nicht
-      // stapeln - sonst laeuft die Stimme der Gegenwart nach und meldet den Tank, waehrend
-      // man schon in der naechsten Runde ist.
-      window.speechSynthesis.cancel();
-      lapAnsageBeendet();
-      announceCancels++;
-      const u = new SpeechSynthesisUtterance(text);
-      if (art === 'lap') lapAnsageAktuell = u;
-      u.onend = () => { if (art === 'lap') lapAnsageBeendet(u); };
-      u.lang = lang === 'de' ? 'de-DE' : 'en-US';
-      // Funk spricht schneller und flacher. Beides ist an der Stimme einstellbar, und mehr
-      // gibt die Schnittstelle nicht her.
-      u.rate = 1.15;
-      u.onerror = (ev) => {
-        if (art === 'lap') lapAnsageBeendet(u);
-        if (announceFailLogged) return;
-        announceFailLogged = true;
-        log('Ansage: keine Stimme verfuegbar (' + (ev && ev.error ? ev.error : '?')
-            + '). Die Ansage bleibt aus, alles andere laeuft weiter.', 'info');
-      };
-      window.speechSynthesis.speak(u);
-      announceCalls++;
-      return true;
-    } catch (e) {
-      lapAnsageBeendet();
-      if (!announceFailLogged) {
-        announceFailLogged = true;
-        log('Ansage nicht moeglich: ' + e.message, 'info');
-      }
-      return false;
-    }
+    else { ansagenEreignisStill(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); lapAnsageBeendet(); }
+    announceCancels++;
+    const spr = lang;
+    return ansagenDirekt(art, (gueltig) => ansagenSprechen(text, spr, ansageStimme(art), { ersatz, gueltig }), () => !!ansageAn[art] && soundEnabled);
   }
 
   // ---- Die vier Zustandsmeldungen --------------------------------------------------
@@ -1118,9 +928,7 @@
         // "hoert" nicht wie "hört".
         const t = w.rain ? (de ? 'Es regnet' : 'Rain has started')
                          : (de ? 'Der Regen hört auf' : 'The rain is stopping');
-        // Zwei Aufnahmen fuer eine Meldung: 'rain' hat einen Text an und einen aus, der
-        // Fallback braucht den spezifischeren Schluessel, um die richtige zu waehlen.
-        if (ansage('rain', t, w.rain ? 'rainstart' : 'rainstop')) raus.push('rain');
+        if (ansage('rain', t)) raus.push('rain');
       }
     }
     // Akku: unter 25 % einmal JE Auto melden, erst ueber der Hysterese wieder scharf.
@@ -1142,17 +950,11 @@
         }
         if (b.value <= AKKU_SCHWELLE && !batteryLatchSet.has(b.car)) {
           batteryLatchSet.add(b.car);
-          // Ansage UND Blinken haengen an demselben Kaestchen: ausgeschaltet heisst keine
-          // Meldung. Ohne Stimme (App-WebView) faellt ansage() auf die Aufnahme zurueck.
+          // Ansage UND Blinken haengen an demselben Kaestchen: ausgeschaltet heisst keine Meldung.
           if (ansageAn.battery) {
             const name = b.label || '';
             const text = de ? name + ': Akku fast leer' : name + ': battery low';
-            // Die Aufnahme "Akku fast leer" kennt das Auto nicht. Mit Stimme wird der Name
-            // mitgesagt; ohne (App-WebView) faellt die Meldung auf die Aufnahme zurueck.
-            const ok = ('speechSynthesis' in window)
-              ? ansage('battery', text, 'battery-named')
-              : ansage('battery', text);
-            if (ok) raus.push('battery');
+            if (ansage('battery', text, de ? 'Akku fast leer' : 'Battery low')) raus.push('battery');
             // Lichter des Autos zehn Mal blinken lassen. Das Fahrerauto ueber die
             // Lichtaufloesung (nur Lichter, kein Gas), andere Autos ueber blinkCar().
             if (typeof blinkCar === 'function') {
@@ -1186,17 +988,6 @@
 
   function speakLap(ms, istBest) {
     if (!Number.isFinite(ms) || ms < 0) return;
-    if (ansageWarteschlange) {
-      ansagenEinreihen('lap', lapSpeechText(ms, istBest), null, ms, istBest);
-      return;
-    }
-    // "Ansagen in Warteschlange" aus: der Weg vor PR #11.
-    if (!ansageAn.lap || !rennstandVorRundenzeit()) return;
-    // Ohne Sprachausgabe (App-WebView): die Zahlen-Clips.
-    if (!('speechSynthesis' in window)) {
-      if (ansageAn.lap) { ansagenEreignisStill(); lapClipsSpielen(ms, istBest); }
-      return;
-    }
     ansage('lap', lapSpeechText(ms, istBest));
   }
 
@@ -1228,6 +1019,7 @@
     if (raceMode === 'laps') {
       const gefahren = (typeof raceLapTimes !== 'undefined' ? raceLapTimes.length : 0);
       const rest = Math.max(0, raceLimit + (typeof fruehstartZielPlus === 'function' ? fruehstartZielPlus(1) : 0) - gefahren);
+      if (rest === 1) return de ? 'Noch eine Runde' : 'One lap to go';
       return de ? 'Noch ' + rest + ' Runden' : rest + ' laps to go';
     }
     // Zeitlimit gilt bei den timed-Modi und bei Training/Time Attack mit Limit > 0.
@@ -1236,8 +1028,8 @@
     if (zeitlimit && raceStartedAt !== null) {
       const restMs = Math.max(0, raceLimit * 60000 - (rennZeitJetzt() - raceStartedAt));
       const s = Math.floor(restMs / 1000), m = Math.floor(s / 60), sec = s % 60;
-      return de ? 'Noch ' + m + ' Minuten ' + sec + ' Sekunden'
-                : m + ' minutes ' + sec + ' seconds to go';
+      const min = !m ? '' : m === 1 ? (de ? 'eine Minute' : 'One minute') : m + (de ? ' Minuten' : ' minutes'), sek = sec || !m ? sec + (de ? ' Sekunden' : ' seconds') : '';
+      return (de ? 'Noch ' : '') + min + (min && sek ? ' ' : '') + sek + (de ? '' : ' to go');
     }
     return null;
   }
@@ -1290,42 +1082,39 @@
     }
     if (statusAn('setting-status-letzte')) {
       const l = (typeof raceLapTimes !== 'undefined' && raceLapTimes.length) ? raceLapTimes[raceLapTimes.length - 1] : null;
-      if (l && Number.isFinite(l.ms)) teile.push(de ? 'Letzte Runde ' + formatLapTime(l.ms) : 'Last lap ' + formatLapTime(l.ms));
+      if (l && Number.isFinite(l.ms)) teile.push((de ? 'Letzte Runde: ' : 'Last lap: ') + lapSpeechText(l.ms));   // gesprochen, nicht "24.35s"
     }
     if (statusAn('setting-status-best')) {
       const best = statusBestZeit();
-      if (best !== null) teile.push(de ? 'Bestzeit ' + formatLapTime(best)
-                                       : 'Best lap ' + formatLapTime(best));
+      if (best !== null) teile.push((de ? 'Bestzeit: ' : 'Best lap: ') + lapSpeechText(best));
     }
     if (feld && statusAn('setting-status-vorn') && feld.ich > 0) {
       const s = statusAbstand(feld.rows[feld.ich - 1], feld.rows[feld.ich]);
-      if (s !== null) teile.push(de ? 'Vorne ' + statusSekText(s, de) : 'Ahead ' + statusSekText(s, de));
+      if (s !== null) teile.push((de ? 'Vorne: ' : 'Ahead: ') + statusSekText(s, de));
     }
     if (feld && statusAn('setting-status-hinten') && feld.ich < feld.rows.length - 1) {
       const s = statusAbstand(feld.rows[feld.ich], feld.rows[feld.ich + 1]);
-      if (s !== null) teile.push(de ? 'Hinten ' + statusSekText(s, de) : 'Behind ' + statusSekText(s, de));
+      if (s !== null) teile.push((de ? 'Hinten: ' : 'Behind: ') + statusSekText(s, de));
     }
     if (statusAn('setting-status-rest')) {
       const rest = statusRest();
       if (rest) teile.push(rest);
     }
     if (statusAn('setting-status-tank') && typeof fuel === 'number') {
-      teile.push(de ? 'Tank ' + fuelLiters(fuel) + ' Liter'
-                    : 'Fuel ' + fuelLiters(fuel) + ' litres');
+      teile.push((de ? 'Tank: ' : 'Fuel: ') + fuelLiters(fuel) + (de ? ' Liter' : ' litres'));
     }
     if (statusAn('setting-status-schaden') && typeof damage === 'number') {
       const p = Math.round(Math.max(0, Math.min(100, damage)));
-      teile.push(de ? 'Schaden ' + p + ' Prozent' : 'Damage ' + p + ' percent');
+      teile.push((de ? 'Schaden: ' : 'Damage: ') + p + (de ? ' Prozent' : ' percent'));
     }
     if (statusAn('setting-status-reifen')) {
       const z = (typeof ansagenZustand === 'function') ? ansagenZustand() : null;
-      const name = (typeof mischungName === 'function' && typeof tyres === 'string')
-        ? mischungName(tyres) : '';
+      const mix = typeof TYRE_MIX !== 'undefined' && TYRE_MIX[tyres] ? TYRE_MIX[tyres].name : '', name = de ? mix : (I18N_EN[mix] || mix);   // nicht t(): Spanisch wird englisch gesprochen
       const pct = (z && z.tyre !== null && z.tyre !== undefined)
         ? Math.round(z.tyre * 100) : null;
       let s = de ? 'Reifen' : 'Tyres';
       if (name) s += ' ' + name;
-      if (pct !== null) s += (de ? ', ' : ', ') + pct + (de ? ' Prozent' : ' percent');
+      if (pct !== null) s += ': ' + pct + (de ? ' Prozent' : ' percent');
       teile.push(s);
     }
     // v1.3.129: ohne jeden Baustein blieb L3 stumm (kein Inhalt gewaehlt oder noch keine
@@ -1379,10 +1168,6 @@
       ansagenArtStoppen(art);
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel(); lapAnsageBeendet();
-      }
-      if (art === 'lap') {
-        for (const q of zahlenQuellen) { try { q.stop(); } catch (e2) {} }
-        zahlenQuellen = []; lapAnsageBeendet();
       }
     });
   });
@@ -2890,7 +2675,6 @@
     ['ghost-w-slip', 'wuerzeWindschatten'],
     ['ghost-w-defend', 'wuerzeVerteidigen'],
     ['ghost-w-blau', 'wuerzeBlau'],
-    ['ghost-charakter', 'charakter'],
     ['ghost-w-start', 'wuerzeStart'],
     ['ghost-w-recovery', 'wuerzeRecovery'],
     ['ghost-w-recovery-lenk', 'rueckwegLenkung'],
@@ -2904,7 +2688,10 @@
   ];
   for (const [id, feld] of WUERZE_SCHALTER) {
     const el = $(id);
-    if (el) el.addEventListener('change', (e) => { ghostCfg[feld] = e.target.checked; });
+    if (el) el.addEventListener('change', (e) => {
+      ghostCfg[feld] = e.target.checked;
+      if (typeof ghostVerhaltenSync === 'function') ghostVerhaltenSync();
+    });
   }
 
   // Der Kurvenausgang liegt in 60-track.js (setLineExit), nicht in ghostCfg: gezeichnete
@@ -3675,22 +3462,34 @@
   // ---- STARTANSAGE: "Gentlemen, start your engines" (v1.6.46, aus gnen54s Startampel-Zweig, 67061f7) ----
   // Beim Start-Knopf im Fenster "Bringe die Autos in Position" (raceGridStart, 70-race.js) und an der Startampel der
   // virtuellen Fahrt. IMMER ENGLISCH: ein feststehender Ruf (Indianapolis), eine deutsche Stimme spricht ihn falsch aus.
+  // Seit v2.1.21 ruft der Streckensprecher (Aufnahme, 80m; der Ruf liegt auch im deutschen Paket). Nur ohne Aufnahme die Geraetestimme.
   // `beginn` wird gerufen, sobald die Ansage wirklich zu hoeren ist (Chrome/Android meldet onstart nicht immer, deshalb
-  // zusaetzlich speechSynthesis.speaking). Die Stimme wird beim Oeffnen des Fensters vorgewaermt (sonst kaeme der Satz
+  // zusaetzlich speechSynthesis.speaking). Paket und Stimme werden beim Oeffnen des Fensters vorgewaermt (sonst kaeme der Satz
   // beim ersten Start erst nach der Ampel).
-  const START_ANSAGE = 'Gentlemen, start your engines';
+  const START_ANSAGE = 'Gentlemen, start your engines!';
   let startAnsageAktuell = null, startAnsageWarm = false;
   function startAnsageEnglisch() {
     const st = window.speechSynthesis && window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
     return st.find((v) => /^en[-_]US/i.test(v.lang)) || st.find((v) => /^en/i.test(v.lang)) || null;
   }
   function startAnsageVorwaermen() {
+    if (ansageAn.start && soundEnabled && audioCtx) stimmeLaden('sprecher', lang);
     if (startAnsageWarm || !ansageAn.start || !soundEnabled || !('speechSynthesis' in window)) return;
     startAnsageWarm = true;
     try { window.speechSynthesis.getVoices(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'en-US'; window.speechSynthesis.speak(u); } catch (e) { /* egal */ }
   }
   function startAnsageSprechen(beginn) {
-    if (!ansageAn.start || !soundEnabled || !('speechSynthesis' in window)) return false;
+    if (!ansageAn.start || !soundEnabled) return false;
+    if (!audioCtx || stimmeNurGeraet() || rennstandLautstaerke <= 0) return startAnsageGeraet(beginn);
+    stimmeSatz(START_ANSAGE, lang, 'sprecher', 1800).then((satz) => {
+      if (!satz || !audioCtx || audioCtx.state !== 'running') { if (!startAnsageGeraet(beginn) && beginn) beginn(); return; }
+      const p = stimmePlanen(satz, 'sprecher'), auf = stimmeSenken();
+      p.quellen[p.quellen.length - 1].onended = auf; if (beginn) beginn();
+    });
+    return true;
+  }
+  function startAnsageGeraet(beginn) {
+    if (!('speechSynthesis' in window)) return false;
     try {
       const u = new SpeechSynthesisUtterance(START_ANSAGE);
       startAnsageAktuell = u;

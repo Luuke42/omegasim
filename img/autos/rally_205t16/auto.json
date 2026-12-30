@@ -1,195 +1,372 @@
 {
- "name": "Peugeot 205 Turbo 16 (1985)",
- "kennung": "rally_205t16",
- "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
- "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
- "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 2928,
- "indizes": 9753,
- "indexAb": 93696,
- "schritt": 32,
- "schatten": "shadow.png",
- "lichter": {
-  "front": [
-   [
-    0.563,
-    0.65,
-    1.855,
-    0.113
-   ],
-   [
-    -0.563,
-    0.65,
-    1.855,
-    0.113
-   ]
+  "name": "Valois 205 Turbo 16 (1985)",
+  "kennung": "rally_205t16",
+  "quelle": "\"1965-2002 Rally Cars\" (supercarmodels, Sketchfab); tools/rallye_autos.py",
+  "lizenz": "CC BY 4.0, siehe LIZENZ.txt",
+  "koordinaten": "m; +x links, +y oben, +z vorn",
+  "ecken": 6208,
+  "indizes": 24537,
+  "indexAb": 198656,
+  "schritt": 32,
+  "schatten": "shadow.png",
+  "lichter": {
+    "front": [
+      [
+        0.563,
+        0.65,
+        1.855,
+        0.113
+      ],
+      [
+        -0.563,
+        0.65,
+        1.855,
+        0.113
+      ]
+    ],
+    "rueck": [
+      [
+        0.699,
+        0.649,
+        -1.758,
+        0.098
+      ],
+      [
+        -0.699,
+        0.649,
+        -1.758,
+        0.098
+      ]
+    ],
+    "brems": [
+      [
+        0.699,
+        0.649,
+        -1.758,
+        0.113
+      ],
+      [
+        -0.699,
+        0.649,
+        -1.758,
+        0.113
+      ]
+    ]
+  },
+  "haube": {
+    "vor": 0.95,
+    "hoch": 1.15
+  },
+  "physik": {
+    "masse": 940.0,
+    "schwerpunktHoehe": 0.46,
+    "radstand": 2.5519,
+    "a": 1.2249,
+    "b": 1.327,
+    "vorderachse": 1.2759,
+    "hinterachse": -1.2759,
+    "laenge": 3.868,
+    "breite": 1.852,
+    "hoehe": 1.471,
+    "massenVerteilung": 0.65,
+    "lenkGrad": 31.0,
+    "bremsVorn": 0.62,
+    "cx": 0.38,
+    "stirnflaeche": 2.23,
+    "auftriebVorn": 0.14,
+    "auftriebHinten": 0.18,
+    "fluegelVorn": 0.08,
+    "fluegelHinten": 0.18,
+    "leerlauf": 1100.0,
+    "begrenzer": 7800.0,
+    "reifen": {
+      "vorn": {
+        "radius": 0.3384,
+        "breite": 0.2622,
+        "spur": 1.4844,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      },
+      "hinten": {
+        "radius": 0.3384,
+        "breite": 0.2622,
+        "spur": 1.4844,
+        "bodenfreiheit": 0.05,
+        "mu": 1.15
+      }
+    },
+    "feder": {
+      "vorn": {
+        "k": 48000.0,
+        "druck": 4200.0,
+        "zug": 5600.0,
+        "weg": 0.18,
+        "stab": 16000.0
+      },
+      "hinten": {
+        "k": 46000.0,
+        "druck": 4000.0,
+        "zug": 5400.0,
+        "weg": 0.19,
+        "stab": 14000.0
+      }
+    },
+    "gefedert": 827.2
+  },
+  "steckbrief": {
+    "charakter": {
+      "de": "Federleichtes Mittelmotor-Allrad-Biest der späten Gruppe B",
+      "en": "Featherweight mid-engine AWD Group B evolution",
+      "es": "Ligero monstruo de motor central y tracción total Grupo B"
+    },
+    "motor": {
+      "de": "1,8 l R4 Turbo XU8T (ca. 455 PS)",
+      "en": "1.8 L I4 Turbo XU8T (~455 hp)",
+      "es": "1,8 L L4 Turbo XU8T (~455 CV)"
+    }
+  },
+  "teile": [
+    {
+      "name": "Peugeot 205",
+      "rolle": "karosserie",
+      "gruppe": "auto",
+      "tex": "tex.webp",
+      "ecke0": 0,
+      "ecken": 1686,
+      "index0": 0,
+      "indizes": 4689
+    },
+    {
+      "name": "L_front_wheel_geo #370579.009_hinten",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 1686,
+      "ecken": 324,
+      "index0": 4689,
+      "indizes": 960,
+      "achse": "hinten"
+    },
+    {
+      "name": "L_front_wheel_geo #370579.008_vorn",
+      "rolle": "rad",
+      "gruppe": "rad",
+      "tex": "tex.webp",
+      "ecke0": 2010,
+      "ecken": 324,
+      "index0": 5649,
+      "indizes": 960,
+      "achse": "vorn"
+    },
+    {
+      "name": "Scheinwerfer",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "rally_sw_lens.webp",
+      "ecke0": 2334,
+      "ecken": 312,
+      "index0": 6609,
+      "indizes": 1656
+    },
+    {
+      "name": "Ruecklichter",
+      "rolle": "ruecklicht",
+      "gruppe": "auto",
+      "tex": "rally_rl_lens.webp",
+      "ecke0": 2646,
+      "ecken": 282,
+      "index0": 8265,
+      "indizes": 1488
+    },
+    {
+      "name": "WIPER_ARM_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 2928,
+      "index0": 9753,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_0",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 3668,
+      "index0": 13065,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    },
+    {
+      "name": "WIPER_ARM_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 4568,
+      "index0": 17145,
+      "indizes": 3312,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 740
+    },
+    {
+      "name": "WIPER_BLATT_1",
+      "tex": "wischer_aaa.webp",
+      "ecke0": 5308,
+      "index0": 20457,
+      "indizes": 4080,
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "ecken": 900
+    }
   ],
-  "rueck": [
-   [
-    0.699,
-    0.649,
-    -1.758,
-    0.098
-   ],
-   [
-    -0.699,
-    0.649,
-    -1.758,
-    0.098
-   ]
+  "haubeLod": "haube",
+  "vr_eye": [
+    0.3058,
+    1.1313,
+    0.1304
   ],
-  "brems": [
-   [
-    0.699,
-    0.649,
-    -1.758,
-    0.113
-   ],
-   [
-    -0.699,
-    0.649,
-    -1.758,
-    0.113
-   ]
-  ]
- },
- "haube": {
-  "vor": 0.95,
-  "hoch": 1.15
- },
- "physik": {
-  "masse": 940.0,
-  "schwerpunktHoehe": 0.46,
-  "radstand": 2.5519,
-  "a": 1.2249,
-  "b": 1.327,
-  "vorderachse": 1.2759,
-  "hinterachse": -1.2759,
-  "laenge": 3.868,
-  "breite": 1.852,
-  "hoehe": 1.471,
-  "massenVerteilung": 0.65,
-  "lenkGrad": 31.0,
-  "bremsVorn": 0.62,
-  "cx": 0.38,
-  "stirnflaeche": 2.23,
-  "auftriebVorn": 0.14,
-  "auftriebHinten": 0.18,
-  "fluegelVorn": 0.08,
-  "fluegelHinten": 0.18,
-  "leerlauf": 1100.0,
-  "begrenzer": 7800.0,
-  "reifen": {
-   "vorn": {
-    "radius": 0.3384,
-    "breite": 0.2622,
-    "spur": 1.4844,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   },
-   "hinten": {
-    "radius": 0.3384,
-    "breite": 0.2622,
-    "spur": 1.4844,
-    "bodenfreiheit": 0.05,
-    "mu": 1.15
-   }
+  "cockpitFov": 64.0,
+  "cockpitNeig": 4.9,
+  "pbr": {
+    "tex": "tex.webp",
+    "orm": "pbr_orm.webp",
+    "nrm": "pbr_nrm.webp"
   },
-  "feder": {
-   "vorn": {
-    "k": 48000.0,
-    "druck": 4200.0,
-    "zug": 5600.0,
-    "weg": 0.18,
-    "stab": 16000.0
-   },
-   "hinten": {
-    "k": 46000.0,
-    "druck": 4000.0,
-    "zug": 5400.0,
-    "weg": 0.19,
-    "stab": 14000.0
-   }
-  },
-  "gefedert": 827.2
- },
- "steckbrief": {
-  "charakter": {
-   "de": "Federleichtes Mittelmotor-Allrad-Biest der späten Gruppe B",
-   "en": "Featherweight mid-engine AWD Group B evolution",
-   "es": "Ligero monstruo de motor central y tracción total Grupo B"
-  },
-  "motor": {
-   "de": "1,8 l R4 Turbo XU8T (ca. 455 PS)",
-   "en": "1.8 L I4 Turbo XU8T (~455 hp)",
-   "es": "1,8 L L4 Turbo XU8T (~455 CV)"
+  "wischer": {
+    "art": "dual",
+    "glasZ0": 0.5131,
+    "glasY": [
+      1.161973,
+      -0.658007,
+      0.000643,
+      -0.158423,
+      -0.011549,
+      -0.353989
+    ],
+    "paare": [
+      {
+        "pivot": [
+          0.3122,
+          0.9195,
+          0.8416
+        ],
+        "gelenk": [
+          0.0682,
+          0.9609,
+          0.8459
+        ],
+        "unten": [
+          0.3017,
+          0.9467,
+          0.8168
+        ],
+        "oben": [
+          -0.1652,
+          0.9313,
+          0.8599
+        ],
+        "achse": [
+          0.0645,
+          0.8336,
+          0.5486
+        ],
+        "winkel": [
+          -80.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            0.3017,
+            0.9467,
+            0.8168
+          ],
+          [
+            0.1848,
+            0.9513,
+            0.8276
+          ],
+          [
+            0.0679,
+            0.9494,
+            0.8384
+          ],
+          [
+            -0.0488,
+            0.9427,
+            0.8491
+          ],
+          [
+            -0.1652,
+            0.9313,
+            0.8599
+          ]
+        ],
+        "arm": "WIPER_ARM_0",
+        "blatt": "WIPER_BLATT_0"
+      },
+      {
+        "pivot": [
+          -0.012,
+          0.9361,
+          0.8455
+        ],
+        "gelenk": [
+          -0.2428,
+          0.983,
+          0.7971
+        ],
+        "unten": [
+          -0.0328,
+          0.962,
+          0.8201
+        ],
+        "oben": [
+          -0.4502,
+          0.955,
+          0.7593
+        ],
+        "achse": [
+          -0.0464,
+          0.8345,
+          0.5491
+        ],
+        "winkel": [
+          -76.0,
+          0.0
+        ],
+        "park": 0.0,
+        "lippen": [
+          [
+            -0.0328,
+            0.962,
+            0.8201
+          ],
+          [
+            -0.1372,
+            0.969,
+            0.8049
+          ],
+          [
+            -0.2417,
+            0.9716,
+            0.7896
+          ],
+          [
+            -0.3463,
+            0.9678,
+            0.7744
+          ],
+          [
+            -0.4502,
+            0.955,
+            0.7593
+          ]
+        ],
+        "arm": "WIPER_ARM_1",
+        "blatt": "WIPER_BLATT_1"
+      }
+    ],
+    "neuGebaut": true
   }
- },
- "teile": [
-  {
-   "name": "Peugeot 205",
-   "rolle": "karosserie",
-   "gruppe": "auto",
-   "tex": "tex.webp",
-   "ecke0": 0,
-   "ecken": 1686,
-   "index0": 0,
-   "indizes": 4689
-  },
-  {
-   "name": "L_front_wheel_geo #370579.009_hinten",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 1686,
-   "ecken": 324,
-   "index0": 4689,
-   "indizes": 960,
-   "achse": "hinten"
-  },
-  {
-   "name": "L_front_wheel_geo #370579.008_vorn",
-   "rolle": "rad",
-   "gruppe": "rad",
-   "tex": "tex.webp",
-   "ecke0": 2010,
-   "ecken": 324,
-   "index0": 5649,
-   "indizes": 960,
-   "achse": "vorn"
-  },
-  {
-   "name": "Scheinwerfer",
-   "rolle": "scheinwerfer",
-   "gruppe": "auto",
-   "tex": "rally_sw_lens.webp",
-   "ecke0": 2334,
-   "ecken": 312,
-   "index0": 6609,
-   "indizes": 1656
-  },
-  {
-   "name": "Ruecklichter",
-   "rolle": "ruecklicht",
-   "gruppe": "auto",
-   "tex": "rally_rl_lens.webp",
-   "ecke0": 2646,
-   "ecken": 282,
-   "index0": 8265,
-   "indizes": 1488
-  }
- ],
- "haubeLod": "haube",
- "vr_eye": [
-  0.3058,
-  1.1313,
-  0.1304
- ],
- "cockpitFov": 64.0,
- "cockpitNeig": 4.9,
- "pbr": {
-  "tex": "tex.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
- }
 }

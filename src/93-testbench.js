@@ -44,6 +44,7 @@
     studieSpringen(schritt) { if (!st) st = studieNeu(); st.schritt = schritt; studieZeichnen(); return st.schritt; },
     studieStand() { return st ? { schritt: st.schritt, art: st.fahrtArt || null, bahn: !!st.fahrt, virtuell: !!st.fahrtVirtuell } : null; },
     vfStand() { return { aktiv: vfAktiv(), kamera: vfKameraId(), studie: !!VF.studie, chLauf: !!chLauf, phase: chLauf ? chLauf.phase : null }; },
+    npcRennZaehler() { return typeof npcRennZaehler === 'object' ? Object.assign({}, npcRennZaehler) : null; },
     motorLesen() {
       const s = physEngine.state;
       return { rpm: Math.round(s.rpm), md: Math.round(motorDrehzahl(s)), gang: s.currentGear, kmh: +(s.speedKmh * REAL_SCALE).toFixed(0),
@@ -70,7 +71,7 @@
     // ---- Garage mit Schein-Autos (v0.9.12): fuer Sichtpruefung und Selbsttests der Garage.
     // Die Autos haben keine Verbindung (rx/tx fehlen); garageProbeWeg() nimmt sie wieder heraus.
     garageProbe(n) {
-      const namen = ['Porsche 911', 'BMW M4', 'Mustang', 'Ferrari 296'];
+      const namen = ['Boxer 911', 'Bavaria M4', 'FMC Stallion', 'Cavallo 296'];
       const farben = ['gruen', 'gelb', 'blau', 'rot'];
       for (let i = 0; i < (n || 3); i++) {
         garage.push({ role: i === 0 ? 'player' : 'ghost', device: { id: 'probe-garage-' + i, name: 'Probe' },
@@ -360,9 +361,7 @@
       } finally {
         Date.now = uhrEcht;
         performance.now = perfEcht;
-        if (typeof boxZweiAnfordern === 'function' && boxZweiLage() !== 'aus') {
-          boxZweiAnfordern();
-        }
+        boxZweiEnde('abgebrochen');
         zweiSpieler = merk.zwei;
         playerCar = merk.p1;
         playerCar2 = merk.p2;
@@ -417,11 +416,12 @@
         const lagen = [];
         const anfordern = boxZweiAnfordern();
         lagen.push(boxZweiLage());
+        let reifenS = 0;
         const takte = Math.round((opt.sekunden === undefined ? 12 : opt.sekunden)
                                  * 1000 / CONTROL_SEND_INTERVAL_MS);
         for (let i = 0; i < takte; i++) {
           spielerZweiSenden();
-          const l = boxZweiLage();
+          const l = boxZweiLage(); reifenS = zusatzPlatz(2).box.reifenS || reifenS;
           if (lagen[lagen.length - 1] !== l) lagen.push(l);
           if (i % 20 === 0 || i === takte - 1) {
             reihe.push({
@@ -447,15 +447,13 @@
           lichtEnde: this.schadenZweiLesen().licht,
           fertigNachS: fertigNach ? fertigNach.s : null,
           // Die Raten, mit denen Auto 1 arbeitet - zum Vergleich in einem Zug.
-          rateTank: PIT_FUEL_PER_SEC, mindestStandS: PIT_EMPTY_STOP_S,
+          rateTank: PIT_FUEL_PER_SEC, mindestStandS: reifenS,
           deckelSoll: PIT_SPEED_FACTOR,
         };
       } finally {
         Date.now = uhrEcht;
         performance.now = perfEcht;
-        if (typeof boxZweiAnfordern === 'function' && boxZweiLage() !== 'aus') {
-          boxZweiAnfordern();     // bricht ab
-        }
+        boxZweiEnde('abgebrochen');
         zweiSpieler = merk.zwei;
         playerCar2 = merk.p2;
         p2Throttle = merk.gas;
@@ -1433,10 +1431,10 @@
           alias: name, color, tag: 'P' + nr, rx: { battery: bat },
           race: { laps: laps.map((ms, i) => ({ lap: i + 1, ms })) }, testSenke: []
         });
-        const c1 = mk(1, 'Porsche GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
-        const c2 = mk(2, 'Audi RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
-        const c3 = mk(3, 'BMW M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
-        const c4 = mk(4, 'Maserati MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
+        const c1 = mk(1, 'Boxer GT3', '#00a3e0', 88, [15420, 14980, 14510, 14790]);
+        const c2 = mk(2, 'Vektor RS5', '#ff4d4d', 82, [15650, 15120, 14740, 14920]);
+        const c3 = mk(3, 'Bavaria M4 GT3', '#2ee06a', 76, [15890, 15380, 15020, 15180]);
+        const c4 = mk(4, 'Valenti MC12', '#f5c518', 91, [16100, 15590, 15210, 15390]);
         garage.length = 0; garage.push(c1, c2, c3, c4);
         raceLapTimes.length = 0; c1.race.laps.forEach((l) => raceLapTimes.push(l));
         playerCar = c1; z2.car = c2; z3.car = c3; z4.car = c4;
@@ -1865,220 +1863,40 @@
     // ansagenPruefen() nimmt die Werte als Argument, laesst sich also ohne laufendes
     // Rennen fuettern. Zurueck kommt, WELCHE Meldung gefallen ist - und genau daran
     // haengt die Pruefung, dass jede nur EINMAL faellt und erst nach der Hysterese
-    // wieder scharf ist.
+    // wieder scharf ist. Gesprochen wird nichts: die beiden Wege zur Stimme (mit und ohne
+    // Warteschlange) halten nur den Satz fest. Wie daraus Ton wird, prueft 98v-stimmen-test.js.
     ansagenFolge(schritte, o) {
-      // Zustands-/Clip-Probe synchron isolieren. Die echte Queue wird separat
-      // durch "Ansage: priorisiert und unterbricht nicht" geprueft.
-      const queueEcht = ansagenEinreihen, eventDamageEcht = rennEreignisAn.damage;
-      rennEreignisAn.damage = false;
-      ansagenEinreihen = (art, text, key) => {
-        if (!ansageAn[art]) return false;
-        if (art !== 'lap' && playAnsageClip(key || art)) return true;
-        if (!('speechSynthesis' in window)) return false;
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); return true;
-      };
-      try {
-
-      const opt = o || {};
-      const merk = {};
+      const opt = o || {}, gesagt = [], merk = {};
       const kaesten = { lap: 'setting-announce', damage: 'setting-announce-damage',
                         fuel: 'setting-announce-fuel', tyre: 'setting-announce-tyre',
                         rain: 'setting-announce-rain', battery: 'setting-announce-battery' };
-      // Die Kaestchen setzen und hinterher zuruecklegen: der Test darf die Einstellung
-      // des Nutzers nicht behalten.
-      try {
-        Object.keys(kaesten).forEach((art) => {
-          const el = $(kaesten[art]);
-          if (!el) return;
-          merk[art] = el.checked;
-          el.checked = opt.aus ? false : true;
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        // Ohne Stimme im System kaeme nichts zurueck. Der Aufbau ersetzt sie deshalb
-        // durch eine Attrappe - geprueft wird die REGEL, nicht das Betriebssystem.
-        const echt = window.speechSynthesis;
-        const gesagt = [];
-        // ansageLatch ist EIN geteiltes Objekt fuer die ganze Laufzeit, nicht je Probe
-        // neu. GEFUNDEN beim Bauen des Funk-Ersatz-Tests darunter: die Probe
-        // 'ausgeschaltet ist wirklich aus' setzt die Flanken auch bei ausgeschalteten
-        // Kaestchen (ansagenPruefen() haengt die Flanke nicht an ansage()s Erfolg),
-        // und der naechste Test in der Datei erbte ein bereits 'rain: true' geflanktes
-        // Latch - eine Meldung fiel, die zur eigenen Zustandsfolge gar nicht gehoerte.
-        const merkLatch = Object.assign({}, ansageLatch);
-        Object.assign(ansageLatch, { damage: false, fuel: false, tyre: false, rain: null, battery: false, batterycrit: false });
-        // Das Akku-Latch ist JE AUTO (batteryLatchSet in 80-sound.js) und genauso geteilt -
-        // dieselbe Vorsicht wie oben: eine vorangegangene Probe darf kein Auto-Latch
-        // hinterlassen.
-        const merkBatt = new Set(batteryLatchSet), merkKrit = new Set(batteryKritLatchSet);
-        batteryLatchSet.clear(); batteryKritLatchSet.clear();
-        // BESTELLT: die Aufnahme hat jetzt IMMER Vorrang vor der Live-Stimme (ansage()),
-        // nicht nur ohne speechSynthesis. Diese Probe will aber ausdruecklich den
-        // Live-Pfad beobachten (ueber die Attrappe unten) - ist der Browser, in dem der
-        // Selbsttest laeuft, schon einmal durch eine Nutzergeste gelaufen, waeren
-        // voiceBuffers echt gefuellt und playAnsageClip() wuerde zuerst greifen, bevor
-        // die Attrappe je einen Satz sieht. Fuer die Dauer der Probe deshalb leer.
-        const echtBuffers = Object.assign({}, voiceBuffers);
-        Object.keys(voiceBuffers).forEach((k) => delete voiceBuffers[k]);
-        try {
-          Object.defineProperty(window, 'speechSynthesis', {
-            configurable: true,
-            value: { cancel() {}, speak(u) { gesagt.push(u.text); } },
-          });
-          const folge = schritte.map((w) => ({ w, fiel: ansagenPruefen(w) }));
-          return { folge, gesagt };
-        } finally {
-          if (echt) {
-            Object.defineProperty(window, 'speechSynthesis',
-                                  { configurable: true, value: echt });
-          } else {
-            delete window.speechSynthesis;
-          }
-          Object.assign(ansageLatch, merkLatch);
-          batteryLatchSet.clear(); batteryKritLatchSet.clear();
-          merkBatt.forEach((c) => batteryLatchSet.add(c)); merkKrit.forEach((c) => batteryKritLatchSet.add(c));
-          Object.keys(voiceBuffers).forEach((k) => delete voiceBuffers[k]);
-          Object.assign(voiceBuffers, echtBuffers);
-        }
-      } finally {
-        Object.keys(merk).forEach((art) => {
-          const el = $(kaesten[art]);
-          if (!el) return;
-          el.checked = merk[art];
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-      }
-      } finally { ansagenEinreihen = queueEcht; rennEreignisAn.damage = eventDamageEcht; }
-
-    },
-    // ---- Derselbe Ablauf, aber OHNE speechSynthesis: der Funk-Ersatz -------------
-    //
-    // GEMESSEN werden soll die REGEL (welcher Aufnahme-Schluessel bei welcher Meldung
-    // gezogen wird), nicht das Zuspielen selbst - dafuer braucht es weder ein echtes
-    // AudioContext noch echte Dateien. playFx() wird deshalb durch eine Attrappe
-    // ersetzt, die nur festhaelt, WELCHER voiceBuffers-Eintrag ankam; voiceBuffers
-    // selbst bekommt fuer die Dauer der Probe fuenf erfundene, eindeutig markierte
-    // Eintraege, damit die Attrappe den Schluessel zurueckverfolgen kann.
-    ansagenFunkProbe(schritte) {
-      // Zustands-/Clip-Probe synchron isolieren. Die echte Queue wird separat
-      // durch "Ansage: priorisiert und unterbricht nicht" geprueft.
-      const queueEcht = ansagenEinreihen, eventDamageEcht = rennEreignisAn.damage;
-      rennEreignisAn.damage = false;
-      ansagenEinreihen = (art, text, key) => {
-        if (!ansageAn[art]) return false;
-        if (art !== 'lap' && playAnsageClip(key || art)) return true;
-        if (!('speechSynthesis' in window)) return false;
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); return true;
+      const setzen = (art, an) => {
+        const el = $(kaesten[art]);
+        if (!el) return;
+        if (merk[art] === undefined) merk[art] = el.checked;
+        el.checked = an;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
       };
+      const einEcht = ansagenEinreihen, sofortEcht = ansageSofort, eventDamageEcht = rennEreignisAn.damage;
+      // ansageLatch und die Akku-Sperren je Auto sind EIN geteilter Zustand fuer die ganze Laufzeit. GEFUNDEN beim
+      // Bauen: die Probe 'ausgeschaltet ist wirklich aus' setzt die Flanken auch bei ausgeschalteten Kaestchen, und der
+      // naechste Test erbte ein geflanktes Latch - eine Meldung fiel, die zur eigenen Folge gar nicht gehoerte.
+      const merkLatch = Object.assign({}, ansageLatch), merkBatt = new Set(batteryLatchSet), merkKrit = new Set(batteryKritLatchSet);
       try {
-
-      const kaesten = { lap: 'setting-announce', damage: 'setting-announce-damage',
-                        fuel: 'setting-announce-fuel', tyre: 'setting-announce-tyre',
-                        rain: 'setting-announce-rain', battery: 'setting-announce-battery' };
-      const merk = {};
-      try {
-        Object.keys(kaesten).forEach((art) => {
-          const el = $(kaesten[art]);
-          if (!el) return;
-          merk[art] = el.checked;
-          el.checked = true;
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        const echtHatSpeech = 'speechSynthesis' in window;
-        const echtSpeech = echtHatSpeech ? window.speechSynthesis : undefined;
-        const echtPlayFx = playFx;
-        const echtBuffers = Object.assign({}, voiceBuffers);
-        Object.keys(voiceBuffers).forEach((k) => delete voiceBuffers[k]);
-        ['damage', 'fuel', 'tyre', 'rainstart', 'rainstop'].forEach((k) => {
-          voiceBuffers[k] = { de: { markiert: k + '/de' }, en: { markiert: k + '/en' } };
-        });
-        const abgespielt = [];
-        playFx = (puffer) => { abgespielt.push(puffer && puffer.markiert); return true; };
-        // Siehe der Kommentar bei ansagenFolge() weiter oben: ansageLatch ist geteilter
-        // Zustand, eine vorangegangene Probe kann eine Flanke hinterlassen haben, die
-        // zu DIESER Zustandsfolge nicht gehoert.
-        const merkLatch = Object.assign({}, ansageLatch);
+        rennEreignisAn.damage = false;
+        ansagenEinreihen = ansageSofort = (art, text) => { if (!ansageAn[art]) return false; gesagt.push(text); return true; };
+        // Die Kaestchen setzen und hinterher zuruecklegen: der Test darf die Einstellung des Nutzers nicht behalten.
+        Object.keys(kaesten).forEach((art) => setzen(art, !opt.aus));
         Object.assign(ansageLatch, { damage: false, fuel: false, tyre: false, rain: null, battery: false, batterycrit: false });
-        const merkBatt = new Set(batteryLatchSet), merkKrit = new Set(batteryKritLatchSet);
         batteryLatchSet.clear(); batteryKritLatchSet.clear();
-        try {
-          delete window.speechSynthesis;
-          const folge = schritte.map((w) => ({ w, fiel: ansagenPruefen(w) }));
-          return { folge, abgespielt, hatteSpeechEcht: echtHatSpeech };
-        } finally {
-          playFx = echtPlayFx;
-          Object.keys(voiceBuffers).forEach((k) => delete voiceBuffers[k]);
-          Object.keys(echtBuffers).forEach((k) => { voiceBuffers[k] = echtBuffers[k]; });
-          if (echtHatSpeech) {
-            Object.defineProperty(window, 'speechSynthesis',
-                                  { configurable: true, value: echtSpeech });
-          }
-          Object.assign(ansageLatch, merkLatch);
-          batteryLatchSet.clear(); batteryKritLatchSet.clear();
-          merkBatt.forEach((c) => batteryLatchSet.add(c)); merkKrit.forEach((c) => batteryKritLatchSet.add(c));
-        }
+        return { folge: schritte.map((w) => ({ w, fiel: ansagenPruefen(w) })), gesagt };
       } finally {
-        Object.keys(merk).forEach((art) => {
-          const el = $(kaesten[art]);
-          if (!el) return;
-          el.checked = merk[art];
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-      }
-      } finally { ansagenEinreihen = queueEcht; rennEreignisAn.damage = eventDamageEcht; }
-
-    },
-    // ---- Die Aufnahme hat Vorrang, auch WENN es speechSynthesis gibt --------------
-    //
-    // BESTELLT (Korrektur): zuerst war die Aufnahme nur ein Fallback fuer Browser ohne
-    // speechSynthesis - das war aber praktisch nie zu hoeren, weil fast jeder Browser
-    // eines hat. Jetzt hat die Aufnahme IMMER Vorrang. Diese Probe laesst BEIDE Wege
-    // gleichzeitig verfuegbar (echte Attrappen-Buffer UND ein speechSynthesis-Double)
-    // und prueft, welcher tatsaechlich gezogen wird.
-    ansagenVorrangProbe() {
-      // Zustands-/Clip-Probe synchron isolieren. Die echte Queue wird separat
-      // durch "Ansage: priorisiert und unterbricht nicht" geprueft.
-      const queueEcht = ansagenEinreihen, eventDamageEcht = rennEreignisAn.damage;
-      rennEreignisAn.damage = false;
-      ansagenEinreihen = (art, text, key) => {
-        if (!ansageAn[art]) return false;
-        if (art !== 'lap' && playAnsageClip(key || art)) return true;
-        if (!('speechSynthesis' in window)) return false;
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text)); return true;
-      };
-      try {
-
-      const echtHatSpeech = 'speechSynthesis' in window;
-      const echtSpeech = echtHatSpeech ? window.speechSynthesis : undefined;
-      const echtPlayFx = playFx;
-      const echtBuffers = Object.assign({}, voiceBuffers);
-      Object.keys(voiceBuffers).forEach((k) => delete voiceBuffers[k]);
-      voiceBuffers.damage = { de: { markiert: 'damage/de' }, en: { markiert: 'damage/en' } };
-      const abgespielt = [];
-      playFx = (puffer) => { abgespielt.push(puffer && puffer.markiert); return true; };
-      const gesagt = [];
-      const merkLatch = Object.assign({}, ansageLatch);
-      Object.assign(ansageLatch, { damage: false, fuel: false, tyre: false, rain: null, battery: false, batterycrit: false });
-      try {
-        Object.defineProperty(window, 'speechSynthesis', {
-          configurable: true,
-          value: { cancel() {}, speak(u) { gesagt.push(u.text); } },
-        });
-        const fiel = ansagenPruefen({ health: 0.05 });
-        return { fiel, abgespielt, gesagt };
-      } finally {
-        playFx = echtPlayFx;
-        Object.keys(voiceBuffers).forEach((k) => delete voiceBuffers[k]);
-        Object.assign(voiceBuffers, echtBuffers);
-        if (echtHatSpeech) {
-          Object.defineProperty(window, 'speechSynthesis',
-                                { configurable: true, value: echtSpeech });
-        } else {
-          delete window.speechSynthesis;
-        }
+        ansagenEinreihen = einEcht; ansageSofort = sofortEcht; rennEreignisAn.damage = eventDamageEcht;
+        Object.keys(merk).forEach((art) => setzen(art, merk[art]));
         Object.assign(ansageLatch, merkLatch);
+        batteryLatchSet.clear(); batteryKritLatchSet.clear();
+        merkBatt.forEach((c) => batteryLatchSet.add(c)); merkKrit.forEach((c) => batteryKritLatchSet.add(c));
       }
-      } finally { ansagenEinreihen = queueEcht; rennEreignisAn.damage = eventDamageEcht; }
-
     },
     // Die Gaskennlinie als reine Rechnung, siehe gasKennlinie() in 40-physics.js.
     gasKennlinie,
@@ -4143,11 +3961,11 @@
       }
     },
 
-    // ---- KOSTET EIN FEHLER AUCH DIE LINIE? ----------------------------------------
+    // ---- KOSTET EIN FEHLER NUR TEMPO? ---------------------------------------------
     //
-    // Der Verbremser zog bisher nur Tempo ab. Diese Sonde erzwingt einen (Math.random auf
-    // 0, eine enge Kachel voraus) und liest, was ghostSpice() zurueckgibt: Tempofaktor UND
-    // Querausschlag.
+    // Diese Sonde erzwingt einen Verbremser (Math.random auf 0, eine enge Kachel voraus) und
+    // liest, was ghostSpice() zurueckgibt. Seit v2.1.35 ist das nur noch ein Tempofaktor; `quer`
+    // nennt jedes Feld der Rueckgabe, das eine Querlage traegt, ausser dem Angriff (attack).
     fehlerProbe() {
       const merkGarage = garage.splice(0, garage.length);
       const merkTiles = currentTrackTiles;
@@ -4179,7 +3997,7 @@
         eng.key = a.ghost.tileIndex + ':' + eng.dist;
         const spice = ghostSpice(a, eng);
         return { faktor: +(spice.factor || 1).toFixed(4),
-                 fehlerQuer: +(spice.fehlerQuer || 0).toFixed(4),
+                 quer: Object.keys(spice).filter((k) => /quer|seite|versatz/i.test(k) && spice[k]).concat(spice.attack ? ['attack'] : []),
                  engVoraus: { tight: eng.tight, dist: eng.dist },
                  fehlerLaeuft: !!(a.ghost.mistakeUntil
                                   && a.ghost.mistakeUntil > Date.now()) };
@@ -4222,19 +4040,16 @@
       }
     },
 
-    // ---- FAHRERCHARAKTER: GEZOGEN, IN DER SPANNE, UND VERSCHIEDEN -----------------
+    // ---- FAHRERCHARAKTER: JE AUTO FEST, IN DER SPANNE, UND VERSCHIEDEN -------------
     //
-    // Geprueft wird das ZIEHEN, nicht die Wirkung: die Wirkung haengt an fuenf Groessen und
-    // ist in der Kennzahlensonde zu sehen (die Rundenzeit-Spanne im Feld verdoppelt sich).
-    // Hier geht es um die Zusicherungen, die man an einer Zufallszahl ueberhaupt pruefen
-    // kann: liegt sie im dokumentierten Band, und sind die Autos verschieden?
-    //
-    // attrappeGhost() ruft startGhost(), und dort wird gezogen - die Sonde muss also nichts
-    // weiter tun als Autos anzulegen und hinzusehen.
+    // attrappeGhost() ruft startGhost(), und dort traegt charakterZiehen() die Werte des Fahrers
+    // ein (seit v2.1.36 aus dem Typ des Autos, vorher gewuerfelt). Jedes Auto wird zweimal
+    // gestartet: derselbe Name muss denselben Fahrer ergeben.
     charakterProbe(n) {
-      const zahl = Math.max(2, Math.min(8, n || 6));
+      const zahl = Math.max(2, Math.min(8, n || 6)), merk = ghostCfg.fahrer;
       const autos = [];
       try {
+        ghostCfg.fahrer = 2;
         for (let i = 0; i < zahl; i++) autos.push(OMEGA_TEST.attrappeGhost('C' + i));
         const werte = autos.map((c) => c.ghost.charakter);
         const reaktionen = autos.map((c) => c.ghost.startReaktion);
@@ -4245,15 +4060,21 @@
           spanne[f] = w.length ? { min: Math.min.apply(null, w), max: Math.max.apply(null, w),
                                    verschieden: new Set(w).size } : null;
         }
+        const typen = autos.map((c) => kiPerson(c).typ.id);
+        for (let i = 0; i < zahl; i++) autos.push(OMEGA_TEST.attrappeGhost('C' + i));
+        const gleich = autos.slice(zahl).every((c, i) => JSON.stringify(c.ghost.charakter) === JSON.stringify(werte[i]));
+        ghostCfg.fahrer = 0;
+        const aus = OMEGA_TEST.attrappeGhost('C0'); autos.push(aus);
         return {
           autos: zahl,
-          spanne,
+          spanne, typen, gleich, neutral: JSON.stringify(aus.ghost.charakter) === JSON.stringify(CHARAKTER_EINS),
           pitVersatz: werte.map((x) => x && x.pitVersatz),
           reaktionMin: Math.min.apply(null, reaktionen),
           reaktionMax: Math.max.apply(null, reaktionen),
           reaktionVerschieden: new Set(reaktionen).size,
         };
       } finally {
+        ghostCfg.fahrer = merk;
         for (const c of autos) stopGhost(c);
       }
     },
@@ -7137,7 +6958,7 @@
     // Ueberfahrt auf der Bahn nimmt. Ein Prueflauf, der speakLap() direkt riefe, prueefte
     // die Stimme und nicht die Bedingung, an der es lag.
     //
-    // Die Stimme wird durch eine Attrappe ersetzt (wie in ansagenFolge) und Date.now()
+    // Statt zu sprechen wird der Satz festgehalten (wie in ansagenFolge) und Date.now()
     // gefaelscht, damit die Rundenzeiten genau die bestellten sind und nicht die
     // Ausfuehrungsdauer dieses Prueflaufs.
     freieRundeProbe(o) {
@@ -7146,18 +6967,13 @@
                      dlt: dashLapTimes.slice(), form: raceFormationLap,
                      sc: sectorCount, ss: sectorStart };
       const echteNow = Date.now;
-      const echteStimme = window.speechSynthesis;
+      const einEcht = ansagenEinreihen, sofortEcht = ansageSofort;
       const gesagt = [];
       let uhr = echteNow.call(Date);
       try {
         // v1.3.39: eigeneStimme - der Aufrufer hat schon eine Attrappe eingesetzt (die
         // Warteschlange spricht erst nach dieser Probe) und raeumt sie selbst ab.
-        if (!opt.eigeneStimme) {
-          Object.defineProperty(window, 'speechSynthesis', {
-            configurable: true,
-            value: { cancel() {}, speak(u) { gesagt.push(u.text); } },
-          });
-        }
+        if (!opt.eigeneStimme) ansagenEinreihen = ansageSofort = (art, text) => { gesagt.push(text); return true; };
         Date.now = () => uhr;
         // KEIN Rennen - genau die Lage, in der bisher nichts gesagt wurde.
         raceState = opt.raceState || 'idle';
@@ -7181,11 +6997,7 @@
         return { folge, gesagt, runden: dashLapTimes.slice() };
       } finally {
         Date.now = echteNow;
-        if (opt.eigeneStimme) { /* der Aufrufer stellt die Stimme zurueck */ }
-        else if (echteStimme) {
-          Object.defineProperty(window, 'speechSynthesis',
-                                { configurable: true, value: echteStimme });
-        } else { delete window.speechSynthesis; }
+        ansagenEinreihen = einEcht; ansageSofort = sofortEcht;
         raceState = merk.rs; raceLapStart = merk.rls; raceFormationLap = merk.form;
         dashLapStart = merk.dls;
         dashLapTimes.length = 0;

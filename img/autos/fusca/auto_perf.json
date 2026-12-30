@@ -1,8 +1,8 @@
 {
  "lod": "Performance-Fassung: 191861 statt 339702 Dreiecke (Karosserie per Vertex-Clustering 0,3 mm; Quadrik zerreisst die duenne Schale)",
- "ecken": 94773,
- "indizes": 575583,
- "indexAb": 1326822,
+ "ecken": 98053,
+ "indizes": 590367,
+ "indexAb": 1372742,
  "teile": [
   {
    "name": "Karosserie",
@@ -139,46 +139,94 @@
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
+   "achse": "vorn",
    "ecke0": 88659,
    "ecken": 1800,
    "index0": 538683,
-   "indizes": 10800,
-   "achse": "vorn"
+   "indizes": 10800
   },
   {
    "name": "Felge vorn",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
+   "achse": "vorn",
    "ecke0": 90459,
    "ecken": 1782,
    "index0": 549483,
-   "indizes": 10800,
-   "achse": "vorn"
+   "indizes": 10800
   },
   {
    "name": "Reifen hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_reifen.png",
+   "achse": "hinten",
    "ecke0": 92241,
    "ecken": 750,
    "index0": 560283,
-   "indizes": 4500,
-   "achse": "hinten"
+   "indizes": 4500
   },
   {
    "name": "Felge hinten",
    "rolle": "rad",
    "gruppe": "rad",
    "tex": "fusca_felge.png",
+   "achse": "hinten",
    "ecke0": 92991,
    "ecken": 1782,
    "index0": 564783,
-   "indizes": 10800,
-   "achse": "hinten"
+   "indizes": 10800
+  },
+  {
+   "name": "CHROME_WISCHER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 94773,
+   "index0": 575583,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 95513,
+   "index0": 578895,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
+  },
+  {
+   "name": "CHROME_WISCHER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 96413,
+   "index0": 582975,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 97153,
+   "index0": 586287,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
   }
  ],
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Lenkrad",
+  "Innenraum",
+  "Kasten Kofferraum",
+  "Außenspiegel"
+ ],
+ "name": "Hansa 1500 S",
  "format": "k16",
  "quant": {
   "pos": [
@@ -196,11 +244,141 @@
    1.5259254737998596e-05
   ]
  },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Lenkrad",
-  "Innenraum",
-  "Kasten Kofferraum",
-  "Außenspiegel"
- ]
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.5119,
+  "glasY": [
+   1.227655,
+   -1.401651,
+   -1.377741,
+   -0.073221,
+   -0.176713,
+   -0.06288
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3372,
+     0.9906,
+     0.6461
+    ],
+    "gelenk": [
+     0.1737,
+     1.05,
+     0.6421
+    ],
+    "unten": [
+     0.3226,
+     1.0276,
+     0.6348
+    ],
+    "oben": [
+     0.0239,
+     1.0538,
+     0.6257
+    ],
+    "achse": [
+     0.0258,
+     0.4932,
+     0.8695
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3226,
+      1.0276,
+      0.6348
+     ],
+     [
+      0.2481,
+      1.036,
+      0.6326
+     ],
+     [
+      0.1735,
+      1.0431,
+      0.6303
+     ],
+     [
+      0.0987,
+      1.049,
+      0.628
+     ],
+     [
+      0.0239,
+      1.0538,
+      0.6257
+     ]
+    ],
+    "arm": "CHROME_WISCHER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.013,
+     0.9954,
+     0.6501
+    ],
+    "gelenk": [
+     -0.1615,
+     1.0528,
+     0.6407
+    ],
+    "unten": [
+     -0.0277,
+     1.0291,
+     0.64
+    ],
+    "oben": [
+     -0.2952,
+     1.059,
+     0.6177
+    ],
+    "achse": [
+     -0.0092,
+     0.4948,
+     0.869
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0277,
+      1.0291,
+      0.64
+     ],
+     [
+      -0.0944,
+      1.038,
+      0.6344
+     ],
+     [
+      -0.1613,
+      1.0459,
+      0.6289
+     ],
+     [
+      -0.2282,
+      1.053,
+      0.6233
+     ],
+     [
+      -0.2952,
+      1.059,
+      0.6177
+     ]
+    ],
+    "arm": "CHROME_WISCHER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ }
 }

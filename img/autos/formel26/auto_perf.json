@@ -1,8 +1,7 @@
 {
- "lod": "Blender Performance-Fassung: 26998 statt 100126 Dreiecke (Weighted Normals + UV-Decimate, k16)",
- "ecken": 26349,
- "indizes": 80994,
- "indexAb": 368886,
+ "ecken": 39654,
+ "indizes": 124002,
+ "indexAb": 555156,
  "teile": [
   {
    "name": "F1_Lack",
@@ -10,29 +9,29 @@
    "gruppe": "auto",
    "tex": "formel26_lack.jpg",
    "ecke0": 0,
-   "ecken": 17023,
+   "ecken": 19246,
    "index0": 0,
-   "indizes": 42132
+   "indizes": 53160
   },
   {
    "name": "F1_Lack",
    "rolle": "karosserie",
    "gruppe": "auto",
    "tex": "formel26_lack.jpg",
-   "ecke0": 17023,
-   "ecken": 6051,
-   "index0": 42132,
-   "indizes": 21180
+   "ecke0": 19246,
+   "ecken": 7174,
+   "index0": 53160,
+   "indizes": 26973
   },
   {
    "name": "F1_Carbon",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "formel26_carbon.jpg",
-   "ecke0": 23074,
-   "ecken": 1965,
-   "index0": 63312,
-   "indizes": 11973
+   "ecke0": 26420,
+   "ecken": 9031,
+   "index0": 80133,
+   "indizes": 21093
   },
   {
    "name": "Radabdeckung hinten",
@@ -40,10 +39,10 @@
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
    "achse": "hinten",
-   "ecke0": 25039,
-   "ecken": 139,
-   "index0": 75285,
-   "indizes": 423
+   "ecke0": 35451,
+   "ecken": 365,
+   "index0": 101226,
+   "indizes": 1704
   },
   {
    "name": "Reifen hinten",
@@ -51,10 +50,10 @@
    "gruppe": "rad",
    "tex": "formel26_reifen.jpg",
    "achse": "hinten",
-   "ecke0": 25178,
-   "ecken": 523,
-   "index0": 75708,
-   "indizes": 2202
+   "ecke0": 35816,
+   "ecken": 1625,
+   "index0": 102930,
+   "indizes": 8808
   },
   {
    "name": "Radabdeckung vorn",
@@ -62,10 +61,10 @@
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
    "achse": "vorn",
-   "ecke0": 25701,
-   "ecken": 106,
-   "index0": 77910,
-   "indizes": 426
+   "ecke0": 37441,
+   "ecken": 328,
+   "index0": 111738,
+   "indizes": 1710
   },
   {
    "name": "Radabdeckung vorn",
@@ -73,10 +72,10 @@
    "gruppe": "rad",
    "tex": "formel26_felge.jpg",
    "achse": "vorn",
-   "ecke0": 25807,
-   "ecken": 144,
-   "index0": 78336,
-   "indizes": 420
+   "ecke0": 37769,
+   "ecken": 368,
+   "index0": 113448,
+   "indizes": 1704
   },
   {
    "name": "Reifen vorn",
@@ -84,37 +83,74 @@
    "gruppe": "rad",
    "tex": "formel26_reifen.jpg",
    "achse": "vorn",
-   "ecke0": 25951,
-   "ecken": 390,
-   "index0": 78756,
-   "indizes": 2202
+   "ecke0": 38137,
+   "ecken": 1509,
+   "index0": 115152,
+   "indizes": 8814
   },
   {
    "name": "Regenleuchte",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "formel26_regenlicht.jpg",
-   "ecke0": 26341,
+   "ecke0": 39646,
    "ecken": 8,
-   "index0": 80958,
+   "index0": 123966,
    "indizes": 36
   }
  ],
+ "name": "Formel 2026",
+ "livree": {
+  "paint": "formel26_lack.jpg",
+  "neutral": "formel26_lack_neutral.jpg",
+  "list": [
+   {
+    "id": "papaya",
+    "name": "Papaya / Blau",
+    "tex": "formel26_livree_papaya.jpg",
+    "vorschau": "vorschau_papaya.webp"
+   },
+   {
+    "id": "rosso",
+    "name": "Rot / Weiß",
+    "tex": "formel26_livree_rosso.jpg",
+    "vorschau": "vorschau_rosso.webp"
+   },
+   {
+    "id": "silber",
+    "name": "Silber / Türkis",
+    "tex": "formel26_livree_silber.jpg",
+    "vorschau": "vorschau_silber.webp"
+   }
+  ]
+ },
+ "haube": {
+  "vor": -0.3,
+  "hoch": 1.24
+ },
+ "vr_eye": [
+  0.0,
+  0.766,
+  -0.085
+ ],
+ "cockpitFov": 70,
+ "cockpitNeig": 3.2,
+ "lod": "Performance-Fassung: 41334 statt 100126 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)",
  "format": "k16",
  "quant": {
   "pos": [
-   -0.005812287330627441,
-   0.30999478697776794,
-   -0.010692358016967773,
-   2.8963457091187092e-05,
-   2.4757191307337265e-05,
-   8.496247289032831e-05
+   -0.0025829076766967773,
+   0.31187140941619873,
+   -0.005216360092163086,
+   2.886490123761702e-05,
+   2.4701658594607215e-05,
+   8.5129592184887e-05
   ],
   "uv": [
-   0.4993378196142082,
-   0.4889167845249176,
-   1.5239047956424823e-05,
-   1.4921018797677441e-05
+   0.4993378520011902,
+   0.4889255748199103,
+   1.5239046968022407e-05,
+   1.492127987304708e-05
   ]
  }
 }

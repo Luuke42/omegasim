@@ -1,8 +1,8 @@
 {
  "lod": "Performance-Fassung: 72647 statt 1666183 Dreiecke (tools/modell_klein.py, Quadrik)",
- "ecken": 47297,
- "indizes": 217941,
- "indexAb": 662158,
+ "ecken": 50577,
+ "indizes": 232725,
+ "indexAb": 708078,
  "teile": [
   {
    "name": "Karosserie",
@@ -167,16 +167,62 @@
    "ecken": 1569,
    "index0": 213441,
    "indizes": 4500
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 47297,
+   "index0": 217941,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 48037,
+   "index0": 221253,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 48937,
+   "index0": 225333,
+   "indizes": 3312,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 740
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "ecke0": 49677,
+   "index0": 228645,
+   "indizes": 4080,
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "ecken": 900
   }
  ],
+ "cockpitAusblenden": [
+  "Fahrer",
+  "Armaturenbrett",
+  "Innenraum"
+ ],
+ "name": "Hansa T3 Bus",
  "format": "k16",
  "quant": {
   "pos": [
    0.002029716968536377,
-   0.6297599971294403,
+   0.6305240988731384,
    -0.2971777319908142,
    3.566862400513738e-05,
-   3.453962923016689e-05,
+   3.451630998386122e-05,
    6.32626513309626e-05
   ],
   "uv": [
@@ -186,9 +232,141 @@
    1.5259254737998596e-05
   ]
  },
- "cockpitAusblenden": [
-  "Fahrer",
-  "Armaturenbrett",
-  "Innenraum"
- ]
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.812,
+  "glasY": [
+   1.406695,
+   -0.667934,
+   0.317302,
+   -0.165917,
+   0.147721,
+   0.018298
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3687,
+     1.2342,
+     1.0649
+    ],
+    "gelenk": [
+     0.1484,
+     1.2785,
+     1.0535
+    ],
+    "unten": [
+     0.3493,
+     1.2586,
+     1.037
+    ],
+    "oben": [
+     -0.0535,
+     1.2636,
+     1.0574
+    ],
+    "achse": [
+     0.0556,
+     0.8922,
+     0.4481
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3493,
+      1.2586,
+      1.037
+     ],
+     [
+      0.2487,
+      1.2637,
+      1.0421
+     ],
+     [
+      0.1479,
+      1.2663,
+      1.0472
+     ],
+     [
+      0.0472,
+      1.2663,
+      1.0523
+     ],
+     [
+      -0.0535,
+      1.2636,
+      1.0574
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0142,
+     1.2494,
+     1.0688
+    ],
+    "gelenk": [
+     -0.2119,
+     1.2933,
+     1.0194
+    ],
+    "unten": [
+     -0.0321,
+     1.2723,
+     1.041
+    ],
+    "oben": [
+     -0.3906,
+     1.2817,
+     0.9849
+    ],
+    "achse": [
+     -0.029,
+     0.8868,
+     0.4613
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0321,
+      1.2723,
+      1.041
+     ],
+     [
+      -0.1216,
+      1.2778,
+      1.027
+     ],
+     [
+      -0.2112,
+      1.2813,
+      1.013
+     ],
+     [
+      -0.3009,
+      1.2826,
+      0.9989
+     ],
+     [
+      -0.3906,
+      1.2817,
+      0.9849
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ }
 }

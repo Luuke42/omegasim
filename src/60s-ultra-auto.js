@@ -11,38 +11,19 @@
     if (vfU3Leicht()) return vfU3AutoProgL(gl);   // 60v-leichte-werkstoffe.js
     const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod'), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')';
     gl.getExtension('OES_standard_derivatives');
-    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp;'
-      + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.055, 1.0)).xyz * 0.5 + 0.5; }';
-    const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; uniform vec3 auge; uniform float objId_;'
+    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; varying vec3 vln;'
+      + 'void main(){ vec4 q = w * vec4(p, 1.0); gl_Position = m * q; vuv = uv; vn = nm * n; vw = q.xyz; vlp = p; vln = n; vec3 g = vn * inversesqrt(dot(vn, vn) + 1e-12); vsp = (schM * vec4(q.xyz + g * 0.055, 1.0)).xyz * 0.5 + 0.5; }';
+    const fs = 'varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; varying vec3 vln; uniform vec3 auge; uniform float objId_;'
       + vfU3Glsl(gl) + vfU3StrahlGlsl() + vfU3SchattenGlsl(!!lod, gl) + vfU3KarteGlsl() + VF_U3_GLANZ_GLSL
       + 'uniform sampler2D tx; uniform sampler2D rausch; uniform samplerCube umw; uniform float umwAn; uniform float umwHdr; uniform float umwPref;'
       + 'uniform vec3 tint; uniform float emis; uniform float alpha; uniform float am; uniform float licht; uniform float klar; uniform float glas; uniform float lack; uniform float dreck; uniform float nass; uniform float haubeNah; uniform float bodenY; uniform vec3 bodF; uniform vec4 uVrCut; uniform float spbPass;'
-      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut;'
+      + 'uniform sampler2D ckNm; uniform float ckNmAn; uniform float ckPass; uniform float uInnenPass; uniform sampler2D pbrOrm; uniform float pbrOrmAn; uniform sampler2D brdfLut; uniform float brdfAn; uniform float uZeit; uniform float uTempo; uniform vec2 uRegenOff; uniform vec2 uRegenVel; uniform float uBremsGlut; uniform vec4 uWischer; uniform vec4 uWischerGeo; uniform vec4 uWischerGeo2; uniform vec4 uWischerB; uniform vec4 uWischerGeo2B;'
       // Spiegelbild der Umgebung: v2.1.12 nutzt 256-px HDR Split-Sum GGX-Prefilter (umwPref/umwHdr) oder klassischen Mip-Rueckfall.
       + 'vec3 umgeb(vec3 r, float ra){ if (umwAn < 0.5) return mix(horF, himF, clamp(r.y * 1.4, 0.0, 1.0)); float lv = umwPref > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : max(0.0, log2(ra * ra * 300.0));'
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, max(0.0, lv - 1.0)).rgb;')
       + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, umwHdr > 0.5 ? 0.86 : 0.72); }'
-      // v2.1.12: Physikalische Regentropfen mit G-Kraeften (Bremsen, Gas, Kurven-Querbeschleunigung) & Fahrt-/Seitenwind (kontinuierlich integriert).
-      + 'vec2 rH2(vec2 p){ vec2 q = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(q) * 43758.5453); }'
-      + 'vec3 regenTropfen(vec3 lp, vec3 N, float t, vec2 rOff, vec2 rVel){ bool seite = abs(N.x) > 0.72;'
-      + ' vec2 uv = seite ? vec2(lp.y, lp.z) : vec2(lp.x, lp.z - lp.y * 0.52);'
-      + ' vec2 off = seite ? vec2(-t * 0.24, rOff.y) : rOff; vec2 vel = seite ? vec2(-0.24, rVel.y) : rVel;'
-      + ' float spd = length(vel); vec2 dir = spd > 0.08 ? (vel / spd) : vec2(0.0, -1.0), perp = vec2(-dir.y, dir.x);'
-      // Schicht 1 & 3: Haftende Mikro-Tropfen (wandern langsam durch Oberflaechenspannung in Richtung Kraft/Wind).
-      + ' vec2 g1 = (uv - off * 0.16) * 54.0, id1 = floor(g1), f1 = fract(g1) - 0.5, rn1 = rH2(id1), c1 = (rn1 - 0.5) * 0.58; float r1 = 0.09 + 0.11 * fract(rn1.x * 17.3);'
-      + ' float ph1 = fract(t * (0.16 + 0.13 * rn1.y) + rn1.x * 6.0), vis1 = smoothstep(0.0, 0.10, ph1) * (1.0 - smoothstep(0.76, 1.0, ph1));'
-      + ' vec2 d1 = f1 - c1; float m1 = smoothstep(r1 * r1, r1 * r1 * 0.12, dot(d1, d1)) * vis1; vec2 n1 = (d1 / max(r1, 0.04)) * m1;'
-      + ' vec2 g3 = (uv - off * 0.08) * 92.0 + 3.7, id3 = floor(g3), f3 = fract(g3) - 0.5, rn3 = rH2(id3), c3 = (rn3 - 0.5) * 0.55; float r3 = 0.08 + 0.09 * rn3.y;'
-      + ' vec2 d3 = f3 - c3; float m3 = smoothstep(r3 * r3, r3 * r3 * 0.15, dot(d3, d3)) * step(0.45, rn3.x); vec2 n3 = (d3 / max(r3, 0.04)) * m3;'
-      // Schicht 2: Laufende Tropfen & Schlieren exakt entlang des resultierenden G-Kraft- + Windvektors (perp/dir).
-      + ' vec2 fp = vec2(dot(uv, perp), dot(uv, dir) - dot(off, dir));'
-      + ' float stretch = mix(22.0, 11.5, clamp(spd * 0.22, 0.0, 1.0)); vec2 g2 = vec2(fp.x * 38.0, fp.y * stretch);'
-      + ' float cr = fract(sin(floor(g2.x) * 91.7) * 43758.5453); g2.y += cr * 11.3; vec2 id2 = floor(g2), f2 = fract(g2) - 0.5;'
-      + ' float wig = sin(fp.y * 36.0 + cr * 6.283) * (0.13 / (1.0 + spd * 0.25)), on2 = step(0.34, rH2(id2).x);'
-      + ' vec2 dh = vec2((f2.x - wig) * 1.25, (f2.y - 0.24) * 2.4); float m2 = smoothstep(0.14, 0.015, dot(dh, dh)) * on2;'
-      + ' float tr = smoothstep(0.068, 0.0, abs(f2.x - wig)) * smoothstep(0.24, -0.04, f2.y) * smoothstep(-0.46, 0.16, f2.y) * smoothstep(0.35, 3.2, spd) * 0.62 * on2;'
-      + ' vec2 n2 = (perp * dh.x + dir * dh.y) * (m2 * 1.35);'
-      + ' return vec3(n1 * 0.72 + n3 * 0.45 + n2, clamp(m1 * 0.85 + m3 * 0.55 + m2 + tr, 0.0, 1.0)); }'
+      // v2.1.27: Fotorealistische 3D-Scheiben-Regentropfen (regenTropfen), Wischbogen-Maske & Lack-Tropfen (60w-wischer.js).
+      + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       // Lichtpunkte, Flecken und Ausgeblendetes (licht 0): eigenes Licht, ohne Beleuchtung.
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), a); return; }'
@@ -65,10 +46,17 @@
       // Staubfilm auf waagerechten Flaechen, Dreck unten, Naesse glatt + animierte Regentropfen.
       + ' float st = clamp(N.y, 0.0, 1.0) * smoothstep(0.48, 0.80, r1.r * 0.6 + r2.b * 0.4) * (1.0 - opak) * 0.05 * (1.0 - 0.65 * haubeNah) * (1.0 - nass); al = mix(al, vec3(0.40, 0.37, 0.32), st); ra += st * 0.6;'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vlp.y)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.11), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
-      + ' float dropMask = 0.0; float dropRim = 0.0;'
-      + ' if (nass > 0.04 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5) { float istGl = step(0.05, glas), flW = max(istGl, lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
-      + '  if (flW * dFade > 0.02) { vec3 dr = regenTropfen(vlp, N, uZeit, uRegenOff, uRegenVel); vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); vec3 Tr = normalize(cross(upR, N)), Br = cross(N, Tr);'
-      + '   float dSt = (istGl > 0.5 ? 0.30 : 0.14) * nass * flW * dFade; N = normalize(N + (Tr * dr.x + Br * dr.y) * dSt); dropMask = dr.z * nass * flW * dFade; dropRim = clamp(length(dr.xy), 0.0, 1.0) * nass * flW * dFade; ra = mix(ra, 0.018, dropMask * 0.85); } }'
+      + ' float dropMask = 0.0; float dropRim = 0.0; float dropWet = 0.0; vec2 dropN = vec2(0.0); vec3 dropTr = vec3(1.0, 0.0, 0.0); vec3 dropBr = vec3(0.0, 1.0, 0.0);'
+      // v2.1.30: Schwarz ueberklebte Scheibenteile (dunkler Frit / opaker Sonnenblendstreifen in der Glastextur) zeigen von innen keine Regentropfen!
+      + ' float klebeFolie = (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) ? (1.0 - smoothstep(0.045, 0.085, max(t.r, max(t.g, t.b)))) * smoothstep(0.72, 0.88, t.a) : 0.0;'
+      + ' if (nass > 0.02 && ckPass < 0.5 && opak < 0.5 && spbPass < 0.5 && klebeFolie < 0.98) { float istGl = step(0.05, glas), flW = max(istGl * (1.0 - klebeFolie), lk * (1.0 - gum) * smoothstep(0.14, 0.45, N.y)); float dFade = 1.0 - smoothstep(16.0, 44.0, w);'
+      + '  if (flW * dFade > 0.02) {'
+      + '   vec4 wm = istGl > 0.5 ? wischMaske(vlp, vln, uWischer, uWischerGeo, uWischerGeo2, uWischerB, uWischerGeo2B, nass) : vec4(1.0, 0.0, 0.0, 0.0);'
+      + '   vec4 dr = regenGlasOptik(vlp, vln, uZeit, uRegenOff, uRegenVel, wm.x, wm.y, wm.z, nass, uWischerGeo);'
+      + '   vec3 upR = abs(N.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0); dropTr = normalize(cross(upR, N)); dropBr = cross(N, dropTr);'
+      + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
+      + '   dropN = dr.xy * nass * flW * dFade; dropMask = dr.z * nass * flW * dFade; dropRim = dr.w * nass * flW * dFade;'
+      + '   dropWet = clamp(wm.x * nass + wm.y * 0.7 + wm.z * 0.45, 0.0, 1.0) * istGl * (1.0 - klebeFolie) * dFade; ra = mix(ra, 0.015, dropMask * 0.90); } }'
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = nl > 0.0 ? k.r * (1.0 - autoSchatten(vsp)) : 0.0;'
       // v2.1.12: Analytische 3D-Kabinen-AO im VR-Cockpit (Fussraum, Unter-Armaturenbrett, Schweller, Dachhimmel).
       + ' float ckDeck = ckPass > 0.5 ? smoothstep(-0.20, -0.68, N.y) : 0.0; float ckAo = 1.0;'
@@ -104,8 +92,30 @@
       + '   vec3 Nf = normalize(N + (fl1.rgb - 0.5) * 0.14 + (fl2.rgb - 0.5) * 0.10); float flG = pow(max(dot(Nf, H), 0.0), 42.0) * smoothstep(0.52, 0.88, fl1.a * 0.55 + fl2.r * 0.45);'
       + '   baseSp += sonF * (nl * so * flG * (0.30 + 1.40 * max(met, 0.16)) * flFade) * mix(al * 1.35 + 0.10, vec3(1.0), 0.36); } }'
       + ' vec3 c = (di + baseSp) * (1.0 - clamp(ccEnvF * 0.85, 0.0, 0.72)) + ccSp;'
-      // Glas ueber Lampen und getoente Scheiben: VOR Emission berechnen, damit Lampenglas-Emission nicht ueberschrieben wird!
-      + ' if (glas > 0.0 && opak < 0.5) { float glF = clamp(max(envF.r, 0.04) * 1.15 + dropRim * 0.16, 0.0, 1.0); a = mix(a, 1.0, glF); if (glas > 0.5) c = al * 0.32 * himmel + baseSp + (horF * 0.48 + himF * 0.52 + sonF * 0.22) * (dropRim * 0.55); }'
+      // Fotorealistisches Glas + kristallklare lichtbrechende 3D-Regentropfen (IOR 1.333 Wasserlinse!) in Aussen- UND Cockpit-Ansicht!
+      + ' if (glas > 0.0 && opak < 0.5) {'
+      + '  float glF = clamp(max(envF.r, 0.04) * 1.15, 0.0, 1.0);'
+      + '  if (dropMask > 0.01 || dropWet > 0.08) {'
+      + '   vec3 refrD = normalize(-V + (dropTr * dropN.x + dropBr * dropN.y) * 1.12);'
+      + '   vec3 refrCol = umgeb(refrD, 0.04);'
+      + '   vec3 skyBright = horF * 0.85 + himF * 0.62;'
+      // Kristallklare Wasserlinse: transparente Tropfenmitte, feine dunkle Totalreflexions-Sichel NUR am Rand, leuchtende Kaustik unten & Nadelstich-Glanz!
+      + '   float tirEdge = dropRim * (0.48 + 0.52 * smoothstep(-0.20, 0.55, dropN.y));'
+      + '   float caustic = smoothstep(0.04, 0.70, -dropN.y) * dropMask;'
+      + '   float glitz = exp(-dot(dropN - vec2(-0.18, -0.36), dropN - vec2(-0.18, -0.36)) * 26.0) * dropMask;'
+      + '   vec3 dropCol = mix(refrCol * 1.25 + skyBright * 0.36, skyBright * 0.14, clamp(tirEdge * 1.15, 0.0, 0.88));'
+      + '   vec3 specDot = (himF * 1.05 + horF * 0.95 + sonF * (0.60 * so + 0.25)) * (glitz * 2.15 + caustic * 0.72);'
+      + '   vec3 mistCol = skyBright * 0.94 + vec3(0.035, 0.042, 0.052);'
+      + '   float innenBoost = uInnenPass > 0.5 ? 1.18 : 0.86;'
+      + '   float mistA = smoothstep(0.25, 0.95, dropWet) * (uInnenPass > 0.5 ? 0.045 : 0.055);'
+      + '   float beadA = clamp((dropRim * 0.52 + glitz * 0.65 + caustic * 0.25 + dropMask * 0.11) * innenBoost, 0.0, 0.68);'
+      + '   vec3 wetC = mix(mistCol, dropCol + specDot, clamp(beadA * 1.85, 0.0, 1.0));'
+      + '   float baseA = uInnenPass > 0.5 ? min(a, 0.035) : mix(a, 1.0, glF);'
+      + '   c = mix(glas > 0.5 ? (al * 0.30 * himmel + baseSp) : (al * 0.16 * himmel + baseSp * 0.60), wetC + baseSp * 0.38, clamp(beadA + mistA, 0.0, 0.95));'
+      + '   a = clamp(baseA + beadA * 0.82 + mistA * 0.96, 0.0, 0.78);'
+      + '  } else {'
+      + '   a = uInnenPass > 0.5 ? min(a, 0.03) : mix(a, 1.0, glF); if (glas > 0.5) c = al * 0.30 * himmel + baseSp;'
+      + '  } }'
       // v2.1.12: Gluehende Bremsscheiben (Schwarzkoerper-Temperaturrampe 240..900 C, dunkle Kuehlschlitze bleiben sichtbar, HDR-Bloom).
       + ' if (uBremsGlut > 0.005) { float bg = clamp(uBremsGlut, 0.0, 1.35), rr = length(vlp.yz), rg = smoothstep(0.152, 0.185, rr) * (1.0 - smoothstep(0.266, 0.280, rr)) * (0.84 + 0.16 * sin(rr * 170.0)) * (0.35 + 0.85 * clamp(tb.r * 1.6, 0.0, 1.0));'
       + '  vec3 bc = mix(vec3(0.75, 0.015, 0.002), vec3(2.2, 0.16, 0.008), smoothstep(0.0, 0.45, bg)); bc = mix(bc, vec3(5.0, 0.92, 0.045), smoothstep(0.40, 0.85, bg)); bc = mix(bc, vec3(8.5, 2.75, 0.30), smoothstep(0.82, 1.25, bg)); c += bc * (bg * bg * 0.92 * rg); }'
@@ -180,6 +190,14 @@
       const fl = vfRegenTropfenFluss();
       if (u.uRegenOff) gl.uniform2f(u.uRegenOff, fl.ox, fl.oz);
       if (u.uRegenVel) gl.uniform2f(u.uRegenVel, fl.vx, fl.vz);
+    }
+    if (u.uWischer && typeof vfWischerShaderDaten === 'function') {
+      const wd = vfWischerShaderDaten(VF.modell);
+      gl.uniform4f(u.uWischer, wd.w[0], wd.w[1], wd.w[2], wd.w[3]);
+      if (u.uWischerGeo) gl.uniform4f(u.uWischerGeo, wd.g1[0], wd.g1[1], wd.g1[2], wd.g1[3]);
+      if (u.uWischerGeo2) gl.uniform4f(u.uWischerGeo2, wd.g2[0], wd.g2[1], wd.g2[2], wd.g2[3]);
+      if (u.uWischerB) gl.uniform4f(u.uWischerB, wd.wB[0], wd.wB[1], wd.wB[2], wd.wB[3]);
+      if (u.uWischerGeo2B) gl.uniform4f(u.uWischerGeo2B, wd.g2B[0], wd.g2B[1], wd.g2B[2], wd.g2B[3]);
     }
     if (u.uBremsGlut) gl.uniform1f(u.uBremsGlut, 0);
     gl.activeTexture(gl.TEXTURE0);

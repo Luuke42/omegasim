@@ -44,6 +44,21 @@ function kopfErgaenzen(sh, kopf) {
   const ist = n ? sh.getRange(1, 1, 1, n).getValues()[0].map((x) => String(x)) : [];
   kopf.forEach((name, i) => { if (ist[i] !== name && ist.indexOf(name) < 0) sh.getRange(1, i + 1).setValue(name); });
 }
+// v2.1.39: Zeitstempel je Tag anonymisieren (nur Kalendertag YYYY-MM-DD in UTC, keine Uhrzeit).
+function tagAnonym(wert) {
+  if (typeof wert === 'string') {
+    const m = wert.trim().match(/^(\d{4}-\d{2}-\d{2})/);
+    if (m) return m[1];
+  }
+  const d = wert instanceof Date ? wert : new Date(wert === undefined || wert === null || wert === '' ? Date.now() : wert);
+  if (!isFinite(d.getTime())) return new Date().toISOString().slice(0, 10);
+  return d.toISOString().slice(0, 10);
+}
+function tagAnonymMs(wert) {
+  const iso = tagAnonym(wert);
+  const p = iso.split('-').map(Number);
+  return Date.UTC(p[0], p[1] - 1, p[2]);
+}
 function virtuellAngabe(d) { return d && d.fahrt === 'virtuell' ? 'virtuell' : ''; }
 // id -> Runden im Rennen und Mindestrundenzeit in ms. Die App rechnet Streckenlaenge geteilt
 // durch 2,5 m/s - rund 50 % ueber dem gemessenen Hoechsttempo der Autos (1,64 m/s) - und
@@ -179,7 +194,7 @@ function zeileZuEintrag(sp, z) {
   let runden = 0, rundenMs = [];
   try { rundenMs = JSON.parse(zelle(sp, z, 'runden_ms') || '[]'); runden = Array.isArray(rundenMs) ? rundenMs.length : 0; }
   catch (e) { rundenMs = []; }
-  return { zeitpunkt: zelle(sp, z, 'zeitpunkt'), zeit_ms: zelleZahl(sp, z, 'zeit_ms'),
+  return { zeitpunkt: tagAnonym(zelle(sp, z, 'zeitpunkt')), zeit_ms: zelleZahl(sp, z, 'zeit_ms'),
     auto: zelle(sp, z, 'auto'), fahrer: zelle(sp, z, 'fahrer'), geraet: zelle(sp, z, 'geraet'),
     runden: runden, runden_ms: rundenMs };
 }
@@ -205,7 +220,7 @@ function blattMit(name, kopf) {
 }
 function communityStrecken() {
   return blattMit(C_BLATT, C_KOPF).getDataRange().getValues().slice(1)
-    .map((z) => ({ zeitpunkt: z[0], id: String(z[1]), code: String(z[2]), name: String(z[3]),
+    .map((z) => ({ zeitpunkt: tagAnonym(z[0]), id: String(z[1]), code: String(z[2]), name: String(z[3]),
                    preset: C_PRESETS.indexOf(String(z[5] || '')) >= 0 ? String(z[5]) : 'pro' }))
     .filter((t) => t.id && t.code);
 }
@@ -225,7 +240,7 @@ function communityPost(d) {
       const sh = blattMit(C_BLATT, C_KOPF);
       if (sh.getRange(1, 6).getValue() !== 'preset') sh.getRange(1, 6).setValue('preset');
       const preset = C_PRESETS.indexOf(String(d.preset || '')) >= 0 ? String(d.preset) : 'pro';
-      sh.appendRow([new Date(), id, code, textSicher(d.name || ('Strecke ' + id), 32),
+      sh.appendRow([tagAnonym(), id, code, textSicher(d.name || ('Strecke ' + id), 32),
         textSicher(d.geraet, 40), preset]);
       return { ok: true, id: id };
     }
@@ -237,7 +252,7 @@ function communityPost(d) {
       const runden = Array.isArray(d.runden_ms) ? d.runden_ms.map(Number).filter((x) => isFinite(x)) : [];
       const czb = blattMit(CZ_BLATT, CZ_KOPF);
       kopfErgaenzen(czb, CZ_KOPF);
-      czb.appendRow([new Date(), id, Math.round(z), textSicher(d.fahrer, 16),
+      czb.appendRow([tagAnonym(), id, Math.round(z), textSicher(d.fahrer, 16),
         textSicher(d.geraet, 40), runden.length ? JSON.stringify(runden) : '', virtuellAngabe(d),
         virtuellAngabe(d) ? textSicher(d.fahrgefuehl, 20) : '']);
       // v1.0.21: Spur der schnellsten Runde (die App schickt nur gewertete Runden).
@@ -258,7 +273,7 @@ function communityGet() {
     const id = String(z[1]) + (z[6] === 'virtuell' ? '|v' : '');
     let rundenMs = [];
     try { rundenMs = JSON.parse(z[5] || '[]'); } catch (e) { rundenMs = []; }
-    (zeiten[id] = zeiten[id] || []).push({ zeitpunkt: z[0], zeit_ms: Number(z[2]), fahrer: z[3], geraet: z[4],
+    (zeiten[id] = zeiten[id] || []).push({ zeitpunkt: tagAnonym(z[0]), zeit_ms: Number(z[2]), fahrer: z[3], geraet: z[4],
       runden_ms: Array.isArray(rundenMs) ? rundenMs : [] });
   });
   Object.keys(zeiten).forEach((id) => { zeiten[id] = zeiten[id].sort((a, b) => a.zeit_ms - b.zeit_ms).slice(0, 100); });
@@ -369,7 +384,7 @@ function streckenPost(d) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    stBlatt().appendRow([new Date(), textSicher(d.fahrer, 16), stSchluessel(code), Math.round(z),
+    stBlatt().appendRow([tagAnonym(), textSicher(d.fahrer, 16), stSchluessel(code), Math.round(z),
       JSON.stringify(r.map(Math.round)), teile.length, textSicher(d.version, 20), textSicher(d.geraet, 40),
       textSicher(d.auto, 40), Math.round(quote * 100) / 100, textSicher(d.streckenname, 32), fg, stCode(teile)]);
     // v1.7.78: Spur der schnellsten Runde (Teilzeiten fuer Drivatare), Liste 'strecke|<schluessel>'.
@@ -409,7 +424,7 @@ function svPost(d) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    blattMit(SV_BLATT, SV_KOPF).appendRow([new Date(), textSicher(d.fahrer, 16), key, Math.round(z), JSON.stringify(r.map(Math.round)),
+    blattMit(SV_BLATT, SV_KOPF).appendRow([tagAnonym(), textSicher(d.fahrer, 16), key, Math.round(z), JSON.stringify(r.map(Math.round)),
       textSicher(d.version, 20), textSicher(d.geraet, 40), textSicher(d.auto, 40), textSicher(d.streckenname, 32), fg]);
   } finally { lock.releaseLock(); }
   return { ok: true };
@@ -425,7 +440,7 @@ function svZeilen() {
     kopf.forEach((k, i) => { o[k] = z[i]; });
     let runden = [];
     try { runden = JSON.parse(o.runden_ms || '[]'); } catch (e) { runden = []; }
-    return { zeitpunkt: o.zeitpunkt, fahrer: String(o.fahrer || ''), strecke: svSchluessel(o.strecke),
+    return { zeitpunkt: tagAnonym(o.zeitpunkt), fahrer: String(o.fahrer || ''), strecke: svSchluessel(o.strecke),
       zeit_ms: Number(o.zeit_ms) || 0, runden_ms: Array.isArray(runden) ? runden.map(Number) : [], geraet: String(o.geraet || ''),
       auto: String(o.auto || ''), streckenname: String(o.streckenname || ''), fahrgefuehl: String(o.fahrgefuehl || 'vf-gt3') };
   }).filter((x) => x.strecke && x.zeit_ms > 0);
@@ -443,7 +458,7 @@ function streckenZeilen(virtuell) {
     let runden = [];
     try { runden = JSON.parse(o.runden_ms || '[]'); } catch (e) { runden = []; }
     const fg = String(o.fahrgefuehl || '');
-    return { zeitpunkt: o.zeitpunkt, fahrer: String(o.fahrer || ''), strecke: stSchluessel(o.code || o.strecke),
+    return { zeitpunkt: tagAnonym(o.zeitpunkt), fahrer: String(o.fahrer || ''), strecke: stSchluessel(o.code || o.strecke),
       zeit_ms: Number(o.zeit_ms) || 0, runden_ms: Array.isArray(runden) ? runden.map(Number) : [], geraet: String(o.geraet || ''),
       auto: String(o.auto || ''), streckenname: String(o.streckenname || ''),
       fahrgefuehl: ST_FAHRGEFUEHLE.indexOf(fg) >= 0 ? fg : 'unbekannt' };
@@ -463,7 +478,7 @@ function streckenListe(geraet, virtuell) {
     const f = s.fg[z.fahrgefuehl] || (s.fg[z.fahrgefuehl] = { geraete: {}, beste_ms: 0, beste_fahrer: '' });
     f.geraete[wer] = true;
     if (!f.beste_ms || z.zeit_ms < f.beste_ms) { f.beste_ms = z.zeit_ms; f.beste_fahrer = z.fahrer; }
-    const at = new Date(z.zeitpunkt).getTime() || 0;
+    const at = tagAnonymMs(z.zeitpunkt) || 0;
     if (at > s.zuletzt) s.zuletzt = at;
     if (z.streckenname && at >= s.nameAt) { s.name = z.streckenname; s.nameAt = at; }
   });
@@ -484,7 +499,7 @@ function streckeGet(code, virtuell) {
   const key = virtuell ? svSchluessel(code) : stSchluessel(code);
   if (!key) return { ok: false, fehler: 'Streckencode unplausibel' };
   const liste = streckenZeilen(virtuell).filter((z) => z.strecke === key).sort((a, b) => a.zeit_ms - b.zeit_ms)
-    .map((z) => ({ zeitpunkt: z.zeitpunkt, zeit_ms: z.zeit_ms, runden_ms: z.runden_ms, fahrer: z.fahrer, geraet: z.geraet,
+    .map((z) => ({ zeitpunkt: tagAnonym(z.zeitpunkt), zeit_ms: z.zeit_ms, runden_ms: z.runden_ms, fahrer: z.fahrer, geraet: z.geraet,
                    auto: z.auto, fahrgefuehl: z.fahrgefuehl }));
   return { ok: true, strecke: key, anzahl: liste.length, zeiten: liste.slice(0, MAX_ZEILEN_ANTWORT) };
 }
@@ -525,12 +540,12 @@ function spurSpeichern(liste, d, rundeMs, minTeilMs) {
   for (let i = 1; i < werte.length; i++) {
     if (String(werte[i][1]) === liste && String(werte[i][2]) === geraet) {
       if (Number(werte[i][4]) <= Math.round(rundeMs)) return '';           // die alte ist schneller
-      sh.getRange(i + 1, 1, 1, SP_KOPF.length).setValues([[new Date(), liste, textSicher(geraet, 40),
+      sh.getRange(i + 1, 1, 1, SP_KOPF.length).setValues([[tagAnonym(), liste, textSicher(geraet, 40),
         textSicher(d.fahrer, 16), Math.round(rundeMs), roh]]);
       return '';
     }
   }
-  sh.appendRow([new Date(), liste, textSicher(geraet, 40), textSicher(d.fahrer, 16), Math.round(rundeMs), roh]);
+  sh.appendRow([tagAnonym(), liste, textSicher(geraet, 40), textSicher(d.fahrer, 16), Math.round(rundeMs), roh]);
   return '';
 }
 // ?spurliste=<liste>: welche Geraete haben eine Spur (schnellste zuerst). ?spur=<liste>&geraet=<g>:
@@ -1360,7 +1375,7 @@ function doPost(e) {
     const sp = spalten();
     // Zeile in KOPF-Reihenfolge schreiben, damit umgeordnete Spalten nichts verschieben.
     const zeile = KOPF.map((name) => {
-      if (name === 'zeitpunkt') return new Date();
+      if (name === 'zeitpunkt') return tagAnonym();
       if (name === 'challenge') return textSicher(d.challenge, 40);   // pruefen() laesst nur bekannte Werte durch
       if (name === 'modus') return textSicher(d.modus, 20);
       if (name === 'preset') return textSicher(d.preset, 20);

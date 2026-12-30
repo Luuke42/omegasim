@@ -101,6 +101,209 @@
     dvSichern();
     return e;
   }
+  // ---- v2.1.40: Streckenuebergreifende Drivatare (Transfer-Modell je Kacheltyp & Kontext) ----
+  //
+  // Ein Drivatar, der bisher nur auf anderen Strecken gefahren ist, wird ueber ein physikalisches
+  // Referenzmodell auf jede beliebige gebaute/gescannte Strecke uebertragen:
+  //   1. Referenzzeit je Kachel (dvRefZeiten): reale Bogenlaenge je Carrera-Hybrid-Bauteil (Gerade 43 cm,
+  //      Box 86 cm, 60°-Kurve 38,7 cm, 30°-Kurve eng 19,4 cm, 30°-R2 weit 58,6 cm, Haarnadel ~80,0 cm)
+  //      geteilt durch Referenztempo je Typ inkl. Anbrems- und Beschleunigungskontext der Nachbarkacheln.
+  //   2. Fahrer-Fingerabdruck (dvProfilBauen): aus allen gespeicherten Strecken einer Person wird das
+  //      Verhaeltnis gemessen/Referenz je Gesamt, Gruppe (Gerade/Kurve/Haarnadel), Feintyp und Kontext
+  //      (Bremszone, Kurvenausgang, Vollgasgerade) gebildet und per Empirical-Bayes-Shrinkage (Vorwissen w0)
+  //      stabilisiert, damit auch wenige oder kurze Strecken nicht ueberanpassen. Tempoform (Brems-/Gaspunkte)
+  //      und Rundenstreuung werden ebenso uebertragen.
+  //   3. Projektion (dvUebertragen): synthetisiert Zielzeiten je Kachel, geschaetzte Rundenzeit und Charakter
+  //      fuer die Zielstrecke; echte & virtuelle NPCs nutzen sie direkt wie eine gemessene Runde.
+  const DV_REF_BASIS_CMS = 66;
+  const DV_REF_SPEED = { gerade: 1.00, enge: 0.86, kurve30w: 0.85, kurve30k: 0.72, kurve60: 0.67, haarnadel: 0.45 };
+  function dvKachelKat(tp) {
+    if (typeof TILE_TYPE === 'undefined') return 'gerade';
+    if (tp === TILE_TYPE.HAIRPIN || tp === TILE_TYPE.HAIRPIN_LEFT) return 'haarnadel';
+    if (tp === TILE_TYPE.CURVE_LEFT || tp === TILE_TYPE.CURVE_RIGHT) return 'kurve60';
+    if (tp === TILE_TYPE.KLEIN_LEFT || tp === TILE_TYPE.KLEIN_RIGHT) return 'kurve30k';
+    if (tp === TILE_TYPE.WEIT_LEFT || tp === TILE_TYPE.WEIT_RIGHT) return 'kurve30w';
+    if (tp === TILE_TYPE.ENGE) return 'enge';
+    return 'gerade';
+  }
+  function dvKachelGruppe(kat) {
+    if (kat === 'haarnadel') return 'haarnadel';
+    if (kat === 'kurve60' || kat === 'kurve30k' || kat === 'kurve30w') return 'kurve';
+    return 'gerade';
+  }
+  function dvKachelLaengeCm(tp) {
+    const L = typeof TRACK_TILE_CM === 'number' ? TRACK_TILE_CM : 43;
+    const R = typeof TRACK_RADIUS_CM === 'number' ? TRACK_RADIUS_CM : 37;
+    const R2 = typeof TRACK_R2_CM === 'number' ? TRACK_R2_CM : 112;
+    const RH = typeof TRACK_HAIRPIN_RADIUS_CM === 'number' ? TRACK_HAIRPIN_RADIUS_CM : R / 2;
+    const lead = typeof TRACK_HAIRPIN_LEAD_CM === 'number' ? TRACK_HAIRPIN_LEAD_CM : 2 * (L - R * Math.cos(Math.PI / 6));
+    if (typeof TILE_TYPE === 'undefined') return L;
+    if (tp === TILE_TYPE.PIT) return L * 2;
+    if (tp === TILE_TYPE.CURVE_LEFT || tp === TILE_TYPE.CURVE_RIGHT) return R * Math.PI / 3;
+    if (tp === TILE_TYPE.KLEIN_LEFT || tp === TILE_TYPE.KLEIN_RIGHT) return R * Math.PI / 6;
+    if (tp === TILE_TYPE.WEIT_LEFT || tp === TILE_TYPE.WEIT_RIGHT) return R2 * Math.PI / 6;
+    if (tp === TILE_TYPE.HAIRPIN || tp === TILE_TYPE.HAIRPIN_LEFT) return RH * Math.PI + lead;
+    return L;
+  }
+  function dvRefZeiten(tiles) {
+    const n = tiles.length;
+    const kats = tiles.map((tl) => dvKachelKat(tl && tl.type));
+    const v0 = kats.map((k) => DV_REF_SPEED[k] || 1);
+    const ref = new Array(n);
+    const ctx = new Array(n);
+    for (let k = 0; k < n; k++) {
+      const vp = v0[(k - 1 + n) % n], vn = v0[(k + 1) % n], vk = v0[k];
+      const vIn = Math.min(vk, 0.65 * vk + 0.35 * vp);
+      const vOut = Math.min(vk, 0.65 * vk + 0.35 * vn);
+      const vEff = 0.50 * vk + 0.25 * vIn + 0.25 * vOut;
+      ref[k] = (dvKachelLaengeCm(tiles[k] && tiles[k].type) / (vEff * DV_REF_BASIS_CMS)) * 1000;
+      if (kats[k] === 'gerade') {
+        const pSlow = vp < 0.80, nSlow = vn < 0.80;
+        ctx[k] = (nSlow && !pSlow) ? 'brems' : (pSlow && !nSlow) ? 'ausgang' : (pSlow && nSlow) ? 'kurz' : 'vollgas';
+      } else {
+        ctx[k] = kats[k];
+      }
+    }
+    return { ref, kats, ctx };
+  }
+  function dvPersonKey(x) {
+    if (!x) return '';
+    if (x.personKey) return x.personKey;
+    const q = x.quelle === 'eigen' ? 'eigen' : 'on';
+    const id = x.geraet ? String(x.geraet) : String(x.fahrer || '').trim().toLowerCase();
+    return q + '|' + id;
+  }
+  function dvPersonKeyAusId(id) {
+    if (!id) return '';
+    const s = String(id);
+    const teile = s.split('|');
+    if (teile[0] === 'ueber' && teile.length >= 3) return teile[1] + '|' + teile[2];
+    if (teile.length >= 2) return (teile[0] === 'eigen' ? 'eigen' : 'on') + '|' + teile[1];
+    return '';
+  }
+  function dvProfilBauen(eintraege) {
+    const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
+    const acc = () => ({ dt: 0, ref: 0, n: 0 });
+    const gesamt = acc(), grp = {}, kat = {}, ctx = {}, formS = {};
+    let streuSum = 0, streuN = 0;
+    const streckenSet = new Set();
+    const add = (map, key, dt, rf) => {
+      const m = map[key] || (map[key] = acc());
+      m.dt += dt; m.ref += rf; m.n++;
+    };
+    eintraege.forEach((x) => {
+      if (!x || !Array.isArray(x.teile) || x.teile.length < 3 || !(x.ms > 1000)) return;
+      let p = null;
+      try { p = codeToTrack(String(x.code || '')); } catch (e) { p = null; }
+      if (!p || !p.tiles || p.tiles.length !== x.teile.length) return;
+      const src = p.tiles, n = src.length;
+      const rz = dvRefZeiten(src);
+      let okKacheln = 0;
+      for (let k = 0; k < n; k++) {
+        const dt = (k + 1 < n ? x.teile[k + 1] : x.ms) - x.teile[k];
+        const rf = rz.ref[k];
+        if (!(dt > 50) || !(rf > 50)) continue;
+        const ratio = dt / rf;
+        if (!(ratio > 0.25 && ratio < 4.0)) continue;
+        okKacheln++;
+        gesamt.dt += dt; gesamt.ref += rf; gesamt.n++;
+        const kt = rz.kats[k], gr = dvKachelGruppe(kt), cx = rz.ctx[k];
+        add(grp, gr, dt, rf);
+        add(kat, kt, dt, rf);
+        add(ctx, cx, dt, rf);
+        if (x.ch && Array.isArray(x.ch.form) && x.ch.form[k] && x.ch.form[k].length === 3) {
+          const fs = formS[cx] || (formS[cx] = { s: [0, 0, 0], n: 0 });
+          fs.s[0] += x.ch.form[k][0]; fs.s[1] += x.ch.form[k][1]; fs.s[2] += x.ch.form[k][2]; fs.n++;
+        }
+      }
+      if (okKacheln > 0) {
+        streckenSet.add(x.strecke || x.code || x.id);
+        if (x.ch && x.ch.streu > 0) { streuSum += x.ch.streu; streuN++; }
+      }
+    });
+    if (!(gesamt.n >= 3 && gesamt.ref > 0)) return null;
+    const gesamtRatio = klemme(gesamt.dt / gesamt.ref, 0.35, 2.5);
+    const shrink = (m, basis, w0, loF, hiF) => {
+      if (!m || !(m.n > 0) || !(m.ref > 0)) return basis;
+      const roh = m.dt / m.ref;
+      const gemischt = (m.n * roh + w0 * basis) / (m.n + w0);
+      return klemme(gemischt, basis * loF, basis * hiF);
+    };
+    const rGrp = {
+      gerade: shrink(grp.gerade, gesamtRatio, 2.0, 0.75, 1.30),
+      kurve: shrink(grp.kurve, gesamtRatio, 2.0, 0.75, 1.30),
+      haarnadel: shrink(grp.haarnadel, gesamtRatio, 2.0, 0.75, 1.30),
+    };
+    const rKat = {};
+    ['gerade', 'enge', 'kurve60', 'kurve30k', 'kurve30w', 'haarnadel'].forEach((k) => {
+      const b = rGrp[dvKachelGruppe(k)] || gesamtRatio;
+      rKat[k] = shrink(kat[k], b, 2.0, 0.78, 1.28);
+    });
+    const rCtx = {};
+    ['brems', 'ausgang', 'kurz', 'vollgas'].forEach((c) => {
+      rCtx[c] = shrink(ctx[c], rKat.gerade, 3.0, 0.82, 1.22);
+    });
+    const formCtx = {};
+    Object.keys(formS).forEach((c) => {
+      const fs = formS[c];
+      if (!fs || fs.n < 1) return;
+      let f = fs.s.map((v) => klemme(v / fs.n, DV_FORM_GRENZE[0], DV_FORM_GRENZE[1]));
+      const mw = (f[0] + f[1] + f[2]) / 3 || 1;
+      f = f.map((v) => Math.round(klemme(v / mw, DV_FORM_GRENZE[0], DV_FORM_GRENZE[1]) * 100) / 100);
+      if (Math.max(...f) - Math.min(...f) > 0.04) formCtx[c] = f;
+    });
+    return {
+      gesamt: gesamtRatio,
+      rGrp, rKat, rCtx,
+      beobachtet: { gerade: !!(grp.gerade && grp.gerade.n), kurve: !!(grp.kurve && grp.kurve.n), haarnadel: !!(grp.haarnadel && grp.haarnadel.n) },
+      formCtx,
+      streu: streuN ? Math.round(klemme(streuSum / streuN, DV_STREU_GRENZE[0], DV_STREU_GRENZE[1]) * 10000) / 10000 : 0,
+      strecken: streckenSet.size,
+      kacheln: gesamt.n,
+    };
+  }
+  function dvUebertragen(eintraege, dstTiles) {
+    if (!Array.isArray(eintraege) || !eintraege.length || !dstTiles || dstTiles.length < 3) return null;
+    const profil = dvProfilBauen(eintraege);
+    if (!profil) return null;
+    const rz = dvRefZeiten(dstTiles), n = dstTiles.length;
+    const h = new Array(n);
+    const form = new Array(n);
+    let hatForm = false;
+    for (let k = 0; k < n; k++) {
+      const kt = rz.kats[k], cx = rz.ctx[k];
+      const fak = kt === 'gerade' ? (profil.rCtx[cx] || profil.rKat.gerade) : (profil.rKat[kt] || profil.gesamt);
+      h[k] = Math.max(80, Math.round(rz.ref[k] * fak));
+      if (profil.formCtx[cx]) { form[k] = profil.formCtx[cx]; hatForm = true; }
+      else form[k] = [1, 1, 1];
+    }
+    const teile = [0];
+    for (let k = 1; k < n; k++) teile.push(teile[k - 1] + h[k - 1]);
+    const ms = teile[n - 1] + h[n - 1];
+    const neuester = eintraege.slice().sort((a, b) => (b.datum || 0) - (a.datum || 0))[0];
+    const pKey = dvPersonKey(neuester);
+    const skDst = typeof skSchluessel === 'function' ? skSchluessel(dstTiles) : trackToCode(dstTiles, 0);
+    const ch = (hatForm || profil.streu > 0) ? { streu: profil.streu, sq: 'uebertrag' } : null;
+    if (ch && hatForm) ch.form = form;
+    const out = {
+      id: 'ueber|' + pKey + '|' + skDst,
+      personKey: pKey,
+      fahrer: neuester.fahrer,
+      geraet: neuester.geraet || '',
+      quelle: neuester.quelle || 'online',
+      strecke: skDst,
+      code: trackToCode(dstTiles, 0),
+      n, ms, teile,
+      datum: neuester.datum || Date.now(),
+      liste: neuester.liste || '',
+      geschaetzt: true,
+      quellStrecken: profil.strecken,
+      quellKacheln: profil.kacheln,
+      profil,
+    };
+    if (ch) out.ch = ch;
+    return out;
+  }
   // Drivatare, die auf die Strecke im Editor passen (gleich, gespiegelt oder B<->G2-aequivalent), schnellste zuerst.
   function dvFuerStrecke(tiles) {
     dvAusTelemetrieNachladen();
@@ -111,6 +314,28 @@
       if (x.n === tiles.length && dvTeile(x, tiles)) return true;
       return !!(skJetzt && x.strecke && x.strecke === skJetzt && dvTeile(x, tiles));
     }).sort((a, b) => a.ms - b.ms);
+  }
+  // v2.1.40: Alle verfuegbaren Drivatare fuer eine Strecke: erst exakt gemessene (schnellste zuerst),
+  // danach alle von anderen Strecken uebertragenen Fahrer (je Person zusammengefuehrt, schnellste geschaetzte zuerst).
+  function dvAlleFuerStrecke(tiles) {
+    dvAusTelemetrieNachladen();
+    tiles = tiles || currentTrackTiles;
+    if (!tiles || tiles.length < 3) return [];
+    const exakt = dvFuerStrecke(tiles);
+    const gesehen = new Set(exakt.map(dvPersonKey));
+    const gruppen = {};
+    dvD().liste.forEach((x) => {
+      const pk = dvPersonKey(x);
+      if (!pk || gesehen.has(pk)) return;
+      (gruppen[pk] || (gruppen[pk] = [])).push(x);
+    });
+    const ueber = [];
+    Object.keys(gruppen).forEach((pk) => {
+      const p = dvUebertragen(gruppen[pk], tiles);
+      if (p) ueber.push(p);
+    });
+    ueber.sort((a, b) => a.ms - b.ms);
+    return exakt.concat(ueber);
   }
   function dvTeile(x, tiles) {
     try {
@@ -250,14 +475,20 @@
   function dvHelmFuerAuto(car, kurz, mitHerkunft) {
     try { const x = car && car.role === 'ghost' ? dvWahl(car) : null; return x ? dvHelmHtml(x.fahrer, kurz, dvHerkunftText(x), mitHerkunft) : ''; } catch (e) { return ''; }
   }
-  function dvName(x) { return x ? x.fahrer + ' · ' + dvZeitText(x.ms) : t('Aus'); }
+  function dvName(x) { return x ? x.fahrer + ' · ' + (x.geschaetzt ? '~' : '') + dvZeitText(x.ms) : t('Aus'); }
   function dvZeitText(ms) { return (ms / 1000).toFixed(2).replace('.', lang === 'en' ? '.' : ',') + ' s'; }
-  function dvWahl(car) {
+  function dvWahl(car, tiles) {
     const id = typeof kiAutoId === 'function' ? kiAutoId(car) : null;
     if (!id) return null;
     const w = dvD().wahl[id];
     if (!w) return null;
-    return dvFuerStrecke().find((x) => x.id === w) || null;
+    const alle = dvAlleFuerStrecke(tiles);
+    const direkt = alle.find((x) => x.id === w);
+    if (direkt) return direkt;
+    // v2.1.40: Wechselt die Strecke, bleibt die gewaehlte Person ueber ihren Personenschluessel aktiv
+    // (exakt falls dort schon gefahren, sonst geschaetzt uebertragen).
+    const pk = dvPersonKeyAusId(w);
+    return pk ? (alle.find((x) => dvPersonKey(x) === pk) || null) : null;
   }
   function dvWahlSetzen(car, dvId) {
     const id = kiAutoId(car);
@@ -266,6 +497,7 @@
     if (dvId) d.wahl[id] = dvId; else delete d.wahl[id];
     dvSichern();
     car.dvZ = null;
+    car.dvWahlMerk = null;
   }
   // Fremde Spuren dieser Strecke holen (Streckenzeiten, passende Community-Strecken und Challenges) und merken.
   // v1.9.14 BESTELLT: "Verbessere die Drivatars." Der Community-Zweig fragte `typeof communityStrecken` ab, eine Funktion,
@@ -469,25 +701,295 @@
     return t;
   }
 
-  // ---- Fenster: Zeile im KI-Fenster und Knopf zum Laden ----
+  // ---- Fenster: Zeile im KI-Fenster, Auswahl-Popup mit geschaetzter Zeit und Knopf zum Laden ----
+  function dvProfilKurzText(x) {
+    const teile = [];
+    if (x && x.geschaetzt) {
+      const s = x.quellStrecken || 1;
+      teile.push(s === 1 ? t('Geschätzt aus 1 Strecke') : t('Geschätzt aus {s} Strecken').replace('{s}', s));
+      if (x.profil && x.profil.rGrp && x.profil.gesamt) {
+        const g = x.profil.gesamt, b = x.profil.beobachtet || {};
+        const diff = (r) => Math.round((g / r - 1) * 100);   // positiv = hier staerker als im eigenen Schnitt
+        const fmt = (lbl, r) => {
+          const d = diff(r);
+          return lbl + ' ' + (d >= 0 ? '+' : '') + d + ' %';
+        };
+        const werte = [];
+        if (b.gerade) werte.push(fmt(t('Gerade'), x.profil.rGrp.gerade));
+        if (b.kurve) werte.push(fmt(t('Kurve'), x.profil.rGrp.kurve));
+        if (b.haarnadel) werte.push(fmt(t('Haarnadel'), x.profil.rGrp.haarnadel));
+        if (werte.length) teile.push(werte.join(' · '));
+      }
+    }
+    return teile.join(' · ');
+  }
+  const dvWahlStil = document.createElement('style');
+  dvWahlStil.textContent = `
+    .dv-wahl-popup .k-pause-dialog { width: min(640px, 95vw); max-height: 92vh; max-height: 92dvh;
+      display: flex; flex-direction: column; gap: 8px; overflow: hidden; box-sizing: border-box; }
+    .dv-wahl-popup h2 { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 16px; flex: 0 0 auto; }
+    .dv-wahl-unter { margin: -4px 0 0; font-size: 12.5px; color: var(--muted); flex: 0 0 auto; }
+    .dv-wahl-liste { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px; }
+    .dv-wahl-kat { margin: 6px 0 2px; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; color: #f3f4f6;
+      background: linear-gradient(90deg, rgba(0,163,224,.18), rgba(255,255,255,.03)); border-left: 3px solid var(--k-blau); }
+    .dv-wahl-kat:first-child { margin-top: 0; }
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag { display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+      padding: 9px 12px; border-radius: 8px; border: 2px solid rgba(255,255,255,.08); background: #191d25; color: #fff;
+      text-align: left; text-transform: none; letter-spacing: 0; min-height: 0; cursor: pointer; }
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag:hover,
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag.menu-nav-sel { background: #242a36; border-color: #fff; color: #fff; outline: 0; }
+    .dv-wahl-popup .k-pause-dialog .dv-wahl-eintrag.aktuell { border-color: var(--k-blau); background: rgba(0,163,224,.14); }
+    .dv-wahl-zeile-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dv-wahl-links { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-weight: 700; font-size: 14px; }
+    .dv-wahl-links .dv-helm-bild { width: 16px; height: 16px; flex: 0 0 auto; color: var(--k-blau); }
+    .dv-wahl-rechts { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+    .dv-wahl-zeit { font-weight: 800; font-size: 14.5px; font-variant-numeric: tabular-nums; color: #fff; }
+    .dv-wahl-eintrag.geschaetzt .dv-wahl-zeit { color: #ffd166; }
+    .dv-wahl-badge { padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; background: rgba(61,220,132,.18); border: 1px solid rgba(61,220,132,.45); color: #9cf5c3; }
+    .dv-wahl-eintrag.geschaetzt .dv-wahl-badge { background: rgba(255,209,102,.16); border-color: rgba(255,209,102,.45); color: #ffe399; }
+    .dv-wahl-sub { font-size: 11.5px; color: var(--muted, #9aa4b1); line-height: 1.3; }
+    .dv-wahl-fuss { display: flex; gap: 8px; flex: 0 0 auto; }
+    .dv-wahl-fuss button { flex: 1 1 auto; min-height: 38px; text-align: center; }
+    .dv-wahl-leer { padding: 12px; font-size: 13px; color: var(--muted); text-align: center; }
+    .ki-dv .gk-w > b, [data-feld="npc-drivatar"] .gk-w > b { cursor: pointer; }
+    .ki-dv .gk-w > b::after, [data-feld="npc-drivatar"] .gk-w > b::after { content: ' \\25BE'; opacity: .65; }
+  `;
+  document.head.appendChild(dvWahlStil);
+  let dvAuswahlAuto = null;
+  let dvAuswahlModus = 'echt';
+  function dvAuswahlOffen() { const f = document.getElementById('dv-wahl-popup'); return !!(f && !f.hidden); }
+  function dvAuswahlSchliessen() {
+    const f = document.getElementById('dv-wahl-popup');
+    if (!f || f.hidden) return false;
+    f.hidden = true;
+    dvAuswahlAuto = null;
+    if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
+    return true;
+  }
+  function dvAuswahlZeichnen() {
+    const f = document.getElementById('dv-wahl-popup');
+    if (!f || f.hidden) return;
+    const dlg = f.querySelector('.k-pause-dialog');
+    if (!dlg) return;
+    const tiles = currentTrackTiles;
+    const alle = dvAlleFuerStrecke(tiles);
+    const exakt = alle.filter((x) => !x.geschaetzt);
+    const ueber = alle.filter((x) => x.geschaetzt);
+    const istVirt = dvAuswahlModus === 'virtuell';
+    const aktivEcht = !istVirt && dvAuswahlAuto ? dvWahl(dvAuswahlAuto, tiles) : null;
+    const virtAn = istVirt && typeof vfDvAn === 'function' ? vfDvAn() : false;
+    const virtWahl = istVirt && typeof vfDvGepinnt === 'function' ? vfDvGepinnt() : [];
+    const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    dlg.innerHTML = '';
+    const h = document.createElement('h2');
+    h.innerHTML = esc(t('Drivatar wählen')) + ' <span class="wip-tag">WIP</span>';
+    dlg.appendChild(h);
+    const u = document.createElement('div');
+    u.className = 'dv-wahl-unter';
+    const nTeile = tiles && tiles.length ? tiles.length : 0;
+    u.textContent = nTeile >= 3
+      ? t('Aktuelle Strecke ({n} Teile) · gemessene und geschätzte Rundenzeiten').replace('{n}', nTeile)
+      : t('Keine Strecke im Editor.');
+    dlg.appendChild(u);
+    const liste = document.createElement('div');
+    liste.className = 'dv-wahl-liste';
+    const zeileKnopf = (opts) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'k-knopf dv-wahl-eintrag' + (opts.aktuell ? ' aktuell' : '') + (opts.geschaetzt ? ' geschaetzt' : '');
+      if (opts.id !== undefined) b.dataset.dvId = opts.id;
+      if (opts.pk) b.dataset.dvPk = opts.pk;
+      if (opts.ms) b.dataset.dvMs = String(opts.ms);
+      b.innerHTML = '<div class="dv-wahl-zeile-kopf"><span class="dv-wahl-links">' + opts.linksHtml + '</span>'
+        + '<span class="dv-wahl-rechts">' + (opts.rechtsHtml || '') + '</span></div>'
+        + (opts.sub ? '<div class="dv-wahl-sub">' + esc(opts.sub) + '</div>' : '');
+      b.onclick = (e) => { e.stopPropagation(); opts.onClick(); };
+      liste.appendChild(b);
+      return b;
+    };
+    if (istVirt) {
+      zeileKnopf({
+        id: 'aus',
+        aktuell: !virtAn,
+        linksHtml: esc(t('Aus')),
+        rechtsHtml: !virtAn ? '<span class="dv-wahl-badge">' + esc(t('Aktiv')) + '</span>' : '',
+        sub: t('Virtuelle NPCs fahren ohne Drivatar nach eingestellter NPC-Stärke.'),
+        onClick: () => {
+          try { localStorage.setItem(VF_DV_STORE, 'aus'); } catch (e) { /* egal */ }
+          dvAuswahlSchliessen();
+          if (typeof vfGarageNeu === 'function') vfGarageNeu();
+        },
+      });
+      zeileKnopf({
+        id: 'auto',
+        aktuell: virtAn && !virtWahl.length,
+        linksHtml: esc(t('Automatisch (schnellste)')),
+        rechtsHtml: virtAn && !virtWahl.length ? '<span class="dv-wahl-badge">' + esc(t('Aktiv')) + '</span>' : '',
+        sub: t('Wählt automatisch die schnellsten verfügbaren Drivatare (zuerst gemessene, dann geschätzte).'),
+        onClick: () => {
+          try { localStorage.setItem(VF_DV_STORE, 'an'); } catch (e) { /* egal */ }
+          if (typeof vfDvGepinntSetzen === 'function') vfDvGepinntSetzen([]);
+          dvAuswahlSchliessen();
+          if (typeof vfGarageNeu === 'function') vfGarageNeu();
+        },
+      });
+    } else {
+      zeileKnopf({
+        id: '',
+        aktuell: !aktivEcht,
+        linksHtml: esc(t('Aus (kein Drivatar)')),
+        rechtsHtml: !aktivEcht ? '<span class="dv-wahl-badge">' + esc(t('Aktiv')) + '</span>' : '',
+        sub: t('NPC fährt mit seiner normalen Geschwindigkeitsstufe und KI-Persönlichkeit.'),
+        onClick: () => {
+          if (dvAuswahlAuto) dvWahlSetzen(dvAuswahlAuto, null);
+          dvAuswahlSchliessen();
+          if (typeof kiZeichnen === 'function' && kiFensterOffen()) kiZeichnen();
+        },
+      });
+    }
+    const eintragBau = (x) => {
+      const pk = dvPersonKey(x);
+      const aktiv = istVirt ? (virtAn && virtWahl.indexOf(pk) >= 0) : !!(aktivEcht && (aktivEcht.id === x.id || dvPersonKey(aktivEcht) === pk));
+      const hTxt = dvHerkunftText(x);
+      const subTeile = [];
+      if (x.geschaetzt) {
+        const pkTxt = dvProfilKurzText(x);
+        if (pkTxt) subTeile.push(pkTxt);
+      } else if (hTxt) {
+        subTeile.push(hTxt);
+      }
+      const ch = dvCharakterFuer(x, tiles || []);
+      if (ch.streu > 0) subTeile.push(t('Streuung je Runde ±{s} %').replace('{s}', (ch.streu * 100).toFixed(1).replace('.', lang === 'en' ? '.' : ',')));
+      if (x.geschaetzt && hTxt) subTeile.push(hTxt);
+      const zeitStr = (x.geschaetzt ? '~' : '') + dvZeitText(x.ms);
+      const badge = x.geschaetzt ? t('Geschätzt') : t('Gemessen');
+      zeileKnopf({
+        id: x.id,
+        pk,
+        ms: x.ms,
+        aktuell: aktiv,
+        geschaetzt: !!x.geschaetzt,
+        linksHtml: DV_HELM_SVG + '<span>' + esc(x.fahrer) + '</span>' + (aktiv ? ' <span>✓</span>' : ''),
+        rechtsHtml: '<span class="dv-wahl-zeit">' + esc(zeitStr) + '</span><span class="dv-wahl-badge">' + esc(badge) + '</span>',
+        sub: subTeile.join(' · '),
+        onClick: () => {
+          if (istVirt) {
+            try { localStorage.setItem(VF_DV_STORE, 'an'); } catch (e) { /* egal */ }
+            if (typeof vfDvGepinntUmschalten === 'function') vfDvGepinntUmschalten(pk);
+            if (typeof vfGarageNeu === 'function') vfGarageNeu();
+            dvAuswahlZeichnen();
+          } else {
+            if (dvAuswahlAuto) dvWahlSetzen(dvAuswahlAuto, x.id);
+            dvAuswahlSchliessen();
+            if (typeof kiZeichnen === 'function' && kiFensterOffen()) kiZeichnen();
+          }
+        },
+      });
+    };
+    if (exakt.length) {
+      const k1 = document.createElement('div');
+      k1.className = 'dv-wahl-kat';
+      k1.textContent = t('Auf dieser Strecke gefahren');
+      liste.appendChild(k1);
+      exakt.forEach(eintragBau);
+    }
+    if (ueber.length) {
+      const k2 = document.createElement('div');
+      k2.className = 'dv-wahl-kat';
+      k2.textContent = t('Von anderen Strecken übertragen');
+      liste.appendChild(k2);
+      ueber.forEach(eintragBau);
+    }
+    if (!alle.length) {
+      const leer = document.createElement('div');
+      leer.className = 'dv-wahl-leer';
+      leer.textContent = t('Noch keine Drivatare vorhanden. Fahre eine Runde oder lade Online-Drivatare.');
+      liste.appendChild(leer);
+    }
+    dlg.appendChild(liste);
+    const fuss = document.createElement('div');
+    fuss.className = 'dv-wahl-fuss';
+    const bLaden = document.createElement('button');
+    bLaden.type = 'button';
+    bLaden.className = 'k-knopf';
+    bLaden.dataset.act = 'dv-popup-laden';
+    bLaden.textContent = t('Online-Drivatare laden');
+    bLaden.onclick = (e) => {
+      e.stopPropagation();
+      if (typeof spurUrl !== 'function' || !spurUrl()) { showHudToast(t('Erst unter Optionen > Online eine Adresse eintragen')); return; }
+      showHudToast(t('Drivatare werden geladen …'));
+      dvOnlineLaden().then((neu) => {
+        showHudToast(neu > 0 ? t('{n} neue Drivatare').replace('{n}', neu) : t('Keine neuen Drivatare für diese Strecke'));
+        dvAuswahlZeichnen();
+        if (typeof kiZeichnen === 'function' && kiFensterOffen()) kiZeichnen();
+      });
+    };
+    const bZu = document.createElement('button');
+    bZu.type = 'button';
+    bZu.className = 'k-knopf';
+    bZu.dataset.act = 'dv-popup-zu';
+    bZu.textContent = t('Schließen');
+    bZu.onclick = (e) => { e.stopPropagation(); dvAuswahlSchliessen(); };
+    fuss.appendChild(bLaden);
+    fuss.appendChild(bZu);
+    dlg.appendChild(fuss);
+    if (typeof menuNavEnsureContext === 'function') {
+      menuNavEnsureContext();
+      const rows = typeof menuNavRows === 'function' ? menuNavRows() : [];
+      const iAkt = rows.findIndex((r) => r.el && r.el.classList && r.el.classList.contains('aktuell'));
+      if (iAkt >= 0) menuNavIndex = iAkt;
+      menuNavGezeigt = true; menuNavArmed = false;
+      menuNavRender();
+    }
+  }
+  function dvAuswahlOeffnen(car) {
+    let f = document.getElementById('dv-wahl-popup');
+    if (!f) {
+      f = document.createElement('div');
+      f.className = 'k-pause dv-wahl-popup';
+      f.id = 'dv-wahl-popup';
+      f.hidden = true;
+      f.setAttribute('data-i18n-skip', '');
+      f.setAttribute('role', 'dialog');
+      f.setAttribute('aria-modal', 'true');
+      f.innerHTML = '<div class="k-pause-dialog"></div>';
+      f.addEventListener('click', (e) => { if (e.target === f) dvAuswahlSchliessen(); });
+      document.body.appendChild(f);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && dvAuswahlOffen()) { e.preventDefault(); e.stopImmediatePropagation(); dvAuswahlSchliessen(); }
+      }, true);
+      if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (dvAuswahlOffen()) dvAuswahlZeichnen(); });
+    }
+    dvAuswahlAuto = car || null;
+    dvAuswahlModus = car ? 'echt' : 'virtuell';
+    f.hidden = false;
+    dvAuswahlZeichnen();
+    return true;
+  }
   function dvKiZeilen(car, d, esc) {
-    const liste = dvFuerStrecke(), x = dvWahl(car);
+    const liste = dvAlleFuerStrecke(), x = dvWahl(car);
     const weiter = (r) => {
-      const i = x ? liste.findIndex((y) => y.id === x.id) : -1;
+      const i = x ? liste.findIndex((y) => y.id === x.id || dvPersonKey(y) === dvPersonKey(x)) : -1;
       const j = i + r < -1 ? liste.length - 1 : i + r >= liste.length ? -1 : i + r;
       dvWahlSetzen(car, j < 0 ? null : liste[j].id);
       kiZeichnen();
     };
     const z = kiWertZeile('ki-dv', t('Drivatar'),
-      t('Fährt im Rhythmus einer echten Person: aus ihrer schnellsten Runde (Zeiten je Bahnteil). Der NPC misst seine eigenen Teilzeiten und regelt sein Tempo je Teil, bis er ihre Zeiten fährt, höchstens so schnell, wie das Auto sicher kann (wie MAX). Gilt auch ohne „Menschliche KI“.'),
+      t('Fährt im Rhythmus einer echten Person: auf bekannten Strecken direkt nach ihrer schnellsten Runde, auf neuen Strecken übertragen mit geschätzter Zeit je Kacheltyp. Tipp auf den Namen öffnet die Auswahl mit geschätzter Rundenzeit. Gilt auch ohne „Menschliche KI“.'),
       esc(x ? dvName(x) : (liste.length ? t('Aus') : t('keiner für diese Strecke'))), () => weiter(-1), () => weiter(1));
     z.dataset.feld = 'drivatar';
+    const bVal = z.querySelector('b');
+    if (bVal) bVal.onclick = (e) => { e.stopPropagation(); dvAuswahlOeffnen(car); };
+    z.onclick = (e) => { if (!e.target.closest('button')) dvAuswahlOeffnen(car); };
+    z._bestaetigen = () => dvAuswahlOeffnen(car);
     const w = document.createElement('span');
     w.className = 'wip-tag';
     w.textContent = 'WIP';
     z.querySelector('.gk-l').insertBefore(w, z.querySelector('.gk-l small'));
     d.appendChild(z);
-    // v1.9.14: Herkunft und Fahrcharakter des gewaehlten Drivatars.
+    // v1.9.14 / v2.1.40: Herkunft, Uebertragung und Fahrcharakter des gewaehlten Drivatars.
     if (x) {
       const q = document.createElement('div');
       q.className = 'ki-wissen ki-dv-charakter';
@@ -498,16 +1000,21 @@
       const st = car.dvZ, gemessen = st.a.filter((v) => v > 0).length, A = dvRundeGemessen(st);
       const p = document.createElement('div');
       p.className = 'ki-wissen ki-dv-stand';
+      const zielTxt = (x.geschaetzt ? '~' : '') + dvZeitText(x.ms);
       // v1.8.151: Ziel und gefahrene Runde; am Limit sagt es, dass dieses Auto die Zeit nicht schafft.
       p.textContent = gemessen < st.n ? t('Drivatar lernt: {k} von {n} Teilen gemessen').replace('{k}', gemessen).replace('{n}', st.n)
-        : dvAmLimit(st) ? t('Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}').replace('{z}', dvZeitText(x.ms)).replace('{a}', dvZeitText(A))
-          : t('Drivatar aktiv: Ziel {z}, gefahren {a}').replace('{z}', dvZeitText(x.ms)).replace('{a}', dvZeitText(A));
+        : dvAmLimit(st) ? t('Drivatar am Limit: Ziel {z}, dieses Auto schafft hier etwa {a}').replace('{z}', zielTxt).replace('{a}', dvZeitText(A))
+          : t('Drivatar aktiv: Ziel {z}, gefahren {a}').replace('{z}', zielTxt).replace('{a}', dvZeitText(A));
       d.appendChild(p);
     }
   }
-  // v1.9.14: eine Zeile zum Charakter: Herkunft, Brems-/Gaspunkte (Teile mit deutlicher Tempoform), Streuung je Runde.
+  // v1.9.14 / v2.1.40: eine Zeile zum Charakter: Herkunft, Uebertragung (falls geschaetzt), Brems-/Gaspunkte, Streuung je Runde.
   function dvCharakterText(x, tiles) {
     const teile = [];
+    if (x && x.geschaetzt) {
+      const pTxt = dvProfilKurzText(x);
+      if (pTxt) teile.push(pTxt);
+    }
     const h = dvHerkunftText(x);
     if (h) teile.push(t('Herkunft') + ': ' + h);
     const ch = dvCharakterFuer(x, tiles || currentTrackTiles || []);
@@ -552,7 +1059,7 @@
       if (!$('ki-dialog').querySelector('[data-act="dv-laden"]')) f.push('kein Knopf Online-Drivatare laden');
       z.querySelector('[data-d="1"]') ? z.querySelector('[data-d="1"]').click() : dvWahlSetzen(car, x.id);
       if (!dvWahl(car) || dvWahl(car).id !== x.id) f.push('Wahl greift nicht');
-      if (kiAn(car)) f.push('Menschliche KI wurde angeschaltet');
+      if (kiStaerkeEigen(car) !== null) f.push('Menschliche KI wurde verstellt');
       // Unter Gelb / ausserhalb des Rennens: 1. v1.8.151: der Drivatar steckt nicht mehr in kiTempo, sondern in dvTempo
       // (ghostTick wendet ihn am Ende der Tempokette an); kiTempo bleibt ohne Menschliche KI 1.
       raceState = 'idle';

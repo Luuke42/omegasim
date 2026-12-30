@@ -4,33 +4,33 @@
   //   1. Prozedurale Endlos-Etappe mit fliessendem Streckenverlauf, Hoehenprofil (Kuppen/Senken), Querneigung & Banketten.
   //   2. 6 Untergruende / Biome mit weichen Uebergaengen (Asphalt, Schotter, Erde, Schnee, Eis, Matsch).
   //   3. Dynamisches Wetter (~20 % Regenwahrscheinlichkeit, Schnee in Winter-Biomen) + nasse Reflexionen & Griffverlust.
-  //   4. Beifahrer-Pacenotes (optisch oben mittig + Sprachausgabe über speechSynthesis mit Tempo-Vorhalt).
+  //   4. Beifahrer-Pacenotes (optisch oben mittig, dazu die Stimme des Beifahrers aus 80m-stimmen.js mit Tempo-Vorhalt).
   //   5. Starke, untergrundfarbige Staub-, Schnee-, Matsch- und Gischtwolken aus allen 4 Raedern.
   //   6. DiRT-Rallye-1-AWD-Fahrphysik (42/58 Allradverteilung, Lastwechsel, Kuppen-Entlastung, Handbremse, Federung).
   //   7. Streng gefilterte Rallye-Fahrzeugliste (VF_RALLYE_AUTOS, erweiterbar fuer kuenftige glTF/GLB-Rallyeautos).
 
   // 18 importierte Rallye-Fahrzeuge (ausschliesslich in Infinite Rallye waehlbar) + 2 Speed-Dreams-Rallyeautos.
   const VF_RALLYE_NUR_AUTOS = [
-    { v: 'rally_quattro',    name: 'Audi Sport Quattro S1 (1985, supercarmodels)' },
-    { v: 'rally_s4',         name: 'Lancia Delta S4 (1986, supercarmodels)' },
-    { v: 'rally_rs200',      name: 'Ford RS200 (1986, supercarmodels)' },
-    { v: 'rally_205t16',     name: 'Peugeot 205 Turbo 16 (1985, supercarmodels)' },
-    { v: 'rally_delta',      name: 'Lancia Delta HF Integrale (1992, supercarmodels)' },
-    { v: 'rally_impreza',    name: 'Subaru Impreza 555 WRC (1998, supercarmodels)' },
-    { v: 'rally_evo6',       name: 'Mitsubishi Lancer Evo VI (1999, supercarmodels)' },
-    { v: 'rally_celica',     name: 'Toyota Celica GT-Four (1993, supercarmodels)' },
-    { v: 'rally_cosworth',   name: 'Ford Escort RS Cosworth (1993, supercarmodels)' },
-    { v: 'rally_stratos',    name: 'Lancia Stratos HF (1976, supercarmodels)' },
-    { v: 'rally_escort1800', name: 'Ford Escort RS1800 Mk2 (1979, supercarmodels)' },
-    { v: 'rally_fiat131',    name: 'Fiat 131 Abarth Rally (1978, supercarmodels)' },
-    { v: 'rally_e30',        name: 'BMW M3 E30 Rally (1988, supercarmodels)' },
-    { v: 'rally_porsche911', name: 'Porsche 911 SC RS Rally (1984, supercarmodels)' },
-    { v: 'rally_r5turbo',    name: 'Renault 5 Turbo (1982, supercarmodels)' },
-    { v: 'rally_alpine',     name: 'Alpine A110 1600S (1973, supercarmodels)' },
-    { v: 'rally_fulvia',     name: 'Lancia Fulvia HF (1972, supercarmodels)' },
-    { v: 'rally_mini',       name: 'Mini Cooper S 1275 (1965, supercarmodels)' },
-    // PR Gnen54 (25.12.2026): Baja-Kaefer, siehe img/autos/baja/LIZENZ.txt
-    { v: 'baja',             name: 'Baja-Käfer (Gnen54, WIP)' },
+    { v: 'rally_quattro',    name: 'Vektor S1 Sport 4x4 (1985, supercarmodels)' },
+    { v: 'rally_s4',         name: 'Torino Delta S4 (1986, supercarmodels)' },
+    { v: 'rally_rs200',      name: 'FMC RS200 (1986, supercarmodels)' },
+    { v: 'rally_205t16',     name: 'Valois 205 Turbo 16 (1985, supercarmodels)' },
+    { v: 'rally_delta',      name: 'Torino Delta HF 4x4 (1992, supercarmodels)' },
+    { v: 'rally_impreza',    name: 'Hokuto 555 WRC (1998, supercarmodels)' },
+    { v: 'rally_evo6',       name: 'Shogun Evo VI (1999, supercarmodels)' },
+    { v: 'rally_celica',     name: 'Takeda GT-Four (1993, supercarmodels)' },
+    { v: 'rally_cosworth',   name: 'FMC Rallye RS 4x4 (1993, supercarmodels)' },
+    { v: 'rally_stratos',    name: 'Torino Stratos HF (1976, supercarmodels)' },
+    { v: 'rally_escort1800', name: 'FMC Mk2 RS1800 (1979, supercarmodels)' },
+    { v: 'rally_fiat131',    name: 'Piemonte 131 Rally (1978, supercarmodels)' },
+    { v: 'rally_e30',        name: 'Bavaria E30 Rally (1988, supercarmodels)' },
+    { v: 'rally_porsche911', name: 'Boxer 911 SC RS Rally (1984, supercarmodels)' },
+    { v: 'rally_r5turbo',    name: 'Garonne R5 Turbo (1982, supercarmodels)' },
+    { v: 'rally_alpine',     name: 'Garonne A110 1600S (1973, supercarmodels)' },
+    { v: 'rally_fulvia',     name: 'Torino Fulvia HF (1972, supercarmodels)' },
+    { v: 'rally_mini',       name: 'Albion 1275 S (1965, supercarmodels)' },
+    // PR Gnen54 (25.12.2026): Baja, siehe img/autos/baja/LIZENZ.txt
+    { v: 'baja',             name: 'Hansa Baja (Gnen54, WIP)' },
   ];
   const VF_RALLYE_MODELL_PFADE = {};
   VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + a.v + '/'; });
@@ -660,7 +660,6 @@
       landTiles: new Map(),
       res: null,
       lastMix: VF_RALLYE_SURFACES[startSurf],
-      lastSpokenNoteId: -1,
       offTrackTimer: 0,
       hudCache: {},
       fliegPoller: [],
@@ -3712,11 +3711,9 @@
     }
   }
 
-  // ---- Beifahrer-Pacenotes (kompakte Pfeil-Symbole + 56 Offline-OGG-Ansagen) ----
+  // ---- Beifahrer-Pacenotes (kompakte Pfeil-Symbole + Stimme, siehe DER BEIFAHRER unten) ----
   var VF_RALLYE_NOTEN_STORE = 'omegasim-vf-rallye-noten';
   var VF_RALLYE_STIMME_STORE = 'omegasim-vf-rallye-stimme';
-  var vfRallyeOggCache = Object.create(null);
-  var vfRallyeOggAktiv = [];
   function vfRallyeNotenAn() {
     try { return localStorage.getItem(VF_RALLYE_NOTEN_STORE) !== 'aus'; } catch (e) { return true; }
   }
@@ -3769,90 +3766,6 @@
     return '<svg viewBox="0 0 36 36" width="24" height="24" aria-hidden="true"><g' + fl + '><path d="' + dPath + '" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g>' + extra + '</svg>';
   }
 
-  function vfRallyeNoteOggKeys(n) {
-    if (!n) return [];
-    if (n.typ === 'belag') {
-      const s = String(n.surf || 'schotter').toLowerCase();
-      return ['belag_' + (['asphalt', 'schotter', 'erde', 'schnee', 'eis', 'matsch'].indexOf(s) >= 0 ? s : 'schotter')];
-    }
-    if (n.typ === 'wetter') return [n.mod === 'schnee' ? 'wetter_schnee' : 'wetter_regen'];
-    if (n.typ === 'kuppe') return ['kuppe_voll'];
-    const dir = n.dir < 0 ? 'l' : 'r';
-    const g = Math.max(1, Math.min(6, n.grad | 0));
-    const keys = [(g === 1 ? 'haarnadel_' : g + '_') + dir];
-    const modMap = { eng: 'mod_eng', in: 'mod_in', kuppe: 'mod_kuppe', lang: 'mod_lang', machtAuf: 'mod_machtauf', machtZu: 'mod_machtzu', voll: 'mod_voll' };
-    if (n.mod && modMap[n.mod]) keys.push(modMap[n.mod]);
-    return keys;
-  }
-
-  function vfRallyeOggStop() {
-    while (vfRallyeOggAktiv.length) {
-      const src = vfRallyeOggAktiv.pop();
-      try { src.stop(0); } catch (e) { /* schon fertig */ }
-      try { src.disconnect(); } catch (e) { /* egal */ }
-    }
-  }
-
-  async function vfRallyeOggLaden(key, spr) {
-    const id = key + '_' + spr;
-    if (vfRallyeOggCache[id]) return vfRallyeOggCache[id];
-    const p = (async () => {
-      if (typeof audioCtx === 'undefined' || !audioCtx || typeof fetch !== 'function') return null;
-      const r = await fetch('audio/rallye_' + id + '.ogg');
-      if (!r || !r.ok) return null;
-      const buf = await r.arrayBuffer();
-      return await audioCtx.decodeAudioData(buf);
-    })().catch(() => { delete vfRallyeOggCache[id]; return null; });
-    vfRallyeOggCache[id] = p;
-    return p;
-  }
-
-  function vfRallyeSpeechFallback(n) {
-    try {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function') {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(vfRallyeSprechText(n));
-        const sp = typeof lang !== 'undefined' ? lang : 'de';
-        u.lang = sp === 'en' ? 'en-US' : sp === 'es' ? 'es-ES' : 'de-DE';
-        u.rate = 1.18;
-        u.volume = 0.92;
-        window.speechSynthesis.speak(u);
-      }
-    } catch (e) { /* sprachausgabe optional */ }
-  }
-
-  async function vfRallyeOggSpielen(n) {
-    const sp = typeof lang !== 'undefined' ? lang : 'de';
-    if (sp === 'es' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      vfRallyeSpeechFallback(n);
-      return true;
-    }
-    const oggSpr = sp === 'de' ? 'de' : 'en';
-    const keys = vfRallyeNoteOggKeys(n);
-    if (!keys.length || typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') {
-      vfRallyeSpeechFallback(n);
-      return false;
-    }
-    const bufs = await Promise.all(keys.map((k) => vfRallyeOggLaden(k, oggSpr)));
-    if (!bufs.length || !bufs[0]) { vfRallyeSpeechFallback(n); return false; }
-    if (!vfRallyeStimmeAn() || (typeof soundEnabled !== 'undefined' && !soundEnabled)) return false;
-    vfRallyeOggStop();
-    let t0 = audioCtx.currentTime + 0.04;
-    const gain = audioCtx.createGain();
-    gain.gain.value = 0.9;
-    gain.connect(tonZiel('ui'));
-    for (let i = 0; i < bufs.length; i++) {
-      if (!bufs[i]) continue;
-      const src = audioCtx.createBufferSource();
-      src.buffer = bufs[i];
-      src.connect(gain);
-      src.start(t0);
-      vfRallyeOggAktiv.push(src);
-      t0 += Math.max(0.08, bufs[i].duration + 0.05);
-    }
-    return true;
-  }
-
   function vfRallyeNoteTitel(n) {
     if (n.typ === 'belag') return t(n.surfName || 'Schotter');
     if (n.typ === 'wetter') return t(n.mod === 'schnee' ? 'Schneefall' : 'Regen');
@@ -3874,52 +3787,70 @@
     return '';
   }
 
-  function vfRallyeSprechText(n) {
-    if (n.typ === 'belag') return t('Achtung') + ': ' + t(n.surfName || 'Schotter');
-    if (n.typ === 'wetter') return t(n.mod === 'schnee' ? 'Schneefall setzt ein' : 'Regen setzt ein');
-    if (n.typ === 'kuppe') return t('Kuppe voll');
-    const dirTxt = n.dir < 0 ? t('Links') : t('Rechts');
-    const base = n.grad === 1 ? (t('Haarnadel') + ' ' + dirTxt) : (n.grad + ' ' + dirTxt);
-    const mTxt = vfRallyeNoteModText(n);
-    return mTxt ? base + ', ' + mTxt : base;
+  // ---- DER BEIFAHRER (v2.1.21, WIP) -----------------------------------------------------------------------------------------
+  // BESTELLT: "Rennansagen (alles gesprochene) auch verbessern". Er liest wie im echten Auto: Richtung zuerst ("Links drei, macht zu"), eine
+  // direkt folgende Kurve im selben Atemzug, dahinter die Meter bis zur naechsten Note. Bis v2.1.x schnitt jede neue Note die laufende ab, und
+  // vor jeder kam ein Piepser. Jetzt spricht er zu Ende; nur wenn das Auto schon in der naechsten Kurve ist, bricht er ab und liest die.
+  const VF_RALLYE_BELAGWORT = { asphalt: ['Asphalt', 'asphalt'], schotter: ['Schotter', 'gravel'], erde: ['Erde', 'dirt'], schnee: ['Schnee', 'snow'], eis: ['Eis', 'ice'], matsch: ['Matsch', 'mud'] };
+  const VF_RALLYE_ZUSATZ = { eng: [', eng', ', tight'], lang: [' lang', ' long'], machtZu: [', macht zu', ', tightens'], machtAuf: [', macht auf', ', opens'], kuppe: [' über Kuppe', ' over crest'] };
+  const VF_RALLYE_WEITEN = [30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 200, 250, 300];   // gerundet, wie im Aufschrieb
+  function vfRallyeSprechText(n, spr) {
+    const i = spr === 'de' ? 0 : 1, w = (a, b) => (i ? b : a);
+    if (n.typ === 'belag') return w('Achtung, ', 'Caution, ') + (VF_RALLYE_BELAGWORT[String(n.surf || '').toLowerCase()] || VF_RALLYE_BELAGWORT.schotter)[i] + '!';
+    if (n.typ === 'wetter') return n.mod === 'schnee' ? w('Schneefall setzt ein.', 'Snow starting.') : w('Regen setzt ein.', 'Rain starting.');
+    if (n.typ === 'kuppe') return w('Kuppe voll.', 'Flat crest.');
+    const g = Math.max(1, Math.min(6, n.grad | 0)), seite = n.dir < 0 ? w('links', 'left') : w('rechts', 'right');
+    let s = g === 1 ? w('Haarnadel ', 'hairpin ') + seite : seite + ' ' + g;
+    if (n.mod === 'in') s = w('direkt ', 'into ') + s; else if (VF_RALLYE_ZUSATZ[n.mod]) s += VF_RALLYE_ZUSATZ[n.mod][i];
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
   }
-
-  function vfRallyeFunkKlick() {
-    try {
-      if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
-      if (typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state !== 'running') return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1450, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.035);
-      g.gain.setValueAtTime(0.055, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(g); g.connect(tonZiel('ui'));
-      osc.start(now); osc.stop(now + 0.042);
-    } catch (e) { /* ohne */ }
+  // Die naechste Note ab Streckenmeter s (nur Kurven und Kuppen, wenn nurWeg)
+  function vfRallyeNoteAb(R, s, nurWeg) {
+    let m = null;
+    for (let i = 0; i < R.noten.length; i++) { const x = R.noten[i]; if (!x.gesprochen && x.s >= s && (!m || x.s < m.s) && !(nurWeg && x.typ !== 'kurve' && x.typ !== 'kuppe')) m = x; }
+    return m;
   }
-
   function vfRallyeAnsageSchritt(R, vMs) {
-    if (!R) return;
-    if (!vfRallyeStimmeAn()) return;
-    if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+    if (!R || (typeof soundEnabled !== 'undefined' && !soundEnabled)) return;
     if (typeof rennPauseAktiv === 'function' && rennPauseAktiv()) return;
-    const aheadM = Math.max(70, Math.min(210, 55 + vMs * 3.4));
-    for (let i = 0; i < R.noten.length; i++) {
-      const n = R.noten[i];
-      if (n.gesprochen) continue;
-      const dM = n.s - R.s;
-      if (dM < -12) { n.gesprochen = true; continue; }
-      if (dM <= aheadM) {
-        n.gesprochen = true;
-        if (n.id === R.lastSpokenNoteId) continue;
-        R.lastSpokenNoteId = n.id;
-        vfRallyeFunkKlick();
-        vfRallyeOggSpielen(n);
-        break;
-      }
+    const B = R.beifahrer || (R.beifahrer = { bis: 0, ort: 0, nr: 0, quellen: null, auf: null, uhr: 0, geladen: false });
+    if (!B.geladen && audioCtx) { B.geladen = true; stimmeLaden('beifahrer', lang); }
+    for (let i = 0; i < R.noten.length; i++) if (R.noten[i].s - R.s < -12) R.noten[i].gesprochen = true;   // schon vorbei
+    const n = vfRallyeNoteAb(R, -1e9), weg = n ? n.s - R.s : 1e9;
+    if (weg > Math.max(70, Math.min(210, 55 + vMs * 3.4))) return;
+    if (performance.now() < B.bis) { if (weg > Math.max(8, vMs * 0.8) || B.ort > R.s) return; vfRallyeStimmeStill(R); }
+    n.gesprochen = true;
+    if (!vfRallyeStimmeAn()) return;
+    let text = vfRallyeSprechText(n, stimmeSprache(lang)), letzte = n;
+    if (n.typ === 'kurve' || n.typ === 'kuppe') {
+      for (let m = vfRallyeNoteAb(R, letzte.s, true); m && m.mod === 'in' && m.s - letzte.sEnd < 4; m = vfRallyeNoteAb(R, letzte.s, true)) { m.gesprochen = true; text += ' ' + vfRallyeSprechText(m, stimmeSprache(lang)); letzte = m; }
+      const d = vfRallyeNoteAb(R, letzte.s, true), weit = d ? d.s - letzte.sEnd : 0;
+      if (weit >= 25 && weg > vMs * 1.5) text += ' ' + VF_RALLYE_WEITEN.reduce((a, b) => (Math.abs(b - weit) < Math.abs(a - weit) ? b : a)) + '.';
     }
+    B.ort = letzte.s; B.bis = performance.now() + 2500;
+    vfRallyeSprechen(R, text);
+  }
+  function vfRallyeStimmeStill(R) {
+    const B = R && R.beifahrer; if (!B) return;
+    B.nr++; B.bis = 0; clearTimeout(B.uhr); if (B.auf) { B.auf(); B.auf = null; }
+    for (const q of B.quellen || []) { try { q.stop(); q.disconnect(); } catch (e) { /* schon fertig */ } }
+    B.quellen = null;
+  }
+  async function vfRallyeSprechen(R, text) {
+    const B = R.beifahrer, nr = ++B.nr, spr = lang; if (B.auf) { B.auf(); B.auf = null; }
+    const da = audioCtx && audioCtx.state === 'running', satz = da ? await stimmeSatz(text, spr, 'beifahrer', 1200) : null;
+    if (nr !== B.nr || VF.rallye !== R || !soundEnabled) return;
+    if (satz) {
+      const p = stimmePlanen(satz, 'beifahrer'), ms = (p.ende - audioCtx.currentTime) * 1000, auf = B.auf = stimmeSenken(0.6);   // er redet fast ununterbrochen
+      B.quellen = p.quellen; B.bis = performance.now() + ms + 60; B.uhr = setTimeout(auf, ms); return;
+    }
+    if (!rennstandWebSpeechVerfuegbar()) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = stimmeSprache(spr) === 'de' ? 'de-DE' : 'en-US'; u.rate = 1.25; u.volume = Math.min(1, ST.laut);
+      const st = rennstandBrowserStimmeFinden(); if (st) u.voice = st;
+      window.speechSynthesis.speak(u); B.bis = performance.now() + 400 + text.length * 60;
+    } catch (e) { /* Sprachausgabe optional */ }
   }
 
   function vfRallyeHudBauen(schicht) {
@@ -4019,10 +3950,8 @@
     if (u.dreh) {
       const frac = Math.max(0, Math.min(1, st.rpmFrac || 0));
       const segs = Math.round(frac * 20);
-      if (ua.ds !== segs) { ua.ds = segs; u.dreh.style.setProperty('--p', (segs / 20).toFixed(2)); }
+      if (ua.ds !== segs) { ua.ds = segs; u.dreh.style.setProperty('--f', (segs / 20).toFixed(2)); }
     }
-    if (u.tank) set(u.tank, 'tk', '100 %');
-    if (u.tankBar) u.tankBar.style.transform = 'scaleX(1)';
   }
 
   function vfRallyePollerSchritt(R, dt, carX, carY, carZ, carH, carVx, carVz, vMs, nr) {
@@ -4473,7 +4402,7 @@
 
   function vfRallyeBeenden(gl) {
     const R = typeof VF !== 'undefined' && VF ? VF.rallye : null;
-    vfRallyeOggStop();
+    vfRallyeStimmeStill(R);
     try { if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) { /* egal */ }
     if (VF.schicht) {
       VF.schicht.classList.remove('vf-rallye-aktiv');

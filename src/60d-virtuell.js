@@ -19548,6 +19548,10 @@
     VF.motorVonUns = false; VF.motorVorher = null;
     if (VF.vorherSpieler && garage.indexOf(VF.vorherSpieler) >= 0 && VF.vorherRolle) setCarRole(VF.vorherSpieler, VF.vorherRolle);
     trackMode = VF.trackModeVorher || trackMode;
+    // PR Gnen54 (31.12.2026): Wurde die Leseart WAEHREND der virtuellen Fahrt umgeschaltet, holte die Zeile darueber den alten
+    // Wert zurueck: der Schalter zeigte Ausdruck, gesendet wurde Bahn, und das Auto las kein gedrucktes Target mehr.
+    // Massgeblich ist der Schalter.
+    if (typeof applyScanMode === 'function') applyScanMode();
     // v1.8.13 (Issue #1): das echte Auto wieder in Neutral (Lenkung 0, Gas 0) mit dem Licht wie vor der Fahrt; danach
     // uebernimmt der Sendetakt. Ohne das stand es mit dem letzten Befehl (Licht, Lenkung) da, bis eine Eingabe kam.
     vfEchtesAutoNeutral(VF.vorherSpieler, typeof headlightsOn !== 'undefined' && headlightsOn);

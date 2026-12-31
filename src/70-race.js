@@ -844,8 +844,8 @@
     // letzten Rundengrenze zieht nur die Uhr nach. Ob das Auto die Linie meldet, merkt sich das AUTO
     // (car.zielGesehen), nicht die Wertung: car.race wird bei jedem Rennstart neu angelegt.
     if (zielSperreFlanke(r, b)) {
-      // Im Ausdruck-Modus steigt das Bit auf JEDEM Muster - Runde nur am Startmuster.
-      if (trackMode === 'off' && !isStartCode(b[12])) return;
+      // PR Gnen54 (31.12.2026, Rennrollstrecke): im Ausdruck-Modus zaehlt jeder Musterkontakt,
+      // unabhaengig vom Code - wie bei Spieler 1 in handleDashboardBytes.
       r.sperreGesehen = true;
       car.zielGesehen = true;
       if (now - r.lastActed < TILE_REPEAT_BLOCK_MS) return;
@@ -3651,12 +3651,19 @@
     // (dashLastActedCode und dashLastActedAt). Zwei Wege mit je eigener Sperre sperren sich
     // nicht gegenseitig - gemessen kam die erste Ueberfahrt doppelt, weil beide zaehlten.
     // Wer zuerst kommt, zaehlt; der andere ist fuer TILE_REPEAT_BLOCK_MS still.
+    //
+    // PR Gnen54 (31.12.2026, Rennrollstrecke): JEDER Musterkontakt zaehlt, egal welcher Code in
+    // Byte 12 steht. Auf einer Rennrollstrecke liegen nur Start/Ziel-Targets; die Codetabelle
+    // der Kunststoffschiene hat hier nichts zu entscheiden. Ein verspaeteter, fehlender oder
+    // bei hohem Tempo falsch gelesener Code hat vorher die ganze Ueberfahrt verworfen.
     if (trackMode === 'off' && dashOnMarker && !markerVorher) {
       const code = bytes[12];
       const jetzt = rennZeitJetzt();
-      const frei = !(dashLastActedCode === code
-                     && jetzt - dashLastActedAt < TILE_REPEAT_BLOCK_MS);
-      if (frei && isStartCode(code)) {
+      const frei = jetzt - dashLastActedAt >= TILE_REPEAT_BLOCK_MS;
+      if (frei && code === pitMarkerCode) {
+        dashLastActedCode = code; dashLastActedAt = jetzt;
+        onPitMarkerCrossed();
+      } else if (frei) {
         dashLastActedCode = code; dashLastActedAt = jetzt;
         log('Start/Ziel im Ausdruck-Modus: Musterkontakt gesetzt, Code 0x'
             + code.toString(16).padStart(2, '0') + '.', 'info');
@@ -3679,9 +3686,6 @@
         // angesagt - BESTELLT: "Rundenzeit nicht ansagen bei zweiter Ueberfahrt [...] und
         // die Ueberfahrt, die den Pit Mode triggert, nicht als Runde zaehlen".
         if (!pitDoubleCheck(jetzt)) playerLapCrossed();
-      } else if (frei && code === pitMarkerCode) {
-        dashLastActedCode = code; dashLastActedAt = jetzt;
-        onPitMarkerCrossed();
       }
     }
 
@@ -3884,7 +3888,7 @@
     // ordinary straight and curve codes may repeat as often as the track says.
     const nowCode = rennZeitJetzt();
     const repeatBlocked = (isStartCode(type) || type === pitMarkerCode)
-      && dashLastActedCode === type
+      && (dashLastActedCode === type || trackMode === 'off')   // im Ausdruck-Modus sperrt auch ein Kontakt mit anderem Code
       && nowCode - dashLastActedAt < TILE_REPEAT_BLOCK_MS;
     if (repeatBlocked) {
       log(`Mustercode 0x${type.toString(16)} innerhalb von ${TILE_REPEAT_BLOCK_MS} ms wiederholt, ignoriert.`, 'info');

@@ -57764,3 +57764,50 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- Gedruckte Targets (Rennrollstrecke) ----
+  stAdd('Ausdruck PR Gnen54 (31.12.2026): jeder Musterkontakt zaehlt genau einmal, egal welcher Code (Spieler 1 bis 3)', () => {
+    if (!window.OMEGA_TEST || !OMEGA_TEST.feedNotify) return { skip: true, mass: 'feedNotify nicht vorhanden' };
+    const f = [], mass = [], sw = $('setting-ontrack');
+    const g = { state: raceState, laps: raceLapTimes, start: raceLapStart, dash: dashLapStart, dl: dashLapTimes, part: racePartialMs,
+                form: raceFormationLap, rail: sw.checked, sp: playerCar, mp: dashMarkerPrev, ac: dashLastActedCode, aa: dashLastActedAt,
+                pc: dashPendingCode, ps: dashPendingSeen, lc: dashLastTileCounter, pt: pitTrigger, limit: raceLimit, mode: raceMode };
+    const wagen = (id, role) => ({ device: { id, name: 'Pruefwagen' }, role, rx: null, tx: null, tileCode: 0xff, tileCount: null,
+                                   lastCodeAt: 0, yaw: 0, ghost: null, timer: null, race: null });
+    // Je Ueberfahrt eine Folge [Byte 12, Byte 15]; Byte 11 steht, wie auf einem Blatt neben der Bahn.
+    const folgen = {
+      'Code im selben Paket': [[0x0a, 8], [0x0a, 8], [0x0a, 0]],
+      'Code ein Paket spaeter': [[0x00, 8], [0x0a, 8], [0x0a, 0]],
+      'Code erst nach dem Kontakt': [[0x00, 8], [0x0a, 0], [0x0a, 0]],
+      'falscher Code': [[0x03, 8], [0x03, 8], [0x03, 0]],
+      'wechselnder Code': [[0x03, 8], [0x0a, 8], [0x01, 8], [0x00, 0]],
+      'nichts gelesen': [[0xff, 8], [0xff, 8], [0xff, 0]],
+    };
+    const paket = (x) => { const a = new Array(19).fill(0); a[11] = 7; a[12] = x[0]; a[14] = 0x82; a[15] = x[1]; return a; };
+    try {
+      sw.checked = false; sw.dispatchEvent(new Event('change', { bubbles: true }));
+      pitTrigger = 'anywhere'; raceState = 'racing'; raceFormationLap = false; raceMode = 'practice'; raceLimit = 0; racePartialMs = null;
+      for (const [name, folge] of Object.entries(folgen)) {
+        const p1 = wagen('st-roll-1', 'player'), p2 = wagen('st-roll-2', 'player2');
+        playerCar = p1; raceLapTimes = []; dashLapTimes = [];
+        raceLapStart = dashLapStart = rennZeitJetzt() - 60000;
+        dashMarkerPrev = false; dashLastActedCode = null; dashPendingCode = null; dashPendingSeen = 0; dashLastTileCounter = null;
+        p2.race = { laps: [], lapStart: rennZeitJetzt() - 60000, pending: null, seen: 0, lastActed: 0, lastCount: null };
+        for (let i = 0; i < 3; i++) {
+          // Eine echte naechste Runde liegt Sekunden spaeter: die Sperre gilt dann nicht mehr.
+          dashLastActedAt = 0; p2.race.lastActed = 0;
+          for (const x of folge) { handleDashboardBytes(paket(x)); carRaceNotify(p2, paket(x)); }
+          for (let k = 0; k < 2; k++) { handleDashboardBytes(paket([folge[folge.length - 1][0], 0])); carRaceNotify(p2, paket([0, 0])); }
+        }
+        const n1 = raceLapTimes.length, n2 = p2.race.laps.length;
+        mass.push(name + ' ' + n1 + '/' + n2);
+        if (n1 !== 3 || n2 !== 3) f.push(name + ': Spieler 1 ' + n1 + ', Spieler 2 ' + n2 + ' statt je 3 Runden');
+      }
+    } finally {
+      raceState = g.state; raceLapTimes = g.laps; raceLapStart = g.start; dashLapStart = g.dash; dashLapTimes = g.dl; racePartialMs = g.part;
+      raceFormationLap = g.form; playerCar = g.sp; dashMarkerPrev = g.mp; dashLastActedCode = g.ac; dashLastActedAt = g.aa;
+      dashPendingCode = g.pc; dashPendingSeen = g.ps; dashLastTileCounter = g.lc; pitTrigger = g.pt; raceLimit = g.limit; raceMode = g.mode;
+      sw.checked = g.rail; sw.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Runden Spieler 1/2 nach je drei Ueberfahrten: ' + mass.join(', ') };
+  });

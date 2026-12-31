@@ -57846,3 +57846,117 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ===== v2.1.59: MX 6-DOF Starrkoerper- & Quaternion-Physik (echtes Springen, Pre-Load, Scrub, Rad-Gyro, I_pitch-Backflip, Whoops) =====
+  stAdd('v2.1.59: MX 6-DOF Starrkoerper- & Quaternion-Physik (echtes Springen, Rad-Gyro, Pre-Load/Scrub & Backflip)', () => {
+    const f = [], mass = [];
+    const altAkt = VF.aktiv, altFrei = VF.frei, altMoto = VF.moto, altX = VF.x, altY = VF.y, altH = VF.h;
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altMxA = (() => { try { return localStorage.getItem(VF_MX_AUTO_STORE); } catch (e) { return null; } })();
+    const simSt = { gas: 0, bremse: 0, steuer: 0 };
+    const flach = () => ({ zM: 0, slope: 0, bank: 0, nx: 0, ny: 1, nz: 0, surf: 0 });
+    try {
+      if (typeof vfMotoMxRigidStep !== 'function' || typeof vfQToMat4 !== 'function' || typeof vfMotoResetState !== 'function') {
+        f.push('6-DOF MX-Funktionen fehlen (vfMotoMxRigidStep/vfQToMat4/vfMotoResetState)');
+      } else {
+        VF.aktiv = true;
+        VF.frei = VF_FREIE.mx_compound;
+        localStorage.setItem(VF_MX_AUTO_STORE, 'mx450f');
+        if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_MX_AUTO_STORE);
+
+        // 1. Echter 2-Rad-Absprung auf MX-Compound fmx25-Rampe (x=152, z=-134 -> +Z; Vorderrad hebt vor Hinterrad ab, Pre-Load > Neutral > Scrub)
+        const sMx = typeof VF_MX_MASSSTAB === 'number' ? VF_MX_MASSSTAB : VF_EINHEITEN_JE_M;
+        const altTempoF = VF.tempoFaktor;
+        VF.tempoFaktor = typeof vfTempoFaktor === 'function' ? vfTempoFaktor() : 1.0;
+        const runRamp = (mode) => {
+          VF.moto = vfMotoNeu('mx450f');
+          VF.x = 152 * sMx; VF.y = -134 * sMx; VF.h = 180; // faehrt nach +Z Richtung fmx25-Rampe
+          VF.moto.vx = 17.5; VF.moto.gang = 3;
+          let frontFirst = false, rearStillOn = false, peakZ = 0, launched = false, landed = false, nanHit = false, takeoffZ = -103;
+          for (let i = 0; i < 2800; i++) {
+            const zM = VF.y / sMx;
+            let steer = 0, leanY = 0, riderX = 0, riderY = 0, gas = 0.56;
+            if (mode === 'preload') {
+              if (zM >= -117.5 && zM < -107.8) riderY = -1.0;
+              else if (zM >= -107.8 && zM < -101.5) riderY = 1.0;
+              else if (VF.moto.airborne) { riderY = 0.2; gas = 0.12; }
+            } else if (mode === 'scrub') {
+              if (zM >= -109.5 && zM < -102.0) { steer = 1.0; riderX = 1.0; leanY = 0.70; riderY = -0.85; }
+              else if (VF.moto.airborne) { steer = -0.55; riderX = -0.65; gas = 0.12; }
+            } else if (VF.moto.airborne) {
+              gas = 0.12;
+            }
+            vfMotoTeil(0.002, simSt, steer, leanY, { id: 'mx450f', gas, brake: 0, rearBrake: 0, frontBrake: 0, riderX, riderY });
+            const M = VF.moto;
+            if (!Number.isFinite(M.cgZ) || !Number.isFinite(M.q[0])) { nanHit = true; break; }
+            if (!launched && zM > -108 && zM < -98 && !M.contactF && M.contactR) rearStillOn = true;
+            if (!launched && M.airborne && zM > -108) { launched = true; takeoffZ = zM; frontFirst = rearStillOn; }
+            if (launched && M.airZ > peakZ) peakZ = M.airZ;
+            if (launched && !M.airborne && (zM - takeoffZ) > 6) { landed = true; break; }
+          }
+          return { frontFirst, peakZ, launched, landed, nanHit, zEnd: VF.y / sMx };
+        };
+        const rNeut = runRamp('neutral');
+        const rPre = runRamp('preload');
+        const rScrub = runRamp('scrub');
+        VF.tempoFaktor = altTempoF;
+        if (rNeut.nanHit || rPre.nanHit || rScrub.nanHit) f.push('NaN in 6-DOF Rampensprung');
+        if (!rNeut.launched || !rNeut.landed || !rNeut.frontFirst || !(rNeut.peakZ > 5.5)) {
+          f.push('fmx25 Neutral-Sprung unplausibel: launch=' + rNeut.launched + ' land=' + rNeut.landed + ' frontFirst=' + rNeut.frontFirst + ' peak=' + rNeut.peakZ.toFixed(2));
+        }
+        if (!(rPre.peakZ > rNeut.peakZ * 1.06)) {
+          f.push('Newton-3 Pre-Load erhoeht Sprunghoehe nicht genug: ' + rNeut.peakZ.toFixed(2) + ' -> ' + rPre.peakZ.toFixed(2));
+        }
+        if (!(rScrub.peakZ < rNeut.peakZ * 0.92)) {
+          f.push('Echter Scrub senkt Sprunghoehe nicht genug: ' + rNeut.peakZ.toFixed(2) + ' -> ' + rScrub.peakZ.toFixed(2));
+        }
+        mass.push('fmx25(N=' + rNeut.peakZ.toFixed(1) + 'm,Pre=' + rPre.peakZ.toFixed(1) + 'm,Scrub=' + rScrub.peakZ.toFixed(1) + 'm)');
+
+        // 2. Echtes Hinterrad-Gyro: L1 Brake-Tap stoppt Rad (wheelOmegaR -> 0) und erzeugt danach kein Fake-Moment mehr
+        VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+        const Mg = VF.moto;
+        Mg.airborne = true; Mg.worldZ = 18; Mg.airZ = 18; Mg.vz = 6; Mg.vx = 20; Mg.groundZInit = true;
+        Mg.wheelOmegaR = 72; Mg.wheelOmegaF = 58;
+        const pStart = Mg.airPitch;
+        for (let i = 0; i < 120; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 1, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+        const dPBrake = Mg.airPitch - pStart;
+        const omNachBrake = Mg.wheelOmegaR;
+        const wxStop = Mg.omega[0];
+        for (let i = 0; i < 80; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 1, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+        const wxDanach = Mg.omega[0];
+        if (!(dPBrake < -0.18) || !(omNachBrake < 0.5) || !(wxDanach <= wxStop + 0.03)) {
+          f.push('Rad-Gyro L1 unphysikalisch: dP=' + dPBrake.toFixed(2) + ' omR=' + omNachBrake.toFixed(1) + ' wx=' + wxStop.toFixed(2) + '->' + wxDanach.toFixed(2));
+        }
+
+        // 3. Kein Fake-Backflip auf kleinem Sprung (reale Drehimpuls-Physik) + Quaternion-Matrix orthonormiert
+        const Msm = vfMotoNeu('mx450f');
+        VF.moto = Msm; VF.x = 0; VF.y = 0; VF.h = 0;
+        Msm.airborne = true; Msm.worldZ = 1.2; Msm.airZ = 1.2; Msm.vz = 3.2; Msm.vx = 14; Msm.groundZInit = true;
+        let smallMaxDeg = 0;
+        for (let i = 0; i < 450 && Msm.airborne; i++) {
+          vfMotoTeil(0.002, simSt, 0, -1, { id: 'mx450f', gas: 1, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: -1, groundFn: flach });
+          const deg = Math.abs((Msm.airFlipTotal || 0) * 180 / Math.PI);
+          if (deg > smallMaxDeg) smallMaxDeg = deg;
+        }
+        if (smallMaxDeg > 160) f.push('Kleiner Sprung erzeugt unphysikalischen Fake-Flip: ' + smallMaxDeg.toFixed(0) + '°');
+
+        const mat180 = vfQToMat4([0, 1, 0, 0]);
+        const det = mat180[0] * (mat180[5] * mat180[10] - mat180[6] * mat180[9])
+                  - mat180[4] * (mat180[1] * mat180[10] - mat180[2] * mat180[9])
+                  + mat180[8] * (mat180[1] * mat180[6] - mat180[2] * mat180[5]);
+        if (Math.abs(det - 1) > 1e-4) f.push('vfQToMat4 nicht orthonormiert: det=' + det.toFixed(5));
+
+        vfMotoResetState(Msm);
+        if (Msm.airborne || Math.abs(Msm.q[0] - 1) > 1e-6 || Msm.omega[0] !== 0) f.push('vfMotoResetState setzt 6-DOF-Zustand nicht sauber zurueck');
+        mass.push('gyroL1=' + (dPBrake * 57.3).toFixed(0) + '°(omR=' + omNachBrake.toFixed(0) + ')', 'smallMax=' + smallMaxDeg.toFixed(0) + '°');
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.aktiv = altAkt; VF.frei = altFrei; VF.moto = altMoto; VF.x = altX; VF.y = altY; VF.h = altH;
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      try { if (altMxA === null) localStorage.removeItem(VF_MX_AUTO_STORE); else localStorage.setItem(VF_MX_AUTO_STORE, altMxA); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') { vfLsUngueltig(VF_STRECKE_STORE); vfLsUngueltig(VF_MX_AUTO_STORE); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

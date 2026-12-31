@@ -13565,7 +13565,10 @@
     VF.dyn = { vy: 0, r: 0 };
     VF.dp = null; VF.handbremse = false;   // v1.6.54 Drift
     VF.feder = null; VF.haubeAx = 0;
-    if (VF.moto) { VF.moto.airborne = false; VF.moto.airZ = 0; VF.moto.vz = 0; VF.moto.whipYaw = 0; VF.moto.whipRoll = 0; VF.moto.airPitch = 0; VF.moto.vx = 0; VF.moto.groundZInit = false; }
+    if (VF.moto) {
+      if (typeof vfMotoResetState === 'function') vfMotoResetState(VF.moto);
+      else { VF.moto.airborne = false; VF.moto.airZ = 0; VF.moto.vz = 0; VF.moto.whipYaw = 0; VF.moto.whipRoll = 0; VF.moto.airPitch = 0; VF.moto.vx = 0; VF.moto.groundZInit = false; VF.moto.q = [1, 0, 0, 0]; VF.moto.omega = [0, 0, 0]; VF.moto.cgZ = null; VF.moto._rbInit = false; }
+    }
     if (VF.modus === 'knockout') {
       VF.koLeben = Math.max(0, VF.koLeben - 1);
       showHudToast(t('Leben verloren') + ' · ' + VF.koLeben);

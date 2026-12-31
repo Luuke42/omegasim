@@ -1,7 +1,7 @@
 {
- "ecken": 132142,
- "indizes": 337404,
- "indexAb": 1849988,
+ "ecken": 134915,
+ "indizes": 348030,
+ "indexAb": 1888810,
  "teile": [
   {
    "name": "Karosserie 1",
@@ -156,6 +156,52 @@
    "ecken": 672,
    "index0": 333768,
    "indizes": 3636
+  },
+  {
+   "name": "Blendstreifen schwarz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "amggt_deko_schwarz.png",
+   "nurLivree": "gelb54",
+   "ecke0": 132142,
+   "ecken": 1893,
+   "index0": 337404,
+   "indizes": 8019
+  },
+  {
+   "name": "Blendstreifen Schrift",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "amggt_deko_weiss.png",
+   "nurLivree": "gelb54",
+   "ecke0": 134035,
+   "ecken": 496,
+   "index0": 345423,
+   "indizes": 1455
+  },
+  {
+   "name": "Felgenring gelb vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_deko_gelb.png",
+   "achse": "vorn",
+   "nurLivree": "gelb54",
+   "ecke0": 134531,
+   "ecken": 192,
+   "index0": 346878,
+   "indizes": 576
+  },
+  {
+   "name": "Felgenring gelb hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_deko_gelb.png",
+   "achse": "hinten",
+   "nurLivree": "gelb54",
+   "ecke0": 134723,
+   "ecken": 192,
+   "index0": 347454,
+   "indizes": 576
   }
  ],
  "name": "Mercora GT",
@@ -176,6 +222,16 @@
     "name": "Green Hell Magno",
     "tex": "amggt_livree_greenhell.png",
     "vorschau": "vorschau_greenhell.webp",
+    "radTex": {
+     "amggt_felge.png": "amggt_felge_schwarz.png"
+    }
+   },
+   {
+    "id": "gelb54",
+    "name": "Grau / Gelb #54",
+    "tex": "amggt_gelb54.webp",
+    "vorschau": "vorschau_gelb54.webp",
+    "glanz": 1.2,
     "radTex": {
      "amggt_felge.png": "amggt_felge_schwarz.png"
     }
@@ -347,5 +403,9 @@
    }
   ],
   "neuGebaut": true
- }
+ },
+ "cockpitAusblenden": [
+  "Blendstreifen schwarz",
+  "Blendstreifen Schrift"
+ ]
 }

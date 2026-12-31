@@ -57162,7 +57162,7 @@
           const gt3Opts = vfLackOptionen('gt3').map((o) => o.livree);
           const amgOpts = vfLackOptionen('amggt').map((o) => o.livree);
           if (gt3Opts.join(',') !== ',motorsport') f.push('gt3 Optionen falsch: ' + gt3Opts.join(','));
-          if (amgOpts.join(',') !== ',motorsport,greenhell') f.push('amggt Optionen falsch: ' + amgOpts.join(','));
+          if (amgOpts.join(',') !== ',motorsport,greenhell,gelb54') f.push('amggt Optionen falsch: ' + amgOpts.join(','));
           for (const [spA, spL, md] of [
             ['gt3', '', 'klasse'], ['gt3', 'motorsport', 'klasse'], ['gt3', 'motorsport', 'marken'],
             ['amggt', '', 'klasse'], ['amggt', 'motorsport', 'klasse'], ['amggt', 'greenhell', 'marken'],
@@ -57959,4 +57959,30 @@
       if (typeof vfLsUngueltig === 'function') { vfLsUngueltig(VF_STRECKE_STORE); vfLsUngueltig(VF_MX_AUTO_STORE); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // PR Gnen54 (31.12.2026): Lackierung "Grau / Gelb #54" fuer den Mercora GT; Blendstreifen und gelbe Felgenringe sind
+  // eigene Teile, die nur mit dieser Lackierung gezeichnet werden (auto.json teile[].nurLivree).
+  stAdd('Virtuell PR Gnen54 (31.12.2026): Mercora GT Lackierung Grau / Gelb #54 mit eigenen Teilen (nurLivree)', async () => {
+    const f = [], p = 'img/autos/amggt/', id = 'gelb54';
+    if (!(VF_LIVREES.amggt || []).some(([x]) => x === id)) f.push('nicht in VF_LIVREES');
+    for (const j of ['auto.json', 'auto_perf.json']) {
+      const m = await fetch(p + j, { cache: 'no-store' }).then((r) => r.json());
+      const l = ((m.livree && m.livree.list) || []).find((x) => x.id === id);
+      if (!l) { f.push(j + ': Lackierung fehlt'); continue; }
+      const nur = m.teile.filter((t) => t.nurLivree);
+      if (nur.length !== 4 || nur.some((t) => t.nurLivree !== id)) f.push(j + ': nurLivree-Teile falsch (' + nur.length + ')');
+      const aus = m.cockpitAusblenden || [];
+      if (nur.some((t) => t.gruppe === 'auto' && aus.indexOf(t.name) < 0)) f.push(j + ': Blendstreifen im Cockpit nicht ausgeblendet');
+      for (const d of [l.tex, l.vorschau].concat(nur.map((t) => t.tex))) {
+        const r = await fetch(p + d, { method: 'HEAD', cache: 'no-store' });
+        if (!r.ok) f.push(j + ': ' + d + ' fehlt');
+      }
+    }
+    // Gebuendelte Teilgruppen duerfen ein Teil mit nurLivree nicht mit einem immer sichtbaren zusammenlegen.
+    const gl = { getExtension: () => ({}), createBuffer: () => ({}), bindBuffer() {}, bufferData() {} };
+    const tl = (n, x) => Object.assign({ name: n, tex: 'a.png', rolle: 'anbau', gruppe: 'auto', ecke0: 0, index0: 0, indizes: 3 }, x);
+    const g = vfTeileGruppieren(gl, new Uint16Array([0, 1, 2]), [tl('A'), tl('B'), tl('C', { nurLivree: id })], false);
+    if (!g || g.teile.length !== 2 || g.teile.filter((t) => t.nurLivree === id).length !== 1) f.push('Teilgruppen vermischen nurLivree');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Lackierung, 4 eigene Teile je Fassung, Dateien, Teilgruppen getrennt' };
   });

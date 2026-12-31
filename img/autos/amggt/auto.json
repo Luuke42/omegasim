@@ -4,9 +4,9 @@
  "quelle": "Karosserie Body 1-24Scale.stl von Gnen54 (Mercedes-AMG GT 2021), 1:50 für das Carrera-HYBRID-Chassis, ×50 auf Originalgröße; Räder und Chassis vom GT3. Nur privat, keine Freigabe.",
  "lizenz": "siehe LIZENZ.txt",
  "koordinaten": "m; +x links, +y oben, +z vorn",
- "ecken": 205888,
- "indizes": 544542,
- "indexAb": 6588416,
+ "ecken": 210546,
+ "indizes": 565917,
+ "indexAb": 6737472,
  "schritt": 32,
  "schatten": "shadow.png",
  "lichter": {
@@ -326,6 +326,52 @@
    "ecken": 672,
    "index0": 540906,
    "indizes": 3636
+  },
+  {
+   "name": "Blendstreifen schwarz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "amggt_deko_schwarz.png",
+   "nurLivree": "gelb54",
+   "ecke0": 205888,
+   "ecken": 3321,
+   "index0": 544542,
+   "indizes": 16194
+  },
+  {
+   "name": "Blendstreifen Schrift",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "amggt_deko_weiss.png",
+   "nurLivree": "gelb54",
+   "ecke0": 209209,
+   "ecken": 953,
+   "index0": 560736,
+   "indizes": 4029
+  },
+  {
+   "name": "Felgenring gelb vorn",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_deko_gelb.png",
+   "achse": "vorn",
+   "nurLivree": "gelb54",
+   "ecke0": 210162,
+   "ecken": 192,
+   "index0": 564765,
+   "indizes": 576
+  },
+  {
+   "name": "Felgenring gelb hinten",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "amggt_deko_gelb.png",
+   "achse": "hinten",
+   "nurLivree": "gelb54",
+   "ecke0": 210354,
+   "ecken": 192,
+   "index0": 565341,
+   "indizes": 576
   }
  ],
  "perf": "auto_perf",
@@ -374,6 +420,16 @@
     "name": "Green Hell Magno",
     "tex": "amggt_livree_greenhell.png",
     "vorschau": "vorschau_greenhell.webp",
+    "radTex": {
+     "amggt_felge.png": "amggt_felge_schwarz.png"
+    }
+   },
+   {
+    "id": "gelb54",
+    "name": "Grau / Gelb #54",
+    "tex": "amggt_gelb54.webp",
+    "vorschau": "vorschau_gelb54.webp",
+    "glanz": 1.2,
     "radTex": {
      "amggt_felge.png": "amggt_felge_schwarz.png"
     }
@@ -516,5 +572,9 @@
    }
   ],
   "neuGebaut": true
- }
+ },
+ "cockpitAusblenden": [
+  "Blendstreifen schwarz",
+  "Blendstreifen Schrift"
+ ]
 }

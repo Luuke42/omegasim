@@ -5,3 +5,4 @@ Eigene Teile (Scheiben, Leuchten, Farben, Fahrzeugdaten): Gnen54, CC BY 4.0.
 Räder, Chassis, Glas- und Leuchtentexturen vom Porsche 911 GT3 (img/autos/gt3).
 Umgewandelt für die virtuelle Fahrt: ×50 auf Originalgröße, reduziert.
 Fahrzeugdaten geschätzt, Motorklang amg_gt3_dunkel (siehe audio/CREDITS.md).
+Lackierung „Grau / Gelb #54“ (31.12.2026): Gnen54, CC BY 4.0. Schrift Archivo Black (SIL Open Font License) als Bild und Geometrie, keine Firmenlogos.

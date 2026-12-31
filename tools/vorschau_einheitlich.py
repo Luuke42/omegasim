@@ -656,6 +656,7 @@ def render_car_all_liveries(model_dir, fallback_wheel, samples=36):
 
     img_cache = {}
     mat_slots = []  # list of (mat, base_tex_name, kind)
+    nur_livree = []  # list of (object, livery id): parts shown with one livery only (teile[].nurLivree)
 
     lo_b = np.array([1e9, 1e9, 1e9], dtype=np.float64)
     hi_b = np.array([-1e9, -1e9, -1e9], dtype=np.float64)
@@ -709,7 +710,9 @@ def render_car_all_liveries(model_dir, fallback_wheel, samples=36):
             continue
         pos_bl, nrm_bl, uv, faces, fw_flag = ext
         track_bounds(pos_bl)
-        build_mesh_object(f"body_{i}", pos_bl, nrm_bl, uv, faces, mat, flip_winding=fw_flag)
+        ob = build_mesh_object(f"body_{i}", pos_bl, nrm_bl, uv, faces, mat, flip_winding=fw_flag)
+        if part.get("nurLivree"):
+            nur_livree.append((ob, part["nurLivree"]))
         mat_slots.append((mat, tex_name, kind))
 
     # Build 4 wheels for 4-wheel ground vehicles only (NEVER on aircraft/helis/drones/motorcycles)
@@ -753,7 +756,9 @@ def render_car_all_liveries(model_dir, fallback_wheel, samples=36):
                         continue
                     pos_bl, nrm_bl, uv, faces, fw_flag = ext
                     track_bounds(pos_bl)
-                    build_mesh_object(f"wheel_{ax}_{int(seite)}_{j}", pos_bl, nrm_bl, uv, faces, mat, flip_winding=fw_flag)
+                    ob = build_mesh_object(f"wheel_{ax}_{int(seite)}_{j}", pos_bl, nrm_bl, uv, faces, mat, flip_winding=fw_flag)
+                    if part.get("nurLivree"):
+                        nur_livree.append((ob, part["nurLivree"]))
                     if not use_fb:
                         mat_slots.append((mat, tex_name, kind))
 
@@ -827,7 +832,10 @@ def render_car_all_liveries(model_dir, fallback_wheel, samples=36):
     scene = bpy.context.scene
     tmp_png = os.path.join(tempfile.gettempdir(), f"vse_out_{car_id}_{os.getpid()}.png")
     done = []
+    livree_id = {e.get("vorschau"): e.get("id") for e in liv_list}
     for out_file, swaps in render_jobs:
+        for ob, lid in nur_livree:
+            ob.hide_render = lid != livree_id.get(out_file)
         for mat, tex_name, _kind in mat_slots:
             swap_file = swaps.get(tex_name)
             target_img = None

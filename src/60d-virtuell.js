@@ -4876,7 +4876,7 @@
     amggt3evo: [['greenhell', 'Green Hell Magno'], ['mamba', 'Mamba #22 (Gelb / Grün)'], ['eifel', 'Eifel 24h #4 (Blau / Gelb)'], ['nacht', 'Omega #77 (Nachtblau / Gelb)'], ['pink', 'Vistair #1 (Pink / Blau)']],
     // v2.1.50: Gnen54-Originaldesigns wieder Standard ('' = Original), zusaetzliche Lackierungen frei waehlbar.
     gt3: [['motorsport', 'Motorsport #91']],
-    amggt: [['motorsport', 'Silber / Smaragd #42'], ['greenhell', 'Green Hell Magno']],
+    amggt: [['motorsport', 'Silber / Smaragd #42'], ['greenhell', 'Green Hell Magno'], ['gelb54', 'Grau / Gelb #54']],
     bmwm4gt3: [['omega15', 'Omega #15 (Türkis / Gelb)'], ['rowe99', 'Kronos #99 (Gelb / Silber)']],
     porsche917k: [['fuji05', 'Fuji #05 (Grün / Silber)']],
     // v2.1.18 - v2.1.19: Markenfreie Rennlackierungen + bereinigte Original-Lackierungen der 5 neuen Sketchfab-Fahrzeuge.
@@ -9863,7 +9863,7 @@
       if (!istRad && (t.prop || t.nabe || t._lenkrad || t._wischer || t._fahrer || t._figur)) { liste.push([t]); continue; }
       const rKey = istRad ? (t.achse || '') + '|' + t._felge
         : ((t.rolle === 'scheinwerfer' || t.rolle === 'ruecklicht') ? t.rolle : '') + '|' + (t._innen ? 1 : 0) + '|' + (t._lack ? 1 : 0) + '|' + t._klarKat;
-      const schl = (uint32Ok ? '0' : (t.ecke0 || 0)) + '|' + t.tex + '|' + rKey;
+      const schl = (uint32Ok ? '0' : (t.ecke0 || 0)) + '|' + t.tex + '|' + (t.nurLivree || '') + '|' + rKey;
       let g = map.get(schl);
       if (!g) { g = []; map.set(schl, g); liste.push(g); }
       g.push(t);
@@ -16193,6 +16193,8 @@
       if (spiegel && vfSpbWinzig(t, aufListe)) continue;
       if (vrCockpit && (t._fahrer || (ckAusbl && ckAusbl.indexOf(t.name) >= 0))) continue;
       if (kopfWeg && t._figur) continue;
+      // PR Gnen54 (31.12.2026): Teil nur bei einer bestimmten Lackierung (auto.json teile[].nurLivree), z. B. Blendstreifen.
+      if (t.nurLivree && t.nurLivree !== livreeId) continue;
       if (vrCockpit && M.vrCockpit && typeof M.vrCockpit === 'object' && M.vrCockpit.meta && M.vrCockpit.meta.hide_old_interior && vfIstInnen(t)) continue;
       if (!M.wrackW && t.blatt && M.blattAlpha !== undefined && M.blattAlpha < 0.99) { blattFade.push(t); continue; }
       const istSw = t.rolle === 'scheinwerfer', istRl = t.rolle === 'ruecklicht';
@@ -16258,6 +16260,7 @@
         const t = radTeile[ti];
         if (!t._meta) vfTeilMeta(t);
         if (t.achse && t.achse !== ax || spiegel && vfSpbWinzig(t, radTeile)) continue;
+        if (t.nurLivree && t.nurLivree !== livreeId) continue;
         setze(w, VF_WEISS, 0, 1, 0, 1, t._felge, 0);
         teil(t, radIbo);
       }
@@ -16311,7 +16314,7 @@
         for (const off of [-0.13, 0.13]) {   // v1.7.32 (Leistung): zwei statt vier Durchgaenge
           const w2 = vfKette(lage, vfRadOrt(seite * r.spur / 2 + radX, r.radius * (1 - q) + radY, z, eigen, radNr), dreh, quetsch, vfRx(rollt + off),
             vfS(seite * r.breite, 2 * r.radius, 2 * r.radius));
-          for (let ti = 0; ti < radTeile.length; ti++) { const t = radTeile[ti]; if (t.achse && t.achse !== ax) continue; setze(w2, VF_WEISS, 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t, radIbo); }
+          for (let ti = 0; ti < radTeile.length; ti++) { const t = radTeile[ti]; if ((t.achse && t.achse !== ax) || (t.nurLivree && t.nurLivree !== livreeId)) continue; setze(w2, VF_WEISS, 0, 0.3 * unsch, 0, 1, 0.2, 0); teil(t, radIbo); }
         }
         gl.depthMask(true); gl.disable(gl.BLEND);
       }

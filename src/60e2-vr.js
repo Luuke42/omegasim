@@ -154,7 +154,11 @@
       (vr.gl.makeXRCompatible ? vr.gl.makeXRCompatible() : Promise.resolve()).then(() => {
         if (vr.beendet) return;
         let mv = null;
-        const mvInfo = typeof vfGl2MvExt === 'function' ? vfGl2MvExt(vr.gl) : null;
+        const freiWahlVr = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+        const istOwVr = freiWahlVr === 'costa_corsa'
+          || !!(freiWahlVr && typeof VF_FREIE !== 'undefined' && VF_FREIE[freiWahlVr] && VF_FREIE[freiWahlVr].openWorld)
+          || (typeof vfOwAktiv === 'function' && vfOwAktiv());
+        const mvInfo = !istOwVr && typeof vfGl2MvExt === 'function' ? vfGl2MvExt(vr.gl) : null;
         if (mvInfo && typeof window.XRWebGLBinding === 'function' && session.renderState && 'layers' in session.renderState) {
           try {
             const binding = new window.XRWebGLBinding(session, vr.gl);
@@ -198,7 +202,7 @@
           }
           session.updateRenderState({ baseLayer: layer });
           vr.layerOk = true;
-          vfVrLog(vr, 'VR-Ebene bereit (Foveation ' + vr.foveation + ')');
+          vfVrLog(vr, 'VR-Ebene bereit (' + (istOwVr ? '2-Pass Stereo OpenWorld, ' : '') + 'Foveation ' + vr.foveation + ')');
         }
         session.requestAnimationFrame(vfVrBild);
         return session.requestReferenceSpace('local').then((ref) => {
@@ -1901,7 +1905,7 @@
         }
         if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
           try {
-            const hatRelief = !!(VF.gel || VF.rallye || (typeof vfMxAktiv === 'function' && vfMxAktiv()));
+            const hatRelief = !!(VF.gel || VF.rallye || (typeof vfMxAktiv === 'function' && vfMxAktiv()) || (typeof vfOwAktiv === 'function' && vfOwAktiv()));
             VF.schM = vfSchattenMatrix([VF.x, hatRelief ? vfHzSpieler().z : 0, VF.y]);
             vfSchattenPass(gl);
           } catch (e) { /* Schatten optional */ }

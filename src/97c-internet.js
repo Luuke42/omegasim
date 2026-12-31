@@ -416,6 +416,10 @@
   // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bis ~8,8e12
   // (k * 1000 < Number.MAX_SAFE_INTEGER) bleiben ohne Rundungsverlust heil, es braucht KEIN neues Skript.
   const IM_FLUG_Z_SCHRITT = 0.35;   // v1.8.265: 9-Bit-Hoehe (0..511 -> 0..178,85 Einheiten) fuer Hubschrauber & Flugzeug
+  const IM_FLUG_Z_SCHRITT_OW = 1.85; // Costa Corsa Open World: 511 * 1,85 ~ 945 Einheiten (~512 m ASL, ueber Passo Alto +290 m)
+  function imFlugZSchritt() {
+    return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.openWorld) ? IM_FLUG_Z_SCHRITT_OW : IM_FLUG_Z_SCHRITT;
+  }
   function imGeistIstFlug(g) {
     return !!(g && ((typeof vfIstLuftId === 'function' && vfIstLuftId(g.auto))
       || (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER)
@@ -425,7 +429,7 @@
     const v = Number(s && s.v) || 0, v3 = Math.round(v * 1000) / 1000;
     let fl, lenkSlot;
     if (s && s.flug) {
-      const zCode = Math.max(0, Math.min(511, Math.round((Number(s.z) || 0) / IM_FLUG_Z_SCHRITT)));
+      const zCode = Math.max(0, Math.min(511, Math.round((Number(s.z) || 0) / imFlugZSchritt())));
       fl = (zCode & 7) | (Number(s.rate) < 0 ? 8 : 0) | 16;
       lenkSlot = (zCode >> 3) & 63;
     } else {
@@ -455,7 +459,7 @@
     s.mehr = true;
     s.br = !!(fl & 1); s.li = !!(fl & 2); s.fl = !!(fl & 4);
     s.lenk = (lenkSlot - 32) / 31 * IM_LENK_MAX;
-    s.z = ((fl & 7) | (lenkSlot << 3)) * IM_FLUG_Z_SCHRITT;
+    s.z = ((fl & 7) | (lenkSlot << 3)) * imFlugZSchritt();
     s.v = v + (Math.floor(k / 2048) % 128 - 50) / 1e5;
     s.rate = (Math.floor(k / 262144) % 131072) / 1e5 * ((fl & 8) ? -1 : 1);
     const dhCode = Math.floor(k / 34359738368) % 256;
@@ -512,7 +516,11 @@
   // Streckentangente), ohne Nachlauf durch Differenzenbildung oder EMA-Glaettung. Nutzt vorrangig die exakte gemessene
   // Weltgeschwindigkeit VF.vxW/VF.vyW aus vfSpielerSchritt (stimmt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
   function imVfTempoRate(ort) {
-    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.pts.length) return null;
+    if (typeof VF === 'undefined' || !VF.aktiv) return null;
+    if (VF.frei && VF.frei.openWorld) {
+      return (VF.vxW || 0) / (4400 * (VF.frei.massstab || 1.845));
+    }
+    if (!VF.pts || !VF.pts.length) return null;
     const P = VF.pts, N = VF.nrm, n = P.length, i0 = ((VF.idx || 0) % n + n) % n;
     if (!P[i0]) return null;
     const B = imBogen(P);
@@ -6129,7 +6137,8 @@
     const rnameVal = imQuickZweck === 'raum' && im.raum ? (im.raum.rname || '') : (($('im-raumname') && $('im-raumname').value) || '');
     const pubVal = imQuickZweck === 'raum' && im.raum ? (im.raum.pub !== false) : !($('im-pub') && !$('im-pub').checked);
 
-    const istFlug = !!(st && st.f === 'flugplatz');
+    const istOwMp = !!(st && st.f === 'costa_corsa');
+    const istFlug = !!(st && st.f === 'flugplatz') || istOwMp;
     const modi = istFlug ? [['practice', t('Training')]] : [
       ['practice', t('Training')],
       ['qualifying', t('Qualifying')],
@@ -6156,19 +6165,19 @@
         + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Rennen & Länge')) + '</h4>'
           + '<label class="im-qs-zeile"><span>' + imEsc(t('Renntyp')) + '</span><select id="im-qs-modus">' + optHtml(modi, modi.some((x) => x[0] === aktMode) ? aktMode : 'practice') + '</select></label>'
           + '<label class="im-qs-zeile"><span id="im-qs-limit-lbl">' + imEsc(t('Länge')) + '</span><input type="number" id="im-qs-limit" min="0" max="120" step="1" value="' + imEsc(String(aktLim)) + '"></label>'
-          + '<label class="im-qs-zeile"><span>' + imEsc(t('Fahrgefühl')) + '</span><select id="im-qs-fg">' + optHtml(imQuickFgOptionen(virt), aktFg) + '</select></label>'
+          + '<label class="im-qs-zeile"><span>' + imEsc(t('Fahrgefühl')) + '</span><select id="im-qs-fg">' + optHtml(istOwMp ? [['librecorsa', t('Simulation')]] : imQuickFgOptionen(virt), istOwMp ? 'librecorsa' : aktFg) + '</select></label>'
         + '</div>'
         + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Für alle erzwingen')) + '</h4>'
           + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-fg"' + (z.fg ? ' checked' : '') + '> ' + imEsc(t('Fahrgefühl')) + '</label>'
-          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-spr"' + (z.spr ? ' checked' : '') + '> ' + imEsc(t('Spritverbrauch')) + '</label>'
-          + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-rei"' + (z.rei ? ' checked' : '') + '> ' + imEsc(t('Reifenverschleiß')) + '</label>'
+          + (istOwMp ? '' : '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-spr"' + (z.spr ? ' checked' : '') + '> ' + imEsc(t('Spritverbrauch')) + '</label>')
+          + (istOwMp ? '' : '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-rei"' + (z.rei ? ' checked' : '') + '> ' + imEsc(t('Reifenverschleiß')) + '</label>')
           + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-sch"' + (z.sch ? ' checked' : '') + '> ' + imEsc(t('Schaden')) + '</label>'
           + (virt ? '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-umg"' + (z.umg ? ' checked' : '') + '> ' + imEsc(t('Streckenumgebung')) + '</label>' : '')
           + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-zw-auto"' + (z.auto ? ' checked' : '') + '> ' + imEsc(t('Fahrzeug')) + '</label>'
         + '</div>'
         + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Verbrauch & Schaden')) + '</h4>'
-          + '<label class="im-qs-zeile"><span>' + imEsc(t('Spritverbrauch')) + '</span><select id="im-qs-spr">' + optHtml(imQuickStufenOptionen(virt), aktSpr) + '</select></label>'
-          + '<label class="im-qs-zeile"><span>' + imEsc(t('Reifenverschleiß')) + '</span><select id="im-qs-rei">' + optHtml(imQuickStufenOptionen(virt), aktRei) + '</select></label>'
+          + (istOwMp ? '' : '<label class="im-qs-zeile"><span>' + imEsc(t('Spritverbrauch')) + '</span><select id="im-qs-spr">' + optHtml(imQuickStufenOptionen(virt), aktSpr) + '</select></label>')
+          + (istOwMp ? '' : '<label class="im-qs-zeile"><span>' + imEsc(t('Reifenverschleiß')) + '</span><select id="im-qs-rei">' + optHtml(imQuickStufenOptionen(virt), aktRei) + '</select></label>')
           + '<label class="im-qs-chk"><input type="checkbox" id="im-qs-sch"' + (aktSch ? ' checked' : '') + '> ' + imEsc(t('Schaden')) + '</label>'
         + '</div>'
         + '<div class="im-qs-gruppe"><h4>' + imEsc(t('Strafen')) + '</h4>'
@@ -6209,9 +6218,11 @@
     if (typeof raceLimit !== 'undefined') raceLimit = limit;
 
     // 2. Fahrgefuehl ZUERST anwenden (weil echte Presets Verbrauch/Schaden ueberschreiben wuerden)
+    const stQ = imQuickZweck === 'raum' && im.raum ? imPlanSt(im.raum.plan) : imMenueStrecke();
+    const istOwQ = !!(stQ && stQ.f === 'costa_corsa');
     const fg = ($('im-qs-fg') && $('im-qs-fg').value) || '';
     if (virt) {
-      if (fg && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(fg);
+      if (!istOwQ && fg && typeof vfHandlingSetzen === 'function') vfHandlingSetzen(fg);
     } else if (fg && fg !== 'eigen' && typeof applyPreset === 'function') {
       try { applyPreset(fg); } catch (e) { /* eigene Abstimmung */ }
     }
@@ -6221,8 +6232,10 @@
     const reiVal = ($('im-qs-rei') && $('im-qs-rei').value) || '0';
     const schAn = !!($('im-qs-sch') && $('im-qs-sch').checked);
     if (virt) {
-      try { if (typeof VF_SPRIT_STORE !== 'undefined') localStorage.setItem(VF_SPRIT_STORE, sprVal); } catch (e) { /* privat */ }
-      try { if (typeof VF_REIFEN_STORE !== 'undefined') localStorage.setItem(VF_REIFEN_STORE, reiVal); } catch (e) { /* privat */ }
+      if (!istOwQ) {
+        try { if (typeof VF_SPRIT_STORE !== 'undefined') localStorage.setItem(VF_SPRIT_STORE, sprVal); } catch (e) { /* privat */ }
+        try { if (typeof VF_REIFEN_STORE !== 'undefined') localStorage.setItem(VF_REIFEN_STORE, reiVal); } catch (e) { /* privat */ }
+      }
     } else {
       const fd = $('setting-fuel-drain');
       if (fd) { fd.value = sprVal; fd.dispatchEvent(new Event('input', { bubbles: true })); fd.dispatchEvent(new Event('change', { bubbles: true })); }

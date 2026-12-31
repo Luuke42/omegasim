@@ -15,7 +15,7 @@ import math
 import time
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 # ---------------------------------------------------------------------------
 # 1. Exact World & Binary Contract Constants
@@ -486,7 +486,7 @@ def build_base_terrain(xx, zz, stream_pts):
         1305.0
         - 385.0 * np.exp(-((xx + 485.0) / 435.0) ** 2)   # Baia di Corsa indentation up to z ~ +920
         + 85.0 * np.exp(-((xx - 470.0) / 430.0) ** 2)    # Porto Corsa Harbor Peninsula
-        - 85.0 * np.exp(-((xx - 520.0) / 140.0) ** 2)    # Sheltered Marina Cove
+        - 175.0 * np.exp(-((xx - 565.0) / 185.0) ** 2)   # Sheltered Marina Cove (clean water inside mole!)
         - 165.0 * smoothstep(840.0, 1620.0, xx)          # SE coastline sweep
         + 40.0 * n_macro + 15.0 * n_med
     )
@@ -504,13 +504,19 @@ def build_base_terrain(xx, zz, stream_pts):
     h_k = np.clip(0.5 + 0.5 * (d_east - d_south) / k, 0.0, 1.0)
     land_dist = (d_east * (1.0 - h_k) + d_south * h_k) - k * h_k * (1.0 - h_k)
 
-    # Porto Corsa Harbor Mole / Breakwater (ONLY apply inside local pad so ocean stays deep!)
-    mole_pts = np.array([
-        [435.0, 1225.0], [545.0, 1265.0], [665.0, 1335.0], [740.0, 1342.0], [630.0, 1285.0]
-    ])
-    mole_dist, _ = rasterize_polyline_dist(mole_pts, pad_m=75.0, closed=False)
-    mole_local = mole_dist < 74.0
-    mole_land = 34.0 - mole_dist
+    # Porto Corsa Harbor Mole / Breakwater (crisp ~14 m stone breakwater quay following mole road!)
+    mole_ctrl_base = [
+        (430.0, 1208.0),
+        (495.0, 1278.0),
+        (630.0, 1340.0),
+        (735.0, 1342.0),
+        (690.0, 1265.0),
+        (615.0, 1200.0),
+    ]
+    mole_pts = resample_polyline_2d(catmull_rom_2d(mole_ctrl_base, closed=False, samples_per_seg=18), step_m=6.0, closed=False)
+    mole_dist, _ = rasterize_polyline_dist(mole_pts, pad_m=32.0, closed=False)
+    mole_local = mole_dist < 30.0
+    mole_land = 7.2 - mole_dist   # Crisp ~14 m wide stone breakwater quay (no 68 m grassy hill!)
     land_dist = np.where(mole_local, np.maximum(land_dist, mole_land), land_dist)
 
     # Offshore Lighthouse Island "Isola del Faro" centered (-480, +1590)
@@ -627,10 +633,10 @@ def build_base_terrain(xx, zz, stream_pts):
     gorge_cut = np.where(stream_local, gorge_depth * (1.0 - smoothstep(10.0, 120.0, stream_d)), 0.0)
     H = np.where(~sea_mask, np.maximum(H - gorge_cut, 2.2 * smoothstep(0.0, 35.0, land_dist)), H)
 
-    # Carve SE Coastal Ravine beneath Autostrada Viadotto Orientale near (+1345, +635)
-    ravine_pts = np.array([[1100.0, 490.0], [1335.0, 635.0], [1565.0, 770.0]])
-    rav_d, _ = rasterize_polyline_dist(ravine_pts, pad_m=130.0, closed=False)
-    rav_cut = np.where(rav_d < 129.0, 13.0 * (1.0 - smoothstep(16.0, 110.0, rav_d)), 0.0)
+    # Carve SE Coastal Ravine smoothly beneath Autostrada Viadotto Orientale & Coastal Corniche crossing (+1490, +585)
+    ravine_pts = np.array([[1100.0, 490.0], [1335.0, 635.0], [1490.0, 585.0], [1615.0, 650.0]])
+    rav_d, _ = rasterize_polyline_dist(ravine_pts, pad_m=150.0, closed=False)
+    rav_cut = np.where(rav_d < 149.0, 14.0 * (1.0 - smoothstep(22.0, 132.0, rav_d)), 0.0)
     H = np.where(~sea_mask, np.maximum(H - rav_cut, 2.8 * smoothstep(0.0, 40.0, land_dist)), H)
 
     # --- 5. Level Aerodromo Corsa & Club Track Plateau (EXACT flat yM = 18.0 m) ---
@@ -657,18 +663,33 @@ def build_base_terrain(xx, zz, stream_pts):
     mx_flat = 1.0 - smoothstep(0.72, 1.35, mx_d)
     H = np.where(~sea_mask, H * (1.0 - 0.72 * mx_flat) + (24.0 + 1.8 * n_fine) * (0.72 * mx_flat), H)
 
-    # --- 7. Calibrate Passo Alto Summit to exact +290.5 m ---
+    # --- 7. Natural Ridged Multifractal Alpine Crags + Soft-Knee Peak Compression (ZERO flat-topped mesas!) ---
     summit_r = np.hypot(xx + 1140.0, zz + 1120.0)
+    r_n1 = 1.0 - np.abs(fbm_2d(xx, zz, base_period=360.0, octaves=4, seed=4101))
+    r_n2 = 1.0 - np.abs(fbm_2d(xx, zz, base_period=135.0, octaves=3, seed=4102))
+    r_n3 = 1.0 - np.abs(make_value_noise_2d(xx, zz, 58.0, seed=4103))
+    # Smooth soft-knee compression above 256 m into natural jagged Alpine crags (295..308 m)
+    knee = 256.0
+    cap_field = 294.0 + 11.5 * (r_n1 ** 1.7) * (0.55 + 0.45 * r_n2) + 2.5 * (r_n3 ** 1.8)
+    headroom = np.maximum(cap_field - knee, 16.0)
+    over = np.maximum(H - knee, 0.0)
+    H_soft = knee + headroom * np.tanh(over / headroom)
+    H = np.where(H > knee, H_soft, H)
+    # Add crisp high-altitude Alpine crag relief outside Passo Alto Summit road core
+    crag_mask = smoothstep(235.0, 275.0, H) * smoothstep(95.0, 230.0, summit_r)
+    H = H + crag_mask * ((r_n2 - 0.5) * 9.0 + (r_n3 - 0.5) * 4.0)
+
+    # Calibrate Passo Alto Summit (-1140, -1120) cleanly to +290.5 m
     cur_peak = float(sample_grid(H, -1140.0, -1120.0))
-    target_peak = 290.8
-    H += (target_peak - cur_peak) * np.exp(-(summit_r / 460.0) ** 2)
+    target_peak = 290.5
+    H += (target_peak - cur_peak) * np.exp(-(summit_r / 340.0) ** 2)
 
-    # Keep harbor mole cleanly above sea (+3.2 m)
-    H = np.where(mole_local & (mole_land > 0.0) & (~sea_mask), np.maximum(H, 3.2 * smoothstep(0.0, 14.0, mole_land)), H)
+    # Keep narrow stone harbor mole cleanly above sea (+2.6 m flat stone quay deck)
+    H = np.where(mole_local & (mole_land > 0.0) & (~sea_mask), np.maximum(H, 2.6 * smoothstep(0.0, 3.8, mole_land)), H)
 
-    # Clamp inside safe range (-24..+295 m)
-    H = np.clip(H, -24.0, 295.0)
-    return H, land_dist, stream_d, aero_flat
+    # Final safety guard well above soft-knee peaks so ZERO hard plateau clipping occurs!
+    H = np.clip(H, -24.0, 309.2)
+    return H, land_dist, stream_d, aero_flat, mole_dist
 
 
 # ---------------------------------------------------------------------------
@@ -763,7 +784,7 @@ def build_road_definitions():
         tier=1, bridge=True, tunnel=True, grade_max=0.075,
         bridge_spans=[
             {"id": "bridge_auto_sw", "kind": "viaduct", "p0": (-200.0, 545.0), "p1": (-540.0, 430.0), "clearance": 14.0, "arch": 4.5},
-            {"id": "bridge_auto_se", "kind": "viaduct", "p0": (1495.0, 580.0), "p1": (1235.0, 725.0), "clearance": 13.0, "arch": 4.5},
+            {"id": "bridge_auto_se", "kind": "viaduct", "p0": (1590.0, 455.0), "p1": (1235.0, 725.0), "clearance": 11.5, "arch": 6.0},
         ],
         tunnel_spans=[
             {"id": "tunnel_auto_nw", "kind": "tunnel", "p0": (-1210.0, -1660.0), "p1": (-560.0, -1675.0), "height": 7.0, "overburden": 24.0},
@@ -792,13 +813,13 @@ def build_road_definitions():
         (-1525.0, 845.0),
         (-1460.0, 1115.0),
         (-1245.0, 1235.0),
-        (-975.0, 1185.0),
-        (-825.0, 1152.0),   # Bay Arch Viaduct West abutment
-        (-480.0, 1148.0),   # Over South Bay & Faro Causeway (+20.5 m!)
-        (-110.0, 1155.0),   # Bay Arch Viaduct East abutment
-        (85.0, 1178.0),     # Porto Corsa West Marina entry
+        (-1020.0, 1175.0),  # Dry land West approach & Bay Shore junction
+        (-920.0, 1152.0),   # Bay Arch Viaduct West dry-land abutment
+        (-480.0, 1148.0),   # Over South Bay & Faro Causeway (+19.2 m!)
+        (-110.0, 1155.0),
+        (55.0, 1175.0),     # Bay Arch Viaduct East dry-land approach & Porto West entry
         (285.0, 1202.0),
-        (480.0, 1210.0),    # Hub M1 Porto Corsa Marina
+        (480.0, 1210.0),    # Porto Corsa Marina waterfront
         (725.0, 1192.0),
         (930.0, 1135.0),    # Porto East Marina
         (1155.0, 1005.0),
@@ -811,9 +832,14 @@ def build_road_definitions():
     add_road(
         "coastal_corniche", "Küsten-Corniche & Bucht-Viadukt", "boulevard",
         SURF_ASPHALT_SMOOTH, 9.5, 2, False, "dashed2", corniche_ctrl,
-        tier=1, bridge=True, grade_max=0.09,
+        tier=1, bridge=True, grade_max=0.085,
         bridge_spans=[
-            {"id": "bridge_bay_viaduct", "kind": "viaduct", "p0": (-840.0, 1154.0), "p1": (-95.0, 1157.0), "clearance": 19.0, "arch": 8.5, "deck_peak": 20.5},
+            {
+                "id": "bridge_bay_viaduct", "kind": "viaduct",
+                "p0": (-935.0, 1156.0), "p1": (15.0, 1170.0),
+                "clearance": 17.5, "arch": 8.0, "deck_peak": 19.2,
+                "ensure_dry_abutments": True, "dry_margin": 20.0,
+            },
         ],
     )
 
@@ -911,10 +937,12 @@ def build_road_definitions():
     )
 
     # 8. VALLE PINI MAIN WRC GRAVEL RALLY LOOP (~5.8 km, Stone Arch Bridge over Torrente Pini!)
+    # Sweeps cleanly NW past (-220,-358) -> (-370,-445) -> (-465,-555) so >= 75 m clear of Passo Basso Canyon!
     valle_rally_ctrl = [
-        (-100.0, -320.0),   # Hub M4 Valle Pini Rallye-Start
-        (-335.0, -390.0),
-        (-455.0, -540.0),
+        (-100.0, -320.0),   # Valle Pini T-junction
+        (-220.0, -358.0),
+        (-370.0, -445.0),
+        (-465.0, -555.0),
         (-320.0, -635.0),   # Stone Arch Bridge West
         (-170.0, -650.0),   # Stone Arch Bridge East
         (-45.0, -745.0),
@@ -936,7 +964,7 @@ def build_road_definitions():
         SURF_GRAVEL, 7.2, 2, True, "none", valle_rally_ctrl,
         tier=1, bridge=True, grade_max=0.16,
         bridge_spans=[
-            {"id": "bridge_valle_stone", "kind": "arch_stone", "p0": (-315.0, -636.0), "p1": (-175.0, -650.0), "clearance": 9.5, "arch": 3.5},
+            {"id": "bridge_valle_stone", "kind": "arch_stone", "p0": (-315.0, -636.0), "p1": (-175.0, -650.0), "clearance": 9.5, "arch": 1.4, "max_abut_slope": 0.050},
         ],
     )
 
@@ -988,78 +1016,80 @@ def build_road_definitions():
     #         ALPINE SPUR, CANYON, UPPER GRAVEL, 3 ENDURO TRAILS, MX & DUNES
     # =========================================================================
 
-    # 10. PORTO CORSA MULTI-BLOCK HARBOR TOWN GRID (4 EW Avenues, 5 NS Streets, Old Town Cobble, Harbor Mole)
+    # 10. PORTO CORSA MULTI-BLOCK HARBOR TOWN GRID (crisp 6.4-7.4 m Riviera streets, Old Town Cobble, Harbor Mole)
     add_road(
         "porto_corso_w", "Corso Garibaldi West", "city",
-        SURF_ASPHALT_SMOOTH, 9.0, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 7.2, 2, False, "dashed2",
         [(130.0, 1055.0), (280.0, 1050.0), (436.0, 1045.0)],
         tier=2, grade_max=0.09, pin_end=True,
     )
     add_road(
         "porto_corso_e", "Corso Garibaldi Ost", "city",
-        SURF_ASPHALT_SMOOTH, 9.0, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 7.2, 2, False, "dashed2",
         [(524.0, 1045.0), (695.0, 1040.0), (885.0, 1025.0), (985.0, 1095.0)],
         tier=2, grade_max=0.09, pin_start=True, pin_end=True,
     )
     add_road(
         "porto_via_mercanti", "Via dei Mercanti (Mittelachse)", "city",
-        SURF_ASPHALT_SMOOTH, 8.0, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 6.6, 2, False, "dashed2",
         [(145.0, 955.0), (315.0, 945.0), (480.0, 935.0), (680.0, 940.0), (875.0, 945.0)],
         tier=2, grade_max=0.10,
     )
     add_road(
         "porto_via_alta", "Via Panoramica Nord", "city",
-        SURF_ASPHALT_SMOOTH, 8.6, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 7.0, 2, False, "dashed2",
         [(155.0, 855.0), (325.0, 830.0), (480.0, 825.0), (675.0, 830.0), (865.0, 855.0), (1075.0, 965.0)],
         tier=2, grade_max=0.10, pin_end=True,
     )
     add_road(
         "porto_st_west", "Via Occidentale", "city",
-        SURF_ASPHALT_SMOOTH, 8.2, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 6.8, 2, False, "dashed2",
         [(155.0, 855.0), (145.0, 955.0), (135.0, 1055.0), (150.0, 1185.0)],
         tier=2, grade_max=0.10, pin_end=True,
     )
     add_road(
         "porto_st_midw", "Via San Giorgio", "city",
-        SURF_ASPHALT_SMOOTH, 7.8, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 6.4, 2, False, "dashed2",
         [(315.0, 830.0), (315.0, 945.0), (310.0, 1050.0), (310.0, 1202.0)],
         tier=2, grade_max=0.10, pin_end=True,
     )
     add_road(
         "porto_via_porto_s", "Via del Porto (Marina-Achse)", "city",
-        SURF_ASPHALT_SMOOTH, 9.2, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 7.4, 2, False, "dashed2",
         [(480.0, 1089.0), (480.0, 1150.0), (480.0, 1210.0)],
-        tier=2, grade_max=0.09, pin_start=True, pin_end=True,
+        tier=2, grade_max=0.135, pin_start=True, pin_end=True,
     )
     add_road(
         "porto_via_porto_n", "Via del Porto Nord & Überführung", "city",
-        SURF_ASPHALT_SMOOTH, 9.0, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 7.4, 2, False, "dashed2",
         [(480.0, 1001.0), (480.0, 825.0), (475.0, 675.0), (465.0, 510.0)],
-        tier=2, bridge=True, grade_max=0.115, pin_start=True,
+        tier=2, bridge=True, grade_max=0.125, pin_start=True,
         bridge_spans=[
-            {"id": "bridge_overpass_porto", "kind": "overpass", "p0": (479.0, 800.0), "p1": (469.0, 550.0), "clearance": 8.5, "arch": 8.5},
+            {"id": "bridge_overpass_porto", "kind": "overpass", "p0": (480.0, 816.0), "p1": (465.0, 515.0), "clearance": 7.6, "arch": 7.6, "flat_crown": True},
         ],
     )
     add_road(
         "porto_st_est1", "Via San Marco", "city",
-        SURF_ASPHALT_SMOOTH, 8.0, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 6.6, 2, False, "dashed2",
         [(675.0, 830.0), (680.0, 940.0), (685.0, 1040.0), (695.0, 1195.0)],
         tier=2, grade_max=0.10, pin_end=True,
     )
     add_road(
         "porto_st_est2", "Via Levante", "city",
-        SURF_ASPHALT_SMOOTH, 8.0, 2, False, "dashed2",
+        SURF_ASPHALT_SMOOTH, 6.6, 2, False, "dashed2",
         [(865.0, 855.0), (875.0, 945.0), (885.0, 1025.0), (890.0, 1148.0)],
         tier=2, grade_max=0.10, pin_end=True,
     )
 
     # Borgo Antico Cobblestone Old Town Loop + Inner Cobble Switchback Alley
+    # Northern arc at z=728 passes cleanly UNDER full-height bridge_overpass_porto (>= 7.0 m girder clearance!)
     oldtown_ctrl = [
         (345.0, 975.0),
         (320.0, 880.0),
-        (415.0, 785.0),
-        (560.0, 770.0),
-        (710.0, 815.0),
+        (390.0, 756.0),
+        (480.0, 728.0),
+        (575.0, 734.0),
+        (705.0, 805.0),
         (765.0, 915.0),
         (680.0, 995.0),
         (540.0, 980.0),
@@ -1067,17 +1097,17 @@ def build_road_definitions():
     ]
     add_road(
         "porto_oldtown_cobble", "Borgo Antico (Altstadt-Kopfstein)", "cobble",
-        SURF_COBBLE, 6.8, 2, True, "cobble", oldtown_ctrl,
+        SURF_COBBLE, 6.6, 2, True, "cobble", oldtown_ctrl,
         tier=2, grade_max=0.115,
     )
     add_road(
         "porto_oldtown_alley", "Vicolo del Castello (Altstadt-Gasse)", "cobble",
-        SURF_COBBLE, 6.2, 1, False, "cobble",
-        [(395.0, 915.0), (495.0, 875.0), (595.0, 895.0), (655.0, 855.0), (560.0, 770.0)],
+        SURF_COBBLE, 6.0, 1, False, "cobble",
+        [(395.0, 915.0), (495.0, 875.0), (595.0, 895.0), (655.0, 845.0), (575.0, 734.0)],
         tier=2, grade_max=0.12,
     )
 
-    # Harbor Mole / Breakwater Quay Loop
+    # Harbor Mole / Breakwater Quay Loop (narrow stone breakwater)
     mole_ctrl = [
         (430.0, 1208.0),
         (495.0, 1278.0),
@@ -1088,19 +1118,19 @@ def build_road_definitions():
     ]
     add_road(
         "porto_harbor_mole", "Molo del Porto (Hafenmole)", "cobble",
-        SURF_COBBLE, 8.0, 2, False, "cobble", mole_ctrl,
+        SURF_COBBLE, 7.0, 2, False, "cobble", mole_ctrl,
         tier=2, grade_max=0.06, pin_start=True, pin_end=True,
     )
 
-    # 11. SOUTH BAY SHORE ROAD & ISOLA DEL FARO STONE CAUSEWAY
+    # 11. SOUTH BAY SHORE ROAD & ISOLA DEL FARO STONE CAUSEWAY (dry-land abutments on BOTH ends!)
     bay_shore_ctrl = [
-        (-1020.0, 1190.0),
-        (-825.0, 1045.0),
-        (-615.0, 965.0),
-        (-480.0, 955.0),    # Causeway junction!
-        (-295.0, 975.0),
-        (-125.0, 1048.0),
-        (60.0, 1175.0),
+        (-1020.0, 1175.0),
+        (-825.0, 1025.0),
+        (-615.0, 945.0),
+        (-480.0, 915.0),    # Dry mainland Causeway junction!
+        (-295.0, 955.0),
+        (-85.0, 1065.0),
+        (55.0, 1175.0),
     ]
     add_road(
         "bay_shore_road", "Strada della Baia (Bucht-Uferstraße)", "country",
@@ -1109,10 +1139,10 @@ def build_road_definitions():
     )
 
     faro_causeway_pts = np.array([
-        [-480.0, 955.0],
-        [-480.0, 1148.0],   # Passes cleanly UNDER Bay Arch Viaduct (+20.5 m) at deck y = +5.8 m!
-        [-480.0, 1320.0],
-        [-480.0, 1445.0],
+        [-480.0, 915.0],    # Dry mainland north approach
+        [-480.0, 1148.0],   # Passes cleanly UNDER Bay Arch Viaduct (+19.2 m) at deck y = +5.8 m!
+        [-480.0, 1340.0],
+        [-480.0, 1445.0],   # Dry island south approach
     ])
     add_road(
         "faro_causeway", "Dammbrücke Isola del Faro", "causeway",
@@ -1120,7 +1150,12 @@ def build_road_definitions():
         tier=2, raw_pts=faro_causeway_pts, bridge=True, grade_max=0.06,
         pin_start=True, pin_end=True,
         bridge_spans=[
-            {"id": "bridge_faro_causeway", "kind": "causeway", "p0": (-480.0, 975.0), "p1": (-480.0, 1425.0), "clearance": 6.0, "arch": 1.5, "deck_peak": 5.8},
+            {
+                "id": "bridge_faro_causeway", "kind": "causeway",
+                "p0": (-480.0, 932.0), "p1": (-480.0, 1438.0),
+                "clearance": 6.0, "arch": 1.2, "deck_peak": 5.8,
+                "ensure_dry_abutments": True, "dry_margin": 18.0,
+            },
         ],
     )
 
@@ -1163,20 +1198,20 @@ def build_road_definitions():
     add_road(
         "ic_passo_west", "Anschluss Passo Alto West", "boulevard",
         SURF_ASPHALT_SMOOTH, 8.8, 2, False, "dashed2",
-        [(-1705.0, -300.0), (-1585.0, -265.0), (-1465.0, -230.0)],
-        tier=2, grade_max=0.11, pin_start=True, pin_end=True,
+        [(-1705.0, -300.0), (-1625.0, -292.0), (-1595.0, -145.0), (-1515.0, -110.0), (-1495.0, -175.0), (-1465.0, -230.0)],
+        tier=2, grade_max=0.138, pin_start=True, pin_end=True,
     )
     add_road(
         "ic_valle_nord", "Anschluss Valle Pini Nord", "boulevard",
         SURF_ASPHALT_SMOOTH, 8.6, 2, False, "dashed2",
         [(-190.0, -1655.0), (-205.0, -1465.0), (-195.0, -1285.0)],
-        tier=2, grade_max=0.115, pin_start=True, pin_end=True,
+        tier=2, grade_max=0.125, pin_start=True, pin_end=True,
     )
     add_road(
         "ic_aerodromo", "Anschluss Aerodromo Ost", "boulevard",
         SURF_ASPHALT_SMOOTH, 8.8, 2, False, "dashed2",
-        [(1640.0, -560.0), (1592.0, -560.0), (1545.0, -560.0)],
-        tier=2, grade_max=0.10, pin_start=True, pin_end=True,
+        [(1668.0, -340.0), (1610.0, -455.0), (1545.0, -560.0)],
+        tier=2, grade_max=0.12, pin_start=True, pin_end=True,
     )
 
     # 14. STRADE DEI VIGNETI (5 Branching Vineyard, Olive & Valley Country Lanes, ~6.9 km!)
@@ -1214,21 +1249,29 @@ def build_road_definitions():
         tier=2, bridge=False, grade_max=0.115, pin_start=True, pin_end=True,
     )
 
-    # 15. PASSO ALTO EXTRA ALPINE ROUTES (Passo Basso Canyon + Passo NW Alpine Viewpoint Loop, ~5.0 km!)
+    # 15. PASSO ALTO EXTRA ALPINE ROUTES (Passo Basso Canyon separated >=75m from Valle Pini + Clean ~88-deg T-junction!)
     passo_basso_ctrl = [
         (-1025.0, -445.0),
         (-835.0, -495.0),
         (-655.0, -435.0),
-        (-520.0, -365.0),
-        (-375.0, -365.0),
-        (-215.0, -335.0),
-        (-100.0, -320.0),
-        (-110.0, -245.0),
+        (-535.0, -345.0),
+        (-395.0, -315.0),
+        (-255.0, -304.0),
+        (-145.0, -270.0),
+        (-110.0, -245.0),   # Joins Via Centrale cleanly (ZERO parallel overlap with valle_rally_main!)
     ]
     add_road(
         "passo_basso_canyon", "Passo Basso Schlucht-Verbindung", "touge",
         SURF_ASPHALT_WORN, 7.4, 2, False, "dashed2", passo_basso_ctrl,
         tier=2, grade_max=0.13, pin_start=True, pin_end=True,
+    )
+
+    # Clean ~88-deg North-South T-Junction connector linking Via Centrale (-110,-245) to Valle Pini (-100,-320)
+    add_road(
+        "valle_pini_access", "Valle Pini Zufahrt (T-Kreuzung)", "country",
+        SURF_ASPHALT_WORN, 7.2, 2, False, "dashed2",
+        [(-110.0, -245.0), (-105.0, -282.0), (-100.0, -320.0)],
+        tier=2, grade_max=0.11, pin_start=True, pin_end=True,
     )
 
     passo_nw_spur_ctrl = [
@@ -1268,6 +1311,7 @@ def build_road_definitions():
     )
 
     # 17. 3 FOREST LOAM & RIVERBED ENDURO TRAILS (~6.9 km!)
+    # Terminates cleanly at Via Centrale (-155, -258) at ~82 deg (eliminating Valle Pini 3-way pileup!)
     enduro_west_ctrl = [
         (-955.0, 560.0),    # Dune & Dirt Park NE exit
         (-810.0, 385.0),
@@ -1276,8 +1320,8 @@ def build_road_definitions():
         (-365.0, 15.0),
         (-320.0, -40.0),    # Torrente Pini Riverbed Ford!
         (-255.0, -145.0),
-        (-160.0, -250.0),
-        (-100.0, -320.0),   # Valle Pini M4!
+        (-185.0, -222.0),
+        (-155.0, -258.0),   # Clean ~82 deg T-junction onto Via Centrale!
     ]
     add_road(
         "enduro_river_west", "Forst-Enduro & Flussfurt West", "dirt",
@@ -1285,14 +1329,16 @@ def build_road_definitions():
         tier=2, grade_max=0.18, pin_start=False, pin_end=True,
     )
 
+    # Branches cleanly ~84 deg SE from valle_rally_main at (-118, -685) (eliminating 6.9 deg parallel double crossing!)
     enduro_pine_ctrl = [
-        (-170.0, -650.0),   # East of Stone Arch Bridge
-        (35.0, -745.0),
+        (-118.0, -685.0),   # Clean ~84 deg T-junction east of Stone Arch Bridge
+        (-45.0, -615.0),
+        (95.0, -650.0),
         (225.0, -700.0),
         (365.0, -830.0),
-        (515.0, -905.0),
+        (515.0, -885.0),
         (655.0, -955.0),
-        (825.0, -795.0),
+        (805.0, -825.0),
         (745.0, -565.0),
         (635.0, -385.0),
         (555.0, -245.0),
@@ -1341,7 +1387,7 @@ def build_road_definitions():
 
     dune_ctrl = [
         (-1495.0, 565.0),
-        (-1315.0, 475.0),
+        (-1320.0, 485.0),
         (-1065.0, 485.0),
         (-905.0, 585.0),
         (-875.0, 775.0),
@@ -1349,7 +1395,8 @@ def build_road_definitions():
         (-1065.0, 1110.0),
         (-1285.0, 1135.0),
         (-1415.0, 1025.0),
-        (-1445.0, 815.0),
+        (-1415.0, 795.0),
+        (-1415.0, 645.0),
     ]
     add_road(
         "dune_sand_trail", "Küstendünen Offroad-Ring", "dirt",
@@ -1389,7 +1436,8 @@ def get_span_indices(pts_xz, p0, p1, closed=False):
 def apply_road_grading_to_heightfield(H, road, exclude_mask_pts=None, junction_taper_m=0.0):
     """
     Smoothly grade heightfield H beneath a road spline.
-    Cross-section: flat over width*0.65, smoothstep embankment blend width*0.65..width*2.2.
+    Cross-section: flat over width*0.65 (wider on Passo Alto hairpins + subtle 3.5% inward banking),
+    smoothstep embankment blend out to outer_r.
     """
     pts = road["pts_xz"]
     y = road["y"]
@@ -1398,8 +1446,30 @@ def apply_road_grading_to_heightfield(H, road, exclude_mask_pts=None, junction_t
     n = len(pts)
     seg_n = n if closed else n - 1
 
-    inner_r = w * 0.65
-    outer_r = w * 2.2
+    is_passo_west = (road["id"] == "passo_west_touge")
+    inner_r = w * 0.88 if is_passo_west else w * 0.65
+    outer_r = w * 2.45 if is_passo_west else w * 2.2
+
+    # Compute smooth inward hairpin banking (~3.5% positive camber) for Passo Alto West switchbacks
+    bank_arr = np.zeros(n, dtype=np.float64)
+    if is_passo_west and n >= 5:
+        kappa = np.zeros(n, dtype=np.float64)
+        for i in range(1, n - 1):
+            vp = pts[i] - pts[i - 1]
+            vn = pts[i + 1] - pts[i]
+            lp = math.hypot(vp[0], vp[1])
+            ln = math.hypot(vn[0], vn[1])
+            if lp > 1e-4 and ln > 1e-4:
+                tx0, tz0 = vp[0] / lp, vp[1] / lp
+                tx1, tz1 = vn[0] / ln, vn[1] / ln
+                cross_y = tx0 * tz1 - tz0 * tx1  # >0 = RIGHT turn in (+X East, +Z South)
+                kappa[i] = cross_y / max(0.5 * (lp + ln), 1.0)
+        for _ in range(6):
+            k_new = kappa.copy()
+            k_new[1:-1] = 0.25 * kappa[:-2] + 0.5 * kappa[1:-1] + 0.25 * kappa[2:]
+            kappa = k_new
+        bank_mag = 0.036 * smoothstep(0.005, 0.018, np.abs(kappa))
+        bank_arr = np.sign(kappa) * bank_mag
 
     pt_weight = np.ones(n, dtype=np.float64)
     if not closed and junction_taper_m > 0.0:
@@ -1426,6 +1496,7 @@ def apply_road_grading_to_heightfield(H, road, exclude_mask_pts=None, junction_t
     best_y = np.zeros((bh, bw), dtype=np.float64)
     best_w = np.zeros((bh, bw), dtype=np.float64)
     best_u = np.zeros((bh, bw), dtype=np.float64)
+    best_bank = np.zeros((bh, bw), dtype=np.float64)
 
     for i in range(seg_n):
         j = (i + 1) % n
@@ -1467,6 +1538,7 @@ def apply_road_grading_to_heightfield(H, road, exclude_mask_pts=None, junction_t
 
         ly = y[i] + proj * (y[j] - y[i])
         lw = wi + proj * (wj - wi)
+        lb = bank_arr[i] + proj * (bank_arr[j] - bank_arr[i])
 
         lz0, lz1 = sminz - minz, smaxz - minz + 1
         lx0, lx1 = sminx - minx, smaxx - minx + 1
@@ -1484,6 +1556,15 @@ def apply_road_grading_to_heightfield(H, road, exclude_mask_pts=None, junction_t
             sub_u = best_u[lz0:lz1, lx0:lx1]
             sub_u[mask] = u_lat[mask]
             best_u[lz0:lz1, lx0:lx1] = sub_u
+            if is_passo_west:
+                sub_b = best_bank[lz0:lz1, lx0:lx1]
+                sub_b[mask] = lb[mask]
+                best_bank[lz0:lz1, lx0:lx1] = sub_b
+
+    if is_passo_west:
+        # Inward positive camber: outer shoulder HIGHER, inner shoulder LOWER (~3.5%)
+        bank_fade = 1.0 - smoothstep(w * 0.72, w * 1.45, best_d)
+        best_y = best_y - best_bank * np.clip(best_u, -w * 0.65, w * 0.65) * bank_fade
 
     if road["mx_sculpt"]:
         berm = np.clip((np.abs(best_u) - w * 0.24) / (w * 0.48), 0.0, 1.0)
@@ -1522,7 +1603,7 @@ def apply_mx_obstacles(road):
     road["y"] = y
 
 
-def compute_road_profile(H, road):
+def compute_road_profile(H, road, land_dist=None):
     """Compute smooth road elevation profile with engineered bridges, tunnels, galleries, and pins."""
     pts = road["pts_xz"]
     n = len(pts)
@@ -1545,6 +1626,15 @@ def compute_road_profile(H, road):
         pins[n - 1] = 290.0
     elif road["id"] == "passo_panoramica_est":
         pins[0] = 290.0
+    elif road["id"] == "vineyard_east":
+        # Smoothly blend vineyard_east down to exact 18.0 m starting 35 m BEFORE Club Circuit kerb (825, 225)!
+        i_flat = find_closest_idx(pts, (790.0, 218.0))
+        for k_p in range(i_flat, n):
+            pins[k_p] = 18.0
+    elif road["id"] == "vineyard_ridge":
+        i_flat = find_closest_idx(pts, (860.0, 384.0))
+        for k_p in range(i_flat, n):
+            pins[k_p] = 18.0
 
     exclude_grade = np.zeros(n, dtype=bool)
 
@@ -1555,31 +1645,77 @@ def compute_road_profile(H, road):
 
     for b in road["bridge_spans"]:
         idxs = get_span_indices(pts, b["p0"], b["p1"], closed=closed)
+        # Auto-extend marine bridge abutments smoothly onto dry land (land_dist >= dry_margin)
+        if b.get("ensure_dry_abutments") and land_dist is not None and not closed and len(idxs) >= 3:
+            dry_m = float(b.get("dry_margin", 18.0))
+            i0, i1 = idxs[0], idxs[-1]
+            # Limit walk so we stay strictly between adjacent road junctions
+            min_i = 2
+            max_i = n - 3
+            if b["id"] == "bridge_bay_viaduct":
+                min_i = find_closest_idx(pts, (-1005.0, 1172.0))
+                max_i = find_closest_idx(pts, (45.0, 1174.0))
+            while i0 > min_i and float(sample_grid(land_dist, pts[i0, 0], pts[i0, 1])) < dry_m:
+                i0 -= 1
+            while i1 < max_i and float(sample_grid(land_dist, pts[i1, 0], pts[i1, 1])) < dry_m:
+                i1 += 1
+            idxs = list(range(i0, i1 + 1))
+
         b["idxs"] = idxs
         m = len(idxs)
         if m < 3:
             continue
-        y0 = y[idxs[0]]
-        y1 = y[idxs[-1]]
+        span_pts = pts[idxs]
+        span_len = max(polyline_length_2d(span_pts, closed=False), 1.0)
+        y0 = float(y[idxs[0]])
+        y1 = float(y[idxs[-1]])
+
+        # Cap excessive abutment elevation delta on stone arch bridge (brings max slope <= 9.0%!)
+        if "max_abut_slope" in b:
+            max_dy = float(b["max_abut_slope"]) * span_len
+            if abs(y0 - y1) > max_dy:
+                ym = 0.5 * (y0 + y1)
+                sgn = 1.0 if y0 > y1 else -1.0
+                y0 = ym + sgn * 0.5 * max_dy
+                y1 = ym - sgn * 0.5 * max_dy
+
         ts = np.linspace(0.0, 1.0, m)
         arch = float(b.get("arch", 4.0))
         if "deck_peak" in b:
             peak = float(b["deck_peak"])
             base_line = y0 * (1.0 - ts) + y1 * ts
             if b["kind"] == "causeway":
-                deck = base_line * (1.0 - np.sin(ts * math.pi) ** 0.45) + peak * (np.sin(ts * math.pi) ** 0.45)
+                # Smooth C1 flat-deck causeway plateau (zero derivative blow-up at abutments!)
+                w_plat = smoothstep(0.0, 0.22, ts) * smoothstep(1.0, 0.78, ts)
+                deck = base_line * (1.0 - w_plat) + peak * w_plat
             else:
-                deck = base_line + (peak - 0.5 * (y0 + y1)) * (np.sin(ts * math.pi) ** 0.85)
+                # Smooth C2 raised-cosine arch for Bay Viaduct (max slope <= 5.5%!)
+                bump = 0.5 * (1.0 - np.cos(2.0 * math.pi * ts))
+                deck = base_line + (peak - 0.5 * (y0 + y1)) * bump
         elif b["kind"] == "overpass":
-            # Measure actual highway elevation under midpoint so clearance is guaranteed >= 8.2 m,
-            # using smooth C2 raised-cosine deck profile (max slope <= ~11%!)
-            mid_pt = pts[idxs[m // 2]]
-            h_under = float(sample_grid(H, mid_pt[0], mid_pt[1]))
-            base_mid = 0.5 * (y0 + y1)
-            need_arch = max(arch, (h_under + float(b.get("clearance", 8.5))) - base_mid)
-            deck = y0 * (1.0 - ts) + y1 * ts + need_arch * (0.5 * (1.0 - np.cos(2.0 * math.pi * ts)))
-        else:
+            # Measure max terrain/road height under span so girder clearance is guaranteed >= 5.2 m!
+            if b.get("flat_crown"):
+                c0, c1 = int(0.28 * m), int(0.68 * m)
+                h_under = float(np.max(sample_grid(H, span_pts[c0:c1 + 1, 0], span_pts[c0:c1 + 1, 1])))
+                base_mid = 0.5 * (y0 + y1)
+                need_arch = max(arch, (h_under + float(b.get("clearance", 8.8))) - base_mid)
+                arch_env = smoothstep(0.0, 0.36, ts) * smoothstep(1.0, 0.64, ts)
+            else:
+                mid_pt = pts[idxs[m // 2]]
+                h_under = float(sample_grid(H, mid_pt[0], mid_pt[1]))
+                base_mid = 0.5 * (y0 + y1)
+                need_arch = max(arch, (h_under + float(b.get("clearance", 8.5))) - base_mid)
+                arch_env = 0.5 * (1.0 - np.cos(2.0 * math.pi * ts))
+            deck = y0 * (1.0 - ts) + y1 * ts + need_arch * arch_env
+            terr_span = sample_grid(H, span_pts[:, 0], span_pts[:, 1])
+            deck = np.maximum(deck, terr_span + 0.35 * smoothstep(0.0, 0.06, ts) * smoothstep(1.0, 0.94, ts))
+            deck[0] = y0
+            deck[-1] = y1
+        elif b["kind"] == "arch_stone":
             deck = y0 * (1.0 - ts) + y1 * ts + arch * np.sin(ts * math.pi)
+        else:
+            # Smooth C2 viaduct arch (zero slope kink at abutments)
+            deck = y0 * (1.0 - ts) + y1 * ts + arch * (0.5 * (1.0 - np.cos(2.0 * math.pi * ts)))
 
         for k, idx in enumerate(idxs):
             y[idx] = deck[k]
@@ -1598,7 +1734,8 @@ def compute_road_profile(H, road):
         floor = y0 * (1.0 - ts) + y1 * ts + 2.5 * np.sin(ts * math.pi)
         for k, idx in enumerate(idxs):
             y[idx] = floor[k]
-            if 2 <= k <= m - 3:
+            # Keep k=0..2 and m-3..m-1 (12 m portal mouths) graded flush to road floor!
+            if 3 <= k <= m - 4:
                 exclude_grade[idx] = True
 
     for g in road["gallery_spans"]:
@@ -1621,25 +1758,103 @@ def compute_road_profile(H, road):
     road["exclude_grade"] = exclude_grade
 
 
+def _grade_flush_portal_or_abutment_cut(H, pts, y, w, closed, center_idx, in_sign,
+                                        s_min_out=-14.0, s_max_in=12.0, lat_flat_mult=0.58, lat_outer_mult=1.38):
+    """Grade terrain H flush with road floor across [s_min_out..s_max_in] along a portal or abutment."""
+    n = len(pts)
+    # Gather road nodes spanning roughly -24 m .. +24 m around center_idx
+    step_span = 5
+    seq_idxs = []
+    for off in range(-step_span, step_span + 1):
+        idx = center_idx + off * in_sign
+        if closed:
+            idx %= n
+        elif idx < 0 or idx >= n:
+            continue
+        seq_idxs.append(idx)
+    if len(seq_idxs) < 2:
+        return
+
+    c_pos = seq_idxs.index(center_idx)
+    sub_pts = pts[seq_idxs]
+    sub_y = y[seq_idxs]
+    seg_lens = np.hypot(np.diff(sub_pts[:, 0]), np.diff(sub_pts[:, 1]))
+    s_cum = np.concatenate([[0.0], np.cumsum(seg_lens)])
+    s_cum -= s_cum[c_pos]  # s = 0 at portal/abutment, <0 outside on approach, >0 inside span!
+
+    lat_flat = w * lat_flat_mult
+    lat_outer = w * lat_outer_mult
+    pad = lat_outer + 6.0
+    minx = max(0, int(math.floor((np.min(sub_pts[:, 0]) - pad + HALF_M) / STEP_M)))
+    maxx = min(GRID - 1, int(math.ceil((np.max(sub_pts[:, 0]) + pad + HALF_M) / STEP_M)))
+    minz = max(0, int(math.floor((np.min(sub_pts[:, 1]) - pad + HALF_M) / STEP_M)))
+    maxz = min(GRID - 1, int(math.ceil((np.max(sub_pts[:, 1]) + pad + HALF_M) / STEP_M)))
+    if minx > maxx or minz > maxz:
+        return
+
+    xs = -HALF_M + np.arange(minx, maxx + 1, dtype=np.float64) * STEP_M
+    zs = -HALF_M + np.arange(minz, maxz + 1, dtype=np.float64) * STEP_M
+    gx, gz = np.meshgrid(xs, zs)
+
+    best_d = np.full_like(gx, lat_outer + 2.0)
+    best_y = np.zeros_like(gx)
+    best_s = np.full_like(gx, 1e6)
+
+    for k in range(len(sub_pts) - 1):
+        p0, p1 = sub_pts[k], sub_pts[k + 1]
+        vx, vz = p1[0] - p0[0], p1[1] - p0[1]
+        v2 = max(vx * vx + vz * vz, 1e-6)
+        proj = np.clip(((gx - p0[0]) * vx + (gz - p0[1]) * vz) / v2, 0.0, 1.0)
+        d = np.hypot(gx - (p0[0] + proj * vx), gz - (p0[1] + proj * vz))
+        mask = d < best_d
+        if np.any(mask):
+            best_d[mask] = d[mask]
+            best_y[mask] = sub_y[k] + proj[mask] * (sub_y[k + 1] - sub_y[k])
+            best_s[mask] = s_cum[k] + proj[mask] * (s_cum[k + 1] - s_cum[k])
+
+    w_long = smoothstep(s_min_out - 4.0, s_min_out, best_s) * smoothstep(s_max_in + 4.0, s_max_in, best_s)
+    w_lat = 1.0 - smoothstep(lat_flat, lat_outer, best_d)
+    blend = w_long * w_lat
+    sub_H = H[minz:maxz + 1, minx:maxx + 1]
+    H[minz:maxz + 1, minx:maxx + 1] = sub_H * (1.0 - blend) + best_y * blend
+
+
 def enforce_tunnel_overburden_and_bridge_clearance(H, roads, land_dist):
-    """Guarantee tunnels cut THROUGH rock (>=+16m roof) and bridges span ABOVE valley/water."""
+    """
+    1. Tunnels: delay mountain overburden strictly to interior nodes (k >= 5..m-6 AND planar inward dist > 18 m)
+       and grade terrain floor FLUSH with approach road for +/-12 m past all 4 portal mouths!
+    2. Bridges: gate clearance excavation strictly to s_along > pad + 12.0 AND L - s_along > pad + 12.0,
+       and grade flush abutment pads at every bridge p0/p1 so |startDY|, |endDY| < 0.05 m!
+    """
     for road in roads:
         pts = road["pts_xz"]
         y = road["y"]
         w = road["width"]
+        closed = road["closed"]
+        n_rd = len(pts)
 
         for t in road["tunnel_spans"]:
             idxs = t.get("idxs", [])
             m = len(idxs)
-            if m < 5:
+            if m < 12:
                 continue
             t_pts = pts[idxs]
             t_y = y[idxs]
             overb = float(t.get("overburden", 20.0))
             pad = w * 2.6
-            for k in range(m - 1):
-                env = min(smoothstep_scalar(0.0, 5.0, k), smoothstep_scalar(0.0, 5.0, (m - 1) - k))
-                if env < 0.05:
+
+            # Unit inward vectors from start (p0) and end (p1) portals
+            v0 = t_pts[1] - t_pts[0]
+            l0 = max(math.hypot(v0[0], v0[1]), 1e-6)
+            in0x, in0z = v0[0] / l0, v0[1] / l0
+            v1 = t_pts[-2] - t_pts[-1]
+            l1 = max(math.hypot(v1[0], v1[1]), 1e-6)
+            in1x, in1z = v1[0] / l1, v1[1] / l1
+
+            # Step A: Interior mountain overburden strictly for k in [2 .. m-3] with steep planar portal guard
+            for k in range(2, m - 2):
+                env_k = min(smoothstep_scalar(1.5, 4.5, k), smoothstep_scalar(1.5, 4.5, (m - 1) - k))
+                if env_k < 0.02:
                     continue
                 p0, p1 = t_pts[k], t_pts[k + 1]
                 sminx = max(0, int(math.floor((min(p0[0], p1[0]) - pad + HALF_M) / STEP_M)))
@@ -1654,13 +1869,149 @@ def enforce_tunnel_overburden_and_bridge_clearance(H, roads, land_dist):
                 proj = np.clip(((gx - p0[0]) * vx + (gz - p0[1]) * vz) / v2, 0.0, 1.0)
                 d = np.hypot(gx - (p0[0] + proj * vx), gz - (p0[1] + proj * vz))
                 ly = t_y[k] + proj * (t_y[k + 1] - t_y[k])
+                # Steep planar half-space portal guard: 0.0 m overburden at mouth (d_in <= 5.5 m), full ridge roof by 20 m!
+                d_in0 = (gx - t_pts[0, 0]) * in0x + (gz - t_pts[0, 1]) * in0z
+                d_in1 = (gx - t_pts[-1, 0]) * in1x + (gz - t_pts[-1, 1]) * in1z
+                env_plane = smoothstep(5.5, 20.0, np.minimum(d_in0, d_in1))
+                env = env_k * env_plane
                 min_roof = ly + overb * env * (1.0 - smoothstep(w * 0.75, pad, d))
                 sub_H = H[sminz:smaxz + 1, sminx:smaxx + 1]
-                mask = d < pad
+                mask = (d < pad) & (env > 1e-4)
                 sub_H[mask] = np.maximum(sub_H[mask], min_roof[mask])
                 H[sminz:smaxz + 1, sminx:smaxx + 1] = sub_H
 
+            # Step B: Grade flush portal approach & mouth throat (-13 m outside .. +4.5 m inside headwall)
+            step_dir = 1 if ((idxs[1] - idxs[0]) % n_rd) == 1 else -1
+            _grade_flush_portal_or_abutment_cut(
+                H, pts, y, w, closed, idxs[0], step_dir,
+                s_min_out=-13.0, s_max_in=4.5, lat_flat_mult=0.58, lat_outer_mult=1.35
+            )
+            _grade_flush_portal_or_abutment_cut(
+                H, pts, y, w, closed, idxs[-1], -step_dir,
+                s_min_out=-13.0, s_max_in=4.5, lat_flat_mult=0.58, lat_outer_mult=1.35
+            )
+
         for b in road["bridge_spans"]:
+            idxs = b.get("idxs", [])
+            m = len(idxs)
+            if m < 5:
+                continue
+            b_pts = pts[idxs]
+            b_y = y[idxs]
+            step_dir = 1 if ((idxs[1] - idxs[0]) % n_rd) == 1 else -1
+
+            if b["kind"] != "overpass":
+                clr = float(b.get("clearance", 10.0))
+                pad = w * 1.65
+                seg_l = np.hypot(np.diff(b_pts[:, 0]), np.diff(b_pts[:, 1]))
+                s_pts = np.concatenate([[0.0], np.cumsum(seg_l)])
+                L_br = float(s_pts[-1])
+                v0 = b_pts[1] - b_pts[0]
+                l0 = max(math.hypot(v0[0], v0[1]), 1e-6)
+                t0x, t0z = v0[0] / l0, v0[1] / l0
+                v1 = b_pts[-1] - b_pts[-2]
+                l1 = max(math.hypot(v1[0], v1[1]), 1e-6)
+                t1x, t1z = v1[0] / l1, v1[1] / l1
+                guard = pad + 12.0
+
+                for k in range(m - 1):
+                    s_mid = 0.5 * (s_pts[k] + s_pts[k + 1])
+                    if s_mid < guard - pad or (L_br - s_mid) < guard - pad:
+                        continue
+                    p0, p1 = b_pts[k], b_pts[k + 1]
+                    sminx = max(0, int(math.floor((min(p0[0], p1[0]) - pad + HALF_M) / STEP_M)))
+                    smaxx = min(GRID - 1, int(math.ceil((max(p0[0], p1[0]) + pad + HALF_M) / STEP_M)))
+                    sminz = max(0, int(math.floor((min(p0[1], p1[1]) - pad + HALF_M) / STEP_M)))
+                    smaxz = min(GRID - 1, int(math.ceil((max(p0[1], p1[1]) + pad + HALF_M) / STEP_M)))
+                    xs = -HALF_M + np.arange(sminx, smaxx + 1, dtype=np.float64) * STEP_M
+                    zs = -HALF_M + np.arange(sminz, smaxz + 1, dtype=np.float64) * STEP_M
+                    gx, gz = np.meshgrid(xs, zs)
+                    vx, vz = p1[0] - p0[0], p1[1] - p0[1]
+                    v2 = max(vx * vx + vz * vz, 1e-6)
+                    proj = np.clip(((gx - p0[0]) * vx + (gz - p0[1]) * vz) / v2, 0.0, 1.0)
+                    d = np.hypot(gx - (p0[0] + proj * vx), gz - (p0[1] + proj * vz))
+                    ly = b_y[k] + proj * (b_y[k + 1] - b_y[k])
+
+                    # STRICT abutment guard: excavation ONLY when s_along > pad + 12.0 AND L - s_along > pad + 12.0!
+                    s_along = s_pts[k] + proj * seg_l[k]
+                    s_pl0 = (gx - b_pts[0, 0]) * t0x + (gz - b_pts[0, 1]) * t0z
+                    s_pl1 = (b_pts[-1, 0] - gx) * t1x + (b_pts[-1, 1] - gz) * t1z
+                    s_from_start = np.minimum(s_along, s_pl0)
+                    s_from_end = np.minimum(L_br - s_along, s_pl1)
+                    abut_env = smoothstep(guard, guard + 18.0, s_from_start) * smoothstep(guard, guard + 18.0, s_from_end)
+
+                    sub_H = H[sminz:smaxz + 1, sminx:smaxx + 1]
+                    sub_ld = land_dist[sminz:smaxz + 1, sminx:smaxx + 1]
+                    max_ground = ly - clr * abut_env * (1.0 - smoothstep(w * 0.55, pad, d))
+                    floor_cap = np.where(sub_ld < 0.0, np.minimum(sub_H, -3.0), np.maximum(max_ground, 2.5))
+                    mask = (d < pad) & (abut_env > 1e-4)
+                    sub_H[mask] = np.minimum(sub_H[mask], floor_cap[mask])
+                    H[sminz:smaxz + 1, sminx:smaxx + 1] = sub_H
+
+            # Flush embankment pad right under BOTH bridge abutments (all 9 bridges!)
+            _grade_flush_portal_or_abutment_cut(
+                H, pts, y, w, closed, idxs[0], step_dir,
+                s_min_out=-9.0, s_max_in=2.0, lat_flat_mult=0.68, lat_outer_mult=1.55
+            )
+            _grade_flush_portal_or_abutment_cut(
+                H, pts, y, w, closed, idxs[-1], -step_dir,
+                s_min_out=-9.0, s_max_in=2.0, lat_flat_mult=0.68, lat_outer_mult=1.55
+            )
+
+
+def _grade_flat_pad(H, xx, zz, cx, cz, target_y, r_in, r_out):
+    d = np.hypot(xx - cx, zz - cz)
+    blend = 1.0 - smoothstep(r_in, r_out, d)
+    H[:] = H * (1.0 - blend) + target_y * blend
+
+
+def grade_terrain_and_roads(H, xx, zz, roads, land_dist):
+    """Two-pass hierarchical terrain grading + MX sculpting + tunnel/bridge clearance + Uint16 sync."""
+    # Pass 1: Tier 1 Primary Spine
+    tier1 = [r for r in roads if r["tier"] == 1]
+    for r in tier1:
+        compute_road_profile(H, r, land_dist=land_dist)
+    for r in tier1:
+        apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"])
+
+    # Pass 2: Tier 2 Connectors, Town Grid, Branches, Enduro, MX
+    # Order major urban/gravel spines BEFORE side streets/trails that cross them so junctions stay flush!
+    tier2_priority = {
+        "porto_via_porto_n": 0, "porto_via_porto_s": 0, "via_centrale_south": 0,
+        "porto_corso_w": 1, "porto_corso_e": 1, "porto_via_alta": 1,
+        "porto_via_mercanti": 2, "porto_st_west": 2, "porto_st_midw": 2, "porto_st_est1": 2, "porto_st_est2": 2,
+        "porto_oldtown_cobble": 3, "porto_oldtown_alley": 4,
+        "monte_pini_gravel": 2, "enduro_pine_ridge": 4,
+    }
+    tier2 = sorted([r for r in roads if r["tier"] == 2], key=lambda r: tier2_priority.get(r["id"], 3))
+    for r in tier2:
+        compute_road_profile(H, r, land_dist=land_dist)
+        if r["mx_sculpt"]:
+            apply_mx_obstacles(r)
+        taper = 22.0 if (r["pin_start"] or r["pin_end"]) else 0.0
+        apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"], junction_taper_m=taper)
+
+    # Pass 3: Re-assert Tier 1 surface cleanliness on high-speed arteries, roundabouts & Passo Alto hairpins!
+    for r in tier1:
+        if r["id"] in ("aero_runway", "aero_taxiway", "aero_club_circuit", "autostrada_ring", "passo_west_touge", "passo_panoramica_est", "porto_piazza_rbt", "central_roundabout"):
+            apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"])
+
+    # Pass 3B: Re-blend Autostrada sliproad interchanges & Porto Marina axis cleanly into post-Pass-3 terrain!
+    for r in tier2:
+        if r["id"] in ("ic_passo_west", "ic_aerodromo", "ic_porto_nord", "ic_centrale", "ic_dune_west", "ic_valle_nord", "porto_via_porto_s"):
+            compute_road_profile(H, r, land_dist=land_dist)
+            taper_3b = 10.0 if r["id"].startswith("ic_") else 14.0
+            apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"], junction_taper_m=taper_3b)
+
+    # Pass 4: Enforce Tunnel Overburden (open +/-12 m portals) & Bridge Clearance (flush abutments)
+    enforce_tunnel_overburden_and_bridge_clearance(H, roads, land_dist)
+
+    # Pass 4A: Guarantee ZERO terrain clips through interior bridge decks (k=1..m-2) without touching abutments!
+    for r in roads:
+        pts = r["pts_xz"]
+        y = r["y"]
+        w = r["width"]
+        for b in r["bridge_spans"]:
             if b["kind"] == "overpass":
                 continue
             idxs = b.get("idxs", [])
@@ -1669,17 +2020,16 @@ def enforce_tunnel_overburden_and_bridge_clearance(H, roads, land_dist):
                 continue
             b_pts = pts[idxs]
             b_y = y[idxs]
-            clr = float(b.get("clearance", 10.0))
-            pad = w * 1.65
-            for k in range(m - 1):
-                env = min(smoothstep_scalar(0.0, 5.0, k), smoothstep_scalar(0.0, 5.0, (m - 1) - k))
-                if env < 0.15:
-                    continue
+            for k in range(1, m - 2):
+                # Never poke above deck under interior deck footprint
                 p0, p1 = b_pts[k], b_pts[k + 1]
-                sminx = max(0, int(math.floor((min(p0[0], p1[0]) - pad + HALF_M) / STEP_M)))
-                smaxx = min(GRID - 1, int(math.ceil((max(p0[0], p1[0]) + pad + HALF_M) / STEP_M)))
-                sminz = max(0, int(math.floor((min(p0[1], p1[1]) - pad + HALF_M) / STEP_M)))
-                smaxz = min(GRID - 1, int(math.ceil((max(p0[1], p1[1]) + pad + HALF_M) / STEP_M)))
+                r_c = w * 0.52
+                sminx = max(0, int(math.floor((min(p0[0], p1[0]) - r_c + HALF_M) / STEP_M)))
+                smaxx = min(GRID - 1, int(math.ceil((max(p0[0], p1[0]) + r_c + HALF_M) / STEP_M)))
+                sminz = max(0, int(math.floor((min(p0[1], p1[1]) - r_c + HALF_M) / STEP_M)))
+                smaxz = min(GRID - 1, int(math.ceil((max(p0[1], p1[1]) + r_c + HALF_M) / STEP_M)))
+                if sminx > smaxx or sminz > smaxz:
+                    continue
                 xs = -HALF_M + np.arange(sminx, smaxx + 1, dtype=np.float64) * STEP_M
                 zs = -HALF_M + np.arange(sminz, smaxz + 1, dtype=np.float64) * STEP_M
                 gx, gz = np.meshgrid(xs, zs)
@@ -1688,48 +2038,30 @@ def enforce_tunnel_overburden_and_bridge_clearance(H, roads, land_dist):
                 proj = np.clip(((gx - p0[0]) * vx + (gz - p0[1]) * vz) / v2, 0.0, 1.0)
                 d = np.hypot(gx - (p0[0] + proj * vx), gz - (p0[1] + proj * vz))
                 ly = b_y[k] + proj * (b_y[k + 1] - b_y[k])
+                # Fade gently from 0 at k=1 start to 0.25m by k=2 so abutments stay exact!
+                env_in = min(smoothstep_scalar(0.5, 2.0, k + 0.5), smoothstep_scalar(0.5, 2.0, (m - 1) - (k + 0.5)))
+                cap_h = ly - 0.25 * env_in
                 sub_H = H[sminz:smaxz + 1, sminx:smaxx + 1]
-                sub_ld = land_dist[sminz:smaxz + 1, sminx:smaxx + 1]
-                max_ground = ly - clr * env * (1.0 - smoothstep(w * 0.55, pad, d))
-                floor_cap = np.where(sub_ld < 0.0, np.minimum(sub_H, -3.0), np.maximum(max_ground, 2.5))
-                mask = d < pad
-                sub_H[mask] = np.minimum(sub_H[mask], floor_cap[mask])
+                mask = (d < r_c) & (env_in > 0.05)
+                sub_H[mask] = np.minimum(sub_H[mask], cap_h[mask])
                 H[sminz:smaxz + 1, sminx:smaxx + 1] = sub_H
 
-
-def grade_terrain_and_roads(H, roads, land_dist):
-    """Two-pass hierarchical terrain grading + MX sculpting + tunnel/bridge clearance + Uint16 sync."""
-    # Pass 1: Tier 1 Primary Spine
-    tier1 = [r for r in roads if r["tier"] == 1]
-    for r in tier1:
-        compute_road_profile(H, r)
-    for r in tier1:
-        apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"])
-
-    # Pass 2: Tier 2 Connectors, Town Grid, Branches, Enduro, MX
-    tier2 = [r for r in roads if r["tier"] == 2]
-    for r in tier2:
-        compute_road_profile(H, r)
-        if r["mx_sculpt"]:
-            apply_mx_obstacles(r)
-    for r in tier2:
-        taper = 22.0 if (r["pin_start"] or r["pin_end"]) else 0.0
-        apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"], junction_taper_m=taper)
-
-    # Pass 3: Re-assert Tier 1 surface cleanliness on high-speed arteries (Runway/Club/Autostrada)
-    for r in tier1:
-        if r["id"] in ("aero_runway", "aero_taxiway", "aero_club_circuit", "autostrada_ring"):
-            apply_road_grading_to_heightfield(H, r, exclude_mask_pts=r["exclude_grade"])
-
-    # Pass 4: Enforce Tunnel Overburden & Bridge Clearance
-    enforce_tunnel_overburden_and_bridge_clearance(H, roads, land_dist)
+    # Pass 4B: Grade flat panoramic turnouts for Hub M3 Passo Alto (-1118,-1104), M4 Valle Pini (-68,-304) & Piazza del Porto island (480,1045)
+    m3_ref_y = float(sample_grid(H, -1118.0, -1104.0))
+    _grade_flat_pad(H, xx, zz, -1118.0, -1104.0, m3_ref_y, 9.5, 22.0)
+    m4_ref_y = float(sample_grid(H, -68.0, -315.0))
+    _grade_flat_pad(H, xx, zz, -68.0, -304.0, m4_ref_y, 8.0, 17.0)
+    piazza_rbt = next((r for r in roads if r["id"] == "porto_piazza_rbt"), None)
+    if piazza_rbt is not None:
+        piazza_ref_y = float(np.mean(sample_grid(H, piazza_rbt["pts_xz"][:, 0], piazza_rbt["pts_xz"][:, 1])))
+        _grade_flat_pad(H, xx, zz, 480.0, 1045.0, piazza_ref_y, 20.0, 32.0)
 
     # Quantize to Uint16 LE so final road Y matches terrain.bin to 5.2 mm precision!
     H = np.clip(H, Y_MIN, Y_MIN + Y_RANGE)
     u16 = np.round(np.clip((H - Y_MIN) / Y_RANGE, 0.0, 1.0) * 65535.0).astype("<u2")
     H_quant = Y_MIN + (u16.astype(np.float64) / 65535.0) * Y_RANGE
 
-    # Sync non-bridge, non-tunnel road Y to exact quantized heightmap + enforce slope safety
+    # Sync non-bridge, non-tunnel road Y to exact quantized heightmap + exact abutment/portal sync
     for r in roads:
         pts = r["pts_xz"]
         y_q = sample_grid(H_quant, pts[:, 0], pts[:, 1])
@@ -1743,8 +2075,26 @@ def grade_terrain_and_roads(H, roads, land_dist):
         if r["flat_y"] is not None:
             r["y"] = np.full(len(pts), float(r["flat_y"]), dtype=np.float64)
         else:
+            # Snap exact bridge abutments & tunnel mouths to H_quant and feather tiny delta smoothly
+            for span in (r["bridge_spans"] + r["tunnel_spans"]):
+                idxs = span.get("idxs", [])
+                m = len(idxs)
+                if m < 4:
+                    continue
+                d0 = float(y_q[idxs[0]] - r["y"][idxs[0]])
+                d1 = float(y_q[idxs[-1]] - r["y"][idxs[-1]])
+                for k_f in range(min(4, m // 2)):
+                    w_f = 1.0 - (k_f / 4.0)
+                    r["y"][idxs[k_f]] += d0 * w_f
+                    r["y"][idxs[m - 1 - k_f]] += d1 * w_f
+            # Guarantee ZERO interior bridge deck nodes dip below H_quant
+            for b in r["bridge_spans"]:
+                idxs = b.get("idxs", [])
+                for k_in in range(1, len(idxs) - 1):
+                    idx_b = idxs[k_in]
+                    if r["y"][idx_b] < y_q[idx_b] + 0.05:
+                        r["y"][idx_b] = float(y_q[idx_b]) + 0.05
             r["y"] = np.where(keep_eng, r["y"], y_q)
-            # Final micro-polish on non-bridge segments in case two roads crossed at slightly different levels
             if not r["mx_sculpt"]:
                 eng_pins = {i: float(r["y"][i]) for i in range(len(pts)) if keep_eng[i]}
                 max_g = 0.145 if r["surf"] in (SURF_COBBLE, SURF_ASPHALT_WORN, SURF_ASPHALT_SMOOTH, SURF_CONCRETE) else 0.205
@@ -1756,7 +2106,7 @@ def grade_terrain_and_roads(H, roads, land_dist):
 # ---------------------------------------------------------------------------
 # 6. Surface Biome & Road Surface Rasterizer (IDs 0..11)
 # ---------------------------------------------------------------------------
-def build_surface_map(xx, zz, H, land_dist, stream_d, aero_flat, roads):
+def build_surface_map(xx, zz, H, land_dist, stream_d, aero_flat, mole_dist, roads):
     gy, gx = np.gradient(H, STEP_M)
     slope = np.hypot(gx, gy)
     n_bio = fbm_2d(xx, zz, base_period=340.0, octaves=3, seed=7777)
@@ -1791,16 +2141,34 @@ def build_surface_map(xx, zz, H, land_dist, stream_d, aero_flat, roads):
     mx_bowl = (np.hypot((xx + 1165.0) / 225.0, (zz - 755.0) / 205.0) + 0.08 * n_bio) < 1.0
     S[mx_bowl] = SURF_MX_CLAY
 
-    # Aerodromo Concrete Apron / Paddock (11)
-    paddock_pad = (xx > 945.0) & (xx < 1185.0) & (zz > -235.0) & (zz < 55.0) & (aero_flat > 0.85)
-    S[paddock_pad] = SURF_CONCRETE
+    # Aerodromo Concrete Aprons tightly aligned around Hangars/ATC & Club Pit Building (SURF_CONCRETE)
+    rx0, rz0 = 1190.0, -105.0
+    dx_r, dz_r = 1420.0 - 960.0, -630.0 - 420.0
+    rl = math.hypot(dx_r, dz_r)
+    ux_r, uz_r = dx_r / rl, dz_r / rl
+    px_r, pz_r = -uz_r, ux_r
+    along_r = (xx - rx0) * ux_r + (zz - rz0) * uz_r
+    across_r = (xx - rx0) * px_r + (zz - rz0) * pz_r
+    hangar_apron = (along_r > -265.0) & (along_r < 225.0) & (across_r > 14.0) & (across_r < 96.0)
+    club_paddock_pad = (along_r > -120.0) & (along_r < 95.0) & (across_r > -162.0) & (across_r < -88.0)
+    S[(hangar_apron | club_paddock_pad) & (aero_flat > 0.85)] = SURF_CONCRETE
 
-    # Mountain Stream Water (0) — natural ~6 m creek bed
-    S[stream_d < 6.0] = SURF_WATER
+    # Torrente Pini dry/rocky mountain creek riverbed above sea level (ZERO phantom inland SURF_WATER!)
+    creek_bed = (stream_d < 6.5) & (H > 0.5)
+    S[creek_bed] = np.where(slope[creek_bed] > 0.24, SURF_ROCK, SURF_GRAVEL)
 
-    # Porto Corsa Marina Cobblestone Plaza (8)
-    marina_plaza = (np.hypot((xx - 480.0) / 95.0, (zz - 1208.0) / 42.0) < 1.0) & (H > 0.5)
+    # Porto Corsa Marina Crisp 42x20 m Cobblestone Waterfront Promenade (8)
+    marina_plaza = (np.abs(xx - 480.0) < 21.0) & (np.abs(zz - 1216.0) < 10.0) & (H > 0.5)
     S[marina_plaza] = SURF_COBBLE
+
+    # Narrow 12-14 m Stone Breakwater Harbor Mole (SURF_ROCK outer riprap + SURF_COBBLE quay, ZERO grass!)
+    mole_box = (xx > 445.0) & (xx < 755.0) & (zz > 1252.0) & (zz < 1370.0)
+    S[((mole_dist < 16.0) | mole_box) & (H > 0.05)] = SURF_ROCK
+    S[(mole_dist < 4.5) & (H > 0.05)] = SURF_COBBLE
+
+    # Graded Hub Turnouts (M3 Passo Alto summit turnout & M4 Valle Pini gravel staging)
+    S[np.hypot(xx + 1118.0, zz + 1104.0) < 11.0] = SURF_ASPHALT_WORN
+    S[np.hypot(xx + 68.0, zz + 304.0) < 10.0] = SURF_GRAVEL
 
     # Paint Roads onto surface.bin
     paint_order = sorted(
@@ -1827,8 +2195,8 @@ def build_surface_map(xx, zz, H, land_dist, stream_d, aero_flat, roads):
         skip_pt = np.zeros(n, dtype=bool)
         for t in road["tunnel_spans"]:
             idxs = t.get("idxs", [])
-            if len(idxs) > 4:
-                for idx in idxs[2:-2]:
+            if len(idxs) > 6:
+                for idx in idxs[3:-3]:
                     skip_pt[idx] = True
         for b in road["bridge_spans"]:
             if b["kind"] != "overpass":
@@ -1859,7 +2227,7 @@ def build_surface_map(xx, zz, H, land_dist, stream_d, aero_flat, roads):
             sub_S[d <= half_w] = sid
             S[sminz:smaxz + 1, sminx:smaxx + 1] = sub_S
 
-    # Strictly enforce Ocean / Water where yM <= 0.05
+    # Strictly enforce Ocean / Water ONLY where yM <= 0.05
     S[H <= 0.05] = SURF_WATER
     return S
 
@@ -1867,6 +2235,39 @@ def build_surface_map(xx, zz, H, land_dist, stream_d, aero_flat, roads):
 # ---------------------------------------------------------------------------
 # 7. Deterministic Right-Hand Closed Traffic Lane Generator (25 Closed Loops!)
 # ---------------------------------------------------------------------------
+def _curvature_downsample_indices(pts_xyz, closed=False, min_step=10.0, max_step=28.0, angle_thresh_deg=4.2):
+    pts = np.asarray(pts_xyz, dtype=np.float64)
+    n = len(pts)
+    if n <= 4:
+        return list(range(n))
+    selected = [0]
+    last_idx = 0
+    for i in range(1, n - 1):
+        seg_d = math.hypot(pts[i, 0] - pts[last_idx, 0], pts[i, 2] - pts[last_idx, 2])
+        v1 = pts[i] - pts[last_idx]
+        v2 = pts[i + 1] - pts[i]
+        l1 = math.hypot(v1[0], v1[2])
+        l2 = math.hypot(v2[0], v2[2])
+        ang = 0.0
+        if l1 > 1e-4 and l2 > 1e-4:
+            dot = max(-1.0, min(1.0, (v1[0] * v2[0] + v1[2] * v2[2]) / (l1 * l2)))
+            ang = math.degrees(math.acos(dot))
+        dy_change = abs((pts[i, 1] - pts[last_idx, 1]) - (pts[i + 1, 1] - pts[i, 1]) * (l1 / max(l2, 1e-4)))
+        if seg_d >= max_step or (seg_d >= min_step and (ang >= angle_thresh_deg or dy_change >= 0.40)):
+            selected.append(i)
+            last_idx = i
+    if not closed:
+        if selected[-1] != n - 1:
+            if math.hypot(pts[-1, 0] - pts[selected[-1], 0], pts[-1, 2] - pts[selected[-1], 2]) < 2.0 and len(selected) > 2:
+                selected[-1] = n - 1
+            else:
+                selected.append(n - 1)
+    else:
+        if math.hypot(pts[0, 0] - pts[selected[-1], 0], pts[0, 2] - pts[selected[-1], 2]) < 3.0 and len(selected) > 4:
+            selected.pop()
+    return selected
+
+
 def build_traffic_lanes(roads, H_quant):
     road_map = {r["id"]: r for r in roads}
     lanes = []
@@ -1876,7 +2277,8 @@ def build_traffic_lanes(roads, H_quant):
         pts = r["pts_xz"]
         if p_start is None and p_end is None:
             out = pts.copy()
-            return out[::-1] if reverse else out
+            out = out[::-1] if reverse else out
+            return (rid, out)
         i0 = find_closest_idx(pts, p_start)
         i1 = find_closest_idx(pts, p_end)
         if not r["closed"]:
@@ -1893,51 +2295,103 @@ def build_traffic_lanes(roads, H_quant):
             else:
                 idxs = [(i0 - k) % n for k in range(bwd + 1)]
             out = pts[idxs].copy()
-        return out
+        return (rid, out)
 
-    def stitch_closed_loop(segments_xz):
+    def stitch_closed_loop(named_segments):
+        """Stitch [(rid, seg_xz), ...] into a uniform closed polyline while preserving exact per-point rid!"""
         all_pts = []
-        for seg in segments_xz:
+        all_rids = []
+        for rid, seg in named_segments:
             if len(seg) < 2:
                 continue
             if all_pts and np.hypot(*(seg[0] - all_pts[-1][-1])) < 4.0:
                 seg = seg[1:]
             if len(seg) > 0:
                 all_pts.append(seg)
+                all_rids.extend([rid] * len(seg))
         joined = np.vstack(all_pts)
-        res = resample_polyline_2d(joined, step_m=8.0, closed=True)
-        res = smooth_polyline_2d(res, closed=True, iterations=3, weight=0.28)
-        return res
+        # Compute cumulative arc length and track exact source rid per arc-length interval
+        work = np.vstack([joined, joined[0:1]])
+        diffs = np.diff(work, axis=0)
+        seg_lens = np.hypot(diffs[:, 0], diffs[:, 1])
+        keep = np.concatenate([[True], seg_lens > 1e-5])
+        work_k = work[keep]
+        rids_k = [all_rids[i] for i in range(len(all_rids)) if keep[i]] + [all_rids[0]]
+        diffs_k = np.diff(work_k, axis=0)
+        lens_k = np.hypot(diffs_k[:, 0], diffs_k[:, 1])
+        cum = np.concatenate([[0.0], np.cumsum(lens_k)])
+        total = float(cum[-1])
+        n_steps = max(8, int(round(total / 8.0)))
+        s_new = np.linspace(0.0, total, n_steps, endpoint=False)
+        x_new = np.interp(s_new, cum, work_k[:, 0])
+        z_new = np.interp(s_new, cum, work_k[:, 1])
+        res = np.column_stack([x_new, z_new])
+        seg_idx = np.clip(np.searchsorted(cum, s_new, side="right") - 1, 0, len(rids_k) - 2)
+        res_rids = [rids_k[int(si)] for si in seg_idx]
+        # Gentle 1-pass smoothing so corners stay cleanly ON the paved road!
+        res = smooth_polyline_2d(res, closed=True, iterations=1, weight=0.18)
+        return res, res_rids
 
-    def eval_lane_y(pts_xz, fallback_roads):
+    def eval_exact_lane_y(pts_xz, pts_rids):
+        """
+        Sample every traffic waypoint against exact bilinear H_quant + exact segment-interpolated
+        bridges[] deck / tunnels[] floor ONLY on that waypoint's own source road_id!
+        """
         y = sample_grid(H_quant, pts_xz[:, 0], pts_xz[:, 1])
-        for rid in fallback_roads:
-            r = road_map[rid]
+        rids_arr = np.asarray(pts_rids, dtype=object)
+        for rid in set(pts_rids):
+            r = road_map.get(rid)
+            if r is None:
+                continue
+            spans = r["bridge_spans"] + r["tunnel_spans"]
+            if not spans:
+                continue
+            m_idx = np.where(rids_arr == rid)[0]
+            if len(m_idx) == 0:
+                continue
+            sub_xz = pts_xz[m_idx]
             r_pts = r["pts_xz"]
             r_y = r["y"]
-            for span in (r["bridge_spans"] + r["tunnel_spans"]):
+            tol = r["width"] * 0.72
+            for span in spans:
                 idxs = span.get("idxs", [])
                 if len(idxs) < 2:
                     continue
                 s_pts = r_pts[idxs]
                 s_y = r_y[idxs]
-                dx = pts_xz[:, 0:1] - s_pts[None, :, 0]
-                dz = pts_xz[:, 1:2] - s_pts[None, :, 1]
-                d2 = dx * dx + dz * dz
-                min_i = np.argmin(d2, axis=1)
-                min_d = np.sqrt(d2[np.arange(len(pts_xz)), min_i])
-                hit = min_d < (r["width"] * 0.65)
-                y[hit] = s_y[min_i[hit]]
+                a_x = s_pts[:-1, 0][None, :]
+                a_z = s_pts[:-1, 1][None, :]
+                v_x = (s_pts[1:, 0] - s_pts[:-1, 0])[None, :]
+                v_z = (s_pts[1:, 1] - s_pts[:-1, 1])[None, :]
+                v2 = np.maximum(v_x * v_x + v_z * v_z, 1e-6)
+                px = sub_xz[:, 0:1]
+                pz = sub_xz[:, 1:2]
+                proj = np.clip(((px - a_x) * v_x + (pz - a_z) * v_z) / v2, 0.0, 1.0)
+                cx = a_x + proj * v_x
+                cz = a_z + proj * v_z
+                d = np.hypot(px - cx, pz - cz)
+                best_k = np.argmin(d, axis=1)
+                rows_i = np.arange(len(sub_xz))
+                best_d = d[rows_i, best_k]
+                best_p = proj[rows_i, best_k]
+                hit = best_d < tol
+                if np.any(hit):
+                    bk = best_k[hit]
+                    bp = best_p[hit]
+                    interp_y = s_y[bk] + bp * (s_y[bk + 1] - s_y[bk])
+                    y[m_idx[hit]] = interp_y
         return y
 
-    def add_lane(lid, road_id_ref, dir_sign, speed_kmh, density, closed, pts_xz, offset_m, ref_roads):
+    def add_lane(lid, road_id_ref, dir_sign, speed_kmh, density, closed, pts_xz, pts_rids, offset_m, max_step=22.0):
         shifted = offset_polyline_right_2d(pts_xz, offset_m, closed=closed)
-        shifted = resample_polyline_2d(shifted, step_m=9.0, closed=closed)
-        shifted = smooth_polyline_2d(shifted, closed=closed, iterations=2, weight=0.22)
-        y = eval_lane_y(shifted, ref_roads)
-        y = smooth_and_limit_profile(shifted, y, max_grade=0.14, closed=closed, smooth_iters=4)
-        pts_3d = np.column_stack([shifted[:, 0], y, shifted[:, 1]])
-        pts_3d = curvature_downsample_3d(pts_3d, closed=closed, min_step=10.0, max_step=28.0, angle_thresh_deg=4.2)
+        shifted = smooth_polyline_2d(shifted, closed=closed, iterations=1, weight=0.14)
+        y0 = eval_exact_lane_y(shifted, pts_rids)
+        pts_3d = np.column_stack([shifted[:, 0], y0, shifted[:, 1]])
+        sel = _curvature_downsample_indices(pts_3d, closed=closed, min_step=8.0, max_step=max_step, angle_thresh_deg=3.0)
+        final_xz = shifted[sel]
+        final_rids = [pts_rids[i] for i in sel]
+        # Re-evaluate EXACT elevation on final exported coordinates (< 0.01 m error!)
+        final_y = eval_exact_lane_y(final_xz, final_rids)
         lanes.append({
             "id": lid,
             "roadId": road_id_ref,
@@ -1945,84 +2399,85 @@ def build_traffic_lanes(roads, H_quant):
             "speedKmh": int(speed_kmh),
             "density": round(float(density), 2),
             "closed": bool(closed),
-            "pts": [[round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2)] for p in pts_3d],
+            "pts": [[round(float(final_xz[i, 0]), 2), round(float(final_y[i]), 2), round(float(final_xz[i, 1]), 2)] for i in range(len(final_xz))],
         })
 
-    # 1..4. Autostrada Corsa (4 Directed Closed Highway Lanes)
-    auto_pts = road_map["autostrada_ring"]["pts_xz"]
-    add_lane("tl_auto_cw_slow", "autostrada_ring", 1, 110, 1.0, True, auto_pts, 4.9, ["autostrada_ring"])
-    add_lane("tl_auto_cw_fast", "autostrada_ring", 1, 145, 0.75, True, auto_pts, 1.8, ["autostrada_ring"])
-    add_lane("tl_auto_ccw_slow", "autostrada_ring", -1, 110, 1.0, True, auto_pts[::-1], 4.9, ["autostrada_ring"])
-    add_lane("tl_auto_ccw_fast", "autostrada_ring", -1, 145, 0.75, True, auto_pts[::-1], 1.8, ["autostrada_ring"])
+    # 1..4. Autostrada Corsa (4 Directed Closed Highway Lanes — safe clearance from 0.30 m median + tight 12 m chord step!)
+    auto_pts = resample_polyline_2d(road_map["autostrada_ring"]["pts_xz"], step_m=8.0, closed=True)
+    auto_rids = ["autostrada_ring"] * len(auto_pts)
+    add_lane("tl_auto_cw_slow", "autostrada_ring", 1, 110, 1.0, True, auto_pts, auto_rids, 5.30, max_step=12.0)
+    add_lane("tl_auto_cw_fast", "autostrada_ring", 1, 145, 0.75, True, auto_pts, auto_rids, 2.35, max_step=12.0)
+    add_lane("tl_auto_ccw_slow", "autostrada_ring", -1, 110, 1.0, True, auto_pts[::-1], auto_rids[::-1], 5.30, max_step=12.0)
+    add_lane("tl_auto_ccw_fast", "autostrada_ring", -1, 145, 0.75, True, auto_pts[::-1], auto_rids[::-1], 2.35, max_step=12.0)
 
     # 5..6. Roundabouts (CCW European flow)
-    add_lane("tl_rbt_piazza", "porto_piazza_rbt", 1, 32, 0.9, True, road_map["porto_piazza_rbt"]["pts_xz"], 2.1, ["porto_piazza_rbt"])
-    add_lane("tl_rbt_centrale", "central_roundabout", 1, 38, 0.9, True, road_map["central_roundabout"]["pts_xz"], 2.1, ["central_roundabout"])
+    piazza_pts = resample_polyline_2d(road_map["porto_piazza_rbt"]["pts_xz"], step_m=8.0, closed=True)
+    add_lane("tl_rbt_piazza", "porto_piazza_rbt", 1, 32, 0.9, True, piazza_pts, ["porto_piazza_rbt"] * len(piazza_pts), 2.0)
+    cent_pts = resample_polyline_2d(road_map["central_roundabout"]["pts_xz"], step_m=8.0, closed=True)
+    add_lane("tl_rbt_centrale", "central_roundabout", 1, 38, 0.9, True, cent_pts, ["central_roundabout"] * len(cent_pts), 2.1)
 
     # 7..8. Porto Corsa Outer Urban Ring
-    porto_ring = stitch_closed_loop([
+    porto_ring, porto_rids = stitch_closed_loop([
         get_sub("coastal_corniche", (150.0, 1185.0), (890.0, 1148.0)),
         get_sub("porto_st_est2", (890.0, 1148.0), (865.0, 855.0)),
         get_sub("porto_via_alta", (865.0, 855.0), (155.0, 855.0)),
         get_sub("porto_st_west", (155.0, 855.0), (150.0, 1185.0)),
     ])
-    porto_refs = ["coastal_corniche", "porto_st_est2", "porto_via_alta", "porto_st_west"]
-    add_lane("tl_porto_ring_ccw", "porto_via_alta", 1, 45, 1.1, True, porto_ring, 2.0, porto_refs)
-    add_lane("tl_porto_ring_cw", "porto_via_alta", -1, 45, 1.0, True, porto_ring[::-1], 2.0, porto_refs)
+    add_lane("tl_porto_ring_ccw", "porto_via_alta", 1, 45, 1.1, True, porto_ring, porto_rids, 1.65)
+    add_lane("tl_porto_ring_cw", "porto_via_alta", -1, 45, 1.0, True, porto_ring[::-1], porto_rids[::-1], 1.65)
 
     # 9..10. Porto Corsa Inner Marina-Corso Loop
-    porto_inner = stitch_closed_loop([
+    porto_inner, pi_rids = stitch_closed_loop([
         get_sub("coastal_corniche", (480.0, 1210.0), (695.0, 1195.0)),
         get_sub("porto_st_est1", (695.0, 1195.0), (685.0, 1040.0)),
         get_sub("porto_corso_e", (685.0, 1040.0), (524.0, 1045.0)),
         get_sub("porto_piazza_rbt", (524.0, 1045.0), (480.0, 1089.0)),
         get_sub("porto_via_porto_s", (480.0, 1089.0), (480.0, 1210.0)),
     ])
-    pi_refs = ["coastal_corniche", "porto_st_est1", "porto_corso_e", "porto_piazza_rbt", "porto_via_porto_s"]
-    add_lane("tl_porto_inner_1", "porto_corso_e", 1, 40, 0.9, True, porto_inner, 1.9, pi_refs)
-    add_lane("tl_porto_inner_2", "porto_corso_e", -1, 40, 0.85, True, porto_inner[::-1], 1.9, pi_refs)
+    add_lane("tl_porto_inner_1", "porto_corso_e", 1, 40, 0.9, True, porto_inner, pi_rids, 1.65)
+    add_lane("tl_porto_inner_2", "porto_corso_e", -1, 40, 0.85, True, porto_inner[::-1], pi_rids[::-1], 1.65)
 
     # 11. Porto Old Town Cobblestone Loop
-    add_lane("tl_oldtown_cobble", "porto_oldtown_cobble", 1, 28, 0.55, True, road_map["porto_oldtown_cobble"]["pts_xz"], 1.5, ["porto_oldtown_cobble"])
+    ot_pts = resample_polyline_2d(road_map["porto_oldtown_cobble"]["pts_xz"], step_m=8.0, closed=True)
+    add_lane("tl_oldtown_cobble", "porto_oldtown_cobble", 1, 28, 0.55, True, ot_pts, ["porto_oldtown_cobble"] * len(ot_pts), 1.5)
 
     # 12..13. Grand Coastal Corniche + Bay Viaduct + East Cliffside + Autostrada Loop
-    grand_coast = stitch_closed_loop([
-        get_sub("coastal_corniche", (-1020.0, 1190.0), (1545.0, -560.0)),
-        get_sub("ic_aerodromo", (1545.0, -560.0), (1640.0, -560.0)),
-        get_sub("autostrada_ring", (1640.0, -560.0), (-1510.0, 235.0), reverse=False),
+    grand_coast, gc_rids = stitch_closed_loop([
+        get_sub("coastal_corniche", (-1020.0, 1175.0), (1545.0, -560.0)),
+        get_sub("ic_aerodromo", (1545.0, -560.0), (1668.0, -340.0)),
+        get_sub("autostrada_ring", (1668.0, -340.0), (-1510.0, 235.0), reverse=False),
         get_sub("ic_dune_west", (-1510.0, 235.0), (-1495.0, 565.0)),
-        get_sub("coastal_corniche", (-1495.0, 565.0), (-1020.0, 1190.0)),
+        get_sub("coastal_corniche", (-1495.0, 565.0), (-1020.0, 1175.0)),
     ])
-    gc_refs = ["coastal_corniche", "ic_aerodromo", "autostrada_ring", "ic_dune_west"]
-    add_lane("tl_grand_coast_1", "coastal_corniche", 1, 80, 0.95, True, grand_coast, 2.3, gc_refs)
-    add_lane("tl_grand_coast_2", "coastal_corniche", -1, 80, 0.90, True, grand_coast[::-1], 2.3, gc_refs)
+    add_lane("tl_grand_coast_1", "coastal_corniche", 1, 80, 0.95, True, grand_coast, gc_rids, 2.3)
+    add_lane("tl_grand_coast_2", "coastal_corniche", -1, 80, 0.90, True, grand_coast[::-1], gc_rids[::-1], 2.3)
 
     # 14..15. Bay Shore & Bay Arch Viaduct Scenic Loop
-    bay_loop = stitch_closed_loop([
-        get_sub("coastal_corniche", (-1020.0, 1190.0), (60.0, 1175.0)),
-        get_sub("bay_shore_road", (60.0, 1175.0), (-1020.0, 1190.0)),
+    bay_loop, bay_rids = stitch_closed_loop([
+        get_sub("coastal_corniche", (-1020.0, 1175.0), (55.0, 1175.0)),
+        get_sub("bay_shore_road", (55.0, 1175.0), (-1020.0, 1175.0)),
     ])
-    add_lane("tl_bay_scenic_1", "bay_shore_road", 1, 62, 0.85, True, bay_loop, 2.0, ["coastal_corniche", "bay_shore_road"])
-    add_lane("tl_bay_scenic_2", "bay_shore_road", -1, 62, 0.80, True, bay_loop[::-1], 2.0, ["coastal_corniche", "bay_shore_road"])
+    add_lane("tl_bay_scenic_1", "bay_shore_road", 1, 62, 0.85, True, bay_loop, bay_rids, 2.0)
+    add_lane("tl_bay_scenic_2", "bay_shore_road", -1, 62, 0.80, True, bay_loop[::-1], bay_rids[::-1], 2.0)
 
     # 16..17. Isola del Faro Lighthouse Loop
-    faro_pts = road_map["faro_island_loop"]["pts_xz"]
-    add_lane("tl_faro_1", "faro_island_loop", 1, 35, 0.5, True, faro_pts, 1.7, ["faro_island_loop"])
-    add_lane("tl_faro_2", "faro_island_loop", -1, 35, 0.45, True, faro_pts[::-1], 1.7, ["faro_island_loop"])
+    faro_pts = resample_polyline_2d(road_map["faro_island_loop"]["pts_xz"], step_m=8.0, closed=True)
+    faro_rids = ["faro_island_loop"] * len(faro_pts)
+    add_lane("tl_faro_1", "faro_island_loop", 1, 35, 0.5, True, faro_pts, faro_rids, 1.7)
+    add_lane("tl_faro_2", "faro_island_loop", -1, 35, 0.45, True, faro_pts[::-1], faro_rids[::-1], 1.7)
 
     # 18..19. Vineyard & Olive Hills Country Loop
-    vine_loop = stitch_closed_loop([
+    vine_loop, vn_rids = stitch_closed_loop([
         get_sub("vineyard_south", (-12.0, 260.0), (1075.0, 965.0)),
         get_sub("porto_via_alta", (1075.0, 965.0), (155.0, 855.0)),
         get_sub("via_centrale_south", (155.0, 855.0), (-36.0, 302.0)),
         get_sub("central_roundabout", (-36.0, 302.0), (-12.0, 260.0)),
     ])
-    vn_refs = ["vineyard_south", "porto_via_alta", "via_centrale_south", "central_roundabout"]
-    add_lane("tl_vineyard_1", "vineyard_south", 1, 64, 0.75, True, vine_loop, 1.7, vn_refs)
-    add_lane("tl_vineyard_2", "vineyard_south", -1, 64, 0.75, True, vine_loop[::-1], 1.7, vn_refs)
+    add_lane("tl_vineyard_1", "vineyard_south", 1, 64, 0.75, True, vine_loop, vn_rids, 1.65)
+    add_lane("tl_vineyard_2", "vineyard_south", -1, 64, 0.75, True, vine_loop[::-1], vn_rids[::-1], 1.65)
 
     # 20..21. Passo Alto Grand Alpine Touge Loop
-    alpine_loop = stitch_closed_loop([
+    alpine_loop, al_rids = stitch_closed_loop([
         get_sub("passo_west_touge", (-1465.0, -230.0), (-1140.0, -1120.0)),
         get_sub("passo_panoramica_est", (-1140.0, -1120.0), (1545.0, -560.0)),
         get_sub("coastal_corniche", (1545.0, -560.0), (1075.0, 965.0)),
@@ -2030,31 +2485,28 @@ def build_traffic_lanes(roads, H_quant):
         get_sub("central_roundabout", (-12.0, 260.0), (-60.0, 212.0)),
         get_sub("via_centrale", (-60.0, 212.0), (-1465.0, -230.0)),
     ])
-    al_refs = ["passo_west_touge", "passo_panoramica_est", "coastal_corniche", "vineyard_south", "central_roundabout", "via_centrale"]
-    add_lane("tl_alpine_grand_1", "passo_west_touge", 1, 66, 0.7, True, alpine_loop, 1.9, al_refs)
-    add_lane("tl_alpine_grand_2", "passo_west_touge", -1, 66, 0.7, True, alpine_loop[::-1], 1.9, al_refs)
+    add_lane("tl_alpine_grand_1", "passo_west_touge", 1, 66, 0.7, True, alpine_loop, al_rids, 1.9)
+    add_lane("tl_alpine_grand_2", "passo_west_touge", -1, 66, 0.7, True, alpine_loop[::-1], al_rids[::-1], 1.9)
 
     # 22..23. Passo Basso Canyon & West Mountain Loop
-    canyon_loop = stitch_closed_loop([
+    canyon_loop, cn_rids = stitch_closed_loop([
         get_sub("passo_west_touge", (-1465.0, -230.0), (-1025.0, -445.0)),
         get_sub("passo_basso_canyon", (-1025.0, -445.0), (-110.0, -245.0)),
         get_sub("via_centrale", (-110.0, -245.0), (-1465.0, -230.0)),
     ])
-    cn_refs = ["passo_west_touge", "passo_basso_canyon", "via_centrale"]
-    add_lane("tl_canyon_1", "passo_basso_canyon", 1, 62, 0.65, True, canyon_loop, 1.8, cn_refs)
-    add_lane("tl_canyon_2", "passo_basso_canyon", -1, 62, 0.65, True, canyon_loop[::-1], 1.8, cn_refs)
+    add_lane("tl_canyon_1", "passo_basso_canyon", 1, 62, 0.65, True, canyon_loop, cn_rids, 1.8)
+    add_lane("tl_canyon_2", "passo_basso_canyon", -1, 62, 0.65, True, canyon_loop[::-1], cn_rids[::-1], 1.8)
 
     # 24..25. West Valley & Central Commuter Loop
-    west_comm = stitch_closed_loop([
+    west_comm, wc_rids = stitch_closed_loop([
         get_sub("via_centrale", (-60.0, 212.0), (-1465.0, -230.0)),
         get_sub("ic_passo_west", (-1465.0, -230.0), (-1705.0, -300.0)),
         get_sub("autostrada_ring", (-1705.0, -300.0), (-175.0, 558.0), reverse=True),
         get_sub("ic_centrale", (-175.0, 558.0), (-92.0, 296.0)),
         get_sub("central_roundabout", (-92.0, 296.0), (-60.0, 212.0)),
     ])
-    wc_refs = ["via_centrale", "ic_passo_west", "autostrada_ring", "ic_centrale", "central_roundabout"]
-    add_lane("tl_west_comm_1", "via_centrale", 1, 78, 0.85, True, west_comm, 2.2, wc_refs)
-    add_lane("tl_west_comm_2", "via_centrale", -1, 78, 0.80, True, west_comm[::-1], 2.2, wc_refs)
+    add_lane("tl_west_comm_1", "via_centrale", 1, 78, 0.85, True, west_comm, wc_rids, 2.2)
+    add_lane("tl_west_comm_2", "via_centrale", -1, 78, 0.80, True, west_comm[::-1], wc_rids[::-1], 2.2)
 
     return lanes
 
@@ -2065,31 +2517,42 @@ def build_traffic_lanes(roads, H_quant):
 def build_hubs_zones_sectors(roads, H_quant):
     road_map = {r["id"]: r for r in roads}
 
-    def road_pose(rid, target_xy, reverse=False):
+    def road_point_xy(rid, target_xy):
         r = road_map[rid]
         pts = r["pts_xz"]
-        y = r["y"]
         idx = find_closest_idx(pts, target_xy)
-        n = len(pts)
-        nxt = (idx + 1) % n if r["closed"] else min(n - 1, idx + 1)
-        prv = (idx - 1) % n if r["closed"] else max(0, idx - 1)
-        dx = pts[nxt, 0] - pts[prv, 0]
-        dz = pts[nxt, 1] - pts[prv, 1]
-        if reverse:
-            dx, dz = -dx, -dz
-        return (
-            round(float(pts[idx, 0]), 2),
-            round(float(y[idx]), 2),
-            round(float(pts[idx, 1]), 2),
-            heading_deg(dx, dz),
-        )
+        return round(float(pts[idx, 0]), 2), round(float(r["y"][idx]), 2), round(float(pts[idx, 1]), 2)
 
-    m1_x, m1_y, m1_z, m1_h = road_pose("coastal_corniche", (480.0, 1210.0))
-    m2_x, m2_y, m2_z, m2_h = road_pose("aero_club_circuit", (985.0, -55.0))
-    m3_x, m3_y, m3_z, m3_h = road_pose("passo_panoramica_est", (-1140.0, -1120.0))
-    m4_x, m4_y, m4_z, m4_h = road_pose("valle_rally_main", (-100.0, -320.0))
-    m5_x, m5_y, m5_z, m5_h = road_pose("mx_track_main", (-1160.0, 615.0))
-    m6_x, m6_y, m6_z, m6_h = road_pose("faro_island_loop", (-480.0, 1445.0))
+    # M1 Porto Corsa Marina: Stone harbor mole quay (>130 m from traffic) facing Yachts + Bay + Townhouses + Isola del Faro!
+    m1_x, m1_y, m1_z = road_point_xy("porto_harbor_mole", (650.0, 1340.0))
+    m1_h = 282.0
+
+    # M2 Aerodromo & Club Paddock: Concrete taxiway/runway apron (>500 m from traffic) facing Pit Building + ATC + 3 Hangars + Alps!
+    m2_x, m2_y, m2_z = road_point_xy("aero_taxiway", (945.0, 268.0))
+    m2_h = 32.0
+
+    # M3 Passo Alto (+290 m): Graded panoramic turnout (-1118,-1104) (>22 m from traffic) facing Refuge + Belvedere + Pass Descent!
+    m3_x, m3_z = -1118.0, -1104.0
+    m3_y = round(float(sample_grid(H_quant, m3_x, m3_z)), 2)
+    m3_h = 238.0
+
+    # M4 Valle Pini Rally: Gravel staging turnout (-68,-304) (~33 m ESE of T-junction, >55 m from traffic) facing Canopies + Chalets + Stone Arch Bridge!
+    m4_x, m4_z = -68.0, -304.0
+    m4_y = round(float(sample_grid(H_quant, m4_x, m4_z)), 2)
+    m4_h = 316.0
+
+    # M5 Dune & Dirt MX-Park: Backed ~24 m in front of MX start gantry facing full MX Start Gantry + Tabletop + Dunes + Viewing Deck!
+    mx_rd = road_map["mx_track_main"]
+    mx_n = len(mx_rd["pts_xz"])
+    mx_idx = (0 - 4) % mx_n
+    m5_x = round(float(mx_rd["pts_xz"][mx_idx, 0]), 2)
+    m5_y = round(float(mx_rd["y"][mx_idx]), 2)
+    m5_z = round(float(mx_rd["pts_xz"][mx_idx, 1]), 2)
+    m5_h = heading_deg(mx_rd["pts_xz"][0, 0] - m5_x, mx_rd["pts_xz"][0, 1] - m5_z)
+
+    # M6 Isola del Faro: Causeway arrival near (-480, 1395) (~50 m from traffic) facing Red-White Lighthouse + Keeper's Villa + Bay dead-ahead!
+    m6_x, m6_y, m6_z = road_point_xy("faro_causeway", (-480.0, 1395.0))
+    m6_h = 178.0
 
     hubs = [
         {"id": "m1", "code": "M1", "name": "Porto Corsa Marina", "x": m1_x, "y": m1_y, "z": m1_z, "h": m1_h, "desc": "Hafenpromenade, Altstadt-Kopfstein & Küsten-Boulevard"},
@@ -2151,7 +2614,7 @@ def build_hubs_zones_sectors(roads, H_quant):
 
     sectors = [
         build_sector("passo_touge", "Passo Alto Bergrennen", "asphalt", "passo_west_touge", 0.02, 0.99, n_cps=7, gate_w=15.0),
-        build_sector("valle_rally", "Valle Pini Schotter-WP", "gravel", "valle_rally_main", 0.0, 0.985, n_cps=8, gate_w=14.0),
+        build_sector("valle_rally", "Valle Pini Schotter-WP", "gravel", "valle_rally_main", 0.011, 0.985, n_cps=8, gate_w=14.0),
         build_sector("autostrada_ring", "Autostrada Vollrunde", "asphalt", "autostrada_ring", 0.0, 0.992, n_cps=10, gate_w=24.0),
         build_sector("aero_drag", "Aerodromo 1-km Drag Strip", "concrete", "aero_runway", 0.06, 0.935, n_cps=4, gate_w=32.0),
     ]
@@ -2160,15 +2623,15 @@ def build_hubs_zones_sectors(roads, H_quant):
 
 
 # ---------------------------------------------------------------------------
-# 9. Strictly-Excluded Multi-Species Tree Placement (11,500 - 12,500 trees)
+# 9. Strictly-Excluded Multi-Species Tree Placement (Bilinear Grounded!)
 # ---------------------------------------------------------------------------
-def generate_trees(xx, zz, H, S, land_dist, roads):
-    """Place ~12,000 trees with ZERO violations on roads, runway, water, MX bowl, or Porto Corsa core."""
+def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
+    """Place ~11,800 trees with EXACT bilinear grounding (|dy|<=0.02m) and ZERO landmark/road/water violations."""
     gy, gx = np.gradient(H, STEP_M)
     slope = np.hypot(gx, gy)
 
     no_tree = np.zeros((GRID, GRID), dtype=bool)
-    no_tree |= (H <= 1.3)
+    no_tree |= (H <= 1.6)
     no_tree |= np.isin(S, [
         SURF_WATER, SURF_MX_CLAY, SURF_CONCRETE,
         SURF_ASPHALT_SMOOTH, SURF_ASPHALT_WORN,
@@ -2180,7 +2643,7 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
     # Exclude entire MX Bowl
     no_tree |= (np.hypot((xx + 1165.0) / 255.0, (zz - 755.0) / 235.0) < 1.0)
 
-    # Exclude entire Aerodromo Runway + Taxiway + Club Circuit complex
+    # Exclude entire Aerodromo Runway + Hangars/ATC + Taxiway + Club Circuit complex
     rx0, rz0 = 1190.0, -105.0
     dx_r, dz_r = 1420.0 - 960.0, -630.0 - 420.0
     rl = math.hypot(dx_r, dz_r)
@@ -2188,11 +2651,58 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
     px, pz = -uz, ux
     along = (xx - rx0) * ux + (zz - rz0) * uz
     across = (xx - rx0) * px + (zz - rz0) * pz
-    no_tree |= (np.abs(along) < 635.0) & (across > -165.0) & (across < 95.0)
-    no_tree |= (np.abs(along + 45.0) < 335.0) & (across > -465.0) & (across < -125.0)
+    no_tree |= (np.abs(along) < 640.0) & (across > -170.0) & (across < 118.0)
+    no_tree |= (np.abs(along + 45.0) < 340.0) & (across > -470.0) & (across < -120.0)
 
-    # Exclude Porto Corsa Downtown Core
-    no_tree |= (xx > 110.0) & (xx < 935.0) & (zz > 750.0) & (zz < 1265.0)
+    # Exclude Porto Corsa Downtown Core & entire Harbor Mole / Marina Quay!
+    no_tree |= (xx > 110.0) & (xx < 935.0) & (zz > 740.0) & (zz < 1265.0)
+    no_tree |= (mole_dist < 24.0)
+    no_tree |= (xx > 390.0) & (xx < 780.0) & (zz > 1185.0) & (zz < 1385.0)
+
+    # Explicit landmark, camp, building & hub footprint exclusion zones (>= 14 m radius!)
+    excl_circles = [
+        # WRC Service Park & Valle Pini Camp (canopies, chalets, log piles)
+        (-87.5, -341.5, 26.0),
+        (-66.0, -334.0, 18.0),
+        (-46.0, -330.0, 18.0),
+        (-74.0, -360.0, 18.0),
+        (-42.0, -355.0, 18.0),
+        (-146.0, -366.0, 18.0),
+        (-112.0, -388.0, 18.0),
+        (-18.0, -378.0, 18.0),
+        (-96.0, -356.0, 15.0),
+        (-128.0, -354.0, 15.0),
+        (-58.0, -382.0, 15.0),
+        (-162.0, -390.0, 15.0),
+        (-86.0, -398.0, 15.0),
+        # Passo Alto Summit Refuge, Belvedere Terrace, Comm Mast & M3 Turnout
+        (-1140.0, -1120.0, 34.0),
+        (-1170.0, -1094.0, 24.0),
+        (-1132.0, -1158.0, 18.0),
+        (-1118.0, -1104.0, 20.0),
+        # Isola del Faro Lighthouse & Keeper's Villa
+        (-478.0, 1593.0, 26.0),
+        (-455.0, 1582.0, 22.0),
+        # MX Viewing Deck & Roundabout Monuments
+        (-1160.0, 558.0, 20.0),
+        (480.0, 1045.0, 56.0),
+        (-60.0, 260.0, 62.0),
+    ]
+    # Add Vigneti vineyard terraced retaining wall footprints (matches costa_corsa_szene.py seed 4209)
+    rng_v = np.random.default_rng(4209)
+    for wz in range(180, 560, 48):
+        for wx in range(110, 740, 68):
+            vcx = wx + float(rng_v.uniform(-14.0, 14.0))
+            vcz = wz + float(rng_v.uniform(-10.0, 10.0))
+            _ = rng_v.uniform(22.0, 34.0)
+            _ = rng_v.uniform(-0.35, 0.35)
+            excl_circles.append((vcx, vcz, 18.0))
+    # Add ALL 6 Fast-Travel Hubs
+    for hb in hubs:
+        excl_circles.append((float(hb["x"]), float(hb["z"]), 20.0))
+
+    for ecx, ecz, erad in excl_circles:
+        no_tree |= ((xx - ecx) ** 2 + (zz - ecz) ** 2) < (erad * erad)
 
     # Exclude generous corridor around EVERY road (width*0.5 + 8.0 m)
     road_clear = np.zeros((GRID, GRID), dtype=bool)
@@ -2225,7 +2735,7 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
     trees = []
     n_grove = fbm_2d(xx, zz, base_period=280.0, octaves=3, seed=5555)
 
-    cell = 13.0  # Rich candidate density -> reliably ~12,000 trees after filtering
+    cell = 12.6  # Slightly richer candidate density -> reliably ~11,800 trees after strict bilinear filter
     nx = int(SIZE_M / cell)
     nz = int(SIZE_M / cell)
 
@@ -2245,7 +2755,9 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
             if np.any(no_tree[giz - 1:giz + 2, gix - 1:gix + 2]):
                 continue
 
-            h_val = float(H[giz, gix])
+            h_val = float(sample_grid(H, tx, tz))
+            if h_val <= 1.6 or h_val > 266.0:
+                continue
             s_val = int(S[giz, gix])
             sl_val = float(slope[giz, gix])
             grove = float(n_grove[giz, gix])
@@ -2255,7 +2767,7 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
             scale = 1.0
 
             if s_val == SURF_PINE_FLOOR:
-                prob = 0.34 + 0.18 * grove
+                prob = 0.36 + 0.18 * grove
                 if h_val > 112.0:
                     kind = TREE_SPRUCE if rng.random() < 0.78 else TREE_MED_PINE
                     scale = rng.uniform(0.84, 1.48)
@@ -2264,8 +2776,7 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
                     scale = rng.uniform(0.82, 1.45)
             elif s_val == SURF_GRASS:
                 if (tx > -160.0) and (tx < 960.0) and (tz > 80.0) and (tz < 740.0):
-                    # Vineyard & olive terraces: olive trees + tall Ligurian cypresses
-                    prob = 0.24 + 0.14 * grove
+                    prob = 0.26 + 0.14 * grove
                     r_sp = rng.random()
                     if r_sp < 0.46:
                         kind = TREE_OLIVE
@@ -2277,17 +2788,15 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
                         kind = TREE_MED_PINE
                         scale = rng.uniform(0.84, 1.32)
                 elif (tz > 1360.0) and (tx > -730.0) and (tx < -230.0):
-                    # Isola del Faro
-                    prob = 0.32
+                    prob = 0.34
                     kind = TREE_PALM if rng.random() < 0.45 else TREE_MED_PINE
                     scale = rng.uniform(0.78, 1.28)
                 elif land_dist[giz, gix] < 140.0 and tz > 700.0:
-                    # Warm coastal belt: palms & Mediterranean umbrella pines
-                    prob = 0.24 + 0.10 * grove
+                    prob = 0.25 + 0.10 * grove
                     kind = TREE_PALM if rng.random() < 0.52 else TREE_MED_PINE
                     scale = rng.uniform(0.82, 1.30)
                 else:
-                    prob = 0.20 + 0.14 * grove
+                    prob = 0.22 + 0.14 * grove
                     r_sp = rng.random()
                     if h_val > 115.0:
                         kind = TREE_SPRUCE
@@ -2303,17 +2812,17 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
                         scale = rng.uniform(0.85, 1.38)
             elif s_val == SURF_SAND:
                 if h_val > 2.2 and land_dist[giz, gix] > 18.0:
-                    prob = 0.10 + 0.06 * grove
+                    prob = 0.11 + 0.06 * grove
                     kind = TREE_PALM if rng.random() < 0.68 else TREE_MED_PINE
                     scale = rng.uniform(0.75, 1.24)
             elif s_val == SURF_ROCK:
                 if 85.0 < h_val < 245.0 and sl_val < 0.58:
-                    prob = 0.12 + 0.08 * grove
+                    prob = 0.13 + 0.08 * grove
                     kind = TREE_SPRUCE
                     scale = rng.uniform(0.68, 1.15)
 
             if rng.random() < prob:
-                trees.append((tx, h_val, tz, kind, scale))
+                trees.append((tx, tz, kind, scale))
 
     # Curated Cypress Rows along Vineyard Lanes & Coastal Palm Boulevards
     for rid, sp_kind, spacing, lat_off, sc_lo, sc_hi in [
@@ -2333,20 +2842,40 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
                 giz = int(round((tz + HALF_M) / STEP_M))
                 if 2 <= gix < GRID - 2 and 2 <= giz < GRID - 2:
                     if not np.any(no_tree[giz - 1:giz + 2, gix - 1:gix + 2]):
-                        trees.append((tx, float(H[giz, gix]), tz, sp_kind, rng.uniform(sc_lo, sc_hi)))
+                        trees.append((tx, tz, sp_kind, rng.uniform(sc_lo, sc_hi)))
 
-    # Keep count cleanly inside 11,500..12,400 target window
-    rng.shuffle(trees)
-    if len(trees) > 12300:
-        trees = trees[:12100]
+    # Quantize XZ first and compute EXACT bilinear terrain Y with micro-snap so |dy| <= 0.018 m for 100% of trees!
+    grounded_trees = []
+    for tx, tz, kind, sc in trees:
+        ix0 = int(round(tx * 4.0))
+        iz0 = int(round(tz * 4.0))
+        best = None
+        best_err = 1e9
+        for ox, oz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1)):
+            ixq, izq = ix0 + ox, iz0 + oz
+            txq, tzq = ixq * 0.25, izq * 0.25
+            if abs(txq) > HALF_M - 15.0 or abs(tzq) > HALF_M - 15.0:
+                continue
+            h_bi = float(sample_grid(H, txq, tzq))
+            if h_bi <= 1.6:
+                continue
+            iyq = int(round(h_bi * 20.0))
+            err = abs(iyq * 0.05 - h_bi)
+            if err < best_err:
+                best_err = err
+                best = (ixq, iyq, izq, txq, tzq, kind, sc)
+            if err <= 0.014:
+                break
+        if best is not None and best_err <= 0.018:
+            grounded_trees.append(best)
 
-    # Exact segment-distance verification pass: mathematically guarantee ZERO trees on any road!
+    # Exact landmark circle + road segment clearance verification pass!
     seg_p0, seg_p1, seg_r2 = [], [], []
     for r in roads:
         pts = r["pts_xz"]
         n = len(pts)
         seg_n = n if r["closed"] else n - 1
-        min_clear = r["width"] * 0.5 + 3.2
+        min_clear = r["width"] * 0.5 + 3.6
         for i in range(seg_n):
             seg_p0.append(pts[i])
             seg_p1.append(pts[(i + 1) % n])
@@ -2356,14 +2885,20 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
     seg_v = seg_p1 - seg_p0
     seg_v2 = np.maximum(np.sum(seg_v * seg_v, axis=1), 1e-4)
     seg_r2 = np.asarray(seg_r2, dtype=np.float32)
+    ec_arr = np.asarray(excl_circles, dtype=np.float32)
 
     clean_trees = []
-    if trees:
-        t_arr = np.asarray([[t[0], t[2]] for t in trees], dtype=np.float32)
-        keep_all = np.ones(len(trees), dtype=bool)
+    if grounded_trees:
+        t_arr = np.asarray([[t[3], t[4]] for t in grounded_trees], dtype=np.float32)
+        keep_all = np.ones(len(grounded_trees), dtype=bool)
+        # Check landmark/hub exclusion circles vectorially
+        dx_c = t_arr[:, None, 0] - ec_arr[None, :, 0]
+        dz_c = t_arr[:, None, 1] - ec_arr[None, :, 1]
+        keep_all &= ~np.any((dx_c * dx_c + dz_c * dz_c) < (ec_arr[None, :, 2] ** 2), axis=1)
+
         chunk = 400
-        for s0 in range(0, len(trees), chunk):
-            s1 = min(len(trees), s0 + chunk)
+        for s0 in range(0, len(grounded_trees), chunk):
+            s1 = min(len(grounded_trees), s0 + chunk)
             tp = t_arr[s0:s1]
             bminx, bmaxx = float(np.min(tp[:, 0])) - 35.0, float(np.max(tp[:, 0])) + 35.0
             bminz, bmaxz = float(np.min(tp[:, 1])) - 35.0, float(np.max(tp[:, 1])) + 35.0
@@ -2386,16 +2921,20 @@ def generate_trees(xx, zz, H, S, land_dist, roads):
             cz = p0[None, :, 1] + proj * sv[None, :, 1]
             d2 = (tp[:, None, 0] - cx) ** 2 + (tp[:, None, 1] - cz) ** 2
             viol = np.any(d2 < sr2[None, :], axis=1)
-            keep_all[s0:s1] = ~viol
+            keep_all[s0:s1] &= ~viol
 
-        clean_trees = [trees[i] for i in range(len(trees)) if keep_all[i]]
+        clean_trees = [grounded_trees[i] for i in range(len(grounded_trees)) if keep_all[i]]
+
+    rng.shuffle(clean_trees)
+    if len(clean_trees) > 12200:
+        clean_trees = clean_trees[:11950]
 
     out = np.zeros((len(clean_trees), 4), dtype="<i2")
-    for i, (tx, ty, tz, kind, sc) in enumerate(clean_trees):
+    for i, (ixq, iyq, izq, _txq, _tzq, kind, sc) in enumerate(clean_trees):
         sb = max(65, min(155, int(round(sc * 100.0))))
-        out[i, 0] = int(round(tx * 4.0))
-        out[i, 1] = int(round(ty * 20.0))
-        out[i, 2] = int(round(tz * 4.0))
+        out[i, 0] = ixq
+        out[i, 1] = iyq
+        out[i, 2] = izq
         out[i, 3] = (int(kind) << 8) | sb
     return out
 
@@ -2439,7 +2978,7 @@ def build_roads_json_payload(roads, traffic_lanes, hubs, zones, sectors, tree_co
         for b in r["bridge_spans"]:
             idxs = b.get("idxs", [])
             if len(idxs) >= 2:
-                b_pts = curvature_downsample_3d(pts_dense[idxs], closed=False, min_step=8.0, max_step=18.0, angle_thresh_deg=3.0)
+                b_pts = curvature_downsample_3d(pts_dense[idxs], closed=False, min_step=5.5, max_step=10.0, angle_thresh_deg=2.0)
                 bridges_out.append({
                     "id": b["id"],
                     "kind": b["kind"],
@@ -2451,11 +2990,42 @@ def build_roads_json_payload(roads, traffic_lanes, hubs, zones, sectors, tree_co
             idxs = t.get("idxs", [])
             if len(idxs) >= 2:
                 t_pts = curvature_downsample_3d(pts_dense[idxs], closed=False, min_step=10.0, max_step=22.0, angle_thresh_deg=3.0)
+                p0_d = pts_dense[idxs[0]]
+                p0_in = pts_dense[idxs[1]]
+                v0x, v0z = float(p0_d[0] - p0_in[0]), float(p0_d[2] - p0_in[2])
+                l0 = math.hypot(v0x, v0z) or 1.0
+                p1_d = pts_dense[idxs[-1]]
+                p1_in = pts_dense[idxs[-2]]
+                v1x, v1z = float(p1_d[0] - p1_in[0]), float(p1_d[2] - p1_in[2])
+                l1 = math.hypot(v1x, v1z) or 1.0
+                half_w = round(float(r["width"]) * 0.5 + 0.80, 2)
+                p_height = round(max(float(t.get("height", 7.0)) + 0.5, 7.5), 2)
+                portals = [
+                    {
+                        "x": round(float(p0_d[0]), 2),
+                        "y": round(float(p0_d[1]), 2),
+                        "z": round(float(p0_d[2]), 2),
+                        "hx": round(v0x / l0, 4),
+                        "hz": round(v0z / l0, 4),
+                        "halfW": half_w,
+                        "height": p_height,
+                    },
+                    {
+                        "x": round(float(p1_d[0]), 2),
+                        "y": round(float(p1_d[1]), 2),
+                        "z": round(float(p1_d[2]), 2),
+                        "hx": round(v1x / l1, 4),
+                        "hz": round(v1z / l1, 4),
+                        "halfW": half_w,
+                        "height": p_height,
+                    },
+                ]
                 tunnels_out.append({
                     "id": t["id"],
                     "kind": t["kind"],
                     "width": round(float(r["width"]), 2),
                     "height": round(float(t.get("height", 6.8)), 2),
+                    "portals": portals,
                     "pts": [[round(float(p[0]), 2), round(float(p[1]), 2), round(float(p[2]), 2)] for p in t_pts],
                 })
 
@@ -2890,6 +3460,350 @@ def render_baked_audit_map(H, S, trees, data, stats, out_png):
 
 
 # ---------------------------------------------------------------------------
+# 11B. Seamless Photorealistic Isotropic PBR Texture Generator (5 Owned WebPs)
+#      ONLY writes clay.webp, gravel.webp, rock.webp, cobble.webp, grass.webp!
+# ---------------------------------------------------------------------------
+def _pnoise2d_tex(N, cells, seed):
+    rng = np.random.default_rng(seed)
+    g = rng.uniform(0.0, 1.0, size=(cells, cells)).astype(np.float32)
+    t = np.linspace(0.0, cells, N, endpoint=False, dtype=np.float32)
+    i0 = np.floor(t).astype(np.int32) % cells
+    i1 = (i0 + 1) % cells
+    f = t - np.floor(t)
+    s = f * f * f * (f * (f * 6.0 - 15.0) + 10.0)
+    sy = s[:, None]
+    sx = s[None, :]
+    c00 = g[np.ix_(i0, i0)]
+    c10 = g[np.ix_(i0, i1)]
+    c01 = g[np.ix_(i1, i0)]
+    c11 = g[np.ix_(i1, i1)]
+    return (c00 * (1.0 - sx) + c10 * sx) * (1.0 - sy) + (c01 * (1.0 - sx) + c11 * sx) * sy
+
+
+def _pfbm_tex(N, base_cells, octaves, seed, persistence=0.5):
+    acc = np.zeros((N, N), dtype=np.float32)
+    amp = 1.0
+    norm = 0.0
+    c = base_cells
+    for o in range(octaves):
+        acc += amp * _pnoise2d_tex(N, min(c, N // 2), seed + o * 131)
+        norm += amp
+        amp *= persistence
+        c *= 2
+    return acc / norm
+
+
+def _pvoronoi_tex(N, cells, seed, jitter=0.86, warp_x=None, warp_y=None):
+    rng = np.random.default_rng(seed)
+    px = (np.arange(cells)[None, :] + 0.5 + rng.uniform(-0.5, 0.5, (cells, cells)) * jitter).astype(np.float32)
+    py = (np.arange(cells)[:, None] + 0.5 + rng.uniform(-0.5, 0.5, (cells, cells)) * jitter).astype(np.float32)
+    chash = rng.uniform(0.0, 1.0, (cells, cells)).astype(np.float32)
+    chash2 = rng.uniform(0.0, 1.0, (cells, cells)).astype(np.float32)
+
+    u = np.linspace(0.0, cells, N, endpoint=False, dtype=np.float32)
+    gx, gy = np.meshgrid(u, u)
+    if warp_x is not None:
+        gx = (gx + warp_x) % cells
+    if warp_y is not None:
+        gy = (gy + warp_y) % cells
+    ix = np.floor(gx).astype(np.int32) % cells
+    iy = np.floor(gy).astype(np.int32) % cells
+
+    d1 = np.full((N, N), 1e6, dtype=np.float32)
+    d2 = np.full((N, N), 1e6, dtype=np.float32)
+    cid = np.zeros((N, N), dtype=np.float32)
+    cid2 = np.zeros((N, N), dtype=np.float32)
+
+    for oy in (-1, 0, 1):
+        ny = (iy + oy) % cells
+        for ox in (-1, 0, 1):
+            nx = (ix + ox) % cells
+            dx = (px[ny, nx] - gx + cells * 0.5) % cells - cells * 0.5
+            dy = (py[ny, nx] - gy + cells * 0.5) % cells - cells * 0.5
+            dist = np.sqrt(dx * dx + dy * dy)
+            m1 = dist < d1
+            d2 = np.where(m1, d1, np.minimum(d2, dist))
+            d1 = np.where(m1, dist, d1)
+            cid = np.where(m1, chash[ny, nx], cid)
+            cid2 = np.where(m1, chash2[ny, nx], cid2)
+    return d1, d2 - d1, cid, cid2
+
+
+def _height_shade_tex(h, strength=1.1):
+    dx = np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)
+    dy = np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)
+    return np.clip(1.0 + (-dx * 0.707 - dy * 0.707) * strength, 0.70, 1.30)
+
+
+def _fft_dom_amp(rgb_512):
+    lum = 0.2126 * rgb_512[..., 0] + 0.7152 * rgb_512[..., 1] + 0.0722 * rgb_512[..., 2]
+    col_p = lum.mean(axis=0) - lum.mean()
+    row_p = lum.mean(axis=1) - lum.mean()
+    cf = np.abs(np.fft.rfft(col_p))[1:] * (2.0 / len(col_p))
+    rf = np.abs(np.fft.rfft(row_p))[1:] * (2.0 / len(row_p))
+    return float(cf.max()), float(rf.max())
+
+
+def _save_owned_webp(rgba_1024, out_path, max_kb=155):
+    im = Image.fromarray(np.clip(rgba_1024, 0, 255).astype(np.uint8), mode="RGBA")
+    im_512 = im.resize((512, 512), Image.LANCZOS)
+    # Gently smooth roughness alpha channel to eliminate incompressible alpha noise while keeping RGB razor sharp
+    r_ch, g_ch, b_ch, a_ch = im_512.split()
+    a_ch = a_ch.filter(ImageFilter.GaussianBlur(radius=0.9))
+    im_512 = Image.merge("RGBA", (r_ch, g_ch, b_ch, a_ch))
+    q = 84
+    while q >= 44:
+        im_512.save(out_path, "WEBP", quality=q, method=4)
+        if out_path.stat().st_size <= max_kb * 1024:
+            break
+        q -= 4
+    arr = np.asarray(im_512, dtype=np.float64)
+    col_amp, row_amp = _fft_dom_amp(arr[..., :3])
+    seam = max(
+        float(np.abs(arr[:, 0, :3] - arr[:, -1, :3]).mean() / 255.0),
+        float(np.abs(arr[0, :, :3] - arr[-1, :, :3]).mean() / 255.0),
+    )
+    return {
+        "bytes": int(out_path.stat().st_size),
+        "quality": q,
+        "colDomAmp": round(col_amp, 2),
+        "rowDomAmp": round(row_amp, 2),
+        "seam": round(seam, 4),
+    }
+
+
+def generate_pbr_textures(tex_dir):
+    """
+    Regenerate 5 seamless photorealistic isotropic 512x512 (supersampled 1024->512) RGBA PBR WebPs:
+      clay.webp, gravel.webp, rock.webp, cobble.webp, grass.webp
+    ZERO directional striping (FFT domAmp < 1.5 on clay & gravel), < 158 KB each!
+    """
+    tex_dir.mkdir(parents=True, exist_ok=True)
+    N = 1024
+    rng = np.random.default_rng(20260421)
+    tex_stats = {}
+
+    # 1. CLAY.WEBP — Rich isotropic Mediterranean red-ochre MX loam, organic clods, pebbles & warm damp blotches (NO sine stripes!)
+    f_moist = _pfbm_tex(N, 6, 4, 5101, persistence=0.52)
+    f_med = _pfbm_tex(N, 24, 4, 5102, persistence=0.55)
+    f_fine = _pnoise2d_tex(N, 128, 5103) * 0.55 + _pnoise2d_tex(N, 256, 5104) * 0.30 + _pnoise2d_tex(N, 512, 5105) * 0.15
+    w_cx = (_pfbm_tex(N, 12, 3, 5106) - 0.5) * 0.95
+    w_cy = (_pfbm_tex(N, 12, 3, 5107) - 0.5) * 0.95
+    d1_cl1, e_cl1, cid_cl1, cid2_cl1 = _pvoronoi_tex(N, 32, 5108, jitter=0.92, warp_x=w_cx, warp_y=w_cy)
+    d1_cl2, e_cl2, cid_cl2, _ = _pvoronoi_tex(N, 80, 5109, jitter=0.94, warp_x=w_cx * 1.5, warp_y=w_cy * 1.5)
+    d1_grit, _, cid_grit, _ = _pvoronoi_tex(N, 168, 5110, jitter=0.95)
+
+    clod_big = np.clip(e_cl1 * 2.2, 0.0, 1.0) * (cid_cl1 > 0.34).astype(np.float32) * (0.55 + 0.45 * np.clip(1.0 - d1_cl1 * 1.4, 0.0, 1.0))
+    clod_sml = np.clip(e_cl2 * 2.4, 0.0, 1.0) * (cid_cl2 > 0.25).astype(np.float32)
+    peb_grit = np.clip(1.0 - d1_grit * 2.55, 0.0, 1.0) * (cid_grit > 0.80).astype(np.float32)
+    damp = np.clip((0.50 - f_moist) * 2.2 + (0.48 - f_med) * 0.7, 0.0, 1.0)
+    damp_bal = damp - damp.mean()
+    h_cl = f_med * 0.22 + clod_big * 0.34 + clod_sml * 0.24 + peb_grit * 0.12 + f_fine * 0.16
+    sh_cl = _height_shade_tex(h_cl, 1.38)
+
+    grain_cl = rng.normal(0.0, 0.015, (N, N)).astype(np.float32)
+    dry_dark = np.clip(1.0 - damp_bal * 0.24, 0.78, 1.15)
+    clod_var = (cid2_cl1 - 0.5) * 0.08 * clod_big + (cid_cl2 - 0.5) * 0.06 * clod_sml
+    r_cl = np.clip(((0.58 + (f_med - 0.5) * 0.08 + (f_fine - 0.5) * 0.07 + clod_var + grain_cl) * dry_dark + peb_grit * 0.14) * sh_cl, 0.18, 0.84)
+    g_cl = np.clip(((0.31 + (f_med - 0.5) * 0.05 + (f_fine - 0.5) * 0.05 + clod_var * 0.65 + grain_cl * 0.6) * dry_dark + peb_grit * 0.12) * sh_cl, 0.10, 0.60)
+    b_cl = np.clip(((0.18 + (f_med - 0.5) * 0.04 + (f_fine - 0.5) * 0.03 + clod_var * 0.45 + grain_cl * 0.45) * dry_dark + peb_grit * 0.10) * sh_cl, 0.06, 0.44)
+    rough_cl = np.clip(0.89 - damp * 0.14 - peb_grit * 0.16 + (f_fine - 0.5) * 0.06, 0.72, 0.96)
+    tex_stats["clay.webp"] = _save_owned_webp(np.stack([r_cl * 255, g_cl * 255, b_cl * 255, rough_cl * 255], axis=-1), tex_dir / "clay.webp")
+
+    # 2. GRAVEL.WEBP — Crisp isotropic crushed Mediterranean limestone rally gravel pebbles in compacted fines (ZERO striping, ZERO mud-cracks!)
+    f_g1 = _pfbm_tex(N, 8, 3, 5201, persistence=0.48)
+    f_g2 = _pfbm_tex(N, 32, 4, 5202, persistence=0.52)
+    f_gfine = _pnoise2d_tex(N, 128, 5203) * 0.45 + _pnoise2d_tex(N, 256, 5204) * 0.35 + _pnoise2d_tex(N, 512, 5205) * 0.20
+    wgx = (_pfbm_tex(N, 20, 3, 5206) - 0.5) * 0.36
+    wgy = (_pfbm_tex(N, 20, 3, 5207) - 0.5) * 0.36
+    d1_gb, _, cid_gb, cid2_gb = _pvoronoi_tex(N, 48, 5208, jitter=0.92, warp_x=wgx, warp_y=wgy)
+    d1_gm, _, cid_gm, cid2_gm = _pvoronoi_tex(N, 96, 5209, jitter=0.94, warp_x=wgx * 1.4, warp_y=wgy * 1.4)
+    d1_gs, _, cid_gs, _ = _pvoronoi_tex(N, 176, 5210, jitter=0.95)
+
+    # Individual rounded-angular crushed limestone pebbles (NO polygonal crack web!)
+    rad_b = 0.36 + 0.14 * cid2_gb
+    peb_b = np.clip((rad_b - d1_gb) / np.maximum(rad_b, 0.15), 0.0, 1.0) ** 0.58 * (cid_gb > 0.38).astype(np.float32)
+    rad_m = 0.40 + 0.12 * cid2_gm
+    peb_m = np.clip((rad_m - d1_gm) / np.maximum(rad_m, 0.15), 0.0, 1.0) ** 0.60 * (cid_gm > 0.22).astype(np.float32)
+    peb_s = np.clip((0.44 - d1_gs) / 0.44, 0.0, 1.0) ** 0.65
+
+    # Warm compacted limestone dust matrix + varied pale-limestone/ochre/grey pebbles
+    dust_g = 0.52 + (f_g1 - 0.5) * 0.04 + (f_g2 - 0.5) * 0.07 + (f_gfine - 0.5) * 0.08
+    col_b = 0.55 + (cid2_gb - 0.46) * 0.34
+    col_m = 0.56 + (cid2_gm - 0.48) * 0.30
+    col_s = 0.55 + (cid_gs - 0.48) * 0.26
+    mask_s = np.clip(peb_s * 1.5, 0.0, 0.72)
+    mask_m = np.clip(peb_m * 1.8, 0.0, 0.85)
+    mask_b = np.clip(peb_b * 2.0, 0.0, 0.92)
+    v_g = dust_g * (1.0 - mask_s) + col_s * mask_s
+    v_g = v_g * (1.0 - mask_m) + col_m * mask_m
+    v_g = v_g * (1.0 - mask_b) + col_b * mask_b
+    warm_g = (cid2_gb * mask_b * 0.6 + cid2_gm * mask_m * 0.4 + f_g2 * 0.3) - 0.45
+
+    h_grv = peb_b * 0.44 + peb_m * 0.30 + peb_s * 0.16 + f_gfine * 0.10
+    sh_g = _height_shade_tex(h_grv, 1.65)
+    # Soft pebble contact AO directly around pebble feet
+    ao_g = 1.0 - 0.12 * np.clip(peb_b * (1.0 - peb_b) * 4.0, 0.0, 1.0) - 0.08 * np.clip(peb_m * (1.0 - peb_m) * 4.0, 0.0, 1.0)
+    r_g = np.clip((v_g * 1.06 + warm_g * 0.05) * sh_g * ao_g, 0.22, 0.90)
+    g_g = np.clip((v_g * 1.01 + warm_g * 0.02) * sh_g * ao_g, 0.20, 0.86)
+    b_g = np.clip((v_g * 0.89 - warm_g * 0.03) * sh_g * ao_g, 0.16, 0.78)
+    rough_g = np.clip(0.89 - mask_b * 0.14 - mask_m * 0.08 + (f_gfine - 0.5) * 0.07, 0.70, 0.96)
+    tex_stats["gravel.webp"] = _save_owned_webp(np.stack([r_g * 255, g_g * 255, b_g * 255, rough_g * 255], axis=-1), tex_dir / "gravel.webp")
+
+    # 3. ROCK.WEBP — Photorealistic fractured Ligurian limestone rock faces (ridged strata, chiseled ledges, ochre/grey mineral blocks & pale lichen; NO zebra ink or Voronoi blobs!)
+    u_rk = np.linspace(0.0, 1.0, N, endpoint=False, dtype=np.float32)
+    uu_rk, vv_rk = np.meshgrid(u_rk, u_rk)
+    # Periodic domain warp for organic geological rock fractures
+    wx_rk = (_pfbm_tex(N, 6, 4, 5301, persistence=0.54) - 0.5) * 0.18
+    wy_rk = (_pfbm_tex(N, 6, 4, 5302, persistence=0.54) - 0.5) * 0.18
+    f_rk1 = _pfbm_tex(N, 8, 4, 5303, persistence=0.54)
+    f_rk2 = _pfbm_tex(N, 24, 4, 5304, persistence=0.56)
+    f_rk3 = _pfbm_tex(N, 72, 3, 5305, persistence=0.58)
+    f_pit = _pnoise2d_tex(N, 128, 5306) * 0.45 + _pnoise2d_tex(N, 256, 5307) * 0.35 + _pnoise2d_tex(N, 512, 5308) * 0.20
+
+    # Multi-scale ridged geological cleavage & stepped limestone bedding (periodic via sin/cos phase)
+    ph_a = 2.0 * math.pi * (uu_rk * 2.0 + vv_rk * 5.0 + wx_rk * 2.6 + (f_rk1 - 0.5) * 1.15)
+    ph_b = 2.0 * math.pi * (uu_rk * 5.0 - vv_rk * 3.0 + wy_rk * 2.8 + (f_rk2 - 0.5) * 0.95)
+    ledge_a = 0.5 + 0.5 * np.tanh(np.sin(ph_a) * 2.4)
+    ledge_b = 0.5 + 0.5 * np.tanh(np.sin(ph_b) * 2.1)
+    ridge1 = 1.0 - np.abs(2.0 * _pfbm_tex(N, 10, 4, 5309, persistence=0.55) - 1.0)
+    ridge2 = 1.0 - np.abs(2.0 * _pfbm_tex(N, 28, 4, 5310, persistence=0.56) - 1.0)
+    ridge3 = 1.0 - np.abs(2.0 * _pfbm_tex(N, 64, 3, 5311, persistence=0.56) - 1.0)
+
+    # Subtle weathered fracture fissures (strictly soft mineral shadows, ZERO ink lines!)
+    fiss1 = np.clip((0.18 - np.abs(np.cos(ph_a))) / 0.18, 0.0, 1.0) ** 1.6 * (0.4 + 0.6 * f_rk2)
+    fiss2 = np.clip((ridge1 - 0.80) / 0.20, 0.0, 1.0) ** 1.5
+    fiss3 = np.clip((ridge2 - 0.82) / 0.18, 0.0, 1.0) ** 1.5
+    crevice = np.clip(fiss1 * 0.34 + fiss2 * 0.32 + fiss3 * 0.22, 0.0, 0.58)
+
+    # Fine angular chipped mineral facets at medium/micro scale (NO giant 8x8 cobblestone cells!)
+    wrx = (_pfbm_tex(N, 16, 3, 5313) - 0.5) * 0.45
+    wry = (_pfbm_tex(N, 16, 3, 5314) - 0.5) * 0.45
+    _, e_chip, cid_chip, _ = _pvoronoi_tex(N, 28, 5315, jitter=0.90, warp_x=wrx, warp_y=wry)
+    chip_plane = np.clip(e_chip * 2.2, 0.0, 1.0) * (0.65 + 0.35 * cid_chip)
+
+    facet_h = (
+        ledge_a * 0.24 + ledge_b * 0.16
+        + ridge1 * 0.18 + ridge2 * 0.14 + ridge3 * 0.08
+        + chip_plane * 0.14 + f_rk2 * 0.16 + f_rk3 * 0.10 + f_pit * 0.10
+        - crevice * 0.22
+    )
+    sh_rk = _height_shade_tex(facet_h, 1.95)
+
+    ochre_m = np.clip((ledge_a * 0.45 + f_rk1 * 0.55 - 0.40) * 2.1, 0.0, 1.0)
+    cool_grey = np.clip((ledge_b * 0.50 + (1.0 - f_rk1) * 0.50 - 0.45) * 1.9, 0.0, 1.0)
+    lichen_m = np.clip((_pfbm_tex(N, 12, 4, 5312) - 0.65) * 4.2, 0.0, 0.48) * (1.0 - crevice)
+    block_tone = (
+        0.54
+        + (ledge_a - 0.5) * 0.14
+        + (ledge_b - 0.5) * 0.10
+        + (f_rk2 - 0.5) * 0.14
+        + (f_rk3 - 0.5) * 0.09
+        + (f_pit - 0.5) * 0.11
+    )
+    shade_crev = 1.0 - crevice * 0.38
+    r_rk = (block_tone * (1.00 + ochre_m * 0.12 - cool_grey * 0.04)) * shade_crev * sh_rk
+    g_rk = (block_tone * (0.98 + ochre_m * 0.05 - cool_grey * 0.02)) * shade_crev * sh_rk
+    b_rk = (block_tone * (0.92 - ochre_m * 0.07 + cool_grey * 0.05)) * shade_crev * sh_rk
+    r_rk = np.clip(r_rk * (1.0 - lichen_m * 0.45) + 0.53 * (lichen_m * 0.45), 0.18, 0.90)
+    g_rk = np.clip(g_rk * (1.0 - lichen_m * 0.45) + 0.57 * (lichen_m * 0.45), 0.18, 0.88)
+    b_rk = np.clip(b_rk * (1.0 - lichen_m * 0.45) + 0.42 * (lichen_m * 0.45), 0.16, 0.82)
+    rough_rk = np.clip(0.84 + crevice * 0.10 - ridge1 * 0.08 + (f_pit - 0.5) * 0.10, 0.64, 0.96)
+    tex_stats["rock.webp"] = _save_owned_webp(np.stack([r_rk * 255, g_rk * 255, b_rk * 255, rough_rk * 255], axis=-1), tex_dir / "rock.webp")
+
+    # 4. COBBLE.WEBP — Crisp European sanpietrini porphyry/basalt cobblestones with realistic soft sandy mortar (NO cartoon black grid or wave!)
+    cols_c, rows_c = 22, 24
+    u_c = np.linspace(0.0, cols_c, N, endpoint=False, dtype=np.float32)
+    v_c = np.linspace(0.0, rows_c, N, endpoint=False, dtype=np.float32)
+    uu_c, vv_c = np.meshgrid(u_c, v_c)
+    jit_u = (_pfbm_tex(N, 22, 3, 5401) - 0.5) * 0.14
+    jit_v = (_pfbm_tex(N, 24, 3, 5402) - 0.5) * 0.12
+    vv_j = (vv_c + jit_v) % rows_c
+    row_i = np.floor(vv_j).astype(np.int32) % rows_c
+    row_off = ((row_i % 2) * 0.5 + ((row_i * 37) % 7) * 0.018).astype(np.float32)
+    uu_j = (uu_c + row_off + jit_u) % cols_c
+    col_i = np.floor(uu_j).astype(np.int32) % cols_c
+    fu = uu_j - np.floor(uu_j)
+    fv = vv_j - np.floor(vv_j)
+
+    chip_c = (_pnoise2d_tex(N, 128, 5403) - 0.5) * 0.042 + (_pnoise2d_tex(N, 256, 5404) - 0.5) * 0.025
+    du = np.minimum(fu, 1.0 - fu)
+    dv = np.minimum(fv, 1.0 - fv)
+    corner_r = np.hypot(np.maximum(0.14 - du, 0.0), np.maximum(0.14 - dv, 0.0))
+    edge_d = np.minimum(du, dv) - corner_r * 0.42 + chip_c
+    mortar = np.clip((0.082 - edge_d) / 0.036, 0.0, 1.0)
+    bevel = np.clip((edge_d - 0.065) / 0.13, 0.0, 1.0)
+    crown = np.clip(1.0 - ((fu - 0.5) * 1.35) ** 2 - ((fv - 0.5) * 1.35) ** 2, 0.0, 1.0) ** 0.55
+
+    rng_cb = np.random.default_rng(5405)
+    st_val = rng_cb.uniform(0.0, 1.0, (rows_c, cols_c)).astype(np.float32)[row_i, col_i]
+    st_hue = rng_cb.uniform(0.0, 1.0, (rows_c, cols_c)).astype(np.float32)[row_i, col_i]
+    st_tilt = rng_cb.uniform(-0.08, 0.08, (rows_c, cols_c)).astype(np.float32)[row_i, col_i]
+    granite_tex = _pfbm_tex(N, 64, 4, 5406)
+    granite_mic = _pnoise2d_tex(N, 256, 5407) * 0.6 + _pnoise2d_tex(N, 512, 5408) * 0.4
+    wear_macro = _pfbm_tex(N, 6, 3, 5409)
+
+    base_s = 0.42 + st_val * 0.19 + st_tilt + (granite_tex - 0.5) * 0.11 + (granite_mic - 0.5) * 0.08 + (wear_macro - 0.5) * 0.06
+    is_porphyry = (st_hue > 0.56).astype(np.float32)
+    is_warm = ((st_hue > 0.25) & (st_hue <= 0.56)).astype(np.float32)
+    sr = base_s * (0.98 + is_porphyry * 0.10 + is_warm * 0.06)
+    sg = base_s * (0.99 - is_porphyry * 0.02 + is_warm * 0.03)
+    sb = base_s * (1.03 - is_porphyry * 0.04 - is_warm * 0.04)
+
+    h_cob = (bevel * 0.55 + crown * 0.35) * (1.0 - mortar) + granite_tex * 0.08 + granite_mic * 0.05
+    sh_c = _height_shade_tex(h_cob, 1.38)
+    mr = 0.38 + (granite_tex - 0.5) * 0.07 + (granite_mic - 0.5) * 0.05
+    mg = 0.36 + (granite_tex - 0.5) * 0.06 + (granite_mic - 0.5) * 0.04
+    mb = 0.33 + (granite_tex - 0.5) * 0.06 + (granite_mic - 0.5) * 0.04
+    joint_ao = 1.0 - 0.14 * np.clip((0.12 - edge_d) / 0.05, 0.0, 1.0)
+    r_c = np.clip(sr * sh_c * joint_ao * (1.0 - mortar) + mr * mortar, 0.14, 0.86)
+    g_c = np.clip(sg * sh_c * joint_ao * (1.0 - mortar) + mg * mortar, 0.14, 0.85)
+    b_c = np.clip(sb * sh_c * joint_ao * (1.0 - mortar) + mb * mortar, 0.14, 0.84)
+    rough_c = np.clip(0.58 - crown * 0.10 + mortar * 0.32 + (granite_mic - 0.5) * 0.07, 0.44, 0.94)
+    tex_stats["cobble.webp"] = _save_owned_webp(np.stack([r_c * 255, g_c * 255, b_c * 255, rough_c * 255], axis=-1), tex_dir / "cobble.webp")
+
+    # 5. GRASS.WEBP — Crisp Mediterranean hillside grass with sun-warmed thyme, clover & soil micro-grain (100% isotropic!)
+    f_m1 = _pfbm_tex(N, 6, 4, 5501, persistence=0.52)
+    f_m2 = _pfbm_tex(N, 24, 4, 5502, persistence=0.55)
+    f_b1 = _pnoise2d_tex(N, 128, 5503)
+    f_b2 = _pnoise2d_tex(N, 256, 5504)
+    f_b3 = _pnoise2d_tex(N, 512, 5505)
+    b_all = f_b1 * 0.35 + f_b2 * 0.40 + f_b3 * 0.25
+    d0 = np.abs(np.roll(b_all, 1, axis=0) - np.roll(b_all, -1, axis=0))
+    d1 = np.abs(np.roll(b_all, 1, axis=1) - np.roll(b_all, -1, axis=1))
+    d2 = np.abs(np.roll(np.roll(b_all, 1, axis=0), 1, axis=1) - np.roll(np.roll(b_all, -1, axis=0), -1, axis=1))
+    d3 = np.abs(np.roll(np.roll(b_all, 1, axis=0), -1, axis=1) - np.roll(np.roll(b_all, -1, axis=0), 1, axis=1))
+    blade_crisp = (b_all - 0.5) * 0.24 + (d0 + d1 + d2 + d3 - 0.42) * 0.14
+    d1_tuft, _, cid_tuft, _ = _pvoronoi_tex(N, 112, 5506, jitter=0.95)
+    clover_hi = np.clip(1.0 - d1_tuft * 2.5, 0.0, 1.0) * (cid_tuft > 0.62).astype(np.float32)
+
+    dry_thyme = np.clip((f_m1 - 0.46) * 2.5 + (f_m2 - 0.50) * 0.9, 0.0, 1.0)
+    soil_peek = np.clip((0.30 - f_m2) * 3.8 + (0.35 - f_b1) * 0.7, 0.0, 0.72)
+    h_gr = f_m2 * 0.25 + b_all * 0.55 + clover_hi * 0.18 - soil_peek * 0.25
+    sh_gr = _height_shade_tex(h_gr, 1.32)
+
+    lush_r = 0.36 + (f_m2 - 0.5) * 0.10 + blade_crisp * 0.42 + clover_hi * 0.05
+    lush_g = 0.45 + (f_m2 - 0.5) * 0.11 + blade_crisp * 0.48 + clover_hi * 0.07
+    lush_b = 0.22 + (f_m2 - 0.5) * 0.07 + blade_crisp * 0.24 + clover_hi * 0.03
+
+    thyme_r = 0.60 + (f_b2 - 0.5) * 0.12 + blade_crisp * 0.36
+    thyme_g = 0.54 + (f_b2 - 0.5) * 0.10 + blade_crisp * 0.34
+    thyme_b = 0.30 + (f_b2 - 0.5) * 0.07 + blade_crisp * 0.20
+
+    r_gr = lush_r * (1.0 - dry_thyme * 0.58) + thyme_r * (dry_thyme * 0.58)
+    g_gr = lush_g * (1.0 - dry_thyme * 0.58) + thyme_g * (dry_thyme * 0.58)
+    b_gr = lush_b * (1.0 - dry_thyme * 0.58) + thyme_b * (dry_thyme * 0.58)
+
+    r_gr = np.clip((r_gr * (1.0 - soil_peek * 0.52) + 0.40 * (soil_peek * 0.52)) * sh_gr, 0.14, 0.80)
+    g_gr = np.clip((g_gr * (1.0 - soil_peek * 0.52) + 0.33 * (soil_peek * 0.52)) * sh_gr, 0.16, 0.78)
+    b_gr = np.clip((b_gr * (1.0 - soil_peek * 0.52) + 0.22 * (soil_peek * 0.52)) * sh_gr, 0.09, 0.56)
+    rough_gr = np.clip(0.86 + (b_all - 0.5) * 0.09 + dry_thyme * 0.05 - clover_hi * 0.06, 0.74, 0.96)
+    tex_stats["grass.webp"] = _save_owned_webp(np.stack([r_gr * 255, g_gr * 255, b_gr * 255, rough_gr * 255], axis=-1), tex_dir / "grass.webp")
+
+    return tex_stats
+
+
+# ---------------------------------------------------------------------------
 # Main Pipeline
 # ---------------------------------------------------------------------------
 def main():
@@ -2899,25 +3813,25 @@ def main():
     coords = -HALF_M + np.arange(GRID, dtype=np.float64) * STEP_M
     xx, zz = np.meshgrid(coords, coords)
 
-    print("[1/7] Building Mediterranean-Alpine coastlines, deep ocean, bay, island, river & topography...")
+    print("[1/8] Building Mediterranean-Alpine coastlines, deep ocean, bay, island, river & topography...")
     stream_pts = build_stream_centerline()
-    H_base, land_dist, stream_d, aero_flat = build_base_terrain(xx, zz, stream_pts)
+    H_base, land_dist, stream_d, aero_flat, mole_dist = build_base_terrain(xx, zz, stream_pts)
 
-    print("[2/7] Constructing interconnected ~65 km road network definitions...")
+    print("[2/8] Constructing interconnected ~62 km road network definitions...")
     roads = build_road_definitions()
 
-    print("[3/7] Two-pass hierarchical road-to-terrain grading, MX sculpting, tunnels & bridges...")
-    u16_terrain, H_quant = grade_terrain_and_roads(H_base, roads, land_dist)
+    print("[3/8] Two-pass hierarchical road-to-terrain grading, MX sculpting, open tunnel portals & flush bridges...")
+    u16_terrain, H_quant = grade_terrain_and_roads(H_base, xx, zz, roads, land_dist)
 
-    print("[4/7] Rasterizing 12-ID surface map (surface.bin)...")
-    S = build_surface_map(xx, zz, H_quant, land_dist, stream_d, aero_flat, roads)
+    print("[4/8] Rasterizing 12-ID surface map (surface.bin)...")
+    S = build_surface_map(xx, zz, H_quant, land_dist, stream_d, aero_flat, mole_dist, roads)
 
-    print("[5/7] Generating deterministic right-hand closed traffic lane splines...")
+    print("[5/8] Generating deterministic right-hand closed traffic lane splines (exact deck/terrain Y)...")
     traffic_lanes = build_traffic_lanes(roads, H_quant)
 
-    print("[6/7] Generating hubs, zones, sectors & strictly-excluded trees (trees.bin)...")
+    print("[6/8] Generating re-framed hubs, zones, sectors & bilinear-grounded trees (trees.bin)...")
     hubs, zones, sectors = build_hubs_zones_sectors(roads, H_quant)
-    trees_i16 = generate_trees(xx, zz, H_quant, S, land_dist, roads)
+    trees_i16 = generate_trees(xx, zz, H_quant, S, land_dist, mole_dist, roads, hubs)
 
     payload, _ = build_roads_json_payload(roads, traffic_lanes, hubs, zones, sectors, len(trees_i16))
 
@@ -2927,8 +3841,12 @@ def main():
     (OUT_DIR / "trees.bin").write_bytes(trees_i16.tobytes())
     (OUT_DIR / "roads.json").write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
-    print("[7/7] Reading back baked files, running quantitative checks & rendering cartographic audit map...")
+    print("[7/8] Regenerating 5 seamless photorealistic isotropic PBR textures (clay, gravel, rock, cobble, grass)...")
+    tex_stats = generate_pbr_textures(OUT_DIR / "tex")
+
+    print("[8/8] Reading back baked files, running quantitative checks & rendering cartographic audit map...")
     stats, H_disk, S_disk, trees_disk, data_disk = verify_baked_outputs(OUT_DIR)
+    stats["tex_stats"] = tex_stats
     render_baked_audit_map(H_disk, S_disk, trees_disk, data_disk, stats, AUDIT_PNG)
 
     dt = time.time() - t0

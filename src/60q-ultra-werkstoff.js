@@ -72,7 +72,7 @@
       wndSk = 1 + nass * 1.6;
     }
     VF_U3_EXT.wind = zi ? 0.2 : wndSk;
-    const bodY = (VF.gel || VF.rallye) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
+    const bodY = (VF.gel || VF.rallye || (typeof vfOwAktiv === 'function' && vfOwAktiv())) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
     VF_U3_EXT.bodenH = Math.max(0.2, augY - bodY);
     VF_U3_EXT.cine = typeof vfLookIndex === 'function' ? vfLookIndex() : 0;
     VF_U3_EXT._fid = fid; VF_U3_EXT._key = lKey; VF_U3_EXT._umw = umw; VF_U3_EXT._ay = augY;
@@ -240,7 +240,7 @@
       const kuppelAn = typeof vfU3KuppelAktiv === 'function' ? vfU3KuppelAktiv(gl) : vfU3Leicht();
       const nassJetzt = !vfSchneeAktiv() && vfRegenStaerke() > 0.005;
       tu(() => vfU3AutoProg(gl)); if (vfU3Stufe() > 1 && !kuppelAn) tu(() => vfU3HimmelProg(gl)); if (kuppelAn) { tu(() => vfU3HimmelProg(gl, true)); tu(() => vfU3KuppelProg(gl, !vfU3Leicht() && !!vfFotoHdrTyp(gl))); } if (vfU3Leicht() && vfU3Dunkel()) tu(() => vfU3LampenKProg(gl)); if (vfU3Stufe() > 1 && vfSpbBelag() > 0) tu(() => vfSpbWeichProg(gl));
-      if (F) {
+      if (F && !F.openWorld) {
         W.add('rand'); W.add(ba === 'asphalt' || ba === 'matte' ? ba : 'bahn');
         for (const B of F.belag || []) W.add(B.art === 'kies' || B.art === 'beton' ? B.art : 'asphalt');
         if (rasen && !F.echt) W.add('kies');
@@ -454,11 +454,19 @@
     const L = VF_AUTO.L, B = VF_AUTO.B, dunkel = vfUltraDaemmer(), tag = 1 - Math.min(1, dunkel), S = vfU3Licht(), hell = Math.min(1, (S.s[1] + S.h[1]) / 0.6);
     const alle = vfUltraAutos().map((c) => { const x = c.x - auge[0], z = c.y - auge[2]; return { c, d: x * x + z * z }; }).filter((o) => o.d < 170 * 170).sort((a, b) => a.d - b.d), autos = alle.slice(0, m);
     vfU3NahSetzen(A, alle);
-    // Tags sieht man von den Lampen nur den Schimmer auf der glatten Bahn, bei Nacht tragen sie das Bild.
-    const kV = 0.10 + 0.50 * hell, kR = 0.055 + 0.25 * hell, strahl = Math.max(0, dunkel - 0.3) / 1.3 * 5.4;
+    // Tags sieht man von den Lampen nur einen zarten Glanz auf nassem/glattem Boden, bei Daemmerung/Nacht tragen sie das Bild.
+    const nassL = (typeof vfSchneeAktiv === 'function' && vfSchneeAktiv()) ? 0 : (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0);
+    const nachtK = Math.max(0, Math.min(1, dunkel));
+    const istOwA = typeof vfOwAktiv === 'function' && vfOwAktiv();
+    const kV = istOwA ? (0.045 + 0.44 * nachtK + 0.16 * nassL * (1 - nachtK)) : (0.10 + 0.50 * hell);
+    const kR = istOwA ? (0.022 + 0.24 * nachtK + 0.10 * nassL * (1 - nachtK)) : (0.055 + 0.25 * hell);
+    const strahl = Math.max(0, dunkel - 0.3) / 1.3 * 5.4;
     const lampe = (x, y, z, w, f, r, dx, dy, dz, hoch) => { if (A.n >= n) return; const o = A.n++ * 4; A.lp.set([x, y + hoch, z, w], o); A.lf.set([f[0], f[1], f[2], r], o); A.lr.set([dx, dy, dz, hoch], o); };   // hoch: ueber dem Boden (60v3-lampenkarte.js)
     autos.forEach(({ c, d }, i) => {
-      const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = -fz, rz = fx, y = VF.hoehe ? vfHz(c.x, c.y, c.h).z : VF.gel ? vfGelH(c.x, c.y) : 0;
+      const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = -fz, rz = fx;
+      const y = (istOwA && typeof vfOwBoden === 'function')
+        ? vfOwBoden(c.x, c.y, i === 0 ? VF.owLastYM : undefined).z
+        : (VF.hoehe ? vfHz(c.x, c.y, c.h).z : VF.gel ? vfGelH(c.x, c.y) : 0);
       A.au.set([c.x, c.y, fx, -fz], i * 4); A.auY[i] = y; A.m = i + 1;
       const an = c.licht === true ? 1 : (c.licht || 0), anVorn = c.keinFront ? 0 : an, zwei = i < 2 && d < 45 * 45, sig = zwei ? [-1, 1] : [0];
       if (anVorn > 0) for (const s of sig) lampe(c.x + fx * L * 0.5 + rx * B * 0.34 * s, y, c.y + fz * L * 0.5 + rz * B * 0.34 * s, 9, [0.80 * kV * anVorn / sig.length, 0.93 * kV * anVorn / sig.length, 1.05 * kV * anVorn / sig.length], zwei ? 0.12 : 0.35, fx, -0.25, fz, 1.05);
@@ -728,6 +736,7 @@
   const VF_U3_RASEN = {
     rasen: { a: [0.048, 0.098, 0.024], b: [0.094, 0.118, 0.036], erde: 0.42 },
     eifel: { a: [0.056, 0.086, 0.028], b: [0.124, 0.122, 0.046], erde: 0.56 },
+    mediterran: { a: [0.122, 0.146, 0.062], b: [0.228, 0.208, 0.098], erde: 0.30 },
     rore: { a: [0.064, 0.100, 0.030], b: [0.145, 0.140, 0.060], erde: 0.95 },
     teppich: { a: [0.044, 0.098, 0.034], b: [0.056, 0.108, 0.040], erde: 0, filz: 1 },
     garten: { a: [0.046, 0.096, 0.024], b: [0.088, 0.114, 0.036], erde: 0.16 },

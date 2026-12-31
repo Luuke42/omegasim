@@ -1,0 +1,280 @@
+{
+ "ecken": 31907,
+ "indizes": 101808,
+ "indexAb": 446698,
+ "teile": [
+  {
+   "name": "Ext_mcl720_WindshieldFrit",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_black.webp",
+   "ecke0": 0,
+   "ecken": 347,
+   "index0": 0,
+   "indizes": 942
+  },
+  {
+   "name": "Body_mcl720_CarbonFront",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 347,
+   "ecken": 445,
+   "index0": 942,
+   "indizes": 1455
+  },
+  {
+   "name": "Body_mcl720_CarbonRear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 792,
+   "ecken": 686,
+   "index0": 2397,
+   "indizes": 1380
+  },
+  {
+   "name": "Ext_mcl720_Calipers",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_caliper.webp",
+   "ecke0": 1478,
+   "ecken": 237,
+   "index0": 3777,
+   "indizes": 390
+  },
+  {
+   "name": "Ext_mcl720_LightCupChrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_chrome.webp",
+   "ecke0": 1715,
+   "ecken": 669,
+   "index0": 4167,
+   "indizes": 1305
+  },
+  {
+   "name": "Ext_mcl720_Exhaust",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_exhaust.webp",
+   "ecke0": 2384,
+   "ecken": 207,
+   "index0": 5472,
+   "indizes": 744
+  },
+  {
+   "name": "Ext_mcl720_MirrorGlass",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_mirror.webp",
+   "ecke0": 2591,
+   "ecken": 116,
+   "index0": 6216,
+   "indizes": 342
+  },
+  {
+   "name": "Ext_mcl720_Grille",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_grid.webp",
+   "ecke0": 2707,
+   "ecken": 163,
+   "index0": 6558,
+   "indizes": 372
+  },
+  {
+   "name": "Ext_mcl720_HeadlightHousing",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_housing.webp",
+   "ecke0": 2870,
+   "ecken": 2645,
+   "index0": 6930,
+   "indizes": 5517
+  },
+  {
+   "name": "Ext_mcl720_Mechanics",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_mech.webp",
+   "ecke0": 5515,
+   "ecken": 1304,
+   "index0": 12447,
+   "indizes": 3222
+  },
+  {
+   "name": "Ext_mcl720_WingHardware",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_black.webp",
+   "ecke0": 6819,
+   "ecken": 298,
+   "index0": 15669,
+   "indizes": 738
+  },
+  {
+   "name": "Ext_mcl720_Wiper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_black.webp",
+   "ecke0": 7117,
+   "ecken": 168,
+   "index0": 16407,
+   "indizes": 342
+  },
+  {
+   "name": "Ext_mcl720_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 7285,
+   "ecken": 848,
+   "index0": 16749,
+   "indizes": 3651
+  },
+  {
+   "name": "Body_mcl720_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 8133,
+   "ecken": 14792,
+   "index0": 20400,
+   "indizes": 58308
+  },
+  {
+   "name": "Ext_mcl720_Taillights",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_led_red.webp",
+   "ecke0": 22925,
+   "ecken": 1154,
+   "index0": 78708,
+   "indizes": 2874
+  },
+  {
+   "name": "Ext_mcl720_Headlights",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_led_white.webp",
+   "ecke0": 24079,
+   "ecken": 1821,
+   "index0": 81582,
+   "indizes": 3336
+  },
+  {
+   "name": "Ext_mcl720_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 25900,
+   "ecken": 666,
+   "index0": 84918,
+   "indizes": 2688
+  },
+  {
+   "name": "INT_ExtInterior_mcl720",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_carbon.webp",
+   "ecke0": 26566,
+   "ecken": 3095,
+   "index0": 87606,
+   "indizes": 6270
+  },
+  {
+   "name": "Rim_mcl720_GT3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mcl720_rim.webp",
+   "ecke0": 29661,
+   "ecken": 1231,
+   "index0": 93876,
+   "indizes": 4686
+  },
+  {
+   "name": "Wheel_mcl720_Disc",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mcl720_disc.webp",
+   "ecke0": 30892,
+   "ecken": 300,
+   "index0": 98562,
+   "indizes": 870
+  },
+  {
+   "name": "Tire_mcl720_GT3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mcl720_tire.webp",
+   "ecke0": 31192,
+   "ecken": 715,
+   "index0": 99432,
+   "indizes": 2376
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.00030040740966796875,
+   0.34758102893829346,
+   0.016153454780578613,
+   3.357105966446277e-05,
+   2.565786138344725e-05,
+   7.11717294752425e-05
+  ],
+  "uv": [
+   0.5001068115234375,
+   1.2952985763549805,
+   0.0008382397051329331,
+   0.00040292412440079113
+  ]
+ },
+ "vr_eye": [
+  0.2762,
+  0.905,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_mcl720_MirrorGlass",
+  "INT_ExtInterior_mcl720"
+ ],
+ "livree": {
+  "paint": "tx_body.webp",
+  "list": [
+   {
+    "id": "gamer2",
+    "name": "Weiß / Neongelb #2",
+    "tex": "mcl720gt3_livree_gamer2.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "gold112",
+    "name": "Gold / Carbon #112",
+    "tex": "mcl720gt3_livree_gold112.webp",
+    "vorschau": "vorschau_gold112.webp",
+    "glanz": 1.45
+   },
+   {
+    "id": "papaya95",
+    "name": "Carbon / Papaya #95",
+    "tex": "mcl720gt3_livree_papaya95.webp",
+    "vorschau": "vorschau_papaya95.webp"
+   },
+   {
+    "id": "papaya4",
+    "name": "Papaya / Schwarz #4",
+    "tex": "mcl720gt3_livree_papaya4.webp",
+    "vorschau": "vorschau_papaya4.webp"
+   }
+  ]
+ },
+ "pbr": {
+  "tex": "tx_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

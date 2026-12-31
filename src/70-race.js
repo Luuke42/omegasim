@@ -3097,7 +3097,7 @@
     // v1.6.114 BESTELLT: "virtuelles Fahren ... dort nicht NPC Knockout und Derby anzeigen". Im Modus Virtuell gilt der
     // Sensormodus nicht (die virtuelle Bahn liest immer alle Teile).
     if (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell()) {
-      if (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) return modus === 'practice';
+      if ((typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) || (typeof vfIstOpenWorldModus === 'function' && vfIstOpenWorldModus())) return modus === 'practice';
       return modus !== 'knockout' && modus !== 'derby';
     }
     return trackMode === 'on' ? modus !== 'derby' : modus !== 'bestzeit';
@@ -3113,7 +3113,8 @@
       s.dispatchEvent(new Event('change', { bubbles: true }));
       if (typeof showHudToast === 'function') {
         const wo = (typeof fahrModusVirtuell === 'function' && fahrModusVirtuell())
-          ? ((typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('gibt es auf dem Modellflugplatz nicht') : t('gibt es im virtuellen Fahren nicht'))
+          ? ((typeof vfIstOpenWorldModus === 'function' && vfIstOpenWorldModus()) ? t('gibt es auf Costa Corsa nicht')
+            : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('gibt es auf dem Modellflugplatz nicht') : t('gibt es im virtuellen Fahren nicht'))
           : trackMode === 'on' ? t('gibt es auf der Bahn nicht') : t('gibt es im Ausdruck-Modus nicht');
         showHudToast(t(alt) + ' ' + wo + ' – ' + t('Training'));
       }
@@ -5221,6 +5222,7 @@
   }
 
   function pitMischungWeiter() {
+    if (typeof vfOwAktiv === 'function' && vfOwAktiv()) return pitMischungWahl();
     mischungWunsch = mischungNaechste(pitMischungWahl());
     // v1.8.95: in der virtuellen Fahrt Reifen- und Tanksymbol (pitWahlAnzeigen, 70c-renntyp-wahl.js) statt des HUD-Texts.
     if (!(typeof pitWahlAnzeigen === 'function' && pitWahlAnzeigen('reifen'))) showHudToast(t('Reifenwahl') + ': ' + mischungName(mischungWunsch));
@@ -7757,7 +7759,7 @@
   // Auto 1, weil nur Auto 1 in die Box fahren kann.
   function fuelTankTick(throttle, wer) {
     if (rennPauseAktiv()) return;
-    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye) {
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.rallye || (VF.frei && VF.frei.openWorld))) {
       physEngine.state.fuelLoad = 0;
       fuelLastTickTime = rennZeitJetzt();
       return;
@@ -8353,6 +8355,7 @@
   // Boxenschirm und das Steuerkreuz nach unten. Zwei Kopien derselben Stufenfolge waeren
   // die erste Stelle, an der Kachel und Menue auseinanderlaufen.
   function pitVorwahlSchalten(which) {
+    if (typeof vfOwAktiv === 'function' && vfOwAktiv()) return false;
     // ---- LAEUFT SCHON EIN STOPP, GILT DER PLAN UND NICHT DIE VORWAHL -------------
     //
     // Dasselbe, was die Waehltaste im Boxenschirm tut (siehe pitScreenSelect). Ohne diese

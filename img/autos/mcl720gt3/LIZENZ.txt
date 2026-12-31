@@ -1,0 +1,8 @@
+Woking 720 GT3 (mcl720gt3)
+Original-Modell: 2020 McLaren 720S GT3
+Autor: Dave Love SketchFab (https://sketchfab.com/davelove)
+Sketchfab-URL: https://sketchfab.com/3d-models/2020-mclaren-720s-gt3-c368cc22dcb8480e9e942e57fb63c635
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten, 4 markenfreie 3D-Lackierungen (#2, #112, #95, #4) & natives 6-DOF-GT3-Cockpit
+  extrahiert mit tools/import_mcl720gt3.py.

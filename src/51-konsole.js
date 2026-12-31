@@ -1162,7 +1162,7 @@
     if (vfK) bildNeu = 'vffrei:' + vfK + (vfFreiKarte ? ':da' : '');
     if (bild && bild.dataset.bild !== bildNeu) {
       let gezeichnet = false;
-      const sonstK = rallyeAn ? 'rallye' : flugAn ? 'flugplatz' : (vfK === 'mx_compound' ? 'mx_compound' : '');
+      const sonstK = rallyeAn ? 'rallye' : flugAn ? 'flugplatz' : (vfK === 'mx_compound' ? 'mx_compound' : (vfK === 'costa_corsa' ? 'costa_corsa' : ''));
       const sonstUrl = sonstK && typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(sonstK) : '';
       if (sonstUrl) {
         bild.style.backgroundImage = 'url("' + sonstUrl + '")';
@@ -1174,6 +1174,9 @@
       }
       if (!gezeichnet && flugAn && typeof vfFlugplatzVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfFlugplatzVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
+      }
+      if (!gezeichnet && vfK === 'costa_corsa' && typeof vfOwVorschauSvg === 'function') {
+        try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfOwVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
       }
       if (!gezeichnet && vfK === 'mx_compound' && typeof vfMxVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfMxVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
@@ -1196,10 +1199,13 @@
       }
       bild.dataset.bild = bildNeu;
     }
+    const owAn = !!(vfM && vfK === 'costa_corsa');
     kZeilen($('fa-strecke-info'), rallyeAn
       ? [[t('Etappe'), t('Zufällig · Endlos')], [t('Handling'), t('Rallye (DiRT)')]]
       : flugAn
       ? [[t('Fahrzeuge'), t('Flugzeuge & Helis')], [t('Modus'), t('Nur Training')]]
+      : owAn
+      ? [[t('Modus'), t('Open World · Simulation')], [t('Strecke'), t('nur virtuell')]]
       : vfM
       ? [[t('Fahrtrichtung'), typeof vfGegenAn === 'function' && vfGegenAn() ? t('Gegenrichtung') : t('Normal')],
          mpTagAn && mpTagDaten ? [t('Multiplayer'), mpTagDaten.name + (mpTagDaten.tiles ? ' (' + mpTagDaten.tiles.length + ')' : '')]
@@ -1236,7 +1242,7 @@
     if (typeof skFahrenListeAuffrischen === 'function') skFahrenListeAuffrischen();
     const faR = $('fa-richtung');
     if (faR) {
-      faR.hidden = !vfM || rallyeAn || flugAn;
+      faR.hidden = !vfM || rallyeAn || flugAn || owAn;
       const gg = typeof vfGegenAn === 'function' && vfGegenAn();
       faR.textContent = '⇄ ' + (gg ? t('Gegenrichtung') : t('Normal'));
       faR.setAttribute('aria-pressed', gg ? 'true' : 'false');

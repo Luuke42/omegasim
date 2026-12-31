@@ -18,7 +18,7 @@
   function vfU3Leicht() { return vfU3Stufe() < 3; }
   function vfU3StufeSetzen() { VF.u3S = VF.ultra ? 3 : vfGrafikQual() ? 2 : 1; }
   // Rechnet der Boden Schatten und Lampen der Autos selbst (vfU3AutosGlsl)? Dann keine Flecken darueber.
-  function vfU3BodenDa() { return !!(VF.u3 && VF.u3P && (VF.flaeche || (VF.rallye && VF.rallye.res && VF.rallye.res.prog.u3))); }
+  function vfU3BodenDa() { return !!(VF.u3 && ((VF.u3P && (VF.flaeche || (VF.rallye && VF.rallye.res && VF.rallye.res.prog.u3))) || (VF.flaeche && VF.flaeche.openWorld && VF.ow && VF.ow.terrProg && VF.ow.terrProg.u3))); }
   // Scheinwerfer auf Boden, Baeumen und Autos: in den leichten Stufen nur abends und nachts uebersetzt (die Tageszeit steht fuer die ganze Fahrt fest).
   function vfU3Dunkel() { const id = vfTz().id; return id === 'nacht' || id === 'abend'; }
 

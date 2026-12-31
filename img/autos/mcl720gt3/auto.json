@@ -1,0 +1,404 @@
+{
+ "name": "Woking 720 GT3",
+ "kennung": "mcl720gt3",
+ "quelle": "Sketchfab: 2020 McLaren 720S GT3 by Dave Love SketchFab (c368cc22dcb8480e9e942e57fb63c635)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.22,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.95
+ },
+ "lichter": {
+  "front": [
+   [
+    0.761,
+    0.496,
+    2.066,
+    0.13
+   ],
+   [
+    -0.761,
+    0.496,
+    2.066,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.705,
+    0.576,
+    -2.173,
+    0.12
+   ],
+   [
+    -0.705,
+    0.576,
+    -2.173,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.705,
+    0.576,
+    -2.173,
+    0.14
+   ],
+   [
+    -0.705,
+    0.576,
+    -2.173,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.32,
+  "hoch": 0.84
+ },
+ "physik": {
+  "masse": 1280.0,
+  "gefedert": 1180.0,
+  "schwerpunktHoehe": 0.255,
+  "a": 1.46,
+  "b": 1.21,
+  "massenVerteilung": 0.7,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.55,
+  "cw": 0.44,
+  "cx": 0.44,
+  "stirnflaeche": 1.94,
+  "abtrieb": 0.92,
+  "auftriebVorn": 0.44,
+  "auftriebHinten": 0.58,
+  "fluegelVorn": 0.3,
+  "fluegelHinten": 0.62,
+  "leistungKw": 405.0,
+  "antrieb": "rwd",
+  "leerlauf": 1400.0,
+  "begrenzer": 8100.0,
+  "feder": {
+   "vorn": {
+    "k": 280000,
+    "druck": 17800,
+    "zug": 26800,
+    "weg": 0.058,
+    "stab": 118000
+   },
+   "hinten": {
+    "k": 300000,
+    "druck": 18800,
+    "zug": 28200,
+    "weg": 0.058,
+    "stab": 92000
+   }
+  },
+  "radstand": 2.6306,
+  "vorderachse": 1.1943,
+  "hinterachse": -1.4363,
+  "laenge": 4.6703,
+  "breite": 2.0737,
+  "hoehe": 1.1698,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3459,
+    "breite": 0.3301,
+    "spur": 1.6711,
+    "bodenfreiheit": 0.0,
+    "mu": 1.38
+   },
+   "hinten": {
+    "radius": 0.3503,
+    "breite": 0.3478,
+    "spur": 1.6509,
+    "bodenfreiheit": 0.0,
+    "mu": 1.38
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Ultraleichter Carbon-Monocoque-GT3 aus Woking mit bissigem 4,0-Liter-Biturbo-V8, messerscharfer Aerodynamik, Schwanenhals-Heckflügel und enormem Kurvengrip.",
+   "en": "Ultralight carbon-monocoque GT3 racer from Woking with a punchy 4.0-litre twin-turbo V8, razor-sharp aero, swan-neck rear wing and relentless cornering grip.",
+   "es": "GT3 ultraligero de monocasco de carbono de Woking con motor V8 biturbo de 4,0 litros, aerodinámica afilada, alerón de cuello de cisne y agarre implacable."
+  },
+  "motor": {
+   "de": "4,0 l V8 Biturbo BoP (550 PS / 405 kW)",
+   "en": "4.0 L Twin-Turbo V8 BoP (550 hp / 405 kW)",
+   "es": "4,0 L V8 Biturbo BoP (550 CV / 405 kW)"
+  },
+  "daten": {
+   "hubraum": 4.0,
+   "ps": 550
+  }
+ },
+ "livree": {
+  "paint": "tx_body.webp",
+  "list": [
+   {
+    "id": "gamer2",
+    "name": "Weiß / Neongelb #2",
+    "tex": "mcl720gt3_livree_gamer2.webp",
+    "vorschau": "vorschau.webp"
+   },
+   {
+    "id": "gold112",
+    "name": "Gold / Carbon #112",
+    "tex": "mcl720gt3_livree_gold112.webp",
+    "vorschau": "vorschau_gold112.webp",
+    "glanz": 1.45
+   },
+   {
+    "id": "papaya95",
+    "name": "Carbon / Papaya #95",
+    "tex": "mcl720gt3_livree_papaya95.webp",
+    "vorschau": "vorschau_papaya95.webp"
+   },
+   {
+    "id": "papaya4",
+    "name": "Papaya / Schwarz #4",
+    "tex": "mcl720gt3_livree_papaya4.webp",
+    "vorschau": "vorschau_papaya4.webp"
+   }
+  ]
+ },
+ "ecken": 55749,
+ "indizes": 219942,
+ "indexAb": 1783968,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Ext_mcl720_WindshieldFrit",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_black.webp",
+   "ecke0": 0,
+   "ecken": 347,
+   "index0": 0,
+   "indizes": 942
+  },
+  {
+   "name": "Body_mcl720_CarbonFront",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 347,
+   "ecken": 1142,
+   "index0": 942,
+   "indizes": 4068
+  },
+  {
+   "name": "Body_mcl720_CarbonRear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 1489,
+   "ecken": 2158,
+   "index0": 5010,
+   "indizes": 6186
+  },
+  {
+   "name": "Ext_mcl720_Calipers",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_caliper.webp",
+   "ecke0": 3647,
+   "ecken": 584,
+   "index0": 11196,
+   "indizes": 1449
+  },
+  {
+   "name": "Ext_mcl720_LightCupChrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_chrome.webp",
+   "ecke0": 4231,
+   "ecken": 672,
+   "index0": 12645,
+   "indizes": 1323
+  },
+  {
+   "name": "Ext_mcl720_Exhaust",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_exhaust.webp",
+   "ecke0": 4903,
+   "ecken": 207,
+   "index0": 13968,
+   "indizes": 744
+  },
+  {
+   "name": "Ext_mcl720_MirrorGlass",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_mirror.webp",
+   "ecke0": 5110,
+   "ecken": 116,
+   "index0": 14712,
+   "indizes": 342
+  },
+  {
+   "name": "Ext_mcl720_Grille",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_grid.webp",
+   "ecke0": 5226,
+   "ecken": 577,
+   "index0": 15054,
+   "indizes": 1656
+  },
+  {
+   "name": "Ext_mcl720_HeadlightHousing",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_housing.webp",
+   "ecke0": 5803,
+   "ecken": 2650,
+   "index0": 16710,
+   "indizes": 5538
+  },
+  {
+   "name": "Ext_mcl720_Mechanics",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_mech.webp",
+   "ecke0": 8453,
+   "ecken": 2526,
+   "index0": 22248,
+   "indizes": 6411
+  },
+  {
+   "name": "Ext_mcl720_WingHardware",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_black.webp",
+   "ecke0": 10979,
+   "ecken": 298,
+   "index0": 28659,
+   "indizes": 738
+  },
+  {
+   "name": "Ext_mcl720_Wiper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_black.webp",
+   "ecke0": 11277,
+   "ecken": 508,
+   "index0": 29397,
+   "indizes": 1545
+  },
+  {
+   "name": "Ext_mcl720_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 11785,
+   "ecken": 848,
+   "index0": 30942,
+   "indizes": 3651
+  },
+  {
+   "name": "Body_mcl720_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_body.webp",
+   "ecke0": 12633,
+   "ecken": 32595,
+   "index0": 34593,
+   "indizes": 155085
+  },
+  {
+   "name": "Ext_mcl720_Taillights",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_led_red.webp",
+   "ecke0": 45228,
+   "ecken": 1154,
+   "index0": 189678,
+   "indizes": 2874
+  },
+  {
+   "name": "Ext_mcl720_Headlights",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_mcl720_led_white.webp",
+   "ecke0": 46382,
+   "ecken": 1821,
+   "index0": 192552,
+   "indizes": 3336
+  },
+  {
+   "name": "Ext_mcl720_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 48203,
+   "ecken": 666,
+   "index0": 195888,
+   "indizes": 2688
+  },
+  {
+   "name": "INT_ExtInterior_mcl720",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_int_carbon.webp",
+   "ecke0": 48869,
+   "ecken": 3547,
+   "index0": 198576,
+   "indizes": 7653
+  },
+  {
+   "name": "Rim_mcl720_GT3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mcl720_rim.webp",
+   "ecke0": 52416,
+   "ecken": 1975,
+   "index0": 206229,
+   "indizes": 8523
+  },
+  {
+   "name": "Wheel_mcl720_Disc",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mcl720_disc.webp",
+   "ecke0": 54391,
+   "ecken": 300,
+   "index0": 214752,
+   "indizes": 870
+  },
+  {
+   "name": "Tire_mcl720_GT3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mcl720_tire.webp",
+   "ecke0": 54691,
+   "ecken": 1058,
+   "index0": 215622,
+   "indizes": 4320
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.2762,
+  0.905,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_mcl720_MirrorGlass",
+  "INT_ExtInterior_mcl720"
+ ],
+ "pbr": {
+  "tex": "tx_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

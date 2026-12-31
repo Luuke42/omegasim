@@ -103,6 +103,7 @@
     const s = $('race-mode'), jetzt = s ? s.value : '';
     const modi = renntypPopupModi();
     const unter = renntypFest() ? t('Während einer Challenge ist der Rennmodus fest.')
+      : (typeof vfIstOpenWorldModus === 'function' && vfIstOpenWorldModus()) ? t('Auf Costa Corsa ist nur freies Fahren möglich.')
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Auf dem Modellflugplatz ist nur Training möglich.') : '';
     const G = vfWahlGeruest(f, 'Rennmodus wählen', unter, t('Erweiterte Einstellungen') + ' ▸', () => renntypPopupErweitert(), true);
     f.querySelector('.k-pause-dialog').classList.add('renntyp-dialog');
@@ -176,7 +177,7 @@
   }
   // was: 'reifen' oder 'tank'. true = gezeigt (nur in der virtuellen Fahrt), sonst bleibt es beim HUD-Text.
   function pitWahlAnzeigen(was) {
-    if (!(typeof vfAktiv === 'function' && vfAktiv())) return false;
+    if (!(typeof vfAktiv === 'function' && vfAktiv()) || (typeof vfOwAktiv === 'function' && vfOwAktiv())) return false;
     let el = document.getElementById('pit-wahl-anzeige');
     if (!el) {
       el = document.createElement('div');

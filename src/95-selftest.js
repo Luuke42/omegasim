@@ -57052,7 +57052,8 @@
         try {
           const F = vfFotoBauen(gl);
           if (!F || !F.ao || !F.ao.p) f.push('Foto AO/SSCS fehlt');
-          if (F.hdr && (!F.bDown || !F.bDown.p || !F.bUp || !F.bUp.p || !F.god || !F.god.p || !F.ausL || !F.ausL.p)) {
+          const godP = F && (F.god || (typeof vfFotoGodProg === 'function' ? vfFotoGodProg(gl, F.igpu) : null));
+          if (F.hdr && (!F.bDown || !F.bDown.p || !F.bUp || !F.bUp.p || !godP || !godP.p || !F.ausL || !F.ausL.p)) {
             f.push('HDR Multi-Mip Bloom / God Rays / Motion Blur Shader unvollstaendig');
           }
           compOk++;
@@ -58330,6 +58331,306 @@
       if (merkTab) merkTab.click();
       p2ScreenRender();
       bindPlayerRowZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.61: Woking 720 GT3 (4 Lackierungen) & Costa-Corsa-Komplettueberarbeitung (5-Agenten-Review) =====
+  stAdd('v2.1.61: Woking 720 GT3 (4 Lackierungen) & Costa-Corsa-Komplettueberarbeitung (Tunnel, Bruecken, Physik, Sektoren, Takedowns, Heli/Flug & VR)', async () => {
+    const f = [], mass = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
+    const altCc = (() => { try { return localStorage.getItem(VF_CC_FREISCHALT_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Woking 720 GT3 (mcl720gt3): GT3 & GTE Kategorie, 4 Lackierungen, PBR, 6-DOF VR-Cockpit, 4 Vorschauen & LibreCorsa-Profil
+      if (VF_MODELL_PFADE.mcl720gt3 !== 'img/autos/mcl720gt3/') f.push('VF_MODELL_PFADE.mcl720gt3 fehlt');
+      if (!VF_AUTO_KLASSEN.gt3 || VF_AUTO_KLASSEN.gt3.autos.indexOf('mcl720gt3') < 0) f.push('mcl720gt3 fehlt in VF_AUTO_KLASSEN.gt3');
+      if (VF_NPC_POOL.indexOf('mcl720gt3') < 0) f.push('mcl720gt3 fehlt in VF_NPC_POOL');
+      if (!vfCcFreigeschaltet('mcl720gt3')) f.push('mcl720gt3 faelschlich Costa-Corsa-gesperrt');
+      const mclLiv = VF_LIVREES.mcl720gt3 || [];
+      const mclIds = mclLiv.map((x) => x[0]).join(',');
+      if (mclIds !== 'gamer2,gold112,papaya95,papaya4') f.push('mcl720gt3 Lackierungen falsch: ' + mclIds);
+      if (VF_LIVREE_VORGABE.mcl720gt3 !== 'gamer2') f.push('VF_LIVREE_VORGABE.mcl720gt3 != gamer2');
+      if (VF_NUR_LIVREES.indexOf('mcl720gt3') < 0) f.push('mcl720gt3 fehlt in VF_NUR_LIVREES');
+      if (!VF_MOTOR_FEST.mcl720gt3) f.push('VF_MOTOR_FEST.mcl720gt3 fehlt');
+      const q = '?st=' + Date.now();
+      const [rAj, rPj, rCj, rV1, rV2, rV3, rV4] = await Promise.all([
+        fetch('img/autos/mcl720gt3/auto.json' + q),
+        fetch('img/autos/mcl720gt3/auto_perf.json' + q),
+        fetch('img/autos/mcl720gt3/cockpit.json' + q),
+        fetch('img/autos/mcl720gt3/vorschau.webp' + q),
+        fetch('img/autos/mcl720gt3/vorschau_gold112.webp' + q),
+        fetch('img/autos/mcl720gt3/vorschau_papaya95.webp' + q),
+        fetch('img/autos/mcl720gt3/vorschau_papaya4.webp' + q),
+      ]);
+      if (!rAj.ok || !rPj.ok || !rCj.ok) f.push('mcl720gt3 JSON fehlt (' + [rAj.status, rPj.status, rCj.status].join(',') + ')');
+      else {
+        const aj = await rAj.json(), pj = await rPj.json(), cj = await rCj.json();
+        if (!aj.pbr || !aj.pbr.orm || !aj.pbr.nrm) f.push('mcl720gt3 auto.json ohne PBR');
+        if (!aj.livree || !Array.isArray(aj.livree.list) || aj.livree.list.length !== 4) f.push('mcl720gt3 auto.json livree != 4');
+        if (!pj.livree || !Array.isArray(pj.livree.list) || pj.livree.list.length !== 4) f.push('mcl720gt3 auto_perf.json livree != 4');
+        if ((aj.teile || []).some((t) => t.rolle === 'licht')) f.push('mcl720gt3 nutzt veraltete rolle licht');
+        if (!cj || !Array.isArray(cj.vr_eye)) f.push('mcl720gt3 cockpit.json ohne vr_eye');
+      }
+      if (!rV1.ok || !rV2.ok || !rV3.ok || !rV4.ok) f.push('mcl720gt3 Vorschau fehlt');
+
+      // 2. Alle 10 neuen LibreCorsa-Profile (9 Costa Corsa + Woking 720 GT3) + highland90 Gurt-Fix + Sound-Mapping
+      const alle10 = ['testa84', 'carreragt', 'corsa40', 'cinque65', 'dune4x4', 'highland90', 'g63ram', 'bajatrx', 'charger70', 'mcl720gt3'];
+      const fehltLp = alle10.filter((id) => !VF_LP_AUTOS[id]);
+      if (fehltLp.length) f.push('VF_LP_AUTOS fehlen: ' + fehltLp.join(','));
+      if (VF_LP_AUTOS.cinque65 && !(VF_LP_AUTOS.cinque65.m < 700 && VF_LP_AUTOS.cinque65.kW < 50)) f.push('cinque65 LibreCorsa-Profil unplausibel');
+      if (VF_LP_AUTOS.bajatrx && !(VF_LP_AUTOS.bajatrx.m > 2500 && VF_LP_AUTOS.bajatrx.antrieb === 'awd')) f.push('bajatrx LibreCorsa-Profil unplausibel');
+      if (VF_MOTOR_FEST.highland90 !== 'sd_v8muscle' || VF_MOTOR_FEST.dune4x4 !== 'boxster986') f.push('highland90/dune4x4 Motorton nicht korrigiert');
+      const rHl = await fetch('img/autos/highland90/cockpit.json' + q);
+      if (!rHl.ok) f.push('highland90 cockpit.json fehlt');
+      else {
+        const hlCj = await rHl.json();
+        if (!Array.isArray(hlCj.cockpitAusblenden) || hlCj.cockpitAusblenden.indexOf('Ext_anbau_DefenderShared_SeatBelt_Mat1') < 0) {
+          f.push('highland90 SeatBelt nicht in cockpitAusblenden');
+        }
+      }
+
+      // 3. Costa Corsa Daten, Tunnel, gestapelte Bruecken, Schotter, Sektoren, 0-km/h-Takedown-Schutz, Heli/Flug & Cleanup
+      if (typeof vfModellWeg !== 'function') f.push('vfModellWeg fehlt');
+      if (typeof vfOwCacheFreigeben !== 'function') f.push('vfOwCacheFreigeben fehlt');
+      if (typeof vfVerkehrCacheFreigeben !== 'function') f.push('vfVerkehrCacheFreigeben fehlt');
+      if (typeof vfOwTeleportGraceAktiv !== 'function') f.push('vfOwTeleportGraceAktiv fehlt');
+      if (typeof vfVerkehrRaeumeUm !== 'function') f.push('vfVerkehrRaeumeUm fehlt');
+      if (typeof vfVrSitzung === 'function' && vfVrSitzung.toString().indexOf('istOwVr') < 0) f.push('Quest-3S VR istOwVr-Guard fehlt');
+      if (typeof vfVrMalen === 'function' && vfVrMalen.toString().indexOf('vfOwAktiv') < 0) f.push('VR hatRelief prueft vfOwAktiv nicht');
+
+      await vfOwLaden();
+      const D = typeof vfOwDaten !== 'undefined' ? vfOwDaten : null;
+      if (!D || !D.roads || !D.tunnels || !D.bridges) f.push('vfOwLaden unvollstaendig');
+      else {
+        localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+        localStorage.setItem(VF_STRECKE_STORE, 'costa_corsa');
+        if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+        await vfFreiLaden('costa_corsa');
+        const okStart = virtuellStarten({ frei: 'costa_corsa' });
+        if (!okStart || !VF.aktiv) f.push('Costa Corsa Start fehlgeschlagen');
+        else {
+          try {
+            const sOw = VF_OW_MASSSTAB;
+            // 3a. Unused Track-Puffer auf Open World uebersprungen (Fast Startup)
+            if (!VF.flaeche || !VF.flaeche.openWorld) f.push('VF.flaeche.openWorld Fast-Startup-Stub fehlt');
+            if (VF.lm || VF.kies || VF.weh) f.push('Ungenutzte Streckenpuffer (lm/kies/weh) auf Costa Corsa gebaut');
+
+            // 3b. Beide Autostrada-Felsentunnel: Bodenhoehe statt Berggipfel mit refYM, aber Heli darueber bleibt am Berg
+            const rockTuns = (D.tunnels || []).filter((tn) => tn && tn.kind === 'tunnel');
+            if (rockTuns.length < 2) f.push('weniger als 2 Felstunnel: ' + rockTuns.length);
+            for (const tn of rockTuns) {
+              const mp = tn.pts[Math.floor(tn.pts.length / 2)];
+              const bCar = vfOwBoden(mp[0] * sOw, mp[2] * sOw, mp[1]);
+              if (!bCar.inTunnel || Math.abs(bCar.zM - mp[1]) > 0.75) {
+                f.push('Tunnel ' + tn.id + ' Bodenfehler: inTun=' + bCar.inTunnel + ' zM=' + bCar.zM.toFixed(2) + ' vs ' + mp[1].toFixed(2));
+              }
+              const bHeli = vfOwBoden(mp[0] * sOw, mp[2] * sOw, mp[1] + 65);
+              if (bHeli.inTunnel) f.push('Tunnel ' + tn.id + ' zieht Helikopter auf Tunnelboden');
+            }
+
+            // 3c. Gestapelte Brueckenkreuzung (bridge_faro_causeway unter bridge_bay_viaduct)
+            const brCause = (D.bridges || []).find((b) => b && b.id === 'bridge_faro_causeway');
+            const brViad = (D.bridges || []).find((b) => b && b.id === 'bridge_bay_viaduct');
+            if (brCause && brViad) {
+              let bestDist = 1e9, pLo = null, pHi = null;
+              for (const a of brCause.pts) for (const b of brViad.pts) {
+                const dd = Math.hypot(a[0] - b[0], a[2] - b[2]);
+                if (dd < bestDist) { bestDist = dd; pLo = a; pHi = b; }
+              }
+              if (pLo && pHi && bestDist < 12) {
+                const qLo = vfOwBoden(pLo[0] * sOw, pLo[2] * sOw, pLo[1]);
+                const qHi = vfOwBoden(pHi[0] * sOw, pHi[2] * sOw, pHi[1]);
+                if (Math.abs(qLo.zM - pLo[1]) > 1.3) f.push('Gestapelte Bruecke unten falsch: ' + qLo.zM.toFixed(2) + ' vs ' + pLo[1].toFixed(2));
+                if (Math.abs(qHi.zM - pHi[1]) > 1.3) f.push('Gestapelte Bruecke oben falsch: ' + qHi.zM.toFixed(2) + ' vs ' + pHi[1].toFixed(2));
+              }
+            }
+
+            // 3d. Valle Pini WRC Gravel nicht mehr durch Bruecken-Flag auf Beton ueberschrieben
+            const valleRd = (D.roads || []).find((r) => r && r.id === 'valle_rally_main');
+            if (valleRd && valleRd.pts && valleRd.pts.length > 20) {
+              let gravN = 0;
+              for (let i = 0; i < valleRd.pts.length; i += 4) {
+                const p = valleRd.pts[i];
+                const bg = vfOwBoden(p[0] * sOw, p[2] * sOw, p[1]);
+                if (!bg.onBridge && bg.grip < 0.88) gravN++;
+              }
+              const frac = gravN / Math.ceil(valleRd.pts.length / 4);
+              if (frac < 0.75) f.push('valle_rally_main Schotteranteil zu klein: ' + (frac * 100).toFixed(0) + '%');
+            }
+
+            // 3e. Spontane Zeitsektoren & vfOwSpielerKmh (auch fuer Moto & ohne stale speedKmh)
+            if (typeof vfOwSpielerKmh === 'function') {
+              const merkMoto = VF.moto;
+              try {
+                VF.moto = { vx: 27.78, vy: 0 }; // 100 km/h
+                const kmhM = vfOwSpielerKmh();
+                if (!(kmhM > 95 && kmhM < 105)) f.push('vfOwSpielerKmh fuer Moto falsch: ' + kmhM.toFixed(1));
+              } finally { VF.moto = merkMoto; }
+            } else {
+              f.push('vfOwSpielerKmh fehlt');
+            }
+            if (typeof vfOwSektorSchritt === 'function' && Array.isArray(D.sectors) && D.sectors.length) {
+              const sec0 = D.sectors[0];
+              const merkX = VF.x, merkY = VF.y, merkH = VF.h, merkSp = physEngine.state.speedKmh;
+              try {
+                VF.x = sec0.start[0] * sOw; VF.y = sec0.start[1] * sOw;
+                if (Number.isFinite(sec0.start[2])) VF.h = sec0.start[2];
+                physEngine.state.speedKmh = 110 / REAL_SCALE;
+                vfOwSektorSchritt(0.05);
+                if (!vfOwSektor || vfOwSektor.aktiv !== sec0) f.push('Spontansektor startet bei 110 km/h nicht');
+              } finally {
+                VF.x = merkX; VF.y = merkY; VF.h = merkH; physEngine.state.speedKmh = merkSp;
+                if (vfOwSektor) vfOwSektor.aktiv = null;
+              }
+            }
+
+            // 3f. 0-km/h-Park-Takedown-Schutz (waehrend Grace & bei 0 km/h niemals Takedown!)
+            vfCcTestReset();
+            vfOwTeleport('m1');
+            if (!vfOwTeleportGraceAktiv()) f.push('Teleport-Grace nach vfOwTeleport nicht aktiv');
+            for (let i = 0; i < 6; i++) vfOwSchritt(0.05);
+            const ccNachPark = vfCcFortschritt();
+            if (ccNachPark && ccNachPark.takedown > 0) f.push('0-km/h-Phantom-Takedown ausgeloest: ' + ccNachPark.takedown);
+
+            // 3g. Hero-Autos enthalten o.yM (Meter) & werden nach VF.aktiv === true per LRU gestreamt
+            const heros = vfOwHeroListe() || [];
+            if (heros.length !== 9 || heros.some((h) => !Number.isFinite(h.yM))) f.push('vfOwHeroListe ohne o.yM');
+
+            // 3h. Helikopter & RC-Flugzeug Geländehoehe & Flugbox auf Costa Corsa
+            const hbM2 = (D.hubs || []).find((h) => h && h.id === 'm2');
+            if (hbM2 && typeof vfLuftBodenZ === 'function') {
+              const bzM2 = vfLuftBodenZ(hbM2.x * sOw, hbM2.z * sOw);
+              if (!(bzM2 > 10 * sOw)) f.push('vfLuftBodenZ auf M2-Startbahn zu tief: ' + bzM2.toFixed(1));
+            }
+            if (typeof vfFlugRaum === 'function') {
+              VF.flugRaum = null;
+              const kr = vfFlugRaum();
+              if (!kr || kr.zimmer || !(kr.x1 >= 1900 * sOw)) f.push('vfFlugRaum auf Costa Corsa zu klein oder Zimmer');
+            }
+            mass.push('mcl720gt3=4liv+cockpit', 'lp10=ok', 'tunnels=' + rockTuns.length, 'fastStart=ok', 'takedown0=ok');
+          } finally {
+            virtuellBeenden();
+          }
+        }
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      try { if (altFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, altFm); } catch (e) { /* egal */ }
+      try { if (altCc === null) localStorage.removeItem(VF_CC_FREISCHALT_STORE); else localStorage.setItem(VF_CC_FREISCHALT_STORE, altCc); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.61: Costa Corsa Simulation-Lock, Garage ohne Verbrauch/Gegner & AAA-Grafik-Checks =====
+  stAdd('v2.1.61: Costa Corsa Simulation-Lock, Garage ohne Reifen/Tank/Gegner & AAA-Grafik (11.950 Baeume, CSM, Tunnel-Kamera, Heli-AGL)', async () => {
+    const f = [], mass = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
+    const altHg = (() => { try { return localStorage.getItem(VF_HANDLING_STORE); } catch (e) { return null; } })();
+    const altGr = (() => { try { return localStorage.getItem(VF_GRAFIK_STORE); } catch (e) { return null; } })();
+    const altAu = (() => { try { return localStorage.getItem(VF_AUTO_STORE); } catch (e) { return null; } })();
+    try {
+      localStorage.setItem(FAHR_MODUS_STORE, 'virtuell');
+      localStorage.setItem(VF_HANDLING_STORE, 'schnell');
+      localStorage.setItem(VF_STRECKE_STORE, 'costa_corsa');
+      localStorage.setItem(VF_AUTO_STORE, 'mcl720gt3');
+      localStorage.setItem(VF_GRAFIK_STORE, 'ultra');
+      if (typeof vfLsUngueltig === 'function') {
+        vfLsUngueltig(VF_STRECKE_STORE);
+        vfLsUngueltig(VF_AUTO_STORE);
+      }
+      vfHandlingCache = null;
+
+      // 1. Simulation-Zwang nicht-destruktiv + Renntyp nur Training
+      if (!vfIstOpenWorldModus()) f.push('vfIstOpenWorldModus() false');
+      if (vfHandling() !== 'librecorsa') f.push('vfHandling() != librecorsa: ' + vfHandling());
+      const hm = vfHandlingModiFuer().map((x) => x.id).join(',');
+      if (hm !== 'librecorsa') f.push('vfHandlingModiFuer != librecorsa: ' + hm);
+      if (localStorage.getItem(VF_HANDLING_STORE) !== 'schnell') f.push('Gespeichertes Handling wurde ueberschrieben');
+      if (typeof renntypErlaubt === 'function' && (!renntypErlaubt('practice') || renntypErlaubt('laps'))) {
+        f.push('renntypErlaubt auf Costa Corsa nicht auf Training beschraenkt');
+      }
+
+      // 2. Virtuelle Garage: Handling ohne Pfeile, keine Reifen/Tank/Gegner/AR-Zeilen
+      const host = document.createElement('div');
+      vfGarageOptionen(host, {});
+      const hRow = host.querySelector('[data-vf-handling]');
+      if (!hRow || hRow.querySelectorAll('[data-d]').length !== 0) f.push('Handling-Zeile auf Costa Corsa hat Klick-Pfeile');
+      if (host.querySelector('[data-vf-reifen]')) f.push('Reifenwahl in Costa-Corsa-Garage noch vorhanden');
+      if (host.querySelector('[data-feld="sprit"], [data-feld="reifen-verschleiss"]')) f.push('Tank-/Reifenverschleiss in Costa-Corsa-Garage vorhanden');
+      if (host.querySelector('[data-feld="npc-gegnerfeld"], [data-feld="npc-prozent"], [data-feld="npc-stufe"], [data-feld="npc-drivatar"], [data-feld="npc-box"]')) {
+        f.push('Gegner/NPC-Zeilen in Costa-Corsa-Garage noch vorhanden');
+      }
+      if (host.querySelector('.vf-ar-knopf')) f.push('AR-Knoepfe in Costa-Corsa-Garage noch vorhanden');
+
+      // 3. Laufzeit-Checks: Baeume, maskeDirekt, CSM, Tunnel-Decke, Teleport->Vorwaerts, kein Verbrauch
+      await vfOwLaden();
+      const D = typeof vfOwDaten !== 'undefined' ? vfOwDaten : null;
+      await vfFreiLaden('costa_corsa');
+      const okStart = virtuellStarten({ frei: 'costa_corsa', auto: 'mcl720gt3' });
+      if (!okStart || !VF.aktiv) f.push('Costa Corsa Start mit opts.auto fehlgeschlagen');
+      else {
+        try {
+          if (vfAutoWahl() !== 'mcl720gt3') f.push('opts.auto nicht uebernommen: ' + vfAutoWahl());
+          if (!VF.flaeche || !VF.flaeche.maskeDirekt) f.push('VF.flaeche.maskeDirekt fehlt auf Costa Corsa');
+          if (!Array.isArray(VF.baumOrte) || VF.baumOrte.length < 11000) f.push('VF.baumOrte auf Costa Corsa zu klein: ' + (VF.baumOrte ? VF.baumOrte.length : 0));
+          if (typeof vfOwSchatten2Malen !== 'function') f.push('vfOwSchatten2Malen fehlt');
+          if (vfSpritFaktor() !== 0 || vfReifenFaktor() !== 0) f.push('Sprit/Reifen-Faktor auf Costa Corsa != 0');
+          if (typeof fuelSimOn === 'function' && fuelSimOn()) f.push('fuelSimOn() auf Costa Corsa true');
+          if (typeof tyreSimOn === 'function' && tyreSimOn()) f.push('tyreSimOn() auf Costa Corsa true');
+          const rockTun = (D.tunnels || []).find((tn) => tn && tn.kind === 'tunnel');
+          if (rockTun && typeof vfOwTunnelDecke === 'function') {
+            const mp = rockTun.pts[Math.floor(rockTun.pts.length / 2)];
+            const dk = vfOwTunnelDecke(mp[0] * VF_OW_MASSSTAB, mp[2] * VF_OW_MASSSTAB, mp[1]);
+            if (!dk || !(dk.ceilY > dk.floorY + 8)) f.push('vfOwTunnelDecke ungueltig: ' + JSON.stringify(dk));
+          } else f.push('vfOwTunnelDecke fehlt');
+          vfOwTeleport('m1');
+          if (physEngine && physEngine.state && physEngine.state.driveMode !== 'forward') {
+            f.push('driveMode nach vfOwTeleport nicht forward: ' + physEngine.state.driveMode);
+          }
+          mass.push('trees=' + (VF.baumOrte ? VF.baumOrte.length : 0), 'simLock=ok', 'tunnelCeil=ok');
+        } finally {
+          virtuellBeenden();
+        }
+      }
+
+      // 4. Heli-Start via opts.auto: hubschrauber=true, keine Tabletop-Tore, sauberes Aufraeumen
+      const okHeli = virtuellStarten({ frei: 'costa_corsa', auto: VF_HELIKOPTER });
+      if (!okHeli || !VF.aktiv) f.push('Heli-Start mit opts.auto fehlgeschlagen');
+      else {
+        try {
+          if (!VF.hubschrauber) f.push('VF.hubschrauber mit opts.auto=VF_HELIKOPTER false');
+          if (VF.hubTore !== null) f.push('Tabletop-Tore auf Costa Corsa noch aktiv');
+          mass.push('heliOpt=ok');
+        } finally {
+          virtuellBeenden();
+        }
+      }
+      if (VF._autoOpt !== null) f.push('VF._autoOpt nach virtuellBeenden nicht geleert');
+
+      // 5. Andere Strecke stellt gespeichertes Handling wieder her
+      localStorage.setItem(VF_STRECKE_STORE, 'hockenheim');
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+      vfHandlingCache = null;
+      if (vfHandling() !== 'schnell') f.push('Handling auf Hockenheim nicht wiederhergestellt: ' + vfHandling());
+      mass.push('restore=schnell');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      try { if (altFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, altFm); } catch (e) { /* egal */ }
+      try { if (altHg === null) localStorage.removeItem(VF_HANDLING_STORE); else localStorage.setItem(VF_HANDLING_STORE, altHg); } catch (e) { /* egal */ }
+      try { if (altGr === null) localStorage.removeItem(VF_GRAFIK_STORE); else localStorage.setItem(VF_GRAFIK_STORE, altGr); } catch (e) { /* egal */ }
+      try { if (altAu === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAu); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') {
+        vfLsUngueltig(VF_STRECKE_STORE);
+        vfLsUngueltig(VF_AUTO_STORE);
+      }
+      vfHandlingCache = null;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

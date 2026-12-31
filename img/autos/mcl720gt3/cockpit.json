@@ -1,0 +1,347 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.2762,
+  0.905,
+  -0.045
+ ],
+ "sitz": [
+  0.2762,
+  0.905,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_mcl720_MirrorGlass",
+  "INT_ExtInterior_mcl720"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 29126,
+ "indizes": 101073,
+ "teile": [
+  {
+   "name": "INT_Native_mcl720gt3_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 1838,
+   "index0": 0,
+   "indizes": 9585,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_alcantara.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1838,
+   "ecken": 632,
+   "index0": 9585,
+   "indizes": 1458,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_belt.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2470,
+   "ecken": 4826,
+   "index0": 11043,
+   "indizes": 19728,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_carbon.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 7296,
+   "ecken": 2118,
+   "index0": 30771,
+   "indizes": 5400,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_decals.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 9414,
+   "ecken": 802,
+   "index0": 36171,
+   "indizes": 2760,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_decals_em.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_5",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 10216,
+   "ecken": 10,
+   "index0": 38931,
+   "indizes": 18,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_display.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_6",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 10226,
+   "ecken": 4022,
+   "index0": 38949,
+   "indizes": 10473,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_elec.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_7",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 14248,
+   "ecken": 169,
+   "index0": 49422,
+   "indizes": 636,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_foam.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_8",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 14417,
+   "ecken": 138,
+   "index0": 50058,
+   "indizes": 210,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_led.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_9",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 14555,
+   "ecken": 1079,
+   "index0": 50268,
+   "indizes": 2685,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_metal.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_10",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 15634,
+   "ecken": 1784,
+   "index0": 52953,
+   "indizes": 6582,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_plastic.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_11",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 17418,
+   "ecken": 3122,
+   "index0": 59535,
+   "indizes": 10887,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_rollcage.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_12",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 20540,
+   "ecken": 1222,
+   "index0": 70422,
+   "indizes": 5253,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_int_seat.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_13",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 21762,
+   "ecken": 162,
+   "index0": 75675,
+   "indizes": 552,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_mcl720_black.webp"
+  },
+  {
+   "name": "INT_Native_mcl720gt3_14",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 21924,
+   "ecken": 607,
+   "index0": 76227,
+   "indizes": 1797,
+   "rough": 0.72,
+   "tex": "img/autos/mcl720gt3/tx_steer_carbon.webp"
+  },
+  {
+   "name": "INT_Wheel_mcl720gt3_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 22531,
+   "ecken": 259,
+   "index0": 78024,
+   "indizes": 558,
+   "rough": 0.46,
+   "tex": "img/autos/mcl720gt3/tx_int_decals.webp"
+  },
+  {
+   "name": "INT_Wheel_mcl720gt3_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 22790,
+   "ecken": 118,
+   "index0": 78582,
+   "indizes": 192,
+   "rough": 0.46,
+   "tex": "img/autos/mcl720gt3/tx_int_decals_em.webp"
+  },
+  {
+   "name": "INT_Wheel_mcl720gt3_2",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 22908,
+   "ecken": 2905,
+   "index0": 78774,
+   "indizes": 10860,
+   "rough": 0.46,
+   "tex": "img/autos/mcl720gt3/tx_steer_carbon.webp"
+  },
+  {
+   "name": "INT_Wheel_mcl720gt3_3",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 25813,
+   "ecken": 758,
+   "index0": 89634,
+   "indizes": 4293,
+   "rough": 0.46,
+   "tex": "img/autos/mcl720gt3/tx_steer_plastic.webp"
+  },
+  {
+   "name": "INT_Wheel_mcl720gt3_4",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 26571,
+   "ecken": 2480,
+   "index0": 93927,
+   "indizes": 6930,
+   "rough": 0.46,
+   "tex": "img/autos/mcl720gt3/tx_steer_suede.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 29051,
+   "ecken": 25,
+   "index0": 100857,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 29076,
+   "ecken": 25,
+   "index0": 100929,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 29101,
+   "ecken": 25,
+   "index0": 101001,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.2762,
+   0.6894,
+   0.3552
+  ],
+  "tilt_deg": 14.22,
+  "faktor": 2.4
+ },
+ "lenkradMitte": [
+  0.2762,
+  0.6894,
+  0.3552
+ ],
+ "lenkradAchse": [
+  -0.0,
+  0.2456,
+  -0.9694
+ ],
+ "lenkradRadius": 0.1489,
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.044,
+    0.843,
+    0.48
+   ],
+   "yaw": 18.0
+  },
+  "R": {
+   "pos": [
+    -1.044,
+    0.843,
+    0.48
+   ],
+   "yaw": -18.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.08,
+    -2.28
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 407764,
+ "quant": {
+  "pos": [
+   2.980232238769531e-07,
+   0.601504772901535,
+   0.2471674084663391,
+   3.126922021776726e-05,
+   1.6217965080255874e-05,
+   2.9980979884158675e-05
+  ],
+  "uv": [
+   0.5022009792446624,
+   1.6299388408660889,
+   1.5311166088470525e-05,
+   0.0001405205285541524
+  ]
+ }
+}

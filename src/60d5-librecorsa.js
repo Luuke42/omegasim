@@ -174,6 +174,7 @@
     audir8lms:     { art: 'mitte', m: 1275, l: 2.698, vorn: 0.435, kW: 416, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 290], sUp: 0.028, sDown: 0.045 },
     huracangt3:    { art: 'mitte', m: 1280, l: 2.588, vorn: 0.432, kW: 416, motor: 'v10', gaenge: [106, 143, 180, 217, 253, 289], sUp: 0.028, sDown: 0.045 },
     ferrari296gt3: { art: 'mitte', m: 1285, l: 2.660, vorn: 0.435, kW: 415, motor: 'v10', gaenge: [106, 143, 180, 216, 253, 288], sUp: 0.026, sDown: 0.042 },
+    mcl720gt3:     { art: 'mitte', m: 1280, l: 2.631, vorn: 0.435, kW: 405, motor: 'v8',  gaenge: [106, 144, 181, 217, 253, 289], sUp: 0.026, sDown: 0.042 },
     p992gt3r:      { art: 'heck',  m: 1300, l: 2.507, vorn: 0.400, kW: 416, motor: 'boxer', gaenge: [106, 144, 180, 216, 252, 286], sUp: 0.030, sDown: 0.048 },
     gt3:           { art: 'heck',  m: 1310, l: 2.457, vorn: 0.402, kW: 408, motor: 'boxer', gaenge: [104, 142, 179, 215, 251, 286], sUp: 0.030, sDown: 0.048 },
     // Vektor RS5 DTM (Class 1): deutlich leichter, extrem hoher Abtrieb, 6-Gang Paddle (nur ABS, kein TC)
@@ -470,6 +471,70 @@
     rally_mini: {
       art: 'rally_fwd', m: 680, iz: 790, ix: 270, iy: 780, l: 2.040, vorn: 0.598, h: 0.42, spurV: 1.38, spurH: 1.38, rV: 0.275, rH: 0.275,
       fzV: 2160, fzH: 1460, kW: 100, motor: 'classic', gaenge: [56, 92, 132, 174], sUp: 0.175, sDown: 0.185,
+    },
+    // ---- Costa Corsa 9 Bonus-Fahrzeuge (v2.1.61: echte Eigenprofile statt GT3-Fallback) ----
+    testa84: {
+      art: 'supercar', m: 1506, iz: 2240, ix: 510, iy: 2180, l: 2.550, vorn: 0.400, h: 0.41, spurV: 1.52, spurH: 1.66,
+      fzV: 2950, fzH: 4440, ca: 0.45, caH0: 0.040, cwA: 0.80, kW: 287, motor: 'flat12', tauAuf: 0.072,
+      gaenge: [86, 134, 184, 236, 290], sUp: 0.145, sDown: 0.165,
+      kV: 128e3, kH: 144e3, dV: 6800, dH: 7600, sV: 42e3, sH: 28e3,
+      muV: 1.50, muH: 1.80, bremsG: 1.62, bremsV: 0.630, hatAbs: false, hatTc: false, lenk: 24, lenkTempo: 0.98, gQuer: 1.42, gQuerV: 5.5e-5,
+    },
+    carreragt: {
+      art: 'supercar', m: 1380, iz: 1960, ix: 450, iy: 1920, l: 2.730, vorn: 0.435, h: 0.39, spurV: 1.61, spurH: 1.59,
+      fzV: 2940, fzH: 3820, ca: 1.15, caH0: 0.046, cwA: 0.82, kW: 450, motor: 'v10', tauAuf: 0.054,
+      gaenge: [96, 144, 194, 244, 292, 332], sUp: 0.110, sDown: 0.125,
+      kV: 162e3, kH: 176e3, dV: 8000, dH: 8800, sV: 54e3, sH: 36e3,
+      muV: 1.68, muH: 1.98, bremsG: 2.12, bremsV: 0.650, hatAbs: true, hatTc: false, lenk: 22, lenkTempo: 1.08, gQuer: 1.58, gQuerV: 1.1e-4,
+    },
+    corsa40: {
+      art: 'supercar', m: 1254, iz: 1780, ix: 420, iy: 1740, l: 2.450, vorn: 0.410, h: 0.39, spurV: 1.59, spurH: 1.61,
+      fzV: 2520, fzH: 3630, ca: 0.92, caH0: 0.045, cwA: 0.78, kW: 352, motor: 'turbo', tauAuf: 0.105,
+      gaenge: [98, 152, 208, 266, 324], sUp: 0.135, sDown: 0.155,
+      kV: 146e3, kH: 162e3, dV: 7400, dH: 8200, sV: 48e3, sH: 32e3,
+      muV: 1.56, muH: 1.86, bremsG: 1.72, bremsV: 0.635, hatAbs: false, hatTc: false, lenk: 23, lenkTempo: 1.06, gQuer: 1.48, gQuerV: 8.5e-5,
+    },
+    cinque65: {
+      art: 'klassik_strasse', m: 530, iz: 540, ix: 210, iy: 580, l: 1.840, vorn: 0.400, h: 0.48, spurV: 1.12, spurH: 1.14, rV: 0.255, rH: 0.255,
+      mRad: 18, kR: 165e3, dR: 420, fzV: 1050, fzH: 1580, ca: 0.06, cwA: 0.72, kW: 32, motor: 'classic', tauAuf: 0.090,
+      gaenge: [34, 58, 86, 114], sUp: 0.210, sDown: 0.230,
+      kV: 36e3, kH: 42e3, dV: 2800, dH: 3200, sV: 14e3, sH: 8e3,
+      muV: 1.08, muH: 1.32, bremsG: 1.12, bremsV: 0.590, hatAbs: false, hatTc: false, lenk: 30, lenkTempo: 1.02, gQuer: 1.06, gQuerV: 1.0e-5,
+    },
+    dune4x4: {
+      art: 'rally_asphalt', m: 1860, iz: 2920, ix: 820, iy: 2980, l: 2.424, vorn: 0.520, h: 0.68, spurV: 1.57, spurH: 1.57, rV: 0.405, rH: 0.405,
+      antrieb: 'awd', splitV: 0.48, hubMax: 0.135, fzV: 4750, fzH: 4380, ca: 0.05, cwA: 1.48, kW: 155, motor: 'classic', tauAuf: 0.090,
+      gaenge: [48, 80, 114, 148, 178], sUp: 0.180, sDown: 0.195,
+      kV: 62e3, kH: 66e3, dV: 5600, dH: 6000, sV: 20e3, sH: 14e3,
+      muV: 1.18, muH: 1.36, bremsG: 1.18, bremsV: 0.640, hatAbs: true, hatTc: false, lenk: 30, lenkTempo: 0.84, gQuer: 1.08, gQuerV: 1.5e-5,
+    },
+    highland90: {
+      art: 'rally_asphalt', m: 1880, iz: 2860, ix: 860, iy: 2940, l: 2.360, vorn: 0.515, h: 0.72, spurV: 1.49, spurH: 1.49, rV: 0.400, rH: 0.400,
+      antrieb: 'awd', splitV: 0.50, hubMax: 0.140, fzV: 4750, fzH: 4480, ca: 0.04, cwA: 1.58, kW: 138, motor: 'v8', tauAuf: 0.095,
+      gaenge: [46, 76, 108, 140, 168], sUp: 0.195, sDown: 0.210,
+      kV: 58e3, kH: 64e3, dV: 5400, dH: 5800, sV: 18e3, sH: 12e3,
+      muV: 1.12, muH: 1.30, bremsG: 1.12, bremsV: 0.640, hatAbs: false, hatTc: false, lenk: 30, lenkTempo: 0.80, gQuer: 1.02, gQuerV: 1.2e-5,
+    },
+    g63ram: {
+      art: 'rally_asphalt', m: 2485, iz: 4180, ix: 1220, iy: 4260, l: 2.890, vorn: 0.530, h: 0.74, spurV: 1.64, spurH: 1.64, rV: 0.402, rH: 0.402,
+      antrieb: 'awd', splitV: 0.40, hubMax: 0.125, fzV: 6450, fzH: 5720, ca: 0.08, cwA: 1.72, kW: 430, motor: 'v8', tauAuf: 0.072,
+      gaenge: [62, 96, 132, 168, 202, 232], sUp: 0.090, sDown: 0.105,
+      kV: 94e3, kH: 102e3, dV: 8200, dH: 8800, sV: 32e3, sH: 22e3,
+      muV: 1.34, muH: 1.52, bremsG: 1.48, bremsV: 0.655, hatAbs: true, hatTc: true, lenk: 28, lenkTempo: 0.84, gQuer: 1.18, gQuerV: 2.0e-5,
+    },
+    bajatrx: {
+      art: 'rally_asphalt', m: 2880, iz: 5420, ix: 1380, iy: 5620, l: 3.685, vorn: 0.555, h: 0.76, spurV: 1.88, spurH: 1.88, rV: 0.445, rH: 0.445,
+      antrieb: 'awd', splitV: 0.45, hubMax: 0.165, fzV: 7850, fzH: 6300, ca: 0.06, cwA: 1.85, kW: 523, motor: 'v8', tauAuf: 0.068,
+      gaenge: [64, 98, 134, 170, 204, 235], sUp: 0.095, sDown: 0.110,
+      kV: 88e3, kH: 94e3, dV: 8400, dH: 9000, sV: 28e3, sH: 20e3,
+      muV: 1.28, muH: 1.46, bremsG: 1.36, bremsV: 0.650, hatAbs: true, hatTc: true, lenk: 28, lenkTempo: 0.80, gQuer: 1.14, gQuerV: 1.8e-5,
+    },
+    charger70: {
+      art: 'klassik_strasse', m: 1680, iz: 3080, ix: 640, iy: 3150, l: 2.970, vorn: 0.545, h: 0.50, spurV: 1.52, spurH: 1.52, rV: 0.355, rH: 0.365,
+      fzV: 4480, fzH: 3750, ca: 0.14, cwA: 1.08, kW: 485, motor: 'v8', tauAuf: 0.062,
+      gaenge: [88, 140, 194, 252], sUp: 0.165, sDown: 0.185,
+      kV: 84e3, kH: 92e3, dV: 5800, dH: 6400, sV: 30e3, sH: 16e3,
+      muV: 1.32, muH: 1.54, bremsG: 1.34, bremsV: 0.640, hatAbs: false, hatTc: false, lenk: 26, lenkTempo: 0.88, gQuer: 1.22, gQuerV: 2.0e-5,
     },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }
@@ -969,14 +1034,15 @@
       }
       if (neu) {
         if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwBoden === 'function') {
-          // v2.2.0 Costa Corsa Open World: exakter 12-Belag-Grip & Rollwiderstand je Rad (Asphalt, Bergasphalt, Kopfstein, Schotter, Lehm, Sand, Beton!)
+          // v2.1.61 Costa Corsa Open World: exakter 12-Belag-Grip, Rollwiderstand & refYM je Rad (inkl. Tunnel & Bruecken-Stapelung)
           const wx = VF.x + (fx * xk + rx * yk) * je, wy = VF.y + (fy * xk + ry * yk) * je;
-          const ob = vfOwBoden(wx, wy);
+          const ob = vfOwBoden(wx, wy, VF.owLastYM);
           const mId = ob ? (ob.mat | 0) : 10;
           z.belag[k] = mId >= 9 ? 9 : (mId === 8 ? 8 : (mId === 4 || mId === 7 ? 1 : 0));
           z.owRough = z.owRough || [0, 0, 0, 0];
           z.owRough[k] = ob ? (ob.rough || 0) : 0;
-          z.mu[k] = ob ? Math.max(0.45, Math.min(1.04, ob.grip || 1.0)) : 1.0;
+          const regenOw = (ob && ob.inTunnel) ? 0 : (typeof wxRainLevel === 'function' ? wxRainLevel() : (E.nass ? 1 : 0));
+          z.mu[k] = (ob ? Math.max(0.45, Math.min(1.04, ob.grip || 1.0)) : 1.0) * (1 - 0.20 * Math.max(0, Math.min(1, regenOw || 0)));
           z.zieh[k] = ob ? Math.max(0, ob.drag || 0) : 0;
         } else {
           // Belag unter dem Rad: 9 Fahrbahn, 0 Rasen, 1 Kies, 2 Asphalt, 3 Beton (60d3); ohne Raster zaehlt der Abstand zur Kante
@@ -992,6 +1058,9 @@
       if (b === 8) zn += 0.008 * Math.sin(X * 19.0) * Math.cos(Y * 19.0) + 0.004 * vfLpRausch(X / 0.35, Y / 0.35);
       else if (b === 0) zn += 0.017 * vfLpRausch(X / 2.3, Y / 2.3) + 0.007 * vfLpRausch(X / 0.8 + 11, Y / 0.8);
       else if (b === 1) zn += 0.013 * vfLpRausch(X / 1.7, Y / 1.7) + 0.006 * vfLpRausch(X / 0.6 + 11, Y / 0.6) - 0.02;
+      if (z.owRough && z.owRough[k] > 0.02) {
+        zn += z.owRough[k] * (0.045 * vfLpRausch(X / 1.4 + k * 3.1, Y / 1.4) + 0.020 * Math.sin(X * 14.0 + Y * 9.0));
+      }
       zn += kh; z.kerbH[k] = kh;
       if (z.ortNeu) { z.zsV[k] = 0; z.hub[k] = zn; z.hubV[k] = 0; } else z.zsV[k] = Math.max(-3.5, Math.min(3.5, (zn - z.zs[k]) / dt));
       z.zs[k] = zn;
@@ -1044,6 +1113,10 @@
     if (e) { e.ruck(0.15, 0.1, 40, 'schalt'); e.schaltTon(dir); }
   }
   function vfLpGetriebe(z, E, st, e, dt) {
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && st.driveMode === 'neutral' && E.gas > 0.02) {
+      st.driveMode = 'forward';
+      st.currentGear = 0;
+    }
     const W = z.W, nG = W.i.length - 1, vor = st.driveMode !== 'reverse' && st.driveMode !== 'neutral';
     E.leer = st.driveMode === 'neutral'; E.rueck = st.driveMode === 'reverse';
     if (!vor) { if (z.gang || z.sPh) { z.gang = 0; z.sPh = 0; z.kup = 0; } z.gangAus = -9; return; }
@@ -1128,20 +1201,25 @@
     if (pedalRawGas > 0.01 && pedalRawBrake > 0.01 && !(VF.p2 && VF.p2.getauscht)) { g = pedalRawGas; b = pedalRawBrake; }   // linker Fuss bremst: beide Pedale zugleich
     if (z.takt % 10 === 0) {   // alles, was sich nur langsam aendert (50-mal je Sekunde)
       const S = vfLcEffektivStufen(z.W && z.W.id), F = VF.frei;
+      const istOwF = !!(F && F.openWorld);
       E.tc = S.tc; E.abs = S.abs;
-      E.masse = (1 + 0.065 * Math.max(0, Math.min(2, C.fuelWeightEffect === undefined ? 1 : C.fuelWeightEffect)) * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
+      E.masse = istOwF
+        ? (st.ballastFaktor || 1)
+        : (1 + 0.065 * Math.max(0, Math.min(2, C.fuelWeightEffect === undefined ? 1 : C.fuelWeightEffect)) * Math.max(0, Math.min(1, st.fuelLoad || 0))) * (st.ballastFaktor || 1);
       E.leistung = st.setupLeistung || 1; E.cw = (st.setupDrag || 1) / Math.pow(st.setupVmax || 1, 3);
       const dreck = (C.dirtyAirMax || 0) * Math.max(0, Math.min(2, C.dirtyAirEffect || 0)) * Math.max(0, Math.min(1, st.dirtyAir || 0));
       E.luftV = (1 + 0.6 * (st.setupAero || 0)) * Math.max(0.35, 1 - 2.6 * dreck); E.luftH = (1 + 1.3 * (st.setupAero || 0)) * (1 - 0.5 * dreck);
       const bias = st.setupBias > 0 ? st.setupBias : C.brakeBias;
       E.bremsV = bias > 0.4 && bias < 0.85 ? Math.max(0.55, Math.min(0.76, z.W.bremsV + (bias - 0.62) * 0.8)) : z.W.bremsV;
       E.bremsK = (1 - (st.brakeFade || 0)) * (1 - (st.brakeKalt || 0)) * (st.setupBremsF || 1);
-      E.grip = C.gripScale > 0 ? C.gripScale : 1; E.nass = typeof weather !== 'undefined' && weather === 'rain';
-      const vz = (C.tyreWearPenalty || 0) * Math.max(0, Math.min(1, C.tyreEffect || 0));
+      E.grip = istOwF ? 1 : (C.gripScale > 0 ? C.gripScale : 1); E.nass = typeof weather !== 'undefined' && weather === 'rain';
+      E.warm = !istOwF;
+      if (!E.warm) { z.T.fill(83); z.Tk.fill(83); }
+      const vz = istOwF ? 0 : (C.tyreWearPenalty || 0) * Math.max(0, Math.min(1, C.tyreEffect || 0));
       // Verschleiss: zwei Drittel gleich auf alle Raeder, ein Drittel je Rad. Der Verschleiss der App trifft die Hinterraeder viel
       // staerker; ganz einzeln gerechnet waere jedes Auto nach wenigen Runden ein Uebersteuerer.
       const A4 = st.tyreWear4, mitte = A4 && A4.length === 4 ? (A4[0] + A4[1] + A4[2] + A4[3]) * 0.25 : 0;
-      for (let k = 0; k < 4; k++) z.ver[k] = Math.max(0, Math.min(0.6, vz * (mitte + 0.33 * (((A4 && A4[k]) || 0) - mitte))));
+      for (let k = 0; k < 4; k++) z.ver[k] = istOwF ? 0 : Math.max(0, Math.min(0.6, vz * (mitte + 0.33 * (((A4 && A4[k]) || 0) - mitte))));
       E.kerbHoch = !vfRandFlach(); E.abAn = vfAbseitsBremseAn(); E.kiesImmer = !!(F && F.kiesImmer); E.rau = (typeof vfIstNordschleife === 'function' && vfIstNordschleife()) ? VF_LP_BODEN.rau * 1.18 : F && F.massstab > 0 ? 1 : 0.8;
       E.vMax = C.speedLimitFactor < 1 ? (C.topSpeedKmh || 4) * C.speedLimitFactor * skala : 1e9;
       if (z.takt % 30 === 0) E.sog += (vfLpSog(jeM) - E.sog) * 0.25;
@@ -1228,7 +1306,7 @@
   function vfLpTeil(dt, st, u) {
     const W = (VF.P && VF.P.wagen) || vfLpStandard || (vfLpStandard = vfLpWagen('', 0)), e = physEngine, echt = !!(VF.frei && VF.frei.massstab > 0);
     let z = VF.lp;
-    if (!z || z.W !== W) { const T0 = e.config.tyreBlankets ? 80 : 62; z = VF.lp = vfLpNeu(W); z.T.fill(T0); z.Tk.fill(T0); }
+    if (!z || z.W !== W) { const T0 = (VF.frei && VF.frei.openWorld) ? 83 : (e.config.tyreBlankets ? 80 : 62); z = VF.lp = vfLpNeu(W); z.T.fill(T0); z.Tk.fill(T0); }
     if (e.vfLp !== z || e.update !== vfLpMotorUpdate) vfLpMotorAn(e, z);
     // v2.1.11: Jedes Fahrzeug mit eigenem Profil (W.id) behaelt sein echtes Getriebe (z. B. 412P = 5 Gaenge, F1 = 8, 499P = 7, Fusca/Mini = 4)!
     if (!W.id && e.config.gears && e.config.gears.length !== W.i.length) vfLpGangzahl(W, e.config.gears.length);

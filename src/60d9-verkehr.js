@@ -16,7 +16,9 @@
   const VF_VERKEHR_STREAM_M = 480.0;
   const VF_VERKEHR_FADE_START_M = 430.0;
   const VF_VERKEHR_DENSITY_CAP = [0, 24, 44, 64];
+  const VF_VERKEHR_DENSITY_CAP_PERF = [0, 14, 26, 40];
   const VF_VERKEHR_STRIDE = 13; // px,py,pz, nx,ny,nz, cr,cg,cb, gloss,ao,partType,wheelHubZ
+  const VF_VERKEHR_INST_FLOATS = 24; // 6 x vec4: iM0, iM1, iM2, iPos, iPaint, iAcc (96 Byte/Instanz)
   const VF_VERKEHR_TICK_MS = 16; // Feste 62.5-Hz-Server-Tick-Quantisierung -> 0 mm Drift bei 60 Hz vs 144 Hz!
   const VF_VERKEHR_TICK_S = 0.016;
 
@@ -78,6 +80,7 @@
     syncedMp: false,
     frameSeq: 0,
     lastPlayerM: null,
+    clearBubble: null,
     meshCache: [null, null, null, null, null, null],
     gpu: null,
     eb: new Float32Array(24),
@@ -157,12 +160,31 @@
     return clean;
   }
 
-  // ---- Zero-Lag Deterministische Server-Uhr & Raum-Seed ----
+  function vfVkIstPerfModus() {
+    if (typeof vfU3Stufe === 'function' && vfU3Stufe() <= 1) return true;
+    if (typeof VF !== 'undefined' && VF && VF.grafik === false) return true;
+    return false;
+  }
+  function vfVkMaxActive(density) {
+    const caps = vfVkIstPerfModus() ? VF_VERKEHR_DENSITY_CAP_PERF : VF_VERKEHR_DENSITY_CAP;
+    return caps[vfVkClamp(density | 0, 0, caps.length - 1)] || 0;
+  }
+
+  // ---- Zero-Lag Deterministische Server-Uhr & Raum-Seed (Internet + WLAN MP!) ----
   function vfVkMpRaumInfo() {
-    const isMp = (typeof im !== 'undefined' && !!im && !!im.an && !!im.raum);
-    if (!isMp) return { mp: false, seed: 'costa_corsa' };
-    const code = (im.raum && (im.raum.code || im.raum.id)) ? String(im.raum.code || im.raum.id) : 'costa_corsa';
-    return { mp: true, seed: code };
+    const isIm = (typeof im !== 'undefined' && !!im && !!im.an && !!im.raum);
+    if (isIm) {
+      const code = (im.raum && (im.raum.code || im.raum.id)) ? String(im.raum.code || im.raum.id) : 'costa_corsa';
+      const roomDens = Number.isFinite(im.raum && im.raum.verkehrDichte) ? vfVkClamp(im.raum.verkehrDichte | 0, 0, 3) : 2;
+      return { mp: true, mode: 'im', seed: code, density: roomDens };
+    }
+    const isWlan = (typeof mp !== 'undefined' && !!mp && !!mp.an);
+    if (isWlan) {
+      const seed = String(mp.rennenId || mp.host || 'wlan_cc');
+      const roomDens = Number.isFinite(mp.verkehrDichte) ? vfVkClamp(mp.verkehrDichte | 0, 0, 3) : 2;
+      return { mp: true, mode: 'wlan', seed, density: roomDens };
+    }
+    return { mp: false, mode: 'solo', seed: 'costa_corsa', density: -1 };
   }
 
   function vfVerkehrUhrMs() {
@@ -170,13 +192,20 @@
     if (info.mp) {
       vfVerkehrSt.syncedMp = true;
       let t = NaN;
-      const cfUnready = (typeof imCf !== 'undefined' && imCf && !imCf.clockReady);
-      if (typeof imCfJetzt === 'function' && (!cfUnready || typeof imRennenServerJetzt !== 'function')) {
-        t = imCfJetzt();
-      } else if (typeof imRennenServerJetzt === 'function') {
-        t = imRennenServerJetzt();
+      if (info.mode === 'wlan') {
+        if (typeof mgHostJetzt === 'function') t = mgHostJetzt();
+        else t = Date.now() + ((typeof mp !== 'undefined' && mp && Number.isFinite(mp.offset)) ? mp.offset : 0);
       } else {
-        t = Date.now();
+        const cfReady = (typeof imCf !== 'undefined' && imCf && imCf.clockReady);
+        if (cfReady && typeof imCfJetzt === 'function') {
+          t = imCfJetzt();
+        } else if (typeof imRennenServerJetzt === 'function') {
+          t = imRennenServerJetzt();
+        } else if (typeof imCfJetzt === 'function') {
+          t = imCfJetzt();
+        } else {
+          t = Date.now();
+        }
       }
       if (!Number.isFinite(t)) t = Date.now();
       vfVerkehrSt.lastClockMs = t;
@@ -450,6 +479,7 @@
     vfVerkehrSt.lanes = builtLanes;
     vfVerkehrSt.init = true;
     vfVerkehrSt.lastPlayerM = null;
+    vfVerkehrSt.clearBubble = null;
     vfVerkehrSt.ghostVel.clear();
     const info = vfVkMpRaumInfo();
     vfVkSlotsNeuBauen(info.seed);
@@ -521,47 +551,60 @@
     return o;
   }
 
-  // Bodenabfrage ueber optionales groundFn(xW, zW) -> exakte Hoehe & Flaechennormale
-  function vfVkGroundSample(xM, zM, fallbackYM, fx, fz, halfL, halfW, outPos, snapExact) {
+  // Bodenabfrage ueber groundFn(xW, zW, refYM) -> exakte Boden-/Bruecken-/Tunnelhoehe & Flaechennormale (kein +2.20-m-Schweben!)
+  function vfVkGroundSample(xM, zM, refYM, fx, fz, halfL, halfW, outPos, snapExact) {
     const fn = vfVerkehrSt.groundFn;
     if (!fn) {
-      outPos.yM = fallbackYM;
+      outPos.yM = refYM;
+      outPos.baseYM = refYM;
+      outPos.onRoad = !snapExact;
       outPos.nx = 0; outPos.ny = 1; outPos.nz = 0;
       return;
     }
     const sc = vfVkScale();
     const xW = xM * sc, zW = zM * sc;
     let g = null;
-    try { g = fn(xW, zW, snapExact ? undefined : fallbackYM); } catch (e) { g = null; }
+    try { g = fn(xW, zW, Number.isFinite(refYM) ? refYM : undefined); } catch (e) { g = null; }
     if (g === null || g === undefined) {
-      outPos.yM = fallbackYM;
+      outPos.yM = refYM;
+      outPos.baseYM = refYM;
+      outPos.onRoad = !snapExact;
       outPos.nx = 0; outPos.ny = 1; outPos.nz = 0;
       return;
     }
     if (typeof g === 'object') {
-      let yM = fallbackYM;
+      let yM = refYM;
       if (Number.isFinite(g.zM)) yM = g.zM;
       else if (Number.isFinite(g.yM)) yM = g.yM;
       else if (Number.isFinite(g.h)) yM = g.h;
       else if (Number.isFinite(g.z)) yM = g.z / sc;
       else if (Number.isFinite(g.y)) yM = g.y / sc;
-      const baseYM = Number.isFinite(yM) ? yM : fallbackYM;
-      if (snapExact) {
-        const vergeLift = g.onBridge ? 0.052 : (g.onRoad ? 0.090 : 0.032);
-        outPos.yM = baseYM + vergeLift;
+      const baseYM = Number.isFinite(yM) ? yM : refYM;
+      if (g.onBridge || g.inTunnel) {
+        outPos.yM = baseYM + 0.055;
+      } else if (g.onRoad) {
+        // Exakte Anpassung an die Strassenband-Anhebung (Math.max(tC, cur[1]-0.15) + baseLift in 60d8-openworld.js) -> keine einsinkenden Raeder!
+        const yRib = Number.isFinite(refYM) ? Math.max(baseYM, refYM - 0.15) : baseYM;
+        outPos.yM = yRib + (g.mat === 8 ? 0.082 : 0.105);
       } else {
-        const roadLift = g.onBridge ? 0.052 : (g.onRoad ? 0.090 : 0.072);
-        outPos.yM = Math.max(baseYM, fallbackYM) + roadLift;
+        outPos.yM = baseYM + 0.036;
       }
+      outPos.baseYM = baseYM;
+      outPos.onRoad = !!g.onRoad;
       if (Number.isFinite(g.nx) && Number.isFinite(g.ny) && Number.isFinite(g.nz) && g.ny > 0.25) {
         const nl = Math.hypot(g.nx, g.ny, g.nz) || 1;
         outPos.nx = g.nx / nl; outPos.ny = g.ny / nl; outPos.nz = g.nz / nl;
         return;
       }
     } else if (typeof g === 'number' && Number.isFinite(g)) {
-      outPos.yM = vfVerkehrSt.groundInMeters ? g : (g / sc);
+      const baseYM = vfVerkehrSt.groundInMeters ? g : (g / sc);
+      outPos.yM = baseYM;
+      outPos.baseYM = baseYM;
+      outPos.onRoad = !snapExact;
     } else {
-      outPos.yM = fallbackYM;
+      outPos.yM = refYM;
+      outPos.baseYM = refYM;
+      outPos.onRoad = !snapExact;
       outPos.nx = 0; outPos.ny = 1; outPos.nz = 0;
       return;
     }
@@ -571,7 +614,7 @@
     const rx = -fz, rz = fx;
     const readH = (qxW, qzW) => {
       try {
-        const r = fn(qxW, qzW);
+        const r = fn(qxW, qzW, outPos.baseYM);
         if (typeof r === 'number' && Number.isFinite(r)) return vfVerkehrSt.groundInMeters ? r : (r / sc);
         if (r && typeof r === 'object') {
           if (Number.isFinite(r.zM)) return r.zM;
@@ -599,21 +642,39 @@
     outPos.nx = nx / nl; outPos.ny = ny / nl; outPos.nz = nz / nl;
   }
 
-  // MP-Geister (im.geister / mg.geister) fuer lokale Vorfahrt sammeln (ohne neue Allokationen)
+  // MP-Geister (im.geister / mg.geister via imGeistLage + mp.an) fuer lokale Vorfahrt sammeln
   const vfVkGhostList = [];
   function vfVkSammleGeister(dt, sc) {
     vfVkGhostList.length = 0;
     const seen = vfVerkehrSt.frameSeq;
+    const gFn = vfVerkehrSt.groundFn;
     const addSource = (src, prefix) => {
       if (!src || typeof src !== 'object') return;
       const keys = Object.keys(src);
       for (let i = 0; i < keys.length; i++) {
         const k = keys[i];
         const g = src[k];
-        if (!g || !g.o) continue;
-        const ox = g.o.x, oy = g.o.y, oz = g.o.z || 0;
+        if (!g) continue;
+        let pos = null;
+        if (typeof imGeistLage === 'function' && g.anz !== undefined) {
+          try { pos = imGeistLage(g, g.anz); } catch (e) { pos = null; }
+        }
+        if (!pos && g.o) pos = g.o;
+        if (!pos) continue;
+        const ox = pos.x, oy = pos.y, oz = Number.isFinite(pos.z) ? pos.z : 0;
         if (!Number.isFinite(ox) || !Number.isFinite(oy)) continue;
-        if (oz > 4.5) continue; // hoch fliegende Luftfahrzeuge bremsen keinen Strassenverkehr
+        // Hoch fliegende Luftfahrzeuge (Heli/Flugzeug > 4.5 m AGL) bremsen keinen Strassenverkehr
+        if (oz > 4.5) {
+          let isAir = true;
+          if (typeof gFn === 'function') {
+            try {
+              const gb = gFn(ox, oy, oz / sc);
+              const gH = (gb && typeof gb === 'object') ? (Number.isFinite(gb.zM) ? gb.zM : 0) : 0;
+              if (Math.abs((oz / sc) - gH) < 4.5) isAir = false;
+            } catch (e) { /* egal */ }
+          }
+          if (isAir) continue;
+        }
         const xM = ox / sc, zM = oy / sc;
         const gk = prefix + k;
         let prev = vfVerkehrSt.ghostVel.get(gk);
@@ -634,15 +695,44 @@
       }
     };
     if (typeof im !== 'undefined' && im && im.an && im.geister) addSource(im.geister, 'i:');
-    if (typeof mg !== 'undefined' && mg && mg.an && mg.geister) addSource(mg.geister, 'm:');
+    if (typeof mp !== 'undefined' && mp && mp.an && typeof mg !== 'undefined' && mg && mg.geister) addSource(mg.geister, 'm:');
     if (vfVerkehrSt.ghostVel.size > vfVkGhostList.length + 8) {
       vfVerkehrSt.ghostVel.forEach((v, k) => { if (v.seen !== seen) vfVerkehrSt.ghostVel.delete(k); });
     }
   }
 
+  // Teleport-Puffer: raeumt KI-Verkehr im Radius radM um (xW, zW) sofort frei und haelt 3 s Spawns fern
+  function vfVerkehrRaeumeUm(xW, zW, radM) {
+    const sc = vfVkScale();
+    const cxM = (Number.isFinite(xW) ? xW : 0) / sc;
+    const czM = (Number.isFinite(zW) ? zW : 0) / sc;
+    const r = (Number.isFinite(radM) && radM > 0) ? radM : 25.0;
+    const r2 = r * r;
+    const nowMs = vfVerkehrSt.lastClockMs || vfVerkehrUhrMs();
+    vfVerkehrSt.clearBubble = { xM: cxM, zM: czM, r2, untilMs: nowMs + 3000 };
+
+    const activeMap = vfVerkehrSt.activeMap;
+    const activeList = vfVerkehrSt.activeList;
+    for (let i = activeList.length - 1; i >= 0; i--) {
+      const c = activeList[i];
+      const dx = c.xM - cxM, dz = c.zM - czM;
+      if (dx * dx + dz * dz <= r2) {
+        activeMap.delete(c.slot.uid);
+        activeList.splice(i, 1);
+      }
+    }
+    const mm = vfVerkehrSt.minimapBuf;
+    mm.length = 0;
+    for (let i = 0; i < activeList.length; i++) {
+      const c = activeList[i];
+      if (c.fade < 0.15) continue;
+      mm.push(c.xM, c.zM, c.headingRad, c.slot.kind);
+    }
+  }
+
   // ---- Haupt-Simulationsschritt (480-m-Streaming + Deterministische Server-Sync + Lokales IDM) ----
   const vfVkCandidates = [];
-  const vfVkPoseTmp = { yM: 0, nx: 0, ny: 1, nz: 0 };
+  const vfVkPoseTmp = { yM: 0, baseYM: 0, onRoad: true, nx: 0, ny: 1, nz: 0 };
   const vfVkBaseTmp = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, hRad: 0 };
 
   function vfVerkehrSchritt(dt, playerX, playerZ, playerH, playerVx, playerVz) {
@@ -659,8 +749,9 @@
       vfVkSlotsNeuBauen(mpInfo.seed);
     }
 
-    const density = vfVerkehrDichteLesen();
-    const maxActive = VF_VERKEHR_DENSITY_CAP[density] || 0;
+    // Im MP deterministische Raum-Dichte erzwingen (Clients divergieren nie!)
+    const density = mpInfo.mp ? (mpInfo.density >= 0 ? mpInfo.density : 2) : vfVerkehrDichteLesen();
+    const maxActive = vfVkMaxActive(density);
     if (maxActive <= 0) {
       vfVerkehrSt.activeMap.clear();
       vfVerkehrSt.activeList.length = 0;
@@ -691,11 +782,12 @@
     if (!vfVerkehrSt.lastPlayerM) vfVerkehrSt.lastPlayerM = { x: pxM, z: pzM };
     else { vfVerkehrSt.lastPlayerM.x = pxM; vfVerkehrSt.lastPlayerM.z = pzM; }
 
-    // Spielerhoehe (fuer Bruecken/Ueberfuehrungstrennung)
+    // Spielerhoehe (fuer Bruecken-/Tunnel-/Ueberfuehrungstrennung)
     let pYM = NaN;
     if (typeof vfVerkehrSt.groundFn === 'function') {
       try {
-        const gP = vfVerkehrSt.groundFn(rawPX, rawPZ);
+        const pRef = (typeof VF !== 'undefined' && VF && Number.isFinite(VF.z)) ? (VF.z / sc) : undefined;
+        const gP = vfVerkehrSt.groundFn(rawPX, rawPZ, pRef);
         if (gP && typeof gP === 'object') {
           if (Number.isFinite(gP.zM)) pYM = gP.zM;
           else if (Number.isFinite(gP.h)) pYM = gP.h;
@@ -714,6 +806,8 @@
     const lanes = vfVerkehrSt.lanes;
     const slots = vfVerkehrSt.slots;
     const activeMap = vfVerkehrSt.activeMap;
+    const bubble = (vfVerkehrSt.clearBubble && clockMs < vfVerkehrSt.clearBubble.untilMs) ? vfVerkehrSt.clearBubble : null;
+    if (vfVerkehrSt.clearBubble && !bubble) vfVerkehrSt.clearBubble = null;
     vfVerkehrSt.frameSeq++;
     const fSeq = vfVerkehrSt.frameSeq;
 
@@ -741,6 +835,10 @@
       }
       const sProbe = existing ? vfVkMod(sBaseTick + existing.sOffset, lane.totalLen) : sBaseTick;
       vfVkLaneSample(lane, sProbe, vfVkBaseTmp);
+      if (bubble) {
+        const bdx = vfVkBaseTmp.x - bubble.xM, bdz = vfVkBaseTmp.z - bubble.zM;
+        if (bdx * bdx + bdz * bdz <= bubble.r2) continue;
+      }
       const dx = vfVkBaseTmp.x - pxM;
       const dz = vfVkBaseTmp.z - pzM;
       const d2 = dx * dx + dz * dz;
@@ -805,6 +903,7 @@
           wheelAngle: vfVkMod((slot.phase0 + slot.vConvoy * tSec) / Math.max(0.2, slot.wheelR), Math.PI * 2),
           xM: vfVkBaseTmp.x,
           yM: vfVkBaseTmp.y,
+          prevYM: vfVkBaseTmp.y,
           zM: vfVkBaseTmp.z,
           fx: vfVkBaseTmp.tx,
           fy: vfVkBaseTmp.ty,
@@ -812,6 +911,7 @@
           nx: 0, ny: 1, nz: 0,
           headingRad: vfVkBaseTmp.hRad,
           shoved: false,
+          shovedByPlayer: false,
           shoveT: 0,
           shoveVx: 0,
           shoveVz: 0,
@@ -882,7 +982,7 @@
         c.tsAct = sa;
         c.txM = vfVkBaseTmp.x + (-nfz) * c.swerveQ;
         c.tzM = vfVkBaseTmp.z + nfx * c.swerveQ;
-        c.tyM = vfVkBaseTmp.y;
+        c.tyM = Number.isFinite(c.prevYM) ? c.prevYM : vfVkBaseTmp.y;
         c.tfx = nfx;
         c.tfz = nfz;
       }
@@ -933,14 +1033,16 @@
           const offM = Math.hypot(car.shoveX - vfVkBaseTmp.x, car.shoveZ - vfVkBaseTmp.z);
           if (offM > car.shoveOffDist) car.shoveOffDist = offM;
 
-          if (!car.takedownReported && (offM >= 1.9 || (car.shoveHard && offM >= 1.15))) {
+          // Exakte Bodenabfrage fuer Off-Road-Takedown & Tiefwasser-Schutz
+          const sfX = Math.sin(car.shoveH), sfZ = -Math.cos(car.shoveH);
+          vfVkGroundSample(car.shoveX, car.shoveZ, car.prevYM, sfX, sfZ, slot.halfL, slot.halfW, vfVkPoseTmp, true);
+          car.prevYM = vfVkPoseTmp.baseYM;
+
+          if (!car.takedownReported && car.shovedByPlayer && !vfVkPoseTmp.onRoad && car.shoveOffDist >= 2.2) {
             car.takedownReported = true;
             if (typeof vfCcTakedownMelden === 'function') vfCcTakedownMelden(slot.uid);
           }
 
-          // Tiefwasser-Schutz: am Ufer sanft abbremsen und rascher ausblenden
-          const sfX = Math.sin(car.shoveH), sfZ = -Math.cos(car.shoveH);
-          vfVkGroundSample(car.shoveX, car.shoveZ, car.yM, sfX, sfZ, slot.halfL, slot.halfW, vfVkPoseTmp, true);
           if (vfVkPoseTmp.yM < -0.30) {
             car.shoveVx *= Math.exp(-5.0 * dtTick);
             car.shoveVz *= Math.exp(-5.0 * dtTick);
@@ -982,6 +1084,7 @@
             car.brakeLight = 0;
             car.blockedT = 0;
             car.shoved = false;
+            car.shovedByPlayer = false;
             car.shoveT = 0;
             car.shoveVx = 0;
             car.shoveVz = 0;
@@ -1072,16 +1175,44 @@
                 }
               }
             } else {
-              // Kreuzungs- & Einmuendungs-Check (mit Bruecken-Hoehentrennung & Tie-Break ueber uid)
-              if (Math.abs(other.tyM - car.tyM) > 3.2) continue;
+              // Kreuzungs- & Kreisverkehr-Vorfahrt (|dy| < 2.2 m, CPA-Pruefung innerhalb 14 m + Korridorcheck)
+              if (Math.abs(other.tyM - car.tyM) > 2.2) continue;
               const dx = other.txM - car.txM;
               const dz = other.tzM - car.tzM;
-              if (dx * dx + dz * dz > 900) continue;
+              const dist2 = dx * dx + dz * dz;
+              if (dist2 > 900) continue;
               const ahead = dx * fxH + dz * fzH;
-              if (ahead <= slot.halfL * 0.5 || ahead >= 24.0) continue;
               const lat = Math.abs(dx * rxH + dz * rzH);
-              if (lat >= slot.halfW + other.slot.halfW * 0.85) continue;
               const align = fxH * other.tfx + fzH * other.tfz;
+
+              // 1. Konvergierende Kreuzung / Kreisverkehr (< 14 m, Kreuzungswinkel align < 0.5)
+              if (dist2 < 196.0 && align < 0.5 && ahead > -slot.halfL * 0.4) {
+                const rvx = other.tfx * other.vActual - fxH * car.vActual;
+                const rvz = other.tfz * other.vActual - fzH * car.vActual;
+                const rv2 = rvx * rvx + rvz * rvz;
+                const tCpa = rv2 > 0.25 ? vfVkClamp(-(dx * rvx + dz * rvz) / rv2, 0, 2.2) : 0;
+                const cpx = dx + rvx * tCpa;
+                const cpz = dz + rvz * tCpa;
+                const minR = (slot.halfW + other.slot.halfW) * 1.15 + 1.25;
+                if (cpx * cpx + cpz * cpz < minR * minR) {
+                  const oAhead = (-dx) * other.tfx + (-dz) * other.tfz;
+                  const mustYield = (oAhead < ahead - 1.2) || (Math.abs(oAhead - ahead) <= 1.2 && slot.uid > other.slot.uid) || ahead > 4.5;
+                  if (mustYield) {
+                    const cGap = Math.max(0.08, Math.sqrt(dist2) - slot.halfL - other.slot.halfW - 1.4);
+                    if (cGap < minGap) {
+                      minGap = cGap;
+                      obsDv = car.vActual;
+                      obsLatSign = 0;
+                      hasObs = true;
+                    }
+                    continue;
+                  }
+                }
+              }
+
+              // 2. Direkter Korridor bei Einmuendungen / parallelem Einscheren
+              if (ahead <= slot.halfL * 0.5 || ahead >= 24.0) continue;
+              if (lat >= slot.halfW + other.slot.halfW * 0.85) continue;
               if (align < -0.55 && lat > slot.halfW * 0.7) continue;
               const oAhead = (-dx) * other.tfx + (-dz) * other.tfz;
               if (oAhead > 0 && oAhead < 24 && Math.abs((-dx) * (-other.tfz) + (-dz) * other.tfx) < other.slot.halfW + slot.halfW) {
@@ -1119,7 +1250,11 @@
             } else if (accel < -0.25) {
               brakeTarget = 0.6;
             }
-            const wantSwerve = (obsLatSign !== 0 && minGap < 22.0 && car.vActual > 2.0) ? (obsLatSign * 0.40) : 0;
+            let wantSwerve = (obsLatSign !== 0 && minGap < 22.0 && car.vActual > 2.0) ? (obsLatSign * 0.40) : 0;
+            // Auf der Autostrada liegt links die Beton-Mittelbarriere -> niemals nach links (negativ) in die Leitplanke ausweichen!
+            if (wantSwerve < 0 && lane && (lane.roadId === 'autostrada_ring' || String(lane.id || '').indexOf('tl_auto_') === 0)) {
+              wantSwerve = 0;
+            }
             car.swerveQ += (wantSwerve - car.swerveQ) * Math.min(1, dtTick * 3.5);
 
             if (car.vActual < 0.6 && minGap < 8.0) {
@@ -1222,7 +1357,8 @@
         car.fz = nFz;
 
         // Exakte Bankett-/Gelaendehoehe & Oberflaechennormale (kein Schweben, kein Versinken!)
-        vfVkGroundSample(car.xM, car.zM, car.yM, nFx, nFz, slot.halfL, slot.halfW, vfVkPoseTmp, true);
+        vfVkGroundSample(car.xM, car.zM, car.prevYM, nFx, nFz, slot.halfL, slot.halfW, vfVkPoseTmp, true);
+        car.prevYM = vfVkPoseTmp.baseYM;
         car.yM = Math.max(-0.32, vfVkPoseTmp.yM);
         car.nx = vfVkPoseTmp.nx;
         car.ny = vfVkPoseTmp.ny;
@@ -1254,8 +1390,9 @@
       car.fz = vfVkBaseTmp.tz;
       car.headingRad = vfVkBaseTmp.hRad;
 
-      // Exakte Bodenhaltung (Hoehe + Normale fuer Pitch & Roll)
-      vfVkGroundSample(car.xM, car.zM, vfVkBaseTmp.y, nFx, nFz, slot.halfL, slot.halfW, vfVkPoseTmp);
+      // Exakte Bodenhaltung direkt aus vfOwBoden(..., prevYM) (unterstuetzt Tunnel & gestapelte Bruecken ohne Schweben!)
+      vfVkGroundSample(car.xM, car.zM, Number.isFinite(car.prevYM) ? car.prevYM : vfVkBaseTmp.y, nFx, nFz, slot.halfL, slot.halfW, vfVkPoseTmp, false);
+      car.prevYM = vfVkPoseTmp.baseYM;
       car.yM = vfVkPoseTmp.yM;
       car.nx = vfVkPoseTmp.nx;
       car.ny = vfVkPoseTmp.ny;
@@ -1370,10 +1507,13 @@
 
     if (bestHit && bestCar && bestMeta) {
       const pSpd = Math.hypot(pVx, pVz);
+      const closingDot = (pVx - bestHit.carVx) * (-bestHit.nx) + (pVz - bestHit.carVz) * (-bestHit.nz);
+      const inGrace = (typeof vfOwTeleportGraceAktiv === 'function' && vfOwTeleportGraceAktiv());
+      const playerRamming = (!inGrace && pSpd >= 7.0 && closingDot > 3.5);
       const pushLat = (-bestHit.nx) * bestMeta.rx + (-bestHit.nz) * bestMeta.rz;
-      const sideShunt = (bestHit.speedRel > 2.2 && Math.abs(pushLat) > 0.5 && pSpd > 5.0);
+      const sideShunt = (!inGrace && bestHit.speedRel > 2.2 && Math.abs(pushLat) > 0.5 && pSpd >= 5.0);
 
-      if (bestHit.speedRel > 4.5 || sideShunt) {
+      if (playerRamming || (!inGrace && pSpd >= 5.0 && (bestHit.speedRel > 4.5 || sideShunt))) {
         // Physischer Rammer / Seitenschub -> realistisches Rutschen & Schleudern von der Fahrbahn!
         let dirX = -bestHit.nx;
         let dirZ = -bestHit.nz;
@@ -1405,18 +1545,19 @@
           bestCar.shovePrevH = bestCar.headingRad;
         }
         bestCar.shoved = true;
+        if (playerRamming) bestCar.shovedByPlayer = true;
         bestCar.shoveT = 5.2;
         bestCar.shoveVx = dirX * shoveSpd;
         bestCar.shoveVz = dirZ * shoveSpd;
         bestCar.shoveYawRate = spinSign * spinMag;
-        bestCar.shoveHard = bestCar.shoveHard || (bestHit.speedRel > 7.5);
+        bestCar.shoveHard = bestCar.shoveHard || (playerRamming && bestHit.speedRel > 7.5);
         bestCar.crashT = 0;
         bestCar.fadePhase = 0;
         bestCar.vActual = shoveSpd;
         bestCar.brakeLight = 1.0;
       } else if (bestHit.speedRel > 1.2) {
-        // Leichter Streifer -> sofortiges Ausweich-/Bremsmanoever
-        bestCar.vActual *= 0.4;
+        // Parkendes Spielerauto / Teleport-Grace / leichter Streifer -> NPC bremst sauber ab (kein Phantom-Takedown!)
+        bestCar.vActual = inGrace || pSpd < 2.0 ? 0 : (bestCar.vActual * 0.4);
         bestCar.brakeLight = 1.0;
       }
       return bestHit;
@@ -1430,12 +1571,13 @@
   }
 
   function vfVerkehrStatus() {
-    const d = vfVerkehrDichteLesen();
+    const mpInfo = vfVkMpRaumInfo();
+    const d = mpInfo.mp ? (mpInfo.density >= 0 ? mpInfo.density : 2) : vfVerkehrDichteLesen();
     return {
       active: vfVerkehrSt.activeList.length,
       totalSlots: vfVerkehrSt.slots.length,
       density: d,
-      maxActive: VF_VERKEHR_DENSITY_CAP[d] || 0,
+      maxActive: vfVkMaxActive(d),
       syncedMp: vfVerkehrSt.syncedMp,
       clockMs: vfVerkehrSt.lastClockMs || vfVerkehrUhrMs(),
       seed: vfVerkehrSt.seedStr,
@@ -1449,6 +1591,7 @@
     vfVerkehrSt.minimapBuf.length = 0;
     vfVerkehrSt.ghostVel.clear();
     vfVerkehrSt.lastPlayerM = null;
+    vfVerkehrSt.clearBubble = null;
     vfVerkehrSt.soloRealMs = 0;
     vfVerkehrSt.soloClockMs = 0;
     vfVerkehrSt.lastTick = -1;
@@ -1586,24 +1729,71 @@
     const nS = rings.length;
     const nP = 11;
 
+    // Weich interpolierte Vertex-Normalen entlang der Skulptur-Stationen (scharfe Fasen an Schweller/Guertellinie, glatte Karosserieflanken & Haube!)
+    const fN = [];
     for (let i = 0; i < nS - 1; i++) {
       const r0 = rings[i], r1 = rings[i + 1];
       const st0 = stations[i], st1 = stations[i + 1];
       const cy = (st0.yBot + st0.yTop + st1.yBot + st1.yTop) * 0.25;
-      const cz = (st0.z + st1.z) * 0.5;
+      const row = new Array(nP - 1);
       for (let k = 0; k < nP - 1; k++) {
         const a = r0[k], b = r0[k + 1], c = r1[k + 1], d = r1[k];
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
         const mx = (a[0] + b[0] + c[0] + d[0]) * 0.25;
         const my = (a[1] + b[1] + c[1] + d[1]) * 0.25;
-        const ref = [mx, my - cy + (k >= 3 && k <= 6 ? 0.35 : 0), 0];
-        if (Math.hypot(ref[0], ref[1], ref[2]) < 1e-4) ref[1] = 1;
+        const rx = mx, ry = my - cy + (k >= 3 && k <= 6 ? 0.35 : 0);
+        if (nx * rx + ny * ry < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        row[k] = [nx / nl, ny / nl, nz / nl];
+      }
+      fN.push(row);
+    }
+    const smoothN = (iFace, kFace, vi, vk) => {
+      const base = fN[iFace][kFace];
+      let sx = base[0], sy = base[1], sz = base[2];
+      for (let di = -1; di <= 0; di++) {
+        const fi = vi + di;
+        if (fi < 0 || fi >= nS - 1) continue;
+        for (let dk = -1; dk <= 0; dk++) {
+          const fk = vk + dk;
+          if (fk < 0 || fk >= nP - 1 || (fi === iFace && fk === kFace)) continue;
+          const nb = fN[fi][fk];
+          if (nb[0] * base[0] + nb[1] * base[1] + nb[2] * base[2] > 0.62) {
+            sx += nb[0]; sy += nb[1]; sz += nb[2];
+          }
+        }
+      }
+      const sl = Math.hypot(sx, sy, sz) || 1;
+      return [sx / sl, sy / sl, sz / sl];
+    };
+
+    for (let i = 0; i < nS - 1; i++) {
+      const r0 = rings[i], r1 = rings[i + 1];
+      for (let k = 0; k < nP - 1; k++) {
+        const a = r0[k], b = r0[k + 1], c = r1[k + 1], d = r1[k];
+        const na = smoothN(i, k, i, k);
+        const nb = smoothN(i, k, i, k + 1);
+        const nc = smoothN(i, k, i + 1, k + 1);
+        const nd = smoothN(i, k, i + 1, k);
         const isLowerBand = (k === 0 || k === 9);
         const isMidBand = (k === 1 || k === 8);
         const part = isLowerBand ? lowPart : (isMidBand && accentCol ? 2 : beltPart);
         const col = part === 2 ? accentCol : mainCol;
         const ao = isLowerBand ? 0.68 : (isMidBand ? 0.88 : 1.0);
         const gl = isLowerBand && lowPart === 0 ? 0.16 : gloss;
-        vfVkQuadRef(out, a, b, c, d, ref, col, gl, ao, part, 0);
+        const e1x = b[0] - a[0], e1y = b[1] - a[1], e1z = b[2] - a[2];
+        const e2x = c[0] - a[0], e2y = c[1] - a[1], e2z = c[2] - a[2];
+        const crx = e1y * e2z - e1z * e2y, cry = e1z * e2x - e1x * e2z, crz = e1x * e2y - e1y * e2x;
+        const fn0 = fN[i][k];
+        if (crx * fn0[0] + cry * fn0[1] + crz * fn0[2] >= 0) {
+          vfVkTriSmooth(out, a, na, b, nb, c, nc, col, gl, ao, part, 0);
+          vfVkTriSmooth(out, a, na, c, nc, d, nd, col, gl, ao, part, 0);
+        } else {
+          vfVkTriSmooth(out, a, na, c, nc, b, nb, col, gl, ao, part, 0);
+          vfVkTriSmooth(out, a, na, d, nd, c, nc, col, gl, ao, part, 0);
+        }
       }
       // Unterboden-Abschluss
       vfVkQuadRef(out, r0[0], r1[0], r1[nP - 1], r0[nP - 1], [0, -1, 0], [0.09, 0.09, 0.10], 0.12, 0.42, 0, 0);
@@ -2305,9 +2495,35 @@
       }
     });
 
-    const verts = new Float32Array(out);
+    // Vertex-Deduplizierung in Uint16Array-IBO (~50 % weniger VBO-RAM!)
+    const rawVertCount = (out.length / VF_VERKEHR_STRIDE) | 0;
+    const triCount = (rawVertCount / 3) | 0;
+    const idxList = new Uint16Array(rawVertCount);
+    const uniqVerts = [];
+    const vMap = new Map();
+    let uniqCount = 0;
+    let canIndex = true;
+    for (let vi = 0; vi < rawVertCount; vi++) {
+      const o = vi * VF_VERKEHR_STRIDE;
+      const key =
+        Math.round(out[o] * 1000) + '|' + Math.round(out[o + 1] * 1000) + '|' + Math.round(out[o + 2] * 1000) + '|'
+        + Math.round(out[o + 3] * 500) + '|' + Math.round(out[o + 4] * 500) + '|' + Math.round(out[o + 5] * 500) + '|'
+        + Math.round(out[o + 6] * 255) + '|' + Math.round(out[o + 7] * 255) + '|' + Math.round(out[o + 8] * 255) + '|'
+        + Math.round(out[o + 9] * 100) + '|' + Math.round(out[o + 10] * 100) + '|' + (out[o + 11] | 0) + '|' + Math.round(out[o + 12] * 1000);
+      let id = vMap.get(key);
+      if (id === undefined) {
+        if (uniqCount >= 65535) { canIndex = false; break; }
+        id = uniqCount++;
+        vMap.set(key, id);
+        for (let f = 0; f < VF_VERKEHR_STRIDE; f++) uniqVerts.push(out[o + f]);
+      }
+      idxList[vi] = id;
+    }
+
+    const verts = canIndex ? new Float32Array(uniqVerts) : new Float32Array(out);
+    const indices = canIndex ? idxList : null;
     const vertCount = (verts.length / VF_VERKEHR_STRIDE) | 0;
-    const triCount = (vertCount / 3) | 0;
+    const indexCount = indices ? indices.length : vertCount;
     let minX = Infinity, minY = Infinity, minZ = Infinity;
     let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
     for (let i = 0; i < verts.length; i += VF_VERKEHR_STRIDE) {
@@ -2326,7 +2542,9 @@
       heightM: H,
       wheelR: wr,
       verts,
+      indices,
       vertCount,
+      indexCount,
       triCount,
       stride: VF_VERKEHR_STRIDE,
       bounds: [minX, minY, minZ, maxX, maxY, maxZ],
@@ -2375,37 +2593,92 @@
     return s;
   }
 
-  function vfVkCarProgBauen(gl) {
+  function vfVkInstExt(gl) {
+    if (!gl) return null;
+    if (typeof gl.drawElementsInstanced === 'function' && typeof gl.vertexAttribDivisor === 'function') {
+      return {
+        divisor: (loc, d) => gl.vertexAttribDivisor(loc, d),
+        draw: (mode, cnt, typ, off, n) => gl.drawElementsInstanced(mode, cnt, typ, off, n),
+      };
+    }
+    if (typeof gl.getExtension === 'function') {
+      const e = gl.getExtension('ANGLE_instanced_arrays');
+      if (e && typeof e.drawElementsInstancedANGLE === 'function' && typeof e.vertexAttribDivisorANGLE === 'function') {
+        return {
+          divisor: (loc, d) => e.vertexAttribDivisorANGLE(loc, d),
+          draw: (mode, cnt, typ, off, n) => e.drawElementsInstancedANGLE(mode, cnt, typ, off, n),
+        };
+      }
+    }
+    return null;
+  }
+
+  function vfVkCarProgBauen(gl, instanced) {
     const useU3 = vfVkU3Aktiv(gl);
     const p = gl.createProgram();
 
-    // Einheitlicher Vertex-Shader (dreht alle 4 Raeder direkt in-place ueber mt.w = wheelHubZ!)
-    const vs = 'precision highp float;'
-      + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec4 mt;'
-      + 'uniform mat4 m; uniform mat4 uModel; uniform vec4 uWheel;'
-      + (useU3 ? '' : 'uniform vec3 aug; uniform vec3 uSunDir;')
-      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt;'
-      + (useU3 ? '' : 'varying vec4 vView; varying float vsd;')
-      + 'void main(){'
-      + ' vec3 lp = p; vec3 ln = n;'
-      + ' if (abs(mt.w) > 0.001) {'
-      + '  float ly = lp.y - uWheel.z; float lz = lp.z - mt.w;'
-      + '  lp.y = uWheel.z + ly * uWheel.x - lz * uWheel.y;'
-      + '  lp.z = mt.w     + ly * uWheel.y + lz * uWheel.x;'
-      + '  float ny = ln.y * uWheel.x - ln.z * uWheel.y;'
-      + '  float nz = ln.y * uWheel.y + ln.z * uWheel.x;'
-      + '  ln.y = ny; ln.z = nz;'
-      + ' }'
-      + ' vec4 wp = uModel * vec4(lp, 1.0);'
-      + ' gl_Position = m * wp;'
-      + ' vP = wp.xyz;'
-      + ' vN = normalize(mat3(uModel) * ln);'
-      + ' vC = c; vMt = mt;'
-      + (useU3 ? ''
-        : ' vView = vec4(aug - wp.xyz, gl_Position.w);'
-        + ' vec2 dd = wp.xz - aug.xz; vec2 sH = normalize(uSunDir.xz + vec2(0.0001));'
-        + ' vsd = max(dot(dd, sH), 0.0) * inversesqrt(dot(dd, dd) + 0.0001);')
-      + '}';
+    // Einheitlicher Vertex-Shader (dreht alle 4 Raeder in-place; wendet Paint/Accent direkt im VS an -> <= 7 Varyings!)
+    const vs = instanced
+      ? ('precision highp float;'
+        + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec4 mt;'
+        + 'attribute vec4 iM0; attribute vec4 iM1; attribute vec4 iM2; attribute vec4 iPos; attribute vec4 iPaint; attribute vec4 iAcc;'
+        + 'uniform mat4 m; uniform float uNight;'
+        + (useU3 ? '' : 'uniform vec3 aug; uniform vec3 uSunDir;')
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt; varying vec4 vState;'
+        + (useU3 ? '' : 'varying vec4 vView; varying float vsd;')
+        + 'void main(){'
+        + ' vec3 lp = p; vec3 ln = n;'
+        + ' if (abs(mt.w) > 0.001) {'
+        + '  float cw = iM0.w; float sw = iM1.w; float wr = iM2.w;'
+        + '  float ly = lp.y - wr; float lz = lp.z - mt.w;'
+        + '  lp.y = wr   + ly * cw - lz * sw;'
+        + '  lp.z = mt.w + ly * sw + lz * cw;'
+        + '  float ny = ln.y * cw - ln.z * sw;'
+        + '  float nz = ln.y * sw + ln.z * cw;'
+        + '  ln.y = ny; ln.z = nz;'
+        + ' }'
+        + ' vec3 wp = iM0.xyz * lp.x + iM1.xyz * lp.y + iM2.xyz * lp.z + iPos.xyz;'
+        + ' gl_Position = m * vec4(wp, 1.0);'
+        + ' vP = wp;'
+        + ' vN = normalize(iM0.xyz * ln.x + iM1.xyz * ln.y + iM2.xyz * ln.z);'
+        + ' vec3 colOut = c;'
+        + ' if (mt.z > 0.5 && mt.z < 1.5) colOut = c * iPaint.rgb;'
+        + ' else if (mt.z >= 1.5 && mt.z < 2.5) colOut = c * iAcc.rgb;'
+        + ' vC = colOut; vMt = mt; vState = vec4(iPaint.a, iAcc.a, uNight, iPos.w);'
+        + (useU3 ? ''
+          : ' vView = vec4(aug - wp, gl_Position.w);'
+          + ' vec2 dd = wp.xz - aug.xz; vec2 sH = normalize(uSunDir.xz + vec2(0.0001));'
+          + ' vsd = max(dot(dd, sH), 0.0) * inversesqrt(dot(dd, dd) + 0.0001);')
+        + '}')
+      : ('precision highp float;'
+        + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec4 mt;'
+        + 'uniform mat4 m; uniform mat4 uModel; uniform vec4 uWheel; uniform vec3 uPaint; uniform vec3 uAccent; uniform vec4 uState;'
+        + (useU3 ? '' : 'uniform vec3 aug; uniform vec3 uSunDir;')
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt; varying vec4 vState;'
+        + (useU3 ? '' : 'varying vec4 vView; varying float vsd;')
+        + 'void main(){'
+        + ' vec3 lp = p; vec3 ln = n;'
+        + ' if (abs(mt.w) > 0.001) {'
+        + '  float ly = lp.y - uWheel.z; float lz = lp.z - mt.w;'
+        + '  lp.y = uWheel.z + ly * uWheel.x - lz * uWheel.y;'
+        + '  lp.z = mt.w     + ly * uWheel.y + lz * uWheel.x;'
+        + '  float ny = ln.y * uWheel.x - ln.z * uWheel.y;'
+        + '  float nz = ln.y * uWheel.y + ln.z * uWheel.x;'
+        + '  ln.y = ny; ln.z = nz;'
+        + ' }'
+        + ' vec4 wp = uModel * vec4(lp, 1.0);'
+        + ' gl_Position = m * wp;'
+        + ' vP = wp.xyz;'
+        + ' vN = normalize(mat3(uModel) * ln);'
+        + ' vec3 colOut = c;'
+        + ' if (mt.z > 0.5 && mt.z < 1.5) colOut = c * uPaint;'
+        + ' else if (mt.z >= 1.5 && mt.z < 2.5) colOut = c * uAccent;'
+        + ' vC = colOut; vMt = mt; vState = uState;'
+        + (useU3 ? ''
+          : ' vView = vec4(aug - wp.xyz, gl_Position.w);'
+          + ' vec2 dd = wp.xz - aug.xz; vec2 sH = normalize(uSunDir.xz + vec2(0.0001));'
+          + ' vsd = max(dot(dd, sH), 0.0) * inversesqrt(dot(dd, dd) + 0.0001);')
+        + '}');
 
     // WebGL-1 & WebGL-2 kompatibles 4x4 Bayer-Dither fuer sauberes 430..480-m-Fade ohne Sortierfehler
     const bayerGlsl = 'float vkBayer4(vec2 q){'
@@ -2419,6 +2692,8 @@
     let fs;
     if (useU3) {
       const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
+      const u3Fern = typeof vfU3FernSchattenGlsl === 'function' ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
+      const lod = !!(gl && typeof gl.getExtension === 'function' && gl.getExtension('EXT_shader_texture_lod'));
       const u3Glanz = (typeof VF_U3_GLANZ_GLSL === 'string' && VF_U3_GLANZ_GLSL.length > 0)
         ? VF_U3_GLANZ_GLSL
         : 'float ggx(float nh, float r){ float a = r*r; float d = nh*nh*(a-1.0)+1.0; return a/(3.14159*d*d+0.0001); }'
@@ -2426,44 +2701,50 @@
           + 'float fres(float f0, float nv, float r){ return f0 + (max(1.0-r, f0) - f0) * pow(1.0 - clamp(nv, 0.0, 1.0), 5.0); }';
       const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
 
-      fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+      fs = (lod ? '#extension GL_EXT_shader_texture_lod : enable\n' : '')
+        + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
         + VF_ROH
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt;'
-        + 'uniform vec3 auge; uniform vec3 uPaint; uniform vec3 uAccent; uniform vec4 uState;'
-        + vfU3Glsl(gl) + u3Karte + u3Glanz + bayerGlsl
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt; varying vec4 vState;'
+        + 'uniform vec3 auge; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr;'
+        + vfU3Glsl(gl) + u3Karte + u3Fern + u3Glanz + bayerGlsl
         + 'vec3 vkLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
+        + 'vec3 vkEnv(vec3 rf, float ra){'
+        + ' vec3 fb = mix(horF * 0.95, himF * 1.35, clamp(rf.y * 1.65 + 0.12, 0.0, 1.0));'
+        + ' if (umwAn < 0.5) return fb;'
+        + ' float lv = umwHdr > 0.5 ? clamp(ra * 5.0, 0.0, 5.0) : clamp(log2(max(ra * ra * 280.0, 1.0)), 0.0, 6.0);'
+        + ' vec3 raw = ' + (lod ? 'textureCubeLodEXT(umwU, rf, lv).rgb' : 'textureCube(umwU, rf, lv).rgb') + ';'
+        + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw);'
+        + ' return mix(fb, c, 0.82); }'
         + 'void main(){'
-        + ' float fade = uState.w; if (fade < 0.995 && vkBayer4(gl_FragCoord.xy) > fade) discard;'
+        + ' float fade = vState.w; if (fade < 0.995 && vkBayer4(gl_FragCoord.xy) > fade) discard;'
         + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
         + ' vec3 N = normalize(vN);'
         + ' float gloss = clamp(vMt.x, 0.0, 1.0); float ao = clamp(vMt.y, 0.32, 1.0); float pt = vMt.z;'
-        + ' float brake = uState.x; float haz = uState.y; float night = uState.z;'
-        + ' vec3 srgb = vC;'
-        + ' if (pt > 0.5 && pt < 1.5) srgb = vC * uPaint;'
-        + ' else if (pt >= 1.5 && pt < 2.5) srgb = vC * uAccent;'
-        + ' vec3 al = vkLin(clamp(srgb, 0.0, 1.0));'
+        + ' float brake = vState.x; float haz = vState.y; float night = vState.z;'
+        + ' vec3 al = vkLin(clamp(vC, 0.0, 1.0));'
         + ' float isPaint = step(0.5, pt) * step(pt, 2.5);'
         + ' float isGlass = step(2.5, pt) * step(pt, 3.5);'
         + ' float isMetal = step(6.5, pt);'
-        + ' float ra = clamp(mix(0.84 - gloss * 0.68, 0.08, isGlass), 0.07, 0.88);'
-        + ' if (isPaint > 0.5) ra = 0.19;'
-        + ' if (isMetal > 0.5) ra = 0.20;'
-        + ' float f0 = mix(0.04, 0.09, isGlass);'
+        + ' float ra = clamp(mix(0.84 - gloss * 0.68, 0.06, isGlass), 0.06, 0.88);'
+        + ' if (isPaint > 0.5) ra = 0.14;'
+        + ' if (isMetal > 0.5) ra = 0.18;'
+        + ' float f0 = mix(0.04, 0.095, isGlass);'
         + ' vec3 k = karte(vP, 0.0);'
         + ' float so = k.r * ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
+        + ' if (so > 0.001 && w < 220.0) so *= 1.0 - fernSchatten(vP, N) * 0.82;'
         + ' float nl = max(dot(N, SONNE), 0.0), nv = max(dot(N, V), 0.03);'
         + ' float ob = 0.5 + 0.5 * N.y;'
         + ' vec3 diffCol = al * (1.0 - 0.82 * isMetal) * (1.0 - 0.65 * isGlass);'
         + ' vec3 di = diffCol * ao * (sonF * (nl * so) + himF * ((0.40 + 0.60 * ob) * k.g) + vec3(0.045, 0.042, 0.036) * (1.0 - ob));'
         + ' float F = fres(f0, nv, ra);'
         + ' vec3 Q = reflect(-V, N);'
-        + ' vec3 skyR = mix(horF * 0.95, himF * 1.35, clamp(Q.y * 1.65 + 0.12, 0.0, 1.0));'
+        + ' vec3 skyR = vkEnv(Q, ra);'
         + ' vec3 reflTint = mix(vec3(1.0), al * 0.75 + vec3(0.25), isMetal);'
-        + ' vec3 sp = skyR * reflTint * (F * (1.0 + isGlass * 1.35 + isPaint * 0.55) * k.g * ao * (1.0 - 0.35 * ra));'
+        + ' vec3 sp = skyR * reflTint * (F * (1.0 + isGlass * 1.45 + isPaint * 0.78) * k.g * ao * (1.0 - 0.30 * ra));'
         + ' if (nl * so > 0.001) {'
         + '  vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0);'
         + '  sp += sonF * reflTint * (3.14159 * nl * so * min(ggx(nh, ra) * sicht(nl, nv, ra), 42.0) * fres(mix(f0, 0.68, isMetal), max(dot(H, V), 0.0), 0.0));'
-        + '  if (isPaint > 0.5) sp += sonF * (0.55 * nl * so * pow(nh, 110.0) * fres(0.04, nv, 0.05));'
+        + '  if (isPaint > 0.5) sp += sonF * (0.68 * nl * so * pow(nh, 128.0) * fres(0.045, nv, 0.04));'
         + ' }'
         + ' vec3 em = vec3(0.0);'
         + ' if (pt >= 3.5 && pt < 4.5) em = vec3(1.0, 0.92, 0.76) * (0.45 + 3.4 * night);'
@@ -2474,18 +2755,15 @@
       const nebelExpr = typeof vfNebelF === 'function' ? vfNebelF() : 'clamp((vView.w - 260.0) / 1400.0, 0.0, 1.0)';
       const nebelExprV = nebelExpr.replace(/\bvd\b/g, 'vView.w');
       fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt; varying vec4 vView; varying float vsd;'
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec4 vMt; varying vec4 vState; varying vec4 vView; varying float vsd;'
         + 'uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
-        + 'uniform vec3 uPaint; uniform vec3 uAccent; uniform vec4 uState;'
         + bayerGlsl
         + 'void main(){'
-        + ' float fade = uState.w; if (fade < 0.995 && vkBayer4(gl_FragCoord.xy) > fade) discard;'
+        + ' float fade = vState.w; if (fade < 0.995 && vkBayer4(gl_FragCoord.xy) > fade) discard;'
         + ' vec3 N = normalize(vN); vec3 V = normalize(vView.xyz); vec3 L = normalize(uSunDir); vec3 H = normalize(L + V);'
         + ' float gloss = clamp(vMt.x, 0.0, 1.0); float ao = clamp(vMt.y, 0.32, 1.0); float pt = vMt.z;'
-        + ' float brake = uState.x; float haz = uState.y; float night = uState.z;'
+        + ' float brake = vState.x; float haz = vState.y; float night = vState.z;'
         + ' vec3 baseC = vC;'
-        + ' if (pt > 0.5 && pt < 1.5) baseC = vC * uPaint;'
-        + ' else if (pt >= 1.5 && pt < 2.5) baseC = vC * uAccent;'
         + ' float isPaint = step(0.5, pt) * step(pt, 2.5);'
         + ' float isGlass = step(2.5, pt) * step(pt, 3.5);'
         + ' float isMetal = step(6.5, pt);'
@@ -2505,24 +2783,38 @@
         + ' gl_FragColor = vec4(mix(col, mix(nebel, dunst, vsd * vsd), f), 1.0); }';
     }
 
-    gl.attachShader(p, vfVkCompileShader(gl, gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, vfVkCompileShader(gl, gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'Verkehr-Car-Shader');
+    const vsObj = vfVkCompileShader(gl, gl.VERTEX_SHADER, vs);
+    const fsObj = vfVkCompileShader(gl, gl.FRAGMENT_SHADER, fs);
+    try {
+      gl.attachShader(p, vsObj);
+      gl.attachShader(p, fsObj);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'Verkehr-Car-Shader');
+    } finally {
+      if (vsObj) gl.deleteShader(vsObj);
+      if (fsObj) gl.deleteShader(fsObj);
+    }
     if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
 
     const u = vfVkCollectUniforms(gl, p, [
-      'm', 'uModel', 'uWheel', 'uPaint', 'uAccent', 'uState', 'auge', 'aug',
+      'm', 'uModel', 'uWheel', 'uPaint', 'uAccent', 'uState', 'uNight', 'auge', 'aug',
       'nebel', 'dunst', 'sonne', 'uSunDir', 'sbTx', 'sbB', 'sbF', 'sbAn',
+      'umwU', 'umwAn', 'umwHdr', 'sch2', 'schM2', 'schatt2', 'schK2',
       'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
     ]);
     return {
-      p, u, u3: useU3,
+      p, u, u3: useU3, instanced: !!instanced,
       u3S: useU3 && typeof vfU3Stufe === 'function' ? vfU3Stufe() : 0,
       ap: gl.getAttribLocation(p, 'p'),
       an: gl.getAttribLocation(p, 'n'),
       ac: gl.getAttribLocation(p, 'c'),
       amt: gl.getAttribLocation(p, 'mt'),
+      aiM0: instanced ? gl.getAttribLocation(p, 'iM0') : -1,
+      aiM1: instanced ? gl.getAttribLocation(p, 'iM1') : -1,
+      aiM2: instanced ? gl.getAttribLocation(p, 'iM2') : -1,
+      aiPos: instanced ? gl.getAttribLocation(p, 'iPos') : -1,
+      aiPaint: instanced ? gl.getAttribLocation(p, 'iPaint') : -1,
+      aiAcc: instanced ? gl.getAttribLocation(p, 'iAcc') : -1,
       pv: new Float32Array(16),
       model: new Float32Array(16),
     };
@@ -2544,10 +2836,17 @@
       + ' float a = (soft * 0.58 + core * 0.36) * mix(0.68, 0.30, uNight) * vUvf.z;'
       + ' if (a < 0.01) discard;'
       + ' gl_FragColor = vec4(0.0, 0.0, 0.0, a); }';
-    gl.attachShader(p, vfVkCompileShader(gl, gl.VERTEX_SHADER, vs));
-    gl.attachShader(p, vfVkCompileShader(gl, gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'Verkehr-Shadow-Shader');
+    const vsObj = vfVkCompileShader(gl, gl.VERTEX_SHADER, vs);
+    const fsObj = vfVkCompileShader(gl, gl.FRAGMENT_SHADER, fs);
+    try {
+      gl.attachShader(p, vsObj);
+      gl.attachShader(p, fsObj);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'Verkehr-Shadow-Shader');
+    } finally {
+      if (vsObj) gl.deleteShader(vsObj);
+      if (fsObj) gl.deleteShader(fsObj);
+    }
     if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
     const u = vfVkCollectUniforms(gl, p, ['m', 'uNight']);
     return {
@@ -2559,22 +2858,48 @@
   }
 
   function vfVkGpuInit(gl) {
-    const carProg = vfVkCarProgBauen(gl);
-    const shProg = vfVkShadowProgBauen(gl);
+    const instExt = vfVkInstExt(gl);
+    let useInst = !!instExt;
     const vbos = [];
+    const ibos = [];
+    const instVbos = [];
     const vaoOwners = [];
     const vertCounts = [];
+    const indexCounts = [];
     const wheelRs = [];
 
     for (let k = 0; k < VF_VERKEHR_KLASSEN.length; k++) {
       const mesh = vfVerkehrMeshBauen(k);
+      if (!mesh.indices) useInst = false;
       const vbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
       gl.bufferData(gl.ARRAY_BUFFER, mesh.verts, gl.STATIC_DRAW);
       vbos.push(vbo);
+      let ibo = null;
+      if (mesh.indices) {
+        ibo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
+      }
+      ibos.push(ibo);
       vaoOwners.push({});
       vertCounts.push(mesh.vertCount);
+      indexCounts.push(mesh.indexCount);
       wheelRs.push(mesh.wheelR);
+    }
+
+    const carProg = vfVkCarProgBauen(gl, useInst);
+    const shProg = vfVkShadowProgBauen(gl);
+
+    const maxInstCap = 64;
+    const instData = useInst ? new Float32Array(maxInstCap * VF_VERKEHR_INST_FLOATS) : null;
+    if (useInst) {
+      for (let k = 0; k < VF_VERKEHR_KLASSEN.length; k++) {
+        const iv = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, iv);
+        gl.bufferData(gl.ARRAY_BUFFER, instData.byteLength, gl.DYNAMIC_DRAW);
+        instVbos.push(iv);
+      }
     }
 
     const shMaxVerts = 64 * 6;
@@ -2583,16 +2908,24 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, shVbo);
     gl.bufferData(gl.ARRAY_BUFFER, shData.byteLength, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
 
     return {
       gl,
       u3: carProg.u3,
       u3S: carProg.u3S,
+      instExt: useInst ? instExt : null,
+      instanced: useInst,
       carProg,
       shProg,
       vbos,
+      ibos,
+      instVbos,
+      instData,
+      maxInstCap,
       vaoOwners,
       vertCounts,
+      indexCounts,
       wheelRs,
       shVbo,
       shData,
@@ -2656,6 +2989,7 @@
 
   function vfVerkehrMalen(gl, pv, auge, nachtF) {
     if (!gl || !pv || !vfVerkehrSt.activeList.length) return;
+    if (typeof VF !== 'undefined' && VF && VF.umwPass) return;
     if (gl.isContextLost && gl.isContextLost()) return;
 
     const wantU3 = vfVkU3Aktiv(gl);
@@ -2728,14 +3062,12 @@
 
     const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
 
-    // 2. Alle Bodenschatten in 1 Drawcall zeichnen (vor den Karosserien, Depth-Write aus)
+    // 2. Alle Bodenschatten in 1 Drawcall zeichnen (vor den Karosserien, Depth-Write aus, Alpha-Kanal geschuetzt!)
     if (shFloats > 0 && G.shProg) {
       const SP = G.shProg, su = SP.u;
-      const wasBlend = gl.isEnabled(gl.BLEND);
-      const wasCull = gl.isEnabled(gl.CULL_FACE);
-      if (!wasBlend) gl.enable(gl.BLEND);
-      if (wasCull) gl.disable(gl.CULL_FACE);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.BLEND);
+      gl.disable(gl.CULL_FACE);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
       gl.depthMask(false);
 
       gl.useProgram(SP.p);
@@ -2764,20 +3096,32 @@
       }
 
       gl.depthMask(true);
-      if (wasCull) gl.enable(gl.CULL_FACE);
-      if (!wasBlend) gl.disable(gl.BLEND);
+      gl.disable(gl.BLEND);
     }
 
-    // 3. Sichtbare 3D-Fahrzeuge klassenweise gebatched zeichnen (Ultra U3 HDR / PBR Fallback)
+    // 3. Sichtbare 3D-Fahrzeuge klassenweise per Hardware-Instancing (max. 6 Drawcalls!) + sauberem Fallback
     const CP = G.carProg, cu = CP.u;
     gl.useProgram(CP.p);
     for (let i = 0; i < 16; i++) CP.pv[i] = pv[i];
     if (cu.m) gl.uniformMatrix4fv(cu.m, false, CP.pv);
+    if (cu.uNight) gl.uniform1f(cu.uNight, night);
 
+    let boundUmwVk = false;
     if (CP.u3) {
       if (cu.auge && auge) gl.uniform3f(cu.auge, auge[0], auge[1], auge[2]);
       if (typeof vfU3LichtSetzen === 'function') vfU3LichtSetzen(gl, cu);
       if (typeof vfU3KarteBinden === 'function') vfU3KarteBinden(gl, cu, 1);
+      if (typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, cu, 8);
+      if (cu.umwU) {
+        const umw = (typeof VF !== 'undefined' && VF && VF.umw && VF.umw.fertig && !VF.umwPass)
+          ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
+        if (cu.umwAn) gl.uniform1f(cu.umwAn, umw ? 1 : 0);
+        if (cu.umwHdr) gl.uniform1f(cu.umwHdr, (umw && VF.umw.hdr) ? 1 : 0);
+        gl.activeTexture(gl.TEXTURE5);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, umw);
+        if (cu._umwU !== 5) { gl.uniform1i(cu.umwU, 5); cu._umwU = 5; }
+        boundUmwVk = true;
+      }
       gl.activeTexture(gl.TEXTURE0);
     } else {
       const sunDir = (typeof vfSonne === 'function' ? vfSonne() : null) || [0.46, 0.76, 0.45];
@@ -2789,72 +3133,154 @@
       if (cu.dunst && typeof vfTzSetzen !== 'function') gl.uniform3f(cu.dunst, 0.84, 0.82, 0.76);
     }
 
-    const wasCullC = gl.isEnabled(gl.CULL_FACE);
-    if (!wasCullC) gl.enable(gl.CULL_FACE);
+    gl.enable(gl.CULL_FACE);
+    gl.cullFace(gl.BACK);
 
     const strideBytes = VF_VERKEHR_STRIDE * 4;
+    const instStrideBytes = VF_VERKEHR_INST_FLOATS * 4;
     const pid = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(CP.p) : 0;
     const hazardPulse = (Math.floor((vfVerkehrSt.lastClockMs || Date.now()) / 250) & 1) ? 1.0 : 0.0;
-    const M = CP.model;
 
-    for (let k = 0; k < 6; k++) {
-      const list = buckets[k];
-      if (!list.length) continue;
-      const vCount = G.vertCounts[k];
-      const wheelR = G.wheelRs[k];
+    if (G.instanced && G.instExt && CP.instanced) {
+      const instExt = G.instExt;
+      const instBuf = G.instData;
+      const maxInst = G.maxInstCap;
+      for (let k = 0; k < 6; k++) {
+        const list = buckets[k];
+        if (!list.length) continue;
+        const nDraw = Math.min(list.length, maxInst);
+        const idxCount = G.indexCounts[k];
+        const wheelR = G.wheelRs[k];
 
-      if (gl2 && typeof vfGl2VaoHolen === 'function') {
-        vfGl2VaoHolen(gl, G.vaoOwners[k], pid, () => {
+        let ptr = 0;
+        for (let i = 0; i < nDraw; i++) {
+          const car = list[i];
+          const slot = car.slot;
+          const b = vfVkCarBasis(car);
+          const haz = (car.crashT > 0 || car.shoved || car.fadePhase === 1) ? hazardPulse : 0.0;
+          // iM0: (lx*sc, ly*sc, lz*sc, cos(wheel))
+          instBuf[ptr++] = b.lx * sc; instBuf[ptr++] = b.ly * sc; instBuf[ptr++] = b.lz * sc; instBuf[ptr++] = Math.cos(car.wheelAngle);
+          // iM1: (ux*sc, uy*sc, uz*sc, sin(wheel))
+          instBuf[ptr++] = b.ux * sc; instBuf[ptr++] = b.uy * sc; instBuf[ptr++] = b.uz * sc; instBuf[ptr++] = Math.sin(car.wheelAngle);
+          // iM2: (fx*sc, fy*sc, fz*sc, wheelR)
+          instBuf[ptr++] = b.fx * sc; instBuf[ptr++] = b.fy * sc; instBuf[ptr++] = b.fz * sc; instBuf[ptr++] = wheelR;
+          // iPos: (xW, yW, zW, fade)
+          instBuf[ptr++] = car.xM * sc; instBuf[ptr++] = car.yM * sc; instBuf[ptr++] = car.zM * sc; instBuf[ptr++] = car.fade;
+          // iPaint: (r, g, b, brakeLight)
+          instBuf[ptr++] = slot.paint[0]; instBuf[ptr++] = slot.paint[1]; instBuf[ptr++] = slot.paint[2]; instBuf[ptr++] = car.brakeLight;
+          // iAcc: (r, g, b, hazard)
+          instBuf[ptr++] = slot.accent[0]; instBuf[ptr++] = slot.accent[1]; instBuf[ptr++] = slot.accent[2]; instBuf[ptr++] = haz;
+        }
+
+        const instVbo = G.instVbos[k];
+        if (gl2 && typeof vfGl2VaoHolen === 'function') {
+          vfGl2VaoHolen(gl, G.vaoOwners[k], pid, () => {
+            gl.bindBuffer(gl.ARRAY_BUFFER, G.vbos[k]);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ibos[k]);
+            if (CP.ap >= 0)  { gl.enableVertexAttribArray(CP.ap);  gl.vertexAttribPointer(CP.ap,  3, gl.FLOAT, false, strideBytes, 0);  instExt.divisor(CP.ap, 0); }
+            if (CP.an >= 0)  { gl.enableVertexAttribArray(CP.an);  gl.vertexAttribPointer(CP.an,  3, gl.FLOAT, false, strideBytes, 12); instExt.divisor(CP.an, 0); }
+            if (CP.ac >= 0)  { gl.enableVertexAttribArray(CP.ac);  gl.vertexAttribPointer(CP.ac,  3, gl.FLOAT, false, strideBytes, 24); instExt.divisor(CP.ac, 0); }
+            if (CP.amt >= 0) { gl.enableVertexAttribArray(CP.amt); gl.vertexAttribPointer(CP.amt, 4, gl.FLOAT, false, strideBytes, 36); instExt.divisor(CP.amt, 0); }
+            gl.bindBuffer(gl.ARRAY_BUFFER, instVbo);
+            if (CP.aiM0 >= 0)    { gl.enableVertexAttribArray(CP.aiM0);    gl.vertexAttribPointer(CP.aiM0,    4, gl.FLOAT, false, instStrideBytes, 0);  instExt.divisor(CP.aiM0, 1); }
+            if (CP.aiM1 >= 0)    { gl.enableVertexAttribArray(CP.aiM1);    gl.vertexAttribPointer(CP.aiM1,    4, gl.FLOAT, false, instStrideBytes, 16); instExt.divisor(CP.aiM1, 1); }
+            if (CP.aiM2 >= 0)    { gl.enableVertexAttribArray(CP.aiM2);    gl.vertexAttribPointer(CP.aiM2,    4, gl.FLOAT, false, instStrideBytes, 32); instExt.divisor(CP.aiM2, 1); }
+            if (CP.aiPos >= 0)   { gl.enableVertexAttribArray(CP.aiPos);   gl.vertexAttribPointer(CP.aiPos,   4, gl.FLOAT, false, instStrideBytes, 48); instExt.divisor(CP.aiPos, 1); }
+            if (CP.aiPaint >= 0) { gl.enableVertexAttribArray(CP.aiPaint); gl.vertexAttribPointer(CP.aiPaint, 4, gl.FLOAT, false, instStrideBytes, 64); instExt.divisor(CP.aiPaint, 1); }
+            if (CP.aiAcc >= 0)   { gl.enableVertexAttribArray(CP.aiAcc);   gl.vertexAttribPointer(CP.aiAcc,   4, gl.FLOAT, false, instStrideBytes, 80); instExt.divisor(CP.aiAcc, 1); }
+          });
+          gl.bindBuffer(gl.ARRAY_BUFFER, instVbo);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, instBuf.subarray(0, ptr));
+          instExt.draw(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, 0, nDraw);
+        } else {
           gl.bindBuffer(gl.ARRAY_BUFFER, G.vbos[k]);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.ibos[k]);
           if (CP.ap >= 0)  { gl.enableVertexAttribArray(CP.ap);  gl.vertexAttribPointer(CP.ap,  3, gl.FLOAT, false, strideBytes, 0); }
           if (CP.an >= 0)  { gl.enableVertexAttribArray(CP.an);  gl.vertexAttribPointer(CP.an,  3, gl.FLOAT, false, strideBytes, 12); }
           if (CP.ac >= 0)  { gl.enableVertexAttribArray(CP.ac);  gl.vertexAttribPointer(CP.ac,  3, gl.FLOAT, false, strideBytes, 24); }
           if (CP.amt >= 0) { gl.enableVertexAttribArray(CP.amt); gl.vertexAttribPointer(CP.amt, 4, gl.FLOAT, false, strideBytes, 36); }
-        });
-      } else {
-        gl.bindBuffer(gl.ARRAY_BUFFER, G.vbos[k]);
-        if (CP.ap >= 0)  { gl.enableVertexAttribArray(CP.ap);  gl.vertexAttribPointer(CP.ap,  3, gl.FLOAT, false, strideBytes, 0); }
-        if (CP.an >= 0)  { gl.enableVertexAttribArray(CP.an);  gl.vertexAttribPointer(CP.an,  3, gl.FLOAT, false, strideBytes, 12); }
-        if (CP.ac >= 0)  { gl.enableVertexAttribArray(CP.ac);  gl.vertexAttribPointer(CP.ac,  3, gl.FLOAT, false, strideBytes, 24); }
-        if (CP.amt >= 0) { gl.enableVertexAttribArray(CP.amt); gl.vertexAttribPointer(CP.amt, 4, gl.FLOAT, false, strideBytes, 36); }
+          gl.bindBuffer(gl.ARRAY_BUFFER, instVbo);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, instBuf.subarray(0, ptr));
+          if (CP.aiM0 >= 0)    { gl.enableVertexAttribArray(CP.aiM0);    gl.vertexAttribPointer(CP.aiM0,    4, gl.FLOAT, false, instStrideBytes, 0);  instExt.divisor(CP.aiM0, 1); }
+          if (CP.aiM1 >= 0)    { gl.enableVertexAttribArray(CP.aiM1);    gl.vertexAttribPointer(CP.aiM1,    4, gl.FLOAT, false, instStrideBytes, 16); instExt.divisor(CP.aiM1, 1); }
+          if (CP.aiM2 >= 0)    { gl.enableVertexAttribArray(CP.aiM2);    gl.vertexAttribPointer(CP.aiM2,    4, gl.FLOAT, false, instStrideBytes, 32); instExt.divisor(CP.aiM2, 1); }
+          if (CP.aiPos >= 0)   { gl.enableVertexAttribArray(CP.aiPos);   gl.vertexAttribPointer(CP.aiPos,   4, gl.FLOAT, false, instStrideBytes, 48); instExt.divisor(CP.aiPos, 1); }
+          if (CP.aiPaint >= 0) { gl.enableVertexAttribArray(CP.aiPaint); gl.vertexAttribPointer(CP.aiPaint, 4, gl.FLOAT, false, instStrideBytes, 64); instExt.divisor(CP.aiPaint, 1); }
+          if (CP.aiAcc >= 0)   { gl.enableVertexAttribArray(CP.aiAcc);   gl.vertexAttribPointer(CP.aiAcc,   4, gl.FLOAT, false, instStrideBytes, 80); instExt.divisor(CP.aiAcc, 1); }
+          instExt.draw(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, 0, nDraw);
+          if (CP.aiM0 >= 0)    { instExt.divisor(CP.aiM0, 0);    gl.disableVertexAttribArray(CP.aiM0); }
+          if (CP.aiM1 >= 0)    { instExt.divisor(CP.aiM1, 0);    gl.disableVertexAttribArray(CP.aiM1); }
+          if (CP.aiM2 >= 0)    { instExt.divisor(CP.aiM2, 0);    gl.disableVertexAttribArray(CP.aiM2); }
+          if (CP.aiPos >= 0)   { instExt.divisor(CP.aiPos, 0);   gl.disableVertexAttribArray(CP.aiPos); }
+          if (CP.aiPaint >= 0) { instExt.divisor(CP.aiPaint, 0); gl.disableVertexAttribArray(CP.aiPaint); }
+          if (CP.aiAcc >= 0)   { instExt.divisor(CP.aiAcc, 0);   gl.disableVertexAttribArray(CP.aiAcc); }
+          if (CP.ap >= 0)  gl.disableVertexAttribArray(CP.ap);
+          if (CP.an >= 0)  gl.disableVertexAttribArray(CP.an);
+          if (CP.ac >= 0)  gl.disableVertexAttribArray(CP.ac);
+          if (CP.amt >= 0) gl.disableVertexAttribArray(CP.amt);
+        }
       }
+    } else {
+      // Sauberer Fallback ohne Hardware-Instancing (nutzt indexierte IBOs falls vorhanden)
+      const M = CP.model;
+      for (let k = 0; k < 6; k++) {
+        const list = buckets[k];
+        if (!list.length) continue;
+        const ibo = G.ibos[k];
+        const drawCount = ibo ? G.indexCounts[k] : G.vertCounts[k];
+        const wheelR = G.wheelRs[k];
 
-      for (let i = 0; i < list.length; i++) {
-        const car = list[i];
-        const slot = car.slot;
-        const b = vfVkCarBasis(car);
+        if (gl2 && typeof vfGl2VaoHolen === 'function') {
+          vfGl2VaoHolen(gl, G.vaoOwners[k], pid, () => {
+            gl.bindBuffer(gl.ARRAY_BUFFER, G.vbos[k]);
+            if (ibo) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+            if (CP.ap >= 0)  { gl.enableVertexAttribArray(CP.ap);  gl.vertexAttribPointer(CP.ap,  3, gl.FLOAT, false, strideBytes, 0); }
+            if (CP.an >= 0)  { gl.enableVertexAttribArray(CP.an);  gl.vertexAttribPointer(CP.an,  3, gl.FLOAT, false, strideBytes, 12); }
+            if (CP.ac >= 0)  { gl.enableVertexAttribArray(CP.ac);  gl.vertexAttribPointer(CP.ac,  3, gl.FLOAT, false, strideBytes, 24); }
+            if (CP.amt >= 0) { gl.enableVertexAttribArray(CP.amt); gl.vertexAttribPointer(CP.amt, 4, gl.FLOAT, false, strideBytes, 36); }
+          });
+        } else {
+          gl.bindBuffer(gl.ARRAY_BUFFER, G.vbos[k]);
+          if (ibo) gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          if (CP.ap >= 0)  { gl.enableVertexAttribArray(CP.ap);  gl.vertexAttribPointer(CP.ap,  3, gl.FLOAT, false, strideBytes, 0); }
+          if (CP.an >= 0)  { gl.enableVertexAttribArray(CP.an);  gl.vertexAttribPointer(CP.an,  3, gl.FLOAT, false, strideBytes, 12); }
+          if (CP.ac >= 0)  { gl.enableVertexAttribArray(CP.ac);  gl.vertexAttribPointer(CP.ac,  3, gl.FLOAT, false, strideBytes, 24); }
+          if (CP.amt >= 0) { gl.enableVertexAttribArray(CP.amt); gl.vertexAttribPointer(CP.amt, 4, gl.FLOAT, false, strideBytes, 36); }
+        }
 
-        // 4x4 Weltmatrix (Column-Major): skaliert lokale Meter auf Welt-Einheiten
-        M[0]  = b.lx * sc; M[1]  = b.ly * sc; M[2]  = b.lz * sc; M[3]  = 0;
-        M[4]  = b.ux * sc; M[5]  = b.uy * sc; M[6]  = b.uz * sc; M[7]  = 0;
-        M[8]  = b.fx * sc; M[9]  = b.fy * sc; M[10] = b.fz * sc; M[11] = 0;
-        M[12] = car.xM * sc; M[13] = car.yM * sc; M[14] = car.zM * sc; M[15] = 1;
+        for (let i = 0; i < list.length; i++) {
+          const car = list[i];
+          const slot = car.slot;
+          const b = vfVkCarBasis(car);
+          M[0]  = b.lx * sc; M[1]  = b.ly * sc; M[2]  = b.lz * sc; M[3]  = 0;
+          M[4]  = b.ux * sc; M[5]  = b.uy * sc; M[6]  = b.uz * sc; M[7]  = 0;
+          M[8]  = b.fx * sc; M[9]  = b.fy * sc; M[10] = b.fz * sc; M[11] = 0;
+          M[12] = car.xM * sc; M[13] = car.yM * sc; M[14] = car.zM * sc; M[15] = 1;
 
-        if (cu.uModel) gl.uniformMatrix4fv(cu.uModel, false, M);
-        if (cu.uPaint) gl.uniform3f(cu.uPaint, slot.paint[0], slot.paint[1], slot.paint[2]);
-        if (cu.uAccent) gl.uniform3f(cu.uAccent, slot.accent[0], slot.accent[1], slot.accent[2]);
-        if (cu.uWheel) gl.uniform4f(cu.uWheel, Math.cos(car.wheelAngle), Math.sin(car.wheelAngle), wheelR, 0);
-        const haz = (car.crashT > 0 || car.shoved || car.fadePhase === 1) ? hazardPulse : 0.0;
-        if (cu.uState) gl.uniform4f(cu.uState, car.brakeLight, haz, night, car.fade);
+          if (cu.uModel) gl.uniformMatrix4fv(cu.uModel, false, M);
+          if (cu.uPaint) gl.uniform3f(cu.uPaint, slot.paint[0], slot.paint[1], slot.paint[2]);
+          if (cu.uAccent) gl.uniform3f(cu.uAccent, slot.accent[0], slot.accent[1], slot.accent[2]);
+          if (cu.uWheel) gl.uniform4f(cu.uWheel, Math.cos(car.wheelAngle), Math.sin(car.wheelAngle), wheelR, 0);
+          const haz = (car.crashT > 0 || car.shoved || car.fadePhase === 1) ? hazardPulse : 0.0;
+          if (cu.uState) gl.uniform4f(cu.uState, car.brakeLight, haz, night, car.fade);
 
-        gl.drawArrays(gl.TRIANGLES, 0, vCount);
-      }
+          if (ibo) gl.drawElements(gl.TRIANGLES, drawCount, gl.UNSIGNED_SHORT, 0);
+          else gl.drawArrays(gl.TRIANGLES, 0, drawCount);
+        }
 
-      if (!gl2) {
-        if (CP.ap >= 0) gl.disableVertexAttribArray(CP.ap);
-        if (CP.an >= 0) gl.disableVertexAttribArray(CP.an);
-        if (CP.ac >= 0) gl.disableVertexAttribArray(CP.ac);
-        if (CP.amt >= 0) gl.disableVertexAttribArray(CP.amt);
+        if (!gl2) {
+          if (CP.ap >= 0) gl.disableVertexAttribArray(CP.ap);
+          if (CP.an >= 0) gl.disableVertexAttribArray(CP.an);
+          if (CP.ac >= 0) gl.disableVertexAttribArray(CP.ac);
+          if (CP.amt >= 0) gl.disableVertexAttribArray(CP.amt);
+        }
       }
     }
 
     if (gl2 && typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
-    if (!wasCullC) gl.disable(gl.CULL_FACE);
-    if (CP.u3) {
-      gl.activeTexture(gl.TEXTURE1);
-      gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.activeTexture(gl.TEXTURE0);
-    }
+    gl.disable(gl.CULL_FACE);
+    if (boundUmwVk) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null); }
+    gl.activeTexture(gl.TEXTURE0);
   }
 
   function vfVerkehrWeg(gl) {
@@ -2872,10 +3298,37 @@
             if (G.vbos[i]) ctx.deleteBuffer(G.vbos[i]);
           }
         }
+        if (G.ibos) {
+          for (let i = 0; i < G.ibos.length; i++) {
+            if (G.ibos[i]) ctx.deleteBuffer(G.ibos[i]);
+          }
+        }
+        if (G.instVbos) {
+          for (let i = 0; i < G.instVbos.length; i++) {
+            if (G.instVbos[i]) ctx.deleteBuffer(G.instVbos[i]);
+          }
+        }
         if (G.shVbo) ctx.deleteBuffer(G.shVbo);
         if (G.carProg && G.carProg.p) ctx.deleteProgram(G.carProg.p);
         if (G.shProg && G.shProg.p) ctx.deleteProgram(G.shProg.p);
       } catch (e) { /* Kontext evtl. verloren */ }
     }
     vfVerkehrSt.gpu = null;
+  }
+
+  // Gibt beim Verlassen alle CPU- & GPU-Verkehrscaches (meshCache, lanes, slots) fuer vfSpeicherFreigeben() frei
+  function vfVerkehrCacheFreigeben(gl) {
+    vfVerkehrWeg(gl);
+    vfVerkehrSt.lanes.length = 0;
+    vfVerkehrSt.slots.length = 0;
+    vfVerkehrSt.activeMap.clear();
+    vfVerkehrSt.activeList.length = 0;
+    vfVerkehrSt.minimapBuf.length = 0;
+    vfVerkehrSt.ghostVel.clear();
+    vfVerkehrSt.lastPlayerM = null;
+    vfVerkehrSt.clearBubble = null;
+    vfVerkehrSt.init = false;
+    vfVerkehrSt.lastTick = -1;
+    vfVerkehrSt.fallbackAccumMs = 0;
+    for (let i = 0; i < vfVerkehrSt.meshCache.length; i++) vfVerkehrSt.meshCache[i] = null;
   }

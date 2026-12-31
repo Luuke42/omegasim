@@ -4926,15 +4926,32 @@
       bremse = pedalRawBrake;
     }
     try { gas = gasKennlinie(gas, physEngine.config.throttleGamma); bremse = gasKennlinie(bremse, physEngine.config.brakeGamma); } catch (e) { /* roh */ }
-    const surf = (R && R.lastMix) || VF_RALLYE_SURFACES[1];
+    let surf = (R && R.lastMix) || VF_RALLYE_SURFACES[1];
+    const istOwR = !R && typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwBoden === 'function';
+    let owMuMul = 1;
+    if (istOwR) {
+      const ob = vfOwBoden(VF.x, VF.y, VF.owLastYM);
+      const mId = ob ? (ob.mat | 0) : 10;
+      const baseSurf = (mId >= 9) ? VF_RALLYE_SURFACES[0] : ((mId === 1 || mId === 5 || mId === 7) ? VF_RALLYE_SURFACES[2] : VF_RALLYE_SURFACES[1]);
+      surf = Object.assign({}, baseSurf, {
+        drag: ob && ob.drag > 0 ? Math.max(baseSurf.drag, ob.drag) : baseSurf.drag,
+      });
+      owMuMul = ob && ob.grip > 0 ? Math.max(0.45, Math.min(1.06, ob.grip)) : 1;
+    }
     const altGang = z.gear | 0;
     const altRev = !!z.rev;
-    // v2.0.15: Boden unter jedem Rad im selben festen Teilschritt wie die Physik (bisher Hangabtrieb, Kuppe und Boeschung je Bild)
+    // v2.0.15 / v2.1.61: Boden unter jedem Rad (Etappe oder Costa Corsa Open World)
     let boden = null;
     if (R && R.pts && R.pts.length > 4) {
       if (!z.bo) { z.bo = vfRallyeBodenNeu(R.idx); z.fw = null; }
       if (z.fw && Math.hypot(VF.x - z.bo.x, VF.y - z.bo.y) > 2.5) { z.bo.i.fill((vfRallyeProj(R, VF.x, VF.y) || R).idx || 0); z.fw = null; }   // versetzt: neu aufsetzen
       boden = vfRallyeBodenRaeder(R, VF.x, VF.y, VF.h, spec, z.bo);
+    } else if (istOwR && typeof vfHzSpieler === 'function') {
+      const hzOw = vfHzSpieler();
+      if (hzOw) {
+        const spP = Math.sin(hzOw.p || 0), srR = Math.sin(hzOw.r || 0);
+        boden = { gx: -9.81 * spP, gy: -9.81 * srR, g: 9.81 };
+      }
     }
     const autoShift = typeof vfSchaltungAuto === 'function' ? vfSchaltungAuto() : true;
     const autoBrakeRev = !(physEngine && physEngine.config && physEngine.config.autoBrakeReverse === false);
@@ -4943,8 +4960,8 @@
       lenk, gas, bremse, hand: !!VF.handbremse, autoShift,
       autoBrakeReverse: autoBrakeRev,
       autoBrakeReverseMs: autoBrakeRevMs,
-      mu: (physEngine && physEngine.config && physEngine.config.gripScale) || 1,
-      regen: R ? R.regen : 0,
+      mu: ((physEngine && physEngine.config && physEngine.config.gripScale) || 1) * owMuMul,
+      regen: R ? R.regen : (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0),
       kompG: VF.kompG || 1,
       abseits: !!VF.abseits,
       boden,
@@ -4990,6 +5007,7 @@
     VF.dyn.slide = z.slide || 0;
     const wDisplay = 0.5 * (Math.abs(z.wV) + Math.abs(z.wH));
     VF.raddreh = ((VF.raddreh || 0) + wDisplay * mEcht * sdt / (0.335 * VF_EINHEITEN_JE_M)) % (Math.PI * 2);
+    if (istOwR && typeof vfRauchSchritt === 'function') vfRauchSchritt(sdt, sp, false);
   }
 
   function vfRallyePhysikAusgabe(ps, steer, rawThrottle, rawBrake, headlightsOn) {

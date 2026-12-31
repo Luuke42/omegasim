@@ -577,8 +577,9 @@
     // 1b. Costa Corsa 4x4 km Open World (60d8-openworld.js: 12 Untergruende, Bruecken-Decks, MX-Bowl, Sandduenen & Alpenpass!)
     if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwBoden === 'function') {
       const sOw = (typeof VF_OW_MASSSTAB === 'number' && VF_OW_MASSSTAB > 0) ? VF_OW_MASSSTAB : s;
-      const bC = vfOwBoden(x, y);
-      const refY = bC ? bC.zM : undefined;
+      const bC = vfOwBoden(x, y, VF.owLastYM);
+      const refY = bC ? bC.zM : VF.owLastYM;
+      if (typeof refY === 'number') VF.owLastYM = refY;
       const bF = vfOwBoden(x + fx * wbHalf, y + fz * wbHalf, refY);
       const bR = vfOwBoden(x - fx * wbHalf, y - fz * wbHalf, refY);
       const bRight = vfOwBoden(x + rx * 0.55 * s, y + rz * 0.55 * s, refY);
@@ -637,7 +638,7 @@
   // Offroad-Stollenreifen-Griffkurve vs. Strassenreifen (inkl. echtem Sand-Surfen & Loam-Carve!)
   function vfMotoBelagGriff(info, P, regen, e, gasIn, leanBack, leanFwd) {
     const isMx = !!(P && P.offroad);
-    let muBoden = (e && e.config && e.config.gripScale) || 1.0;
+    let muBoden = (info && info.source === 'ow') ? 1.0 : ((e && e.config && e.config.gripScale) || 1.0);
     let extraDrag = 0;
     let sandSurf = 0;
     let sandBog = 0;

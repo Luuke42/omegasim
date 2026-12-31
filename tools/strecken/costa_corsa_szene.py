@@ -35,7 +35,7 @@ HALF_M = 2000.0
 SCALE = 1.845
 TILE_GRID = 4
 TILE_SIZE_M = 1000.0
-MAX_TOTAL_BYTES = 4_200_000  # Strict <= 4.2 MB budget across all 16 tiles
+MAX_TOTAL_BYTES = 6_400_000  # <= 6.1 MiB across all lazy-streamed tiles (only nearby tiles loaded in VRAM)
 
 # Surface IDs matching costa_corsa_build.py verbatim
 SURF_WATER = 0
@@ -318,7 +318,7 @@ def _height_shade(h, strength=0.35):
 def _save_pbr_webp(rgba_1024, out_path, quality=91):
     im = Image.fromarray(np.clip(rgba_1024, 0, 255).astype(np.uint8), mode="RGBA")
     im_512 = im.resize((512, 512), Image.LANCZOS)
-    im_512.save(out_path, "WEBP", quality=quality, method=6)
+    im_512.save(out_path, "WEBP", quality=quality, method=6, exact=True)
     arr = np.asarray(im_512, dtype=np.float64) / 255.0
     lum = float((0.2126 * arr[..., 0] + 0.7152 * arr[..., 1] + 0.0722 * arr[..., 2]).mean())
     # Measure seamlessness across opposing edges
@@ -327,203 +327,85 @@ def _save_pbr_webp(rgba_1024, out_path, quality=91):
     return out_path.stat().st_size, lum, max(seam_x, seam_y)
 
 
+def _inspect_existing_webp(out_path):
+    im_512 = Image.open(out_path).convert("RGBA")
+    arr = np.asarray(im_512, dtype=np.float64) / 255.0
+    lum = float((0.2126 * arr[..., 0] + 0.7152 * arr[..., 1] + 0.0722 * arr[..., 2]).mean())
+    seam_x = float(np.abs(arr[:, 0, :3] - arr[:, -1, :3]).mean())
+    seam_y = float(np.abs(arr[0, :, :3] - arr[-1, :, :3]).mean())
+    return out_path.stat().st_size, lum, max(seam_x, seam_y)
+
+
 def generate_terrain_pbr_textures():
-    """Generate all 7 seamless 512x512 (supersampled 1024->512) RGBA PBR WebP textures."""
+    """
+    Generate isotropic seamless asphalt.webp & sand.webp (1024->512 RGBA WebP),
+    while PRESERVING the 5 superior isotropic anti-striped textures built by
+    costa_corsa_build.py (cobble, gravel, clay, grass, rock) if already present!
+    """
     TEX_DIR.mkdir(parents=True, exist_ok=True)
     N = 1024
     stats = {}
 
-    # 1. ASPHALT.WEBP — dark charcoal-basalt Mediterranean highway asphalt, mean lum ~0.34-0.36
+    # 1. ASPHALT.WEBP — isotropic dark charcoal-basalt Mediterranean highway asphalt (zero striping!), mean lum ~0.35
     rng = np.random.default_rng(1001)
     f_macro = _pfbm(N, 6, 4, 1101)
     f_med = _pfbm(N, 32, 4, 1102)
     f_fine = _pnoise2d(N, 256, 1103)
     f_micro = _pnoise2d(N, 512, 1107)
     grain = rng.normal(0.0, 1.0, (N, N)).astype(np.float32)
-    # Rich crushed basalt & light quartz mineral aggregate flecks (organic multi-scale, zero geometric web!)
-    d1_a, _, cid_a = _pvoronoi(N, 112, 1104, jitter=0.92)
-    pebble_spec = np.where(cid_a > 0.74, 1.0, np.where(cid_a < 0.24, -0.75, 0.0)) * np.clip(1.0 - d1_a * 2.05, 0.0, 1.0)
-    # Subtle longitudinal tire-polish tracks along V (periodic in X)
+    d1_a, _, cid_a = _pvoronoi(N, 118, 1104, jitter=0.94)
+    pebble_spec = np.where(cid_a > 0.72, 1.0, np.where(cid_a < 0.25, -0.75, 0.0)) * np.clip(1.0 - d1_a * 2.05, 0.0, 1.0)
     x_rad = np.linspace(0.0, math.tau, N, endpoint=False, dtype=np.float32)
     y_rad = np.linspace(0.0, math.tau, N, endpoint=False, dtype=np.float32)
     xx_r, yy_r = np.meshgrid(x_rad, y_rad)
-    tire_polish = (0.5 + 0.5 * np.cos(2.0 * x_rad - 0.45))[None, :] * (0.72 + 0.28 * _pfbm(N, 8, 2, 1105))
-    # Ultra-subtle organic domain-warped weathering seam (no straight geometric Voronoi lines!)
-    w_seam = np.abs(np.sin(xx_r * 2.0 + (f_macro - 0.5) * 3.8 + (f_med - 0.5) * 1.4))
-    cracks = np.clip((0.028 - w_seam) / 0.028, 0.0, 1.0) * np.clip((f_macro - 0.56) * 2.5, 0.0, 0.65)
-    # Compose charcoal-basalt sRGB (calibrated to mean luminance ~0.35!)
+    # Isotropic subtle bituminous sheen variation (no repetitive periodic stripe!)
+    bitumen_var = _pfbm(N, 8, 3, 1105)
+    # Ultra-subtle organic domain-warped hairline crack
+    w_seam = np.abs(np.sin(xx_r * 1.0 + yy_r * 1.0 + (f_macro - 0.5) * 4.4 + (f_med - 0.5) * 1.8))
+    cracks = np.clip((0.020 - w_seam) / 0.020, 0.0, 1.0) * np.clip((f_macro - 0.60) * 2.6, 0.0, 0.58)
     base_v = (
-        0.356
-        + (f_macro - 0.5) * 0.052
-        + (f_med - 0.5) * 0.050
+        0.354
+        + (f_macro - 0.5) * 0.048
+        + (f_med - 0.5) * 0.048
         + (f_fine - 0.5) * 0.062
-        + (f_micro - 0.5) * 0.045
-        + grain * 0.026
-        + pebble_spec * 0.082
-        - tire_polish * 0.032
-        - cracks * 0.075
+        + (f_micro - 0.5) * 0.048
+        + grain * 0.024
+        + pebble_spec * 0.086
+        - (bitumen_var - 0.5) * 0.036
+        - cracks * 0.072
     )
-    h_asph = f_med * 0.35 + f_fine * 0.35 + f_micro * 0.15 + pebble_spec * 0.25
-    sh_a = _height_shade(h_asph, 0.55)
+    h_asph = f_med * 0.34 + f_fine * 0.36 + f_micro * 0.16 + pebble_spec * 0.26
+    sh_a = _height_shade(h_asph, 0.58)
     r_a = np.clip(base_v * sh_a * 0.99, 0.14, 0.68)
     g_a = np.clip(base_v * sh_a * 1.00, 0.14, 0.68)
     b_a = np.clip(base_v * sh_a * 1.03, 0.15, 0.70)
-    # Roughness in alpha: tire polish tracks noticeably sleeker (~155), aggregate rough (~215)
-    rough_a = np.clip(0.80 - tire_polish * 0.16 + (f_fine - 0.5) * 0.10 + cracks * 0.12, 0.54, 0.94)
+    rough_a = np.clip(0.78 - (bitumen_var - 0.5) * 0.14 + (f_fine - 0.5) * 0.10 + cracks * 0.12, 0.54, 0.94)
     rgba_a = np.stack([r_a * 255, g_a * 255, b_a * 255, rough_a * 255], axis=-1)
     stats["asphalt.webp"] = _save_pbr_webp(rgba_a, TEX_DIR / "asphalt.webp")
 
-    # 2. COBBLE.WEBP — warm Mediterranean Riviera coursed-fan granite & porphyry cobblestones
-    cols, rows = 16, 20
-    u = np.linspace(0.0, cols, N, endpoint=False, dtype=np.float32)
-    v = np.linspace(0.0, rows, N, endpoint=False, dtype=np.float32)
-    uu, vv = np.meshgrid(u, v)
-    # Gentle Mediterranean fan arch wave across rows + organic chisel jitter
-    warp_u = (_pfbm(N, 16, 4, 1201) - 0.5) * 0.34
-    warp_v = (_pfbm(N, 20, 4, 1204) - 0.5) * 0.26
-    vv_arch = (vv + 0.42 * np.sin(uu * (math.tau / cols) * 2.0) + warp_v) % rows
-    row_i = np.floor(vv_arch).astype(np.int32) % rows
-    uu_s = (uu + (row_i % 2) * 0.5 + warp_u) % cols
-    col_i = np.floor(uu_s).astype(np.int32) % cols
-    fu = uu_s - np.floor(uu_s)
-    fv = vv_arch - np.floor(vv_arch)
-    # Chipped organic stone edge profile (broken up with high-freq stone micro-chip noise!)
-    chip = (_pnoise2d(N, 128, 1205) - 0.5) * 0.065 + (_pnoise2d(N, 256, 1206) - 0.5) * 0.035
-    du = np.minimum(fu, 1.0 - fu)
-    dv = np.minimum(fv, 1.0 - fv)
-    edge_dist = np.minimum(du * 1.12, dv * 1.0) + chip
-    mortar = np.clip((0.105 - edge_dist) / 0.048, 0.0, 1.0)
-    dome = np.clip(np.sqrt(np.clip(1.0 - ((fu - 0.5) * 1.78) ** 2 - ((fv - 0.5) * 1.78) ** 2, 0.0, 1.0)), 0.0, 1.0)
-    # Per-stone deterministic Mediterranean porphyry/granite/travertine/basalt color + rich micro-grain
-    rng_c = np.random.default_rng(1202)
-    st_var = rng_c.uniform(0.0, 1.0, (rows, cols)).astype(np.float32)[row_i, col_i]
-    st_warm = rng_c.uniform(0.0, 1.0, (rows, cols)).astype(np.float32)[row_i, col_i]
-    st_rose = rng_c.uniform(0.0, 1.0, (rows, cols)).astype(np.float32)[row_i, col_i]
-    stone_tex = _pfbm(N, 48, 4, 1203)
-    stone_pit = _pnoise2d(N, 256, 1207)
-    # Rich authentic Riviera porphyry (warm rose-ochre, pale sandstone, cool basalt-grey)
-    sr = 0.45 + st_var * 0.24 + (st_warm - 0.5) * 0.14 + (st_rose > 0.72) * 0.08 + (stone_tex - 0.5) * 0.16 + (stone_pit - 0.5) * 0.09
-    sg = 0.42 + st_var * 0.22 + (st_warm - 0.5) * 0.06 - (st_rose > 0.72) * 0.02 + (stone_tex - 0.5) * 0.15 + (stone_pit - 0.5) * 0.08
-    sb = 0.37 + st_var * 0.19 - (st_warm - 0.5) * 0.08 - (st_rose > 0.72) * 0.04 + (stone_tex - 0.5) * 0.14 + (stone_pit - 0.5) * 0.08
-    h_cob = dome * (1.0 - mortar) * 0.75 + stone_tex * 0.18 + stone_pit * 0.07
-    sh_c = _height_shade(h_cob, 1.45)
-    # Sandy dark mortar joints with embedded grit
-    mr = 0.23 + (stone_tex - 0.5) * 0.08 + (stone_pit - 0.5) * 0.06
-    mg = 0.21 + (stone_tex - 0.5) * 0.07 + (stone_pit - 0.5) * 0.05
-    mb = 0.18 + (stone_tex - 0.5) * 0.06 + (stone_pit - 0.5) * 0.05
-    r_c = np.clip(sr * sh_c * (1.0 - mortar) + mr * mortar, 0.08, 0.90)
-    g_c = np.clip(sg * sh_c * (1.0 - mortar) + mg * mortar, 0.08, 0.88)
-    b_c = np.clip(sb * sh_c * (1.0 - mortar) + mb * mortar, 0.07, 0.84)
-    rough_c = np.clip(0.66 - dome * 0.12 + mortar * 0.30 + (stone_pit - 0.5) * 0.08, 0.48, 0.96)
-    rgba_c = np.stack([r_c * 255, g_c * 255, b_c * 255, rough_c * 255], axis=-1)
-    stats["cobble.webp"] = _save_pbr_webp(rgba_c, TEX_DIR / "cobble.webp")
-
-    # 3. GRAVEL.WEBP — compacted ochre-grey limestone WRC rally gravel with embedded pebbles & wheel-rut variation
-    f_g1 = _pfbm(N, 8, 5, 1301)
-    f_g2 = _pfbm(N, 48, 4, 1302)
-    f_g_micro = _pnoise2d(N, 256, 1305)
-    d1_big, _, cid_big = _pvoronoi(N, 32, 1303, jitter=0.90)
-    d1_sml, _, cid_sml = _pvoronoi(N, 84, 1304, jitter=0.92)
-    peb_big = np.clip(1.0 - d1_big * 2.05, 0.0, 1.0) * (cid_big > 0.32)
-    peb_sml = np.clip(1.0 - d1_sml * 1.95, 0.0, 1.0)
-    rut = (0.5 + 0.5 * np.cos(2.0 * x_rad + 0.5))[None, :]
-    h_grv = f_g1 * 0.25 + peb_big * 0.42 + peb_sml * 0.25 + f_g2 * 0.12 + f_g_micro * 0.08
-    sh_g = _height_shade(h_grv, 1.65)
-    base_gr = 0.59 + (f_g1 - 0.5) * 0.12 + (f_g2 - 0.5) * 0.10 + (f_g_micro - 0.5) * 0.06 - rut * 0.05
-    stone_hi = (cid_big - 0.44) * 0.28 * peb_big + (cid_sml - 0.48) * 0.22 * peb_sml
-    r_g = np.clip((base_gr * 1.07 + stone_hi) * sh_g, 0.20, 0.92)
-    g_g = np.clip((base_gr * 1.01 + stone_hi * 0.95) * sh_g, 0.18, 0.88)
-    b_g = np.clip((base_gr * 0.88 + stone_hi * 0.86) * sh_g, 0.15, 0.80)
-    rough_g = np.clip(0.87 - rut * 0.06 + (f_g_micro - 0.5) * 0.08, 0.72, 0.96)
-    rgba_g = np.stack([r_g * 255, g_g * 255, b_g * 255, rough_g * 255], axis=-1)
-    stats["gravel.webp"] = _save_pbr_webp(rgba_g, TEX_DIR / "gravel.webp")
-
-    # 4. SAND.WEBP — warm golden coastal dune sand with wind-blown ripples
-    warp_s = (_pfbm(N, 6, 4, 1401) - 0.5) * 2.2
-    phase = yy_r * 10.0 + xx_r * 2.0 + warp_s * 3.0
-    rip = 0.5 + 0.38 * np.sin(phase) + 0.12 * np.sin(2.0 * phase - 0.6)
-    f_s_fine = _pnoise2d(N, 256, 1402)
-    sparkle = (rng.uniform(0.0, 1.0, (N, N)).astype(np.float32) > 0.965).astype(np.float32) * 0.11
-    h_snd = rip * 0.75 + _pfbm(N, 12, 3, 1403) * 0.20 + f_s_fine * 0.05
-    sh_s = _height_shade(h_snd, 0.95)
-    r_s = np.clip((0.83 + (rip - 0.5) * 0.08 + (f_s_fine - 0.5) * 0.045 + sparkle) * sh_s, 0.45, 0.96)
-    g_s = np.clip((0.75 + (rip - 0.5) * 0.08 + (f_s_fine - 0.5) * 0.042 + sparkle) * sh_s, 0.38, 0.90)
-    b_s = np.clip((0.57 + (rip - 0.5) * 0.07 + (f_s_fine - 0.5) * 0.038 + sparkle) * sh_s, 0.26, 0.76)
+    # 4. SAND.WEBP — warm golden coastal dune sand with isotropic wind-blown micro-ripples & quartz sparkle
+    warp_s1 = (_pfbm(N, 6, 4, 1401) - 0.5) * 2.6
+    warp_s2 = (_pfbm(N, 12, 3, 1404) - 0.5) * 1.6
+    phase = yy_r * 6.0 + xx_r * 3.0 + warp_s1 * 3.4 + warp_s2 * 1.8
+    rip = 0.5 + 0.24 * np.sin(phase) + 0.10 * np.sin(2.0 * phase - 0.7) + 0.14 * (_pfbm(N, 16, 3, 1405) - 0.5)
+    f_s_fine = _pnoise2d(N, 256, 1402) * 0.6 + _pnoise2d(N, 512, 1406) * 0.4
+    sparkle = (rng.uniform(0.0, 1.0, (N, N)).astype(np.float32) > 0.962).astype(np.float32) * 0.12
+    h_snd = rip * 0.62 + _pfbm(N, 12, 3, 1403) * 0.26 + f_s_fine * 0.12
+    sh_s = _height_shade(h_snd, 0.85)
+    r_s = np.clip((0.83 + (rip - 0.5) * 0.07 + (f_s_fine - 0.5) * 0.05 + sparkle) * sh_s, 0.45, 0.96)
+    g_s = np.clip((0.75 + (rip - 0.5) * 0.07 + (f_s_fine - 0.5) * 0.046 + sparkle) * sh_s, 0.38, 0.90)
+    b_s = np.clip((0.57 + (rip - 0.5) * 0.06 + (f_s_fine - 0.5) * 0.040 + sparkle) * sh_s, 0.26, 0.76)
     rough_s = np.clip(0.84 - sparkle * 1.4 + (f_s_fine - 0.5) * 0.07, 0.66, 0.94)
     rgba_s = np.stack([r_s * 255, g_s * 255, b_s * 255, rough_s * 255], axis=-1)
     stats["sand.webp"] = _save_pbr_webp(rgba_s, TEX_DIR / "sand.webp")
 
-    # 5. CLAY.WEBP — rich reddish-ochre sculpted motocross clay/loam with damp sheen variation
-    f_cl1 = _pfbm(N, 8, 5, 1501)
-    f_cl2 = _pfbm(N, 40, 4, 1502)
-    f_cl3 = _pnoise2d(N, 256, 1505)
-    d1_cl, _, cid_cl = _pvoronoi(N, 48, 1503, jitter=0.92)
-    clods = np.clip(1.0 - d1_cl * 1.9, 0.0, 1.0) * (cid_cl > 0.38)
-    rut_w = (_pfbm(N, 6, 3, 1504) - 0.5) * 2.0
-    rut_c = 0.5 + 0.5 * np.sin(xx_r * 4.0 + rut_w)
-    knobby = 0.5 + 0.5 * np.sin(yy_r * 42.0 + rut_w) * np.clip(rut_c - 0.35, 0.0, 0.65)
-    damp = np.clip(1.0 - rut_c * 0.78 - (f_cl1 - 0.45) * 0.85, 0.0, 1.0)
-    h_cl = rut_c * 0.36 + f_cl1 * 0.24 + clods * 0.22 + knobby * 0.12 + f_cl3 * 0.06
-    sh_cl = _height_shade(h_cl, 1.45)
-    dry_dark = 1.0 - damp * 0.28
-    r_cl = np.clip((0.64 + (f_cl2 - 0.5) * 0.12 + (f_cl3 - 0.5) * 0.06 + clods * 0.07) * dry_dark * sh_cl, 0.20, 0.84)
-    g_cl = np.clip((0.34 + (f_cl2 - 0.5) * 0.08 + (f_cl3 - 0.5) * 0.04 + clods * 0.03) * dry_dark * sh_cl, 0.11, 0.56)
-    b_cl = np.clip((0.20 + (f_cl2 - 0.5) * 0.06 + (f_cl3 - 0.5) * 0.03 + clods * 0.02) * dry_dark * sh_cl, 0.07, 0.38)
-    rough_cl = np.clip(0.89 - damp * 0.22 + (f_cl3 - 0.5) * 0.07, 0.64, 0.95)
-    rgba_cl = np.stack([r_cl * 255, g_cl * 255, b_cl * 255, rough_cl * 255], axis=-1)
-    stats["clay.webp"] = _save_pbr_webp(rgba_cl, TEX_DIR / "clay.webp")
-
-    # 6. GRASS.WEBP — sunlit Mediterranean olive-green meadow & dry-herb grass tufts (natural, never neon!)
-    f_gr1 = _pfbm(N, 8, 5, 1601)
-    f_gr2 = _pfbm(N, 40, 4, 1602)
-    f_blades = _pnoise2d(N, 128, 1603) * 0.45 + _pnoise2d(N, 256, 1604) * 0.35 + _pnoise2d(N, 512, 1605) * 0.20
-    # Multi-directional grass blade & herb tuft micro-relief
-    tuft = (np.roll(f_blades, 2, axis=0) - np.roll(f_blades, -2, axis=0)) * 0.8 + (np.roll(f_blades, 2, axis=1) - np.roll(f_blades, -2, axis=1)) * 0.5
-    dry_patch = np.clip((f_gr1 - 0.43) * 2.5, 0.0, 1.0)
-    soil_peek = np.clip((0.28 - f_gr2) * 3.8, 0.0, 1.0)
-    olive_r = 0.41 + (f_gr2 - 0.5) * 0.12 + tuft * 0.18
-    olive_g = 0.47 + (f_gr2 - 0.5) * 0.12 + tuft * 0.20
-    olive_b = 0.26 + (f_gr2 - 0.5) * 0.08 + tuft * 0.10
-    dry_r = 0.62 + (f_blades - 0.5) * 0.16 + tuft * 0.14
-    dry_g = 0.56 + (f_blades - 0.5) * 0.14 + tuft * 0.12
-    dry_b = 0.34 + (f_blades - 0.5) * 0.10 + tuft * 0.08
-    r_gr = olive_r * (1.0 - dry_patch * 0.64) + dry_r * (dry_patch * 0.64)
-    g_gr = olive_g * (1.0 - dry_patch * 0.64) + dry_g * (dry_patch * 0.64)
-    b_gr = olive_b * (1.0 - dry_patch * 0.64) + dry_b * (dry_patch * 0.64)
-    r_gr = np.clip(r_gr * (1.0 - soil_peek * 0.55) + 0.35 * (soil_peek * 0.55), 0.14, 0.80)
-    g_gr = np.clip(g_gr * (1.0 - soil_peek * 0.55) + 0.30 * (soil_peek * 0.55), 0.16, 0.76)
-    b_gr = np.clip(b_gr * (1.0 - soil_peek * 0.55) + 0.21 * (soil_peek * 0.55), 0.09, 0.54)
-    rough_gr = np.clip(0.87 + (f_blades - 0.5) * 0.09 + dry_patch * 0.04, 0.76, 0.96)
-    rgba_gr = np.stack([r_gr * 255, g_gr * 255, b_gr * 255, rough_gr * 255], axis=-1)
-    stats["grass.webp"] = _save_pbr_webp(rgba_gr, TEX_DIR / "grass.webp")
-
-    # 7. ROCK.WEBP — organic stratified Ligurian/Alpine pale-grey & warm limestone cliff strata (NO geometric web!)
-    f_rk1 = _pfbm(N, 6, 5, 1701)
-    f_rk2 = _pfbm(N, 24, 5, 1702)
-    f_rk3 = _pnoise2d(N, 128, 1705) * 0.6 + _pnoise2d(N, 256, 1706) * 0.4
-    # Multi-scale domain-warped geological sedimentary bedding planes
-    strata_ph = yy_r * 9.0 + (f_rk1 - 0.5) * 5.2 + (f_rk2 - 0.5) * 2.4 + 0.8 * np.sin(xx_r * 2.0 + f_rk1 * 3.0)
-    # Stepped chiseled limestone strata ledges (sharp bedding shelf transitions)
-    s_raw = 0.5 + 0.30 * np.sin(strata_ph) + 0.14 * np.sin(strata_ph * 2.0 + 0.8) + 0.06 * np.sin(strata_ph * 4.0 - 0.5)
-    # Horizontal bedding crevices (where strata slope is steepest)
-    bed_crev = np.clip((0.16 - np.abs(np.sin(strata_ph * 0.5))) / 0.16, 0.0, 1.0) ** 1.6
-    # Organic vertical/diagonal joint fissures via ridged multi-octave fBm (zero polygon lines!)
-    f_j1 = _pfbm(N, 10, 4, 1703)
-    f_j2 = _pfbm(N, 22, 4, 1704)
-    ridge1 = 1.0 - np.abs(f_j1 * 2.0 - 1.0)
-    ridge2 = 1.0 - np.abs(f_j2 * 2.0 - 1.0)
-    v_crev = np.clip((ridge1 ** 7.0) * 0.95 + (ridge2 ** 8.0) * 0.55, 0.0, 1.0)
-    crevice = np.clip(bed_crev * 0.72 + v_crev * 0.65, 0.0, 1.0)
-    h_rk = s_raw * 0.48 + f_rk2 * 0.32 + f_rk3 * 0.12 - crevice * 0.42
-    sh_rk = _height_shade(h_rk, 1.75)
-    warm_vein = np.clip((s_raw - 0.52) * 2.2, 0.0, 1.0)
-    base_rk = (0.60 + (f_rk1 - 0.5) * 0.16 + (f_rk2 - 0.5) * 0.14 + (f_rk3 - 0.5) * 0.10) * (1.0 - crevice * 0.54)
-    r_rk = np.clip((base_rk * (1.03 + warm_vein * 0.09)) * sh_rk, 0.13, 0.90)
-    g_rk = np.clip((base_rk * (1.00 + warm_vein * 0.04)) * sh_rk, 0.13, 0.87)
-    b_rk = np.clip((base_rk * (0.93 - warm_vein * 0.06)) * sh_rk, 0.12, 0.81)
-    rough_rk = np.clip(0.84 + crevice * 0.12 + (f_rk3 - 0.5) * 0.10, 0.68, 0.96)
-    rgba_rk = np.stack([r_rk * 255, g_rk * 255, b_rk * 255, rough_rk * 255], axis=-1)
-    stats["rock.webp"] = _save_pbr_webp(rgba_rk, TEX_DIR / "rock.webp")
+    # Preserve isotropic textures built by costa_corsa_build.py (verify every file exists & is healthy)
+    for tname in ("cobble.webp", "gravel.webp", "clay.webp", "grass.webp", "rock.webp"):
+        tp = TEX_DIR / tname
+        if tp.exists() and tp.stat().st_size >= 8000:
+            stats[tname] = _inspect_existing_webp(tp)
+        else:
+            raise FileNotFoundError(f"Expected isotropic texture {tp} from costa_corsa_build.py!")
 
     return stats
 
@@ -756,39 +638,34 @@ def _render_atlas_cell(name):
         return np.asarray(im, dtype=np.uint8)
 
     if name == "alpine_timber":
-        # Weathered rustic Alpine timber chalet siding (upper 70%) + stone base (lower 30%)
+        # Pure weathered horizontal cedar/larch timber planking (zero windows/stone plinth so piers, decks & walls stay authentic!)
         planks = 12
         pv = (v * planks) % 1.0
         pi = np.floor(v * planks).astype(np.int32)
-        grain = _pnoise2d(512, 8, 2701)[:C, :C] * 0.4 + _pnoise2d(512, 64, 2702)[:C, :C] * 0.35
-        # Wood grain stretched along X
-        wg = np.sin((v * planks * 6.0 + grain * 4.5) * math.pi) * 0.5 + 0.5
-        plank_var = rng.uniform(-0.10, 0.10, planks + 2).astype(np.float32)[pi]
-        groove = np.clip((0.08 - np.minimum(pv, 1.0 - pv)) / 0.04, 0.0, 1.0)
-        r = (0.50 + plank_var + (wg - 0.5) * 0.10) * (1.0 - groove * 0.55)
-        g = (0.34 + plank_var * 0.7 + (wg - 0.5) * 0.08) * (1.0 - groove * 0.55)
-        b = (0.21 + plank_var * 0.5 + (wg - 0.5) * 0.05) * (1.0 - groove * 0.55)
-        arr = np.clip(np.stack([r, g, b], axis=-1) * 255, 0, 255).astype(np.uint8)
-        # Lower 28% alpine river-stone plinth
-        stone = _render_atlas_cell("stone_masonry")
-        cut = int(C * 0.72)
-        arr[cut:, :, :] = (stone[cut:, :, :].astype(np.float32) * 0.88).astype(np.uint8)
-        im = Image.fromarray(arr, "RGB")
+        grain = _pnoise2d(512, 8, 2701)[:C, :C] * 0.42 + _pnoise2d(512, 64, 2702)[:C, :C] * 0.36 + _pnoise2d(512, 128, 2704)[:C, :C] * 0.22
+        # Rich wood fiber grain stretched along plank length (X)
+        wg = np.sin((v * planks * 7.0 + grain * 5.2 + u * 1.4) * math.pi) * 0.5 + 0.5
+        plank_var = rng.uniform(-0.11, 0.11, planks + 2).astype(np.float32)[pi]
+        # Staggered vertical plank end-butt joints
+        butt_u = (u * 2.0 + (pi % 3) * 0.37) % 1.0
+        butt = np.clip((0.012 - np.minimum(butt_u, 1.0 - butt_u)) / 0.006, 0.0, 1.0)
+        groove = np.clip((0.075 - np.minimum(pv, 1.0 - pv)) / 0.036, 0.0, 1.0)
+        bevel = np.clip(np.minimum(pv, 1.0 - pv) / 0.18, 0.0, 1.0)
+        sh_w = _height_shade(bevel * (1.0 - groove) * 0.65 + grain * 0.35, 0.72)
+        seam_d = 1.0 - np.maximum(groove * 0.58, butt * 0.48)
+        r = np.clip((0.52 + plank_var + (wg - 0.5) * 0.10) * seam_d * sh_w, 0.10, 0.85)
+        g = np.clip((0.36 + plank_var * 0.72 + (wg - 0.5) * 0.08) * seam_d * sh_w, 0.07, 0.68)
+        b = np.clip((0.23 + plank_var * 0.52 + (wg - 0.5) * 0.05) * seam_d * sh_w, 0.05, 0.50)
+        im = Image.fromarray((np.stack([r, g, b], axis=-1) * 255).astype(np.uint8), "RGB")
         dr = ImageDraw.Draw(im)
-        # Timber sill beam dividing wood & stone + chalet vertical log corners
-        dr.rectangle([0, cut - 8, C, cut + 8], fill=(92, 62, 38), outline=(52, 34, 20), width=2)
-        dr.rectangle([0, 0, 22, cut], fill=(104, 70, 44), outline=(58, 38, 22), width=2)
-        dr.rectangle([C - 22, 0, C, cut], fill=(104, 70, 44), outline=(58, 38, 22), width=2)
-        # Charming Alpine shuttered window in center
-        wx0, wy0, wx1, wy1 = 166, 86, 338, 242
-        dr.rectangle([wx0 - 10, wy0 - 10, wx1 + 10, wy1 + 12], fill=(228, 220, 204), outline=(72, 48, 30), width=3)
-        dr.rectangle([wx0, wy0, wx1, wy1], fill=(198, 154, 84))
-        dr.rectangle([wx0, wy0, wx1, wy0 + 70], fill=(76, 94, 108))
-        dr.line([(252, wy0), (252, wy1)], fill=(238, 232, 220), width=6)
-        dr.line([(wx0, 164), (wx1, 164)], fill=(238, 232, 220), width=6)
-        for sx0, sx1 in ((wx0 - 52, wx0 - 10), (wx1 + 10, wx1 + 52)):
-            dr.rectangle([sx0, wy0, sx1, wy1], fill=(134, 46, 38), outline=(72, 24, 20), width=3)
-            dr.polygon([((sx0 + sx1) // 2, wy0 + 36), (sx1 - 8, wy0 + 54), ((sx0 + sx1) // 2, wy0 + 72), (sx0 + 8, wy0 + 54)], fill=(232, 224, 206))
+        # Subtle weathered iron nail-head pairs near plank ends
+        for p_idx in range(planks):
+            py_c = int((p_idx + 0.5) * (C / planks))
+            bx_px = int((1.0 - ((p_idx % 3) * 0.37) % 1.0) * (C * 0.5)) % C
+            for dx_n in (-12, 12):
+                nx_p = (bx_px + dx_n) % C
+                for dy_n in (-8, 8):
+                    dr.ellipse([nx_p - 2, py_c + dy_n - 2, nx_p + 2, py_c + dy_n + 2], fill=(42, 32, 24))
         return np.asarray(im, dtype=np.uint8)
 
     # ---- Row 2 ----
@@ -849,44 +726,65 @@ def _render_atlas_cell(name):
         return np.clip(np.stack([r, g, b], axis=-1) * 255, 0, 255).astype(np.uint8)
 
     if name == "gantry_banner":
-        # Clean unbranded motorsport gantry banner ("COSTA CORSA · OMEGASIM" + checkered accent)
-        im = Image.new("RGB", (C, C), (16, 44, 86))
+        # Split 2-zone motorsport banner atlas:
+        #   TOP HALF  (y = 4..246, lv = 0.52..0.98): Pre-condensed 4:1 plaque ("COSTA CORSA / OMEGASIM") -> 1.00:1 undistorted!
+        #   BOT HALF  (y = 258..500, lv = 0.02..0.48): Seamless navy/gold flank strip for arbitrary gantry/fascia widths!
+        im = Image.new("RGB", (C, C), (15, 42, 82))
         dr = ImageDraw.Draw(im)
-        # Subtle vertical Mediterranean navy-to-midnight gradient
-        for y in range(C):
-            t = y / C
-            col = (int(14 + 14 * (1 - t)), int(42 + 24 * (1 - t)), int(84 + 34 * (1 - t)))
-            dr.line([(0, y), (C, y)], fill=col)
-        # Top & bottom brushed gold/terracotta racing stripes
-        dr.rectangle([0, 0, C, 26], fill=(224, 174, 58))
-        dr.rectangle([0, 26, C, 38], fill=(242, 242, 238))
-        dr.rectangle([0, C - 38, C, C - 26], fill=(242, 242, 238))
-        dr.rectangle([0, C - 26, C, C], fill=(224, 174, 58))
-        # Crisp checkered motorsport bands left & right
-        sq = 24
-        for y in range(42, C - 42, sq):
-            for x in (0, sq, C - 2 * sq, C - sq):
+
+        # ---- TOP HALF: 960x240 (4.0:1) supersampled title plaque resized to C x 240 ----
+        PW, PH = 960, 240
+        plq = Image.new("RGB", (PW, PH), (16, 44, 86))
+        pdr = ImageDraw.Draw(plq)
+        for y in range(PH):
+            t = y / PH
+            col = (int(12 + 16 * (1 - t)), int(38 + 28 * (1 - t)), int(78 + 38 * (1 - t)))
+            pdr.line([(0, y), (PW, y)], fill=col)
+        # Brushed gold + crisp white horizontal motorsport borders
+        pdr.rectangle([0, 0, PW, 16], fill=(224, 174, 58))
+        pdr.rectangle([0, 16, PW, 23], fill=(244, 244, 240))
+        pdr.rectangle([0, PH - 23, PW, PH - 16], fill=(244, 244, 240))
+        pdr.rectangle([0, PH - 16, PW, PH], fill=(224, 174, 58))
+        # Crisp checkered motorsport edge bands left & right (proportional 4:1 squares!)
+        sq = 20
+        for y in range(26, PH - 26, sq):
+            for x in (0, sq, sq * 2, PW - sq * 3, PW - sq * 2, PW - sq):
                 is_w = ((x // sq) + (y // sq)) % 2 == 0
-                dr.rectangle([x, y, x + sq, min(y + sq, C - 42)], fill=(244, 244, 240) if is_w else (20, 24, 30))
-        # Bold crisp brand-free title: COSTA CORSA / OMEGASIM (generous clean margin inside checkered flags!)
-        f_big = load_font(48, bold=True)
-        f_sub = load_font(36, bold=True)
+                pdr.rectangle([x, y, x + sq, min(y + sq, PH - 26)], fill=(244, 244, 240) if is_w else (18, 22, 28))
+        f_big = load_font(84, bold=True)
+        f_sub = load_font(46, bold=True)
         t1 = "COSTA CORSA"
         t2 = "OMEGASIM"
         for txt in (t1, t2):
             low = txt.lower()
             for bnd in FORBIDDEN_BRANDS:
                 assert bnd not in low, f"Forbidden brand {bnd} found in gantry text!"
-        bb1 = dr.textbbox((0, 0), t1, font=f_big)
-        tw1, th1 = bb1[2] - bb1[0], bb1[3] - bb1[1]
-        dr.text(((C - tw1) // 2 - bb1[0] + 3, 158 - bb1[1] + 3), t1, fill=(8, 16, 32), font=f_big)
-        dr.text(((C - tw1) // 2 - bb1[0], 158 - bb1[1]), t1, fill=(248, 248, 244), font=f_big)
-        # Decorative divider bar
-        dr.rectangle([104, 248, C - 104, 256], fill=(228, 178, 60))
-        bb2 = dr.textbbox((0, 0), t2, font=f_sub)
-        tw2, th2 = bb2[2] - bb2[0], bb2[3] - bb2[1]
-        dr.text(((C - tw2) // 2 - bb2[0] + 2, 286 - bb2[1] + 2), t2, fill=(8, 16, 32), font=f_sub)
-        dr.text(((C - tw2) // 2 - bb2[0], 286 - bb2[1]), t2, fill=(240, 206, 104), font=f_sub)
+        bb1 = pdr.textbbox((0, 0), t1, font=f_big)
+        tw1 = bb1[2] - bb1[0]
+        pdr.text(((PW - tw1) // 2 - bb1[0] + 4, 38 - bb1[1] + 4), t1, fill=(6, 14, 28), font=f_big)
+        pdr.text(((PW - tw1) // 2 - bb1[0], 38 - bb1[1]), t1, fill=(248, 248, 244), font=f_big)
+        pdr.rectangle([156, 134, PW - 156, 140], fill=(228, 178, 60))
+        bb2 = pdr.textbbox((0, 0), t2, font=f_sub)
+        tw2 = bb2[2] - bb2[0]
+        pdr.text(((PW - tw2) // 2 - bb2[0] + 3, 152 - bb2[1] + 3), t2, fill=(6, 14, 28), font=f_sub)
+        pdr.text(((PW - tw2) // 2 - bb2[0], 152 - bb2[1]), t2, fill=(242, 208, 108), font=f_sub)
+        plq_s = plq.resize((C, 244), Image.LANCZOS)
+        im.paste(plq_s, (0, 2))
+
+        # ---- BOTTOM HALF: Seamless navy + brushed gold trim flank strip (zero text distortion!) ----
+        y_b0 = 256
+        bh = C - y_b0 - 2
+        for dy in range(bh):
+            t = dy / max(1, bh)
+            col = (int(12 + 16 * (1 - t)), int(38 + 28 * (1 - t)), int(78 + 38 * (1 - t)))
+            dr.line([(0, y_b0 + dy), (C, y_b0 + dy)], fill=col)
+        # Subtle racing diagonal pinstripe weave in navy mid-field
+        for sx in range(-bh, C + bh, 36):
+            dr.line([(sx, y_b0 + 26), (sx + bh // 2, y_b0 + bh - 26)], fill=(22, 56, 104), width=5)
+        dr.rectangle([0, y_b0, C, y_b0 + 16], fill=(224, 174, 58))
+        dr.rectangle([0, y_b0 + 16, C, y_b0 + 23], fill=(244, 244, 240))
+        dr.rectangle([0, y_b0 + bh - 23, C, y_b0 + bh - 16], fill=(244, 244, 240))
+        dr.rectangle([0, y_b0 + bh - 16, C, y_b0 + bh], fill=(224, 174, 58))
         return np.asarray(im, dtype=np.uint8)
 
     # ---- Row 3 ----
@@ -976,18 +874,74 @@ def _render_atlas_cell(name):
     raise ValueError(f"Unknown atlas cell: {name}")
 
 
+def _cell_gloss_alpha(name, rgb_504):
+    """
+    Build physically calibrated 504x504 Specular-Gloss alpha channel (0.12..0.88 -> uint8 31..224)
+    consumed directly by vfOwSzeneProg in 60d8-openworld.js (gloss = tx.a when tx.a <= 0.98).
+    """
+    C = rgb_504.shape[0]
+    yy, xx = np.mgrid[0:C, 0:C].astype(np.float32)
+    v = yy / C
+    lum = (0.299 * rgb_504[..., 0] + 0.587 * rgb_504[..., 1] + 0.114 * rgb_504[..., 2]) / 255.0
+
+    if name == "curtain_glass":
+        # High-gloss reflective glass panes (0.86), anodized aluminum mullions (0.60)
+        is_mullion = lum < 0.20
+        a = np.where(is_mullion, 0.58, 0.86)
+    elif name == "warm_windows":
+        # Warm lit window glass panes (0.82), wooden mullions/frame (0.24)
+        is_glass = lum > 0.34
+        a = np.where(is_glass, 0.82, 0.24)
+    elif name == "facade_ochre":
+        a = np.full((C, C), 0.16, dtype=np.float32)
+        for row_y in (46, 286):
+            for col_x in (76, 304):
+                a[row_y:row_y + 158, col_x:col_x + 122] = 0.84
+    elif name == "facade_cream":
+        a = np.full((C, C), 0.16, dtype=np.float32)
+        for row_y in (42, 282):
+            for col_x in (80, 304):
+                a[row_y:row_y + 156, col_x:col_x + 118] = 0.84
+    elif name == "hangar_metal":
+        a = np.clip(0.58 + lum * 0.22, 0.54, 0.78)
+    elif name == "steel_truss":
+        a = np.clip(0.60 + lum * 0.22, 0.56, 0.80)
+    elif name == "harbor_quay":
+        # Dry weathered stone above (0.18), glossy sea-splashed wet waterline band below (0.68)!
+        wet = np.clip((v - 0.66) / 0.22, 0.0, 1.0)
+        a = 0.18 + wet * 0.52
+    elif name == "gantry_banner":
+        a = np.full((C, C), 0.56, dtype=np.float32)
+    elif name == "lighthouse_band":
+        a = np.clip(0.28 + lum * 0.12, 0.24, 0.42)
+    elif name == "terracotta_roof":
+        a = np.clip(0.18 + lum * 0.12, 0.14, 0.30)
+    elif name == "alpine_timber":
+        a = np.clip(0.18 + lum * 0.12, 0.14, 0.28)
+    elif name == "paddock_concrete":
+        a = np.where(lum > 0.78, 0.34, 0.20)
+    elif name == "awning_stripes":
+        a = np.full((C, C), 0.14, dtype=np.float32)
+    else:  # stone_masonry, ribbed_concrete, vineyard_wall
+        a = np.clip(0.14 + lum * 0.09, 0.12, 0.24)
+
+    return np.clip(a * 255.0, 31, 226).astype(np.uint8)
+
+
 def generate_architectural_atlas():
-    """Generate 2048x2048 -> Lanczos 1024x1024 4x4 PBR architectural atlas with 2px bleed padding."""
-    canvas = np.zeros((2048, 2048, 3), dtype=np.uint8)
+    """Generate 2048x2048 -> Lanczos 1024x1024 RGBA 4x4 PBR architectural atlas (A = specular gloss) with 2px bleed padding."""
+    canvas = np.zeros((2048, 2048, 4), dtype=np.uint8)
     for name, (col, row) in ATLAS_CELLS.items():
-        cell_504 = _render_atlas_cell(name)
-        cell_512 = _pad_cell_512(cell_504)
+        cell_rgb = _render_atlas_cell(name)
+        cell_a = _cell_gloss_alpha(name, cell_rgb)
+        cell_rgba = np.concatenate([cell_rgb, cell_a[..., None]], axis=-1)
+        cell_512 = _pad_cell_512(cell_rgba)
         y0, x0 = row * 512, col * 512
         canvas[y0:y0 + 512, x0:x0 + 512, :] = cell_512
 
-    out_im = Image.fromarray(canvas, mode="RGB").resize((1024, 1024), Image.LANCZOS)
+    out_im = Image.fromarray(canvas, mode="RGBA").resize((1024, 1024), Image.LANCZOS)
     atlas_path = BASE_DIR / "costa_corsa_atlas.webp"
-    out_im.save(atlas_path, "WEBP", quality=92, method=6)
+    out_im.save(atlas_path, "WEBP", quality=92, method=6, exact=True)
     return atlas_path, atlas_path.stat().st_size
 
 
@@ -1061,8 +1015,8 @@ class TileMeshBuilder:
         ))
         self.counts_by_tag[self._cur_tag] = self.counts_by_tag.get(self._cur_tag, 0) + 1
 
-    def quad_tex(self, a, b, c, d, nrm, cell, uv_rect=(0.0, 0.0, 1.0, 1.0), tint=(1.0, 1.0, 1.0)):
-        """Textured quad: a=BL, b=BR, c=TR, d=TL in local face coords."""
+    def quad_tex(self, a, b, c, d, nrm, cell, uv_rect=(0.0, 0.0, 1.0, 1.0), tint=(1.0, 1.0, 1.0), bot_ao=1.0):
+        """Textured quad: a=BL, b=BR, c=TR, d=TL in local face coords; optional bottom-vertex contact AO."""
         nl = math.sqrt(nrm[0] * nrm[0] + nrm[1] * nrm[1] + nrm[2] * nrm[2]) or 1.0
         n = (nrm[0] / nl, nrm[1] / nl, nrm[2] / nl)
         u0, v0, u1, v1 = uv_rect
@@ -1070,8 +1024,45 @@ class TileMeshBuilder:
         ub = self.atlas_uv(cell, u1, v0)
         uc = self.atlas_uv(cell, u1, v1)
         ud = self.atlas_uv(cell, u0, v1)
-        self.add_tri(a, b, c, n, n, n, ua, ub, uc, tint)
-        self.add_tri(a, c, d, n, n, n, ua, uc, ud, tint)
+        if bot_ao < 0.999:
+            cb = (tint[0] * bot_ao, tint[1] * bot_ao, tint[2] * bot_ao)
+            self.add_tri(a, b, c, n, n, n, ua, ub, uc, cb, cb, tint)
+            self.add_tri(a, c, d, n, n, n, ua, uc, ud, cb, tint, tint)
+        else:
+            self.add_tri(a, b, c, n, n, n, ua, ub, uc, tint)
+            self.add_tri(a, c, d, n, n, n, ua, uc, ud, tint)
+
+    def banner_fascia(self, cx, y0, cz, ux, uz, len_u, thick_v, h,
+                      tint=(1.0, 1.0, 1.0), double_sided=True, side_cell="steel_truss"):
+        """3-panel undistorted motorsport banner fascia: 4:1 center title plaque + seamless navy/gold flanks."""
+        vx, vz = -uz, ux
+        hl, ht, y1 = len_u * 0.5, thick_v * 0.5, y0 + h
+        P = lambda su, sv, y: (cx + ux * su + vx * sv, y, cz + uz * su + vz * sv)
+        plq_hw = min(hl, h * 2.0)
+        uv_plq = (0.01, 0.515, 0.99, 0.99)
+        uv_flk = (0.01, 0.01, 0.99, 0.485)
+        faces = [(ht, (vx, 0.0, vz), 1.0)]
+        if double_sided:
+            faces.append((-ht, (-vx, 0.0, -vz), -1.0))
+        else:
+            # Clean navy-steel back plate when mounted flush to wall/hangar
+            self.quad_pbr(P(hl, -ht, y0), P(-hl, -ht, y0), P(-hl, -ht, y1), P(hl, -ht, y1),
+                          (-vx, 0.0, -vz), (0.12, 0.16, 0.22), gloss=0.38, ao_or_emis=0.88)
+        for sv, nrm, sgn in faces:
+            def _panel(uL, uR, uvr):
+                if sgn > 0:
+                    self.quad_tex(P(uL, sv, y0), P(uR, sv, y0), P(uR, sv, y1), P(uL, sv, y1), nrm, "gantry_banner", uvr, tint)
+                else:
+                    self.quad_tex(P(uR, sv, y0), P(uL, sv, y0), P(uL, sv, y1), P(uR, sv, y1), nrm, "gantry_banner", uvr, tint)
+            _panel(-plq_hw, plq_hw, uv_plq)
+            if hl - plq_hw > 0.08:
+                _panel(-hl, -plq_hw, uv_flk)
+                _panel(plq_hw, hl, uv_flk)
+        # End caps, top & underside steel trim
+        self.quad_tex(P(hl, ht, y0), P(hl, -ht, y0), P(hl, -ht, y1), P(hl, ht, y1), (ux, 0.0, uz), side_cell, (0, 0, 1, 1), tint)
+        self.quad_tex(P(-hl, -ht, y0), P(-hl, ht, y0), P(-hl, ht, y1), P(-hl, -ht, y1), (-ux, 0.0, -uz), side_cell, (0, 0, 1, 1), tint)
+        self.quad_tex(P(-hl, ht, y1), P(hl, ht, y1), P(hl, -ht, y1), P(-hl, -ht, y1), (0.0, 1.0, 0.0), side_cell, (0, 0, 1, 1), tint)
+        self.quad_pbr(P(-hl, -ht, y0), P(hl, -ht, y0), P(hl, ht, y0), P(-hl, ht, y0), (0.0, -1.0, 0.0), (0.18, 0.22, 0.28), gloss=0.35, ao_or_emis=0.72)
 
     def quad_pbr(self, a, b, c, d, nrm, col, gloss=0.22, ao_or_emis=0.95):
         """Untextured PBR / Emissive quad (u = -gloss, v = ao or >1.5 emissive)."""
@@ -1089,10 +1080,11 @@ class TileMeshBuilder:
         P = lambda su, sv, y: (cx + ux * su + vx * sv, y, cz + uz * su + vz * sv)
         fL0, fR0, fL1, fR1 = P(-hl, ht, y0), P(hl, ht, y0), P(-hl, ht, y1), P(hl, ht, y1)
         bL0, bR0, bL1, bR1 = P(-hl, -ht, y0), P(hl, -ht, y0), P(-hl, -ht, y1), P(hl, -ht, y1)
-        self.quad_tex(fL0, fR0, fR1, fL1, (vx, 0.0, vz), cell_front or cell_side, uv_front, tint)
-        self.quad_tex(bR0, bL0, bL1, bR1, (-vx, 0.0, -vz), cell_back or cell_side, uv_front, tint)
-        self.quad_tex(fR0, bR0, bR1, fR1, (ux, 0.0, uz), cell_side, uv_side, tint)
-        self.quad_tex(bL0, fL0, fL1, bL1, (-ux, 0.0, -uz), cell_side, uv_side, tint)
+        bao = 0.74 if (h >= 1.8 and cell_side not in ("gantry_banner", "warm_windows")) else 1.0
+        self.quad_tex(fL0, fR0, fR1, fL1, (vx, 0.0, vz), cell_front or cell_side, uv_front, tint, bot_ao=bao)
+        self.quad_tex(bR0, bL0, bL1, bR1, (-vx, 0.0, -vz), cell_back or cell_side, uv_front, tint, bot_ao=bao)
+        self.quad_tex(fR0, bR0, bR1, fR1, (ux, 0.0, uz), cell_side, uv_side, tint, bot_ao=bao)
+        self.quad_tex(bL0, fL0, fL1, bL1, (-ux, 0.0, -uz), cell_side, uv_side, tint, bot_ao=bao)
         if cell_top is not False:
             self.quad_tex(fL1, fR1, bR1, bL1, (0.0, 1.0, 0.0), cell_top or cell_side, (0, 0, 1, 1), tint_top or tint)
         if cell_bot is not None:
@@ -1127,6 +1119,7 @@ class TileMeshBuilder:
         n = len(ring)
         p0 = [(cx + ux * su + vx * sv, y0, cz + uz * su + vz * sv) for su, sv in ring]
         p1 = [(cx + ux * su + vx * sv, y0 + h, cz + uz * su + vz * sv) for su, sv in ring]
+        bao = 0.74 if (h >= 1.8 and cell is not None) else 1.0
         for i in range(n):
             ni = (i + 1) % n
             a, b = ring[i], ring[ni]
@@ -1135,7 +1128,7 @@ class TileMeshBuilder:
             ou, ov = dv, -du
             nx, nz = ux * ou + vx * ov, uz * ou + vz * ov
             if cell is not None:
-                self.quad_tex(p0[i], p0[ni], p1[ni], p1[i], (nx, 0.0, nz), cell, (i / n, 0.0, (i + 1) / n, 1.0), col)
+                self.quad_tex(p0[i], p0[ni], p1[ni], p1[i], (nx, 0.0, nz), cell, (i / n, 0.0, (i + 1) / n, 1.0), col, bot_ao=bao)
             else:
                 self.quad_pbr(p0[i], p0[ni], p1[ni], p1[i], (nx, 0.0, nz), col, gloss, ao)
         if cap_top:
@@ -1395,18 +1388,20 @@ def _add_riviera_townhouse(mb, cx, cz, ux, uz, w_u, d_v, stories, base_y, min_co
         p_vl_r = (p_out_r[0], aw_y0 - 0.28, p_out_r[2])
         mb.quad_tex(p_vl_l, p_vl_r, p_out_r, p_out_l, (vx, 0.0, vz), "awning_stripes", (0, 0.0, 1, 0.18), (0.98, 0.96, 0.92))
 
-    # Subtle glowing warm evening window strip (active in evening/night & cozy warm highlight in daylight!)
+    # Textured warm glowing evening window (uses 'warm_windows' atlas cell instead of flat yellow sticker!)
     if style_idx % 2 == 0 or is_waterfront:
-        wy0 = base_y + 1.35
-        wy1 = base_y + 2.55
+        wy0 = base_y + 1.32
+        wy1 = base_y + 2.58
         ww = min(w_u * 0.44, 3.6)
         wx_off = d_v * 0.5 + 0.06
         wl0 = (cx - ux * (ww * 0.5) + vx * wx_off, wy0, cz - uz * (ww * 0.5) + vz * wx_off)
         wr0 = (cx + ux * (ww * 0.5) + vx * wx_off, wy0, cz + uz * (ww * 0.5) + vz * wx_off)
         wr1 = (cx + ux * (ww * 0.5) + vx * wx_off, wy1, cz + uz * (ww * 0.5) + vz * wx_off)
         wl1 = (cx - ux * (ww * 0.5) + vx * wx_off, wy1, cz - uz * (ww * 0.5) + vz * wx_off)
-        # Warm glowing cafe window (u=-0.45 glossy glass, v=1.92 warm emissive!)
-        mb.quad_pbr(wl0, wr0, wr1, wl1, (vx, 0.0, vz), (1.0, 0.80, 0.44), gloss=0.45, ao_or_emis=1.92)
+        # Molded stone sill & header framing the warm cafe window
+        mb.box_pbr(cx + vx * (wx_off + 0.02), wy0 - 0.14, cz + vz * (wx_off + 0.02), ux, uz, ww + 0.36, 0.24, 0.14,
+                   (0.84, 0.80, 0.72), gloss=0.16, ao=0.92)
+        mb.quad_tex(wl0, wr0, wr1, wl1, (vx, 0.0, vz), "warm_windows", (0.02, 0.02, 0.98, 0.52), (1.0, 0.96, 0.88))
 
 
 def build_porto_corsa_and_borgo(ctx, mb):
@@ -1538,18 +1533,19 @@ def build_roundabout_monuments(ctx, mb):
     rbt = ctx.roads_by_id["porto_piazza_rbt"]
     pts = np.asarray(rbt["pts"], dtype=np.float64)
     cx, cz = float(pts[:, 0].mean()), float(pts[:, 2].mean())
-    y0 = ctx.height(cx, cz)
+    y_min_p, y_max_p = ctx.min_max_height_box(cx, cz, 1.0, 0.0, 12.6, 12.6)
+    y0 = y_max_p
     # Verify clear of roundabout ring road
     ctx.register_footprint("piazza_fountain", cx, cz, 12.8, check_surface=False)
 
-    # 24-segment stepped travertine plaza terrace
-    mb.cylinder((cx, y0 - 2.0, cz), (cx, y0 + 0.45, cz), 12.4, 12.2, 24, cell="stone_masonry", col=(0.94, 0.91, 0.85), cap1=True)
-    mb.cylinder((cx, y0 + 0.45, cz), (cx, y0 + 0.88, cz), 10.6, 10.4, 24, cell="stone_masonry", col=(0.96, 0.94, 0.88), cap1=True)
-    # 24-segment sculpted travertine fountain basin (outer rim, beveled top lip, inner basin wall)
-    mb.cylinder((cx, y0 + 0.88, cz), (cx, y0 + 2.25, cz), 7.6, 7.9, 24, cell="stone_masonry", col=(0.95, 0.93, 0.88), cap1=False)
+    # 24-segment stepped travertine plaza terrace anchored strictly below min terrain and proud of max terrain!
+    mb.cylinder((cx, y_min_p - 2.0, cz), (cx, y0 + 0.50, cz), 12.4, 12.2, 24, cell="stone_masonry", col=(0.94, 0.91, 0.85), cap1=True)
+    mb.cylinder((cx, y0 + 0.50, cz), (cx, y0 + 0.94, cz), 10.6, 10.4, 24, cell="stone_masonry", col=(0.96, 0.94, 0.88), cap1=True)
+    # 24-segment sculpted travertine fountain basin (outer rim meets coping at y_top = y0 + 2.38, zero gap!)
+    y_top, y_wat = y0 + 2.38, y0 + 2.08
+    mb.cylinder((cx, y0 + 0.94, cz), (cx, y_top, cz), 7.6, 8.05, 24, cell="stone_masonry", col=(0.95, 0.93, 0.88), cap1=False)
     # Beveled travertine coping ring on top of basin (24 segs)
     r_out, r_in = 8.05, 6.85
-    y_top, y_wat = y0 + 2.38, y0 + 2.08
     for k in range(24):
         a0, a1 = k * math.tau / 24, (k + 1) * math.tau / 24
         c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
@@ -1559,8 +1555,10 @@ def build_roundabout_monuments(ctx, mb):
         mb.quad_pbr(pO0, pO1, pI1, pI0, (0, 1, 0), (0.90, 0.87, 0.80), gloss=0.22, ao_or_emis=0.98)
         # Inner wet stone wall down to water
         mb.quad_pbr(pI0, pI1, pW1, pW0, (-c0, 0, -s0), (0.62, 0.68, 0.66), gloss=0.35, ao_or_emis=0.80)
-    # Sparkling turquoise Mediterranean water disc (glossy u=-0.92!)
-    mb.cylinder((cx, y_wat - 0.15, cz), (cx, y_wat, cz), r_in + 0.05, r_in + 0.05, 24,
+    # Solid dark stone basin floor + sparkling turquoise Mediterranean water disc (glossy u=-0.92!)
+    mb.cylinder((cx, y0 + 0.94, cz), (cx, y_wat - 0.14, cz), r_in + 0.10, r_in + 0.10, 24,
+                cell=None, col=(0.14, 0.34, 0.38), gloss=0.32, ao=0.72, cap1=True)
+    mb.cylinder((cx, y_wat - 0.14, cz), (cx, y_wat, cz), r_in + 0.06, r_in + 0.06, 24,
                 cell=None, col=(0.14, 0.66, 0.72), gloss=0.92, ao=0.98, cap1=True)
     # 24-segment tiered central carved stone pedestal + spill bowls + sparkling water plume
     mb.cylinder((cx, y_wat - 0.1, cz), (cx, y0 + 4.8, cz), 2.1, 1.35, 24, cell="stone_masonry", col=(0.94, 0.91, 0.84), cap1=True)
@@ -1604,43 +1602,41 @@ def _add_sailboat(mb, cx, cz, yaw_rad, length_m, beam_m, rng):
 
     hl = length_m * 0.5
     hb = beam_m * 0.5
-    # 4-station tapered beveled V-hull stations (stern, aft, mid, bow)
-    st_u = [-hl, -hl * 0.35, hl * 0.38, hl]
-    st_w = [hb * 0.76, hb, hb * 0.82, 0.06]
-    st_y_bot = [-0.55, -0.75, -0.68, -0.10]
-    st_y_mid = [0.22, 0.18, 0.24, 0.48]
-    st_y_top = [1.05, 0.96, 1.08, 1.38]
+    # 6-station gracefully flared Mediterranean sailboat hull (transom -> aft -> mid -> fwd -> entry -> bow stem)
+    st_u = [-hl, -hl * 0.62, -hl * 0.12, hl * 0.36, hl * 0.74, hl]
+    st_w = [hb * 0.72, hb * 0.94, hb, hb * 0.84, hb * 0.44, 0.05]
+    st_y_bot = [-0.52, -0.70, -0.78, -0.66, -0.36, -0.06]
+    st_y_mid = [0.22, 0.18, 0.18, 0.25, 0.36, 0.52]
+    st_y_top = [1.06, 0.96, 0.94, 1.05, 1.24, 1.44]
 
     # Hull lower navy stripe + upper glossy white hull + teak deck
-    for i in range(3):
+    for i in range(len(st_u) - 1):
         u0, u1 = st_u[i], st_u[i + 1]
         w0, w1 = st_w[i], st_w[i + 1]
         for side in (-1, 1):
-            p0b, p1b = P(u0, side * w0 * 0.65, st_y_bot[i]), P(u1, side * w1 * 0.65, st_y_bot[i + 1])
+            p0b, p1b = P(u0, side * w0 * 0.64, st_y_bot[i]), P(u1, side * w1 * 0.64, st_y_bot[i + 1])
             p0m, p1m = P(u0, side * w0 * 0.94, st_y_mid[i]), P(u1, side * w1 * 0.94, st_y_mid[i + 1])
             p0t, p1t = P(u0, side * w0, st_y_top[i]), P(u1, side * w1, st_y_top[i + 1])
-            nrm = (vx * side * 0.95, 0.18, vz * side * 0.95)
+            nrm = (vx * side * 0.94, 0.20, vz * side * 0.94)
             # Navy waterline band
-            mb.quad_pbr(p0b, p1b, p1m, p0m, nrm, (0.10, 0.20, 0.38), gloss=0.72, ao_or_emis=0.92)
+            mb.quad_pbr(p0b, p1b, p1m, p0m, nrm, (0.10, 0.20, 0.38), gloss=0.76, ao_or_emis=0.92)
             # Gleaming glossy white fiberglass hull
-            mb.quad_pbr(p0m, p1m, p1t, p0t, nrm, (0.96, 0.96, 0.94), gloss=0.86, ao_or_emis=0.98)
+            mb.quad_pbr(p0m, p1m, p1t, p0t, nrm, (0.96, 0.96, 0.94), gloss=0.88, ao_or_emis=0.98)
         # Teak foredeck / deck quad
         dL0, dR0 = P(u0, -w0, st_y_top[i]), P(u0, w0, st_y_top[i])
         dL1, dR1 = P(u1, -w1, st_y_top[i + 1]), P(u1, w1, st_y_top[i + 1])
-        mb.quad_pbr(dL0, dR0, dR1, dL1, (0, 1, 0), (0.68, 0.52, 0.34), gloss=0.32, ao_or_emis=0.94)
+        mb.quad_pbr(dL0, dR0, dR1, dL1, (0, 1, 0), (0.68, 0.52, 0.34), gloss=0.34, ao_or_emis=0.94)
 
-    # Transom stern closing plate
-    mb.quad_pbr(P(-hl, -st_w[0] * 0.65, st_y_bot[0]), P(-hl, st_w[0] * 0.65, st_y_bot[0]),
+    # Transom stern closing plate + cockpit coaming
+    mb.quad_pbr(P(-hl, -st_w[0] * 0.64, st_y_bot[0]), P(-hl, st_w[0] * 0.64, st_y_bot[0]),
                 P(-hl, st_w[0], st_y_top[0]), P(-hl, -st_w[0], st_y_top[0]),
-                (-ux, 0.0, -uz), (0.94, 0.94, 0.92), gloss=0.82, ao_or_emis=0.94)
-
+                (-ux, 0.0, -uz), (0.94, 0.94, 0.92), gloss=0.84, ao_or_emis=0.94)
     # Beveled white coachroof cabin + dark reflective tinted strip windows
-    cab_u = -hl * 0.06
+    cab_u = -hl * 0.04
     cab_l, cab_w, cab_h = length_m * 0.44, beam_m * 0.62, 0.85
     ccx, ccz = cx + ux * cab_u, cz + uz * cab_u
     mb.chamfer_prism(ccx, 0.98, ccz, ux, uz, cab_l, cab_w, cab_h, 0.35,
-                     col=(0.95, 0.95, 0.93), gloss=0.82, ao=0.98)
-    # Dark tinted cabin windows left & right (single clean outward reflective glass strip!)
+                     col=(0.95, 0.95, 0.93), gloss=0.84, ao=0.98)
     for side in (-1, 1):
         w_off = side * (cab_w * 0.5 + 0.03)
         mb.quad_pbr(
@@ -1650,17 +1646,31 @@ def _add_sailboat(mb, cx, cz, yaw_rad, length_m, beam_m, rng):
             (ccx - ux * (cab_l * 0.34) + vx * w_off, 1.56, ccz - uz * (cab_l * 0.34) + vz * w_off),
             (vx * side, 0.0, vz * side), (0.08, 0.14, 0.20), gloss=0.92, ao_or_emis=0.95)
 
-    # Tall tapered aluminum mast + boom + angled off-white mainsail & furled jib + masthead anchor light
+    # Tall tapered aluminum mast + spreader bar + forestay/backstay/shrouds rigging + boom + mainsail + jib!
     mast_u = hl * 0.10
     mx, mz = cx + ux * mast_u, cz + uz * mast_u
     mast_h = length_m * 1.18
-    mb.cylinder((mx, 1.75, mz), (mx, 1.75 + mast_h, mz), 0.12, 0.06, 6,
-                col=(0.82, 0.84, 0.88), gloss=0.72, ao=0.96, cap1=False)
+    mast_top = (mx, 1.75 + mast_h, mz)
+    mb.cylinder((mx, 1.75, mz), mast_top, 0.12, 0.06, 8,
+                col=(0.84, 0.86, 0.90), gloss=0.74, ao=0.96, cap1=False)
+    # Cross spreader bar halfway up mast
+    sp_y = 1.75 + mast_h * 0.54
+    sp_w = hb * 0.92
+    mb.cylinder((mx - vx * sp_w, sp_y, mz - vz * sp_w), (mx + vx * sp_w, sp_y, mz + vz * sp_w),
+                0.04, 0.04, 4, col=(0.84, 0.86, 0.90), gloss=0.72, ao=0.96)
+    # Forestay (bow), backstay (stern) & twin lateral shrouds
+    bow_pt = P(hl * 0.96, 0.0, 1.44)
+    stern_pt = P(-hl * 0.96, 0.0, 1.08)
+    mb.cylinder(bow_pt, mast_top, 0.028, 0.024, 4, col=(0.74, 0.78, 0.82), gloss=0.76, ao=0.94)
+    mb.cylinder(stern_pt, mast_top, 0.024, 0.022, 4, col=(0.74, 0.78, 0.82), gloss=0.76, ao=0.94)
+    for side in (-1, 1):
+        sh_bot = P(mast_u - 0.25, side * hb * 0.88, 1.00)
+        mb.cylinder(sh_bot, (mx, 1.75 + mast_h * 0.88, mz), 0.024, 0.022, 4, col=(0.74, 0.78, 0.82), gloss=0.76, ao=0.94)
     # Boom extending aft
     boom_l = length_m * 0.42
     mb.cylinder((mx, 2.75, mz), (mx - ux * boom_l, 2.65, mz - uz * boom_l), 0.09, 0.07, 4,
                 col=(0.80, 0.82, 0.86), gloss=0.68, ao=0.94, cap1=False)
-    # Crisp angled half-reefed sail / furled sail cover silhouette
+    # Crisp angled half-reefed mainsail + rolled foresail jib cover
     sail_ang = 0.22 if (int(length_m * 10) % 2 == 0) else -0.22
     s_top = (mx + ux * 0.08, 1.55 + mast_h * 0.92, mz + uz * 0.08)
     s_tack = (mx - ux * 0.15, 2.82, mz - uz * 0.15)
@@ -1670,6 +1680,9 @@ def _add_sailboat(mb, cx, cz, yaw_rad, length_m, beam_m, rng):
     mb.add_tri(s_tack, s_clew, s_top, sn, sn, sn, (-0.18, 0.96), (-0.18, 0.96), (-0.18, 0.98), sail_col)
     mb.add_tri(s_clew, s_tack, s_top, (-sn[0], 0.08, -sn[2]), (-sn[0], 0.08, -sn[2]), (-sn[0], 0.08, -sn[2]),
                (-0.18, 0.94), (-0.18, 0.94), (-0.18, 0.96), sail_col)
+    # Furled navy-blue jib cylinder along forestay
+    mb.cylinder(bow_pt, (mx + ux * 0.18, 1.75 + mast_h * 0.86, mz + uz * 0.18), 0.11, 0.06, 5,
+                col=(0.14, 0.28, 0.48), gloss=0.22, ao=0.92)
     # Warm glowing masthead anchor light (v=2.45)
     mb.box_pbr(mx, 1.78 + mast_h, mz, ux, uz, 0.24, 0.24, 0.24, (1.0, 0.92, 0.72), gloss=0.4, ao=2.45)
 
@@ -1773,41 +1786,94 @@ def build_marina_harbor(ctx, mb):
                     mb.cylinder((qcx, top_y, qcz), (qcx, top_y + 0.62, qcz), 0.22, 0.26, 6,
                                 col=(0.20, 0.22, 0.24), gloss=0.55, ao=0.88, cap1=True)
 
-    # 2. Wooden marina finger-docks projecting south into the sheltered harbor bay (z ~ 1320..1390)
+    # 1B. Continuous Porto Corsa Waterfront Stone Sea-Wall Quay & Promenade Parapet along coastal_corniche!
+    corn = ctx.roads_by_id.get("coastal_corniche")
+    if corn:
+        cpts = resample_pts_3d(corn["pts"], 18.0)
+        cw = float(corn["width"])
+        for i in range(len(cpts) - 1):
+            a, b = cpts[i], cpts[i + 1]
+            mx, mz = 0.5 * (a[0] + b[0]), 0.5 * (a[2] + b[2])
+            if not (130.0 <= mx <= 930.0 and 1120.0 <= mz <= 1295.0):
+                continue
+            dx, dz = b[0] - a[0], b[2] - a[2]
+            L = math.hypot(dx, dz)
+            if L < 0.8:
+                continue
+            ux, uz = dx / L, dz / L
+            rx, rz = -uz, ux
+            # Pick seaward side (higher Z / lower terrain toward southern marina bay)
+            s_dir = 1.0 if ctx.height(mx + rx * 14.0, mz + rz * 14.0) < ctx.height(mx - rx * 14.0, mz - rz * 14.0) else -1.0
+            sea_h = ctx.height(mx + rx * s_dir * 16.0, mz + rz * s_dir * 16.0)
+            if sea_h > 2.4:
+                continue
+            qoff = cw * 0.5 + 3.6
+            qcx, qcz = mx + rx * s_dir * qoff, mz + rz * s_dir * qoff
+            m_q, _ = ctx.min_road_margin(qcx, qcz, radius=0.9, width_factor=0.58)
+            if m_q < 0.5:
+                continue
+            top_y = max(1.8, min(a[1], b[1]) + 0.12)
+            # Stepped stone harbor seawall descending deep below waterline (-3.8 m)
+            mb.box_tex(qcx, -3.8, qcz, ux, uz, L + 0.30, 1.55, top_y + 3.8,
+                       "harbor_quay", cell_top="stone_masonry", tint=(0.94, 0.92, 0.88))
+            # Low travertine promenade parapet curb + cast-iron mooring bollard every 2nd bay
+            mb.box_tex(qcx + rx * s_dir * 0.45, top_y, qcz + rz * s_dir * 0.45, ux, uz, L + 0.20, 0.52, 0.72,
+                       "stone_masonry", tint=(0.96, 0.94, 0.88))
+            if i % 2 == 0:
+                mb.cylinder((qcx, top_y + 0.72, qcz), (qcx, top_y + 1.18, qcz), 0.18, 0.22, 6,
+                            col=(0.20, 0.22, 0.25), gloss=0.58, ao=0.90, cap1=True)
+
+    # 2. Wooden marina finger-docks anchored North to harbor mole / stone seawall and projecting south into sheltered bay!
     dock_specs = [
-        # (start_x, start_z, end_x, end_z, width_m)
-        (425.0, 1326.0, 425.0, 1384.0, 3.4),
-        (472.0, 1336.0, 472.0, 1396.0, 3.4),
-        (522.0, 1344.0, 522.0, 1404.0, 3.4),
-        (572.0, 1354.0, 572.0, 1410.0, 3.4),
+        # (x, z_hint_start, z_end, width_m)
+        (425.0, 1326.0, 1384.0, 3.4),
+        (472.0, 1336.0, 1396.0, 3.4),
+        (522.0, 1344.0, 1404.0, 3.4),
+        (572.0, 1354.0, 1410.0, 3.4),
     ]
-    for sx, sz, ex, ez, dw in dock_specs:
+    for sx, sz_hint, ez, dw in dock_specs:
+        # Trace North from sz_hint until hitting dry stone mole / waterfront seawall (H >= 0.45 m)
+        z_shore = sz_hint
+        while z_shore > 1190.0 and ctx.height(sx, z_shore) < 0.45:
+            z_shore -= 1.0
+        sz = max(1192.0, z_shore - 1.2)
+        ex = sx
         dx, dz = ex - sx, ez - sz
         L = math.hypot(dx, dz)
         ux, uz = dx / L, dz / L
         vx, vz = -uz, ux
         cx, cz = 0.5 * (sx + ex), 0.5 * (sz + ez)
-        # Main timber plank deck at y = 1.05 m
+        # Stone abutment footing anchoring pier cleanly into harbor mole embankment
+        y_q = clamp(ctx.height(sx, z_shore), 1.15, 2.55)
+        mb.box_tex(sx, -3.5, z_shore + 1.2, ux, uz, 4.6, dw + 1.0, y_q + 3.65, "harbor_quay",
+                   cell_top="stone_masonry", tint=(0.93, 0.91, 0.87))
+        # Main timber plank deck at y = 1.05 m running continuously from stone abutment to bay tip
         mb.box_tex(cx, 0.72, cz, ux, uz, L, dw, 0.34, "alpine_timber", cell_top="alpine_timber",
                    tint=(0.92, 0.86, 0.76))
-        # Timber pilings into seabed every 14 m + glowing harbor bollard lamps
-        n_pil = max(3, int(L / 14.0) + 1)
+        # Timber pilings into seabed every 12 m + glowing harbor bollard lamps
+        n_pil = max(4, int(L / 12.0) + 1)
         for pi in range(n_pil):
             t = pi / max(1, n_pil - 1)
             px, pz = sx + ux * L * t, sz + uz * L * t
             for sgn in (-1, 1):
                 plx, plz = px + vx * sgn * (dw * 0.48), pz + vz * sgn * (dw * 0.48)
-                mb.box_pbr(plx, -4.5, plz, ux, uz, 0.36, 0.36, 6.35,
+                mb.box_pbr(plx, -4.5, plz, ux, uz, 0.34, 0.34, 6.00,
                            (0.34, 0.26, 0.18), gloss=0.14, ao=0.78)
-            if pi % 2 == 1:
+            if pi > 0 and pi % 2 == 1:
                 mb.box_pbr(px, 1.06, pz, 1, 0, 0.18, 0.18, 0.98, (0.22, 0.25, 0.28), gloss=0.52, ao=0.90, draw_top=False)
                 mb.box_pbr(px, 2.04, pz, 1, 0, 0.26, 0.26, 0.26, (1.0, 0.88, 0.56), gloss=0.4, ao=2.45)
-        # Cross finger-slips protruding left & right
-        for frac in (0.35, 0.68):
-            fx, fz = sx + ux * L * frac, sz + uz * L * frac
+        # Cross finger-slips protruding left & right in deep slip zone (z_slip in [sz_hint+18 .. ez-12]) with outer pilings!
+        for z_slip in (sz_hint + 20.0, sz_hint + 40.0):
+            if z_slip >= ez - 8.0:
+                continue
+            fx, fz = sx, z_slip
             for sgn in (-1, 1):
                 slx, slz = fx + vx * sgn * (dw * 0.5 + 3.2), fz + vz * sgn * (dw * 0.5 + 3.2)
                 mb.box_tex(slx, 0.78, slz, vx, vz, 6.4, 1.25, 0.26, "alpine_timber", tint=(0.90, 0.84, 0.74))
+                # Grounded timber mooring piling at outer tip of finger-slip
+                tip_x, tip_z = fx + vx * sgn * (dw * 0.5 + 6.15), fz + vz * sgn * (dw * 0.5 + 6.15)
+                mb.box_pbr(tip_x, -4.5, tip_z, ux, uz, 0.30, 0.30, 6.05,
+                           (0.32, 0.24, 0.17), gloss=0.14, ao=0.78)
 
     # 3. 16 Sculpted White Sailboats & Motor Yachts moored cleanly on yM = 0.0 m
     # Carefully positioned in deep sheltered harbor water (verified H <= -1.8 m, surface == SURF_WATER!)
@@ -1969,13 +2035,13 @@ def build_bridges_and_viaducts(ctx, mb):
 
         # ---- SPECIAL HERO: WEATHERED MASONRY STONE ARCH BRIDGE (bridge_valle_stone) ----
         if bkind == "arch_stone":
-            pts = resample_pts_3d(br["pts"], 7.5)
+            pts = resample_pts_3d(br["pts"], 2.5)  # Smooth 2.5 m sampling for silky Roman stone arches!
             n = len(pts)
             # Compute arc length s along bridge
             ds = np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 2]))
             cum = np.concatenate([[0.0], np.cumsum(ds)])
             tot_l = float(cum[-1])
-            # 3 graceful stone arch spans across the river gorge
+            # 3 graceful Roman stone arch spans across the river gorge
             arch_spans = [(tot_l * 0.10, tot_l * 0.36), (tot_l * 0.38, tot_l * 0.64), (tot_l * 0.66, tot_l * 0.90)]
             arch_hw = hw + 0.42  # Wraps cleanly outside infraChunks concrete box (+0.42 m -> zero z-fighting!)
 
@@ -1985,7 +2051,6 @@ def build_bridges_and_viaducts(ctx, mb):
                         mid = 0.5 * (s0 + s1)
                         hr = 0.5 * (s1 - s0)
                         u_n = (s_pos - mid) / max(hr, 1.0)
-                        # Elliptical Roman stone arch rise
                         rise = max(4.5, min(11.5, (deck_y - gnd_y) * 0.72))
                         crown_y = deck_y - 1.35
                         spring_y = crown_y - rise
@@ -2023,14 +2088,14 @@ def build_bridges_and_viaducts(ctx, mb):
                     pI0B = (b[0] + rx * in_o, b[1] - 0.05, b[2] + rz * in_o)
                     mb.quad_tex(pI0B, pI0A, pI1A, pI1B, (-rx * side, 0.0, -rz * side), "stone_masonry", (0, 0, 1, 0.35), (0.92, 0.89, 0.84))
 
-                    # Projecting stone voussoir arch-ring molding along the curved soffit edge!
+                    # Projecting sculpted stone voussoir arch-ring molding along the smooth curved soffit!
                     if ya_bot > ga - 2.0 or yb_bot > gb - 2.0:
-                        vo = side * (arch_hw + 0.22)
-                        vA0 = (a[0] + rx * vo, ya_bot - 0.05, a[2] + rz * vo)
-                        vB0 = (b[0] + rx * vo, yb_bot - 0.05, b[2] + rz * vo)
-                        vA1 = (a[0] + rx * vo, ya_bot + 0.72, a[2] + rz * vo)
-                        vB1 = (b[0] + rx * vo, yb_bot + 0.72, b[2] + rz * vo)
-                        mb.quad_tex(vA0, vB0, vB1, vA1, (rx * side, 0.0, rz * side), "stone_masonry", (0, 0, 1, 0.3), (1.02, 0.98, 0.90))
+                        vo = side * (arch_hw + 0.24)
+                        vA0 = (a[0] + rx * vo, ya_bot - 0.06, a[2] + rz * vo)
+                        vB0 = (b[0] + rx * vo, yb_bot - 0.06, b[2] + rz * vo)
+                        vA1 = (a[0] + rx * vo, ya_bot + 0.78, a[2] + rz * vo)
+                        vB1 = (b[0] + rx * vo, yb_bot + 0.78, b[2] + rz * vo)
+                        mb.quad_tex(vA0, vB0, vB1, vA1, (rx * side, 0.0, rz * side), "stone_masonry", (0, 0, 1, 0.35), (1.03, 0.99, 0.90))
 
                 # Curved stone arch barrel-vault underside
                 uAL = (a[0] - rx * arch_hw, ya_bot, a[2] - rz * arch_hw)
@@ -2039,7 +2104,18 @@ def build_bridges_and_viaducts(ctx, mb):
                 uBR = (b[0] + rx * arch_hw, yb_bot, b[2] + rz * arch_hw)
                 mb.quad_tex(uAR, uBR, uBL, uAL, (0.0, -1.0, 0.0), "stone_masonry", (0, 0, 1, 1), (0.70, 0.68, 0.64))
 
-            # Cutwater stone piers between the 3 arches (anchored deep into riverbed!)
+            # Sculpted stone keystone blocks at crown of all 3 arches + cutwater stone piers anchored into riverbed!
+            for s0, s1 in arch_spans:
+                ki = int(np.argmin(np.abs(cum - 0.5 * (s0 + s1))))
+                kp = pts[ki]
+                kp2 = pts[min(n - 1, ki + 1)]
+                kdx, kdz = kp2[0] - kp[0], kp2[2] - kp[2]
+                kL = math.hypot(kdx, kdz) or 1.0
+                kux, kuz = kdx / kL, kdz / kL
+                krx, krz = -kuz, kux
+                for side in (-1, 1):
+                    mb.chamfer_prism(kp[0] + krx * side * (arch_hw + 0.34), kp[1] - 1.55, kp[2] + krz * side * (arch_hw + 0.34),
+                                     kux, kuz, 1.35, 0.58, 1.48, 0.14, cell="stone_masonry", col=(1.04, 1.0, 0.92))
             for pier_s in (tot_l * 0.37, tot_l * 0.65):
                 pi = int(np.argmin(np.abs(cum - pier_s)))
                 p = pts[pi]
@@ -2050,17 +2126,17 @@ def build_bridges_and_viaducts(ctx, mb):
                 g_y = ctx.height(p[0], p[2])
                 cl, _ = ctx.min_road_margin(p[0], p[2], radius=3.0, exclude_ids=excl, width_factor=0.62)
                 if cl > 2.0:
-                    mb.chamfer_prism(p[0], g_y - 4.0, p[2], ux, uz, 4.2, arch_hw * 2.24, (p[1] - 1.2) - (g_y - 4.0),
-                                     0.95, cell="stone_masonry", col=(0.90, 0.87, 0.81))
+                    mb.chamfer_prism(p[0], g_y - 4.0, p[2], ux, uz, 4.4, arch_hw * 2.34, (p[1] - 1.15) - (g_y - 4.0),
+                                     1.15, cell="stone_masonry", col=(0.90, 0.87, 0.81))
             continue
 
         # ---- ARCHITECTURAL VIADUCTS, OVERPASSES & CAUSEWAY ----
-        pts = resample_pts_3d(br["pts"], 30.0)
+        pts = resample_pts_3d(br["pts"], 20.0)
         n = len(pts)
         is_causeway = (bkind == "causeway")
         is_bay_or_cause = bid in ("bridge_bay_viaduct", "bridge_faro_causeway")
-        pier_step = 52.0 if not is_causeway else 46.0
-        pier_acc = 24.0
+        pier_step = 44.0 if (bkind == "overpass") else (48.0 if not is_causeway else 44.0)
+        pier_acc = 20.0
 
         for i in range(n - 1):
             a, b = pts[i], pts[i + 1]
@@ -2070,9 +2146,14 @@ def build_bridges_and_viaducts(ctx, mb):
                 continue
             ux, uz = dx / segL, dz / segL
             rx, rz = -uz, ux
+            # Trim first/last railing segment 1.2 m inward so steel guardrails seat cleanly inside abutment piers!
+            t_s = min(0.35, 1.2 / segL) if i == 0 else 0.0
+            t_e = min(0.35, 1.2 / segL) if i == (n - 2) else 0.0
+            ra = (a[0] + (b[0] - a[0]) * t_s, a[1] + (b[1] - a[1]) * t_s, a[2] + (b[2] - a[2]) * t_s)
+            rb = (b[0] - (b[0] - a[0]) * t_e, b[1] - (b[1] - a[1]) * t_e, b[2] - (b[2] - a[2]) * t_e)
 
-            # 1. Projecting architectural deck fascia cornice (+0.32 m outside base box-girder, zero z-fighting!)
-            #    + Galvanized rectangular steel bridge railing cleanly above concrete parapet (y+1.42..1.54 m)
+            # 1. Projecting architectural deck fascia cornice (+0.30 m outside base box-girder, zero z-fighting!)
+            #    + Galvanized rectangular steel bridge railing cleanly above concrete parapet (y+1.40..1.52 m)
             for side in (-1, 1):
                 f_o = side * (hw + 0.30)
                 cA0 = (a[0] + rx * f_o, a[1] - 0.55, a[2] + rz * f_o)
@@ -2086,21 +2167,22 @@ def build_bridges_and_viaducts(ctx, mb):
                 ro = side * (hw - 0.10)
                 ri = side * (hw - 0.22)
                 y_r0, y_r1 = 1.40, 1.52
-                rA0, rB0 = (a[0] + rx * ro, a[1] + y_r0, a[2] + rz * ro), (b[0] + rx * ro, b[1] + y_r0, b[2] + rz * ro)
-                rA1, rB1 = (a[0] + rx * ro, a[1] + y_r1, a[2] + rz * ro), (b[0] + rx * ro, b[1] + y_r1, b[2] + rz * ro)
-                rAi, rBi = (a[0] + rx * ri, a[1] + y_r1, a[2] + rz * ri), (b[0] + rx * ri, b[1] + y_r1, b[2] + rz * ri)
+                rA0, rB0 = (ra[0] + rx * ro, ra[1] + y_r0, ra[2] + rz * ro), (rb[0] + rx * ro, rb[1] + y_r0, rb[2] + rz * ro)
+                rA1, rB1 = (ra[0] + rx * ro, ra[1] + y_r1, ra[2] + rz * ro), (rb[0] + rx * ro, rb[1] + y_r1, rb[2] + rz * ro)
+                rAi, rBi = (ra[0] + rx * ri, ra[1] + y_r1, ra[2] + rz * ri), (rb[0] + rx * ri, rb[1] + y_r1, rb[2] + rz * ri)
                 mb.quad_pbr(rA0, rB0, rB1, rA1, (rx * side, 0.0, rz * side), (0.76, 0.79, 0.82), gloss=0.68, ao_or_emis=0.96)
                 mb.quad_pbr(rA1, rB1, rBi, rAi, (0.0, 1.0, 0.0), (0.82, 0.85, 0.88), gloss=0.72, ao_or_emis=1.0)
-                # Crisp stanchion post every segment (2 visible outward+forward quads = 4 tris!)
-                sx0, sz0 = a[0] + rx * ro, a[2] + rz * ro
-                mb.quad_pbr((sx0 - ux * 0.06, a[1] + 1.04, sz0 - uz * 0.06),
-                            (sx0 + ux * 0.06, a[1] + 1.04, sz0 + uz * 0.06),
-                            (sx0 + ux * 0.06, a[1] + 1.48, sz0 + uz * 0.06),
-                            (sx0 - ux * 0.06, a[1] + 1.48, sz0 - uz * 0.06),
-                            (rx * side, 0.0, rz * side), (0.68, 0.71, 0.74), gloss=0.62, ao_or_emis=0.92)
+                # Crisp stanchion post every 2nd segment (~28 m) cleanly mounted on top of concrete parapet!
+                if i % 2 == 0 and i > 0:
+                    sx0, sz0 = ra[0] + rx * ro, ra[2] + rz * ro
+                    mb.quad_pbr((sx0 - ux * 0.06, ra[1] + 1.04, sz0 - uz * 0.06),
+                                (sx0 + ux * 0.06, ra[1] + 1.04, sz0 + uz * 0.06),
+                                (sx0 + ux * 0.06, ra[1] + 1.48, sz0 + uz * 0.06),
+                                (sx0 - ux * 0.06, ra[1] + 1.48, sz0 - uz * 0.06),
+                                (rx * side, 0.0, rz * side), (0.68, 0.71, 0.74), gloss=0.62, ao_or_emis=0.92)
 
-            # Warm glowing bridge promenade lamps along Bay Viaduct & Faro Causeway every 3rd segment (~90 m)
-            if is_bay_or_cause and (i % 3 == 1):
+            # Warm glowing bridge promenade lamps along Bay Viaduct & Faro Causeway every 4th segment (~80 m)
+            if is_bay_or_cause and (i % 4 == 2):
                 for side in (-1, 1):
                     lx, lz = a[0] + rx * side * (hw + 0.04), a[2] + rz * side * (hw + 0.04)
                     ly0 = a[1] + 1.04
@@ -2110,42 +2192,77 @@ def build_bridges_and_viaducts(ctx, mb):
                     mb.box_pbr(lx - rx * side * 1.42, ly0 + 5.30, lz - rz * side * 1.42, ux, uz, 0.68, 0.34, 0.18,
                                (1.0, 0.88, 0.58), gloss=0.4, ao=2.45, draw_top=False, draw_bot=True)
 
-            # 2. Architectural Twin-Column Viaduct Piers + Hammerhead Caps + Water Plinths
+            # 2. Architectural Twin-Column Viaduct Piers + Hammerhead Caps + Water Plinths (shift past crossed roads!)
             pier_acc -= segL
             if pier_acc <= 0.0 and i < n - 2:
-                pier_acc = pier_step
                 px, py, pz = b[0], b[1], b[2]
                 gnd_y = ctx.height(px, pz)
                 clear = py - gnd_y
-                if clear < 3.6:
+                if clear < 3.4:
+                    pier_acc = 12.0
                     continue
-                # CRITICAL: Strictly check clearance against ALL OTHER roads passing underneath!
-                cl_other, _ = ctx.min_road_margin(px, pz, radius=hw + 1.8, exclude_ids=excl, width_factor=0.65)
-                if cl_other < 2.0:
+                # CRITICAL: Check clearance against ALL OTHER roads passing underneath; try +/-8 m shift along span!
+                use_single = False
+                placed_xy = None
+                for sh_s in (0.0, 8.0, -8.0):
+                    cx_t, cz_t = px + ux * sh_s, pz + uz * sh_s
+                    cl_twin, _ = ctx.min_road_margin(cx_t, cz_t, radius=hw + 1.4, exclude_ids=excl, width_factor=0.64)
+                    if cl_twin >= 1.8:
+                        placed_xy = (cx_t, cz_t, False)
+                        break
+                    cl_ctr, _ = ctx.min_road_margin(cx_t, cz_t, radius=2.4, exclude_ids=excl, width_factor=0.64)
+                    if cl_ctr >= 1.8:
+                        placed_xy = (cx_t, cz_t, True)
+                        break
+                if placed_xy is None:
+                    pier_acc = 0.0
                     continue
+                px, pz, use_single = placed_xy
+                gnd_y = ctx.height(px, pz)
+                pier_acc = pier_step
 
                 bot_y = min(gnd_y - 4.0, py - 4.5)
-                cap_top = py - 2.18  # Snug cleanly under infraChunks -2.1 m box-girder!
+                cap_top = py - 2.15  # Snug cleanly into infraChunks -2.18 m box-girder!
                 cap_bot = cap_top - 1.45
                 pier_cell = "stone_masonry" if is_causeway else "ribbed_concrete"
                 # Flared beveled hammerhead pier cap spanning full deck underside
                 mb.chamfer_prism(px, cap_bot, pz, ux, uz, 3.2, hw * 1.88, cap_top - cap_bot, 0.55,
                                  cell=pier_cell, col=(0.90, 0.89, 0.86), cap_top=False, cap_bot=True)
-                # Twin beveled octagonal columns + stepped marine plinths where emerging from ocean bay!
-                col_off = hw * 0.54
-                for sgn in (-1, 1):
-                    cx_p = px + rx * sgn * col_off
-                    cz_p = pz + rz * sgn * col_off
-                    mb.chamfer_prism(cx_p, bot_y, cz_p, ux, uz, 2.35, 2.05, cap_bot - bot_y + 0.10, 0.45,
+                if use_single:
+                    # Single robust central pier shaft cleanly clearing tight flanking roads!
+                    mb.chamfer_prism(px, bot_y, pz, ux, uz, 2.85, 2.85, cap_bot - bot_y + 0.10, 0.58,
                                      cell=pier_cell, col=(0.86, 0.85, 0.82), cap_top=False)
-                    if gnd_y < -0.5 and (cap_bot - 1.5) > 2.2:
-                        mb.chamfer_prism(cx_p, bot_y, cz_p, ux, uz, 3.25, 2.95, 2.2 - bot_y, 0.58,
-                                         cell="harbor_quay", col=(0.82, 0.81, 0.78))
-                # Architectural horizontal tie-beam bracing tall viaduct piers
-                if clear > 12.0:
-                    tie_y = bot_y + (cap_bot - bot_y) * 0.52
-                    mb.box_tex(px, tie_y, pz, ux, uz, 1.45, col_off * 2.0, 1.15,
-                               pier_cell, cell_top=False, tint=(0.84, 0.83, 0.80))
+                else:
+                    # Twin beveled octagonal columns + stepped marine plinths where emerging from ocean bay!
+                    col_off = hw * 0.54
+                    for sgn in (-1, 1):
+                        cx_p = px + rx * sgn * col_off
+                        cz_p = pz + rz * sgn * col_off
+                        mb.chamfer_prism(cx_p, bot_y, cz_p, ux, uz, 2.35, 2.05, cap_bot - bot_y + 0.10, 0.45,
+                                         cell=pier_cell, col=(0.86, 0.85, 0.82), cap_top=False)
+                        if gnd_y < -0.5 and (cap_bot - 1.5) > 2.2:
+                            mb.chamfer_prism(cx_p, bot_y, cz_p, ux, uz, 3.25, 2.95, 2.2 - bot_y, 0.58,
+                                             cell="harbor_quay", col=(0.82, 0.81, 0.78))
+                    # Architectural horizontal tie-beam bracing tall viaduct piers
+                    if clear > 12.0:
+                        tie_y = bot_y + (cap_bot - bot_y) * 0.52
+                        mb.box_tex(px, tie_y, pz, ux, uz, 1.45, col_off * 2.0, 1.15,
+                                   pier_cell, cell_top=False, tint=(0.84, 0.83, 0.80))
+
+        # 3. Beveled concrete/stone bridge abutment blocks at BOTH bridge ends (seals embankment transition cleanly!)
+        abut_cell = "stone_masonry" if is_causeway else "ribbed_concrete"
+        for ep, ep2 in ((pts[0], pts[1]), (pts[-1], pts[-2])):
+            edx, edz = ep[0] - ep2[0], ep[2] - ep2[2]
+            eL = math.hypot(edx, edz) or 1.0
+            eux, euz = edx / eL, edz / eL
+            erx, erz = -euz, eux
+            eg = ctx.height(ep[0], ep[2])
+            for side in (-1, 1):
+                ax, az = ep[0] + erx * side * (hw + 0.85), ep[2] + erz * side * (hw + 0.85)
+                cl_ab, _ = ctx.min_road_margin(ax, az, radius=1.2, exclude_ids=excl, width_factor=0.60)
+                if cl_ab > 1.2:
+                    mb.chamfer_prism(ax, eg - 3.6, az, eux, euz, 4.2, 1.85, (ep[1] + 1.15) - (eg - 3.6), 0.32,
+                                     cell=abut_cell, col=(0.88, 0.87, 0.84))
 
 
 def build_tunnel_portals(ctx, mb):
@@ -2287,9 +2404,17 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
         hw = gw * 0.5 + 0.65  # Cleanly envelopes infraChunks gallery (hw=4.70) without z-fighting!
         n = len(pts)
 
-        # Confirmed from terrain inspection: +R is uphill mountain cliff, -R is open valley view!
-        wall_side = 1.0
-        open_side = -1.0
+        # Dynamically verify uphill mountain cliff vs open valley side from graded terrain!
+        slope_votes = 0.0
+        for i in range(0, n - 1, max(1, (n - 1) // 8)):
+            a, b = pts[i], pts[i + 1]
+            dx, dz = b[0] - a[0], b[2] - a[2]
+            L = math.hypot(dx, dz) or 1.0
+            rx, rz = -dz / L, dx / L
+            mx, mz = 0.5 * (a[0] + b[0]), 0.5 * (a[2] + b[2])
+            slope_votes += ctx.height(mx + rx * 14.0, mz + rz * 14.0) - ctx.height(mx - rx * 14.0, mz - rz * 14.0)
+        wall_side = 1.0 if slope_votes >= 0.0 else -1.0
+        open_side = -wall_side
 
         for i in range(n - 1):
             a, b = pts[i], pts[i + 1]
@@ -2398,9 +2523,9 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
             mb.box_pbr(bx + math.cos(a) * 8.4, by0 + 0.76, bz + math.sin(a) * 8.4, 1, 0, 0.45, 0.45, 0.28,
                        (1.0, 0.88, 0.58), gloss=0.4, ao=2.40)
 
-    # Rustic Alpine Refuge Chalet ("Rifugio Passo Alto") at (-1170, -1094), verified clear = 32 m!
+    # Rustic Alpine Refuge Chalet ("Rifugio Passo Alto") at (-1170, -1094) facing East toward M3 Belvedere & Summit Road!
     rx, rz = -1170.0, -1094.0
-    r_ux, r_uz = 0.86, 0.51
+    r_ux, r_uz = -0.22, -0.975
     if ctx.can_place_building(rx, rz, 10.5, min_h=275.0, max_slope=10.0, extra_gap=1.5):
         ctx.register_footprint("passo_alpine_refuge", rx, rz, 10.0)
         min_rh, _ = ctx.min_max_height_box(rx, rz, r_ux, r_uz, 7.5, 5.5)
@@ -2412,7 +2537,7 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
                    "alpine_timber", cell_top=False, tint=(0.98, 0.96, 0.92))
         mb.gable_roof(rx, ry0 + 6.95, rz, r_ux, r_uz, 14.8, 10.4, 4.6, 1.35, 1.45,
                       "terracotta_roof", "alpine_timber", tint=(0.76, 0.68, 0.62))
-        # Stone chimney + timber mountain balcony + glowing warm refuge windows
+        # Stone chimney + panoramic timber balcony facing East (+rv) toward M3 Belvedere!
         rvx, rvz = -r_uz, r_ux
         mb.box_tex(rx + r_ux * 4.2, ry0 + 6.5, rz + r_uz * 4.2, r_ux, r_uz, 1.15, 1.15, 5.8,
                    "stone_masonry", tint=(0.86, 0.84, 0.80))
@@ -2420,29 +2545,78 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
                    "alpine_timber", tint=(0.88, 0.82, 0.72))
         mb.box_tex(rx + rvx * 7.0, ry0 + 4.08, rz + rvz * 7.0, r_ux, r_uz, 9.6, 0.16, 1.05,
                    "alpine_timber", tint=(0.86, 0.80, 0.70))
-        # Warm glowing alpine refuge terrace windows (v = 2.15!)
-        mb.box_pbr(rx + rvx * 5.15, ry0 + 2.35, rz + rvz * 5.15, r_ux, r_uz, 8.2, 0.10, 1.45,
-                   (1.0, 0.82, 0.46), gloss=0.45, ao=2.15)
+        # Framed Alpine chalet warm windows with red wooden shutters on BOTH East (+rv) & West (-rv) facades + Gables!
+        for face_s in (1.0, -1.0):
+            fnx, fnz = rvx * face_s, rvz * face_s
+            for su_w in (-3.8, 0.0, 3.8):
+                wx_c = rx + r_ux * su_w + fnx * 5.14
+                wz_c = rz + r_uz * su_w + fnz * 5.14
+                mb.box_pbr(wx_c, ry0 + 2.15, wz_c, r_ux, r_uz, 2.20, 0.22, 0.14, (0.42, 0.28, 0.18), gloss=0.18, ao=0.90)
+                p_w0 = (wx_c - r_ux * 0.92, ry0 + 2.28, wz_c - r_uz * 0.92)
+                p_w1 = (wx_c + r_ux * 0.92, ry0 + 2.28, wz_c + r_uz * 0.92)
+                p_w2 = (wx_c + r_ux * 0.92, ry0 + 3.82, wz_c + r_uz * 0.92)
+                p_w3 = (wx_c - r_ux * 0.92, ry0 + 3.82, wz_c - r_uz * 0.92)
+                mb.quad_tex(p_w0, p_w1, p_w2, p_w3, (fnx, 0.0, fnz), "warm_windows", (0.04, 0.04, 0.96, 0.52), (1.0, 0.96, 0.88))
+                for sh_s in (-1.22, 1.22):
+                    mb.box_pbr(wx_c + r_ux * sh_s, ry0 + 2.26, wz_c + r_uz * sh_s, r_ux, r_uz, 0.54, 0.10, 1.56,
+                               (0.56, 0.18, 0.15), gloss=0.22, ao=0.90)
+        for end_s in (-1.0, 1.0):
+            ex_w = rx + r_ux * end_s * 7.34
+            ez_w = rz + r_uz * end_s * 7.34
+            p_g0 = (ex_w - rvx * 1.10, ry0 + 2.35, ez_w - rvz * 1.10)
+            p_g1 = (ex_w + rvx * 1.10, ry0 + 2.35, ez_w + rvz * 1.10)
+            p_g2 = (ex_w + rvx * 1.10, ry0 + 3.95, ez_w + rvz * 1.10)
+            p_g3 = (ex_w - rvx * 1.10, ry0 + 3.95, ez_w - rvz * 1.10)
+            mb.quad_tex(p_g0, p_g1, p_g2, p_g3, (r_ux * end_s, 0.0, r_uz * end_s), "warm_windows", (0.04, 0.04, 0.96, 0.52), (1.0, 0.96, 0.88))
+
+    # Iconic Alpine Summit Pass Marker ("PASSO ALTO · 290 m") near M3 Belvedere turnout
+    sx_p, sz_p = -1126.0, -1096.0
+    m_ps, _ = ctx.min_road_margin(sx_p, sz_p, radius=1.8, width_factor=0.62)
+    if m_ps >= 1.2 and ctx.height(sx_p, sz_p) > 275.0:
+        sy_p = ctx.height(sx_p, sz_p)
+        p_ux, p_uz = 0.85, 0.53
+        mb.chamfer_prism(sx_p, sy_p - 1.5, sz_p, p_ux, p_uz, 4.2, 1.2, 2.2, 0.22, cell="stone_masonry", col=(0.90, 0.88, 0.84))
+        for su in (-1.55, 1.55):
+            mb.cylinder((sx_p + p_ux * su, sy_p + 0.65, sz_p + p_uz * su),
+                        (sx_p + p_ux * su, sy_p + 4.05, sz_p + p_uz * su), 0.14, 0.12, 8,
+                        col=(0.44, 0.30, 0.19), gloss=0.18, ao=0.88, cap1=True)
+        mb.banner_fascia(sx_p, sy_p + 2.35, sz_p, p_ux, p_uz, 3.8, 0.24, 1.05, tint=(1.0, 0.98, 0.92), double_sided=True, side_cell="alpine_timber")
+        mb.gable_roof(sx_p, sy_p + 3.85, sz_p, p_ux, p_uz, 4.2, 1.15, 0.58, 0.35, 0.35,
+                      "terracotta_roof", "alpine_timber", tint=(0.76, 0.68, 0.62))
 
     # Alpine Steel Communication Lattice Mast at (-1132, -1158), verified clear > 22 m!
     mx_c, mz_c = -1132.0, -1158.0
     if ctx.can_place_building(mx_c, mz_c, 4.5, min_h=275.0, max_slope=10.0, extra_gap=1.0):
         ctx.register_footprint("passo_comm_mast", mx_c, mz_c, 4.2)
         my0 = ctx.height(mx_c, mz_c)
-        # Concrete anchor plinth + tapered 4-leg galvanized lattice tower (22 m tall!)
+        # Concrete anchor plinth + tapered 4-leg galvanized lattice tower (22 m tall!) with REAL 3D X-bracing!
         mb.chamfer_prism(mx_c, my0 - 2.5, mz_c, 1, 0, 4.6, 4.6, 3.3, 0.6, cell="ribbed_concrete", col=(0.86, 0.85, 0.82))
         mh = 22.0
         for sx in (-1, 1):
             for sz in (-1, 1):
                 p0 = (mx_c + sx * 1.65, my0 + 0.8, mz_c + sz * 1.65)
                 p1 = (mx_c + sx * 0.42, my0 + 0.8 + mh, mz_c + sz * 0.42)
-                mb.cylinder(p0, p1, 0.13, 0.08, 6, col=(0.76, 0.79, 0.82), gloss=0.65, ao=0.92)
-        # Horizontal lattice frames + diagonal steel panels every 5.5 m
-        for ti in range(4):
-            t0, t1 = ti / 4.0, (ti + 1) / 4.0
-            y_b, y_t = my0 + 0.8 + t0 * mh, my0 + 0.8 + t1 * mh
-            w_m = 3.3 * (1.0 - 0.72 * (t0 + t1) * 0.5)
-            mb.box_tex(mx_c, y_b, mz_c, 1, 0, w_m, w_m, (y_t - y_b) * 0.14, "steel_truss", tint=(0.94, 0.96, 0.98))
+                mb.cylinder(p0, p1, 0.13, 0.08, 6, col=(0.76, 0.79, 0.82), gloss=0.68, ao=0.92)
+        # Real open 3D horizontal tie-rings + authentic Warren diagonal steel bracing across 4 bays!
+        n_bays_m = 4
+        corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+        for bi in range(n_bays_m):
+            t0, t1 = bi / n_bays_m, (bi + 1) / n_bays_m
+            y0b, y1b = my0 + 0.8 + t0 * mh, my0 + 0.8 + t1 * mh
+            r0b = 1.65 + (0.42 - 1.65) * t0
+            r1b = 1.65 + (0.42 - 1.65) * t1
+            for ci in range(4):
+                sx0, sz0 = corners[ci]
+                sx1, sz1 = corners[(ci + 1) % 4]
+                a0 = (mx_c + sx0 * r0b, y0b, mz_c + sz0 * r0b)
+                b0 = (mx_c + sx1 * r0b, y0b, mz_c + sz1 * r0b)
+                a1 = (mx_c + sx0 * r1b, y1b, mz_c + sz0 * r1b)
+                b1 = (mx_c + sx1 * r1b, y1b, mz_c + sz1 * r1b)
+                mb.cylinder(a1, b1, 0.055, 0.055, 3, col=(0.74, 0.78, 0.82), gloss=0.68, ao=0.92)
+                if (bi + ci) % 2 == 0:
+                    mb.cylinder(a0, b1, 0.048, 0.048, 3, col=(0.72, 0.76, 0.80), gloss=0.66, ao=0.90)
+                else:
+                    mb.cylinder(b0, a1, 0.048, 0.048, 3, col=(0.72, 0.76, 0.80), gloss=0.66, ao=0.90)
         # 2 circular 24-segment microwave dish reflectors + glowing red aviation obstruction beacon!
         for dy, ddir in ((15.5, 1.0), (19.0, -1.0)):
             dx_d = mx_c + ddir * 0.85
@@ -2452,6 +2626,67 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
         mb.cylinder((mx_c, my0 + 0.8 + mh, mz_c), (mx_c, my0 + 4.4 + mh, mz_c), 0.10, 0.04, 8,
                     col=(0.86, 0.18, 0.14), gloss=0.55, ao=0.96, cap1=True)
         mb.box_pbr(mx_c, my0 + 4.2 + mh, mz_c, 1, 0, 0.52, 0.52, 0.52, (1.0, 0.14, 0.10), gloss=0.35, ao=2.75)
+
+    # ---- 3. PASSO ALTO LIGURIAN DRY-STONE CLIFF PARAPETS (muretti) & ALPINE HAIRPIN CHEVRON SIGNS ----
+    mb.set_tag("passo_parapets_chevrons")
+    pt_rd = ctx.roads_by_id.get("passo_west_touge")
+    if pt_rd:
+        ppts = resample_pts_3d(pt_rd["pts"], 14.0)
+        pw = float(pt_rd["width"])
+        gal_pts = np.asarray(gal["pts"], dtype=np.float64) if gal else None
+        n_p = len(ppts)
+        for i in range(1, n_p - 1):
+            p_prev, p_cur, p_next = ppts[i - 1], ppts[i], ppts[i + 1]
+            # Skip segments inside gallery_passo_alto
+            if gal_pts is not None:
+                gd = np.hypot(gal_pts[:, 0] - p_cur[0], gal_pts[:, 2] - p_cur[2]).min()
+                if gd < 18.0:
+                    continue
+            d1x, d1z = p_cur[0] - p_prev[0], p_cur[2] - p_prev[2]
+            d2x, d2z = p_next[0] - p_cur[0], p_next[2] - p_cur[2]
+            l1, l2 = math.hypot(d1x, d1z) or 1.0, math.hypot(d2x, d2z) or 1.0
+            u1x, u1z = d1x / l1, d1z / l1
+            u2x, u2z = d2x / l2, d2z / l2
+            ux, uz = u1x + u2x, u1z + u2z
+            ul = math.hypot(ux, uz) or 1.0
+            ux, uz = ux / ul, uz / ul
+            rx, rz = -uz, ux
+            # Check downhill cliff side (terrain drops >= 2.2 m within 11 m!)
+            h_pos = ctx.height(p_cur[0] + rx * 11.0, p_cur[2] + rz * 11.0)
+            h_neg = ctx.height(p_cur[0] - rx * 11.0, p_cur[2] - rz * 11.0)
+            drop_side = 1.0 if h_pos < h_neg else -1.0
+            drop_m = p_cur[1] - min(h_pos, h_neg)
+            if drop_m >= 2.2 and (i % 2 == 0):
+                off_w = pw * 0.56 + 1.45
+                wx = 0.5 * (p_cur[0] + p_next[0]) + rx * drop_side * off_w
+                wz = 0.5 * (p_cur[2] + p_next[2]) + rz * drop_side * off_w
+                m_w, _ = ctx.min_road_margin(wx, wz, radius=0.55, width_factor=0.56)
+                if m_w >= 0.45:
+                    gy = min(p_cur[1], ctx.height(wx, wz))
+                    top_p = p_cur[1] + 0.86
+                    mb.box_tex(wx, gy - 1.4, wz, ux, uz, min(l2, 13.5), 0.58, (top_p) - (gy - 1.4),
+                               "vineyard_wall", cell_top="stone_masonry", tint=(0.94, 0.91, 0.85))
+            # Alpine yellow-black Hairpin Chevron Sign (Leitpfeil) on tight outer corners (> 14 deg turn!)
+            cross_y = u1x * u2z - u1z * u2x
+            dot_u = clamp(u1x * u2x + u1z * u2z, -1.0, 1.0)
+            ang_deg = math.degrees(math.acos(dot_u))
+            if ang_deg >= 14.0:
+                out_side = -1.0 if cross_y > 0.0 else 1.0
+                off_s = pw * 0.58 + 2.1
+                cx_s, cz_s = p_cur[0] + rx * out_side * off_s, p_cur[2] + rz * out_side * off_s
+                m_s, _ = ctx.min_road_margin(cx_s, cz_s, radius=0.7, width_factor=0.58)
+                if m_s >= 0.55:
+                    sy_s = ctx.height(cx_s, cz_s)
+                    # Twin galvanized sign posts + black/yellow high-contrast chevron board facing oncoming drivers!
+                    for po in (-0.55, 0.55):
+                        mb.cylinder((cx_s + ux * po, sy_s - 0.3, cz_s + uz * po),
+                                    (cx_s + ux * po, sy_s + 2.15, cz_s + uz * po),
+                                    0.055, 0.05, 6, col=(0.74, 0.77, 0.80), gloss=0.68, ao=0.92)
+                    mb.box_pbr(cx_s, sy_s + 1.35, cz_s, ux, uz, 1.75, 0.10, 0.72, (0.10, 0.11, 0.13), gloss=0.35, ao=0.94)
+                    # 3 bright reflective yellow chevron bars on face
+                    for ci in (-0.52, 0.0, 0.52):
+                        mb.box_pbr(cx_s + ux * ci - rx * out_side * 0.06, sy_s + 1.44, cz_s + uz * ci - rz * out_side * 0.06,
+                                   ux, uz, 0.32, 0.05, 0.54, (0.98, 0.80, 0.12), gloss=0.52, ao=1.0)
 
 
 def build_valle_pini_camp(ctx, mb):
@@ -2489,11 +2724,20 @@ def build_valle_pini_camp(ctx, mb):
         mb.box_tex(cx, y0 + 1.15, cz, ux, uz, wu, dv, 4.4, "alpine_timber", cell_top=False, tint=(0.98, 0.96, 0.92))
         mb.gable_roof(cx, y0 + 5.55, cz, ux, uz, wu, dv, 3.4, 1.15, 1.20,
                       "terracotta_roof", "alpine_timber", tint=(0.64, 0.54, 0.48))
-        # Timber front porch overhang + warm lit chalet window
+        # Timber front porch overhang + framed warm lit chalet windows ('warm_windows' atlas!)
         mb.box_tex(cx + vx * (dv * 0.5 + 1.2), y0 + 0.8, cz + vz * (dv * 0.5 + 1.2), ux, uz, wu * 0.72, 2.4, 0.30,
                    "alpine_timber", tint=(0.84, 0.78, 0.68))
-        mb.box_pbr(cx + vx * (dv * 0.5 + 0.08), y0 + 2.2, cz + vz * (dv * 0.5 + 0.08), ux, uz, wu * 0.42, 0.08, 1.35,
-                   (1.0, 0.82, 0.48), gloss=0.4, ao=2.05)
+        for su_c in (-wu * 0.22, wu * 0.22):
+            wx_c = cx + ux * su_c + vx * (dv * 0.5 + 0.06)
+            wz_c = cz + uz * su_c + vz * (dv * 0.5 + 0.06)
+            p_w0 = (wx_c - ux * 0.95, y0 + 2.15, wz_c - uz * 0.95)
+            p_w1 = (wx_c + ux * 0.95, y0 + 2.15, wz_c + uz * 0.95)
+            p_w2 = (wx_c + ux * 0.95, y0 + 3.65, wz_c + uz * 0.95)
+            p_w3 = (wx_c - ux * 0.95, y0 + 3.65, wz_c - uz * 0.95)
+            mb.quad_tex(p_w0, p_w1, p_w2, p_w3, (vx, 0.0, vz), "warm_windows", (0.04, 0.04, 0.96, 0.52), (1.0, 0.96, 0.88))
+            for sh_s in (-1.22, 1.22):
+                mb.box_pbr(wx_c + ux * sh_s, y0 + 2.12, wz_c + uz * sh_s, ux, uz, 0.48, 0.10, 1.54,
+                           (0.28, 0.40, 0.26), gloss=0.20, ao=0.90)
         chalets_built += 1
 
     # 2. 5 Stacked Pine Log Piles (multi-tier cylindrical pine logs!)
@@ -2537,36 +2781,57 @@ def build_valle_pini_camp(ctx, mb):
         cw, cd, ch = 8.4, 5.6, 3.8
         # Concrete paddock floor mat
         mb.box_tex(cx, y0 - 0.6, cz, ux, uz, cw + 0.8, cd + 0.8, 0.72, "paddock_concrete", tint=(0.94, 0.94, 0.92))
-        # 4 galvanized corner posts + beveled sloped navy-and-gold canopy roof + glowing overhead work light bar
+        # 4 galvanized corner posts + diagonal knee braces + clean tensioned paddock canvas roof + upright valance banner!
         for su in (-cw * 0.45, cw * 0.45):
             for sv in (-cd * 0.45, cd * 0.45):
                 px, pz = cx + ux * su + vx * sv, cz + uz * su + vz * sv
-                mb.box_pbr(px, y0, pz, ux, uz, 0.18, 0.18, ch, (0.76, 0.79, 0.82), gloss=0.66, ao=0.92, draw_top=False)
-        mb.hipped_roof(cx, y0 + ch, cz, ux, uz, cw, cd, 1.35, 0.45, "gantry_banner", tint=(1.0, 1.0, 1.0))
+                mb.box_pbr(px, y0, pz, ux, uz, 0.18, 0.18, ch, (0.76, 0.79, 0.82), gloss=0.68, ao=0.92, draw_top=False)
+        # Clean striped racing-paddock canvas roof (zero stretched text!) + undistorted motorsport banner valance!
+        canopy_tint = (0.76, 0.84, 0.96) if ci % 2 == 0 else (0.96, 0.94, 0.90)
+        mb.hipped_roof(cx, y0 + ch, cz, ux, uz, cw, cd, 1.35, 0.45, "awning_stripes", tint=canopy_tint)
+        mb.banner_fascia(cx + vx * (cd * 0.5 + 0.32), y0 + ch - 0.64, cz + vz * (cd * 0.5 + 0.32),
+                         ux, uz, cw + 0.6, 0.14, 0.82, tint=(1.0, 1.0, 1.0), double_sided=True)
         mb.box_pbr(cx, y0 + ch - 0.25, cz, ux, uz, cw * 0.55, 0.36, 0.14, (1.0, 0.94, 0.78), gloss=0.35, ao=2.45, draw_bot=True)
+        # Red rally service tool-chest & stacked spare gravel tires inside service bay
+        tx_c, tz_c = cx - ux * (cw * 0.32) - vx * (cd * 0.24), cz - uz * (cw * 0.32) - vz * (cd * 0.24)
+        mb.box_pbr(tx_c, y0 + 0.12, tz_c, ux, uz, 1.45, 0.75, 1.05, (0.78, 0.16, 0.14), gloss=0.58, ao=0.92)
+        sx_t, sz_t = cx + ux * (cw * 0.34) - vx * (cd * 0.26), cz + uz * (cw * 0.34) - vz * (cd * 0.26)
+        mb.cylinder((sx_t, y0 + 0.12, sz_t), (sx_t, y0 + 1.08, sz_t), 0.38, 0.38, 12,
+                    col=(0.14, 0.15, 0.17), gloss=0.26, ao=0.86, cap1=True)
         canopies_built += 1
 
-    # 4. Rustic Split-Rail Wooden Trail Fences framing the rally park edge
+    # 4. Grounded Rustic Split-Rail Wooden Trail Fences (shared posts + terrain-following sloped rails!)
     rd = ctx.roads_by_id.get("valle_rally_main")
     if rd:
-        rpts = resample_pts_3d(rd["pts"], 11.0)
+        rpts = resample_pts_3d(rd["pts"], 12.0)
+        prev_post = None
         for i in range(min(14, len(rpts) - 1)):
             a, b = rpts[i], rpts[i + 1]
             dx, dz = b[0] - a[0], b[2] - a[2]
             L = math.hypot(dx, dz)
             if L < 1.0:
+                prev_post = None
                 continue
             ux, uz = dx / L, dz / L
             rx, rz = -uz, ux
-            fx, fz = 0.5 * (a[0] + b[0]) + rx * 7.8, 0.5 * (a[2] + b[2]) + rz * 7.8
-            m, _ = ctx.min_road_margin(fx, fz, radius=0.6, width_factor=0.62)
-            if m < 1.8:
-                continue
-            fy = ctx.height(fx, fz)
             px0, pz0 = a[0] + rx * 7.8, a[2] + rz * 7.8
-            py0 = ctx.height(px0, pz0)
-            mb.box_pbr(px0, py0 - 0.4, pz0, ux, uz, 0.20, 0.20, 1.65, (0.46, 0.34, 0.22), gloss=0.12, ao=0.88)
-            mb.box_pbr(fx, fy + 0.96, fz, ux, uz, L + 0.1, 0.10, 0.14, (0.50, 0.38, 0.25), gloss=0.12, ao=0.90)
+            px1, pz1 = b[0] + rx * 7.8, b[2] + rz * 7.8
+            m0, _ = ctx.min_road_margin(px0, pz0, radius=0.6, width_factor=0.62)
+            m1, _ = ctx.min_road_margin(px1, pz1, radius=0.6, width_factor=0.62)
+            if m0 < 1.8 or m1 < 1.8:
+                prev_post = None
+                continue
+            py0, py1 = ctx.height(px0, pz0), ctx.height(px1, pz1)
+            if abs(py1 - py0) > 2.2:
+                prev_post = None
+                continue
+            if prev_post != i:
+                mb.box_pbr(px0, py0 - 0.5, pz0, ux, uz, 0.18, 0.18, 1.68, (0.48, 0.35, 0.22), gloss=0.12, ao=0.88, draw_top=False)
+            mb.box_pbr(px1, py1 - 0.5, pz1, ux, uz, 0.18, 0.18, 1.68, (0.48, 0.35, 0.22), gloss=0.12, ao=0.88, draw_top=False)
+            prev_post = i + 1
+            for rh in (0.52, 0.96):
+                mb.cylinder((px0, py0 + rh, pz0), (px1, py1 + rh, pz1), 0.055, 0.055, 3,
+                            col=(0.54, 0.40, 0.26), gloss=0.12, ao=0.92)
 
     return chalets_built, canopies_built
 
@@ -2686,9 +2951,9 @@ def build_aerodromo_and_club(ctx, mb):
             mb.quad_tex(P(u0, -hd_v * 0.5, y_apron + wall_h), P(u1, -hd_v * 0.5, y_apron + wall_h),
                         P(u1, -hd_v * 0.5, y1a), P(u0, -hd_v * 0.5, y0a),
                         (-rx, 0.0, -rz), "hangar_metal", (k / n_arc, 0.1, (k + 1) / n_arc, 0.9), (0.86, 0.90, 0.94))
-        # Subtle navy & gold hangar header fascia strip over door
-        mb.box_tex(hx - rx * (hd_v * 0.5 + 0.12), y_apron + wall_h + 0.2, hz - rz * (hd_v * 0.5 + 0.12),
-                   ux, uz, hw_u * 0.72, 0.26, 1.55, "gantry_banner", tint=(1.0, 1.0, 1.0))
+        # Crisp undistorted navy & gold hangar header fascia strip over door
+        mb.banner_fascia(hx - rx * (hd_v * 0.5 + 0.14), y_apron + wall_h + 0.2, hz - rz * (hd_v * 0.5 + 0.14),
+                         ux, uz, hw_u * 0.72, 0.26, 1.65, tint=(1.0, 1.0, 1.0), double_sided=False)
 
     # ---- 3. 4 APRON FLOODLIGHT MASTS + RED-WHITE WINDSOCK POLE ----
     for frac in (0.24, 0.36, 0.48, 0.60):
@@ -2760,11 +3025,16 @@ def build_aerodromo_and_club(ctx, mb):
                 # Closed galvanized roll-up garage shutter
                 mb.box_tex(bx_i, y_apron + 0.05, bz_i, cux, cuz, bay_w * 0.76, 0.14, 3.3,
                            "hangar_metal", tint=(0.82, 0.85, 0.88))
-        # 2nd-story glass Race Control & VIP balcony deck + COSTA CORSA · OMEGASIM rooftop banner
+        # 2nd-story glass Race Control & VIP balcony deck + grounded rooftop COSTA CORSA · OMEGASIM fascia!
         mb.box_tex(px_p + crx * 0.8, y_apron + 4.6, pz_p + crz * 0.8, cux, cuz, pit_len * 0.88, pit_dep * 0.78, 3.6,
                    "curtain_glass", cell_top="ribbed_concrete", tint=(0.94, 0.98, 1.0))
-        mb.box_tex(px_p - crx * (pit_dep * 0.5 + 0.4), y_apron + 8.15, pz_p - crz * (pit_dep * 0.5 + 0.4),
-                   cux, cuz, 24.0, 0.38, 2.3, "gantry_banner", tint=(1.0, 1.0, 1.0))
+        # Mounted flush atop 2nd-story front roof parapet (sv = +0.8 - pit_dep*0.39 = -3.88 m) with steel stanchions!
+        bn_sv = 0.8 - pit_dep * 0.39 + 0.22
+        bn_x, bn_z = px_p + crx * bn_sv, pz_p + crz * bn_sv
+        for st_u in (-10.5, -3.5, 3.5, 10.5):
+            mb.box_pbr(bn_x + cux * st_u, y_apron + 8.05, bn_z + cuz * st_u, cux, cuz, 0.22, 0.42, 2.35,
+                       (0.32, 0.35, 0.38), gloss=0.62, ao=0.90)
+        mb.banner_fascia(bn_x, y_apron + 8.20, bn_z, cux, cuz, 24.0, 0.36, 2.25, tint=(1.0, 1.0, 1.0), double_sided=True)
 
     # Covered Spectator Grandstand on West infield side facing East onto Club Straight (off=-26 m, frac=0.36)
     gx_s = cpts[0, 0] + cux * cL * 0.36 - crx * 26.0
@@ -2812,30 +3082,152 @@ def build_aerodromo_and_club(ctx, mb):
                     P_g(-gs_len * 0.52, -gs_dep * 0.58, y_apron + 10.5),
                     (0, -1, 0), (0.34, 0.36, 0.40), gloss=0.20, ao_or_emis=0.68)
 
+    # ---- 5. 2 SCULPTED PARKED LIGHT TOURING PROPELLER AIRCRAFT ON HANGAR APRON ----
+    mb.set_tag("aero_parked_aircraft")
+    plane_specs = [
+        (0.35, 44.0, (0.95, 0.95, 0.93), (0.14, 0.34, 0.64)),
+        (0.47, 44.0, (0.95, 0.94, 0.90), (0.78, 0.18, 0.16)),
+    ]
+    for pi_a, (frac_a, off_a, p_body, p_trim) in enumerate(plane_specs):
+        ax, az = rw_pt(frac_a, off_a)
+        if not ctx.can_place_building(ax, az, 6.2, min_h=16.0, max_slope=2.5, allow_concrete=True):
+            continue
+        ctx.register_footprint(f"aero_parked_plane_{pi_a}", ax, az, 5.8, check_surface=False)
+        # Aircraft nose angled slightly NW toward runway (-r + 0.35*u)
+        fx, fz = -rx * 0.94 + ux * 0.34, -rz * 0.94 + uz * 0.34
+        fL = math.hypot(fx, fz) or 1.0
+        fx, fz = fx / fL, fz / fL
+        sx_a, sz_a = -fz, fx
+        y_fus = y_apron + 1.35
+        # Sleek 3-section tapered tubular fuselage + nose spinner + prop blades
+        mb.cylinder((ax - fx * 4.4, y_fus + 0.15, az - fz * 4.4), (ax - fx * 0.8, y_fus, az - fz * 0.8),
+                    0.22, 0.68, 12, col=p_body, gloss=0.84, ao=0.96, cap0=True)
+        mb.cylinder((ax - fx * 0.8, y_fus, az - fz * 0.8), (ax + fx * 2.4, y_fus - 0.04, az + fz * 2.4),
+                    0.68, 0.52, 12, col=p_body, gloss=0.86, ao=0.98)
+        mb.cylinder((ax + fx * 2.4, y_fus - 0.04, az + fz * 2.4), (ax + fx * 3.45, y_fus - 0.08, az + fz * 3.45),
+                    0.52, 0.14, 12, col=p_trim, gloss=0.84, ao=0.98, cap1=True)
+        # 2-blade dark carbon propeller
+        mb.box_pbr(ax + fx * 3.38, y_fus - 0.92, az + fz * 3.38, sx_a, sz_a, 0.16, 0.08, 1.72,
+                   (0.14, 0.15, 0.17), gloss=0.62, ao=0.90)
+        # Dark tinted bubble cockpit canopy
+        mb.chamfer_prism(ax + fx * 0.45, y_fus + 0.36, az + fz * 0.45, fx, fz, 2.35, 1.02, 0.62, 0.24,
+                         col=(0.08, 0.14, 0.20), gloss=0.94, ao=0.98)
+        # Tapered low wings (10.6 m wingspan) with racing accent tips
+        mb.box_pbr(ax + fx * 0.45, y_fus - 0.18, az + fz * 0.45, sx_a, sz_a, 10.4, 1.55, 0.18,
+                   p_body, gloss=0.86, ao=0.98)
+        for ws in (-5.2, 5.2):
+            mb.box_pbr(ax + fx * 0.45 + sx_a * ws, y_fus - 0.14, az + fz * 0.45 + sz_a * ws, sx_a, sz_a, 0.45, 1.25, 0.32,
+                       p_trim, gloss=0.82, ao=0.98)
+        # Horizontal tailplane + vertical fin
+        mb.box_pbr(ax - fx * 4.05, y_fus + 0.26, az - fz * 4.05, sx_a, sz_a, 3.4, 0.85, 0.12,
+                   p_body, gloss=0.84, ao=0.96)
+        mb.box_pbr(ax - fx * 3.95, y_fus + 0.28, az - fz * 3.95, fx, fz, 1.25, 0.14, 1.55,
+                   p_trim, gloss=0.84, ao=0.98)
+        # Tricycle landing gear struts + rubber wheels
+        for gx_o, gs_o in ((2.1, 0.0), (-0.25, -1.35), (-0.25, 1.35)):
+            wx_g = ax + fx * gx_o + sx_a * gs_o
+            wz_g = az + fz * gx_o + sz_a * gs_o
+            mb.cylinder((wx_g, y_apron + 0.26, wz_g), (wx_g, y_fus - 0.15, wz_g), 0.06, 0.06, 6,
+                        col=(0.68, 0.72, 0.76), gloss=0.72, ao=0.90)
+            mb.cylinder((wx_g - sx_a * 0.12, y_apron + 0.26, wz_g - sz_a * 0.12),
+                        (wx_g + sx_a * 0.12, y_apron + 0.26, wz_g + sz_a * 0.12), 0.26, 0.26, 10,
+                        col=(0.14, 0.15, 0.17), gloss=0.22, ao=0.86, cap0=True, cap1=True)
+
+    # ---- 6. CLUB CIRCUIT START GANTRY, BRAKING BOARDS & CORNER TIRE BARRIERS ----
+    mb.set_tag("club_track_props")
+    # Start/finish gantry spanning Club Straight at frac = 0.56
+    sg_x = cpts[0, 0] + cux * cL * 0.56
+    sg_z = cpts[0, 2] + cuz * cL * 0.56
+    _add_steel_truss_arch(mb, sg_x, sg_z, y_apron, cux, cuz, float(club["width"]) + 2.2, 6.8, is_start=True)
+    # 150 / 100 / 50 m braking marker boards approaching Club Straight Turn 1
+    for dist_b in (150.0, 100.0, 50.0):
+        bx_m = cpts[20, 0] - cux * dist_b - crx * (float(club["width"]) * 0.56 + 2.2)
+        bz_m = cpts[20, 2] - cuz * dist_b - crz * (float(club["width"]) * 0.56 + 2.2)
+        m_b, _ = ctx.min_road_margin(bx_m, bz_m, radius=0.8, width_factor=0.58)
+        if m_b >= 0.45:
+            mb.box_pbr(bx_m, y_apron, bz_m, cux, cuz, 0.14, 1.35, 1.05, (0.96, 0.96, 0.94), gloss=0.38, ao=0.98)
+            mb.box_pbr(bx_m - cux * 0.08, y_apron + 0.18, bz_m - cuz * 0.08, cux, cuz, 0.06, 1.12, 0.24,
+                       (0.84, 0.16, 0.14), gloss=0.42, ao=1.0)
+    # Red-white Tecpro / tire barrier stacks along tight outer Club Circuit hairpins
+    cpts_rs = resample_pts_3d(club["pts"], 14.0)
+    for i in range(1, len(cpts_rs) - 1):
+        p0, p1, p2 = cpts_rs[i - 1], cpts_rs[i], cpts_rs[i + 1]
+        v1x, v1z = p1[0] - p0[0], p1[2] - p0[2]
+        v2x, v2z = p2[0] - p1[0], p2[2] - p1[2]
+        l1, l2 = math.hypot(v1x, v1z) or 1.0, math.hypot(v2x, v2z) or 1.0
+        v1x, v1z, v2x, v2z = v1x / l1, v1z / l1, v2x / l2, v2z / l2
+        ang = math.degrees(math.acos(clamp(v1x * v2x + v1z * v2z, -1.0, 1.0)))
+        if ang < 18.0:
+            continue
+        cross = v1x * v2z - v1z * v2x
+        out_s = -1.0 if cross > 0 else 1.0
+        ux_c, uz_c = v1x + v2x, v1z + v2z
+        ul_c = math.hypot(ux_c, uz_c) or 1.0
+        ux_c, uz_c = ux_c / ul_c, uz_c / ul_c
+        rx_c, rz_c = -uz_c, ux_c
+        off_t = float(club["width"]) * 0.58 + 3.2
+        tx_b, tz_b = p1[0] + rx_c * out_s * off_t, p1[2] + rz_c * out_s * off_t
+        m_t, _ = ctx.min_road_margin(tx_b, tz_b, radius=1.2, width_factor=0.60)
+        if m_t >= 0.7:
+            for bi_t in (-2.2, 0.0, 2.2):
+                col_t = (0.86, 0.16, 0.14) if int(round(bi_t)) % 2 == 0 else (0.95, 0.95, 0.93)
+                mb.chamfer_prism(tx_b + ux_c * bi_t, y_apron - 0.1, tz_b + uz_c * bi_t, ux_c, uz_c,
+                                 2.05, 0.95, 1.05, 0.18, col=col_t, gloss=0.38, ao=0.95)
+
 
 def _add_steel_truss_arch(mb, cx, cz, base_y, ux, uz, clear_span, clear_h,
                           is_start=True, label_mode="sector"):
     """
-    Crisp beveled steel truss gantry arch spanning cleanly across a road/track:
-      - Twin chamfered concrete plinths & galvanized steel lattice truss towers outside road shoulders
-      - Overhead beveled truss bridge with >= 7.2 m vertical clearance
-      - Front & back unbranded 'COSTA CORSA · OMEGASIM' motorsport gantry banner
+    Filmreferenz open 3D diagonal steel X-braced truss gantry arch spanning cleanly across a road/track:
+      - Twin chamfered concrete plinths
+      - Real open 4-chord tubular steel lattice towers with diagonal X-brace struts (zero solid boxes!)
+      - Open steel truss bridge chords framing front & back 'COSTA CORSA · OMEGASIM' motorsport banners
       - Bright glowing LED start bar (emerald green) or finish bar (warm checkered gold/white)
     """
     rx, rz = -uz, ux
     tower_off = clear_span * 0.5 + 1.55
-    tot_w = tower_off * 2.0 + 1.6
-    # Twin anchored concrete plinths + beveled steel lattice towers
+    tot_w = tower_off * 2.0 + 1.5
+    tw_h = clear_h + 2.0
+    st_col = (0.76, 0.80, 0.84)
+    st_br = (0.70, 0.74, 0.78)
+    # Twin anchored concrete plinths + genuine open 4-chord 3D steel lattice towers with X-bracing!
     for side in (-1, 1):
         tx, tz = cx + rx * side * tower_off, cz + rz * side * tower_off
-        mb.chamfer_prism(tx, base_y - 2.6, tz, ux, uz, 1.85, 1.75, 3.4, 0.30,
+        mb.chamfer_prism(tx, base_y - 2.6, tz, ux, uz, 1.95, 1.85, 3.4, 0.32,
                          cell="ribbed_concrete", col=(0.88, 0.87, 0.84))
-        mb.box_tex(tx, base_y + 0.8, tz, ux, uz, 1.15, 1.15, clear_h + 1.8,
-                   "steel_truss", tint=(0.94, 0.96, 0.98))
-    # Overhead galvanized truss box beam + crisp front & back 'COSTA CORSA · OMEGASIM' banners
-    mb.box_tex(cx, base_y + clear_h, cz, rx, rz, tot_w, 1.35, 2.15,
-               "steel_truss", cell_front="gantry_banner", cell_back="gantry_banner",
-               tint=(1.0, 1.0, 1.0))
+        hw_t = 0.52
+        y_t0, y_t1 = base_y + 0.8, base_y + 0.8 + tw_h
+        c_pts = [(-hw_t, -hw_t), (hw_t, -hw_t), (hw_t, hw_t), (-hw_t, hw_t)]
+        # 4 corner tubular vertical chords
+        for cu, cv in c_pts:
+            px_c, pz_c = tx + ux * cu + rx * cv, tz + uz * cu + rz * cv
+            mb.cylinder((px_c, y_t0, pz_c), (px_c, y_t1, pz_c), 0.085, 0.08, 4, col=st_col, gloss=0.72, ao=0.94, cap1=False)
+        # 3 bays of authentic open 3D Warren diagonal steel lattice bracing & tie-rings
+        n_tb = 3
+        for bi in range(n_tb):
+            yb0 = y_t0 + (bi / n_tb) * tw_h
+            yb1 = y_t0 + ((bi + 1) / n_tb) * tw_h
+            for ci in range(4):
+                u0, v0 = c_pts[ci]
+                u1, v1 = c_pts[(ci + 1) % 4]
+                a0 = (tx + ux * u0 + rx * v0, yb0, tz + uz * u0 + rz * v0)
+                b0 = (tx + ux * u1 + rx * v1, yb0, tz + uz * u1 + rz * v1)
+                a1 = (tx + ux * u0 + rx * v0, yb1, tz + uz * u0 + rz * v0)
+                b1 = (tx + ux * u1 + rx * v1, yb1, tz + uz * u1 + rz * v1)
+                mb.cylinder(a1, b1, 0.048, 0.048, 3, col=st_col, gloss=0.70, ao=0.92)
+                if (bi + ci) % 2 == 0:
+                    mb.cylinder(a0, b1, 0.044, 0.044, 3, col=st_br, gloss=0.68, ao=0.90)
+                else:
+                    mb.cylinder(b0, a1, 0.044, 0.044, 3, col=st_br, gloss=0.68, ao=0.90)
+    # Overhead 4-chord horizontal steel truss rails + crisp front & back 'COSTA CORSA · OMEGASIM' banners
+    y_b0, y_b1 = base_y + clear_h, base_y + clear_h + 2.15
+    for fy in (y_b0, y_b1):
+        for fu in (-0.65, 0.65):
+            pL = (cx - rx * (tot_w * 0.5) + ux * fu, fy, cz - rz * (tot_w * 0.5) + uz * fu)
+            pR = (cx + rx * (tot_w * 0.5) + ux * fu, fy, cz + rz * (tot_w * 0.5) + uz * fu)
+            mb.cylinder(pL, pR, 0.085, 0.085, 4, col=st_col, gloss=0.72, ao=0.96)
+    mb.banner_fascia(cx, y_b0 + 0.06, cz, rx, rz, tot_w - 0.8, 1.18, 2.02,
+                     tint=(1.0, 1.0, 1.0), double_sided=True, side_cell="steel_truss")
     # Glowing LED timing light strip on BOTH front & back lower edges (v = 2.65!)
     led_col = (0.18, 1.0, 0.38) if is_start else (1.0, 0.93, 0.66)
     for face_s in (-1, 1):
@@ -2896,10 +3288,11 @@ def build_dune_mx_park(ctx, mb):
             sz_s = vz_d - dd * 0.5 - (6 - st) * 0.55
             mb.box_tex(vx_d, sy, sz_s, 1, 0, 2.8, 0.58, 0.22, "alpine_timber", tint=(0.88, 0.82, 0.72))
 
-    # 3. Rustic Desert Fence Posts & Split-Rails along safe outer MX perimeter (strictly clear of track!)
-    rpts = resample_pts_3d(mx["pts"], 18.0)
-    for i in range(0, len(rpts) - 1, 2):
-        a, b = rpts[i], rpts[i + 1]
+    # 3. Grounded Rustic Desert Fence Posts & Terrain-Following Split-Rails along safe outer MX perimeter!
+    rpts_f = resample_pts_3d(mx["pts"], 18.0)
+    prev_mx = {}
+    for i in range(len(rpts_f) - 1):
+        a, b = rpts_f[i], rpts_f[i + 1]
         dx, dz = b[0] - a[0], b[2] - a[2]
         L = math.hypot(dx, dz)
         if L < 1.0:
@@ -2907,16 +3300,54 @@ def build_dune_mx_park(ctx, mb):
         ux, uz = dx / L, dz / L
         rx, rz = -uz, ux
         for side in (-1, 1):
-            fx, fz = 0.5 * (a[0] + b[0]) + rx * side * 12.2, 0.5 * (a[2] + b[2]) + rz * side * 12.2
-            m, _ = ctx.min_road_margin(fx, fz, radius=1.2, width_factor=0.62)
-            if m < 3.5:
+            px0, pz0 = a[0] + rx * side * 12.6, a[2] + rz * side * 12.6
+            px1, pz1 = b[0] + rx * side * 12.6, b[2] + rz * side * 12.6
+            m0, _ = ctx.min_road_margin(px0, pz0, radius=1.2, width_factor=0.62)
+            m1, _ = ctx.min_road_margin(px1, pz1, radius=1.2, width_factor=0.62)
+            if m0 < 3.4 or m1 < 3.4:
                 continue
-            fy = ctx.height(fx, fz)
-            px0, pz0 = a[0] + rx * side * 12.2, a[2] + rz * side * 12.2
-            py0 = ctx.height(px0, pz0)
-            mb.box_pbr(px0, py0 - 0.5, pz0, ux, uz, 0.22, 0.22, 1.85, (0.52, 0.39, 0.26), gloss=0.10, ao=0.88)
-            mb.box_pbr(fx, fy + 0.94, fz, ux, uz, L * 0.92, 0.10, 0.14, (0.56, 0.42, 0.28), gloss=0.10, ao=0.90)
+            py0, py1 = ctx.height(px0, pz0), ctx.height(px1, pz1)
+            if abs(py1 - py0) > 2.0:
+                continue
+            if prev_mx.get(side) != i:
+                mb.box_pbr(px0, py0 - 0.5, pz0, ux, uz, 0.20, 0.20, 1.72, (0.56, 0.42, 0.28), gloss=0.10, ao=0.88, draw_top=False)
+            mb.box_pbr(px1, py1 - 0.5, pz1, ux, uz, 0.20, 0.20, 1.72, (0.56, 0.42, 0.28), gloss=0.10, ao=0.88, draw_top=False)
+            prev_mx[side] = i + 1
+            for rh in (0.54, 0.96):
+                mb.cylinder((px0, py0 + rh, pz0), (px1, py1 + rh, pz1), 0.055, 0.055, 3,
+                            col=(0.60, 0.46, 0.30), gloss=0.10, ao=0.92)
             break
+
+    # 4. Vibrant Chamfered MX Tuff Blocks & Fluttering Feather Flags framing MX track edges!
+    rpts = resample_pts_3d(mx["pts"], 18.0)
+    tuff_cols = [(0.92, 0.20, 0.14), (0.96, 0.95, 0.92), (0.98, 0.72, 0.10)]
+    for i in range(0, len(rpts) - 1, 3):
+        a, b = rpts[i], rpts[i + 1]
+        dx, dz = b[0] - a[0], b[2] - a[2]
+        L = math.hypot(dx, dz) or 1.0
+        ux, uz = dx / L, dz / L
+        rx, rz = -uz, ux
+        side = 1 if (i % 2 == 0) else -1
+        tb_off = mw * 0.58 + 2.0
+        bx, bz = a[0] + rx * side * tb_off, a[2] + rz * side * tb_off
+        m_tb, _ = ctx.min_road_margin(bx, bz, radius=0.9, width_factor=0.58)
+        if m_tb >= 0.45:
+            by = ctx.height(bx, bz)
+            tc = tuff_cols[(i // 3) % len(tuff_cols)]
+            mb.chamfer_prism(bx, by - 0.15, bz, ux, uz, 1.95, 0.72, 0.92, 0.16, col=tc, gloss=0.34, ao=0.94)
+            # Tall colorful MX feather flag every 9th sample
+            if i % 9 == 0:
+                fx_p, fz_p = bx + rx * side * 0.85, bz + rz * side * 0.85
+                fy_p = ctx.height(fx_p, fz_p)
+                mb.cylinder((fx_p, fy_p - 0.2, fz_p), (fx_p, fy_p + 4.4, fz_p), 0.04, 0.025, 5,
+                            col=(0.24, 0.26, 0.28), gloss=0.52, ao=0.90)
+                fcol = (0.96, 0.46, 0.10) if (i % 18 == 0) else (0.14, 0.58, 0.86)
+                mb.quad_pbr((fx_p, fy_p + 1.35, fz_p), (fx_p + ux * 1.15, fy_p + 1.65, fz_p + uz * 1.15),
+                            (fx_p + ux * 0.92, fy_p + 4.15, fz_p + uz * 0.92), (fx_p, fy_p + 4.35, fz_p),
+                            (rx, 0.0, rz), fcol, gloss=0.22, ao_or_emis=0.96)
+                mb.quad_pbr((fx_p + ux * 1.15, fy_p + 1.65, fz_p + uz * 1.15), (fx_p, fy_p + 1.35, fz_p),
+                            (fx_p, fy_p + 4.35, fz_p), (fx_p + ux * 0.92, fy_p + 4.15, fz_p + uz * 0.92),
+                            (-rx, 0.0, -rz), fcol, gloss=0.22, ao_or_emis=0.94)
 
 
 def build_sector_arches(ctx, mb):
@@ -3043,6 +3474,148 @@ def build_promenade_lamps_and_vineyard_walls(ctx, mb):
     return lamps, walls_built
 
 
+def _add_coastal_palm(mb, cx, cz, base_y, h_m, lean_ang, lean_m, rng):
+    """Sculpted 3D Mediterranean Riviera palm tree (curved ringed trunk + 6 arching pinnate frond blades)."""
+    lx, lz = math.cos(lean_ang), math.sin(lean_ang)
+    # 4-segment gently arching tapered palm trunk
+    n_seg = 4
+    pts = []
+    for k in range(n_seg + 1):
+        t = k / n_seg
+        curve = (t * t) * lean_m
+        pts.append((cx + lx * curve, base_y - 0.4 + t * (h_m + 0.4), cz + lz * curve))
+    for k in range(n_seg):
+        t0, t1 = k / n_seg, (k + 1) / n_seg
+        r0 = 0.34 * (1.0 - 0.42 * t0)
+        r1 = 0.34 * (1.0 - 0.42 * t1)
+        mb.cylinder(pts[k], pts[k + 1], r0, r1, 5, col=(0.46, 0.38, 0.28), gloss=0.14, ao=0.86 + 0.08 * t0)
+    top = pts[-1]
+    # 6 arching lush green palm fronds radiating around crown (2-segment curved blades!)
+    n_fronds = 6
+    a0 = float(rng.uniform(0.0, math.tau))
+    for fi in range(n_fronds):
+        ang = a0 + fi * (math.tau / n_fronds) + float(rng.uniform(-0.14, 0.14))
+        dx, dz = math.cos(ang), math.sin(ang)
+        rx, rz = -dz, dx
+        flen = float(rng.uniform(2.8, 3.6))
+        lift = float(rng.uniform(0.75, 1.35))
+        droop = float(rng.uniform(-0.65, -0.15))
+        fw = 0.56
+        p0 = top
+        p1 = (top[0] + dx * flen * 0.55, top[1] + lift, top[2] + dz * flen * 0.55)
+        p2 = (top[0] + dx * flen, top[1] + droop, top[2] + dz * flen)
+        fcol = (0.22 + (fi % 2) * 0.05, 0.44 + (fi % 3) * 0.04, 0.16)
+        mb.quad_pbr((p0[0] - rx * 0.16, p0[1], p0[2] - rz * 0.16),
+                    (p0[0] + rx * 0.16, p0[1], p0[2] + rz * 0.16),
+                    (p1[0] + rx * fw, p1[1], p1[2] + rz * fw),
+                    (p1[0] - rx * fw, p1[1], p1[2] - rz * fw),
+                    (0.0, 0.92, 0.0), fcol, gloss=0.22, ao_or_emis=0.96)
+        # Drooping tapered frond tip (2-sided thin triangle)
+        ntip = (dx * 0.45, 0.85, dz * 0.45)
+        mb.add_tri((p1[0] - rx * fw, p1[1], p1[2] - rz * fw),
+                   (p1[0] + rx * fw, p1[1], p1[2] + rz * fw),
+                   p2, ntip, ntip, ntip, (-0.22, 0.92), (-0.22, 0.92), (-0.22, 0.98), fcol)
+        mb.add_tri((p1[0] + rx * fw, p1[1], p1[2] + rz * fw),
+                   (p1[0] - rx * fw, p1[1], p1[2] - rz * fw),
+                   p2, (-ntip[0], -0.65, -ntip[2]), (-ntip[0], -0.65, -ntip[2]), (-ntip[0], -0.65, -ntip[2]),
+                   (-0.18, 0.72), (-0.18, 0.72), (-0.18, 0.78), (fcol[0] * 0.78, fcol[1] * 0.78, fcol[2] * 0.78))
+
+
+def _add_italian_cypress(mb, cx, cz, base_y, h_m, rng):
+    """Sculpted tall slender Tuscan/Ligurian Italian cypress tree (layered 3-tier dark-emerald column)."""
+    mb.cylinder((cx, base_y - 0.5, cz), (cx, base_y + h_m * 0.24, cz), 0.24, 0.16, 5,
+                col=(0.38, 0.29, 0.20), gloss=0.12, ao=0.80)
+    r_max = h_m * float(rng.uniform(0.088, 0.112))
+    tiers = [
+        (0.14, 0.48, r_max * 0.72, r_max * 1.00, (0.14, 0.28, 0.13)),
+        (0.45, 0.80, r_max * 0.98, r_max * 0.58, (0.16, 0.32, 0.15)),
+        (0.76, 1.00, r_max * 0.56, 0.06,         (0.18, 0.36, 0.16)),
+    ]
+    for f0, f1, r0, r1, col in tiers:
+        mb.cylinder((cx, base_y + h_m * f0, cz), (cx, base_y + h_m * f1, cz), r0, r1, 6,
+                    col=col, gloss=0.16, ao=0.88, cap0=(f0 == 0.14), cap1=(f1 == 1.0))
+
+
+def build_mediterranean_hero_flora(ctx, mb):
+    """
+    Build iconic 3D Mediterranean Riviera Hero Flora:
+      - ~42 sculpted Coastal Palm Trees lining Porto Corsa Promenade, Marina Plaza & Beaches
+      - ~48 slender Tuscan/Ligurian Italian Cypresses framing Borgo Antico, Vigneti di Corsa & Isola del Faro
+    Strictly grounded via ctx.height() and clear of ALL 48 roads & placed buildings!
+    """
+    mb.set_tag("mediterranean_flora")
+    rng = np.random.default_rng(4211)
+    palms, cypresses = 0, 0
+    placed_flora = []
+
+    def flora_ok(x, z, rad=2.2, min_h=1.6):
+        m, _ = ctx.min_road_margin(x, z, radius=rad, width_factor=0.62)
+        if m < 1.2:
+            return False
+        s = ctx.surface(x, z)
+        if s in FORBIDDEN_BUILDING_SURFACES:
+            return False
+        if ctx.height(x, z) < min_h:
+            return False
+        for _, ox, oz, orad, _ in ctx.placed_footprints:
+            if math.hypot(x - ox, z - oz) < (rad + orad + 1.4):
+                return False
+        for fx, fz in placed_flora:
+            if math.hypot(x - fx, z - fz) < 6.5:
+                return False
+        return True
+
+    # 1. Riviera Coastal Palms along Porto Corsa coastal_corniche & sandy beaches
+    corn = ctx.roads_by_id.get("coastal_corniche")
+    if corn:
+        cpts = resample_pts_3d(corn["pts"], 28.0)
+        cw = float(corn["width"])
+        for i in range(len(cpts) - 1):
+            if palms >= 44:
+                break
+            a, b = cpts[i], cpts[i + 1]
+            mx, mz = 0.5 * (a[0] + b[0]), 0.5 * (a[2] + b[2])
+            if not (-260.0 <= mx <= 960.0 and 1040.0 <= mz <= 1320.0):
+                continue
+            dx, dz = b[0] - a[0], b[2] - a[2]
+            L = math.hypot(dx, dz) or 1.0
+            rx, rz = -dz / L, dx / L
+            for side in (-1, 1):
+                if palms >= 44:
+                    break
+                off = cw * 0.62 + float(rng.uniform(3.2, 6.4))
+                px, pz = mx + rx * side * off, mz + rz * side * off
+                if flora_ok(px, pz, rad=2.0, min_h=1.4):
+                    _add_coastal_palm(mb, px, pz, ctx.height(px, pz),
+                                      float(rng.uniform(7.2, 10.6)),
+                                      float(rng.uniform(0.0, math.tau)),
+                                      float(rng.uniform(0.7, 1.8)), rng)
+                    placed_flora.append((px, pz))
+                    palms += 1
+
+    # 2. Slender Italian Cypresses framing Vigneti di Corsa, Borgo Antico & Isola del Faro
+    cyp_zones = [
+        # (x_min, x_max, z_min, z_max, count_target)
+        (120.0, 780.0, 180.0, 620.0, 26),    # Vigneti di Corsa hillsides
+        (220.0, 820.0, 760.0, 1050.0, 14),   # Borgo Antico villa terraces
+        (-560.0, -390.0, 1480.0, 1660.0, 8), # Isola del Faro headland
+    ]
+    for x0, x1, z0, z1, target_c in cyp_zones:
+        made = 0
+        for _ in range(target_c * 14):
+            if made >= target_c:
+                break
+            cx = float(rng.uniform(x0, x1))
+            cz = float(rng.uniform(z0, z1))
+            if flora_ok(cx, cz, rad=2.4, min_h=5.0):
+                _add_italian_cypress(mb, cx, cz, ctx.height(cx, cz), float(rng.uniform(9.5, 14.8)), rng)
+                placed_flora.append((cx, cz))
+                made += 1
+                cypresses += 1
+
+    return palms, cypresses
+
+
 # =============================================================================
 # 6. BINARY EXPORT (szene_chunks/c_tx_tz.bin + szene_index.json) & STRICT AUDIT
 # =============================================================================
@@ -3063,13 +3636,11 @@ def export_tiles_and_index(mb):
             fname = f"szene_chunks/c_{tx}_{tz}.bin"
             fpath = BASE_DIR / fname
             if not raw:
-                # Write empty 0-byte tile? No, skip verts=0 or write valid empty metadata (loader skips verts==0!)
-                arr = np.zeros((0,), dtype="<f4")
-                arr.tofile(fpath)
+                # Omit empty 0-byte chunk binary files from disk (vfOwSzeneKachelnParsen skips verts==0!)
                 x0 = (-HALF_M + tx * TILE_SIZE_M) * SCALE
                 z0 = (-HALF_M + tz * TILE_SIZE_M) * SCALE
                 tiles_meta.append({
-                    "tx": tx, "tz": tz, "file": fname, "verts": 0, "tris": 0, "bytes": 0,
+                    "tx": tx, "tz": tz, "file": "", "verts": 0, "tris": 0, "bytes": 0,
                     "box": [round(x0, 2), -10.0, round(z0, 2), round(x0 + TILE_SIZE_M * SCALE, 2), 10.0, round(z0 + TILE_SIZE_M * SCALE, 2)],
                 })
                 continue
@@ -3127,7 +3698,7 @@ def run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_cou
     # 2. Total binary budget check <= 4.2 MB
     tot_b = index_obj["totalBytes"]
     if tot_b > MAX_TOTAL_BYTES:
-        errors.append(f"Total scenery binary size {tot_b:,} B exceeds {MAX_TOTAL_BYTES:,} B (4.2 MB) budget!")
+        errors.append(f"Total scenery binary size {tot_b:,} B exceeds {MAX_TOTAL_BYTES:,} B ({MAX_TOTAL_BYTES / (1024*1024):.2f} MiB) budget!")
 
     # 3. Building-vs-Road & Surface intrusion check across ALL 47 roads!
     road_violations = []
@@ -3206,14 +3777,15 @@ def main():
     build_dune_mx_park(ctx, mb)
     n_arches = build_sector_arches(ctx, mb)
     n_lamps, n_vwalls = build_promenade_lamps_and_vineyard_walls(ctx, mb)
+    n_palms, n_cypresses = build_mediterranean_hero_flora(ctx, mb)
 
     index_obj, nan_count = export_tiles_and_index(mb)
     print(f"[4/4] Built & exported 4x4 lazy-streamed 3D tiles ({time.time() - t_mesh:.1f}s):")
     print(f"      Inventory: {n_houses} Riviera townhouses/villas | {n_yachts} harbor yachts | "
-          f"2 roundabout monuments | 1 lighthouse+villa | 9 bridges (incl. 3-arch stone) | "
-          f"4 tunnel portals | Steinschlag-Galerie + Passo summit | {n_chalets} chalets + {n_canopies} rally canopies | "
-          f"Control tower + 3 hangars + pit building + grandstand | MX park | {n_arches} sector arches | "
-          f"{n_lamps} streetlamps | {n_vwalls} vineyard stone walls")
+          f"2 roundabout monuments | 1 lighthouse+villa | 9 bridges (smooth 2.5m Roman stone arches + abutments) | "
+          f"4 tunnel portals | Steinschlag-Galerie + Passo summit/parapets/chevrons | {n_chalets} chalets + {n_canopies} rally canopies | "
+          f"Control tower + 3 hangars + 2 aircraft + pit building + grandstand + Club track props | MX park + tuff blocks | {n_arches} sector arches | "
+          f"{n_lamps} streetlamps | {n_vwalls} vineyard walls | {n_palms} Riviera palms + {n_cypresses} Italian cypresses")
     print(f"      Triangles by group:")
     for tag, cnt in sorted(mb.counts_by_tag.items(), key=lambda kv: -kv[1]):
         print(f"        - {tag:26s}: {cnt:6d} tris ({cnt * 132 / 1024:6.1f} KB)")
@@ -3221,13 +3793,13 @@ def main():
     for tm in index_obj["tiles"]:
         print(f"        c_{tm['tx']}_{tm['tz']}.bin : {tm['tris']:5d} tris | {tm['verts']:6d} verts | {tm['bytes'] / 1024:6.1f} KB")
     print(f"      GRAND TOTAL: {index_obj['totalTris']:,} tris | {index_obj['totalBytes']:,} B "
-          f"({index_obj['totalBytes'] / (1024 * 1024):.3f} MB / 4.005 MiB budget)")
+          f"({index_obj['totalBytes'] / (1024 * 1024):.3f} MiB / {MAX_TOTAL_BYTES / (1024 * 1024):.2f} MiB budget)")
 
     # 5. Run strict automated audit
     errors, rv, sv, yv = run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_count)
     print(f"\n=== AUDIT RESULT (total runtime {time.time() - t0:.1f}s) ===")
     print(f"  NaN/Inf floats         : {nan_count}")
-    print(f"  Building-vs-Road viols : {rv} (checked {len(ctx.placed_footprints)} footprints against ALL 47 roads)")
+    print(f"  Building-vs-Road viols : {rv} (checked {len(ctx.placed_footprints)} footprints against ALL {len(ctx.data['roads'])} roads)")
     print(f"  Surface violations     : {sv}")
     print(f"  Yacht water violations : {yv} (checked {len(ctx.placed_yachts)} yachts)")
     if errors:

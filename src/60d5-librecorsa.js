@@ -557,7 +557,7 @@
       gang: 0, n: VF_LP_NLEER, kup: 0, last: 0, begr: 0, sPh: 0, sT: 0, sR: 0, sSeit: 9, nachS: 1, wunsch: 0, wunschT: 0,
       absP: F(1), absAn: F(), absZeit: 0, tcI: 0, tcC: 0, tcAn: 0, gas: 0, bremse: 0,
       kmhAus: NaN, vyAus: 0, rAus: 0, gangAus: -9, gangNeu: false, gasKappe: 1, bremsMin: 0, merk: {}, E: vfLpEingabeNeu(),
-      takt: 0, idx: -1, ortNeu: true, gelNeu: true, quer: 0, laengs: 0, nx: 0, ny: 0, hwR: 1e9, hwL: 1e9, kerbR: 0, kerbL: 0, kerbH: F(),
+      takt: 0, idx: -1, ortNeu: true, gelNeu: true, quer: 0, laengs: 0, nx: 0, ny: 0, hwR: 1e9, hwL: 1e9, kerbR: 0, kerbL: 0, kerbHR: 0.048, kerbHL: 0.048, kerbH: F(),
       p: 0, q: 0, dp: 0, ratt: 0, kerbAn: 0, belag: [9, 9, 9, 9],
       rad: [0, 1, 2, 3].map(() => vfLcRad(80)) };
   }
@@ -870,12 +870,30 @@
   // Tangente, Normale und Bogenlaenge je Punkt der Mittellinie (einmal je Strecke).
   let vfLpBahnMerk = null;
   function vfLpBahn() {
-    const P = VF.pts, N = VF.nrm, M = vfLpBahnMerk;
+    const P = VF.pts, N = VF.nrm, M = vfLpBahnMerk, gegen = !!(typeof VF !== 'undefined' && VF.gegen);
     if (!P || !N || P.length < 4) return null;
-    if (M && M.pts === P && M.nrm === N) return M;
+    if (M && M.pts === P && M.nrm === N && M.gegen === gegen) return M;
     const n = P.length, s = new Float64Array(n);
     for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
-    return (vfLpBahnMerk = { pts: P, nrm: N, n, s });
+    // Karussell-/Steilkurven-Betonplatten-Abschnitte (bankSonder) fuer spuerbare 2-m-Plattenfugen-Stuesse auf den Innenraedern.
+    const bankS = VF.frei && VF.frei.echt && VF.frei.echt.info && Array.isArray(VF.frei.echt.info.bankSonder) && VF.frei.echt.info.bankSonder.length ? VF.frei.echt.info.bankSonder : null;
+    let karFrac = null, karSg = null;
+    if (bankS && n > 4) {
+      const mN = n - 1;
+      karFrac = new Float32Array(n); karSg = new Int8Array(n);
+      for (const sp of bankS) {
+        const bi0 = ((sp[0] | 0) % mN + mN) % mN, bi1 = ((sp[1] | 0) % mN + mN) % mN;
+        const sgIn = (sp[3] > 0 ? -1 : 1) * (gegen ? -1 : 1);
+        const frac = sp[4] > 0.2 && sp[4] < 0.85 ? sp[4] : 0.55;
+        const span = (bi1 - bi0 + mN) % mN;
+        for (let k_ = 0; k_ <= span; k_++) {
+          const origI = (bi0 + k_) % mN;
+          const idxM = gegen ? (mN - origI) % mN : origI;
+          karFrac[idxM] = frac; karSg[idxM] = sgIn;
+        }
+      }
+    }
+    return (vfLpBahnMerk = { pts: P, nrm: N, n, s, gegen, karFrac, karSg });
   }
   // Randsteinhoehe (m) bei u Metern jenseits der Fahrbahnkante, b = Breite des Randsteins, s = Weg laengs (m).
   function vfLpKerbHoehe(u, b, s) {
@@ -905,10 +923,15 @@
         const half = vfHalbW(), bucht = VF.boxBucht && VF.boxBucht.b ? VF.boxBucht.b[i] || 0 : 0, bs = VF.boxSeite || (typeof VF_BOX_SEITE !== 'undefined' ? VF_BOX_SEITE : -1);
         z.hwR = half + (bs > 0 ? bucht : 0); z.hwL = half + (bs < 0 ? bucht : 0);
         const ek = VF.echtKerb;
-        if (ek && ek.s && ek.s.length === n) { z.kerbR = ek.s[i] & 1 ? (ek.w[i] || 2.3) / je : 0; z.kerbL = ek.s[i] & 2 ? (ek.w[i] || 2.3) / je : 0; }
-        else if (E.kerbHoch) { const o = VF.ohneKerb ? VF.ohneKerb[i] : 0; z.kerbR = o > 0 ? 0 : half * 0.19 / je; z.kerbL = o < 0 ? 0 : half * 0.19 / je; }
-        else z.kerbR = z.kerbL = 0;
-      } else { z.idx = 0; z.quer = 0; z.hwR = z.hwL = 1e9; z.kerbR = z.kerbL = 0; }
+        if (ek && ek.s && ek.s.length === n) {
+          z.kerbR = ek.s[i] & 1 ? (ek.w[i] || 2.3) / je : 0; z.kerbL = ek.s[i] & 2 ? (ek.w[i] || 2.3) / je : 0;
+          z.kerbHR = ek.hR ? (ek.hR[i] || 0.048) : 0.048; z.kerbHL = ek.hL ? (ek.hL[i] || 0.048) : 0.048;
+        } else if (E.kerbHoch) {
+          const o = VF.ohneKerb ? VF.ohneKerb[i] : 0;
+          z.kerbR = o > 0 ? 0 : half * 0.19 / je; z.kerbL = o < 0 ? 0 : half * 0.19 / je;
+          z.kerbHR = z.kerbHL = 0.048;
+        } else { z.kerbR = z.kerbL = 0; z.kerbHR = z.kerbHL = 0.048; }
+      } else { z.idx = 0; z.quer = 0; z.hwR = z.hwL = 1e9; z.kerbR = z.kerbL = 0; z.kerbHR = z.kerbHL = 0.048; }
       // Gelaende: Steigung und Querneigung unter dem Auto (100 Hz, weich ueber den Radstand), daraus Hangabtrieb und Kuppe/Senke
       const H = vfHzSpieler(), p0 = z.p, a = z.gelNeu ? 1 : 1 - Math.exp(-5 * dt / 0.05);
       z.p += ((H.p || 0) - z.p) * a; z.q += ((H.r || 0) - z.q) * a;
@@ -922,12 +945,28 @@
       z.laengs += ((fx * z.vx + rx * z.vy) * z.ny - (fy * z.vx + ry * z.vy) * z.nx) * jeM * dt;
     }
     const c1 = fx * z.nx + fy * z.ny, c2 = rx * z.nx + ry * z.ny, rau = E.rau, ort = je / jeM, X0 = VF.x / jeM, Y0 = VF.y / jeM;
+    const kfKar = B && B.karFrac && z.idx >= 0 ? B.karFrac[z.idx] : 0;
+    const sgKar = kfKar > 0 ? B.karSg[z.idx] : 0;
+    const halfKar = kfKar > 0 ? vfHalbW() : 0;
     let hart = 0;
     for (let k = 0; k < 4; k++) {
       const xk = W.x[k], yk = W.y[k], X = X0 + (fx * xk + rx * yk) * ort, Y = Y0 + (fy * xk + ry * yk) * ort;
       const q = z.quer + (xk * c1 + yk * c2) * je, re = q >= 0, u = ((re ? q : -q) - (re ? z.hwR : z.hwL)) / je, kb = re ? z.kerbR : z.kerbL;
+      const sRad = z.laengs + (xk * (fx * z.ny - fy * z.nx) + yk * (rx * z.ny - ry * z.nx)) * je;
       let zn = rau * (K.h1 * vfLpRausch(X / K.w1, Y / K.w1 + 7) + K.h2 * vfLpRausch(X / K.w2 + 31, Y / K.w2) + K.h3 * vfLpRausch(X / K.w3, Y / K.w3 + 19)), kh = 0;
-      if (u > 0 && kb > 0 && u < kb) { kh = vfLpKerbHoehe(u, kb, (z.laengs + (xk * (fx * z.ny - fy * z.nx) + yk * (rx * z.ny - ry * z.nx)) * je) / je); hart = Math.max(hart, Math.min(1, u / 0.9)); }
+      if (kfKar > 0 && sgKar) {
+        const qIn = q * sgKar;
+        if (qIn >= halfKar * (1 - 2 * kfKar) && qIn <= halfKar + 0.65) {
+          // Karussell-Betonplatten: periodische Querfugen-Impulse alle ~2,0 m + leichter Plattenversatz auf den Innenraedern.
+          const sM = sRad / jeM, ph = ((sM * 0.5) % 1 + 1) % 1, fd = Math.min(ph, 1 - ph);
+          zn += (fd < 0.065 ? -0.0042 * (1 - fd / 0.065) : 0) + ((Math.floor(sM * 0.5) & 1) ? 0.0014 : -0.0014);
+        }
+      }
+      if (u > 0 && kb > 0 && u < kb) {
+        const kScale = Math.max(0.45, Math.min(2.6, (re ? (z.kerbHR || 0.048) : (z.kerbHL || 0.048)) / 0.048));
+        kh = vfLpKerbHoehe(u, kb, sRad / je) * kScale;
+        hart = Math.max(hart, Math.min(1, u / 0.9));
+      }
       if (neu) {
         // Belag unter dem Rad: 9 Fahrbahn, 0 Rasen, 1 Kies, 2 Asphalt, 3 Beton (60d3); ohne Raster zaehlt der Abstand zur Kante
         let b = 9;
@@ -1090,7 +1129,7 @@
       // staerker; ganz einzeln gerechnet waere jedes Auto nach wenigen Runden ein Uebersteuerer.
       const A4 = st.tyreWear4, mitte = A4 && A4.length === 4 ? (A4[0] + A4[1] + A4[2] + A4[3]) * 0.25 : 0;
       for (let k = 0; k < 4; k++) z.ver[k] = Math.max(0, Math.min(0.6, vz * (mitte + 0.33 * (((A4 && A4[k]) || 0) - mitte))));
-      E.kerbHoch = !vfRandFlach(); E.abAn = vfAbseitsBremseAn(); E.kiesImmer = !!(F && F.kiesImmer); E.rau = F && F.szene === 'nordszene' ? VF_LP_BODEN.rau : F && F.massstab > 0 ? 1 : 0.8;
+      E.kerbHoch = !vfRandFlach(); E.abAn = vfAbseitsBremseAn(); E.kiesImmer = !!(F && F.kiesImmer); E.rau = (typeof vfIstNordschleife === 'function' && vfIstNordschleife()) ? VF_LP_BODEN.rau * 1.18 : F && F.massstab > 0 ? 1 : 0.8;
       E.vMax = C.speedLimitFactor < 1 ? (C.topSpeedKmh || 4) * C.speedLimitFactor * skala : 1e9;
       if (z.takt % 30 === 0) E.sog += (vfLpSog(jeM) - E.sog) * 0.25;
     }

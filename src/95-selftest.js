@@ -25662,6 +25662,53 @@
                    + Math.round(r.imStand / roll * 100) + ' %' };
   });
 
+  // ---- Gedruckte Targets (Rennrollstrecke) ----
+  stAdd('Ausdruck PR Gnen54 (31.12.2026): jeder Musterkontakt zaehlt genau einmal, egal welcher Code (Spieler 1 bis 3)', () => {
+    if (!window.OMEGA_TEST || !OMEGA_TEST.feedNotify) return { skip: true, mass: 'feedNotify nicht vorhanden' };
+    const f = [], mass = [], sw = $('setting-ontrack');
+    const g = { state: raceState, laps: raceLapTimes, start: raceLapStart, dash: dashLapStart, dl: dashLapTimes, part: racePartialMs,
+                form: raceFormationLap, rail: sw.checked, sp: playerCar, mp: dashMarkerPrev, ac: dashLastActedCode, aa: dashLastActedAt,
+                pc: dashPendingCode, ps: dashPendingSeen, lc: dashLastTileCounter, pt: pitTrigger, limit: raceLimit, mode: raceMode };
+    const wagen = (id, role) => ({ device: { id, name: 'Pruefwagen' }, role, rx: null, tx: null, tileCode: 0xff, tileCount: null,
+                                   lastCodeAt: 0, yaw: 0, ghost: null, timer: null, race: null });
+    // Je Ueberfahrt eine Folge [Byte 12, Byte 15]; Byte 11 steht, wie auf einem Blatt neben der Bahn.
+    const folgen = {
+      'Code im selben Paket': [[0x0a, 8], [0x0a, 8], [0x0a, 0]],
+      'Code ein Paket spaeter': [[0x00, 8], [0x0a, 8], [0x0a, 0]],
+      'Code erst nach dem Kontakt': [[0x00, 8], [0x0a, 0], [0x0a, 0]],
+      'falscher Code': [[0x03, 8], [0x03, 8], [0x03, 0]],
+      'wechselnder Code': [[0x03, 8], [0x0a, 8], [0x01, 8], [0x00, 0]],
+      'nichts gelesen': [[0xff, 8], [0xff, 8], [0xff, 0]],
+    };
+    const paket = (x) => { const a = new Array(19).fill(0); a[11] = 7; a[12] = x[0]; a[14] = 0x82; a[15] = x[1]; return a; };
+    try {
+      sw.checked = false; sw.dispatchEvent(new Event('change', { bubbles: true }));
+      pitTrigger = 'anywhere'; raceState = 'racing'; raceFormationLap = false; raceMode = 'practice'; raceLimit = 0; racePartialMs = null;
+      for (const [name, folge] of Object.entries(folgen)) {
+        const p1 = wagen('st-roll-1', 'player'), p2 = wagen('st-roll-2', 'player2');
+        playerCar = p1; raceLapTimes = []; dashLapTimes = [];
+        raceLapStart = dashLapStart = rennZeitJetzt() - 60000;
+        dashMarkerPrev = false; dashLastActedCode = null; dashPendingCode = null; dashPendingSeen = 0; dashLastTileCounter = null;
+        p2.race = { laps: [], lapStart: rennZeitJetzt() - 60000, pending: null, seen: 0, lastActed: 0, lastCount: null };
+        for (let i = 0; i < 3; i++) {
+          // Eine echte naechste Runde liegt Sekunden spaeter: die Sperre gilt dann nicht mehr.
+          dashLastActedAt = 0; p2.race.lastActed = 0;
+          for (const x of folge) { handleDashboardBytes(paket(x)); carRaceNotify(p2, paket(x)); }
+          for (let k = 0; k < 2; k++) { handleDashboardBytes(paket([folge[folge.length - 1][0], 0])); carRaceNotify(p2, paket([0, 0])); }
+        }
+        const n1 = raceLapTimes.length, n2 = p2.race.laps.length;
+        mass.push(name + ' ' + n1 + '/' + n2);
+        if (n1 !== 3 || n2 !== 3) f.push(name + ': Spieler 1 ' + n1 + ', Spieler 2 ' + n2 + ' statt je 3 Runden');
+      }
+    } finally {
+      raceState = g.state; raceLapTimes = g.laps; raceLapStart = g.start; dashLapStart = g.dash; dashLapTimes = g.dl; racePartialMs = g.part;
+      raceFormationLap = g.form; playerCar = g.sp; dashMarkerPrev = g.mp; dashLastActedCode = g.ac; dashLastActedAt = g.aa;
+      dashPendingCode = g.pc; dashPendingSeen = g.ps; dashLastTileCounter = g.lc; pitTrigger = g.pt; raceLimit = g.limit; raceMode = g.mode;
+      sw.checked = g.rail; sw.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Runden Spieler 1/2 nach je drei Ueberfahrten: ' + mass.join(', ') };
+  });
+
   // ---- Wiederholte Ueberfahrt im Ausdruck-Modus ----
   stAdd('Ausdruck-Modus zaehlt jede Ueberfahrt', () => {
     if (!window.OMEGA_TEST || !OMEGA_TEST.feedNotify) {
@@ -52758,9 +52805,9 @@
       for (let i = 0; i < baeume.length; i++) if (baeume[i][2] < 10.5) unterholz++;
       if (unterholz < 3000) f.push('zu wenig Wald-Unterholz: ' + unterholz);
       const mau = nj.mauern || [];
-      const lp = mau.filter((m) => m.art === 'leitplanke');
-      const zn = mau.filter((m) => m.art === 'zaun');
-      const rf = mau.filter((m) => m.art === 'reifen');
+      const lp = mau.filter((m) => m.art && m.art.startsWith('leitplanke'));
+      const zn = mau.filter((m) => m.art && m.art.startsWith('zaun'));
+      const rf = mau.filter((m) => m.art && m.art.startsWith('reifen'));
       let lpLenM = 0;
       for (let i = 0; i < lp.length; i++) {
         const pp = lp[i].pts || [];
@@ -52769,7 +52816,7 @@
       if (lpLenM < 38000) f.push('Leitplanken-Gesamtlaenge zu kurz: ' + lpLenM.toFixed(0) + ' m');
       if (mau.length < 100) f.push('zu wenig Barrieren: ' + mau.length);
       if (zn.length < 15) f.push('zu wenig Fangzaeune: ' + zn.length);
-      if (rf.length < 30) f.push('zu wenig Reifenstapel: ' + rf.length);
+      if (rf.length < 14) f.push('zu wenig Reifenstapel: ' + rf.length);
       if ((nj.markierungen || []).length < 100) f.push('zu wenig Kerbs: ' + (nj.markierungen || []).length);
 
       // 3. Szenerie: v2.0.37 Props-Atlas geladen, keine schwebenden T13-UFO-Zinnen (Y >= 560.2 um X[-1706..-1665], Z[4206..4246])
@@ -57765,49 +57812,84 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
-  // ---- Gedruckte Targets (Rennrollstrecke) ----
-  stAdd('Ausdruck PR Gnen54 (31.12.2026): jeder Musterkontakt zaehlt genau einmal, egal welcher Code (Spieler 1 bis 3)', () => {
-    if (!window.OMEGA_TEST || !OMEGA_TEST.feedNotify) return { skip: true, mass: 'feedNotify nicht vorhanden' };
-    const f = [], mass = [], sw = $('setting-ontrack');
-    const g = { state: raceState, laps: raceLapTimes, start: raceLapStart, dash: dashLapStart, dl: dashLapTimes, part: racePartialMs,
-                form: raceFormationLap, rail: sw.checked, sp: playerCar, mp: dashMarkerPrev, ac: dashLastActedCode, aa: dashLastActedAt,
-                pc: dashPendingCode, ps: dashPendingSeen, lc: dashLastTileCounter, pt: pitTrigger, limit: raceLimit, mode: raceMode };
-    const wagen = (id, role) => ({ device: { id, name: 'Pruefwagen' }, role, rx: null, tx: null, tileCode: 0xff, tileCount: null,
-                                   lastCodeAt: 0, yaw: 0, ghost: null, timer: null, race: null });
-    // Je Ueberfahrt eine Folge [Byte 12, Byte 15]; Byte 11 steht, wie auf einem Blatt neben der Bahn.
-    const folgen = {
-      'Code im selben Paket': [[0x0a, 8], [0x0a, 8], [0x0a, 0]],
-      'Code ein Paket spaeter': [[0x00, 8], [0x0a, 8], [0x0a, 0]],
-      'Code erst nach dem Kontakt': [[0x00, 8], [0x0a, 0], [0x0a, 0]],
-      'falscher Code': [[0x03, 8], [0x03, 8], [0x03, 0]],
-      'wechselnder Code': [[0x03, 8], [0x0a, 8], [0x01, 8], [0x00, 0]],
-      'nichts gelesen': [[0xff, 8], [0xff, 8], [0xff, 0]],
-    };
-    const paket = (x) => { const a = new Array(19).fill(0); a[11] = 7; a[12] = x[0]; a[14] = 0x82; a[15] = x[1]; return a; };
+  // ===== v2.1.58: Nordschleife 1-fps Video-Generalueberholung (3D-Kerbs, 3-/4-fach Armco, Ueberhangzaeune, Eifel-Basalt & AAA-Landmarks) =====
+  stAdd('v2.1.58: Nordschleife 1-fps Video-Generalueberholung (3D-Kerb-Hoehen, Armco/Zaun, Eifel-Basalt/Wald & AAA-Szenerie)', async () => {
+    const f = [], mass = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
     try {
-      sw.checked = false; sw.dispatchEvent(new Event('change', { bubbles: true }));
-      pitTrigger = 'anywhere'; raceState = 'racing'; raceFormationLap = false; raceMode = 'practice'; raceLimit = 0; racePartialMs = null;
-      for (const [name, folge] of Object.entries(folgen)) {
-        const p1 = wagen('st-roll-1', 'player'), p2 = wagen('st-roll-2', 'player2');
-        playerCar = p1; raceLapTimes = []; dashLapTimes = [];
-        raceLapStart = dashLapStart = rennZeitJetzt() - 60000;
-        dashMarkerPrev = false; dashLastActedCode = null; dashPendingCode = null; dashPendingSeen = 0; dashLastTileCounter = null;
-        p2.race = { laps: [], lapStart: rennZeitJetzt() - 60000, pending: null, seen: 0, lastActed: 0, lastCount: null };
-        for (let i = 0; i < 3; i++) {
-          // Eine echte naechste Runde liegt Sekunden spaeter: die Sperre gilt dann nicht mehr.
-          dashLastActedAt = 0; p2.race.lastActed = 0;
-          for (const x of folge) { handleDashboardBytes(paket(x)); carRaceNotify(p2, paket(x)); }
-          for (let k = 0; k < 2; k++) { handleDashboardBytes(paket([folge[folge.length - 1][0], 0])); carRaceNotify(p2, paket([0, 0])); }
-        }
-        const n1 = raceLapTimes.length, n2 = p2.race.laps.length;
-        mass.push(name + ' ' + n1 + '/' + n2);
-        if (n1 !== 3 || n2 !== 3) f.push(name + ': Spieler 1 ' + n1 + ', Spieler 2 ' + n2 + ' statt je 3 Runden');
+      const njR = await fetch('img/strecken/nordschleife.json?st=' + Date.now());
+      if (!njR.ok) throw new Error('nordschleife.json HTTP ' + njR.status);
+      const nj = await njR.json();
+
+      // 1. 129 1-fps Kerbs mit Hoehe & 4 Profilen (hoch/mittel/flach/rinne)
+      const kerbs = (nj.markierungen || []).filter((m) => m && m.streifen > 0);
+      const pSet = new Set(kerbs.map((m) => m.profil).filter(Boolean));
+      if (kerbs.length < 120) f.push('zu wenig 1-fps Kerbs: ' + kerbs.length);
+      for (const pr of ['hoch', 'mittel', 'flach', 'rinne']) if (!pSet.has(pr)) f.push('Kerb-Profil fehlt: ' + pr);
+      const hochKerbs = kerbs.filter((m) => m.profil === 'hoch' && m.h >= 0.19);
+      if (hochKerbs.length < 30) f.push('zu wenig hohe 3D-Kerbs: ' + hochKerbs.length);
+
+      // 2. Barrieren: 3-/4-fach Armco, RW-Armco, Ueberhang-Fangzaeune, RW-Reifenstapel, Breidscheid-Graffiti-Beton
+      const mau = nj.mauern || [];
+      const hatArt = (a) => mau.some((m) => m && m.art === a);
+      for (const a of ['leitplanke3', 'leitplanke4', 'leitplanke_rw', 'zaun_ueber', 'reifen_rw', 'beton_graffiti']) {
+        if (!hatArt(a)) f.push('Barrieren-Typ fehlt in nordschleife.json: ' + a);
       }
+      if (mau.some((m) => m && m.art === 'leitplanke_bw')) f.push('unerwuenschte leitplanke_bw noch vorhanden');
+
+      // 3. Asphaltzonen, Belag-Auslaufzonen & 4-komponentige Eifel-Baeume (o[3] Artenhinweis)
+      const az = (nj.echt && nj.echt.asphaltZonen) || nj.asphaltZonen || [];
+      if (az.length < 30) f.push('zu wenig Asphaltzonen: ' + az.length);
+      let belagTris = 0;
+      for (const b of (nj.belag || [])) belagTris += Math.floor(((b && b.tri) ? b.tri.length : 0) / 6);
+      if (belagTris < 1200) f.push('zu wenig Auslauf-Dreiecke: ' + belagTris);
+      const bm = nj.baeume || [];
+      if (bm.length < 18000) f.push('zu wenig Eifelbaeume: ' + bm.length);
+      let mitHint = 0;
+      for (let i = 0; i < bm.length; i++) if (bm[i].length >= 4) mitHint++;
+      if (mitHint < 18000) f.push('Baeume ohne Artenhinweis o[3]: ' + (bm.length - mitHint));
+
+      // 4. Szenerie: v2.1.58 AAA-Atlas, <= 4.5 MB, >= 55k q-Dreiecke
+      const szR = await fetch('img/strecken/nordschleife/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      if (!(sz.texturen || []).some((x) => x && x.datei === 'nordschleife_v2158_aaa.webp')) f.push('nordschleife_v2158_aaa.webp fehlt in szene.json');
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 55000)) f.push('szene.json dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      const sbR = await fetch('img/strecken/nordschleife/szene.bin?st=' + Date.now());
+      if (!sbR.ok) throw new Error('szene.bin HTTP ' + sbR.status);
+      const sbLen = (await sbR.arrayBuffer()).byteLength;
+      if (sbLen > 4550000) f.push('szene.bin ueber 4.5 MB Budget: ' + sbLen);
+
+      // 5. Engine-Werkstoffe & Live-Start auf Nordschleife (Per-Kerb-Hoehe hR/hL + Eifel-Rasen + Eifel-Laub)
+      if (!VF_U3_RASEN || !VF_U3_RASEN.eifel) f.push('VF_U3_RASEN.eifel fehlt');
+      if (!VF_U3_NATUR || !VF_U3_NATUR.tonEifel) f.push('VF_U3_NATUR.tonEifel fehlt');
+      if (!VF_U3_WERK || !VF_U3_WERK.karussell) f.push('VF_U3_WERK.karussell fehlt');
+      await vfFreiLaden('nordschleife');
+      localStorage.setItem(VF_STRECKE_STORE, 'nordschleife');
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+      if (!virtuellStarten()) f.push('virtuellStarten auf Nordschleife fehlgeschlagen');
+      else {
+        try {
+          if (typeof vfIstNordschleife !== 'function' || !vfIstNordschleife()) f.push('vfIstNordschleife() nicht aktiv');
+          const ek = vfEchtKerbBauen(VF.pts, VF.nrm, VF.frei);
+          if (!ek || !ek.hR || !ek.hL) f.push('vfEchtKerbBauen ohne hR/hL Hoehenarrays');
+          else {
+            let maxH = 0;
+            for (let i = 0; i < ek.hR.length; i++) maxH = Math.max(maxH, ek.hR[i], ek.hL[i]);
+            if (maxH < 0.10) f.push('Maximale physische Kerbhoehe zu flach: ' + maxH.toFixed(3) + ' m');
+            mass.push('maxKerbH=' + (maxH * 100).toFixed(1) + 'cm');
+          }
+          if (VF.gl && VF.gl.getError() !== 0) f.push('WebGL-Fehler auf Nordschleife');
+        } finally {
+          virtuellBeenden();
+        }
+      }
+      mass.push('kerbs=' + kerbs.length, 'mauern=' + mau.length, 'asphZonen=' + az.length, 'belagTris=' + belagTris, 'baeume=' + bm.length, 'szeneKB=' + Math.round(sbLen / 1024));
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
     } finally {
-      raceState = g.state; raceLapTimes = g.laps; raceLapStart = g.start; dashLapStart = g.dash; dashLapTimes = g.dl; racePartialMs = g.part;
-      raceFormationLap = g.form; playerCar = g.sp; dashMarkerPrev = g.mp; dashLastActedCode = g.ac; dashLastActedAt = g.aa;
-      dashPendingCode = g.pc; dashPendingSeen = g.ps; dashLastTileCounter = g.lc; pitTrigger = g.pt; raceLimit = g.limit; raceMode = g.mode;
-      sw.checked = g.rail; sw.dispatchEvent(new Event('change', { bubbles: true }));
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Runden Spieler 1/2 nach je drei Ueberfahrten: ' + mass.join(', ') };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

@@ -25,6 +25,8 @@
     // Farben (linear): sattes europaeisches Waldlaub im Auflicht, Durchlicht, Rinde; Abweichung je Art (dunkle Kiefern/Fichten).
     laub: [0.062, 0.106, 0.029], durch: [0.128, 0.186, 0.032], rinde: [0.135, 0.112, 0.086],
     ton: [[0.96, 1.02, 0.94], [1.06, 1.08, 0.92], [1.14, 1.08, 0.98], [0.62, 0.76, 0.92], [0.56, 0.72, 0.96], [0.76, 0.86, 0.96], [0.92, 1.02, 0.88]],
+    // Natuerliche Fruehsommer-Eifelwald-Toene (weniger Smaragd, warmes Buchen-/Eichen-Oliv & dunkles Schiefer-Fichtengruen fuer ACES).
+    tonEifel: [[1.14, 0.90, 1.18], [1.24, 0.96, 1.12], [1.32, 1.02, 1.24], [0.76, 0.72, 1.16], [0.70, 0.68, 1.22], [0.92, 0.80, 1.18], [1.12, 0.88, 1.14]],
     sicht: 1950, dicht: 2800,
   };
   function vfU3Mobil() { return vfHandy(); }   // Handy und Tablet: kleinere Bilder, weniger Halme
@@ -356,7 +358,11 @@
       }
       return VF.gel ? vfGelG(x, z) - 0.05 : -0.05;
     };
-    const setz = (x, z, h, art) => L.push({ x, z, y: hy(x, z) - (art === 6 ? h * 0.17 : 0), h, art, hell: 0.84 + rnd() * 0.30, gelb: (rnd() - 0.5) * 1.1 + (vfU3Feld(x / 90, z / 90, 5) - 0.5) * 0.9, z0: rnd() });
+    const setz = (x, z, h, art, gSk) => {
+      const gRoh = (rnd() - 0.5) * 1.1 + (vfU3Feld(x / 90, z / 90, 5) - 0.5) * 0.9;
+      const gelb = gSk ? Math.max(-1.42, Math.min(1.42, gRoh * gSk)) : gRoh;
+      return L.push({ x, z, y: hy(x, z) - (art === 6 ? h * 0.17 : 0), h, art, hell: 0.84 + rnd() * 0.30, gelb, z0: rnd() });
+    };
     const artWahl = (x, z) => { const n = vfU3Feld(x / 150, z / 150, 1) * 0.72 + rnd() * 0.42, q = rnd(); return n > 0.66 ? (q < 0.5 ? 3 : q < 0.75 ? 4 : 5) : (q < 0.42 ? 0 : q < 0.74 ? 1 : 2); };
     for (const o of VF.kbaumDeko || []) if (vfU3DekoBaum(o) && (o[5] !== 'teppich' || stil !== 'aus')) {
       const tep = o[5] === 'teppich', art = tep ? ((o[4] | 0) === 2 ? 6 : (o[4] | 0) === 1 ? (rnd() < 0.6 ? 3 : 4) : artWahl(o[0], o[1])) : artWahl(o[0], o[1]);
@@ -378,11 +384,11 @@
     if (zi) for (const [x, z] of vfU3PflanzenOrte(zi)) L.push({ x, z, y: 26 * TRACK_UNITS_PER_CM, h: (92 + rnd() * 40) * TRACK_UNITS_PER_CM, art: 6, hell: 0.95, gelb: -0.3, z0: rnd() });   // Zimmerpflanzen (60u)
     const ab = vfU3Bahnabstand(), rand = vfHalbW() + TRACK_KERB_W + 2.5;
     // Orte der Szene (Zufall an gebauten Strecken, Waelder aus den Karten an echten). Kronen ragen nie ueber die Bahn.
-    const istNordW = !!(VF.gel && VF.frei && ((VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife') || VF.frei.baumMax > 2500));
+    const istNordW = !!(VF.gel && (vfIstNordschleife() || (VF.frei && VF.frei.baumMax > 2500)));
     const istFlugW = !!(VF.frei && VF.frei.flugplatz);
     const eifelArt = (x, z) => {
-      const n = vfU3Feld(x / 185, z / 185, 1) * 0.74 + rnd() * 0.38, q = rnd();
-      return n > 0.50 ? (q < 0.54 ? 3 : q < 0.86 ? 4 : 5) : (q < 0.54 ? 0 : q < 0.92 ? 1 : 2);
+      const n = vfU3Feld(x / 165, z / 165, 1) * 0.70 + rnd() * 0.42, q = rnd();
+      return n > 0.46 ? (q < 0.46 ? 3 : q < 0.84 ? 4 : 5) : (q < 0.30 ? 0 : q < 0.68 ? 1 : 2);
     };
     const flugArt = (x, z) => {
       const n = vfU3Feld(x / 520, z / 520, 3) * 0.74 + rnd() * 0.36, q = rnd();
@@ -412,9 +418,14 @@
           continue;
         }
         const d = ab(o[0], o[1]) - rand;
-        let art = istNordW ? eifelArt(o[0], o[1]) : artWahl(o[0], o[1]);
-        let h = o[2] * (VF.gel ? 1.55 : 1.25);
-        if (istNordW && o[2] < 10.5) {
+        const hint = (istNordW && o.length >= 4 && o[3] !== undefined && o[3] !== null) ? (o[3] | 0) : -1;
+        let art;
+        if (hint === 0) { const q = rnd(); art = q < 0.38 ? 0 : q < 0.78 ? 1 : 2; }
+        else if (hint === 1) { const q = rnd(); art = q < 0.46 ? 3 : q < 0.84 ? 4 : 5; }
+        else if (hint === 2) art = 6;
+        else art = istNordW ? eifelArt(o[0], o[1]) : artWahl(o[0], o[1]);
+        let h = o[2] * (VF.gel ? (istNordW ? 1.24 : 1.55) : 1.25);
+        if (istNordW && (hint === 2 || (hint < 0 && o[2] < 10.5))) {
           // v2.0.37: Waldsaum-Unterholz & dichte Buesche schliessen Luecken zwischen den Staemmen der vordersten Reihe.
           art = 6;
           h = o[2] * 0.94;
@@ -422,7 +433,7 @@
           if (o[2] < 13.5) { art = 6; h = o[2] * 0.36; } else if (rnd() < 0.6) art = rnd() < 0.5 ? 4 : 2;
         }
         h = Math.min(h, Math.max(art === 6 ? 4.5 : 3, (d + (istNordW && art === 6 ? 1.8 : 0)) / A[art].r));
-        setz(o[0], o[1], h, art);
+        setz(o[0], o[1], h, art, istNordW ? 1.38 : 0);
       }
       // Gebaute Strecke: einzelne Gruppen in der Weite bis zum Waldrand, dazu Straeucher.
       if (!VF.gel && VF.himmelRaum && !VF.frei && VF.pts && VF.pts.length) {
@@ -540,22 +551,27 @@
   function vfU3BaeumeMalen(gl, pv, auge) {
     const N = VF.u3N, ext = gl.getExtension('ANGLE_instanced_arrays');
     if (!N || !N.atlas || !ext || N.stand !== 'fertig' || (!VF.flaeche && !vfU3RallyeFoto(VF.rallye))) return;
+    const istEifelTon = vfIstNordschleife(), tonMode = istEifelTon ? 'eifel' : 'std';
+    const tonDaten = () => new Float32Array([].concat(...(istEifelTon ? VF_U3_NATUR.tonEifel : VF_U3_NATUR.ton)));
     if (!N.P.baum) {
       try {
         const P = N.P.baum = vfU3BaumProg(gl), A = VF_U3_NATUR.arten, o = [], m = [];
         A.forEach((a) => { a.xy.forEach((q) => o.push((q[0] + 1) / 4096, (q[1] + 1) / 2048)); m.push((a.w - 2) / 4096, (a.h - 2) / 2048, a.halb); });
-        gl.useProgram(P.p); gl.uniform2fv(P.u.orte, new Float32Array(o)); gl.uniform3fv(P.u.masse, new Float32Array(m)); gl.uniform3fv(P.u.toene, new Float32Array([].concat(...VF_U3_NATUR.ton))); gl.uniform4fv(P.u.hue, new Float32Array([].concat(...A.map((a) => a.huelle))));
+        gl.useProgram(P.p); gl.uniform2fv(P.u.orte, new Float32Array(o)); gl.uniform3fv(P.u.masse, new Float32Array(m)); gl.uniform3fv(P.u.toene, tonDaten()); gl.uniform4fv(P.u.hue, new Float32Array([].concat(...A.map((a) => a.huelle))));
+        P._tonMode = tonMode;
         P.ecken = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, P.ecken); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 1, 2, 3].reduce((l, i) => l.concat([-1, i / 3, 1, i / 3]), [])), gl.STATIC_DRAW);
       } catch (e) { vfU3NaturAus(gl, e); return; }
     }
     const P = N.P.baum, B = vfU3BaeumeBereit(gl, N);
     if (!B.n) return;
+    if (P._tonMode !== tonMode) { gl.useProgram(P.p); gl.uniform3fv(P.u.toene, tonDaten()); P._tonMode = tonMode; }
     vfU3BaeumeSortieren(gl, B, auge, VF.flaeche && VF.flaeche.terr ? 5200 : ((VF.frei && VF.frei.flugplatz) ? 4800 : (B.n > 8000 ? 2250 : (B.n > 1500 ? 2050 : VF_U3_NATUR.sicht))));
     if (!B.zahl) return;
     let R = null;
     try {
       R = vfU3RaumWahl(gl, N, B, auge, pv);
-      if (R && !N.P.raum) { const Q = N.P.raum = vfU3BaumProg(gl, true); gl.useProgram(Q.p); gl.uniform3fv(Q.u.toene, new Float32Array([].concat(...VF_U3_NATUR.ton))); }
+      if (R && !N.P.raum) { const Q = N.P.raum = vfU3BaumProg(gl, true); gl.useProgram(Q.p); gl.uniform3fv(Q.u.toene, tonDaten()); Q._tonMode = tonMode; }
+      else if (R && N.P.raum && N.P.raum._tonMode !== tonMode) { gl.useProgram(N.P.raum.p); gl.uniform3fv(N.P.raum.u.toene, tonDaten()); N.P.raum._tonMode = tonMode; }
     } catch (e) { R = N.raum = null; log('Virtuell: Raumbaeume aus: ' + String(e && e.message || e).slice(0, 200), 'warn'); }
     const deck = vfU3Deckung(gl, true), cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     if (R && R.n) { vfU3BaumEinsatz(gl, N.P.raum, pv, auge, B, R, R.t, R.px, deck); vfU3RaumMalen(gl, N, R, ext); }
@@ -777,7 +793,7 @@
       if (!an) {
         an = true;
         gl.useProgram(P.p); for (let q = 0; q < 16; q++) P.f16[q] = pv[q];
-        gl.uniformMatrix4fv(u.m, false, P.f16); gl.uniform3f(u.auge, auge[0], auge[1], auge[2]); vfU3LichtSetzen(gl, u); vfU3WieseSetzen(gl, u, VF_U3_RASEN[VF.flaeche.art.id] || VF_U3_RASEN.rasen);
+        gl.uniformMatrix4fv(u.m, false, P.f16); gl.uniform3f(u.auge, auge[0], auge[1], auge[2]); vfU3LichtSetzen(gl, u); vfU3WieseSetzen(gl, u, VF_U3_RASEN[vfIstNordschleife() ? 'eifel' : VF.flaeche.art.id] || VF_U3_RASEN.rasen);
         const taa = VF.taa && VF.taa.an && VF.hdrZiel; G.deck = vfU3Deckung(gl, true); gl.uniform1f(u.zitter, taa || G.deck ? 1 : 0); gl.uniform1f(u.bildNr, taa ? VF.taa.n : 0); gl.uniform1f(u.zeit, (performance.now() / 1000) % 1000); gl.uniform1f(u.sicht, S); gl.uniform1f(u.nass, vfRegenStaerke());
         vfU3KarteBinden(gl, u, 3); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).rausch); if (u.rausch) gl.uniform1i(u.rausch, 2); if (u.wies) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, vfU3Texturen(gl).wies); gl.uniform1i(u.wies, 4); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.tex); gl.uniform1i(u.halme, 0);
         G.cull = gl.isEnabled(gl.CULL_FACE); if (G.cull) gl.disable(gl.CULL_FACE);

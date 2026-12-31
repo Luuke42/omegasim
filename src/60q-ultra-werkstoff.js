@@ -245,7 +245,8 @@
         for (const B of F.belag || []) W.add(B.art === 'kies' || B.art === 'beton' ? B.art : 'asphalt');
         if (rasen && !F.echt) W.add('kies');
         if (!rasen) W.add(F.art.art === 'flaeche' ? 'platten' : 'holz');
-        if (F.terr || F.bruecke || F.karussell) W.add('beton');
+        if (F.terr || F.bruecke) W.add('beton');
+        if (F.karussell) W.add('karussell');
         if (F.poster) W.add('poster');
         W.forEach((w) => { const wk = (!vfU3Leicht() && !nassJetzt) ? (w + '|t') : w; if (!fertig[wk]) tu(() => vfU3HartProg(gl, w, nassJetzt || vfU3Leicht())); });
         if (rasen || F.terr) tu(() => vfU3GrasProg(gl));
@@ -490,7 +491,7 @@
       + '  float skids = smoothstep(0.28, 0.78, st1 * 0.58 + st2 * 0.42);'
       + '  float gum = clamp(smoothstep(0.15, 0.72, t.a) * (0.66 + 0.48 * skids) + clamp((0.96 - vc.r) * 2.15, 0.0, 0.68) * isBahn * (0.72 + 0.36 * st2), 0.0, 1.0); gummi = gum;'
       + '  float tar = smoothstep(0.76, 0.86, t.a) * isBahn;'
-      + '  vec3 gr = vec3(0.088, 0.090, 0.096) * h * (0.78 + 0.28 * r1.r + 0.20 * r3.g) * clamp(tl * 3.15, 0.56, 1.38) * clamp(vc, 0.50, 1.16);'
+      + '  vec3 gr = vec3(0.088, 0.090, 0.096) * h * (0.78 + 0.28 * r1.r + 0.20 * r3.g) * clamp(tl * 3.15, 0.36, 1.38) * clamp(vc, 0.38, 1.16);'
       + '  gr *= mix(1.0, 0.68 + 0.08 * a1.r, gum) * (1.0 - 0.30 * tar);'
       + '  float qz = smoothstep(0.86, 0.97, a3.r * 0.65 + a1.r * 0.35) * (1.0 - 0.55 * gum) * exp(-w * 0.028);'
       + '  al = gr + vec3(0.018, 0.019, 0.021) * qz;'
@@ -508,6 +509,14 @@
       + ' al = st * k1.a * mix(0.50 + 0.82 * k1.b, 1.0, smoothstep(40.0, 260.0, w)) * (0.72 + 0.48 * k2.r) * (0.86 + 0.28 * r1.r) * (1.0 + 0.15 * rS * rF) * clamp(vc * 1.05, 0.45, 1.25);'
       + ' nd = (vec2(k1.r - k2.r, k1.g - 0.5) * 0.74 + vec2(0.89, 0.45) * (rC * 0.44)) * rF; ra = 0.88 - 0.08 * k1.r; f0 = 0.032;',
     beton: 'vec4 b1 = texture2D(korn, P * 0.12); al = mix(al, vec3(0.36, 0.35, 0.33) * clamp(vc, 0.2, 1.2), 0.55) * (0.70 + 0.32 * r1.r + 0.22 * r2.g) * (0.86 + 0.24 * b1.r); ra = 0.78; nd = (b1.gb - 0.5) * 0.3 * exp(-w * 0.03);',
+    // Nordschleife Karussell & Kleines Karussell: verwitterte dunkelgraue gerippte Betonplatten mit Querfugen & Gummispur-Glanz.
+    karussell: 'vec4 b1 = texture2D(korn, P * 0.24, -0.7), b2 = texture2D(korn, P * 0.068, -0.5);'
+      + ' float fv = fract(vuv.y * 2.0), fugeK = 1.0 - smoothstep(0.010, 0.032, min(fv, 1.0 - fv));'
+      + ' float gum = clamp(smoothstep(0.14, 0.72, t.a), 0.0, 1.0); gummi = gum;'
+      + ' al = al * (0.84 + 0.22 * r1.r + 0.14 * r2.g) * (0.80 + 0.36 * b1.r) * (1.0 - 0.35 * fugeK);'
+      + ' ra = mix(clamp(0.76 + 0.10 * (b1.a - 0.5) + 0.12 * fugeK, 0.58, 0.90), 0.44 + 0.08 * b2.r, gum * 0.75);'
+      + ' nd = ((b1.gb - 0.5) * 0.58 + (b2.gb - 0.5) * 0.18) * exp(-w * 0.028) * (1.0 - 0.30 * gum);'
+      + ' f0 = 0.042 + 0.010 * gum; es = 0.78; mk = 0.0;',
     matte: 'al = al * 0.92 + 0.010; ra = 0.58 + 0.08 * (r2.b - 0.5); vec4 n = texture2D(rausch, P * 1.1); nd = (n.rg - 0.5) * 0.03; mk = 0.10;',
     // Bedruckte Matte (Druckbild): das Foto darauf ist grob, aus der Naehe kommen Splitt (graue Stellen), Druckkorn und leichte Wellen des Stoffs dazu.
     druck: 'float mx = max(al.r, max(al.g, al.b)), mn = min(al.r, min(al.g, al.b)), gr = (1.0 - smoothstep(0.18, 0.42, (mx - mn) / max(mx, 0.004))) * (1.0 - smoothstep(0.22, 0.40, mx)); vec4 a1 = texture2D(korn, P * 0.31, -0.8), n = texture2D(rausch, P * 0.83, -0.8), n2 = texture2D(rausch, vec2(P.x * 0.6 - P.y * 0.8, P.x * 0.8 + P.y * 0.6) * 0.29, -0.6);'
@@ -567,7 +576,7 @@
       + '  float skids = smoothstep(0.28, 0.78, st1 * 0.68 + r2.a * 0.32);'
       + '  float gum = clamp(smoothstep(0.15, 0.72, t.a) * (0.66 + 0.48 * skids) + clamp((0.96 - vc.r) * 2.15, 0.0, 0.68) * isBahn * (0.72 + 0.36 * r2.a), 0.0, 1.0); gummi = gum;'
       + '  float tar = smoothstep(0.76, 0.86, t.a) * isBahn;'
-      + '  vec3 gr = vec3(0.088, 0.090, 0.096) * h * (0.78 + 0.28 * r1.r + 0.20 * r1.g) * clamp(tl * 3.15, 0.56, 1.38) * clamp(vc, 0.50, 1.16);'
+      + '  vec3 gr = vec3(0.088, 0.090, 0.096) * h * (0.78 + 0.28 * r1.r + 0.20 * r1.g) * clamp(tl * 3.15, 0.36, 1.38) * clamp(vc, 0.38, 1.16);'
       + '  gr *= mix(1.0, 0.68 + 0.08 * a1.r, gum) * (1.0 - 0.30 * tar);'
       + '  float qz = smoothstep(0.86, 0.97, a1.r * 0.75 + r2.a * 0.25) * (1.0 - 0.55 * gum) * exp2(-w * 0.040);'
       + '  al = gr + vec3(0.018, 0.019, 0.021) * qz;'
@@ -582,6 +591,13 @@
       + ' if (gel > 0.5) { vec4 b1 = texture2D(korn, P * 0.28, -0.6); float scuff = smoothstep(0.44, 0.80, r2.b * 0.55 + r1.g * 0.45) * (0.55 + 0.45 * r2.r);'
       + '  al *= (0.64 + 0.46 * b1.r) * (0.84 + 0.28 * r1.r); al = mix(al, vec3(0.036, 0.037, 0.040), scuff * 0.34);'
       + '  nd = (b1.gb - 0.5) * 0.52 * exp2(-w * 0.043); ra = mix(0.66, 0.48, scuff * 0.55) + 0.10 * (b1.a - 0.5); f0 = 0.038; mk = 0.03; }',
+    karussell: 'vec4 b1 = texture2D(korn, P * 0.24, -0.6);'
+      + ' float fv = fract(vuv.y * 2.0), fugeK = 1.0 - smoothstep(0.010, 0.032, min(fv, 1.0 - fv));'
+      + ' float gum = clamp(smoothstep(0.14, 0.72, t.a), 0.0, 1.0); gummi = gum;'
+      + ' al = al * (0.84 + 0.22 * r1.r + 0.14 * r1.g) * (0.80 + 0.36 * b1.r) * (1.0 - 0.35 * fugeK);'
+      + ' ra = mix(clamp(0.76 + 0.10 * (b1.a - 0.5) + 0.12 * fugeK, 0.58, 0.90), 0.44 + 0.08 * r2.a, gum * 0.75);'
+      + ' nd = (b1.gb - 0.5) * 0.62 * exp2(-w * 0.040) * (1.0 - 0.30 * gum);'
+      + ' f0 = 0.042 + 0.010 * gum; es = 0.78; mk = 0.0;',
   };
   function vfU3HartProg(gl, werk, mitNass) {
     if (vfU3Leicht()) return vfU3HartProgL(gl, werk);
@@ -711,6 +727,7 @@
   // Farben des Rasens je Boden (linear): sattes europaeisches Wiesen-/Kleegruen; erde = Anteil offener Erde.
   const VF_U3_RASEN = {
     rasen: { a: [0.048, 0.098, 0.024], b: [0.094, 0.118, 0.036], erde: 0.42 },
+    eifel: { a: [0.056, 0.086, 0.028], b: [0.124, 0.122, 0.046], erde: 0.56 },
     rore: { a: [0.064, 0.100, 0.030], b: [0.145, 0.140, 0.060], erde: 0.95 },
     teppich: { a: [0.044, 0.098, 0.034], b: [0.056, 0.108, 0.040], erde: 0, filz: 1 },
     garten: { a: [0.046, 0.096, 0.024], b: [0.088, 0.114, 0.036], erde: 0.16 },
@@ -923,7 +940,7 @@
     // Matte der Szene; das Band fester Breite deckte Senke, Poller und Ziellinie zu (wie ohneBand in vfFlaechenMalen).
     const ohneBand = !!(VF.frei && VF.frei.raster);
     if (!ohneBand) zeichne(F.strasse, F.txBahn, bahnArt === 'asphalt' ? 'asphalt' : bahnArt === 'matte' ? 'matte' : 'bahn');
-    if (F.karussell && F.txKarussell) zeichne(F.karussell, F.txKarussell, 'beton');
+    if (F.karussell && F.txKarussell) zeichne(F.karussell, F.txKarussell, 'karussell');
     if (flach) gl.disable(gl.POLYGON_OFFSET_FILL);
     zeichne(F.rand, F.txRand, 'rand', null, 1);
     if (F.poster && F.poster.tx) zeichne(F.poster.puffer, F.poster.tx, 'poster', null, 1);
@@ -948,7 +965,7 @@
       if (F.kante) zeichne(F.kante, F.txBoden, 'beton', null, 1);
     }
     if (rasen || F.garten) {
-      const R = VF_U3_RASEN[F.garten ? 'garten' : F.art.id] || VF_U3_RASEN.rasen;
+      const R = VF_U3_RASEN[F.garten ? 'garten' : (vfIstNordschleife() ? 'eifel' : F.art.id)] || VF_U3_RASEN.rasen;
       if (!U.gras) U.gras = vfU3GrasProg(gl);
       auf(U.gras);
       const u = H.u;

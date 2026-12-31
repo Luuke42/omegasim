@@ -47,7 +47,8 @@
       // Boxenseite im Sinn "rechts der Fahrtrichtung" (+1): boxSeite der App -1 meint die JS-Normale (links) mal -1 = rechts.
       seite: (d.boxSeite || -1) < 0 ? 1 : -1,
       dem: { x0: g.x0, y0: g.y0, d: g.d, nx: g.nx, ny: g.ny, h: new Float32Array(g.h) },
-      belag: Array.isArray(d.belag) ? d.belag : [], mauern: Array.isArray(d.mauern) ? d.mauern : [], info: d.echt };
+      belag: Array.isArray(d.belag) ? d.belag : [], mauern: Array.isArray(d.mauern) ? d.mauern : [], info: d.echt,
+      asphaltZonen: Array.isArray(d.asphaltZonen) ? d.asphaltZonen : (d.echt && Array.isArray(d.echt.asphaltZonen) ? d.echt.asphaltZonen : null) };
   }
   // Das feine Raster: h = Oberflaeche (Bahn, Schulter, Gelaende), g = Rasen (unter der Bahn etwas tiefer, damit der grobe
   // Boden nirgends durch die Fahrbahn sticht), b = Belag, nah = Zelle liegt im Einflussbereich der Strecke.
@@ -508,41 +509,41 @@
           r = v * 0.985; g = v * 0.995; b = v * 1.03; a = 16;
         } else if (art === 'karussell') {
           // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
-          // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
+          // verwitterter dunkelgrauer gerippter Beton mit scharfen Querfugen, Doppel-Gummispur & dunkler Innenrinne.
           const platteV = (vN * 2) - Math.floor(vN * 2);
           const fugeV = Math.min(platteV, 1 - platteV);
-          const querFuge = fugeV < 0.015 ? -52 : (fugeV < 0.028 ? 14 : (fugeV < 0.042 ? -7 : 0));
-          const laengsNaht = uN < 0.032 ? -34 : (uN < 0.052 ? 10 : (uN > 0.945 ? -26 : 0));
-          const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
-          const gummiK = Math.min(1, radSpur * (0.72 + 0.28 * (0.5 + 0.5 * fStreif(x, y))));
-          const platteTon = Math.floor(vN * 2) === 0 ? 4.5 : -4.5;
-          const rissK = Math.abs(fRiss(x, y) + 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) > 0.28 ? -18 : 0;
-          const rinneSchmutz = uN > 0.86 ? -22 * ((uN - 0.86) / 0.14) : 0;
-          const kreideK = Math.abs(fRiss(y, x) + 0.24 * fMittel(x, y)) < 0.008 && fGrob(x, y) > 0.42 && uN > 0.15 && uN < 0.80 ? 15 : 0;
-          const rau = 7.5 * fKorn(x, y) + 5.5 * fFein(x, y) + 6.5 * fGrob(x, y) + (k - 0.5) * 9.5;
-          const v = 122 + platteTon + querFuge + laengsNaht + rissK + rinneSchmutz + kreideK - 32 * gummiK + rau;
-          r = v * 0.995; g = v * 0.992; b = v * 0.968;
-          a = Math.round(14 + 20 * gummiK + (querFuge < -20 ? 6 : 0));
+          const querFuge = fugeV < 0.017 ? -54 : (fugeV < 0.030 ? 10 : (fugeV < 0.044 ? -8 : 0));
+          const laengsNaht = uN < 0.032 ? -36 : (uN < 0.052 ? 8 : (uN > 0.94 ? -30 : 0));
+          const rippe = Math.sin(vN * 36 * Math.PI * 2) * 3.2;
+          const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.135, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.135, 2));
+          const gummiK = Math.min(1, radSpur * (0.76 + 0.24 * (0.5 + 0.5 * fStreif(x, y))));
+          const platteTon = Math.floor(vN * 2) === 0 ? 4.0 : -4.0;
+          const rissK = Math.abs(fRiss(x, y) + 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) > 0.26 ? -18 : 0;
+          const rinneSchmutz = uN > 0.85 ? -28 * ((uN - 0.85) / 0.15) : 0;
+          const kreideK = Math.abs(fRiss(y, x) + 0.24 * fMittel(x, y)) < 0.008 && fGrob(x, y) > 0.44 && uN > 0.15 && uN < 0.80 ? 12 : 0;
+          const rau = 7.2 * fKorn(x, y) + 5.2 * fFein(x, y) + 5.8 * fGrob(x, y) + (k - 0.5) * 9.0;
+          const v = 92 + platteTon + querFuge + laengsNaht + rippe + rissK + rinneSchmutz + kreideK - 30 * gummiK + rau;
+          r = v * 0.985; g = v * 0.992; b = v * 0.995;
+          a = Math.round(Math.min(240, 20 + 165 * gummiK + (querFuge < -20 ? 35 : 0)));
         } else if (art === 'bahnNord') {
-          // v1.8.275: Authentischer Nordschleife-Eifelasphalt (nach Fotos & Satellit): verwitterter graubasaltiger Belag
-          // mit Doppel-Reifenspur (KEIN kuenstlicher schwarzer Mittelstrich!), asymmetrischer Fertigernaht, organischen
-          // Bitumen-Rissflicken, dezenter ausgeblichener Nordschleife-Kreide und verwitterten Raendern.
+          // v2.1.58: Fotorealistischer dunkler Eifel-Basaltasphalt (Porsche GT3 RS 6:56.4 Onboard-Referenz):
+          // sattes Anthrazit-Basaltkorn, markante dunkle Doppel-Reifenspur, glaenzende Tar-Snakes, Fertigernaht & verwitterter Rand.
           const randDist = Math.min(uN, 1 - uN);
-          const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.15, 2));
-          const spurR = Math.exp(-Math.pow((uN - 0.71) / 0.15, 2));
-          const gummi = Math.min(1, (spurL + spurR) * (0.68 + 0.32 * (0.5 + 0.5 * fStreif(x, y))));
-          const naht = Math.abs(uN - 0.36) < 0.004 ? -6.5 : 0;
+          const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.14, 2));
+          const spurR = Math.exp(-Math.pow((uN - 0.71) / 0.14, 2));
+          const gummi = Math.min(1, (spurL + spurR) * (0.74 + 0.26 * (0.5 + 0.5 * fStreif(x, y))));
+          const naht = Math.abs(uN - 0.36) < 0.0045 ? -8.0 : 0;
           const flicken = fGrob(x, y) > 0.24 && Math.abs(uN - 0.5) < 0.36 ? -8.5 * Math.min(1, (fGrob(x, y) - 0.24) * 3.0) : 0;
-          const teer1 = Math.abs(fRiss(x, y) + 0.22 * fMittel(x, y)) < 0.015 && fGrob(x, y) > 0.18;
-          const teer2 = Math.abs(fRiss(y, x) - 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) < -0.32;
-          const teer = (teer1 || teer2) ? -14 : 0;
-          const kreide = Math.abs(fRiss(y, x) + 0.31 * fMittel(x, y)) < 0.007 && fGrob(x, y) > 0.48 && randDist > 0.16 ? 13 * (1 - 0.45 * gummi) : 0;
-          const splitt = (8.4 - 2.0 * gummi) * fKorn(x, y) + 4.8 * fFein(x, y) + (k - 0.5) * (7.8 - 1.8 * gummi)
-            + (k2 > 0.980 ? 20 * (1 - 0.35 * gummi) : 0) - (k2 < 0.025 ? 12 : 0);
-          const randH = randDist < 0.14 ? (1 - randDist / 0.14) * 11.5 : 0;
-          const v = 78 - 18.5 * gummi + naht + flicken + teer + kreide + randH + 4.4 * fGrob(x, y) + 3.0 * fMittel(x, y) + splitt;
-          r = v * 0.982; g = v * 0.994; b = v * 1.028;
-          a = Math.round(Math.min(240, 28 + 148 * gummi + (teer < 0 ? 78 : 0) + (naht < 0 ? 45 : 0)));
+          const teer1 = Math.abs(fRiss(x, y) + 0.22 * fMittel(x, y)) < 0.016 && fGrob(x, y) > 0.16;
+          const teer2 = Math.abs(fRiss(y, x) - 0.18 * fMittel(x, y)) < 0.013 && fGrob(x, y) < -0.30;
+          const teer = (teer1 || teer2) ? -18 : 0;
+          const kreide = Math.abs(fRiss(y, x) + 0.31 * fMittel(x, y)) < 0.007 && fGrob(x, y) > 0.48 && randDist > 0.16 ? 11 * (1 - 0.48 * gummi) : 0;
+          const splitt = (7.8 - 2.0 * gummi) * fKorn(x, y) + 4.4 * fFein(x, y) + (k - 0.5) * (7.2 - 1.8 * gummi)
+            + (k2 > 0.980 ? 18 * (1 - 0.38 * gummi) : 0) - (k2 < 0.025 ? 12 : 0);
+          const randH = randDist < 0.13 ? (1 - randDist / 0.13) * 9.0 : 0;
+          const v = 60 - 20.5 * gummi + naht + flicken + teer + kreide + randH + 4.0 * fGrob(x, y) + 2.8 * fMittel(x, y) + splitt;
+          r = v * 0.972; g = v * 0.992; b = v * 1.036;
+          a = Math.round(Math.min(242, 30 + 158 * gummi + (teer < 0 ? 84 : 0) + (naht < 0 ? 50 : 0)));
         } else {
           // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring): tiefes Anthrazit-Splittkorn, Doppel-Reifenspur + Laengsabrieb,
           // 3 Fertigerbahnen mit feinen Bitumen-Naehten, Teerflicken & staubiger Marbles-Schulter; Alpha = Gummi-/Teerglaette.
@@ -655,31 +656,32 @@
             r *= fuge; g *= fuge; b *= fuge; a = 24;
           } else if (art === 'karussell') {
             const platteV = (vN * 2) - Math.floor(vN * 2), fugeV = Math.min(platteV, 1 - platteV);
-            const querFuge = fugeV < 0.016 ? 0.56 : (fugeV < 0.030 ? 1.10 : 1.0);
-            const laengsNaht = uN < 0.032 ? 0.70 : (uN > 0.945 ? 0.76 : 1.0);
-            const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
-            const gummiK = Math.min(1, radSpur * 0.85);
-            const platteTon = Math.floor(vN * 2) === 0 ? 0.88 : 0.82;
-            const rinne = uN > 0.86 ? 1 - 0.18 * ((uN - 0.86) / 0.14) : 1.0;
-            const f = platteTon * querFuge * laengsNaht * rinne * (1 - 0.25 * gummiK);
-            r *= f; g *= f * 0.995; b *= f * 0.975;
-            a = Math.round(14 + 22 * gummiK + (querFuge < 0.7 ? 6 : 0));
+            const querFuge = fugeV < 0.017 ? 0.44 : (fugeV < 0.030 ? 1.08 : (fugeV < 0.044 ? 0.90 : 1.0));
+            const laengsNaht = uN < 0.032 ? 0.64 : (uN > 0.94 ? 0.68 : 1.0);
+            const rippe = 1.0 + 0.038 * Math.sin(vN * 36 * Math.PI * 2);
+            const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.135, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.135, 2));
+            const gummiK = Math.min(1, radSpur * 0.88);
+            const platteTon = Math.floor(vN * 2) === 0 ? 0.66 : 0.60;
+            const rinne = uN > 0.85 ? 1 - 0.28 * ((uN - 0.85) / 0.15) : 1.0;
+            const f = platteTon * querFuge * laengsNaht * rippe * rinne * (1 - 0.30 * gummiK);
+            r *= f * 0.985; g *= f * 0.992; b *= f * 0.995;
+            a = Math.round(Math.min(240, 20 + 165 * gummiK + (querFuge < 0.6 ? 35 : 0)));
           } else if (art === 'asphalt') {
             const naht = Math.min(Math.abs(uN - 0.5), Math.min(uN, 1 - uN)) < 0.005 ? 0.88 : 1.0;
             const f = 1.04 * naht;
             r *= f * 0.985; g *= f * 0.995; b *= f * 1.03; a = 16;
           } else if (art === 'bahnNord') {
             const randDist = Math.min(uN, 1 - uN);
-            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.145, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.145, 2));
-            const streif = 0.76 + 0.14 * Math.sin((uN * 14 + Math.sin(vN * Math.PI * 2) * 0.4) * Math.PI * 2) + 0.10 * Math.cos((uN * 29 - vN * 2) * Math.PI * 2);
-            const gummi = Math.min(1, (spurL + spurR) * 0.82 * streif);
-            const naht = Math.abs(uN - 0.36) < 0.004 ? 0.88 : 1.0;
+            const spurL = Math.exp(-Math.pow((uN - 0.29) / 0.14, 2)), spurR = Math.exp(-Math.pow((uN - 0.71) / 0.14, 2));
+            const streif = 0.74 + 0.15 * Math.sin((uN * 14 + Math.sin(vN * Math.PI * 2) * 0.4) * Math.PI * 2) + 0.11 * Math.cos((uN * 29 - vN * 2) * Math.PI * 2);
+            const gummi = Math.min(1, (spurL + spurR) * 0.88 * streif);
+            const naht = Math.abs(uN - 0.36) < 0.0045 ? 0.84 : 1.0;
             const teerWave = Math.sin(uN * 25.1 + Math.sin(vN * 18.8) * 1.4) + Math.cos(vN * 31.4 + uN * 6.3) * 0.35;
-            const teer = Math.abs(teerWave) < 0.028 && randDist > 0.12 && randDist < 0.42;
-            const randH = randDist < 0.14 ? 1 + (1 - randDist / 0.14) * 0.13 : 1.0;
-            const f = 0.90 * naht * randH * (1 - 0.24 * gummi) * (teer ? 0.74 : 1.0);
-            r *= f * 0.982; g *= f * 0.994; b *= f * 1.028;
-            a = Math.round(Math.min(242, 28 + 148 * gummi + (teer ? 82 : 0) + (naht < 0.95 ? 48 : 0)));
+            const teer = Math.abs(teerWave) < 0.030 && randDist > 0.12 && randDist < 0.42;
+            const randH = randDist < 0.13 ? 1 + (1 - randDist / 0.13) * 0.10 : 1.0;
+            const f = 0.68 * naht * randH * (1 - 0.28 * gummi) * (teer ? 0.68 : 1.0);
+            r *= f * 0.972; g *= f * 0.992; b *= f * 1.036;
+            a = Math.round(Math.min(242, 30 + 158 * gummi + (teer ? 86 : 0) + (naht < 0.95 ? 52 : 0)));
           } else {
             // FIA-Rennasphalt (Hockenheim, Zolder, Sachsenring, Meppen): tiefes Anthrazit-Splittkorn, 3 Fertigerbahnen,
             // doppelte Gummispur-Ideallinie mit Laengs-Abriebstreifen, feine Teernaehte & kalibrierter Glanzkanal (Alpha).
@@ -922,24 +924,46 @@
   // Gelaende (g), unten 0,5 tiefer (keine Luecke am Hang). Stosskasten je Abschnitt wie vfAutoMauernBauen (vfDekoStoss).
   const VF_ECHT_MAUER = {
     beton: { tief: 0.95, hoch: 2.1, grau: [0.71, 0.71, 0.69], schmutz: [0.47, 0.46, 0.44] },
+    beton_graffiti: { tief: 0.95, hoch: 4.2, block: 4.5, grau: [0.46, 0.47, 0.47], schmutz: [0.28, 0.28, 0.27] },
     curb: { tief: 0.8, hoch: 0.7 },   // Gnen54 18.12.2026: unsichtbarer Stosskasten (Fusion-Curbs)
     leitplanke: { tief: 0.6, y: 0.44, hoch: 1.06, takt: 3.7, stahl: [0.59, 0.62, 0.66], pfosten: [0.34, 0.36, 0.39] },
+    leitplanke3: { tief: 0.65, y: 0.40, hoch: 1.88, takt: 3.7, tiers: 3, stahl: [0.58, 0.61, 0.65], pfosten: [0.33, 0.35, 0.38] },
+    leitplanke4: { tief: 0.65, y: 0.38, hoch: 2.48, takt: 3.7, tiers: 4, stahl: [0.57, 0.60, 0.64], pfosten: [0.32, 0.34, 0.37] },
+    leitplanke_rw: { tief: 0.65, y: 0.40, hoch: 1.88, takt: 3.7, tiers: 3, block: 4.6, farben: [[0.76, 0.13, 0.12], [0.88, 0.88, 0.85]], pfosten: [0.33, 0.35, 0.38] },
+    leitplanke_bw: { tief: 0.65, y: 0.40, hoch: 1.88, takt: 3.7, tiers: 3, block: 4.6, farben: [[0.14, 0.34, 0.68], [0.88, 0.88, 0.85]], pfosten: [0.33, 0.35, 0.38] },
+    leitplanke_bunt: { tief: 0.65, y: 0.40, hoch: 1.88, takt: 3.7, tiers: 3, block: 3.2, farben: [[0.68, 0.22, 0.18], [0.76, 0.66, 0.22], [0.22, 0.40, 0.66], [0.82, 0.81, 0.78], [0.74, 0.42, 0.18], [0.24, 0.50, 0.28]], pfosten: [0.33, 0.35, 0.38] },
     reifen: { tief: 1.5, hoch: 1.95, reihen: 4, schwarz: [0.08, 0.08, 0.085], band: [0.85, 0.85, 0.86] },
+    reifen_rw: { tief: 1.55, hoch: 2.05, reihen: 4, block: 4.0, schwarz: [0.08, 0.08, 0.085], farben: [[0.78, 0.13, 0.12], [0.90, 0.89, 0.86]] },
     zaun: { tief: 0.3, hoch: 5.4, takt: 5.6, stahl: [0.5, 0.52, 0.55], gitter: [0.2, 0.21, 0.22] },
-    zaunNiedrig: { tief: 0.25, hoch: 2.2, takt: 4.4, stahl: [0.55, 0.57, 0.6], gitter: [0.24, 0.25, 0.26] } };
+    zaun_ueber: { tief: 0.35, hoch: 5.85, yKnick: 4.45, ueber: -1.15, takt: 5.5, stahl: [0.48, 0.50, 0.54], gitter: [0.19, 0.20, 0.22] },
+    zaunNiedrig: { tief: 0.25, hoch: 2.2, takt: 4.4, stahl: [0.55, 0.57, 0.6], gitter: [0.24, 0.25, 0.26] },
+  };
+  const VF_GRAFFITI_FARBEN = [[0.24, 0.25, 0.26], [0.64, 0.64, 0.62], [0.54, 0.26, 0.24], [0.32, 0.34, 0.36], [0.58, 0.57, 0.53]];
   function vfEchtMauernBauen(E, leicht) {
     const a = [], gitter = [], kasten = [], C = E.C, n = C.length / 2, zahl = {};
+    const istNordM = typeof vfIstNordschleife === 'function' && vfIstNordschleife();
+    const nordBeton = [0.57, 0.58, 0.56], nordBetonBase = [0.35, 0.35, 0.34];
     const zink = vfU3Zink();   // v2.0.8 (Ultra): Farbe + 2 = verzinkter Stahl (60t-ultra-rallye.js)
-    const vier = (ziel, q, c, f) => { const z = c === VF_ECHT_MAUER.leitplanke.stahl ? zink : 0; for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f) + z, Math.min(1, c[1] * f) + z, Math.min(1, c[2] * f) + z); };
+    const vier = (ziel, q, c, f, istZink) => { const z = istZink ? zink : 0; for (const i of [0, 1, 2, 0, 2, 3]) ziel.push(q[i][0], q[i][1], q[i][2], Math.min(1, c[0] * f) + z, Math.min(1, c[1] * f) + z, Math.min(1, c[2] * f) + z); };
     const naechst = (x, y) => {
       let bd = Infinity, bi = 0;
       for (let i = 0; i < n; i += 3) { const dx = C[2 * i] - x, dy = C[2 * i + 1] - y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = i; } }
       return bi;
     };
+    const mixC = (a0, b0, t) => [a0[0] + (b0[0] - a0[0]) * t, a0[1] + (b0[1] - a0[1]) * t, a0[2] + (b0[2] - a0[2]) * t];
     for (const M of E.mauern) {
       const P = M.pts, art = M.art, K = VF_ECHT_MAUER[art];
       if (!K || !Array.isArray(P) || P.length < 2) continue;
       zahl[art] = (zahl[art] || 0) + 1;
+      const istArmco = art === 'leitplanke' || art === 'leitplanke3' || art === 'leitplanke4' || art === 'leitplanke_rw' || art === 'leitplanke_bw' || art === 'leitplanke_bunt';
+      const istZinkArmco = art === 'leitplanke' || art === 'leitplanke3' || art === 'leitplanke4';
+      const armcoTiers = art === 'leitplanke' ? 2 : (M.tiers === 4 || art === 'leitplanke4') ? 4 : (M.tiers === 2 ? 2 : (K.tiers || 3));
+      const yArmco = art === 'leitplanke' ? K.y : (armcoTiers === 4 ? 0.38 : (armcoTiers === 3 ? 0.40 : 0.44));
+      const hArmco = art === 'leitplanke' ? K.hoch : (armcoTiers === 4 ? 2.48 : (armcoTiers === 3 ? 1.88 : 1.06));
+      const betonFarben = (art === 'beton' && Array.isArray(M.streifenFarben) && M.streifenFarben.length > 1) ? M.streifenFarben : null;
+      const blockLen = M.block > 0 ? M.block : (K.block || (betonFarben ? 4.5 : 0));
+      const segBase = n > 5000 ? (leicht ? 22 : 15) : (leicht ? 12 : 6);
+      const segMax = blockLen > 0 ? Math.min(segBase, leicht ? blockLen * 1.5 : blockLen) : segBase;
       let lauf = 0, naechsterPfosten = 0;
       for (let j = 0; j + 1 < P.length; j++) {
         const p0 = P[j], p1 = P[j + 1], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy);
@@ -948,50 +972,114 @@
         const ti = naechst((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
         if ((C[2 * ti] - (p0[0] + p1[0]) / 2) * nx + (C[2 * ti + 1] - (p0[1] + p1[1]) / 2) * ny < 0) { nx = -nx; ny = -ny; }
         const bx = -nx, by = -ny;   // nach hinten (weg von der Bahn)
-        const segMax = n > 5000 ? (leicht ? 16 : 10) : (leicht ? 12 : 6);
         const m = Math.max(1, Math.ceil(l / segMax));   // Performance: laengere Stuecke (Stosskaesten gleich)
         for (let s = 0; s < m; s++) {
           const ta = s / m, tb = (s + 1) / m;
           const A = [p0[0] + dx * ta, p0[1] + dy * ta], B = [p0[0] + dx * tb, p0[1] + dy * tb];
           const ga = vfGelG(A[0], A[1]), gb = vfGelG(B[0], B[1]);
           const Q = (u, off, y) => [A[0] + (B[0] - A[0]) * u + bx * off, ga + (gb - ga) * u + y, A[1] + (B[1] - A[1]) * u + by * off];
-          const band = (ziel, o0, y0, o1, y1, c, f) => vier(ziel, [Q(0, o0, y0), Q(1, o0, y0), Q(1, o1, y1), Q(0, o1, y1)], c, f);
-          const pfosten = (u, off, y0, y1, w, c) => {
+          const band = (ziel, o0, y0, o1, y1, c, f, iz) => vier(ziel, [Q(0, o0, y0), Q(1, o0, y0), Q(1, o1, y1), Q(0, o1, y1)], c, f, iz);
+          const pfosten = (u, off, y0, y1, w, c, drei) => {
             const ux = dx / l * w / 2, uy = dy / l * w / 2, P0 = Q(u, off, 0);
             const e = (su, se, y) => [P0[0] + ux * su + bx * w / 2 * se, P0[1] + y, P0[2] + uy * su + by * w / 2 * se];
             const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]], f = [0.72, 0.9, 1.0, 0.82];
-            for (let q = 0; q < 4; q++) vier(a, [e(S[q][0], S[q][1], y0), e(S[(q + 1) % 4][0], S[(q + 1) % 4][1], y0), e(S[(q + 1) % 4][0], S[(q + 1) % 4][1], y1), e(S[q][0], S[q][1], y1)], c, f[q]);
+            for (let q = 0; q < 4; q++) {
+              if (drei && q === 2) continue;   // Rueckseite zum Wald weglassen (-25% Pfosten-Dreiecke)
+              vier(a, [e(S[q][0], S[q][1], y0), e(S[(q + 1) % 4][0], S[(q + 1) % 4][1], y0), e(S[(q + 1) % 4][0], S[(q + 1) % 4][1], y1), e(S[q][0], S[q][1], y1)], c, f[q], false);
+            }
+          };
+          const strebe = (u, o0, y0, o1, y1, w, c, zwei) => {
+            const ux = dx / l * w * 0.5, uy = dy / l * w * 0.5, hw = w * 0.5;
+            const A0 = Q(u, o0, y0), B0 = Q(u, o1, y1);
+            const doff = o1 - o0, dyy = y1 - y0, ll = Math.hypot(doff, dyy) || 1;
+            const po = -dyy / ll * hw, py = doff / ll * hw;
+            const pt = (P0, su, sp) => [P0[0] + ux * su + bx * po * sp, P0[1] + py * sp, P0[2] + uy * su + by * po * sp];
+            if (zwei) {
+              // Schlankes 2-Quad-Winkelprofil fuer Fangzaun-Ueberhangarme (-50% Dreiecke bei identischer Silhouette).
+              vier(a, [pt(A0, -1, -1), pt(A0, 1, -1), pt(B0, 1, -1), pt(B0, -1, -1)], c, 0.78, false);
+              vier(a, [pt(A0, 1, -1), pt(A0, 1, 1), pt(B0, 1, 1), pt(B0, 1, -1)], c, 0.96, false);
+              return;
+            }
+            const S = [[-1, -1], [1, -1], [1, 1], [-1, 1]], f = [0.76, 0.92, 1.02, 0.80];
+            for (let q = 0; q < 4; q++) {
+              const nq = (q + 1) % 4;
+              vier(a, [pt(A0, S[q][0], S[q][1]), pt(A0, S[nq][0], S[nq][1]), pt(B0, S[nq][0], S[nq][1]), pt(B0, S[q][0], S[q][1])], c, f[q], false);
+            }
           };
           const segL = l / m;
+          const bIdx = blockLen > 0 ? Math.floor((lauf + segL * 0.5) / blockLen) : 0;
           if (art === 'curb') {
             // Gnen54 (18.12.2026): Curbs der Fusion-Szene (Toernerschleife V3 Steilkurve) sind feste Hindernisse -
             // nur der Stosskasten, gezeichnet werden sie von der Szene.
           } else if (art === 'beton') {
-            band(a, 0, -0.5, 0, 0.38, K.schmutz, 0.92);
-            band(a, 0, 0.38, 0.12, K.hoch, K.grau, 0.9);
+            const bH = M.hoch > 0 ? M.hoch : K.hoch;
+            const hatFarbe = !!(betonFarben || (Array.isArray(M.farbe) && M.farbe.length >= 3));
+            const cWall = betonFarben ? betonFarben[bIdx % betonFarben.length] : ((Array.isArray(M.farbe) && M.farbe.length >= 3) ? M.farbe : (istNordM ? nordBeton : K.grau));
+            const cBase = hatFarbe ? [cWall[0] * 0.66, cWall[1] * 0.66, cWall[2] * 0.65] : (istNordM ? nordBetonBase : K.schmutz);
+            band(a, 0, -0.5, 0, 0.38, cBase, 0.92);
+            band(a, 0, 0.38, 0.12, bH, cWall, 0.9);
             if (leicht) {   // Performance: ohne Fase
-              band(a, 0.12, K.hoch, K.tief, K.hoch, K.grau, 1.08);
-              band(a, K.tief, -0.5, K.tief, K.hoch, K.grau, 0.74);
+              band(a, 0.12, bH, K.tief, bH, cWall, 1.08);
+              band(a, K.tief, -0.5, K.tief, bH, cWall, 0.74);
             } else {
-              band(a, 0.12, K.hoch, K.tief - 0.08, K.hoch, K.grau, 1.08);
-              band(a, K.tief - 0.08, K.hoch, K.tief, K.hoch - 0.15, K.grau, 0.95);
-              band(a, K.tief, -0.5, K.tief, K.hoch - 0.15, K.grau, 0.74);
+              band(a, 0.12, bH, K.tief - 0.08, bH, cWall, 1.08);
+              band(a, K.tief - 0.08, bH, K.tief, bH - 0.15, cWall, 0.95);
+              band(a, K.tief, -0.5, K.tief, bH - 0.15, cWall, 0.74);
             }
-          } else if (art === 'leitplanke' && leicht) {
-            // Performance: Planke als ein Band vorn plus Oberkante (statt Doppel-Armco)
-            band(a, 0.08, K.y, 0.08, K.y + K.hoch, K.stahl, 0.92);
-            band(a, 0.08, K.y + K.hoch, 0.2, K.y + K.hoch, K.stahl, 1.08);
-          } else if (art === 'leitplanke') {
-            // v1.8.275: Authentische zweistoeckige verzinkte Nordschleife-Stahl-Armco (zwei W-Profile mit dunkler Schattenfuge).
-            for (const yBase of [K.y, K.y + 0.56]) {
-              const W = [[0.14, 0], [0.02, 0.14], [0.02, 0.34], [0.14, 0.48]];
-              for (let k = 0; k + 1 < W.length; k++) {
-                const A0 = W[k], C0 = W[k + 1], ddy = C0[1] - A0[1], doff = C0[0] - A0[0], ll = Math.hypot(ddy, doff) || 1;
-                band(a, A0[0], yBase + A0[1], C0[0], yBase + C0[1], K.stahl, 0.74 + 0.34 * (-doff / ll) + 0.14 * (ddy / ll));
+          } else if (art === 'beton_graffiti') {
+            // Verwitterte dunkelgraue Rohbeton-Stuetzmauer (z. B. Breidscheid) mit vertikalen Schalungsfugen & dezenten
+            // schmalen Spruehstreifen in Kohle/Kreide/gedecktem Rot (kein Pastell-Blockmuster).
+            const bH = M.hoch > 0 ? M.hoch : K.hoch;
+            const hBase = Math.min(bH - 0.4, 0.78), hS0 = Math.min(bH - 0.3, 1.02), hS1 = Math.min(bH - 0.2, 1.58), hS2 = Math.min(bH - 0.12, 2.20);
+            const rA = vfHash(bIdx * 17 + 31, Math.round(A[0] * 0.05) + 97);
+            const rB = vfHash(bIdx * 29 + 53, Math.round(A[1] * 0.05) + 149);
+            const pF = 0.93 + 0.13 * rA;
+            const cPan = [K.grau[0] * pF, K.grau[1] * pF, K.grau[2] * pF];
+            const cBand1 = rA > 0.36 ? mixC(cPan, VF_GRAFFITI_FARBEN[Math.floor(rA * 17) % VF_GRAFFITI_FARBEN.length], 0.18 + 0.15 * rB) : cPan;
+            const cBand2 = rB > 0.44 ? mixC(cPan, VF_GRAFFITI_FARBEN[Math.floor(rB * 23) % VF_GRAFFITI_FARBEN.length], 0.15 + 0.14 * rA) : cPan;
+            band(a, 0, -0.5, 0, hBase, K.schmutz, 0.88);
+            if (leicht) {
+              band(a, 0, hBase, 0.10, bH, cBand1, 0.90);
+              band(a, 0.10, bH, K.tief, bH, cPan, 1.04);
+              band(a, K.tief, -0.5, K.tief, bH, cPan, 0.72);
+            } else {
+              band(a, 0, hBase, 0.02, hS0, cPan, 0.90);
+              if (hS1 > hS0 + 0.05) band(a, 0.02, hS0, 0.04, hS1, cBand1, 0.91);
+              if (hS2 > hS1 + 0.05) band(a, 0.04, hS1, 0.07, hS2, cBand2, 0.92);
+              if (bH > hS2 + 0.05) band(a, 0.07, hS2, 0.12, bH, cPan, 0.93);
+              // Schmale dunkle vertikale Schalungsfuge (~0.08 u) am Segmentstoss
+              const uF = Math.min(0.12, 0.08 / Math.max(0.4, segL));
+              vier(a, [Q(0, -0.015, 0), Q(uF, -0.015, 0), Q(uF, 0.105, bH), Q(0, 0.105, bH)], K.schmutz, 0.62, false);
+              band(a, 0.12, bH, K.tief - 0.08, bH, cPan, 1.04);
+              band(a, K.tief - 0.08, bH, K.tief, bH - 0.16, cPan, 0.92);
+              band(a, K.tief, -0.5, K.tief, bH - 0.16, cPan, 0.72);
+            }
+          } else if (istArmco) {
+            const cRail = K.farben ? K.farben[bIdx % K.farben.length] : K.stahl;
+            if (leicht) {
+              band(a, 0.08, yArmco, 0.08, yArmco + hArmco, cRail, 0.92, istZinkArmco);
+              band(a, 0.08, yArmco + hArmco, 0.20, yArmco + hArmco, cRail, 1.08, istZinkArmco);
+            } else if (art === 'leitplanke') {
+              // v1.8.275: Authentische zweistoeckige verzinkte Stahl-Armco (exakt unveraendert fuer Hockenheim/Zolder/etc.).
+              for (const yBase of [K.y, K.y + 0.56]) {
+                const W = [[0.14, 0], [0.02, 0.14], [0.02, 0.34], [0.14, 0.48]];
+                for (let k = 0; k + 1 < W.length; k++) {
+                  const A0 = W[k], C0 = W[k + 1], ddy = C0[1] - A0[1], doff = C0[0] - A0[0], ll = Math.hypot(ddy, doff) || 1;
+                  band(a, A0[0], yBase + A0[1], C0[0], yBase + C0[1], cRail, 0.74 + 0.34 * (-doff / ll) + 0.14 * (ddy / ll), true);
+                }
               }
+              band(a, 0.20, K.y, 0.20, K.y + K.hoch, cRail, 0.54, true);
+              band(a, 0.02, K.y + K.hoch, 0.20, K.y + K.hoch, cRail, 1.12, true);
+            } else {
+              // 3- und 4-stoeckige Nordschleife-Armco: 2 scharf schattierte W-Fase-Quads je Holm (-35% Dreiecke, gleiche Silhouette).
+              for (let tI = 0; tI < armcoTiers; tI++) {
+                const yBase = yArmco + tI * 0.62;
+                band(a, 0.14, yBase, 0.02, yBase + 0.24, cRail, 0.64, istZinkArmco);
+                band(a, 0.02, yBase + 0.24, 0.14, yBase + 0.48, cRail, 1.12, istZinkArmco);
+              }
+              band(a, 0.20, yArmco, 0.20, yArmco + hArmco, cRail, 0.54, istZinkArmco);
+              band(a, 0.02, yArmco + hArmco, 0.20, yArmco + hArmco, cRail, 1.12, istZinkArmco);
             }
-            band(a, 0.20, K.y, 0.20, K.y + K.hoch, K.stahl, 0.54);
-            band(a, 0.02, K.y + K.hoch, 0.20, K.y + K.hoch, K.stahl, 1.12);
           } else if (art === 'reifen') {
             const rh = K.hoch / K.reihen;
             if (leicht) {   // Performance: untere Reihen als ein schwarzes Band, oben das helle Band
@@ -1000,51 +1088,48 @@
             } else for (let r = 0; r < K.reihen; r++) band(a, 0, r * rh - (r ? 0 : 0.5), 0, (r + 1) * rh, r === K.reihen - 1 ? K.band : K.schwarz, r % 2 ? 1.25 : 1);
             band(a, 0, K.hoch, K.tief, K.hoch, K.schwarz, 1.4);
             band(a, K.tief, -0.5, K.tief, K.hoch, K.schwarz, 0.8);
-          } else if (art === 'karussell') {
-          // Beruehmte Nordschleife-Betonplatten (Caracciola-Karussell & Kleines Karussell):
-          // u = 0..1 von der oberen Asphalt-Beton-Kante hinunter in die Betonrinne; 2 Betonplatten je Kachel mit Querfugen & Gummiabrieb.
-          const platteV = (vN * 2) - Math.floor(vN * 2);
-          const fugeV = Math.min(platteV, 1 - platteV);
-          const querFuge = fugeV < 0.015 ? -52 : (fugeV < 0.028 ? 14 : (fugeV < 0.042 ? -7 : 0));
-          const laengsNaht = uN < 0.032 ? -34 : (uN < 0.052 ? 10 : (uN > 0.945 ? -26 : 0));
-          const radSpur = Math.exp(-Math.pow((uN - 0.36) / 0.14, 2)) + Math.exp(-Math.pow((uN - 0.66) / 0.14, 2));
-          const gummiK = Math.min(1, radSpur * (0.72 + 0.28 * (0.5 + 0.5 * fStreif(x, y))));
-          const platteTon = Math.floor(vN * 2) === 0 ? 3.5 : -3.5;
-          const rissK = Math.abs(fRiss(x, y) + 0.18 * fMittel(x, y)) < 0.012 && fGrob(x, y) > 0.32 ? -18 : 0;
-          const rau = 7.5 * fKorn(x, y) + 5.5 * fFein(x, y) + 6.5 * fGrob(x, y) + (k - 0.5) * 9.5;
-          const v = 148 + platteTon + querFuge + laengsNaht + rissK - 28 * gummiK + rau;
-          r = v * 1.005; g = v * 0.995; b = v * 0.965;
-          a = Math.round(14 + 18 * gummiK + (querFuge < -20 ? 6 : 0));
-        } else if (art === 'bahnNord') {
-          // Authentischer Nordschleife-Eifelasphalt: hellerer, verwitterter graubasaltiger Belag mit dunkler Doppel-Reifenspur,
-          // glaenzenden Teernaht-Rissreparaturen ("Tar Snakes"), grobem Splittkorn und helleren verwitterten Raendern.
-          const randDist = Math.min(uN, 1 - uN);
-          const spurL = Math.exp(-Math.pow((uN - 0.30) / 0.14, 2));
-          const spurR = Math.exp(-Math.pow((uN - 0.70) / 0.14, 2));
-          const gummi = Math.min(1, (spurL + spurR) * (0.70 + 0.30 * (0.5 + 0.5 * fStreif(x, y))));
-          const mittelFuge = Math.abs(uN - 0.50) < 0.006 ? -13 : (Math.abs(uN - 0.50) < 0.013 ? 3.5 : 0);
-          const flicken = fGrob(x, y) > 0.28 && Math.abs(uN - 0.5) < 0.34 ? -7.5 * Math.min(1, (fGrob(x, y) - 0.28) * 3.5) : 0;
-          const teer1 = Math.abs(fRiss(x, y) + 0.16 * fMittel(x, y)) < 0.022 && fGrob(x, y) > 0.05;
-          const teer2 = Math.abs(fRiss(y, x) - 0.14 * fMittel(x, y)) < 0.016 && fGrob(x, y) < -0.22;
-          const teer = (teer1 || teer2) ? -22 : 0;
-          const splitt = (9.2 - 2.2 * gummi) * fKorn(x, y) + 5.2 * fFein(x, y) + (k - 0.5) * (8.5 - 2.0 * gummi)
-            + (k2 > 0.978 ? 24 * (1 - 0.35 * gummi) : 0) - (k2 < 0.028 ? 14 : 0);
-          const randH = randDist < 0.13 ? (1 - randDist / 0.13) * 10.5 : 0;
-          const v = 86 - 14.5 * gummi + mittelFuge + flicken + teer + randH + 4.2 * fGrob(x, y) + 3.2 * fMittel(x, y) + splitt;
-          r = v * 0.995; g = v * 0.998; b = v * 1.018;
-          a = Math.round(20 + 24 * gummi + (teer < 0 ? 78 : 0) + (k2 > 0.91 ? 14 : 0));
-        } else {
+          } else if (art === 'reifen_rw') {
+            // Rot-weiss ummantelte FIA/Nordschleife-Reifen-/Tecpro-Bloecke (4 Lagen + dunkle Reifenkappe).
+            const cBlk = K.farben[bIdx % K.farben.length];
+            const y0B = 0.18, y1B = K.hoch - 0.14;
+            band(a, 0, -0.5, 0, y0B, K.schwarz, 1.0);
+            if (leicht) {
+              band(a, 0, y0B, 0, y1B, cBlk, 0.96);
+            } else {
+              const rh = (y1B - y0B) / K.reihen;
+              for (let r = 0; r < K.reihen; r++) {
+                const oA = r % 2 ? 0.04 : 0.0, oB = r % 2 ? 0.0 : 0.04;
+                band(a, oA, y0B + r * rh, oB, y0B + (r + 1) * rh, cBlk, r % 2 ? 1.04 : 0.88);
+              }
+            }
+            band(a, 0, y1B, 0, K.hoch, K.schwarz, 1.12);
+            band(a, 0, K.hoch, K.tief, K.hoch, K.schwarz, 1.35);
+            band(a, K.tief, -0.5, K.tief, K.hoch, K.schwarz, 0.78);
+          } else if (art === 'zaun_ueber') {
+            // FIA-Fangzaun mit nach innen (zur Bahn, off = -1.15) abgewinkeltem Ueberhang + 3 Spannseilen.
+            const yK = K.yKnick, ueb = K.ueber;
+            band(gitter, 0, 0.05, 0, yK, K.gitter, 1);
+            band(gitter, 0, yK, ueb, K.hoch, K.gitter, 1);
+            if (!leicht) band(a, -0.03, 2.16, -0.03, 2.23, K.stahl, 0.86);
+            band(a, -0.03, yK - 0.05, -0.03, yK + 0.03, K.stahl, 0.90);
+            band(a, ueb - 0.03, K.hoch - 0.06, ueb - 0.03, K.hoch + 0.02, K.stahl, 0.94);
+          } else {
             // Zaun: Gitter (halbdurchsichtig, eigener Puffer), oben ein Seil, Pfosten im Takt
             band(gitter, 0, 0.05, 0, K.hoch, K.gitter, 1);
             band(a, -0.03, K.hoch - 0.08, -0.03, K.hoch, K.stahl, 0.9);
           }
           // Pfosten (Leitplanke, Zaeune) im Takt laengs des Linienzugs; Nordschleife Quality/Ultra echte ~2-m-RAL-Pfostenteilung.
           if (K.takt) {
-            const takt = K.takt * (leicht ? (art === 'leitplanke' ? 3 : 2) : 1) * (n > 5000 && leicht ? 1.5 : 1);
+            const taktBase = (art === 'zaun_ueber' && n > 5000) ? 7.2 : K.takt;
+            const takt = taktBase * (leicht ? (istArmco ? 3 : 2) : 1) * (n > 5000 && leicht ? 1.5 : 1);
+            const schlank = n > 5000;
             while (naechsterPfosten <= lauf + segL + 1e-6) {
               const u = Math.max(0, Math.min(1, (naechsterPfosten - lauf) / segL));
-              if (art === 'leitplanke') pfosten(u, 0.36, -0.55, K.y + K.hoch + 0.05, 0.2, K.pfosten);
-              else pfosten(u, 0.05, -0.55, K.hoch, art === 'zaun' ? 0.16 : 0.12, K.stahl);
+              if (istArmco) pfosten(u, 0.36, -0.55, yArmco + hArmco + 0.05, 0.2, K.pfosten, schlank);
+              else if (art === 'zaun_ueber') {
+                pfosten(u, 0.05, -0.55, K.yKnick + 0.10, 0.16, K.stahl, schlank);
+                if (!leicht) strebe(u, 0.05, K.yKnick, K.ueber, K.hoch, 0.14, K.stahl, schlank);
+              } else pfosten(u, 0.05, -0.55, K.hoch, art === 'zaun' ? 0.16 : 0.12, K.stahl, schlank);
               naechsterPfosten += takt;
             }
           }
@@ -1101,7 +1186,8 @@
       const k = Math.floor(pts[i].x / Z) + ',' + Math.floor(pts[i].y / Z);
       let l = gitter.get(k); if (!l) { l = []; gitter.set(k, l); } l.push(i);
     }
-    const istNord = !!(VF.frei && VF.frei.echt && VF.frei.echt.info && VF.frei.echt.info.belagStil === 'nordschleife');
+    const istNord = vfIstNordschleife();
+    const hatAsphZonen = !!(VF.frei && VF.frei.echt && ((Array.isArray(VF.frei.echt.asphaltZonen) && VF.frei.echt.asphaltZonen.length) || (VF.frei.echt.info && Array.isArray(VF.frei.echt.info.asphaltZonen) && VF.frei.echt.info.asphaltZonen.length)));
     for (let i = 0; i + 7 < S.length; i += 8) {
       const x = S[i], z = S[i + 2], [hh, gg] = vfRasenFleck(x * 2.1, z * 2.1);
       let m = 1 + (istNord ? 0.085 : 0.055) * hh + (istNord ? 0.035 : 0.025) * gg;
@@ -1120,8 +1206,8 @@
         const bremsDunkel = (0.045 + (brems[bi] > 0.30 ? (brems[bi] - 0.30) * 0.22 : 0)) * Math.min(1, doppelRad);
         const randHell = Math.abs(qNorm) > 0.76 ? 0.068 * Math.min(1, (Math.abs(qNorm) - 0.76) / 0.22) : 0;
         m *= 1 - (0.11 + 0.14 * brems[bi]) * spur * spur - bremsDunkel + randHell;
-        // Nordschleife: realistische laengere Asphalt-Sanierungsabschnitte (dunklerer frischer Belag im Wechsel mit hellerem Altbelag)
-        if (istNord) {
+        // Nordschleife: realistische laengere Asphalt-Sanierungsabschnitte (Fallback wenn keine expliziten asphaltZonen hinterlegt sind)
+        if (istNord && !hatAsphZonen) {
           const abschnitt = Math.sin(bi * 0.017) * 0.55 + Math.sin(bi * 0.049 + 1.3) * 0.45;
           m *= 1 + (abschnitt > 0.25 ? -0.11 : abschnitt < -0.30 ? 0.07 : 0);
         }

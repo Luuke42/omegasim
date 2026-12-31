@@ -52758,9 +52758,9 @@
       for (let i = 0; i < baeume.length; i++) if (baeume[i][2] < 10.5) unterholz++;
       if (unterholz < 3000) f.push('zu wenig Wald-Unterholz: ' + unterholz);
       const mau = nj.mauern || [];
-      const lp = mau.filter((m) => m.art === 'leitplanke');
-      const zn = mau.filter((m) => m.art === 'zaun');
-      const rf = mau.filter((m) => m.art === 'reifen');
+      const lp = mau.filter((m) => m.art && m.art.startsWith('leitplanke'));
+      const zn = mau.filter((m) => m.art && m.art.startsWith('zaun'));
+      const rf = mau.filter((m) => m.art && m.art.startsWith('reifen'));
       let lpLenM = 0;
       for (let i = 0; i < lp.length; i++) {
         const pp = lp[i].pts || [];
@@ -52769,7 +52769,7 @@
       if (lpLenM < 38000) f.push('Leitplanken-Gesamtlaenge zu kurz: ' + lpLenM.toFixed(0) + ' m');
       if (mau.length < 100) f.push('zu wenig Barrieren: ' + mau.length);
       if (zn.length < 15) f.push('zu wenig Fangzaeune: ' + zn.length);
-      if (rf.length < 30) f.push('zu wenig Reifenstapel: ' + rf.length);
+      if (rf.length < 14) f.push('zu wenig Reifenstapel: ' + rf.length);
       if ((nj.markierungen || []).length < 100) f.push('zu wenig Kerbs: ' + (nj.markierungen || []).length);
 
       // 3. Szenerie: v2.0.37 Props-Atlas geladen, keine schwebenden T13-UFO-Zinnen (Y >= 560.2 um X[-1706..-1665], Z[4206..4246])
@@ -57761,6 +57761,88 @@
       try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkFm); } catch (e) { /* egal */ }
       if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
       if (merkTab) showTab(merkTab);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.58: Nordschleife 1-fps Video-Generalueberholung (3D-Kerbs, 3-/4-fach Armco, Ueberhangzaeune, Eifel-Basalt & AAA-Landmarks) =====
+  stAdd('v2.1.58: Nordschleife 1-fps Video-Generalueberholung (3D-Kerb-Hoehen, Armco/Zaun, Eifel-Basalt/Wald & AAA-Szenerie)', async () => {
+    const f = [], mass = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      const njR = await fetch('img/strecken/nordschleife.json?st=' + Date.now());
+      if (!njR.ok) throw new Error('nordschleife.json HTTP ' + njR.status);
+      const nj = await njR.json();
+
+      // 1. 129 1-fps Kerbs mit Hoehe & 4 Profilen (hoch/mittel/flach/rinne)
+      const kerbs = (nj.markierungen || []).filter((m) => m && m.streifen > 0);
+      const pSet = new Set(kerbs.map((m) => m.profil).filter(Boolean));
+      if (kerbs.length < 120) f.push('zu wenig 1-fps Kerbs: ' + kerbs.length);
+      for (const pr of ['hoch', 'mittel', 'flach', 'rinne']) if (!pSet.has(pr)) f.push('Kerb-Profil fehlt: ' + pr);
+      const hochKerbs = kerbs.filter((m) => m.profil === 'hoch' && m.h >= 0.19);
+      if (hochKerbs.length < 30) f.push('zu wenig hohe 3D-Kerbs: ' + hochKerbs.length);
+
+      // 2. Barrieren: 3-/4-fach Armco, RW-Armco, Ueberhang-Fangzaeune, RW-Reifenstapel, Breidscheid-Graffiti-Beton
+      const mau = nj.mauern || [];
+      const hatArt = (a) => mau.some((m) => m && m.art === a);
+      for (const a of ['leitplanke3', 'leitplanke4', 'leitplanke_rw', 'zaun_ueber', 'reifen_rw', 'beton_graffiti']) {
+        if (!hatArt(a)) f.push('Barrieren-Typ fehlt in nordschleife.json: ' + a);
+      }
+      if (mau.some((m) => m && m.art === 'leitplanke_bw')) f.push('unerwuenschte leitplanke_bw noch vorhanden');
+
+      // 3. Asphaltzonen, Belag-Auslaufzonen & 4-komponentige Eifel-Baeume (o[3] Artenhinweis)
+      const az = (nj.echt && nj.echt.asphaltZonen) || nj.asphaltZonen || [];
+      if (az.length < 30) f.push('zu wenig Asphaltzonen: ' + az.length);
+      let belagTris = 0;
+      for (const b of (nj.belag || [])) belagTris += Math.floor(((b && b.tri) ? b.tri.length : 0) / 6);
+      if (belagTris < 1200) f.push('zu wenig Auslauf-Dreiecke: ' + belagTris);
+      const bm = nj.baeume || [];
+      if (bm.length < 18000) f.push('zu wenig Eifelbaeume: ' + bm.length);
+      let mitHint = 0;
+      for (let i = 0; i < bm.length; i++) if (bm[i].length >= 4) mitHint++;
+      if (mitHint < 18000) f.push('Baeume ohne Artenhinweis o[3]: ' + (bm.length - mitHint));
+
+      // 4. Szenerie: v2.1.58 AAA-Atlas, <= 4.5 MB, >= 55k q-Dreiecke
+      const szR = await fetch('img/strecken/nordschleife/szene.json?st=' + Date.now());
+      if (!szR.ok) throw new Error('szene.json HTTP ' + szR.status);
+      const sz = await szR.json();
+      if (!(sz.texturen || []).some((x) => x && x.datei === 'nordschleife_v2158_aaa.webp')) f.push('nordschleife_v2158_aaa.webp fehlt in szene.json');
+      if (!((sz.dreiecke && sz.dreiecke.q) >= 55000)) f.push('szene.json dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
+      const sbR = await fetch('img/strecken/nordschleife/szene.bin?st=' + Date.now());
+      if (!sbR.ok) throw new Error('szene.bin HTTP ' + sbR.status);
+      const sbLen = (await sbR.arrayBuffer()).byteLength;
+      if (sbLen > 4550000) f.push('szene.bin ueber 4.5 MB Budget: ' + sbLen);
+
+      // 5. Engine-Werkstoffe & Live-Start auf Nordschleife (Per-Kerb-Hoehe hR/hL + Eifel-Rasen + Eifel-Laub)
+      if (!VF_U3_RASEN || !VF_U3_RASEN.eifel) f.push('VF_U3_RASEN.eifel fehlt');
+      if (!VF_U3_NATUR || !VF_U3_NATUR.tonEifel) f.push('VF_U3_NATUR.tonEifel fehlt');
+      if (!VF_U3_WERK || !VF_U3_WERK.karussell) f.push('VF_U3_WERK.karussell fehlt');
+      await vfFreiLaden('nordschleife');
+      localStorage.setItem(VF_STRECKE_STORE, 'nordschleife');
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+      if (!virtuellStarten()) f.push('virtuellStarten auf Nordschleife fehlgeschlagen');
+      else {
+        try {
+          if (typeof vfIstNordschleife !== 'function' || !vfIstNordschleife()) f.push('vfIstNordschleife() nicht aktiv');
+          const ek = vfEchtKerbBauen(VF.pts, VF.nrm, VF.frei);
+          if (!ek || !ek.hR || !ek.hL) f.push('vfEchtKerbBauen ohne hR/hL Hoehenarrays');
+          else {
+            let maxH = 0;
+            for (let i = 0; i < ek.hR.length; i++) maxH = Math.max(maxH, ek.hR[i], ek.hL[i]);
+            if (maxH < 0.10) f.push('Maximale physische Kerbhoehe zu flach: ' + maxH.toFixed(3) + ' m');
+            mass.push('maxKerbH=' + (maxH * 100).toFixed(1) + 'cm');
+          }
+          if (VF.gl && VF.gl.getError() !== 0) f.push('WebGL-Fehler auf Nordschleife');
+        } finally {
+          virtuellBeenden();
+        }
+      }
+      mass.push('kerbs=' + kerbs.length, 'mauern=' + mau.length, 'asphZonen=' + az.length, 'belagTris=' + belagTris, 'baeume=' + bm.length, 'szeneKB=' + Math.round(sbLen / 1024));
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

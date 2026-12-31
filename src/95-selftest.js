@@ -23007,9 +23007,9 @@
       // v2.1.31: klarer Name 'Hybrid-Echt' (ohne Pacejka), Reifenkurve mit dem Formfaktor des echten Fahrens.
       if (vfHandlingName('schnell') !== t('Hybrid-Echt')) f.push('Name ' + vfHandlingName('schnell'));
       if (physEngine && physEngine.config && Math.abs(schnell.C - physEngine.config.pacejkaC) > 1e-9) f.push('C ' + schnell.C + ' statt ' + physEngine.config.pacejkaC);
-      // Ungueltiger Wert faellt auf Simulation (librecorsa) zurueck.
+      // v2.1.54: Ungueltiger Wert faellt auf Hybrid-Echt (schnell, Standard) zurueck.
       vfHandlingSetzen('gibtsnicht');
-      if (vfHandling() !== 'librecorsa') f.push('ungueltiger Modus faellt nicht auf librecorsa zurueck');
+      if (vfHandling() !== 'schnell') f.push('ungueltiger Modus faellt nicht auf schnell zurueck');
     } finally { if (merk === null) { localStorage.removeItem(VF_HANDLING_STORE); vfHandlingCache = null; } else vfHandlingSetzen(merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'GT3 unveraendert, Schnell +Grip/+Einschlag/+Tempo' };
   });
@@ -54310,13 +54310,11 @@
       if (!npc.ghost.pit || npc.ghost.pit.phase !== 'box_einfahrt') {
         f.push('Echter NPC hielt nach 2 s auf 0x0E (normale Breite) an: ' + (npc.ghost.pit && npc.ghost.pit.phase));
       }
-      // Auf 0x0F (Bucht, v2.0.59): erst 260 ms sanfter Einzug (0,28), danach sofort stand!
+      // Auf 0x0F (Bucht, v2.1.54): sofort Gas 0 / Lenkung 0 -> stand ohne Nachschieben Richtung Ausgang!
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 22;
       uhr += 45; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC schaltete auf 0x0F bei 0 ms zu frueh auf stand');
-      if (pitZiel(npc) !== PIT_BOX_BAY_ROLL) f.push('pitZiel beim 0x0F-Einzug falsch: ' + pitZiel(npc));
-      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging nach 0x0F-Einzug nicht in stand (' + npc.ghost.pit.phase + ')');
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging auf 0x0F nicht sofort in stand (' + npc.ghost.pit.phase + ')');
+      if (pitZiel(npc) !== 0 || pitQuer(npc) !== 0) f.push('NPC Gas/Lenkung auf 0x0F nicht 0: ' + pitZiel(npc) + '/' + pitQuer(npc));
       const standStart = npc.ghost.pit.at;
       uhr = standStart + 4500; pitTick(npc);
       if (npc.ghost.pit.phase !== 'raus' || pitQuer(npc) !== 0) {
@@ -55054,12 +55052,9 @@
       npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 11;
       pitTick(npc);
-      if (npc.ghost.pit.phase !== 'box_einfahrt' || pitZiel(npc) !== PIT_BOX_BAY_ROLL) {
-        f.push('NPC rollte auf 0x0F nicht kurz sanft ein (' + npc.ghost.pit.phase + ', ' + pitZiel(npc) + ')');
+      if (npc.ghost.pit.phase !== 'stand' || pitZiel(npc) !== 0 || pitQuer(npc) !== 0) {
+        f.push('NPC auf 0x0F nicht sofort im stand mit 0/0 (' + npc.ghost.pit.phase + ', ' + pitZiel(npc) + '/' + pitQuer(npc) + ')');
       }
-      uhr += PIT_BOX_BAY_SETTLE_MS + 20;
-      pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nach 260 ms nicht im stand (' + npc.ghost.pit.phase + ')');
       // Falls echtes Auto waehrend stand auf Hauptspur 0x02 rutscht -> nach >= 250 ms sofort abbrechen (kein Bahnmitte-Stopp!)
       npc.tileCode = 0x02; npc.tileCount = 12;
       uhr += 100; pitTick(npc);

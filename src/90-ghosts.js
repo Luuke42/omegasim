@@ -5618,15 +5618,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
   // v2.0.43 / v2.0.51 / v2.0.58 / v2.0.59: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
-  // v2.0.59: Die Firmware triggert das Einbiegen in die Boxengasse nur unter 100 km/h (< 0,367 auf dem Tacho!).
+  // v2.0.59 / v2.1.54: Die Firmware triggert das Einbiegen in die Boxengasse nur unter 100 km/h (< 0,367 auf dem Tacho!).
   // Darum ab 3 Teilen vor der Box Tempo unter 100 km/h drosseln (Anfahrt 0,31 = ~84 km/h, auf 0x0E 0,32 = ~87 km/h,
-  // harter Gas-Deckel 0,34 = ~93 km/h gegen PI-Ueberschwinger) und auf 0x0F 260 ms sanft (0,28 = ~76 km/h) in die
-  // Bucht einziehen lassen, statt bei 0 ms auf der Fuge von Teil 2 abzubremsen.
+  // harter Gas-Deckel 0,34 = ~93 km/h gegen PI-Ueberschwinger). Auf 0x0F (Bucht) SOFORT Gas 0 und Lenkung 0 (0 ms):
+  // die Firmware haelt dort bereits selbst an; weiteres Gas wuerde sie als Ausfahr-Befehl lesen und das Auto bis kurz vor
+  // den Ausgang schieben.
   const PIT_BOX_ANFAHRT_TEMPO = 0.31;
   const PIT_BOX_EIN_TEMPO = 0.32;
   const PIT_BOX_EIN_MAX_DRIVE = 0.34;
-  const PIT_BOX_BAY_ROLL = 0.28;
-  const PIT_BOX_BAY_SETTLE_MS = 260;
+  const PIT_BOX_BAY_ROLL = 0;
+  const PIT_BOX_BAY_SETTLE_MS = 0;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
   const PIT_BOX_VERLASSEN_MS = 180;
   const PIT_BOX_STAND_VERLASSEN_MS = 250;
@@ -6027,7 +6028,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const f = Math.max(0, 1 - (rennZeitJetzt() - p.at) / PIT_RAUS_MS);
       return pitRandQuer(p) * f;
     }
-    if (p.phase === 'stand' && p.ort === 'boxengasse') return 0;
+    if ((p.phase === 'stand' || (p.phase === 'box_einfahrt' && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT))) && p.ort === 'boxengasse') return 0;
     // v2.0.59: Auf Kachel -3 (fruehe Tempo-Drosselung < 100 km/h vor der Boxengasse) normale Ideallinie halten,
     // noch nicht in Kurven rechts an den Rand druecken; volles Rechtslenken beginnt erst mit box_einfahrt.
     if (p.phase === 'anfahrt' && p.ort === 'boxengasse') return null;
@@ -6684,8 +6685,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxGesehen = true;
         p.boxVerlassenSeit = 0;
         if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
-          // v2.0.59: Bei Einfahrt < 100 km/h kurz (260 ms) sanft (0,28) mit +1,0 rechts in die Bucht einziehen,
-          // danach sofort stand (Gas 0 / 0xDF, Lenkung 0) fuer die exakte Standzeit.
+          // v2.1.54: Auf 0x0F sofort in stand (Gas 0, Lenkung 0) wechseln, sobald die Firmware die Bucht erreicht:
+          // kein Nachschub-Gas mehr, damit der NPC am ersten Haltepunkt sauber stehen bleibt statt kurz weiterzufahren.
           if (!p.boxBayAt) p.boxBayAt = now;
           if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
             npcBoxStehen(car);

@@ -282,6 +282,13 @@
     // v1.0.28: unter Autopilot auch ohne Akku-Ausgleich - den haben die NPCs nicht, und er nimmt
     // bei vollem Akku Gas weg (GEMELDET: "bei gelber Flagge ist mein Auto langsamer als der NPC").
     if (!apFaehrt) throttle *= batteryCompensationScale();
+    // v2.1.54: Carrera Hybrid Boxengasse (Mitlenken/Selbstfahren + Pit-Limiter):
+    // Reales BLE-Gasbyte NACH topSpeedScale (bis 1,8 in Sport!) und batteryCompensationScale() hart unter 100 km/h
+    // deckeln (<= 0,31 = ~84 km/h; auf 0x0F sofort 0), sonst faehrt das Auto an der 1. Pit-Schiene vorbei!
+    if (throttle > 0 && !apFaehrt && typeof pitBoxEinfahrtThrottleDeckel === 'function') {
+      const einDeckel = pitBoxEinfahrtThrottleDeckel();
+      if (einDeckel < 1) throttle = Math.min(throttle, einDeckel);
+    }
     // v2.0.43: Nach Ausfahrt aus der Carrera Hybrid Boxengasse (Mitlenken-Modus) den Firmware-Schub sanft deckeln.
     if (throttle > 0 && !apFaehrt && typeof pitBoxExitThrottleDeckel === 'function') {
       const bxDeckel = pitBoxExitThrottleDeckel();
@@ -689,6 +696,11 @@
     // Unter Autopilot ungestreckt, wie bei Auto 1 (sendControlValue).
     if (throttle > 0 && !(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))) throttle *= topSpeedScale;
     if (!(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))) throttle *= batteryCompensationScale();
+    if (throttle > 0 && !(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))
+        && typeof pitBoxEinfahrtThrottleDeckelVon === 'function') {
+      const einDeckel2 = pitBoxEinfahrtThrottleDeckelVon(z);
+      if (einDeckel2 < 1) throttle = Math.min(throttle, einDeckel2);
+    }
     // Kein Drift-Gegenlenken fuer Auto 2 (v0.9.15): driftGegenlenken liest den Kreisel und das
     // Tempo von AUTO 1 - fuer Auto 2 lenkte es also nach den Daten des falschen Autos.
     // ---- MIT VORAUSBLICK, seit v0.6.46 ---------------------------------------------

@@ -5366,7 +5366,7 @@
   const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // Rechtslenk-Schwelle fuer Einparkhilfe in 'quer'
   const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
-  const PIT_BOX_ANFAHRT_LIMIT = 0.33;    // v2.0.59: ~90 km/h (sicher unter 100 km/h fuer Firmware-Boxeneinfahrt!)
+  const PIT_BOX_ANFAHRT_LIMIT = 0.31;    // v2.1.54: ~84 km/h (wie NPC-Einfahrt, sicher unter 100 km/h fuer die 1. Pit-Schiene!)
   const PIT_BOX_EXIT_RAMPE_MS = 2600;    // Nach Boxenausfahrt in Mitlenken 2,6 s sanft hochregeln gegen Firmware-Schub
   const PIT_BOX_EXIT_MIN_THR = 0.32;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
   const PIT_BOX_REARM_MS = 4500;         // Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
@@ -5414,27 +5414,32 @@
         return fh === 'voll' ? 0 : Math.min(steerIn, 0);
       }
       if (pitState === 'limited' && !dashBoxStoppErledigt) {
-        if (dashInBoxBucht() && dashBoxBuchtSeit && (rennZeitJetzt() - dashBoxBuchtSeit) >= PIT_BOX_STAND_MS) return 0;
+        const rohBucht = typeof playerCar !== 'undefined' && playerCar && (playerCar.tileCode === CODE_BOX_BUCHT || playerCar.tileCode === CODE_PIT);
+        const rohBox = typeof playerCar !== 'undefined' && playerCar && typeof isBoxCode === 'function' && isBoxCode(playerCar.tileCode);
+        if (dashInBoxBucht() || rohBucht) return 0;
         // 28.12.2026: steht schon jemand in der Bucht, daran vorbei; der Boxenwunsch bleibt fuer die naechste Runde. v2.1.29: mit 'voll' auch an
         // jeder Bucht vorbei, die nicht die zugeteilte ist (boxVorbei). Mit 'quer' waehlt der Fahrer selbst, geholfen wird in jede freie.
-        if (!dashInBoxBucht() && (fh === 'voll' ? boxVorbei(1, playerCar) : boxBelegtVon(boxNaechste(playerCar), 1))) return fh === 'voll' && (dashInBox || boxNah(playerCar, false)) ? -0.20 : steerIn;
+        if (!dashInBoxBucht() && (fh === 'voll' ? boxVorbei(1, playerCar) : boxBelegtVon(boxNaechste(playerCar), 1))) return fh === 'voll' && (dashInBox || rohBox || boxNah(playerCar, false)) ? -0.20 : steerIn;
         if (fh === 'voll') {
           const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
           const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
           const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
-          if (dashInBox || !bIdx.length || pIdx === null || pIdx === undefined || nT < 3) {
-            if (dashInBox) dashBoxRechtsGelenkt = true;
+          if (dashInBox || rohBox || !bIdx.length || pIdx === null || pIdx === undefined || nT < 3) {
+            if (dashInBox || rohBox) dashBoxRechtsGelenkt = true;
             return 1.0;
           }
+          // v2.1.54: Auch auf der 1. Pit-Schiene sicher treffen: ab 2 Teilen vorher immer (auch in Haarnadel bei 84 km/h)
+          // sowie ab 3 Teilen vorher (ausser Haarnadel) frueh voll rechts (+1,0) anlegen.
           const nahBox = bIdx.some((bi) => {
-            const vor1 = (bi - 1 + nT) % nT;
-            const vor2 = (bi - 2 + nT) % nT;
-            const vor2Ok = nT >= 4 && typeof tileTightness === 'function'
-              && currentTrackTiles[vor2] && tileTightness(currentTrackTiles[vor2].type) < 2;
-            return pIdx === bi || pIdx === vor1 || (vor2Ok && pIdx === vor2);
+            const d = (bi - pIdx + nT) % nT;
+            if (d === 0 || d === 1 || (d === 2 && nT >= 4)) return true;
+            if (d === 3 && nT >= 5) {
+              return !(typeof tileTightness === 'function' && currentTrackTiles[pIdx] && tileTightness(currentTrackTiles[pIdx].type) >= 2);
+            }
+            return false;
           });
           if (nahBox) return 1.0;
-        } else if (fh === 'quer' && dashInBox && boxLenktRechtsJetzt()) {
+        } else if (fh === 'quer' && (dashInBox || rohBox) && boxLenktRechtsJetzt()) {
           dashBoxRechtsGelenkt = true;
           return 1.0;
         }
@@ -5492,6 +5497,21 @@
     const p = pitBoxExitFortschritt(now);
     if (p >= 1) return 1;
     return PIT_BOX_EXIT_MIN_THR + (1 - PIT_BOX_EXIT_MIN_THR) * p;
+  }
+  // v2.1.54: Harter BLE-Gasdeckel NACH topSpeedScale (bis 1,8 in Sport!) und batteryCompensationScale(),
+  // damit echte Autos im Mitlenken-/Selbstfahr-Modus mit aktivem Pit-Limiter garantiert < 100 km/h (<= 0,31)
+  // schon auf der 1. Pit-Schiene einbiegen und auf 0x0F sofort 0 Gas bekommen (kein Nachschieben zum Ausgang).
+  function pitBoxEinfahrtThrottleDeckel() {
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return 1; } catch (e) { /* egal */ }
+    if (pitState !== 'limited' || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv()) return 1;
+    if (dashInBoxBucht() || (typeof playerCar !== 'undefined' && playerCar && (playerCar.tileCode === CODE_BOX_BUCHT || playerCar.tileCode === CODE_PIT))) return 0;
+    return PIT_BOX_ANFAHRT_LIMIT;
+  }
+  function pitBoxEinfahrtThrottleDeckelVon(z) {
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return 1; } catch (e) { /* egal */ }
+    if (!z || !z.car || !z.box || z.box.lage !== 'angefordert' || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv(z.car)) return 1;
+    if (z.box.buchtSeit || z.car.tileCode === CODE_BOX_BUCHT || z.car.tileCode === CODE_PIT) return 0;
+    return PIT_BOX_ANFAHRT_LIMIT;
   }
   function pitBoxExitTick(now) {
     if (!pitBoxExitBis) return;
@@ -5920,13 +5940,15 @@
     const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
-    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34):
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34 / v2.1.54):
     //  - Pitten NUR wenn der Pit-Limiter aktiviert ist (pitState === 'limited')! Ohne Limiter wird KEIN
     //    automatischer Stopp auf 0x0F ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
+    //  - Sobald 0x0F (entprellt) bei aktivem Pit-Limiter erreicht ist, SOFORT in servicing wechseln und Gas sperren,
+    //    damit kein Nachschub-Gas das Auto aus dem ersten Firmware-Halt weiterschiebt.
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
-      && (stopped || buchtMs >= PIT_BOX_STAND_MS);
+      && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS);
     const boxRcStand = trig === 'boxengasse' && boxBerechtigt && !mitlenkenAktiv()
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
@@ -6759,17 +6781,22 @@
     const k = car && car.ghost ? car.ghost.tileIndex : null, n = currentTrackTiles ? currentTrackTiles.length : 0, bi = pitBoxIndizes();
     if (k === null || k === undefined || n < 3 || !bi.length) return wunsch;
     const eng = (d) => tileTightness(currentTrackTiles[(k + d) % n].type);   // das Teil, auf dem das Auto gerade ist (d = 0)
-    return bi.some((b) => { const d = (b - k + n) % n; return d === 0 || (d === 1 && (wunsch || eng(0) === 0)) || (d === 2 && wunsch && n >= 4 && eng(0) < 2); });
+    return bi.some((b) => {
+      const d = (b - k + n) % n;
+      return d === 0 || (d === 1 && (wunsch || eng(0) === 0)) || (d === 2 && wunsch && n >= 4) || (d === 3 && wunsch && n >= 5 && eng(0) < 2);
+    });
   }
   function boxMitlenkLenkVon(z, steer) {
     const B = z.box;
     if (!z.car || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv(z.car)) return steer;
     const voll = fahrhilfeModusVon(z.car) === 'voll', rechts = z.steer || 0;
+    const rohBucht = z.car.tileCode === CODE_BOX_BUCHT || z.car.tileCode === CODE_PIT;
+    const rohBox = typeof isBoxCode === 'function' && isBoxCode(z.car.tileCode);
     if (B.lage === 'service' || (B.erledigt && B.drin)) return voll ? 0 : Math.min(steer, 0);
     if (B.lage === 'angefordert') {
-      if (B.buchtSeit) return rennZeitJetzt() - B.buchtSeit >= PIT_BOX_STAND_MS ? 0 : 1;
-      if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || boxNah(z.car, false) ? -0.2 : steer) : B.drin || boxNah(z.car, true) ? 1 : steer;
-      return B.drin && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
+      if (B.buchtSeit || rohBucht) return 0;
+      if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || rohBox || boxNah(z.car, false) ? -0.2 : steer) : B.drin || rohBox || boxNah(z.car, true) ? 1 : steer;
+      return (B.drin || rohBox) && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
     }
     if (B.erledigt) return steer;
     // v2.1.34: Ohne Pit-Limiter (B.lage === 'aus') bleiben 'quer' UND 'voll' links an der Boxengasse vorbei (kein ungewolltes Pitten!)
@@ -6877,7 +6904,7 @@
     // diese Falle steht bei Auto 1 schon beschrieben.
     // Im RC-Modus rechnet keine Physik mit, da heisst stehen: Finger weg vom Gas.
     const steht = (!(spielerPhysikAn(z) || z.apTakt) || Math.abs(z.motor.state.speedKmh) < PIT_STANDSTILL_KMH) && Math.abs(z.throttle) < 0.1;
-    const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && now - B.buchtSeit >= PIT_BOX_STAND_MS;
+    const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && (B.lage === 'angefordert' || now - B.buchtSeit >= PIT_BOX_STAND_MS);
     if (!steht || !inBucht) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
     if (B.lage === 'aus') {
       B.letzterTick = null;

@@ -6973,7 +6973,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.53</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.54</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8510,6 +8510,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt &amp; echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardm&auml;&szlig;ig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgef&uuml;hle und gespeicherten Nutzerwahlen bleiben unver&auml;ndert). Beim echten Boxenstopp im Selbstfahrend-Modus (&bdquo;Voll&ldquo;) und Mitlenken wird das tats&auml;chliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich z&uuml;giger heruntergebremst, fr&uuml;her rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.</li>
         <li>Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips &amp; Waschbretter) &amp; optionaler Pit-Limiter-Querlage-Modus f&uuml;r echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen f&uuml;r volle Bremskraft, L2 bleibt zus&auml;tzlich aktiv, ohne Boxenmen&uuml;-Meldungen). Die Dual-Stick-Steuerung trennt Bike und K&ouml;rper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei gro&szlig;en Spr&uuml;ngen mit nat&uuml;rlicher Drehimpuls-Tr&auml;gheit statt Gummiband-R&uuml;ckschnapper), w&auml;hrend der Rechte Stick das seitliche Tilting/Flachlegen f&uuml;r MotoWhips und Scrubs sowie K&ouml;rper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) &uuml;bernimmt. Auf Waschbrettern (Whoops) h&auml;lt die richtige Technik aus Heck runter (Linker Stick runter) und K&ouml;rper hoch (Rechter Stick hoch) mit gleichm&auml;&szlig;igem Gas das Vorderrad leicht &uuml;ber den Wellenkuppen f&uuml;r maximales Tempo ohne Aufschaukeln. F&uuml;r echte Autos gibt es unter Optionen &gt; Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vor&uuml;bergehend in den Modus &bdquo;Auto lenkt, ich bestimme Querlage&ldquo; schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige R&uuml;ckkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).</li>
         <li>Automatisches R&uuml;ckw&auml;rtsfahren, Ultra-Grafik auf PC-iGPUs, runde Rennstrecken-Startampeln, 3D-gedruckte CH-Startampel &amp; MX Freestyle Compound auf Rennstrecken-Niveau: Bei aktiver Automatik schaltet das Fahrzeug nach 1 Sekunde Bremse im Stand automatisch in den R&uuml;ckw&auml;rtsgang (echtes und virtuelles Fahren, alle Modi, Fahrer und Eingabeger&auml;te; Gas bremst wieder ab und wechselt in den 1. Gang; abschaltbar unter Optionen &gt; Fahrgef&uuml;hl, Manuell unver&auml;ndert). Die Ultra-Grafik l&auml;uft nun auch auf Desktop-PCs mit integrierter Grafik (z. B. Intel UHD) fl&uuml;ssig und ohne WebGL-Fehler durch einen gestaffelten Ultra-Natur-Aufbau, HDR-Himmelskuppel-Cache, 5-Tap-TAA mit RCAS-Sch&auml;rfen und behobenen Lichtpuffer-VAO, w&auml;hrend dedizierte GPUs die volle Ultra-Pipeline behalten. Alle f&uuml;nf realen Rennstrecken (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring und Eifelschleife) zeigen wieder exakt kreisrunde FIA-Startampellichter ohne Seitenverh&auml;ltnis-Verzerrung, und die 3D-Startampel f&uuml;r gebaute Carrera-Hybrid-Strecken wurde komplett in Blender 5.3 Cycles neu gebaut im fotorealistischen 3D-Druck- und handbemalten Acryl-Look (FDM-Layerlinien, verschraubte Fachwerk-St&uuml;tzen mit M3-Schrauben, Klemmf&uuml;&szlig;e, Kabelkanal, handbemaltes Start/Finish-Schild und 5x2 leuchtende runde 28-Segment-LED-Linsen unter gebogenen Sonnenblenden). Der MX Freestyle Compound wurde komplett auf das Fotorealismus-Niveau der Rennstrecken gehoben (neue kachelbare Cycles-PBR-Texturen, einheitliche lineare Ultra-HDR-Beleuchtung mit Wolken-, Baum- und Kontaktschatten, 1.850 Foto-B&auml;ume auf H&uuml;geln, moosige 3D-Felsen und 15.500 windbewegte 3D-Wildgrasb&uuml;schel); auf der MX-Karte sind ausschlie&szlig;lich MX-Bikes w&auml;hlbar, freies Erkunden l&auml;uft komplett ohne automatisches Zur&uuml;cksetzen oder Br&uuml;ckenwand-Klammer, und die Motocross-Physik bietet jetzt volle MX-vs-ATV-Dual-Stick-MotoWhips, Rev-Tap, Pre-Load, Scrub, Clutch-Kick, Brake-Slide, 3-Zonen-Fahrwerk und 9-Segment-Fahrer-IK.</li>
         <li>Virtueller Modus: Gro&szlig;e Performance-Optimierung ohne Qualit&auml;tsverlust: Ein sicherer WebGL-Zustandscache eliminiert doppelte Programm-, Textur-, VAO- und Statuswechsel sowie synchrone Treiberabfragen (gl.isEnabled), ein bildlokaler Konfigurations-Cache senkt wiederkehrende Speicherzugriffe w&auml;hrend Physik und Rendering um &uuml;ber 99&nbsp;%, der globale Licht-/Wetter-UBO l&auml;dt nur noch einmal statt bis zu 30-mal pro Bild hoch, aufeinanderfolgende Autos teilen sich pass-konstante Uniforms und Texturbindungen, Bremsscheiben und Cockpit-Spiegel nutzen WebGL-2-VAOs, der Regenschatten-Pass beh&auml;lt den 1-Draw-Schattenpuffer bei, dynamische Baum-Instanzen &uuml;berspringen unver&auml;nderte Puffer-Uploads, und exakte Shader-Fr&uuml;habbr&uuml;che in Regentropfen-, Lampen- und Schatten-Shadern sparen GPU-Last bei exakt identischer Bildqualit&auml;t.</li>
@@ -23968,6 +23969,7 @@
     "Motion Blur": "Motion blur",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Color and lens preset in Ultra: Photo (ACC) neutral and true to life, Cinematic with rich contrast, warm highlights and stronger bloom/god rays, TV Onboard razor sharp like a live race broadcast.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Camera-shutter motion blur in Ultra driven by TAA velocity vectors: your own car stays tack-sharp while tarmac and surroundings streak smoothly at speed.",
+    "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Virtual default handling switched to Hybrid-Real & real Carrera Hybrid pit stop improved: Fresh starts in virtual driving now default to Hybrid-Real instead of Simulation (real driving already defaults to Sport; all handling physics and saved user choices stay unchanged). In real-car pit stops with self-driving (\"Full\") and lane-assist modes, the actual BLE throttle byte under an active pit limiter is now strictly capped below 100 km/h (84 km/h) even after top-speed scale (e.g. 1.8 in Sport) and battery compensation, brakes down briskly, pulls right earlier (from 3 tiles ahead) and locks throttle immediately on 0x0F so entering already works reliably on the 1st pit rail. Real NPCs now cut throttle and steering to 0 immediately upon reading 0x0F instead of pushing forward for 260 ms, stopping cleanly at the first pit spot instead of creeping forward near the exit.",
     "Pit-Limiter wechselt in Querlage-Modus": "Pit limiter switches to lateral-position mode",
     "Nur für echte Autos auf der Bahn: Ist die Fahrhilfe auf „Aus“, wechselt ein aktiver Pit-Limiter vorübergehend in „Auto lenkt, ich bestimme Querlage“ (Spurhalte-Bytes aktiv, Stick wählt die Querlage). Beim Abschalten oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zurück. Ab Werk aus.": "Real cars on track only: When driving assist is set to \"Off\", an active pit limiter temporarily switches to \"Car steers, I control lateral position\" (lane-keep bytes active, stick chooses lateral position). Normal steering returns immediately when turned off or after leaving the pit lane. Off by default.",
     "Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips & Waschbretter) & optionaler Pit-Limiter-Querlage-Modus für echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen für volle Bremskraft, L2 bleibt zusätzlich aktiv, ohne Boxenmenü-Meldungen). Die Dual-Stick-Steuerung trennt Bike und Körper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei großen Sprüngen mit natürlicher Drehimpuls-Trägheit statt Gummiband-Rückschnapper), während der Rechte Stick das seitliche Tilting/Flachlegen für MotoWhips und Scrubs sowie Körper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) übernimmt. Auf Waschbrettern (Whoops) hält die richtige Technik aus Heck runter (Linker Stick runter) und Körper hoch (Rechter Stick hoch) mit gleichmäßigem Gas das Vorderrad leicht über den Wellenkuppen für maximales Tempo ohne Aufschaukeln. Für echte Autos gibt es unter Optionen > Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vorübergehend in den Modus „Auto lenkt, ich bestimme Querlage“ schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige Rückkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).": "MX vs. ATV Legends motocross controls (dual-stick, L1/R1 brakes, backflips & whoops) & optional pit-limiter lateral mode for real cars: On motocross bikes, L1 (rear brake with ground brake-slides and mid-air nose-down gyro tap) and R1 (front brake with fork dive) now work directly as dual brakes like MX vs. ATV Legends (L1+R1 together for full braking power, L2 stays active as combined brake, without pit menu popups). Dual-stick controls cleanly separate bike and rider: Left Stick turns/spins the bike and pitches forward/back (including 360 deg backflips and frontflips on big jumps with natural rotational inertia instead of rubber-band snap-back), while Right Stick handles lateral tilting/laying flat for MotoWhips and scrubs plus rider body up/down (pre-load crouch and backflip tuck). Over whoops, using proper technique with tail down (Left Stick down) and body up (Right Stick up) under steady throttle keeps the front wheel light across the crests for maximum speed without bucking. For real cars, Options > Pit Stop adds a new opt-in toggle (off by default) where an active pit limiter not only limits speed on track, but temporarily switches the car to \"Car steers, I control lateral position\" (lane-keep bytes active, stick controls lateral position, immediate return to normal steering when disabled or after exiting the pit lane).",
@@ -27372,6 +27374,7 @@
     "Motion Blur": "Desenfoque de movimiento",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Estilo de color y lente en Ultra: Foto (ACC) neutro y realista, Cinematográfico con contraste intenso, luces cálidas y mayor bloom/rayos de sol, TV Onboard muy nítido como una retransmisión de carreras.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Desenfoque de movimiento en Ultra a partir de los vectores TAA: tu coche permanece totalmente nítido mientras el asfalto y el entorno se difuminan suavemente con la velocidad.",
+    "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Manejo virtual predeterminado cambiado a Hybrid-Real y mejoras en las paradas reales de Carrera Hybrid: Los nuevos inicios en conducción virtual usan ahora Hybrid-Real en lugar de Simulación (la conducción real ya viene en Sport; las físicas y preferencias guardadas no cambian). En las paradas reales en modo autónomo («Total») y asistencia lateral, el byte BLE de gas con limitador activo queda ahora estrictamente por debajo de 100 km/h (84 km/h) incluso tras el factor de gas (1,8 en Sport) y compensación de batería, frena más rápido, se pega antes a la derecha (3 tramos antes) y corta el gas al instante en 0x0F para entrar ya en el primer tramo de boxes. Los NPC reales cortan ahora gas y dirección a 0 de inmediato al detectar 0x0F en lugar de empujar 260 ms, deteniéndose limpiamente en el primer punto sin avanzar hasta casi la salida.",
     "Pit-Limiter wechselt in Querlage-Modus": "El limitador de boxes activa el modo de posición lateral",
     "Nur für echte Autos auf der Bahn: Ist die Fahrhilfe auf „Aus“, wechselt ein aktiver Pit-Limiter vorübergehend in „Auto lenkt, ich bestimme Querlage“ (Spurhalte-Bytes aktiv, Stick wählt die Querlage). Beim Abschalten oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zurück. Ab Werk aus.": "Solo para coches reales en pista: si la asistencia está en «Off», un limitador de boxes activo cambia temporalmente a «El coche dirige, yo controlo la posición lateral» (bytes de carril activos, el stick elige la posición lateral). La dirección normal vuelve de inmediato al apagarlo o al salir de boxes. Desactivado de fábrica.",
     "Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips & Waschbretter) & optionaler Pit-Limiter-Querlage-Modus für echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen für volle Bremskraft, L2 bleibt zusätzlich aktiv, ohne Boxenmenü-Meldungen). Die Dual-Stick-Steuerung trennt Bike und Körper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei großen Sprüngen mit natürlicher Drehimpuls-Trägheit statt Gummiband-Rückschnapper), während der Rechte Stick das seitliche Tilting/Flachlegen für MotoWhips und Scrubs sowie Körper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) übernimmt. Auf Waschbrettern (Whoops) hält die richtige Technik aus Heck runter (Linker Stick runter) und Körper hoch (Rechter Stick hoch) mit gleichmäßigem Gas das Vorderrad leicht über den Wellenkuppen für maximales Tempo ohne Aufschaukeln. Für echte Autos gibt es unter Optionen > Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vorübergehend in den Modus „Auto lenkt, ich bestimme Querlage“ schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige Rückkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).": "Controles de motocross estilo MX vs. ATV Legends (doble stick, frenos L1/R1, backflips y whoops) y modo opcional de posición lateral con limitador de boxes para coches reales: En motos MX, L1 (freno trasero con derrape controlado en suelo y giroscopio para bajar el morro en el aire) y R1 (freno delantero con hundimiento de horquilla) actúan ahora directamente como frenos independientes estilo MX vs. ATV Legends (L1+R1 juntos dan el 100 % de frenada, L2 sigue activo como freno combinado y sin avisos de boxes). El control de doble stick separa moto y piloto: el stick izquierdo gira la moto y controla el cabeceo delante/detrás (incluidos backflips y frontflips de 360° en saltos grandes con inercia natural en lugar de resorte rígido), mientras el stick derecho controla la inclinación lateral para MotoWhips y scrubs además de subir o bajar el cuerpo (pre-load y recogida en backflip). En las zonas de whoops, la técnica correcta con cola abajo (stick izquierdo abajo) y cuerpo arriba (stick derecho arriba) manteniendo gas constante mantiene la rueda delantera ligera sobre las crestas para máxima velocidad sin rebotes. Para coches reales, Opciones > Boxes añade una nueva opción desactivada de fábrica con la que el limitador de boxes no solo limita la velocidad en pista, sino que cambia temporalmente al modo «El coche dirige, yo controlo la posición lateral» (bytes de carril activos, el stick controla la posición lateral y vuelta inmediata a la dirección normal al desactivarlo o salir de boxes).",
@@ -28578,6 +28581,13 @@
     // v1.0.28: unter Autopilot auch ohne Akku-Ausgleich - den haben die NPCs nicht, und er nimmt
     // bei vollem Akku Gas weg (GEMELDET: "bei gelber Flagge ist mein Auto langsamer als der NPC").
     if (!apFaehrt) throttle *= batteryCompensationScale();
+    // v2.1.54: Carrera Hybrid Boxengasse (Mitlenken/Selbstfahren + Pit-Limiter):
+    // Reales BLE-Gasbyte NACH topSpeedScale (bis 1,8 in Sport!) und batteryCompensationScale() hart unter 100 km/h
+    // deckeln (<= 0,31 = ~84 km/h; auf 0x0F sofort 0), sonst faehrt das Auto an der 1. Pit-Schiene vorbei!
+    if (throttle > 0 && !apFaehrt && typeof pitBoxEinfahrtThrottleDeckel === 'function') {
+      const einDeckel = pitBoxEinfahrtThrottleDeckel();
+      if (einDeckel < 1) throttle = Math.min(throttle, einDeckel);
+    }
     // v2.0.43: Nach Ausfahrt aus der Carrera Hybrid Boxengasse (Mitlenken-Modus) den Firmware-Schub sanft deckeln.
     if (throttle > 0 && !apFaehrt && typeof pitBoxExitThrottleDeckel === 'function') {
       const bxDeckel = pitBoxExitThrottleDeckel();
@@ -28985,6 +28995,11 @@
     // Unter Autopilot ungestreckt, wie bei Auto 1 (sendControlValue).
     if (throttle > 0 && !(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))) throttle *= topSpeedScale;
     if (!(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))) throttle *= batteryCompensationScale();
+    if (throttle > 0 && !(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))
+        && typeof pitBoxEinfahrtThrottleDeckelVon === 'function') {
+      const einDeckel2 = pitBoxEinfahrtThrottleDeckelVon(z);
+      if (einDeckel2 < 1) throttle = Math.min(throttle, einDeckel2);
+    }
     // Kein Drift-Gegenlenken fuer Auto 2 (v0.9.15): driftGegenlenken liest den Kreisel und das
     // Tempo von AUTO 1 - fuer Auto 2 lenkte es also nach den Daten des falschen Autos.
     // ---- MIT VORAUSBLICK, seit v0.6.46 ---------------------------------------------
@@ -32594,7 +32609,11 @@
         //     so every positive acceleration was zeroed and the car never moved from 0.
         const ceiling = cfg.topSpeedKmh * cfg.speedLimitFactor * (st.setupVmax || 1);
         if (st.speedKmh > ceiling) {
-          const eased = st.speedKmh + Math.min(accel, -cfg.pitLimiterDecel) * dt;
+          // v2.1.54: In der Carrera Hybrid Boxengasse (Mitlenken/Selbstfahren + Pit-Limiter) zuegig wie NPCs
+          // (< 0,5 s) unter 100 km/h abbremsen, damit die 1. Pit-Schiene sicher erreicht wird statt durchzurutschen.
+          const boxAnf = typeof pitBoxEinfahrtThrottleDeckel === 'function' && pitBoxEinfahrtThrottleDeckel() < 1;
+          const limDecel = boxAnf ? Math.max(cfg.pitLimiterDecel, cfg.topSpeedKmh * 1.4) : cfg.pitLimiterDecel;
+          const eased = st.speedKmh + Math.min(accel, -limDecel) * dt;
           st.speedKmh = Math.max(ceiling, eased); // never undershoot the cap on the way down
         } else {
           if (accel > 0 && st.speedKmh >= ceiling) accel = 0;
@@ -57068,7 +57087,8 @@
   // v1.6.25 (Issue #9) BESTELLT: "Schnell" heisst "Pacejka" - die Kennung 'schnell' bleibt (gespeicherte Wahl).
   // v1.8.210 BESTELLT: "Hide the RC DRIFT handling option and improve the RC [Drift] handling option."
   // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
-  // v2.1.24: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Simulation (librecorsa) ist neuer Standard.
+  // v2.1.24 / v2.1.54: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Hybrid-Echt (schnell) ist Standard
+  // (echtes Fahren ist bereits auf Sport), Simulation (librecorsa) bleibt unveraendert waehlbar.
   // Altes 'gt3' (sowie entferntes 'gran'/'acc') landet sauber in 'librecorsa'; 'rcdrift' landet in 'drift'.
   const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt' },
                             { id: 'rallye', name: 'Rallye' }, { id: 'drift', name: 'Drift' }];
@@ -57118,9 +57138,9 @@
       let v = null;
       try { v = localStorage.getItem(VF_HANDLING_STORE); } catch (e) { /* privat */ }
       if (VF_HANDLING_ENTFERNT[v]) v = VF_HANDLING_ENTFERNT[v];
-      vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'librecorsa';
+      vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'schnell';
     }
-    return vfHandlingErlaubt(vfHandlingCache) ? vfHandlingCache : 'librecorsa';
+    return vfHandlingErlaubt(vfHandlingCache) ? vfHandlingCache : 'schnell';
   }
   function vfHandlingSetzen(id) {
     try { localStorage.setItem(VF_HANDLING_STORE, id); } catch (e) { /* privat */ }
@@ -57129,7 +57149,7 @@
   function vfHandlingName(id) {
     const eff = VF_HANDLING_ENTFERNT[id] || id;
     const m = VF_HANDLING_MODI.find((x) => x.id === eff);
-    return m ? t(m.name) : t('Simulation');
+    return m ? t(m.name) : t('Hybrid-Echt');
   }
   // v1.6.25 (Issue #9): Pacejka soll Rundenzeiten wie mit dem echten Auto ergeben. Der Tempofaktor ist die eine
   // Abgleichzahl dafuer (bis 1.6.24 fest 1,15 fuer "Schnell"); abgeglichen wird sie mit Rundenzeiten je Strecke, echt
@@ -80176,7 +80196,8 @@
         }
       } else if (z.vx > E.vMax * 0.985) {
         g = 0;
-        if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
+        const boxAnfLc = typeof pitBoxEinfahrtThrottleDeckel === 'function' && pitBoxEinfahrtThrottleDeckel() < 1;
+        if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(boxAnfLc ? 0.58 : 0.28, (z.vx / E.vMax - 1) * (boxAnfLc ? 8 : 5)));
       }
       E.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, g - E.gas));
       E.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, b - E.bremse));
@@ -108700,7 +108721,7 @@
   const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // Rechtslenk-Schwelle fuer Einparkhilfe in 'quer'
   const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
-  const PIT_BOX_ANFAHRT_LIMIT = 0.33;    // v2.0.59: ~90 km/h (sicher unter 100 km/h fuer Firmware-Boxeneinfahrt!)
+  const PIT_BOX_ANFAHRT_LIMIT = 0.31;    // v2.1.54: ~84 km/h (wie NPC-Einfahrt, sicher unter 100 km/h fuer die 1. Pit-Schiene!)
   const PIT_BOX_EXIT_RAMPE_MS = 2600;    // Nach Boxenausfahrt in Mitlenken 2,6 s sanft hochregeln gegen Firmware-Schub
   const PIT_BOX_EXIT_MIN_THR = 0.32;     // Start-Gasdeckel beim Herausfahren aus der Boxengasse
   const PIT_BOX_REARM_MS = 4500;         // Sperrfrist nach Boxenstopp gegen sofortigen Re-Trigger auf 0x0F
@@ -108748,27 +108769,32 @@
         return fh === 'voll' ? 0 : Math.min(steerIn, 0);
       }
       if (pitState === 'limited' && !dashBoxStoppErledigt) {
-        if (dashInBoxBucht() && dashBoxBuchtSeit && (rennZeitJetzt() - dashBoxBuchtSeit) >= PIT_BOX_STAND_MS) return 0;
+        const rohBucht = typeof playerCar !== 'undefined' && playerCar && (playerCar.tileCode === CODE_BOX_BUCHT || playerCar.tileCode === CODE_PIT);
+        const rohBox = typeof playerCar !== 'undefined' && playerCar && typeof isBoxCode === 'function' && isBoxCode(playerCar.tileCode);
+        if (dashInBoxBucht() || rohBucht) return 0;
         // 28.12.2026: steht schon jemand in der Bucht, daran vorbei; der Boxenwunsch bleibt fuer die naechste Runde. v2.1.29: mit 'voll' auch an
         // jeder Bucht vorbei, die nicht die zugeteilte ist (boxVorbei). Mit 'quer' waehlt der Fahrer selbst, geholfen wird in jede freie.
-        if (!dashInBoxBucht() && (fh === 'voll' ? boxVorbei(1, playerCar) : boxBelegtVon(boxNaechste(playerCar), 1))) return fh === 'voll' && (dashInBox || boxNah(playerCar, false)) ? -0.20 : steerIn;
+        if (!dashInBoxBucht() && (fh === 'voll' ? boxVorbei(1, playerCar) : boxBelegtVon(boxNaechste(playerCar), 1))) return fh === 'voll' && (dashInBox || rohBox || boxNah(playerCar, false)) ? -0.20 : steerIn;
         if (fh === 'voll') {
           const pIdx = (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) ? playerCar.ghost.tileIndex : null;
           const bIdx = (typeof pitBoxIndizes === 'function') ? pitBoxIndizes() : [];
           const nT = (typeof currentTrackTiles !== 'undefined' && currentTrackTiles) ? currentTrackTiles.length : 0;
-          if (dashInBox || !bIdx.length || pIdx === null || pIdx === undefined || nT < 3) {
-            if (dashInBox) dashBoxRechtsGelenkt = true;
+          if (dashInBox || rohBox || !bIdx.length || pIdx === null || pIdx === undefined || nT < 3) {
+            if (dashInBox || rohBox) dashBoxRechtsGelenkt = true;
             return 1.0;
           }
+          // v2.1.54: Auch auf der 1. Pit-Schiene sicher treffen: ab 2 Teilen vorher immer (auch in Haarnadel bei 84 km/h)
+          // sowie ab 3 Teilen vorher (ausser Haarnadel) frueh voll rechts (+1,0) anlegen.
           const nahBox = bIdx.some((bi) => {
-            const vor1 = (bi - 1 + nT) % nT;
-            const vor2 = (bi - 2 + nT) % nT;
-            const vor2Ok = nT >= 4 && typeof tileTightness === 'function'
-              && currentTrackTiles[vor2] && tileTightness(currentTrackTiles[vor2].type) < 2;
-            return pIdx === bi || pIdx === vor1 || (vor2Ok && pIdx === vor2);
+            const d = (bi - pIdx + nT) % nT;
+            if (d === 0 || d === 1 || (d === 2 && nT >= 4)) return true;
+            if (d === 3 && nT >= 5) {
+              return !(typeof tileTightness === 'function' && currentTrackTiles[pIdx] && tileTightness(currentTrackTiles[pIdx].type) >= 2);
+            }
+            return false;
           });
           if (nahBox) return 1.0;
-        } else if (fh === 'quer' && dashInBox && boxLenktRechtsJetzt()) {
+        } else if (fh === 'quer' && (dashInBox || rohBox) && boxLenktRechtsJetzt()) {
           dashBoxRechtsGelenkt = true;
           return 1.0;
         }
@@ -108826,6 +108852,21 @@
     const p = pitBoxExitFortschritt(now);
     if (p >= 1) return 1;
     return PIT_BOX_EXIT_MIN_THR + (1 - PIT_BOX_EXIT_MIN_THR) * p;
+  }
+  // v2.1.54: Harter BLE-Gasdeckel NACH topSpeedScale (bis 1,8 in Sport!) und batteryCompensationScale(),
+  // damit echte Autos im Mitlenken-/Selbstfahr-Modus mit aktivem Pit-Limiter garantiert < 100 km/h (<= 0,31)
+  // schon auf der 1. Pit-Schiene einbiegen und auf 0x0F sofort 0 Gas bekommen (kein Nachschieben zum Ausgang).
+  function pitBoxEinfahrtThrottleDeckel() {
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return 1; } catch (e) { /* egal */ }
+    if (pitState !== 'limited' || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv()) return 1;
+    if (dashInBoxBucht() || (typeof playerCar !== 'undefined' && playerCar && (playerCar.tileCode === CODE_BOX_BUCHT || playerCar.tileCode === CODE_PIT))) return 0;
+    return PIT_BOX_ANFAHRT_LIMIT;
+  }
+  function pitBoxEinfahrtThrottleDeckelVon(z) {
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return 1; } catch (e) { /* egal */ }
+    if (!z || !z.car || !z.box || z.box.lage !== 'angefordert' || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv(z.car)) return 1;
+    if (z.box.buchtSeit || z.car.tileCode === CODE_BOX_BUCHT || z.car.tileCode === CODE_PIT) return 0;
+    return PIT_BOX_ANFAHRT_LIMIT;
   }
   function pitBoxExitTick(now) {
     if (!pitBoxExitBis) return;
@@ -109254,13 +109295,15 @@
     const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
     const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
 
-    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34):
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34 / v2.1.54):
     //  - Pitten NUR wenn der Pit-Limiter aktiviert ist (pitState === 'limited')! Ohne Limiter wird KEIN
     //    automatischer Stopp auf 0x0F ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
+    //  - Sobald 0x0F (entprellt) bei aktivem Pit-Limiter erreicht ist, SOFORT in servicing wechseln und Gas sperren,
+    //    damit kein Nachschub-Gas das Auto aus dem ersten Firmware-Halt weiterschiebt.
     // Im normalen Lenkmodus ('aus'):
     //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
     const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
-      && (stopped || buchtMs >= PIT_BOX_STAND_MS);
+      && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS);
     const boxRcStand = trig === 'boxengasse' && boxBerechtigt && !mitlenkenAktiv()
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
@@ -110093,17 +110136,22 @@
     const k = car && car.ghost ? car.ghost.tileIndex : null, n = currentTrackTiles ? currentTrackTiles.length : 0, bi = pitBoxIndizes();
     if (k === null || k === undefined || n < 3 || !bi.length) return wunsch;
     const eng = (d) => tileTightness(currentTrackTiles[(k + d) % n].type);   // das Teil, auf dem das Auto gerade ist (d = 0)
-    return bi.some((b) => { const d = (b - k + n) % n; return d === 0 || (d === 1 && (wunsch || eng(0) === 0)) || (d === 2 && wunsch && n >= 4 && eng(0) < 2); });
+    return bi.some((b) => {
+      const d = (b - k + n) % n;
+      return d === 0 || (d === 1 && (wunsch || eng(0) === 0)) || (d === 2 && wunsch && n >= 4) || (d === 3 && wunsch && n >= 5 && eng(0) < 2);
+    });
   }
   function boxMitlenkLenkVon(z, steer) {
     const B = z.box;
     if (!z.car || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv(z.car)) return steer;
     const voll = fahrhilfeModusVon(z.car) === 'voll', rechts = z.steer || 0;
+    const rohBucht = z.car.tileCode === CODE_BOX_BUCHT || z.car.tileCode === CODE_PIT;
+    const rohBox = typeof isBoxCode === 'function' && isBoxCode(z.car.tileCode);
     if (B.lage === 'service' || (B.erledigt && B.drin)) return voll ? 0 : Math.min(steer, 0);
     if (B.lage === 'angefordert') {
-      if (B.buchtSeit) return rennZeitJetzt() - B.buchtSeit >= PIT_BOX_STAND_MS ? 0 : 1;
-      if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || boxNah(z.car, false) ? -0.2 : steer) : B.drin || boxNah(z.car, true) ? 1 : steer;
-      return B.drin && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
+      if (B.buchtSeit || rohBucht) return 0;
+      if (voll) return boxVorbei(z.nr, z.car) ? (B.drin || rohBox || boxNah(z.car, false) ? -0.2 : steer) : B.drin || rohBox || boxNah(z.car, true) ? 1 : steer;
+      return (B.drin || rohBox) && rechts >= PIT_BOX_RECHTS_SCHWELLE && !boxBelegtVon(boxNaechste(z.car), z.nr) ? 1 : steer;
     }
     if (B.erledigt) return steer;
     // v2.1.34: Ohne Pit-Limiter (B.lage === 'aus') bleiben 'quer' UND 'voll' links an der Boxengasse vorbei (kein ungewolltes Pitten!)
@@ -110211,7 +110259,7 @@
     // diese Falle steht bei Auto 1 schon beschrieben.
     // Im RC-Modus rechnet keine Physik mit, da heisst stehen: Finger weg vom Gas.
     const steht = (!(spielerPhysikAn(z) || z.apTakt) || Math.abs(z.motor.state.speedKmh) < PIT_STANDSTILL_KMH) && Math.abs(z.throttle) < 0.1;
-    const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && now - B.buchtSeit >= PIT_BOX_STAND_MS;
+    const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && (B.lage === 'angefordert' || now - B.buchtSeit >= PIT_BOX_STAND_MS);
     if (!steht || !inBucht) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
     if (B.lage === 'aus') {
       B.letzterTick = null;
@@ -135982,15 +136030,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   const PIT_RAND_ORT = 1.0;
   function pitRandQuer(p) { return p && (p.ort === 'rand' || p.ort === 'boxengasse') ? PIT_RAND_ORT : PIT_RAND; }
   // v2.0.43 / v2.0.51 / v2.0.58 / v2.0.59: Carrera Hybrid Boxengasse (0x0e Einfahrt -> 0x0f Bucht):
-  // v2.0.59: Die Firmware triggert das Einbiegen in die Boxengasse nur unter 100 km/h (< 0,367 auf dem Tacho!).
+  // v2.0.59 / v2.1.54: Die Firmware triggert das Einbiegen in die Boxengasse nur unter 100 km/h (< 0,367 auf dem Tacho!).
   // Darum ab 3 Teilen vor der Box Tempo unter 100 km/h drosseln (Anfahrt 0,31 = ~84 km/h, auf 0x0E 0,32 = ~87 km/h,
-  // harter Gas-Deckel 0,34 = ~93 km/h gegen PI-Ueberschwinger) und auf 0x0F 260 ms sanft (0,28 = ~76 km/h) in die
-  // Bucht einziehen lassen, statt bei 0 ms auf der Fuge von Teil 2 abzubremsen.
+  // harter Gas-Deckel 0,34 = ~93 km/h gegen PI-Ueberschwinger). Auf 0x0F (Bucht) SOFORT Gas 0 und Lenkung 0 (0 ms):
+  // die Firmware haelt dort bereits selbst an; weiteres Gas wuerde sie als Ausfahr-Befehl lesen und das Auto bis kurz vor
+  // den Ausgang schieben.
   const PIT_BOX_ANFAHRT_TEMPO = 0.31;
   const PIT_BOX_EIN_TEMPO = 0.32;
   const PIT_BOX_EIN_MAX_DRIVE = 0.34;
-  const PIT_BOX_BAY_ROLL = 0.28;
-  const PIT_BOX_BAY_SETTLE_MS = 260;
+  const PIT_BOX_BAY_ROLL = 0;
+  const PIT_BOX_BAY_SETTLE_MS = 0;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
   const PIT_BOX_VERLASSEN_MS = 180;
   const PIT_BOX_STAND_VERLASSEN_MS = 250;
@@ -136391,7 +136440,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const f = Math.max(0, 1 - (rennZeitJetzt() - p.at) / PIT_RAUS_MS);
       return pitRandQuer(p) * f;
     }
-    if (p.phase === 'stand' && p.ort === 'boxengasse') return 0;
+    if ((p.phase === 'stand' || (p.phase === 'box_einfahrt' && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT))) && p.ort === 'boxengasse') return 0;
     // v2.0.59: Auf Kachel -3 (fruehe Tempo-Drosselung < 100 km/h vor der Boxengasse) normale Ideallinie halten,
     // noch nicht in Kurven rechts an den Rand druecken; volles Rechtslenken beginnt erst mit box_einfahrt.
     if (p.phase === 'anfahrt' && p.ort === 'boxengasse') return null;
@@ -137048,8 +137097,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         p.boxGesehen = true;
         p.boxVerlassenSeit = 0;
         if (code === CODE_BOX_BUCHT || code === CODE_PIT) {
-          // v2.0.59: Bei Einfahrt < 100 km/h kurz (260 ms) sanft (0,28) mit +1,0 rechts in die Bucht einziehen,
-          // danach sofort stand (Gas 0 / 0xDF, Lenkung 0) fuer die exakte Standzeit.
+          // v2.1.54: Auf 0x0F sofort in stand (Gas 0, Lenkung 0) wechseln, sobald die Firmware die Bucht erreicht:
+          // kein Nachschub-Gas mehr, damit der NPC am ersten Haltepunkt sauber stehen bleibt statt kurz weiterzufahren.
           if (!p.boxBayAt) p.boxBayAt = now;
           if (now - p.boxBayAt >= PIT_BOX_BAY_SETTLE_MS) {
             npcBoxStehen(car);
@@ -180155,9 +180204,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v2.1.31: klarer Name 'Hybrid-Echt' (ohne Pacejka), Reifenkurve mit dem Formfaktor des echten Fahrens.
       if (vfHandlingName('schnell') !== t('Hybrid-Echt')) f.push('Name ' + vfHandlingName('schnell'));
       if (physEngine && physEngine.config && Math.abs(schnell.C - physEngine.config.pacejkaC) > 1e-9) f.push('C ' + schnell.C + ' statt ' + physEngine.config.pacejkaC);
-      // Ungueltiger Wert faellt auf Simulation (librecorsa) zurueck.
+      // v2.1.54: Ungueltiger Wert faellt auf Hybrid-Echt (schnell, Standard) zurueck.
       vfHandlingSetzen('gibtsnicht');
-      if (vfHandling() !== 'librecorsa') f.push('ungueltiger Modus faellt nicht auf librecorsa zurueck');
+      if (vfHandling() !== 'schnell') f.push('ungueltiger Modus faellt nicht auf schnell zurueck');
     } finally { if (merk === null) { localStorage.removeItem(VF_HANDLING_STORE); vfHandlingCache = null; } else vfHandlingSetzen(merk); }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'GT3 unveraendert, Schnell +Grip/+Einschlag/+Tempo' };
   });
@@ -211458,13 +211507,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (!npc.ghost.pit || npc.ghost.pit.phase !== 'box_einfahrt') {
         f.push('Echter NPC hielt nach 2 s auf 0x0E (normale Breite) an: ' + (npc.ghost.pit && npc.ghost.pit.phase));
       }
-      // Auf 0x0F (Bucht, v2.0.59): erst 260 ms sanfter Einzug (0,28), danach sofort stand!
+      // Auf 0x0F (Bucht, v2.1.54): sofort Gas 0 / Lenkung 0 -> stand ohne Nachschieben Richtung Ausgang!
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 22;
       uhr += 45; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'box_einfahrt') f.push('NPC schaltete auf 0x0F bei 0 ms zu frueh auf stand');
-      if (pitZiel(npc) !== PIT_BOX_BAY_ROLL) f.push('pitZiel beim 0x0F-Einzug falsch: ' + pitZiel(npc));
-      uhr += PIT_BOX_BAY_SETTLE_MS + 20; pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging nach 0x0F-Einzug nicht in stand (' + npc.ghost.pit.phase + ')');
+      if (npc.ghost.pit.phase !== 'stand') f.push('NPC ging auf 0x0F nicht sofort in stand (' + npc.ghost.pit.phase + ')');
+      if (pitZiel(npc) !== 0 || pitQuer(npc) !== 0) f.push('NPC Gas/Lenkung auf 0x0F nicht 0: ' + pitZiel(npc) + '/' + pitQuer(npc));
       const standStart = npc.ghost.pit.at;
       uhr = standStart + 4500; pitTick(npc);
       if (npc.ghost.pit.phase !== 'raus' || pitQuer(npc) !== 0) {
@@ -212202,12 +212249,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       npc.ghost.pit = { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 5000, at: uhr, boxGesehen: true, grund: 'sprit' };
       npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 11;
       pitTick(npc);
-      if (npc.ghost.pit.phase !== 'box_einfahrt' || pitZiel(npc) !== PIT_BOX_BAY_ROLL) {
-        f.push('NPC rollte auf 0x0F nicht kurz sanft ein (' + npc.ghost.pit.phase + ', ' + pitZiel(npc) + ')');
+      if (npc.ghost.pit.phase !== 'stand' || pitZiel(npc) !== 0 || pitQuer(npc) !== 0) {
+        f.push('NPC auf 0x0F nicht sofort im stand mit 0/0 (' + npc.ghost.pit.phase + ', ' + pitZiel(npc) + '/' + pitQuer(npc) + ')');
       }
-      uhr += PIT_BOX_BAY_SETTLE_MS + 20;
-      pitTick(npc);
-      if (npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nach 260 ms nicht im stand (' + npc.ghost.pit.phase + ')');
       // Falls echtes Auto waehrend stand auf Hauptspur 0x02 rutscht -> nach >= 250 ms sofort abbrechen (kein Bahnmitte-Stopp!)
       npc.tileCode = 0x02; npc.tileCount = 12;
       uhr += 100; pitTick(npc);
@@ -238495,7 +238539,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (!(r0 < 0.4 && r1 > r0 + 0.2 && r1 < 0.9 && r2 === 1)) f.push('Rampe ' + [r0, r1, r2].map((x) => x.toFixed(2)).join('/')); mass.push('Rampe ' + r0.toFixed(2) + ' > ' + r1.toFixed(2) + ' > 1');
     // 6. Lenkung mit Fahrhilfe: mit Boxenwunsch hinein, ohne vorbei, im Stand und hinaus gerade.
     const L = (hilfe, lage, kachel, teil, st, mehr) => { boxLeeren(z, lage); Object.assign(B, { drin: false, buchtSeit: 0, erledigt: false }, mehr); z.car.fahrhilfe = hilfe; z.car.tileCode = kachel; z.car.ghost.tileIndex = teil; z.steer = st; if (kachel === 0x0e || kachel === 0x0f) B.drin = true; if (kachel === 0x0f && !B.buchtSeit) B.buchtSeit = u.T; return boxMitlenkLenkVon(z, st); };
-    for (const [soll, ...a] of [[0.1, 'aus', 'angefordert', 0x0e, 3, 0.1], [1, 'voll', 'angefordert', 0x02, 2, 0], [0, 'voll', 'angefordert', 0x02, 5, 0], [1, 'voll', 'angefordert', 0x0e, 3, 0], [1, 'voll', 'angefordert', 0x0f, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0, { buchtSeit: 1 }], [0, 'voll', 'service', 0x0f, 3, 0.8],
+    for (const [soll, ...a] of [[0.1, 'aus', 'angefordert', 0x0e, 3, 0.1], [1, 'voll', 'angefordert', 0x02, 2, 0], [0, 'voll', 'angefordert', 0x02, 5, 0], [1, 'voll', 'angefordert', 0x0e, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0, { buchtSeit: 1 }], [0, 'voll', 'service', 0x0f, 3, 0.8],
       [-0.2, 'voll', 'aus', 0x0e, 3, 0], [-0.2, 'voll', 'aus', 0x0e, 3, 0.6], [0, 'voll', 'aus', 0x0f, 3, 0.6, { erledigt: true }], [1, 'quer', 'angefordert', 0x0e, 3, 0.3], [0.1, 'quer', 'angefordert', 0x0e, 3, 0.1], [0, 'quer', 'service', 0x0f, 3, 0.7], [-0.5, 'quer', 'service', 0x0f, 3, -0.5], [-0.2, 'quer', 'aus', 0x0e, 3, 0.4], [-0.5, 'quer', 'aus', 0x0e, 3, -0.5]]) {
       const ist = L(...a); if (Math.abs(ist - soll) > 1e-9) f.push('Lenkung ' + a.slice(0, 5).join('/') + ': ' + ist + ' statt ' + soll);
     }
@@ -238759,6 +238803,49 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     } finally {
       if (el && altChk !== null) el.checked = altChk;
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  }));
+
+  stAdd('Boxenstopp v2.1.54: Selbstfahrend (voll) trifft schon 1. Pit-Schiene (<100 km/h auch bei Gasfaktor 1,8) & NPC haelt sofort auf 0x0F ohne Weiterfahren', () => boxUmgebung((u) => {
+    const f = [], mass = [];
+    // Zwei Pit-Schienen direkt hintereinander: Index 3 (1. Pit-Schiene) und Index 4 (2. Pit-Schiene).
+    const T2 = currentTrackTiles.slice(); T2.splice(4, 0, { type: TILE_TYPE.PIT }); currentTrackTiles = T2;
+    fahrhilfeModus = 'voll'; pitTrigger = 'boxengasse';
+    // 1) Selbstfahrend (voll) mit Pit-Limiter: schon 3 Teile vor 1. Pit-Schiene (+1,0), Deckel <= 0,31 (< 100 km/h),
+    //    schnelles Herunterbremsen von Vollgas (in ~0,5 s < 100 km/h) und auf 0x0F sofort servicing + Gas 0 + Lenkung 0!
+    playerCar.ghost.tileIndex = 0; playerCar.tileCode = 0x01;
+    setPitState('limited');
+    if (boxLeitung[1] && boxLeitung[1].ziel !== 3) f.push('Ziel nicht 1. Pit-Schiene (3): ' + boxLeitung[1].ziel);
+    if (pitBoxMitlenkLenk(0) !== 1) f.push('voll 3 Teile vor 1. Pit-Schiene nicht +1,0: ' + pitBoxMitlenkLenk(0));
+    playerCar.ghost.tileIndex = 2; playerCar.tileCode = 0x04;
+    if (pitBoxMitlenkLenk(0) !== 1) f.push('voll 1 Teil vor 1. Pit-Schiene nicht +1,0: ' + pitBoxMitlenkLenk(0));
+    const einD = pitBoxEinfahrtThrottleDeckel();
+    if (!(einD > 0.25 && einD <= 0.32)) f.push('BLE-Einfahrtdeckel nicht unter 100 km/h: ' + einD);
+    // Auch mit hohem Tempo (Vollgas 3,8) bremst der Pit-Limiter fuer die Boxengasse binnen 0,6 s unter 100 km/h ab!
+    physEngine.state.speedKmh = 3.8; physEngine.state.driveMode = 'forward'; physEngine.state.currentGear = 4;
+    for (let i = 0; i < 14; i++) physEngine.update({ throttle: 1, brake: 0, steering: 0 }, 0.045);
+    const kmhNach = physEngine.state.speedKmh * TACHO_SCALE;
+    if (!(kmhNach < 96)) f.push('voll nach 0,63 s Pit-Limiter noch zu schnell: ' + kmhNach.toFixed(1) + ' km/h');
+    // Sofortige Reaktion auf Roh-0x0E (ohne 90-ms-Entprellverzug) und sofortiger Stopp auf 0x0F (0 ms Nachschub-Gas)!
+    playerCar.ghost.tileIndex = 3; playerCar.tileCode = CODE_BOX_EIN;
+    if (pitBoxMitlenkLenk(0) !== 1) f.push('voll auf Roh-0x0E nicht +1,0');
+    playerCar.tileCode = CODE_BOX_BUCHT;
+    if (pitBoxMitlenkLenk(0) !== 0 || pitBoxEinfahrtThrottleDeckel() !== 0) f.push('voll auf Roh-0x0F nicht 0/0: ' + pitBoxMitlenkLenk(0) + '/' + pitBoxEinfahrtThrottleDeckel());
+    dashBoxCodePruefen(0x0f, 70); dashBoxCodePruefen(0x0f, 70);
+    throttleY = 1.0; pitLaneTick();
+    if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll auf 0x0F der 1. Pit-Schiene nicht sofort in servicing+Lock: ' + pitState + '/' + pitThrottleLock);
+    setPitState('off'); dashBoxZuruecksetzen();
+    // 2) NPC auf 0x0F: sofort stand (0 ms, PIT_BOX_BAY_ROLL === 0, PIT_BOX_BAY_SETTLE_MS === 0) ohne Nachschieben zum Ausgang!
+    if (PIT_BOX_BAY_ROLL !== 0 || PIT_BOX_BAY_SETTLE_MS !== 0) f.push('NPC 0x0F Nachschub noch aktiv: ' + PIT_BOX_BAY_ROLL + '/' + PIT_BOX_BAY_SETTLE_MS);
+    const npc = { device: { id: 'npc54' }, role: 'ghost', alias: 'N54', sim: false, tileCode: CODE_BOX_EIN, tileCount: 20, testSenke: [],
+      ghost: { running: true, tileIndex: 3, pit: { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 4000, at: u.T, boxGesehen: true, grund: 'sprit' } } };
+    garage.push(npc); pitPlatzBelegen(npc, 0);
+    npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 21;
+    pitTick(npc);
+    if (!npc.ghost.pit || npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nicht sofort in stand: ' + (npc.ghost.pit && npc.ghost.pit.phase));
+    if (pitZiel(npc) !== 0 || pitQuer(npc) !== 0 || pitBremse(npc) !== 1) f.push('NPC im 0x0F-Stand nicht hart gestoppt: z=' + pitZiel(npc) + ' q=' + pitQuer(npc) + ' b=' + pitBremse(npc));
+    pitPlatzRaeumen(npc);
+    mass.push('voll(1.Pit:+1.0 ab 3 Teile, Deckel=' + einD + ', nach 0.63s=' + kmhNach.toFixed(0) + 'km/h, 0x0F sofort Lock); NPC(0x0F sofort stand/0/0)');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   }));
   // ===== SELBSTTESTS: DER FAHRER IM VIRTUELLEN GEGNER (60d6-npc-fahrer.js), v2.1.24 =====
@@ -239466,16 +239553,16 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (ids('countach89', 'hockenheim') !== 'librecorsa,schnell,drift') f.push('Countach auf Hockenheim: ' + ids('countach89', 'hockenheim'));
       if (ids('rally_quattro', 'gravelpark') !== 'librecorsa,schnell,rallye') f.push('Gravel Park: ' + ids('rally_quattro', 'gravelpark'));
       if (ids('rally_quattro', 'rallye') !== 'rallye') f.push('Infinite Rallye: ' + ids('rally_quattro', 'rallye'));
-      // Gespeicherte Wahl 'drift' faellt bei GT3 sauber auf 'librecorsa' zurueck, gilt aber sofort wieder bei Sportwagen
+      // Gespeicherte Wahl 'drift' faellt bei GT3 sauber auf 'schnell' (Hybrid-Echt, Standard ab v2.1.54) zurueck, gilt aber sofort wieder bei Sportwagen
       setz(VF_STRECKE_STORE, '');
       setz(VF_AUTO_STORE, 'gtr_r34'); vfHandlingSetzen('drift');
       if (vfHandling() !== 'drift') f.push('Sportwagen + drift -> ' + vfHandling());
       setz(VF_AUTO_STORE, 'p992gt3r'); vfHandlingCache = null;
-      if (vfHandling() !== 'librecorsa') f.push('GT3 + gespeichertes drift fiel nicht auf librecorsa: ' + vfHandling());
+      if (vfHandling() !== 'schnell') f.push('GT3 + gespeichertes drift fiel nicht auf schnell: ' + vfHandling());
       setz(VF_STRECKE_STORE, 'gravelpark'); vfHandlingSetzen('rallye');
       if (vfHandling() !== 'rallye') f.push('Gravel Park + rallye -> ' + vfHandling());
       setz(VF_STRECKE_STORE, 'hockenheim'); vfHandlingCache = null;
-      if (vfHandling() !== 'librecorsa') f.push('Hockenheim + gespeichertes rallye fiel nicht auf librecorsa: ' + vfHandling());
+      if (vfHandling() !== 'schnell') f.push('Hockenheim + gespeichertes rallye fiel nicht auf schnell: ' + vfHandling());
       mass.push('GT3=' + ids('p992gt3r', '') + ', Supercar=' + ids('gtr_r34', '') + ', Gravel=' + ids('rally_quattro', 'gravelpark') + ', Rallye=' + ids('rally_quattro', 'rallye'));
     } finally {
       VF.aktiv = merkAkt;
@@ -239483,6 +239570,39 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       vfHandlingCache = null;
     }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- VIRTUELL v2.1.54: STANDARD-HANDLING HYBRID-ECHT (SCHNELL) STATT SIMULATION ----
+  stAdd('Virtuell v2.1.54: Standard-Handling ist Hybrid-Echt (schnell) statt Simulation, echtes Fahren bleibt Sport', () => {
+    const f = [], mass = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+    const merkH = lies(VF_HANDLING_STORE), merkA = lies(VF_AUTO_STORE), merkS = lies(VF_STRECKE_STORE), merkAkt = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      setz(VF_AUTO_STORE, 'p992gt3r');
+      setz(VF_STRECKE_STORE, '');
+      setz(VF_HANDLING_STORE, null);
+      vfHandlingCache = null;
+      if (vfHandling() !== 'schnell') f.push('Ohne Wahl nicht schnell: ' + vfHandling());
+      if (vfHandlingName('schnell') !== t('Hybrid-Echt')) f.push('Name geaendert: ' + vfHandlingName('schnell'));
+      if (vfHandlingName('unbekannt') !== t('Hybrid-Echt')) f.push('Fallback-Name nicht Hybrid-Echt: ' + vfHandlingName('unbekannt'));
+      // Simulation bleibt direkt waehlbar, altes gt3 mappt weiter auf librecorsa
+      vfHandlingSetzen('librecorsa');
+      if (vfHandling() !== 'librecorsa') f.push('Simulation nicht waehlbar: ' + vfHandling());
+      vfHandlingSetzen('gt3');
+      if (vfHandling() !== 'librecorsa') f.push('Alt-gt3 nicht librecorsa: ' + vfHandling());
+      // Echtes Fahren: Standard bleibt Sport (pacejka)
+      const pm = $('phys-mode');
+      const selOpt = pm && [...pm.options].find((o) => o.defaultSelected);
+      if (!selOpt || selOpt.value !== 'pacejka') f.push('Echt-Default nicht pacejka/Sport: ' + (selOpt && selOpt.value));
+      mass.push('Virtuell Default=schnell (' + vfHandlingName('schnell') + '), Simulation waehlbar, Echt Default=Sport');
+    } finally {
+      VF.aktiv = merkAkt;
+      setz(VF_HANDLING_STORE, merkH); setz(VF_AUTO_STORE, merkA); setz(VF_STRECKE_STORE, merkS);
+      vfHandlingCache = null;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
   // ---- TON v2.1.39: NATUERLICHES ANFAHREN OHNE HOHES DREHZAHL-PLATEAU ----

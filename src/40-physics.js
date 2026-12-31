@@ -2763,7 +2763,11 @@
         //     so every positive acceleration was zeroed and the car never moved from 0.
         const ceiling = cfg.topSpeedKmh * cfg.speedLimitFactor * (st.setupVmax || 1);
         if (st.speedKmh > ceiling) {
-          const eased = st.speedKmh + Math.min(accel, -cfg.pitLimiterDecel) * dt;
+          // v2.1.54: In der Carrera Hybrid Boxengasse (Mitlenken/Selbstfahren + Pit-Limiter) zuegig wie NPCs
+          // (< 0,5 s) unter 100 km/h abbremsen, damit die 1. Pit-Schiene sicher erreicht wird statt durchzurutschen.
+          const boxAnf = typeof pitBoxEinfahrtThrottleDeckel === 'function' && pitBoxEinfahrtThrottleDeckel() < 1;
+          const limDecel = boxAnf ? Math.max(cfg.pitLimiterDecel, cfg.topSpeedKmh * 1.4) : cfg.pitLimiterDecel;
+          const eased = st.speedKmh + Math.min(accel, -limDecel) * dt;
           st.speedKmh = Math.max(ceiling, eased); // never undershoot the cap on the way down
         } else {
           if (accel > 0 && st.speedKmh >= ceiling) accel = 0;

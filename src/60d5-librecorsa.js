@@ -1525,7 +1525,8 @@
         }
       } else if (z.vx > E.vMax * 0.985) {
         g = 0;
-        if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5));
+        const boxAnfLc = typeof pitBoxEinfahrtThrottleDeckel === 'function' && pitBoxEinfahrtThrottleDeckel() < 1;
+        if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(boxAnfLc ? 0.58 : 0.28, (z.vx / E.vMax - 1) * (boxAnfLc ? 8 : 5)));
       }
       E.gas += Math.max(-h * LC_ECHT_GAS_AB, Math.min(h * LC_ECHT_GAS_AUF, g - E.gas));
       E.bremse += Math.max(-h * LC_ECHT_BREMS_AB, Math.min(h * LC_ECHT_BREMS_AUF, b - E.bremse));

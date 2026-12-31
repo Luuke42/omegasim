@@ -5668,7 +5668,8 @@
   // v1.6.25 (Issue #9) BESTELLT: "Schnell" heisst "Pacejka" - die Kennung 'schnell' bleibt (gespeicherte Wahl).
   // v1.8.210 BESTELLT: "Hide the RC DRIFT handling option and improve the RC [Drift] handling option."
   // RC DRIFT ist ausgeblendet; eine gespeicherte Wahl 'rcdrift' faehrt jetzt im verbesserten Drift-Modus.
-  // v2.1.24: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Simulation (librecorsa) ist neuer Standard.
+  // v2.1.24 / v2.1.54: Vier klare virtuelle Fahrstile ohne WIP-Ballast; Hybrid-Echt (schnell) ist Standard
+  // (echtes Fahren ist bereits auf Sport), Simulation (librecorsa) bleibt unveraendert waehlbar.
   // Altes 'gt3' (sowie entferntes 'gran'/'acc') landet sauber in 'librecorsa'; 'rcdrift' landet in 'drift'.
   const VF_HANDLING_MODI = [{ id: 'librecorsa', name: 'Simulation' }, { id: 'schnell', name: 'Hybrid-Echt' },
                             { id: 'rallye', name: 'Rallye' }, { id: 'drift', name: 'Drift' }];
@@ -5718,9 +5719,9 @@
       let v = null;
       try { v = localStorage.getItem(VF_HANDLING_STORE); } catch (e) { /* privat */ }
       if (VF_HANDLING_ENTFERNT[v]) v = VF_HANDLING_ENTFERNT[v];
-      vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'librecorsa';
+      vfHandlingCache = VF_HANDLING_MODI.some((m) => m.id === v) ? v : 'schnell';
     }
-    return vfHandlingErlaubt(vfHandlingCache) ? vfHandlingCache : 'librecorsa';
+    return vfHandlingErlaubt(vfHandlingCache) ? vfHandlingCache : 'schnell';
   }
   function vfHandlingSetzen(id) {
     try { localStorage.setItem(VF_HANDLING_STORE, id); } catch (e) { /* privat */ }
@@ -5729,7 +5730,7 @@
   function vfHandlingName(id) {
     const eff = VF_HANDLING_ENTFERNT[id] || id;
     const m = VF_HANDLING_MODI.find((x) => x.id === eff);
-    return m ? t(m.name) : t('Simulation');
+    return m ? t(m.name) : t('Hybrid-Echt');
   }
   // v1.6.25 (Issue #9): Pacejka soll Rundenzeiten wie mit dem echten Auto ergeben. Der Tempofaktor ist die eine
   // Abgleichzahl dafuer (bis 1.6.24 fest 1,15 fuer "Schnell"); abgeglichen wird sie mit Rundenzeiten je Strecke, echt

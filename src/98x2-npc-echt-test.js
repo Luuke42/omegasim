@@ -468,16 +468,16 @@
       if (ids('countach89', 'hockenheim') !== 'librecorsa,schnell,drift') f.push('Countach auf Hockenheim: ' + ids('countach89', 'hockenheim'));
       if (ids('rally_quattro', 'gravelpark') !== 'librecorsa,schnell,rallye') f.push('Gravel Park: ' + ids('rally_quattro', 'gravelpark'));
       if (ids('rally_quattro', 'rallye') !== 'rallye') f.push('Infinite Rallye: ' + ids('rally_quattro', 'rallye'));
-      // Gespeicherte Wahl 'drift' faellt bei GT3 sauber auf 'librecorsa' zurueck, gilt aber sofort wieder bei Sportwagen
+      // Gespeicherte Wahl 'drift' faellt bei GT3 sauber auf 'schnell' (Hybrid-Echt, Standard ab v2.1.54) zurueck, gilt aber sofort wieder bei Sportwagen
       setz(VF_STRECKE_STORE, '');
       setz(VF_AUTO_STORE, 'gtr_r34'); vfHandlingSetzen('drift');
       if (vfHandling() !== 'drift') f.push('Sportwagen + drift -> ' + vfHandling());
       setz(VF_AUTO_STORE, 'p992gt3r'); vfHandlingCache = null;
-      if (vfHandling() !== 'librecorsa') f.push('GT3 + gespeichertes drift fiel nicht auf librecorsa: ' + vfHandling());
+      if (vfHandling() !== 'schnell') f.push('GT3 + gespeichertes drift fiel nicht auf schnell: ' + vfHandling());
       setz(VF_STRECKE_STORE, 'gravelpark'); vfHandlingSetzen('rallye');
       if (vfHandling() !== 'rallye') f.push('Gravel Park + rallye -> ' + vfHandling());
       setz(VF_STRECKE_STORE, 'hockenheim'); vfHandlingCache = null;
-      if (vfHandling() !== 'librecorsa') f.push('Hockenheim + gespeichertes rallye fiel nicht auf librecorsa: ' + vfHandling());
+      if (vfHandling() !== 'schnell') f.push('Hockenheim + gespeichertes rallye fiel nicht auf schnell: ' + vfHandling());
       mass.push('GT3=' + ids('p992gt3r', '') + ', Supercar=' + ids('gtr_r34', '') + ', Gravel=' + ids('rally_quattro', 'gravelpark') + ', Rallye=' + ids('rally_quattro', 'rallye'));
     } finally {
       VF.aktiv = merkAkt;
@@ -485,6 +485,39 @@
       vfHandlingCache = null;
     }
     return { ok: !f.length, mass: (f.length ? f.join(' | ') + ' || ' : '') + mass.join('; ') };
+  });
+
+  // ---- VIRTUELL v2.1.54: STANDARD-HANDLING HYBRID-ECHT (SCHNELL) STATT SIMULATION ----
+  stAdd('Virtuell v2.1.54: Standard-Handling ist Hybrid-Echt (schnell) statt Simulation, echtes Fahren bleibt Sport', () => {
+    const f = [], mass = [];
+    const lies = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const setz = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* egal */ } };
+    const merkH = lies(VF_HANDLING_STORE), merkA = lies(VF_AUTO_STORE), merkS = lies(VF_STRECKE_STORE), merkAkt = VF.aktiv;
+    try {
+      VF.aktiv = false;
+      setz(VF_AUTO_STORE, 'p992gt3r');
+      setz(VF_STRECKE_STORE, '');
+      setz(VF_HANDLING_STORE, null);
+      vfHandlingCache = null;
+      if (vfHandling() !== 'schnell') f.push('Ohne Wahl nicht schnell: ' + vfHandling());
+      if (vfHandlingName('schnell') !== t('Hybrid-Echt')) f.push('Name geaendert: ' + vfHandlingName('schnell'));
+      if (vfHandlingName('unbekannt') !== t('Hybrid-Echt')) f.push('Fallback-Name nicht Hybrid-Echt: ' + vfHandlingName('unbekannt'));
+      // Simulation bleibt direkt waehlbar, altes gt3 mappt weiter auf librecorsa
+      vfHandlingSetzen('librecorsa');
+      if (vfHandling() !== 'librecorsa') f.push('Simulation nicht waehlbar: ' + vfHandling());
+      vfHandlingSetzen('gt3');
+      if (vfHandling() !== 'librecorsa') f.push('Alt-gt3 nicht librecorsa: ' + vfHandling());
+      // Echtes Fahren: Standard bleibt Sport (pacejka)
+      const pm = $('phys-mode');
+      const selOpt = pm && [...pm.options].find((o) => o.defaultSelected);
+      if (!selOpt || selOpt.value !== 'pacejka') f.push('Echt-Default nicht pacejka/Sport: ' + (selOpt && selOpt.value));
+      mass.push('Virtuell Default=schnell (' + vfHandlingName('schnell') + '), Simulation waehlbar, Echt Default=Sport');
+    } finally {
+      VF.aktiv = merkAkt;
+      setz(VF_HANDLING_STORE, merkH); setz(VF_AUTO_STORE, merkA); setz(VF_STRECKE_STORE, merkS);
+      vfHandlingCache = null;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
 
   // ---- TON v2.1.39: NATUERLICHES ANFAHREN OHNE HOHES DREHZAHL-PLATEAU ----

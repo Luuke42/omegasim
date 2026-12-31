@@ -104,7 +104,7 @@
     if (!(r0 < 0.4 && r1 > r0 + 0.2 && r1 < 0.9 && r2 === 1)) f.push('Rampe ' + [r0, r1, r2].map((x) => x.toFixed(2)).join('/')); mass.push('Rampe ' + r0.toFixed(2) + ' > ' + r1.toFixed(2) + ' > 1');
     // 6. Lenkung mit Fahrhilfe: mit Boxenwunsch hinein, ohne vorbei, im Stand und hinaus gerade.
     const L = (hilfe, lage, kachel, teil, st, mehr) => { boxLeeren(z, lage); Object.assign(B, { drin: false, buchtSeit: 0, erledigt: false }, mehr); z.car.fahrhilfe = hilfe; z.car.tileCode = kachel; z.car.ghost.tileIndex = teil; z.steer = st; if (kachel === 0x0e || kachel === 0x0f) B.drin = true; if (kachel === 0x0f && !B.buchtSeit) B.buchtSeit = u.T; return boxMitlenkLenkVon(z, st); };
-    for (const [soll, ...a] of [[0.1, 'aus', 'angefordert', 0x0e, 3, 0.1], [1, 'voll', 'angefordert', 0x02, 2, 0], [0, 'voll', 'angefordert', 0x02, 5, 0], [1, 'voll', 'angefordert', 0x0e, 3, 0], [1, 'voll', 'angefordert', 0x0f, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0, { buchtSeit: 1 }], [0, 'voll', 'service', 0x0f, 3, 0.8],
+    for (const [soll, ...a] of [[0.1, 'aus', 'angefordert', 0x0e, 3, 0.1], [1, 'voll', 'angefordert', 0x02, 2, 0], [0, 'voll', 'angefordert', 0x02, 5, 0], [1, 'voll', 'angefordert', 0x0e, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0], [0, 'voll', 'angefordert', 0x0f, 3, 0, { buchtSeit: 1 }], [0, 'voll', 'service', 0x0f, 3, 0.8],
       [-0.2, 'voll', 'aus', 0x0e, 3, 0], [-0.2, 'voll', 'aus', 0x0e, 3, 0.6], [0, 'voll', 'aus', 0x0f, 3, 0.6, { erledigt: true }], [1, 'quer', 'angefordert', 0x0e, 3, 0.3], [0.1, 'quer', 'angefordert', 0x0e, 3, 0.1], [0, 'quer', 'service', 0x0f, 3, 0.7], [-0.5, 'quer', 'service', 0x0f, 3, -0.5], [-0.2, 'quer', 'aus', 0x0e, 3, 0.4], [-0.5, 'quer', 'aus', 0x0e, 3, -0.5]]) {
       const ist = L(...a); if (Math.abs(ist - soll) > 1e-9) f.push('Lenkung ' + a.slice(0, 5).join('/') + ': ' + ist + ' statt ' + soll);
     }
@@ -368,5 +368,48 @@
     } finally {
       if (el && altChk !== null) el.checked = altChk;
     }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  }));
+
+  stAdd('Boxenstopp v2.1.54: Selbstfahrend (voll) trifft schon 1. Pit-Schiene (<100 km/h auch bei Gasfaktor 1,8) & NPC haelt sofort auf 0x0F ohne Weiterfahren', () => boxUmgebung((u) => {
+    const f = [], mass = [];
+    // Zwei Pit-Schienen direkt hintereinander: Index 3 (1. Pit-Schiene) und Index 4 (2. Pit-Schiene).
+    const T2 = currentTrackTiles.slice(); T2.splice(4, 0, { type: TILE_TYPE.PIT }); currentTrackTiles = T2;
+    fahrhilfeModus = 'voll'; pitTrigger = 'boxengasse';
+    // 1) Selbstfahrend (voll) mit Pit-Limiter: schon 3 Teile vor 1. Pit-Schiene (+1,0), Deckel <= 0,31 (< 100 km/h),
+    //    schnelles Herunterbremsen von Vollgas (in ~0,5 s < 100 km/h) und auf 0x0F sofort servicing + Gas 0 + Lenkung 0!
+    playerCar.ghost.tileIndex = 0; playerCar.tileCode = 0x01;
+    setPitState('limited');
+    if (boxLeitung[1] && boxLeitung[1].ziel !== 3) f.push('Ziel nicht 1. Pit-Schiene (3): ' + boxLeitung[1].ziel);
+    if (pitBoxMitlenkLenk(0) !== 1) f.push('voll 3 Teile vor 1. Pit-Schiene nicht +1,0: ' + pitBoxMitlenkLenk(0));
+    playerCar.ghost.tileIndex = 2; playerCar.tileCode = 0x04;
+    if (pitBoxMitlenkLenk(0) !== 1) f.push('voll 1 Teil vor 1. Pit-Schiene nicht +1,0: ' + pitBoxMitlenkLenk(0));
+    const einD = pitBoxEinfahrtThrottleDeckel();
+    if (!(einD > 0.25 && einD <= 0.32)) f.push('BLE-Einfahrtdeckel nicht unter 100 km/h: ' + einD);
+    // Auch mit hohem Tempo (Vollgas 3,8) bremst der Pit-Limiter fuer die Boxengasse binnen 0,6 s unter 100 km/h ab!
+    physEngine.state.speedKmh = 3.8; physEngine.state.driveMode = 'forward'; physEngine.state.currentGear = 4;
+    for (let i = 0; i < 14; i++) physEngine.update({ throttle: 1, brake: 0, steering: 0 }, 0.045);
+    const kmhNach = physEngine.state.speedKmh * TACHO_SCALE;
+    if (!(kmhNach < 96)) f.push('voll nach 0,63 s Pit-Limiter noch zu schnell: ' + kmhNach.toFixed(1) + ' km/h');
+    // Sofortige Reaktion auf Roh-0x0E (ohne 90-ms-Entprellverzug) und sofortiger Stopp auf 0x0F (0 ms Nachschub-Gas)!
+    playerCar.ghost.tileIndex = 3; playerCar.tileCode = CODE_BOX_EIN;
+    if (pitBoxMitlenkLenk(0) !== 1) f.push('voll auf Roh-0x0E nicht +1,0');
+    playerCar.tileCode = CODE_BOX_BUCHT;
+    if (pitBoxMitlenkLenk(0) !== 0 || pitBoxEinfahrtThrottleDeckel() !== 0) f.push('voll auf Roh-0x0F nicht 0/0: ' + pitBoxMitlenkLenk(0) + '/' + pitBoxEinfahrtThrottleDeckel());
+    dashBoxCodePruefen(0x0f, 70); dashBoxCodePruefen(0x0f, 70);
+    throttleY = 1.0; pitLaneTick();
+    if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll auf 0x0F der 1. Pit-Schiene nicht sofort in servicing+Lock: ' + pitState + '/' + pitThrottleLock);
+    setPitState('off'); dashBoxZuruecksetzen();
+    // 2) NPC auf 0x0F: sofort stand (0 ms, PIT_BOX_BAY_ROLL === 0, PIT_BOX_BAY_SETTLE_MS === 0) ohne Nachschieben zum Ausgang!
+    if (PIT_BOX_BAY_ROLL !== 0 || PIT_BOX_BAY_SETTLE_MS !== 0) f.push('NPC 0x0F Nachschub noch aktiv: ' + PIT_BOX_BAY_ROLL + '/' + PIT_BOX_BAY_SETTLE_MS);
+    const npc = { device: { id: 'npc54' }, role: 'ghost', alias: 'N54', sim: false, tileCode: CODE_BOX_EIN, tileCount: 20, testSenke: [],
+      ghost: { running: true, tileIndex: 3, pit: { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 4000, at: u.T, boxGesehen: true, grund: 'sprit' } } };
+    garage.push(npc); pitPlatzBelegen(npc, 0);
+    npc.tileCode = CODE_BOX_BUCHT; npc.tileCount = 21;
+    pitTick(npc);
+    if (!npc.ghost.pit || npc.ghost.pit.phase !== 'stand') f.push('NPC auf 0x0F nicht sofort in stand: ' + (npc.ghost.pit && npc.ghost.pit.phase));
+    if (pitZiel(npc) !== 0 || pitQuer(npc) !== 0 || pitBremse(npc) !== 1) f.push('NPC im 0x0F-Stand nicht hart gestoppt: z=' + pitZiel(npc) + ' q=' + pitQuer(npc) + ' b=' + pitBremse(npc));
+    pitPlatzRaeumen(npc);
+    mass.push('voll(1.Pit:+1.0 ab 3 Teile, Deckel=' + einD + ', nach 0.63s=' + kmhNach.toFixed(0) + 'km/h, 0x0F sofort Lock); NPC(0x0F sofort stand/0/0)');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   }));

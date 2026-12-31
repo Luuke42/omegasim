@@ -1383,14 +1383,25 @@
   function cockpitGesteuerteAutosZahl() {
     return cockpitGarageListe().filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role))).length;
   }
+  // v2.1.55: Phantom-HID-Geraete unter Android/Windows (gpio-keys, Fingerabdruck, Headset,
+  // Eingabegeraete ohne echte Gamepad-Achsen/-Tasten) duerfen den Touch-Schirm nicht blockieren.
+  const KEIN_GAMEPAD_ID_RE = /gpio|fingerprint|\bfpc\d*|uinput-fpc|touchscreen|touchpad|stylus|\bs-?pen\b|headset|earphone|avrcp|volume|power\s*key|sensor|accel|gyro|keyboard|mouse|trackpad/i;
+  function istEchtesGamepad(p) {
+    if (!p || p.connected === false) return false;
+    const id = String(p.id || '');
+    if (id && KEIN_GAMEPAD_ID_RE.test(id)) return false;
+    const ax = p.axes ? p.axes.length : 0;
+    const bt = p.buttons ? p.buttons.length : 0;
+    if (p.mapping === 'standard') return ax >= 2 || bt >= 4;
+    return ax >= 2 && bt >= 4;
+  }
   function cockpitGamepadVerbunden() {
     try {
       if (!navigator.getGamepads) return false;
       const pads = navigator.getGamepads();
       if (!pads) return false;
       for (let i = 0; i < pads.length; i++) {
-        const p = pads[i];
-        if (p && p.connected !== false) return true;
+        if (istEchtesGamepad(pads[i])) return true;
       }
     } catch (e) { /* egal */ }
     return false;
@@ -1476,17 +1487,27 @@
     if (flagBtn && origFlag) flagBtn.classList.toggle('active', origFlag.classList.contains('active'));
   }
   function cockpitTouchSchirmMalen() {
-    cockpitTouchModusSetzen(cockpitTouchModus(), false);
+    // v2.1.55: s.malen() laeuft auch im 120-ms-Cockpit-Takt (70-race.js). Darf gehaltene
+    // Touch-Eingaben (Gas/Lenken) NICHT zuruecksetzen - Modus nur angleichen, wenn abweichend.
+    const sc = $('race-touchscreen');
+    const modus = cockpitTouchModus();
+    if (!sc || sc.dataset.rtModus !== modus) cockpitTouchModusSetzen(modus, false);
     cockpitTouchHudMalen(typeof physEngine !== 'undefined' ? physEngine.state : null);
   }
+  let cockpitTouchGiltMerk = null;
   function cockpitTouchSchirmAktualisieren() {
     const gilt = cockpitTouchSchirmGilt();
+    cockpitTouchGiltMerk = gilt;
     if (!gilt && cockpitScreenIst() && cockpitScreenIst().id === 'touch') {
       cockpitTouchResetFn();
       if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
       cockpitScreenZu('main', true);
     }
     cockpitPunkteMalen();
+  }
+  function cockpitTouchSchirmSync() {
+    const gilt = cockpitTouchSchirmGilt();
+    if (gilt !== cockpitTouchGiltMerk) cockpitTouchSchirmAktualisieren();
   }
 
   const COCKPIT_SCREENS = [
@@ -1519,6 +1540,7 @@
   // Der Standardschirm: im Zwei-Spieler-Modus zeigt er die Beide-Ansicht, sonst das normale
   // Cockpit (das ist per CSS an data-screen="main" gebunden und braucht kein malen).
   function cockpitMainMalen() {
+    cockpitTouchSchirmSync();
     const el = $('race-dash');
     if (!el) return;
     if (zweiSpielerAktiv()) {
@@ -1625,7 +1647,13 @@
       host.innerHTML = sichtbar.map(() => '<i></i>').join('');
     }
     for (let k = 0; k < host.children.length; k++) {
-      host.children[k].classList.toggle('an', sichtbar[k] === cockpitScreen);
+      const idx = sichtbar[k];
+      const dot = host.children[k];
+      dot.classList.toggle('an', idx === cockpitScreen);
+      if (COCKPIT_SCREENS[idx]) {
+        dot.dataset.screenId = COCKPIT_SCREENS[idx].id;
+        dot.title = t(COCKPIT_SCREENS[idx].name);
+      }
     }
   }
 
@@ -1655,6 +1683,17 @@
       if (jetzt < schirmKlickSperreBis) return;
       schirmKlickSperreBis = jetzt + 220;
       cockpitScreenStep(+1);
+    });
+  }
+  // v2.1.55: Direktes Antippen eines Punkts springt auf diesen Cockpit-Schirm.
+  if ($('race-screen-dots')) {
+    $('race-screen-dots').addEventListener('click', (e) => {
+      const jetzt = rennZeitJetzt();
+      if (jetzt < schirmKlickSperreBis) return;
+      schirmKlickSperreBis = jetzt + 220;
+      const dot = e.target && e.target.closest ? e.target.closest('i[data-screen-id]') : null;
+      if (dot && dot.dataset.screenId) cockpitScreenZu(dot.dataset.screenId);
+      else cockpitScreenStep(+1);
     });
   }
   cockpitPunkteMalen();
@@ -2410,6 +2449,7 @@
   }
   let cockpitScreenMerk = null;
   function cockpitScreenWiederherstellen() {
+    cockpitTouchSchirmAktualisieren();
     if (!cockpitScreenMerk) return;
     const id = cockpitScreenMerk;
     cockpitScreenMerk = null;
@@ -3200,7 +3240,8 @@
     }
     // v1.8.179: Live-Verbindungsanzeige im echten Cockpit (max. 1 Hz, ausserhalb von controlHeartbeat).
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
-    // v2.1.44: Mittiges HUD im Touch-Steuerungs-Schirm aktuell halten.
+    // v2.1.44 / v2.1.55: Touch-Schirm-Verfuegbarkeit live abgleichen & mittiges HUD aktuell halten.
+    cockpitTouchSchirmSync();
     cockpitTouchHudMalen(st);
   }
   const pitKachelCache = {};

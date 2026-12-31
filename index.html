@@ -6010,8 +6010,8 @@
   .race-corner button.schirm-pfeil svg { width: 15px; height: 15px; }
   /* Ein Punkt je Schirm, der aktive gefuellt. Aus der Schirmliste erzeugt und nicht fest
      im Markup: ein vierter Schirm soll nicht an zwei Orten nachgetragen werden muessen. */
-  .schirm-punkte { display: flex; align-items: center; gap: 3px; padding: 0 2px; }
-  .schirm-punkte i { width: 4px; height: 4px; border-radius: 50%;
+  .schirm-punkte { display: flex; align-items: center; gap: 5px; padding: 0 4px; cursor: pointer; }
+  .schirm-punkte i { width: 6px; height: 6px; border-radius: 50%;
     background: var(--ink-2); opacity: .35; }
   .schirm-punkte i.an { opacity: 1; }
 
@@ -6973,7 +6973,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.54</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.55</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8510,6 +8510,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>3. Cockpit-Seite (Touch-Steuerung f&uuml;r Spieler 1 echtes Auto) zuverl&auml;ssig sichtbar &amp; bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim &Ouml;ffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Ger&auml;te unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Ger&auml;te ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Au&szlig;erdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.</li>
         <li>Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt &amp; echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardm&auml;&szlig;ig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgef&uuml;hle und gespeicherten Nutzerwahlen bleiben unver&auml;ndert). Beim echten Boxenstopp im Selbstfahrend-Modus (&bdquo;Voll&ldquo;) und Mitlenken wird das tats&auml;chliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich z&uuml;giger heruntergebremst, fr&uuml;her rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.</li>
         <li>Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips &amp; Waschbretter) &amp; optionaler Pit-Limiter-Querlage-Modus f&uuml;r echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen f&uuml;r volle Bremskraft, L2 bleibt zus&auml;tzlich aktiv, ohne Boxenmen&uuml;-Meldungen). Die Dual-Stick-Steuerung trennt Bike und K&ouml;rper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei gro&szlig;en Spr&uuml;ngen mit nat&uuml;rlicher Drehimpuls-Tr&auml;gheit statt Gummiband-R&uuml;ckschnapper), w&auml;hrend der Rechte Stick das seitliche Tilting/Flachlegen f&uuml;r MotoWhips und Scrubs sowie K&ouml;rper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) &uuml;bernimmt. Auf Waschbrettern (Whoops) h&auml;lt die richtige Technik aus Heck runter (Linker Stick runter) und K&ouml;rper hoch (Rechter Stick hoch) mit gleichm&auml;&szlig;igem Gas das Vorderrad leicht &uuml;ber den Wellenkuppen f&uuml;r maximales Tempo ohne Aufschaukeln. F&uuml;r echte Autos gibt es unter Optionen &gt; Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vor&uuml;bergehend in den Modus &bdquo;Auto lenkt, ich bestimme Querlage&ldquo; schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige R&uuml;ckkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).</li>
         <li>Automatisches R&uuml;ckw&auml;rtsfahren, Ultra-Grafik auf PC-iGPUs, runde Rennstrecken-Startampeln, 3D-gedruckte CH-Startampel &amp; MX Freestyle Compound auf Rennstrecken-Niveau: Bei aktiver Automatik schaltet das Fahrzeug nach 1 Sekunde Bremse im Stand automatisch in den R&uuml;ckw&auml;rtsgang (echtes und virtuelles Fahren, alle Modi, Fahrer und Eingabeger&auml;te; Gas bremst wieder ab und wechselt in den 1. Gang; abschaltbar unter Optionen &gt; Fahrgef&uuml;hl, Manuell unver&auml;ndert). Die Ultra-Grafik l&auml;uft nun auch auf Desktop-PCs mit integrierter Grafik (z. B. Intel UHD) fl&uuml;ssig und ohne WebGL-Fehler durch einen gestaffelten Ultra-Natur-Aufbau, HDR-Himmelskuppel-Cache, 5-Tap-TAA mit RCAS-Sch&auml;rfen und behobenen Lichtpuffer-VAO, w&auml;hrend dedizierte GPUs die volle Ultra-Pipeline behalten. Alle f&uuml;nf realen Rennstrecken (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring und Eifelschleife) zeigen wieder exakt kreisrunde FIA-Startampellichter ohne Seitenverh&auml;ltnis-Verzerrung, und die 3D-Startampel f&uuml;r gebaute Carrera-Hybrid-Strecken wurde komplett in Blender 5.3 Cycles neu gebaut im fotorealistischen 3D-Druck- und handbemalten Acryl-Look (FDM-Layerlinien, verschraubte Fachwerk-St&uuml;tzen mit M3-Schrauben, Klemmf&uuml;&szlig;e, Kabelkanal, handbemaltes Start/Finish-Schild und 5x2 leuchtende runde 28-Segment-LED-Linsen unter gebogenen Sonnenblenden). Der MX Freestyle Compound wurde komplett auf das Fotorealismus-Niveau der Rennstrecken gehoben (neue kachelbare Cycles-PBR-Texturen, einheitliche lineare Ultra-HDR-Beleuchtung mit Wolken-, Baum- und Kontaktschatten, 1.850 Foto-B&auml;ume auf H&uuml;geln, moosige 3D-Felsen und 15.500 windbewegte 3D-Wildgrasb&uuml;schel); auf der MX-Karte sind ausschlie&szlig;lich MX-Bikes w&auml;hlbar, freies Erkunden l&auml;uft komplett ohne automatisches Zur&uuml;cksetzen oder Br&uuml;ckenwand-Klammer, und die Motocross-Physik bietet jetzt volle MX-vs-ATV-Dual-Stick-MotoWhips, Rev-Tap, Pre-Load, Scrub, Clutch-Kick, Brake-Slide, 3-Zonen-Fahrwerk und 9-Segment-Fahrer-IK.</li>
@@ -23969,6 +23970,7 @@
     "Motion Blur": "Motion blur",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Color and lens preset in Ultra: Photo (ACC) neutral and true to life, Cinematic with rich contrast, warm highlights and stronger bloom/god rays, TV Onboard razor sharp like a live race broadcast.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Camera-shutter motion blur in Ultra driven by TAA velocity vectors: your own car stays tack-sharp while tarmac and surroundings streak smoothly at speed.",
+    "3. Cockpit-Seite (Touch-Steuerung für Spieler 1 echtes Auto) zuverlässig sichtbar & bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim Öffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Geräte unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Geräte ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Außerdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.": "3rd Cockpit page (Player 1 real-car touch controls) reliably visible & responsive: After connecting a real car as Player 1, changing roles, disconnecting, or opening the Cockpit, the screen dots at the top left now update immediately and stay synced even when Bluetooth controllers disconnect silently. Phantom HID devices on Android and Windows (e.g. gpio-keys, fingerprint sensors, headsets, or devices without gamepad axes/buttons) no longer hide the 3rd page. You can also tap the screen dots directly to jump to a screen, and the 120 ms Cockpit refresh no longer resets held touch throttle/steering inputs.",
     "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Virtual default handling switched to Hybrid-Real & real Carrera Hybrid pit stop improved: Fresh starts in virtual driving now default to Hybrid-Real instead of Simulation (real driving already defaults to Sport; all handling physics and saved user choices stay unchanged). In real-car pit stops with self-driving (\"Full\") and lane-assist modes, the actual BLE throttle byte under an active pit limiter is now strictly capped below 100 km/h (84 km/h) even after top-speed scale (e.g. 1.8 in Sport) and battery compensation, brakes down briskly, pulls right earlier (from 3 tiles ahead) and locks throttle immediately on 0x0F so entering already works reliably on the 1st pit rail. Real NPCs now cut throttle and steering to 0 immediately upon reading 0x0F instead of pushing forward for 260 ms, stopping cleanly at the first pit spot instead of creeping forward near the exit.",
     "Pit-Limiter wechselt in Querlage-Modus": "Pit limiter switches to lateral-position mode",
     "Nur für echte Autos auf der Bahn: Ist die Fahrhilfe auf „Aus“, wechselt ein aktiver Pit-Limiter vorübergehend in „Auto lenkt, ich bestimme Querlage“ (Spurhalte-Bytes aktiv, Stick wählt die Querlage). Beim Abschalten oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zurück. Ab Werk aus.": "Real cars on track only: When driving assist is set to \"Off\", an active pit limiter temporarily switches to \"Car steers, I control lateral position\" (lane-keep bytes active, stick chooses lateral position). Normal steering returns immediately when turned off or after leaving the pit lane. Off by default.",
@@ -27374,6 +27376,7 @@
     "Motion Blur": "Desenfoque de movimiento",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Estilo de color y lente en Ultra: Foto (ACC) neutro y realista, Cinematográfico con contraste intenso, luces cálidas y mayor bloom/rayos de sol, TV Onboard muy nítido como una retransmisión de carreras.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Desenfoque de movimiento en Ultra a partir de los vectores TAA: tu coche permanece totalmente nítido mientras el asfalto y el entorno se difuminan suavemente con la velocidad.",
+    "3. Cockpit-Seite (Touch-Steuerung für Spieler 1 echtes Auto) zuverlässig sichtbar & bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim Öffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Geräte unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Geräte ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Außerdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.": "3.ª pantalla del Cockpit (controles táctiles para coche real Jugador 1) siempre visible y estable: Tras conectar un coche real como Jugador 1, cambiar roles, desconectar o abrir el Cockpit, los puntos superiores izquierdos se actualizan de inmediato y se mantienen sincronizados incluso si un mando Bluetooth se desconecta en silencio. Los dispositivos HID fantasma en Android y Windows (como gpio-keys, lector de huellas, auriculares o dispositivos sin ejes/botones de mando) ya no ocultan la 3.ª página. También se puede tocar directamente cualquier punto para saltar a esa pantalla, y el refresco de 120 ms del Cockpit ya no suelta el gas ni la dirección mientras los mantienes pulsados.",
     "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Manejo virtual predeterminado cambiado a Hybrid-Real y mejoras en las paradas reales de Carrera Hybrid: Los nuevos inicios en conducción virtual usan ahora Hybrid-Real en lugar de Simulación (la conducción real ya viene en Sport; las físicas y preferencias guardadas no cambian). En las paradas reales en modo autónomo («Total») y asistencia lateral, el byte BLE de gas con limitador activo queda ahora estrictamente por debajo de 100 km/h (84 km/h) incluso tras el factor de gas (1,8 en Sport) y compensación de batería, frena más rápido, se pega antes a la derecha (3 tramos antes) y corta el gas al instante en 0x0F para entrar ya en el primer tramo de boxes. Los NPC reales cortan ahora gas y dirección a 0 de inmediato al detectar 0x0F en lugar de empujar 260 ms, deteniéndose limpiamente en el primer punto sin avanzar hasta casi la salida.",
     "Pit-Limiter wechselt in Querlage-Modus": "El limitador de boxes activa el modo de posición lateral",
     "Nur für echte Autos auf der Bahn: Ist die Fahrhilfe auf „Aus“, wechselt ein aktiver Pit-Limiter vorübergehend in „Auto lenkt, ich bestimme Querlage“ (Spurhalte-Bytes aktiv, Stick wählt die Querlage). Beim Abschalten oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zurück. Ab Werk aus.": "Solo para coches reales en pista: si la asistencia está en «Off», un limitador de boxes activo cambia temporalmente a «El coche dirige, yo controlo la posición lateral» (bytes de carril activos, el stick elige la posición lateral). La dirección normal vuelve de inmediato al apagarlo o al salir de boxes. Desactivado de fábrica.",
@@ -27812,6 +27815,9 @@
       // echte Vollbild ab (kein Tipp davor, iOS), gilt trotzdem das Vollbild-Layout.
       if (btn.dataset.tab === 'race' && !document.body.classList.contains('race-fs')
           && typeof enterRaceFullscreen === 'function') enterRaceFullscreen();
+      if (btn.dataset.tab === 'race' && typeof cockpitTouchSchirmAktualisieren === 'function') {
+        cockpitTouchSchirmAktualisieren();
+      }
       if (btn.dataset.tab === 'race' && typeof cockpitScreenWiederherstellen === 'function') {
         cockpitScreenWiederherstellen();
       }
@@ -34956,14 +34962,25 @@
   function cockpitGesteuerteAutosZahl() {
     return cockpitGarageListe().filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role))).length;
   }
+  // v2.1.55: Phantom-HID-Geraete unter Android/Windows (gpio-keys, Fingerabdruck, Headset,
+  // Eingabegeraete ohne echte Gamepad-Achsen/-Tasten) duerfen den Touch-Schirm nicht blockieren.
+  const KEIN_GAMEPAD_ID_RE = /gpio|fingerprint|\bfpc\d*|uinput-fpc|touchscreen|touchpad|stylus|\bs-?pen\b|headset|earphone|avrcp|volume|power\s*key|sensor|accel|gyro|keyboard|mouse|trackpad/i;
+  function istEchtesGamepad(p) {
+    if (!p || p.connected === false) return false;
+    const id = String(p.id || '');
+    if (id && KEIN_GAMEPAD_ID_RE.test(id)) return false;
+    const ax = p.axes ? p.axes.length : 0;
+    const bt = p.buttons ? p.buttons.length : 0;
+    if (p.mapping === 'standard') return ax >= 2 || bt >= 4;
+    return ax >= 2 && bt >= 4;
+  }
   function cockpitGamepadVerbunden() {
     try {
       if (!navigator.getGamepads) return false;
       const pads = navigator.getGamepads();
       if (!pads) return false;
       for (let i = 0; i < pads.length; i++) {
-        const p = pads[i];
-        if (p && p.connected !== false) return true;
+        if (istEchtesGamepad(pads[i])) return true;
       }
     } catch (e) { /* egal */ }
     return false;
@@ -35049,17 +35066,27 @@
     if (flagBtn && origFlag) flagBtn.classList.toggle('active', origFlag.classList.contains('active'));
   }
   function cockpitTouchSchirmMalen() {
-    cockpitTouchModusSetzen(cockpitTouchModus(), false);
+    // v2.1.55: s.malen() laeuft auch im 120-ms-Cockpit-Takt (70-race.js). Darf gehaltene
+    // Touch-Eingaben (Gas/Lenken) NICHT zuruecksetzen - Modus nur angleichen, wenn abweichend.
+    const sc = $('race-touchscreen');
+    const modus = cockpitTouchModus();
+    if (!sc || sc.dataset.rtModus !== modus) cockpitTouchModusSetzen(modus, false);
     cockpitTouchHudMalen(typeof physEngine !== 'undefined' ? physEngine.state : null);
   }
+  let cockpitTouchGiltMerk = null;
   function cockpitTouchSchirmAktualisieren() {
     const gilt = cockpitTouchSchirmGilt();
+    cockpitTouchGiltMerk = gilt;
     if (!gilt && cockpitScreenIst() && cockpitScreenIst().id === 'touch') {
       cockpitTouchResetFn();
       if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
       cockpitScreenZu('main', true);
     }
     cockpitPunkteMalen();
+  }
+  function cockpitTouchSchirmSync() {
+    const gilt = cockpitTouchSchirmGilt();
+    if (gilt !== cockpitTouchGiltMerk) cockpitTouchSchirmAktualisieren();
   }
 
   const COCKPIT_SCREENS = [
@@ -35092,6 +35119,7 @@
   // Der Standardschirm: im Zwei-Spieler-Modus zeigt er die Beide-Ansicht, sonst das normale
   // Cockpit (das ist per CSS an data-screen="main" gebunden und braucht kein malen).
   function cockpitMainMalen() {
+    cockpitTouchSchirmSync();
     const el = $('race-dash');
     if (!el) return;
     if (zweiSpielerAktiv()) {
@@ -35198,7 +35226,13 @@
       host.innerHTML = sichtbar.map(() => '<i></i>').join('');
     }
     for (let k = 0; k < host.children.length; k++) {
-      host.children[k].classList.toggle('an', sichtbar[k] === cockpitScreen);
+      const idx = sichtbar[k];
+      const dot = host.children[k];
+      dot.classList.toggle('an', idx === cockpitScreen);
+      if (COCKPIT_SCREENS[idx]) {
+        dot.dataset.screenId = COCKPIT_SCREENS[idx].id;
+        dot.title = t(COCKPIT_SCREENS[idx].name);
+      }
     }
   }
 
@@ -35228,6 +35262,17 @@
       if (jetzt < schirmKlickSperreBis) return;
       schirmKlickSperreBis = jetzt + 220;
       cockpitScreenStep(+1);
+    });
+  }
+  // v2.1.55: Direktes Antippen eines Punkts springt auf diesen Cockpit-Schirm.
+  if ($('race-screen-dots')) {
+    $('race-screen-dots').addEventListener('click', (e) => {
+      const jetzt = rennZeitJetzt();
+      if (jetzt < schirmKlickSperreBis) return;
+      schirmKlickSperreBis = jetzt + 220;
+      const dot = e.target && e.target.closest ? e.target.closest('i[data-screen-id]') : null;
+      if (dot && dot.dataset.screenId) cockpitScreenZu(dot.dataset.screenId);
+      else cockpitScreenStep(+1);
     });
   }
   cockpitPunkteMalen();
@@ -35983,6 +36028,7 @@
   }
   let cockpitScreenMerk = null;
   function cockpitScreenWiederherstellen() {
+    cockpitTouchSchirmAktualisieren();
     if (!cockpitScreenMerk) return;
     const id = cockpitScreenMerk;
     cockpitScreenMerk = null;
@@ -36773,7 +36819,8 @@
     }
     // v1.8.179: Live-Verbindungsanzeige im echten Cockpit (max. 1 Hz, ausserhalb von controlHeartbeat).
     if (typeof imHudBadgeUpdate === 'function') imHudBadgeUpdate();
-    // v2.1.44: Mittiges HUD im Touch-Steuerungs-Schirm aktuell halten.
+    // v2.1.44 / v2.1.55: Touch-Schirm-Verfuegbarkeit live abgleichen & mittiges HUD aktuell halten.
+    cockpitTouchSchirmSync();
     cockpitTouchHudMalen(st);
   }
   const pitKachelCache = {};
@@ -112747,6 +112794,7 @@
 
   // Beide Schirme auf einem eigenen Takt, aus dem oben genannten Grund.
   setInterval(() => {
+    if (typeof cockpitTouchSchirmSync === 'function') cockpitTouchSchirmSync();
     if (typeof cockpitScreenIst !== 'function') return;
     const s = cockpitScreenIst();
     // Der Beide-Schirm malt im Sendetakt (cockpitNachSenden), solange gesendet wird.
@@ -132202,6 +132250,8 @@
     log(`${garageLabel(car)}: Rolle ${name}`, 'info');
     // Latenz (WIP): die Funkprioritaet folgt der Rolle - entprellt und nur, solange nichts faehrt.
     if (typeof funkPrioRolleGeaendert === 'function') funkPrioRolleGeaendert();
+    // v2.1.55: Touch-Cockpit-Schirm (3. Seite) sofort nach Rollenwechsel aktualisieren.
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
   }
 
   // ---- Karten der Garage: Rollen, aufgeklappte Zeile, Fotos -------------------------
@@ -133873,6 +133923,8 @@
     // Verbinden desselben Geraets doppelt.
     if (car.trennHandler) { try { car.device.removeEventListener('gattserverdisconnected', car.trennHandler); } catch (e) { /* egal */ } }
     renderGarage();
+    // v2.1.55: Touch-Cockpit-Schirm (3. Seite) nach dem Trennen sofort aktualisieren.
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
   }
 
   async function disconnectCar(car) {
@@ -213846,7 +213898,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       garage.push(real1, real2); playerCar = real1; playerCar2 = real2;
       if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei 2 gesteuerten Autos');
       garage.length = 0; garage.push(real1, ghost1); playerCar = real1; playerCar2 = null;
-      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      setPads([{ id: 'fake-pad', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array(12).fill({ pressed: false, value: 0 }) }]);
       if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv trotz Gamepad');
       setPads([]);
       if (!cockpitTouchSchirmGilt()) f.push('Touch-Schirm fehlt bei 1 Spieler-1-Auto + NPC + 0 Gamepads');
@@ -213900,7 +213952,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (steerX !== 0 || throttleY !== 0) f.push('Cockpit-Regler lassen nicht los');
 
       // Gamepad anstecken -> automatisch weg vom touch-Schirm zurueck auf main
-      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      setPads([{ id: 'fake-pad', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array(12).fill({ pressed: false, value: 0 }) }]);
       cockpitTouchSchirmAktualisieren();
       if (cockpitScreenIst().id !== 'main') f.push('Nach Gamepad-Verbindung noch auf ' + cockpitScreenIst().id);
     } finally {
@@ -214772,6 +214824,105 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
       if (altMxA === null) localStorage.removeItem(VF_MX_AUTO_STORE); else localStorage.setItem(VF_MX_AUTO_STORE, altMxA);
       vfLsUngueltig(VF_AUTO_STORE); vfLsUngueltig(VF_MX_AUTO_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.55: 3. Cockpit-Seite (Touch-Steuerung) sofort nach setCarRole, Phantom-HID-Filter & 120-ms-Hold-Fix =====
+  stAdd('v2.1.55: 3. Cockpit-Seite nach setCarRole, Phantom-HID-Filter, Punkt-Klick & 120ms-Hold', () => {
+    const f = [], mass = [];
+    const merkGarage = garage.slice();
+    const merkP1 = playerCar, merkP2 = playerCar2;
+    const merkScreen = cockpitScreenIst() ? cockpitScreenIst().id : 'main';
+    const merkPads = navigator.getGamepads;
+    const merkTab = (document.querySelector('.tab-panel.active') || {}).id || '';
+    let padsFake = [];
+    const setPads = (l) => { padsFake = l; };
+    try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => padsFake }); } catch (e) { /* egal */ }
+    try {
+      // 1. Echte Verbindungsfolge nachbilden: car startet als role='none', carAssign() laeuft VOR setCarRole(car, 'player').
+      garage.length = 0; playerCar = null; playerCar2 = null;
+      setPads([]);
+      cockpitTouchSchirmAktualisieren();
+      const punkteOhne = document.querySelectorAll('#race-screen-dots i').length;
+      const realCar = {
+        device: { id: 'real-v2155-1', name: 'HYBRID-Test', removeEventListener() {} },
+        role: 'none', alias: 'P1', rx: null, testSenke: [], race: { laps: [] },
+      };
+      garage.push(realCar);
+      carAssign(realCar);
+      setCarRole(realCar, 'player');
+      // Ohne manuellen Aufruf von cockpitTouchSchirmAktualisieren muessen jetzt sofort 3 Punkte da sein!
+      const punkteMit = document.querySelectorAll('#race-screen-dots i').length;
+      const touchDot = document.querySelector('#race-screen-dots i[data-screen-id="touch"]');
+      if (punkteMit !== punkteOhne + 1 || !touchDot) {
+        f.push('setCarRole aktualisiert Schirm-Punkte nicht sofort: vorher=' + punkteOhne + ' nachher=' + punkteMit);
+      }
+      mass.push('Punkte ' + punkteOhne + '->' + punkteMit);
+
+      // 2. Phantom-HID-Geraete (Android/Windows) duerfen Touch-Schirm NICHT sperren.
+      const phantome = [
+        { id: 'gpio-keys', mapping: '', connected: true, axes: [0, 0], buttons: Array(6).fill({ pressed: false, value: 0 }) },
+        { id: 'uinput-fpc', mapping: '', connected: true, axes: [0, 0], buttons: Array(8).fill({ pressed: false, value: 0 }) },
+        { id: 'Samsung S-Pen Stylus', mapping: 'standard', connected: true, axes: [0, 0], buttons: Array(6).fill({ pressed: false, value: 0 }) },
+        { id: 'Virtual HID Stub', mapping: '', connected: true, axes: [0, 0], buttons: [] },
+        { id: 'Bluetooth Headset AVRCP', mapping: '', connected: true, axes: [0, 0], buttons: Array(8).fill({ pressed: false, value: 0 }) },
+      ];
+      setPads(phantome);
+      if (cockpitGamepadVerbunden() || !cockpitTouchSchirmGilt()) {
+        f.push('Phantom-HID blockiert Touch-Schirm');
+      }
+      // Echtes Gamepad (Standard ODER Roh-Gamepad mit >=2 Achsen & >=4 Tasten) blockiert korrekt.
+      setPads([{ id: 'Xbox Wireless Controller (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array(17).fill({ pressed: false, value: 0 }) }]);
+      if (!cockpitGamepadVerbunden() || cockpitTouchSchirmGilt()) {
+        f.push('Echtes Standard-Gamepad nicht erkannt');
+      }
+      setPads([{ id: 'Generic USB Gamepad', mapping: '', connected: true, axes: [0, 0, 0, 0], buttons: Array(10).fill({ pressed: false, value: 0 }) }]);
+      if (!cockpitGamepadVerbunden() || cockpitTouchSchirmGilt()) {
+        f.push('Echtes Roh-Gamepad nicht erkannt');
+      }
+      setPads([]);
+      cockpitTouchSchirmSync();
+      mass.push('Phantom-HID ignoriert, echtes Pad erkannt');
+
+      // 3. Direkter Klick auf den 3. Punkt springt auf 'touch' + 120-ms-Malen loescht gehaltenen Touch NICHT!
+      if (typeof showTab === 'function') showTab('race');
+      cockpitScreenZu('main', true);
+      schirmKlickSperreBis = 0;
+      const dotTouch = document.querySelector('#race-screen-dots i[data-screen-id="touch"]');
+      if (dotTouch) dotTouch.click();
+      if (cockpitScreenIst().id !== 'touch') f.push('Klick auf Touch-Punkt wechselt nicht auf touch: ' + cockpitScreenIst().id);
+      cockpitTouchModusSetzen('tasten', false);
+      const rtG = document.querySelector('#race-touchscreen [data-rt-taste="gas"]');
+      const rtR = document.querySelector('#race-touchscreen [data-rt-taste="rechts"]');
+      if (rtG && rtR) {
+        rtG.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 41, bubbles: true }));
+        rtR.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 42, bubbles: true }));
+        // Simuliere den 120-ms-Cockpit-Takt waehrend Gas & Rechts gehalten werden!
+        cockpitTouchSchirmMalen();
+        if (!(throttleY > 0.9 && steerX > 0.9)) {
+          f.push('120-ms-Cockpit-Takt hat gehaltenen Touch geloescht: steer=' + steerX + ' thr=' + throttleY);
+        }
+        rtG.dispatchEvent(new PointerEvent('pointerup', { pointerId: 41, bubbles: true }));
+        rtR.dispatchEvent(new PointerEvent('pointerup', { pointerId: 42, bubbles: true }));
+      }
+      mass.push('Punkt-Klick & 120ms-Hold stabil');
+
+      // 4. removeCar entfernt 3. Punkt sofort und kehrt auf main zurueck.
+      removeCar(realCar);
+      if (cockpitScreenIst().id !== 'main') f.push('removeCar verlaesst touch-Schirm nicht: ' + cockpitScreenIst().id);
+      if (document.querySelectorAll('#race-screen-dots i').length !== punkteOhne) {
+        f.push('removeCar entfernt 3. Punkt nicht');
+      }
+      mass.push('removeCar ok');
+    } finally {
+      try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: merkPads }); } catch (e) { /* egal */ }
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      playerCar = merkP1; playerCar2 = merkP2;
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+      cockpitTouchSchirmAktualisieren();
+      cockpitScreenZu(merkScreen, true);
+      if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

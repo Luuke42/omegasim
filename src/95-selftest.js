@@ -56649,7 +56649,7 @@
       garage.push(real1, real2); playerCar = real1; playerCar2 = real2;
       if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv bei 2 gesteuerten Autos');
       garage.length = 0; garage.push(real1, ghost1); playerCar = real1; playerCar2 = null;
-      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      setPads([{ id: 'fake-pad', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array(12).fill({ pressed: false, value: 0 }) }]);
       if (cockpitTouchSchirmGilt()) f.push('Touch-Schirm aktiv trotz Gamepad');
       setPads([]);
       if (!cockpitTouchSchirmGilt()) f.push('Touch-Schirm fehlt bei 1 Spieler-1-Auto + NPC + 0 Gamepads');
@@ -56703,7 +56703,7 @@
       if (steerX !== 0 || throttleY !== 0) f.push('Cockpit-Regler lassen nicht los');
 
       // Gamepad anstecken -> automatisch weg vom touch-Schirm zurueck auf main
-      setPads([{ id: 'fake-pad', connected: true, axes: [0, 0, 0, 0], buttons: [] }]);
+      setPads([{ id: 'fake-pad', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array(12).fill({ pressed: false, value: 0 }) }]);
       cockpitTouchSchirmAktualisieren();
       if (cockpitScreenIst().id !== 'main') f.push('Nach Gamepad-Verbindung noch auf ' + cockpitScreenIst().id);
     } finally {
@@ -57575,6 +57575,105 @@
       if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
       if (altMxA === null) localStorage.removeItem(VF_MX_AUTO_STORE); else localStorage.setItem(VF_MX_AUTO_STORE, altMxA);
       vfLsUngueltig(VF_AUTO_STORE); vfLsUngueltig(VF_MX_AUTO_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.55: 3. Cockpit-Seite (Touch-Steuerung) sofort nach setCarRole, Phantom-HID-Filter & 120-ms-Hold-Fix =====
+  stAdd('v2.1.55: 3. Cockpit-Seite nach setCarRole, Phantom-HID-Filter, Punkt-Klick & 120ms-Hold', () => {
+    const f = [], mass = [];
+    const merkGarage = garage.slice();
+    const merkP1 = playerCar, merkP2 = playerCar2;
+    const merkScreen = cockpitScreenIst() ? cockpitScreenIst().id : 'main';
+    const merkPads = navigator.getGamepads;
+    const merkTab = (document.querySelector('.tab-panel.active') || {}).id || '';
+    let padsFake = [];
+    const setPads = (l) => { padsFake = l; };
+    try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => padsFake }); } catch (e) { /* egal */ }
+    try {
+      // 1. Echte Verbindungsfolge nachbilden: car startet als role='none', carAssign() laeuft VOR setCarRole(car, 'player').
+      garage.length = 0; playerCar = null; playerCar2 = null;
+      setPads([]);
+      cockpitTouchSchirmAktualisieren();
+      const punkteOhne = document.querySelectorAll('#race-screen-dots i').length;
+      const realCar = {
+        device: { id: 'real-v2155-1', name: 'HYBRID-Test', removeEventListener() {} },
+        role: 'none', alias: 'P1', rx: null, testSenke: [], race: { laps: [] },
+      };
+      garage.push(realCar);
+      carAssign(realCar);
+      setCarRole(realCar, 'player');
+      // Ohne manuellen Aufruf von cockpitTouchSchirmAktualisieren muessen jetzt sofort 3 Punkte da sein!
+      const punkteMit = document.querySelectorAll('#race-screen-dots i').length;
+      const touchDot = document.querySelector('#race-screen-dots i[data-screen-id="touch"]');
+      if (punkteMit !== punkteOhne + 1 || !touchDot) {
+        f.push('setCarRole aktualisiert Schirm-Punkte nicht sofort: vorher=' + punkteOhne + ' nachher=' + punkteMit);
+      }
+      mass.push('Punkte ' + punkteOhne + '->' + punkteMit);
+
+      // 2. Phantom-HID-Geraete (Android/Windows) duerfen Touch-Schirm NICHT sperren.
+      const phantome = [
+        { id: 'gpio-keys', mapping: '', connected: true, axes: [0, 0], buttons: Array(6).fill({ pressed: false, value: 0 }) },
+        { id: 'uinput-fpc', mapping: '', connected: true, axes: [0, 0], buttons: Array(8).fill({ pressed: false, value: 0 }) },
+        { id: 'Samsung S-Pen Stylus', mapping: 'standard', connected: true, axes: [0, 0], buttons: Array(6).fill({ pressed: false, value: 0 }) },
+        { id: 'Virtual HID Stub', mapping: '', connected: true, axes: [0, 0], buttons: [] },
+        { id: 'Bluetooth Headset AVRCP', mapping: '', connected: true, axes: [0, 0], buttons: Array(8).fill({ pressed: false, value: 0 }) },
+      ];
+      setPads(phantome);
+      if (cockpitGamepadVerbunden() || !cockpitTouchSchirmGilt()) {
+        f.push('Phantom-HID blockiert Touch-Schirm');
+      }
+      // Echtes Gamepad (Standard ODER Roh-Gamepad mit >=2 Achsen & >=4 Tasten) blockiert korrekt.
+      setPads([{ id: 'Xbox Wireless Controller (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array(17).fill({ pressed: false, value: 0 }) }]);
+      if (!cockpitGamepadVerbunden() || cockpitTouchSchirmGilt()) {
+        f.push('Echtes Standard-Gamepad nicht erkannt');
+      }
+      setPads([{ id: 'Generic USB Gamepad', mapping: '', connected: true, axes: [0, 0, 0, 0], buttons: Array(10).fill({ pressed: false, value: 0 }) }]);
+      if (!cockpitGamepadVerbunden() || cockpitTouchSchirmGilt()) {
+        f.push('Echtes Roh-Gamepad nicht erkannt');
+      }
+      setPads([]);
+      cockpitTouchSchirmSync();
+      mass.push('Phantom-HID ignoriert, echtes Pad erkannt');
+
+      // 3. Direkter Klick auf den 3. Punkt springt auf 'touch' + 120-ms-Malen loescht gehaltenen Touch NICHT!
+      if (typeof showTab === 'function') showTab('race');
+      cockpitScreenZu('main', true);
+      schirmKlickSperreBis = 0;
+      const dotTouch = document.querySelector('#race-screen-dots i[data-screen-id="touch"]');
+      if (dotTouch) dotTouch.click();
+      if (cockpitScreenIst().id !== 'touch') f.push('Klick auf Touch-Punkt wechselt nicht auf touch: ' + cockpitScreenIst().id);
+      cockpitTouchModusSetzen('tasten', false);
+      const rtG = document.querySelector('#race-touchscreen [data-rt-taste="gas"]');
+      const rtR = document.querySelector('#race-touchscreen [data-rt-taste="rechts"]');
+      if (rtG && rtR) {
+        rtG.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 41, bubbles: true }));
+        rtR.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 42, bubbles: true }));
+        // Simuliere den 120-ms-Cockpit-Takt waehrend Gas & Rechts gehalten werden!
+        cockpitTouchSchirmMalen();
+        if (!(throttleY > 0.9 && steerX > 0.9)) {
+          f.push('120-ms-Cockpit-Takt hat gehaltenen Touch geloescht: steer=' + steerX + ' thr=' + throttleY);
+        }
+        rtG.dispatchEvent(new PointerEvent('pointerup', { pointerId: 41, bubbles: true }));
+        rtR.dispatchEvent(new PointerEvent('pointerup', { pointerId: 42, bubbles: true }));
+      }
+      mass.push('Punkt-Klick & 120ms-Hold stabil');
+
+      // 4. removeCar entfernt 3. Punkt sofort und kehrt auf main zurueck.
+      removeCar(realCar);
+      if (cockpitScreenIst().id !== 'main') f.push('removeCar verlaesst touch-Schirm nicht: ' + cockpitScreenIst().id);
+      if (document.querySelectorAll('#race-screen-dots i').length !== punkteOhne) {
+        f.push('removeCar entfernt 3. Punkt nicht');
+      }
+      mass.push('removeCar ok');
+    } finally {
+      try { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: merkPads }); } catch (e) { /* egal */ }
+      garage.length = 0; merkGarage.forEach((c) => garage.push(c));
+      playerCar = merkP1; playerCar2 = merkP2;
+      if (typeof releaseInput === 'function') releaseInput(SRC.TOUCH);
+      cockpitTouchSchirmAktualisieren();
+      cockpitScreenZu(merkScreen, true);
+      if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

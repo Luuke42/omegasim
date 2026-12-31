@@ -9392,6 +9392,7 @@
 
   // Beide Schirme auf einem eigenen Takt, aus dem oben genannten Grund.
   setInterval(() => {
+    if (typeof cockpitTouchSchirmSync === 'function') cockpitTouchSchirmSync();
     if (typeof cockpitScreenIst !== 'function') return;
     const s = cockpitScreenIst();
     // Der Beide-Schirm malt im Sendetakt (cockpitNachSenden), solange gesendet wird.

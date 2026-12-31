@@ -1790,6 +1790,8 @@
     log(`${garageLabel(car)}: Rolle ${name}`, 'info');
     // Latenz (WIP): die Funkprioritaet folgt der Rolle - entprellt und nur, solange nichts faehrt.
     if (typeof funkPrioRolleGeaendert === 'function') funkPrioRolleGeaendert();
+    // v2.1.55: Touch-Cockpit-Schirm (3. Seite) sofort nach Rollenwechsel aktualisieren.
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
   }
 
   // ---- Karten der Garage: Rollen, aufgeklappte Zeile, Fotos -------------------------
@@ -3461,6 +3463,8 @@
     // Verbinden desselben Geraets doppelt.
     if (car.trennHandler) { try { car.device.removeEventListener('gattserverdisconnected', car.trennHandler); } catch (e) { /* egal */ } }
     renderGarage();
+    // v2.1.55: Touch-Cockpit-Schirm (3. Seite) nach dem Trennen sofort aktualisieren.
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
   }
 
   async function disconnectCar(car) {

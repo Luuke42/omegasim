@@ -17507,6 +17507,9 @@
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => {
+          const sonstK = istRallye ? 'rallye' : (frei && frei.mxCompound) ? 'mx_compound' : (frei && frei.flugplatz) ? 'flugplatz' : '';
+          const sonstUrl = sonstK && typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(sonstK) : '';
+          if (sonstUrl) return '<img class="vf-laden-foto" src="' + sonstUrl + '" alt="" decoding="async">';
           if (istRallye && typeof vfRallyeVorschauSvg === 'function') return vfRallyeVorschauSvg();
           if (frei && frei.mxCompound && typeof vfMxVorschauSvg === 'function') return vfMxVorschauSvg();
           if (frei && frei.flugplatz && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg();
@@ -18350,13 +18353,17 @@
         const titel = k === 'mp_tag' && mpInfo
           ? (t('Aktuelle Multiplayer-Strecke') + ': ' + mpInfo.name + (mpInfo.tag ? ' (' + mpInfo.tag + ')' : ''))
           : name;
+        const bildUrl = typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(k) : '';
         const kachel = vfWahlKachel({
           daten: { strecke: k, klasse: kat.id },
           name, titel,
-          aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+          aktuell: k === jetzt,
+          bildUrl: bildUrl || undefined,
+          bildHtml: bildUrl ? '' : vfStreckenBildSvg(k),
+          onclick: () => vfStreckePopupWaehlen(k),
         });
         G.raster.appendChild(kachel);
-        if (k && k !== 'rallye' && k !== 'mp_tag' && !vfStreckenBildSvg(k)) {
+        if (!bildUrl && k && k !== 'rallye' && k !== 'mp_tag' && !vfStreckenBildSvg(k)) {
           kachel.classList.add('laedt');
           vfFreiLaden(k).then(() => {
             const svg = vfStreckenBildSvg(k);

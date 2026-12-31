@@ -922,8 +922,82 @@
   // v1.7.119: Streckenbildchen der Liste je Code merken. Jedes Neuzeichnen (Filter, Sortierung, Abrufe) baute sonst alle
   // Bilder neu - der groesste Teil der Zeichenzeit.
   const commMiniCache = new Map();
+  // v2.1.56: Vorschaubilder fuer Nicht-CH-Strecken (frei:<id>, Rollrennstrecken, Echte Strecken, Sonstige)
+  // in Challenges (Startseite, Community-Liste & Detailseite) inkl. skalierter Strichbreite fuer grosse 1:1-Strecken.
+  function chFreiIdAusCode(code) {
+    const s = String(code || '').trim();
+    if (s.indexOf('frei:') === 0) return s.slice(5).split('|')[0];
+    const basis = s.split('|')[0];
+    if (basis === 'rallye' || basis === 'mx_compound' || basis === 'flugplatz') return basis;
+    return '';
+  }
+  function chFreiSvgAusPunkten(pts) {
+    if (!pts || pts.length < 2) return '';
+    const duenn = typeof vfStreckenBildDuenn === 'function' ? vfStreckenBildDuenn(pts) : pts;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const neben = typeof vfGpKarteNeben === 'function' ? vfGpKarteNeben(pts) : null;
+    for (const q of neben ? duenn.concat(neben) : duenn) {
+      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x);
+      y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+    }
+    const span = Math.max(x1 - x0, y1 - y0, 1);
+    const sw = Math.max(typeof TRACK_HALF_W === 'number' ? TRACK_HALF_W * 2 : 22, span * 0.032);
+    const rand = sw * 1.1;
+    const w = (x1 - x0) + 2 * rand, h = (y1 - y0) + 2 * rand;
+    const P = (q) => (q.x - x0 + rand).toFixed(1) + ' ' + (q.y - y0 + rand).toFixed(1);
+    const dMain = 'M ' + duenn.map(P).join(' L ') + ' Z';
+    let body = '';
+    if (neben && neben.length >= 2) {
+      body += '<path d="M ' + neben.map(P).join(' L ') + '" fill="none" stroke="#8a6238" stroke-width="' + sw.toFixed(1) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    body += '<path d="' + dMain + '" fill="none" stroke="#e8ecf2" stroke-width="' + sw.toFixed(1) + '" stroke-linejoin="round"/>'
+      + '<path d="' + dMain + '" fill="none" stroke="#0d0f13" stroke-width="' + Math.max(1, sw * 0.68).toFixed(1) + '" stroke-linejoin="round"/>';
+    const p0 = duenn[0], p1 = duenn[1];
+    const l = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+    const nx = -(p1.y - p0.y) / l, ny = (p1.x - p0.x) / l;
+    const hr = sw * 0.65;
+    body += '<path d="M ' + P({ x: p0.x + nx * hr, y: p0.y + ny * hr }) + ' L ' + P({ x: p0.x - nx * hr, y: p0.y - ny * hr })
+      + '" stroke="#ffffff" stroke-width="' + Math.max(2, sw * 0.32).toFixed(1) + '" stroke-linecap="round"/>';
+    return '<svg class="tp-karte ch-frei-svg" viewBox="0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0) + '" aria-hidden="true" focusable="false">' + body + '</svg>';
+  }
+  const chFreiSvgCache = new Map();
+  function chFreiVorschauHtml(id) {
+    if (!id) return '';
+    if (typeof vfStreckenBildUrl === 'function') {
+      const url = vfStreckenBildUrl(id);
+      if (url) return '<img class="ch-frei-foto" src="' + url + '" alt="" loading="lazy" decoding="async" draggable="false">';
+    }
+    if (chFreiSvgCache.has(id)) return chFreiSvgCache.get(id);
+    const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[id] : null;
+    if (D && D.pts && D.pts.length >= 2) {
+      const pts = typeof vfSchliessstelle === 'function' ? vfSchliessstelle(D.pts) : D.pts;
+      const svg = chFreiSvgAusPunkten(pts);
+      if (svg) { chFreiSvgCache.set(id, svg); return svg; }
+    }
+    return '';
+  }
+  function chFreiVorschauFuellen(el, code) {
+    if (!el) return false;
+    const id = chFreiIdAusCode(code);
+    if (!id) return false;
+    el.dataset.freiVorschau = id;
+    const sofort = chFreiVorschauHtml(id);
+    if (sofort) { el.innerHTML = sofort; return true; }
+    el.innerHTML = '';
+    if (typeof vfFreiLaden === 'function' && typeof VF_FREIE !== 'undefined' && VF_FREIE[id]) {
+      vfFreiLaden(id).then(() => {
+        if (!el.isConnected || el.dataset.freiVorschau !== id) return;
+        const html = chFreiVorschauHtml(id);
+        if (html) el.innerHTML = html;
+      }).catch(() => {});
+      return true;
+    }
+    return false;
+  }
   function commMiniHtml(code) {
     code = String(code || '');
+    const freiId = chFreiIdAusCode(code);
+    if (freiId) return chFreiVorschauHtml(freiId);
     if (commMiniCache.has(code)) return commMiniCache.get(code);
     let html = '';
     try {
@@ -933,6 +1007,12 @@
     if (commMiniCache.size > 300) commMiniCache.clear();
     commMiniCache.set(code, html);
     return html;
+  }
+  function commMiniFuellen(el, code) {
+    if (!el) return;
+    if (chFreiVorschauFuellen(el, code)) return;
+    delete el.dataset.freiVorschau;
+    el.innerHTML = commMiniHtml(code);
   }
   function communityZeile(tr, data) {
     const row = document.createElement('div');
@@ -949,7 +1029,7 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    mini.innerHTML = commMiniHtml(tr.code);
+    commMiniFuellen(mini, tr.code);
     auf.appendChild(mini);
     const links = document.createElement('div');
     links.className = 'community-text';

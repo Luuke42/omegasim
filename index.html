@@ -3835,8 +3835,10 @@
   .ch-sperre-hinweis { border-left: 3px solid var(--warn); padding: 4px 10px; margin: 0 0 8px; font-size: 12px;
     background: rgba(255,180,0,.08); color: #f3d9a0; }
   .ch-sperre-hinweis[hidden] { display: none; }
-  .ch-kachel .ch-mini { display: grid; place-items: center; height: clamp(64px, 26vh, 170px); padding: 6px 6px 2px; }
+  .ch-kachel .ch-mini { display: grid; place-items: center; height: clamp(64px, 26vh, 170px); padding: 6px 6px 2px; overflow: hidden; }
   .ch-mini svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+  .ch-mini svg.ch-frei-svg { width: 100%; height: 100%; background: none; border: 0; }
+  .ch-mini img.ch-frei-foto { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
   .ch-kachel .ch-k-woche { display: block; font-style: normal; font-size: 10.5px; letter-spacing: .04em; color: var(--dim, #a3acbd); text-align: center; padding: 0 4px 5px; }
   .ch-kachel .ch-k-beliebt { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: #fff; background: #7a5bd6; text-align: center; padding: 3px 4px; margin: 0 4px 5px; border-radius: 4px; }
   .ch-kachel .ch-k-beliebt[hidden] { display: none; }
@@ -3911,6 +3913,8 @@
   .sk-karte { max-width: 420px; display: flex; justify-content: center; background: rgba(0,0,0,.25);
     border-radius: 8px; overflow: hidden; margin: 6px 0; }
   .sk-karte svg { display: block; max-width: 100%; max-height: 280px; width: auto; height: auto; }
+  .sk-karte svg.ch-frei-svg { width: 100%; height: 220px; max-height: 280px; background: none; border: 0; padding: 8px; box-sizing: border-box; }
+  .sk-karte img.ch-frei-foto { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 280px; object-fit: cover; }
   /* ---- Streckeneditor (v0.8.28) ---- */
   .te-warn { border-left: 3px solid var(--warn); padding: 3px 10px; font-size: 12px; color: #f3d9a0; background: rgba(255,180,0,.08); }
   .te-start-reihe { gap: 10px; align-items: center; margin: 8px 0; }
@@ -4734,6 +4738,7 @@
   .vf-laden-karte { position: absolute; inset: 0; display: grid; place-items: center;
     padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   .vf-laden-karte .tp-karte { width: 100%; height: 100%; max-width: none; max-height: none; background: none; border: 0; }
+  .vf-laden-karte .vf-laden-foto { width: 100%; height: 100%; object-fit: cover; opacity: .45; display: block; }
   /* v1.6.52 BESTELLT: "Ladebalken auf dem Ladebildschirm fuer virtuelles Fahren sollte unten links sein, nicht mitten ueber der Strecke". */
   .vf-laden-mitte { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: .5em;
     width: min(42vw, 320px); text-align: left; font-size: .9em;
@@ -5336,6 +5341,8 @@
   .community-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .community-mini { flex: none; width: 74px; height: 52px; display: grid; place-items: center; background: rgba(0,0,0,.25); border-radius: 6px; overflow: hidden; }
   .community-mini svg { width: 100%; height: 100%; }
+  .community-mini svg.ch-frei-svg { background: none; border: 0; padding: 3px; box-sizing: border-box; }
+  .community-mini img.ch-frei-foto { width: 100%; height: 100%; object-fit: cover; display: block; }
   .community-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .community-stand { margin: 6px 0 0; font-size: 12px; }
   /* v1.7.119: Ladeanimation in der Community-Liste, solange Listen und Zeiten unterwegs sind. */
@@ -6852,10 +6859,9 @@
        jetzt ueber die Kachel in den Einstellungen, genau wie Doku/Programmierschule/
        Entwickler/Selbsttest/Code-Sonde ueber Entwicklertools. -->
   <button class="tab-btn" data-tab="control" data-parent="options" hidden style="display:none">Renneinstellungen</button>
+  <!-- v2.1.56 BESTELLT: "Multiplayer aus der Garage Kachel raus und oben als eigenen Tab vor Challenges." -->
+  <button class="tab-btn" data-tab="mp">Mehrspieler</button>
   <button class="tab-btn" data-tab="challenges">Challenges</button>
-  <!-- v1.3.5 BESTELLT: "WLAN-Mehrspieler nicht als eigenen Tab, sondern als Button in der
-       FAHREN -> Garage-Kachel." Der Reiter bleibt als tabpage, erreichbar ueber #fa-mp. -->
-  <button class="tab-btn" data-tab="mp" data-parent="fahren" hidden style="display:none">WLAN Mehrspieler</button>
   <button class="tab-btn" data-tab="info" data-parent="options" hidden style="display:none">Info</button>
   <button class="tab-btn" data-tab="misc">Entwicklertools</button>
   <!-- Nicht in der Leiste, aber weiter als Tab-Knopf vorhanden: showTab() sucht genau
@@ -6973,7 +6979,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.55</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.56</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7029,8 +7035,6 @@
         <span class="k-knopfreihe">
           <button type="button" class="k-knopf" id="fa-verbinden">Verbinden</button>
           <button type="button" class="k-knopf" id="fa-garage">Garage</button>
-          <!-- v1.3.5: der WLAN-Mehrspieler als Knopf statt als Reiter, darueber der Stand. -->
-          <button type="button" class="k-knopf" id="fa-mp">Mehrspieler <span class="wip-tag">WIP</span></button>
           <!-- v1.8.276 BESTELLT: Wenn in einem Raum, in der Fahrzeug-Kachel "Raum verlassen" einblenden. -->
           <button type="button" class="k-knopf warn" id="fa-mp-weg" hidden>Raum verlassen</button>
         </span>
@@ -8510,6 +8514,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Ultra-Kartenbilder f&uuml;r Sonstige Strecken, Mehrspieler als eigener oberer Tab &amp; Challenges-Vorschaubilder f&uuml;r Nicht-CH-Strecken: Die Kategorie &#8222;Sonstige&#8220; (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab &#8222;Mehrspieler&#8220; direkt vor &#8222;Challenges&#8220;. Au&szlig;erdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverl&auml;ssig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).</li>
         <li>3. Cockpit-Seite (Touch-Steuerung f&uuml;r Spieler 1 echtes Auto) zuverl&auml;ssig sichtbar &amp; bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim &Ouml;ffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Ger&auml;te unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Ger&auml;te ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Au&szlig;erdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.</li>
         <li>Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt &amp; echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardm&auml;&szlig;ig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgef&uuml;hle und gespeicherten Nutzerwahlen bleiben unver&auml;ndert). Beim echten Boxenstopp im Selbstfahrend-Modus (&bdquo;Voll&ldquo;) und Mitlenken wird das tats&auml;chliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich z&uuml;giger heruntergebremst, fr&uuml;her rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.</li>
         <li>Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips &amp; Waschbretter) &amp; optionaler Pit-Limiter-Querlage-Modus f&uuml;r echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen f&uuml;r volle Bremskraft, L2 bleibt zus&auml;tzlich aktiv, ohne Boxenmen&uuml;-Meldungen). Die Dual-Stick-Steuerung trennt Bike und K&ouml;rper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei gro&szlig;en Spr&uuml;ngen mit nat&uuml;rlicher Drehimpuls-Tr&auml;gheit statt Gummiband-R&uuml;ckschnapper), w&auml;hrend der Rechte Stick das seitliche Tilting/Flachlegen f&uuml;r MotoWhips und Scrubs sowie K&ouml;rper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) &uuml;bernimmt. Auf Waschbrettern (Whoops) h&auml;lt die richtige Technik aus Heck runter (Linker Stick runter) und K&ouml;rper hoch (Rechter Stick hoch) mit gleichm&auml;&szlig;igem Gas das Vorderrad leicht &uuml;ber den Wellenkuppen f&uuml;r maximales Tempo ohne Aufschaukeln. F&uuml;r echte Autos gibt es unter Optionen &gt; Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vor&uuml;bergehend in den Modus &bdquo;Auto lenkt, ich bestimme Querlage&ldquo; schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige R&uuml;ckkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).</li>
@@ -23970,6 +23975,7 @@
     "Motion Blur": "Motion blur",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Color and lens preset in Ultra: Photo (ACC) neutral and true to life, Cinematic with rich contrast, warm highlights and stronger bloom/god rays, TV Onboard razor sharp like a live race broadcast.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Camera-shutter motion blur in Ultra driven by TAA velocity vectors: your own car stays tack-sharp while tarmac and surroundings streak smoothly at speed.",
+    "Ultra-Kartenbilder für Sonstige Strecken, Mehrspieler als eigener oberer Tab & Challenges-Vorschaubilder für Nicht-CH-Strecken: Die Kategorie „Sonstige“ (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab „Mehrspieler“ direkt vor „Challenges“. Außerdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverlässig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).": "Ultra map screenshots for Other tracks, dedicated top Multiplayer tab & non-CH track previews in Challenges: The \"Other\" track category (Infinite Rallye on dirt, MX Freestyle Compound, and Model Airfield) now uses real Ultra-mode 3D map screenshots in the track picker popup, DRIVE track tile, loading screen, and Challenges instead of vector icons. The Multiplayer button has been removed from the Cars/Garage tile and moved to the top bar as its own \"Multiplayer\" tab directly before \"Challenges\". Non-Carrera-Hybrid tracks (roll-out tracks, real circuits, and Other maps) now also reliably show preview thumbnails on the Challenges landing page, in the Community list, and on the track detail page (with automatic lazy loading).",
     "3. Cockpit-Seite (Touch-Steuerung für Spieler 1 echtes Auto) zuverlässig sichtbar & bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim Öffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Geräte unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Geräte ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Außerdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.": "3rd Cockpit page (Player 1 real-car touch controls) reliably visible & responsive: After connecting a real car as Player 1, changing roles, disconnecting, or opening the Cockpit, the screen dots at the top left now update immediately and stay synced even when Bluetooth controllers disconnect silently. Phantom HID devices on Android and Windows (e.g. gpio-keys, fingerprint sensors, headsets, or devices without gamepad axes/buttons) no longer hide the 3rd page. You can also tap the screen dots directly to jump to a screen, and the 120 ms Cockpit refresh no longer resets held touch throttle/steering inputs.",
     "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Virtual default handling switched to Hybrid-Real & real Carrera Hybrid pit stop improved: Fresh starts in virtual driving now default to Hybrid-Real instead of Simulation (real driving already defaults to Sport; all handling physics and saved user choices stay unchanged). In real-car pit stops with self-driving (\"Full\") and lane-assist modes, the actual BLE throttle byte under an active pit limiter is now strictly capped below 100 km/h (84 km/h) even after top-speed scale (e.g. 1.8 in Sport) and battery compensation, brakes down briskly, pulls right earlier (from 3 tiles ahead) and locks throttle immediately on 0x0F so entering already works reliably on the 1st pit rail. Real NPCs now cut throttle and steering to 0 immediately upon reading 0x0F instead of pushing forward for 260 ms, stopping cleanly at the first pit spot instead of creeping forward near the exit.",
     "Pit-Limiter wechselt in Querlage-Modus": "Pit limiter switches to lateral-position mode",
@@ -27376,6 +27382,7 @@
     "Motion Blur": "Desenfoque de movimiento",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Estilo de color y lente en Ultra: Foto (ACC) neutro y realista, Cinematográfico con contraste intenso, luces cálidas y mayor bloom/rayos de sol, TV Onboard muy nítido como una retransmisión de carreras.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Desenfoque de movimiento en Ultra a partir de los vectores TAA: tu coche permanece totalmente nítido mientras el asfalto y el entorno se difuminan suavemente con la velocidad.",
+    "Ultra-Kartenbilder für Sonstige Strecken, Mehrspieler als eigener oberer Tab & Challenges-Vorschaubilder für Nicht-CH-Strecken: Die Kategorie „Sonstige“ (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab „Mehrspieler“ direkt vor „Challenges“. Außerdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverlässig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).": "Capturas Ultra para circuitos Otros, pestaña superior propia de Multijugador y miniaturas de circuitos no-CH en Challenges: La categoría «Otros» (Infinite Rallye en tierra, MX Freestyle Compound y Aeródromo RC) utiliza ahora capturas reales en modo Ultra de cada mapa 3D en el selector de circuitos, la tarjeta de CONDUCIR, la pantalla de carga y Challenges en lugar de iconos vectoriales. El botón de Multijugador se ha quitado de la tarjeta de Coches/Garaje y ahora aparece arriba en la barra principal como pestaña propia «Multijugador» justo antes de «Challenges». Además, los circuitos que no son Carrera Hybrid (pistas enrollables, circuitos reales y Otros) muestran ahora sus vistas previas de forma fiable en la portada de Challenges, en la lista de Comunidad y en la página de detalle del circuito (con carga automática).",
     "3. Cockpit-Seite (Touch-Steuerung für Spieler 1 echtes Auto) zuverlässig sichtbar & bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim Öffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Geräte unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Geräte ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Außerdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.": "3.ª pantalla del Cockpit (controles táctiles para coche real Jugador 1) siempre visible y estable: Tras conectar un coche real como Jugador 1, cambiar roles, desconectar o abrir el Cockpit, los puntos superiores izquierdos se actualizan de inmediato y se mantienen sincronizados incluso si un mando Bluetooth se desconecta en silencio. Los dispositivos HID fantasma en Android y Windows (como gpio-keys, lector de huellas, auriculares o dispositivos sin ejes/botones de mando) ya no ocultan la 3.ª página. También se puede tocar directamente cualquier punto para saltar a esa pantalla, y el refresco de 120 ms del Cockpit ya no suelta el gas ni la dirección mientras los mantienes pulsados.",
     "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Manejo virtual predeterminado cambiado a Hybrid-Real y mejoras en las paradas reales de Carrera Hybrid: Los nuevos inicios en conducción virtual usan ahora Hybrid-Real en lugar de Simulación (la conducción real ya viene en Sport; las físicas y preferencias guardadas no cambian). En las paradas reales en modo autónomo («Total») y asistencia lateral, el byte BLE de gas con limitador activo queda ahora estrictamente por debajo de 100 km/h (84 km/h) incluso tras el factor de gas (1,8 en Sport) y compensación de batería, frena más rápido, se pega antes a la derecha (3 tramos antes) y corta el gas al instante en 0x0F para entrar ya en el primer tramo de boxes. Los NPC reales cortan ahora gas y dirección a 0 de inmediato al detectar 0x0F en lugar de empujar 260 ms, deteniéndose limpiamente en el primer punto sin avanzar hasta casi la salida.",
     "Pit-Limiter wechselt in Querlage-Modus": "El limitador de boxes activa el modo de posición lateral",
@@ -39673,12 +39680,11 @@
   // fuer Challenges."
   // BESTELLT (v0.8.35): "Reihenfolge der Tabs oben: FAHREN, MEHRSPIELER, CHALLENGES, OPTIONEN".
   // BESTELLT (v0.9.20): "Tausche die Tabs WLAN MEHRSPIELER und CHALLENGES (zuerst CHALLENGES)".
-  // v1.3.5 BESTELLT: "WLAN-Mehrspieler nicht als eigenen Tab, sondern als Button in der
-  // FAHREN -> Garage-Kachel" - mp ist jetzt eine tiefe Seite unter Fahren (#fa-mp).
-  const K_EBENE1 = ['fahren', 'challenges', 'options', 'misc'];
+  // v2.1.56 BESTELLT: "Multiplayer aus der Garage Kachel raus und oben als eigenen Tab vor 'Challenges'."
+  const K_EBENE1 = ['fahren', 'mp', 'challenges', 'options', 'misc'];
   const K_NAME = {
     home: 'Titel', fahren: 'Fahren', garage: 'Garage', race: 'Cockpit',
-    options: 'Optionen', control: 'Renneinstellungen', track: 'Strecke', mp: 'WLAN Mehrspieler',
+    options: 'Optionen', control: 'Renneinstellungen', track: 'Strecke', mp: 'Mehrspieler',
     info: 'Info', challenges: 'Challenges', misc: 'Entwickler', doc: 'Doku', school: 'Programmierschule',
     dev: 'BLE-Werkbank', selftest: 'Selbsttest', probe: 'Code-Sonde', numtrain: 'Zahlensysteme',
     record: 'Aufnahme-Modus',
@@ -39686,7 +39692,7 @@
   // Zu welchem Reiter der Ebene 1 eine tiefe Seite gehoert: der Reiter bleibt hervorgehoben,
   // und Kreis fuehrt dorthin, wenn der Stapel leer ist.
   const K_ELTERN = {
-    garage: 'fahren', info: 'options', control: 'fahren', track: 'fahren', mp: 'fahren',
+    garage: 'fahren', info: 'options', control: 'fahren', track: 'fahren',
     doc: 'misc', school: 'misc', dev: 'misc', selftest: 'misc', probe: 'misc',
     numtrain: 'misc', record: 'misc',
   };
@@ -39932,6 +39938,7 @@
       text: t(K_NAME[x]), an: x === wurzel,
       wahl: () => {
         if (x === tab) {
+          if (x === 'mp') { showSubpage('mp-inet'); return; }
           if (document.querySelector('.tabpage.active .subpage.on')) showSubpage('');
           return;
         }
@@ -40662,10 +40669,7 @@
       b.classList.toggle('an', an); b.setAttribute('aria-pressed', an ? 'true' : 'false');
     });
     if ($('fa-verbinden')) $('fa-verbinden').hidden = vfM;
-    // v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
-    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit den Autos der
-    // Mitspieler, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
-    if ($('fa-mp')) $('fa-mp').hidden = false;
+    // v2.1.56: Mehrspieler sitzt als eigener Reiter oben vor Challenges (kein Knopf mehr in #fa-auto).
     $('fa-auto-titel').textContent = vfM ? t('Virtuelles Auto') : autos.length ? autos.length + ' ' + t('verbunden') : t('Autos verbinden');
     // BESTELLT v0.8.126: mehrere verbundene Autos mit Fotos gemeinsam zeigen (die Garage auf dem
     // Fahren-Schirm). Erst ab zwei Fotos, sonst bleibt es beim einen Bild des Fahrer-Autos.
@@ -40807,7 +40811,14 @@
     if (vfK) bildNeu = 'vffrei:' + vfK + (vfFreiKarte ? ':da' : '');
     if (bild && bild.dataset.bild !== bildNeu) {
       let gezeichnet = false;
-      if (rallyeAn && typeof vfRallyeVorschauSvg === 'function') {
+      const sonstK = rallyeAn ? 'rallye' : flugAn ? 'flugplatz' : (vfK === 'mx_compound' ? 'mx_compound' : '');
+      const sonstUrl = sonstK && typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(sonstK) : '';
+      if (sonstUrl) {
+        bild.style.backgroundImage = 'url("' + sonstUrl + '")';
+        bild.innerHTML = '';
+        gezeichnet = true;
+      }
+      if (!gezeichnet && rallyeAn && typeof vfRallyeVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfRallyeVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
       }
       if (!gezeichnet && flugAn && typeof vfFlugplatzVorschauSvg === 'function') {
@@ -41101,7 +41112,6 @@
     });
     kn('fa-verbinden', () => { konsoleVerbinden(); });
     kn('fa-garage', () => konsoleGarageOeffnen());
-    kn('fa-mp', () => konsoleZeige('mp', 'mp-inet'));
     kn('fa-mp-weg', () => {
       if (typeof im !== 'undefined' && im && im.an && typeof imVerlassen === 'function') imVerlassen();
       else if (typeof mp !== 'undefined' && mp && mp.an && typeof mpLeave === 'function') mpLeave();
@@ -68973,6 +68983,9 @@
       + '<div class="vf-touch-heli vf-touch-heli-l"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Steigen / Drehen') + '</span></div>'
       + '<div class="vf-touch-heli vf-touch-heli-r"><div class="vf-touch-knauf"></div><span class="vf-touch-hinweis">' + t('Neigen / Rollen') + '</span></div></div>'
       + vfLadebildHtml((() => {
+          const sonstK = istRallye ? 'rallye' : (frei && frei.mxCompound) ? 'mx_compound' : (frei && frei.flugplatz) ? 'flugplatz' : '';
+          const sonstUrl = sonstK && typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(sonstK) : '';
+          if (sonstUrl) return '<img class="vf-laden-foto" src="' + sonstUrl + '" alt="" decoding="async">';
           if (istRallye && typeof vfRallyeVorschauSvg === 'function') return vfRallyeVorschauSvg();
           if (frei && frei.mxCompound && typeof vfMxVorschauSvg === 'function') return vfMxVorschauSvg();
           if (frei && frei.flugplatz && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg();
@@ -69816,13 +69829,17 @@
         const titel = k === 'mp_tag' && mpInfo
           ? (t('Aktuelle Multiplayer-Strecke') + ': ' + mpInfo.name + (mpInfo.tag ? ' (' + mpInfo.tag + ')' : ''))
           : name;
+        const bildUrl = typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(k) : '';
         const kachel = vfWahlKachel({
           daten: { strecke: k, klasse: kat.id },
           name, titel,
-          aktuell: k === jetzt, bildHtml: vfStreckenBildSvg(k), onclick: () => vfStreckePopupWaehlen(k),
+          aktuell: k === jetzt,
+          bildUrl: bildUrl || undefined,
+          bildHtml: bildUrl ? '' : vfStreckenBildSvg(k),
+          onclick: () => vfStreckePopupWaehlen(k),
         });
         G.raster.appendChild(kachel);
-        if (k && k !== 'rallye' && k !== 'mp_tag' && !vfStreckenBildSvg(k)) {
+        if (!bildUrl && k && k !== 'rallye' && k !== 'mp_tag' && !vfStreckenBildSvg(k)) {
           kachel.classList.add('laedt');
           vfFreiLaden(k).then(() => {
             const svg = vfStreckenBildSvg(k);
@@ -71169,6 +71186,15 @@
       try { const p = codeToTrack(vfErsatzCode()); if (p && p.tiles && p.tiles.length >= 3) { tiles = p.tiles; ersatz = true; } } catch (e) { /* ohne */ }
     }
     return { tiles, ersatz };
+  }
+  // v2.1.56: Echte Ultra-Screenshots der Karten fuer die Kategorie "Sonstige" (Rallye auf Erdboden).
+  const VF_SONSTIGE_BILD = {
+    rallye: 'img/strecken/vorschau-rallye.webp',
+    mx_compound: 'img/strecken/vorschau-mx_compound.webp',
+    flugplatz: 'img/strecken/vorschau-flugplatz.webp',
+  };
+  function vfStreckenBildUrl(k) {
+    return (k && VF_SONSTIGE_BILD[k]) || '';
   }
   function vfStreckenBildSvg(k) {
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
@@ -114688,8 +114714,82 @@
   // v1.7.119: Streckenbildchen der Liste je Code merken. Jedes Neuzeichnen (Filter, Sortierung, Abrufe) baute sonst alle
   // Bilder neu - der groesste Teil der Zeichenzeit.
   const commMiniCache = new Map();
+  // v2.1.56: Vorschaubilder fuer Nicht-CH-Strecken (frei:<id>, Rollrennstrecken, Echte Strecken, Sonstige)
+  // in Challenges (Startseite, Community-Liste & Detailseite) inkl. skalierter Strichbreite fuer grosse 1:1-Strecken.
+  function chFreiIdAusCode(code) {
+    const s = String(code || '').trim();
+    if (s.indexOf('frei:') === 0) return s.slice(5).split('|')[0];
+    const basis = s.split('|')[0];
+    if (basis === 'rallye' || basis === 'mx_compound' || basis === 'flugplatz') return basis;
+    return '';
+  }
+  function chFreiSvgAusPunkten(pts) {
+    if (!pts || pts.length < 2) return '';
+    const duenn = typeof vfStreckenBildDuenn === 'function' ? vfStreckenBildDuenn(pts) : pts;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    const neben = typeof vfGpKarteNeben === 'function' ? vfGpKarteNeben(pts) : null;
+    for (const q of neben ? duenn.concat(neben) : duenn) {
+      x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x);
+      y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+    }
+    const span = Math.max(x1 - x0, y1 - y0, 1);
+    const sw = Math.max(typeof TRACK_HALF_W === 'number' ? TRACK_HALF_W * 2 : 22, span * 0.032);
+    const rand = sw * 1.1;
+    const w = (x1 - x0) + 2 * rand, h = (y1 - y0) + 2 * rand;
+    const P = (q) => (q.x - x0 + rand).toFixed(1) + ' ' + (q.y - y0 + rand).toFixed(1);
+    const dMain = 'M ' + duenn.map(P).join(' L ') + ' Z';
+    let body = '';
+    if (neben && neben.length >= 2) {
+      body += '<path d="M ' + neben.map(P).join(' L ') + '" fill="none" stroke="#8a6238" stroke-width="' + sw.toFixed(1) + '" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    body += '<path d="' + dMain + '" fill="none" stroke="#e8ecf2" stroke-width="' + sw.toFixed(1) + '" stroke-linejoin="round"/>'
+      + '<path d="' + dMain + '" fill="none" stroke="#0d0f13" stroke-width="' + Math.max(1, sw * 0.68).toFixed(1) + '" stroke-linejoin="round"/>';
+    const p0 = duenn[0], p1 = duenn[1];
+    const l = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+    const nx = -(p1.y - p0.y) / l, ny = (p1.x - p0.x) / l;
+    const hr = sw * 0.65;
+    body += '<path d="M ' + P({ x: p0.x + nx * hr, y: p0.y + ny * hr }) + ' L ' + P({ x: p0.x - nx * hr, y: p0.y - ny * hr })
+      + '" stroke="#ffffff" stroke-width="' + Math.max(2, sw * 0.32).toFixed(1) + '" stroke-linecap="round"/>';
+    return '<svg class="tp-karte ch-frei-svg" viewBox="0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0) + '" aria-hidden="true" focusable="false">' + body + '</svg>';
+  }
+  const chFreiSvgCache = new Map();
+  function chFreiVorschauHtml(id) {
+    if (!id) return '';
+    if (typeof vfStreckenBildUrl === 'function') {
+      const url = vfStreckenBildUrl(id);
+      if (url) return '<img class="ch-frei-foto" src="' + url + '" alt="" loading="lazy" decoding="async" draggable="false">';
+    }
+    if (chFreiSvgCache.has(id)) return chFreiSvgCache.get(id);
+    const D = typeof vfFreiCache !== 'undefined' ? vfFreiCache[id] : null;
+    if (D && D.pts && D.pts.length >= 2) {
+      const pts = typeof vfSchliessstelle === 'function' ? vfSchliessstelle(D.pts) : D.pts;
+      const svg = chFreiSvgAusPunkten(pts);
+      if (svg) { chFreiSvgCache.set(id, svg); return svg; }
+    }
+    return '';
+  }
+  function chFreiVorschauFuellen(el, code) {
+    if (!el) return false;
+    const id = chFreiIdAusCode(code);
+    if (!id) return false;
+    el.dataset.freiVorschau = id;
+    const sofort = chFreiVorschauHtml(id);
+    if (sofort) { el.innerHTML = sofort; return true; }
+    el.innerHTML = '';
+    if (typeof vfFreiLaden === 'function' && typeof VF_FREIE !== 'undefined' && VF_FREIE[id]) {
+      vfFreiLaden(id).then(() => {
+        if (!el.isConnected || el.dataset.freiVorschau !== id) return;
+        const html = chFreiVorschauHtml(id);
+        if (html) el.innerHTML = html;
+      }).catch(() => {});
+      return true;
+    }
+    return false;
+  }
   function commMiniHtml(code) {
     code = String(code || '');
+    const freiId = chFreiIdAusCode(code);
+    if (freiId) return chFreiVorschauHtml(freiId);
     if (commMiniCache.has(code)) return commMiniCache.get(code);
     let html = '';
     try {
@@ -114699,6 +114799,12 @@
     if (commMiniCache.size > 300) commMiniCache.clear();
     commMiniCache.set(code, html);
     return html;
+  }
+  function commMiniFuellen(el, code) {
+    if (!el) return;
+    if (chFreiVorschauFuellen(el, code)) return;
+    delete el.dataset.freiVorschau;
+    el.innerHTML = commMiniHtml(code);
   }
   function communityZeile(tr, data) {
     const row = document.createElement('div');
@@ -114715,7 +114821,7 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    mini.innerHTML = commMiniHtml(tr.code);
+    commMiniFuellen(mini, tr.code);
     auf.appendChild(mini);
     const links = document.createElement('div');
     links.className = 'community-text';
@@ -117431,8 +117537,9 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    // v1.7.119: virtuelle Strecken (Schluessel <code>|v) bekommen ihr Bild auch (der Zusatz stoerte codeToTrack).
-    mini.innerHTML = commMiniHtml(skCodeTeil(s.strecke));
+    // v1.7.119 / v2.1.56: virtuelle Strecken (<code>|v) & Nicht-CH-Strecken (frei:<id>) bekommen ihr Vorschaubild (inkl. Nachladen).
+    if (typeof commMiniFuellen === 'function') commMiniFuellen(mini, skCodeTeil(s.strecke));
+    else mini.innerHTML = commMiniHtml(skCodeTeil(s.strecke));
     auf.appendChild(mini);
     const tx = document.createElement('div');
     tx.className = 'community-text';
@@ -117649,18 +117756,30 @@
   function skDetailZeichnen() {
     if (!skDetail) { showSubpage('ch-community'); return; }
     const key = skDetail.strecke;
-    const p = codeToTrack(skCodeTeil(key));   // v1.6.60: virtuell '|v', freie Strecken ohne Code (frei:...)
+    const codeTeil = skCodeTeil(key);
+    const p = codeToTrack(codeTeil);   // v1.6.60: virtuell '|v', freie Strecken ohne Code (frei:...)
     if ($('sk-titel')) $('sk-titel').textContent = skDetail.name || key;
     const karte = $('sk-karte');
     if (karte) {
+      delete karte.dataset.freiVorschau;
       karte.innerHTML = '';
       try {
         if (p) { const merk = trackRotationDeg; trackRotationDeg = 0; try { karte.innerHTML = renderTrackPreview(p.tiles, null, { detailed: true, cars: [] }).html; } finally { trackRotationDeg = merk; } }
+        else if (typeof chFreiVorschauFuellen === 'function') chFreiVorschauFuellen(karte, codeTeil);
       } catch (e) { /* ohne Bild */ }
     }
     if ($('sk-fakten')) {
-      $('sk-fakten').textContent = (skDetail.name ? skDetail.name + ' · ' : '') + (p ? t('Code') + ' ' + skCodeTeil(key) : '') + (p ? ' · ' + t('Länge') + ' ' + chZahl(trackLaengeM(p.tiles), 2) + ' m · '
-        + p.tiles.length + ' ' + t('Teile') : '') + ' · ' + t('{n} Fahrer').replace('{n}', +skDetail.fahrer || 0);
+      const teile = [];
+      if (skDetail.name) teile.push(skDetail.name);
+      if (p) {
+        teile.push(t('Code') + ' ' + codeTeil);
+        teile.push(t('Länge') + ' ' + chZahl(trackLaengeM(p.tiles), 2) + ' m');
+        teile.push(p.tiles.length + ' ' + t('Teile'));
+      } else if (typeof chFreiIdAusCode === 'function' && chFreiIdAusCode(codeTeil)) {
+        teile.push(t('Virtuelle Strecke'));
+      }
+      teile.push(t('{n} Fahrer').replace('{n}', +skDetail.fahrer || 0));
+      $('sk-fakten').textContent = teile.join(' · ');
     }
     skZeichnen($('sk-detail-inhalt'), key);
     const z = skOnline.zeiten[key];
@@ -117844,17 +117963,27 @@
     if (z.art) karte.dataset.art = z.art; else delete karte.dataset.art;
     info.textContent = '';
     if (z.laedt) {
+      delete mini.dataset.freiVorschau;
       mini.innerHTML = typeof ladeAnimationHtml === 'function' ? ladeAnimationHtml('') : '';
       name.textContent = t('Lädt …');
       woche.textContent = '';
       anzahl.textContent = ''; anzahl.hidden = true;
     } else if (z.leer) {
+      delete mini.dataset.freiVorschau;
       mini.innerHTML = '';
       name.textContent = z.name;
       woche.textContent = z.info || '';
       anzahl.textContent = ''; anzahl.hidden = true;
     } else {
-      mini.innerHTML = chVorschauMini(z.tiles);
+      if (z.tiles && z.tiles.length >= 3) {
+        delete mini.dataset.freiVorschau;
+        mini.innerHTML = chVorschauMini(z.tiles);
+      } else if (z.code && typeof chFreiVorschauFuellen === 'function' && chFreiVorschauFuellen(mini, typeof skCodeTeil === 'function' ? skCodeTeil(z.code) : z.code)) {
+        // Nicht-CH-Strecke (frei:<id> / Sonstige): Ultra-Foto oder nachgeladenes Strecken-SVG.
+      } else {
+        delete mini.dataset.freiVorschau;
+        mini.innerHTML = chVorschauMini(z.tiles);
+      }
       name.textContent = z.name;
       info.textContent = z.info || '';
       woche.innerHTML = '';
@@ -169495,7 +169624,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       window.dispatchEvent(new KeyboardEvent('keyup', { key: 'x', bubbles: true }));
       if (kAktiverTab() !== 'fahren') f.push('Taste auf dem Titel fuehrt nach ' + kAktiverTab() + ' statt nach Fahren');
       konsoleReiterSchritt(1);
-      if (kAktiverTab() !== 'challenges') f.push('R1 im Fahren-Schirm fuehrt nach ' + kAktiverTab());
+      if (kAktiverTab() !== 'mp') f.push('R1 im Fahren-Schirm fuehrt nach ' + kAktiverTab());
       if (!konsoleZurueck() || kAktiverTab() !== 'fahren') f.push('Kreis auf der Ebene 1 fuehrt nicht nach Fahren (' + kAktiverTab() + ')');
       showTab('fahren');
       $('fa-garage').click();
@@ -169619,9 +169748,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       konsoleFokusAuf('fa-start');
       if (schritt('right') !== 'fa-start') f.push('rechts am Rand springt weg');
       konsoleFokusAuf('fa-auto');
-      // Unter AUTO erst seine Knoepfe (Verbinden, Garage, seit v1.3.5 Mehrspieler), dann FAHRGEFUEHL.
+      // Unter AUTO erst seine Knoepfe (Verbinden, Garage), dann FAHRGEFUEHL.
       const knopf = schritt('down');
-      if (['fa-garage', 'fa-verbinden', 'fa-mp'].indexOf(knopf) < 0) f.push('unter AUTO liegen nicht seine Knoepfe (' + knopf + ')');
+      if (['fa-garage', 'fa-verbinden'].indexOf(knopf) < 0) f.push('unter AUTO liegen nicht seine Knoepfe (' + knopf + ')');
       if (schritt('down') !== 'fa-profil') f.push('unter den AUTO-Knoepfen ist nicht FAHRGEFUEHL');
     } finally { if (merk) showTab(merk); }
     return { ok: !f.length, mass: f.length ? f.join('; ') + ' | ' + weg.join(' ') : weg.join(' ') };
@@ -176753,11 +176882,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       document.querySelector('#fa-modus [data-fm="virtuell"]').click();
       if (!fahrModusVirtuell() || !an('virtuell')) f.push('Tipp auf Virtuell schaltet nicht');
       if (!document.body.classList.contains('fm-virtuell')) f.push('Klasse fm-virtuell fehlt');
-      // v1.8.130: Erwartung auf Wunsch des Nutzers geaendert (BESTELLT: "Wifi Multiplayer: There is no multiplayer button
-      // in the garage box in the DRIVE menu for virtual driving."): virtuell bleibt nur Verbinden versteckt, Mehrspieler
-      // ist sichtbar (WLAN mit den Autos der Mitspieler und Internet Multiplayer gehen virtuell).
+      // v2.1.56: Mehrspieler liegt oben als eigener Tab vor Challenges, in der Autos-Kachel nur Verbinden (echt) & Garage.
       if (!$('fa-verbinden').hidden) f.push('virtuell: Verbinden sichtbar');
-      if ($('fa-mp').hidden) f.push('virtuell: Mehrspieler versteckt');
+      if (K_EBENE1.indexOf('mp') < 0) f.push('virtuell: Mehrspieler-Tab fehlt oben');
       if ($('fa-auto-titel').textContent !== t('Virtuelles Auto')) f.push('Titel ' + $('fa-auto-titel').textContent);
       if ($('fa-auto-bild').style.backgroundImage.search(/vorschau\.(png|webp)/) < 0) f.push('kein Vorschaubild');
       if ($('fa-auto-info').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Autoname fehlt: ' + $('fa-auto-info').textContent);
@@ -177424,9 +177551,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(' | ') };
   });
 
-  // BESTELLT: "WLAN-Mehrspieler nicht als eigenen Tab, sondern als Button in der FAHREN ->
-  // Garage-Kachel. Dort dann anzeigen, wenn man hostet oder wo man beigetreten ist."
-  stAdd('Garage v1.3.5: kein Mehrspieler-Reiter, Knopf und Stand in der Autos-Kachel', () => {
+  // v1.3.5 / v2.1.56: Mehrspieler wieder als eigener oberer Tab vor Challenges, kein Knopf in der Autos-Kachel; Stand bleibt sichtbar.
+  stAdd('Garage v1.3.5 / v2.1.56: Mehrspieler als oberer Tab vor Challenges, Stand in der Autos-Kachel', () => {
     const f = [];
     const merk = { tab: kAktiverTab(), stapel: kStapel.slice(), mpAn: mp.an, mpHost: mp.host,
                    host: Object.assign({}, mpAppHost), mpiAn: mpi.an, mpiHost: mpi.host };
@@ -177435,19 +177561,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       kStapel = [];
       showTab('fahren');
       konsoleZeichnen();
-      if (K_EBENE1.indexOf('mp') >= 0) f.push('mp steht noch in Ebene 1');
+      const idxMp = K_EBENE1.indexOf('mp'), idxCh = K_EBENE1.indexOf('challenges');
+      if (idxMp < 0 || idxMp !== idxCh - 1) f.push('mp nicht direkt vor challenges in K_EBENE1: ' + K_EBENE1.join(','));
       const reiter = (konsoleReiterEbene1() || []).map((x) => x.text);
-      if (reiter.indexOf(t('WLAN Mehrspieler')) >= 0) f.push('Reiter WLAN Mehrspieler noch oben');
-      const tb = document.querySelector('.tab-btn[data-tab="mp"]');
-      if (tb && getComputedStyle(tb).display !== 'none') f.push('Tab-Knopf sichtbar');
-      const kn = $('fa-mp');
-      if (!kn || !$('fa-auto').contains(kn) || !kn.closest('.k-knopfreihe')) f.push('Knopf fehlt in der Autos-Kachel');
-      if (kn && !kn.querySelector('.wip-tag')) f.push('WIP fehlt am Knopf');
-      menuNavEnsureContext();
-      if (!menuNavRows().some((r) => r.el === kn)) f.push('Steuerkreuz erreicht den Knopf nicht');
-      if (kn) kn.click();
-      if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
-      if (!(konsoleReiterEbene1() || []).some((x) => x.an && x.text === t('Fahren'))) f.push('im Mehrspieler ist oben nicht FAHREN hervorgehoben');
+      if (reiter.indexOf(t('Mehrspieler')) < 0 || reiter.indexOf(t('Mehrspieler')) !== reiter.indexOf(t('Challenges')) - 1) {
+        f.push('Reiter Mehrspieler nicht vor Challenges: ' + reiter.join(','));
+      }
+      if (document.querySelector('#fa-mp')) f.push('fa-mp Knopf steht noch in der Autos-Kachel');
+      const rMp = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler'));
+      if (rMp) rMp.wahl();
+      if (kAktiverTab() !== 'mp') f.push('Reiter Mehrspieler fuehrt nach ' + kAktiverTab());
+      if (!(konsoleReiterEbene1() || []).some((x) => x.an && x.text === t('Mehrspieler'))) f.push('im Mehrspieler ist oben nicht Mehrspieler hervorgehoben');
       konsoleZurueck();
       if (kAktiverTab() !== 'fahren') f.push('Kreis im Mehrspieler fuehrt nach ' + kAktiverTab());
       // Stand: nichts, beigetreten, Host, Info-Screen.
@@ -177473,7 +177597,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       kStapel = merk.stapel;
       if (merk.tab) showTab(merk.tab);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Reiter weg, Knopf in der Kachel (Steuerkreuz, Kreis zurueck), Stand: ' + merk.text };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Reiter Mehrspieler vor Challenges, kein Knopf in Autos-Kachel, Stand: ' + merk.text };
   });
 
   // BESTELLT: "Auf dem Startbildschirm nicht die Tasten anzeigen, sondern die Buttons mit D-Pad
@@ -197337,26 +197461,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       kStapel = [];
       showTab('fahren');
       fahrModusSetzen('virtuell');
-      const kn = $('fa-mp');
-      if (!sichtbar(kn)) f.push('virtuell: Mehrspieler versteckt');
+      if (document.querySelector('#fa-mp')) f.push('virtuell: alter fa-mp Knopf noch vorhanden');
       if (sichtbar($('fa-verbinden'))) f.push('virtuell: Verbinden sichtbar');
-      menuNavEnsureContext();
-      if (!menuNavRows().some((r) => r.el === kn)) f.push('virtuell: Steuerkreuz erreicht den Knopf nicht');
-      if (innerWidth && innerHeight && kn) {
-        // Raeumlich: von Garage aus ist der Knopf mit hoechstens zwei Schritten (rechts/unten) zu erreichen.
-        konsoleFokusAuf('fa-garage');
-        let erreicht = false;
-        for (const d of ['right', 'down']) {
-          konsoleFokusAuf('fa-garage');
-          menuNavRaum(d);
-          const r = menuNavRows()[menuNavIndex];
-          if (r && r.el === kn) erreicht = true;
-        }
-        if (!erreicht) f.push('virtuell: von Garage nicht mit rechts/unten zum Mehrspieler');
-      }
-      if (kn) kn.click();
-      if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
-      if (!seite('mp-inet')) f.push('fa-mp oeffnet nicht direkt mp-inet');
+      const rMp = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler'));
+      if (!rMp) f.push('virtuell: Mehrspieler-Tab fehlt oben');
+      if (rMp) rMp.wahl();
+      if (kAktiverTab() !== 'mp') f.push('Mehrspieler-Tab fuehrt nach ' + kAktiverTab());
+      if (!seite('mp-inet')) f.push('Mehrspieler-Tab oeffnet nicht direkt mp-inet');
       konsoleZurueck();
       if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
       konsoleZeige('options', 'opt-zwei');
@@ -197375,9 +197486,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         konsoleZeige('options', 'opt-zwei');
       });
       konsoleZeige('fahren');
-      // Echt wie bisher: Verbinden und Mehrspieler sichtbar, kein Hinweis.
+      // Echt wie bisher: Verbinden in der Autos-Kachel und Mehrspieler oben als Reiter, kein Hinweis.
       fahrModusSetzen('echt');
-      if (!sichtbar($('fa-verbinden')) || !sichtbar(kn)) f.push('echt: Verbinden/Mehrspieler versteckt');
+      if (!sichtbar($('fa-verbinden')) || !(konsoleReiterEbene1() || []).some((x) => x.text === t('Mehrspieler'))) f.push('echt: Verbinden/Mehrspieler-Tab fehlt');
       if (sichtbar($('mp-virtuell-hinweis'))) f.push('echt: Hinweis Virtuell sichtbar');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally {
@@ -203039,10 +203150,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const m = stImMerken();
     const rsVor = raceState;
     try {
-      // 1. Klick auf #fa-mp fuehrt direkt zum Server-Browser (#sub-mp-inet)
+      // 1. Klick auf den oberen Mehrspieler-Reiter fuehrt direkt zum Server-Browser (#sub-mp-inet)
       konsoleZeige('fahren');
-      $('fa-mp').click();
-      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('fa-mp oeffnet nicht direkt Server-Browser');
+      const rMp = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler'));
+      if (rMp) rMp.wahl(); else konsoleZeige('mp');
+      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('Mehrspieler-Tab oeffnet nicht direkt Server-Browser');
       // 2. Auswahl mit den 3 Typen steht unter Optionen -> Mehrspieler (#sub-opt-zwei)
       const typen = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile')];
       if (typen.length !== 3 || typen[0].dataset.sub !== 'mp-inet') f.push('3 Typen fehlen in Optionen > Mehrspieler (' + typen.length + ')');
@@ -203649,8 +203761,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const soll = (x, wo) => { if (offen() !== x) f.push(wo + ': ' + offen() + ' statt ' + x); };
     try {
       kStapel = []; showTab('fahren');
-      $('fa-mp').click();
-      soll('mp/mp-inet', 'fa-mp');
+      const mpTabAuf = () => { const r = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler')); if (r) r.wahl(); else konsoleZeige('mp'); };
+      mpTabAuf();
+      soll('mp/mp-inet', 'Mehrspieler-Tab');
       konsoleZeichnen();
       if (konsoleReiterInnen() || !$('k-leiste2').hidden) f.push('zweite Leiste auf der Online-Seite');
       if (document.querySelectorAll('#tab-mp [data-sub="mp-app"], #tab-mp [data-sub="mp-pc"]').length) f.push('direkter Weg zu App/PC auf der Online-Seite');
@@ -203659,8 +203772,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const i = ['im-zurueck', 'im-neu', 'im-druck-an', 'im-code-feld', 'im-bei', 'im-mp-optionen', 'im-liste-neu'].map((id) => rows.indexOf(id));
       if (!$('im-aussen').hidden && i.some((x, k) => x < 0 || (k && x <= i[k - 1]))) f.push('Steuerkreuz: ' + i.join());
       konsoleZurueck(); soll('fahren/', 'Zurueck von online');
-      $('fa-mp').click(); $('im-zurueck').click(); soll('fahren/', 'Knopf Fahren');
-      $('fa-mp').click(); $('im-mp-optionen').click(); soll('options/opt-zwei', 'Mehrspieler-Optionen');
+      mpTabAuf(); $('im-zurueck').click(); soll('fahren/', 'Knopf Fahren');
+      mpTabAuf(); $('im-mp-optionen').click(); soll('options/opt-zwei', 'Mehrspieler-Optionen');
       for (const w of ['mp-app', 'mp-pc']) {
         const kachel = document.querySelector('#sub-opt-zwei .mp-wege [data-sub="' + w + '"]');
         kachel.click(); soll('mp/' + w, 'Kachel ' + w);
@@ -214923,6 +215036,109 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       cockpitTouchSchirmAktualisieren();
       cockpitScreenZu(merkScreen, true);
       if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.56: Sonstige Ultra-Bilder, Mehrspieler-Tab vor Challenges & Non-CH Vorschaubilder in Challenges =====
+  stAdd('v2.1.56: Sonstige Ultra-Kartenbilder, Mehrspieler-Tab vor Challenges & Non-CH Vorschaubilder in Challenges', async () => {
+    const f = [], mass = [];
+    const merkTab = kAktiverTab(), merkFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
+    const merkStr = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const merkSkDetail = typeof skDetail !== 'undefined' ? skDetail : null;
+    try {
+      // 1. Sonstige Strecken: Ultra-Screenshot-URLs fuer rallye, mx_compound & flugplatz (im Popup & auf FAHREN-Kachel)
+      const sonstIds = ['rallye', 'mx_compound', 'flugplatz'];
+      for (const id of sonstIds) {
+        const u = vfStreckenBildUrl(id);
+        if (!u || !/img\/strecken\/vorschau-[a-z_]+\.webp$/.test(u)) f.push('Ultra-Bild-URL fehlt fuer ' + id + ': ' + u);
+      }
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      vfStreckePopupOeffnen();
+      const pop = document.getElementById('vf-strecke-popup');
+      for (const id of sonstIds) {
+        const img = pop && pop.querySelector('.vf-gk[data-strecke="' + id + '"] .vf-gk-bild img');
+        if (!img || img.getAttribute('src') !== vfStreckenBildUrl(id)) f.push('Popup zeigt kein Ultra-Foto fuer ' + id);
+      }
+      vfStreckePopupZu();
+      showTab('fahren');
+      for (const id of sonstIds) {
+        vfStreckeSetzen(id);
+        konsoleFahrenZeichnen();
+        const bg = ($('fa-strecke-bild') && $('fa-strecke-bild').style.backgroundImage) || '';
+        if (bg.indexOf('vorschau-' + id + '.webp') < 0) f.push('FAHREN-Kachel zeigt kein Ultra-Foto fuer ' + id + ': ' + bg);
+      }
+      mass.push('Sonstige Ultra-Bilder (3/3) ok');
+
+      // 2. Multiplayer raus aus Garage-Kachel, oben als eigener Tab direkt vor Challenges
+      if (document.querySelector('#fa-mp')) f.push('#fa-mp noch im DOM');
+      const iMp = K_EBENE1.indexOf('mp'), iCh = K_EBENE1.indexOf('challenges');
+      if (iMp < 0 || iMp !== iCh - 1) f.push('K_EBENE1 Reihenfolge falsch: ' + K_EBENE1.join(','));
+      const r1 = konsoleReiterEbene1() || [];
+      const rMpIdx = r1.findIndex((x) => x.text === t('Mehrspieler'));
+      const rChIdx = r1.findIndex((x) => x.text === t('Challenges'));
+      if (rMpIdx < 0 || rMpIdx !== rChIdx - 1) f.push('Kopfzeile: Mehrspieler nicht vor Challenges');
+      r1[rMpIdx].wahl();
+      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('Klick auf Mehrspieler-Tab oeffnet nicht mp-inet');
+      // Zweiter Klick auf aktiven Mehrspieler-Tab darf mp-inet nicht schliessen!
+      const r1b = konsoleReiterEbene1() || [];
+      const rMp2 = r1b.find((x) => x.text === t('Mehrspieler'));
+      if (rMp2) rMp2.wahl();
+      if (!$('sub-mp-inet').classList.contains('on')) f.push('Zweiter Klick auf Mehrspieler-Tab schliesst mp-inet');
+      mass.push('Mehrspieler-Tab vor Challenges ok');
+
+      // 3. Non-CH Vorschaubilder in Challenges (Startseite, Community-Liste & Detailseite)
+      await Promise.all([vfFreiLaden('hockenheim'), vfFreiLaden('toerner3steil')]);
+      const testEintraege = [
+        { strecke: 'frei:hockenheim|v', name: 'Hardtwaldring', fahrer: 2, laeufe: 5, je: {} },
+        { strecke: 'frei:toerner3steil|gegen|v', name: 'InDeQ-Ring', fahrer: 1, laeufe: 2, je: {} },
+        { strecke: 'frei:mx_compound|v', name: 'MX Freestyle Compound', fahrer: 1, laeufe: 1, je: {} },
+        { strecke: 'frei:flugplatz|v', name: 'Modellflugplatz', fahrer: 1, laeufe: 1, je: {} },
+      ];
+      // 3a. Community-Zeile (skZeile)
+      for (const s of testEintraege) {
+        const row = skZeile(s, 'schnell');
+        const mini = row.querySelector('.community-mini');
+        const istFoto = s.strecke.indexOf('mx_compound') >= 0 || s.strecke.indexOf('flugplatz') >= 0;
+        if (!mini || (istFoto ? !mini.querySelector('img.ch-frei-foto') : !mini.querySelector('svg.ch-frei-svg'))) {
+          f.push('skZeile Vorschaubild fehlt fuer ' + s.strecke);
+        }
+      }
+      // 3b. Challenges Startseiten-Karte (chVorschauKarte)
+      for (const s of testEintraege) {
+        const k = chVorschauKarteBauen();
+        const z = chVorschauEintragDaten({ art: 'strecke', s, key: s.strecke, spieler: s.fahrer, laeufe: s.laeufe }, { tracks: [], times: {} });
+        chVorschauKarte(k, z);
+        const mini = k.querySelector('.ch-mini');
+        const istFoto = s.strecke.indexOf('mx_compound') >= 0 || s.strecke.indexOf('flugplatz') >= 0;
+        if (!mini || (istFoto ? !mini.querySelector('img.ch-frei-foto') : !mini.querySelector('svg.ch-frei-svg'))) {
+          f.push('chVorschauKarte Vorschaubild fehlt fuer ' + s.strecke);
+        }
+      }
+      // 3c. Detailseite (skDetailZeichnen -> #sk-karte)
+      showTab('challenges');
+      for (const s of [testEintraege[0], testEintraege[2]]) {
+        skDetailOeffnen(s);
+        const karte = $('sk-karte');
+        const istFoto = s.strecke.indexOf('mx_compound') >= 0;
+        if (!karte || (istFoto ? !karte.querySelector('img.ch-frei-foto') : !karte.querySelector('svg.ch-frei-svg'))) {
+          f.push('skDetailZeichnen #sk-karte leer fuer ' + s.strecke);
+        }
+        if ($('sk-fakten') && /·\s*·/.test($('sk-fakten').textContent)) {
+          f.push('sk-fakten hat doppelten Punkt: ' + $('sk-fakten').textContent);
+        }
+      }
+      mass.push('Non-CH Vorschaubilder (Karte, Liste, Detail) ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      skDetail = merkSkDetail;
+      showSubpage('');
+      try { if (merkStr === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkStr); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkFm); } catch (e) { /* egal */ }
+      if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+      if (merkTab) showTab(merkTab);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

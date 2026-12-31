@@ -1075,8 +1075,9 @@
     const mini = document.createElement('span');
     mini.className = 'community-mini';
     mini.setAttribute('aria-hidden', 'true');
-    // v1.7.119: virtuelle Strecken (Schluessel <code>|v) bekommen ihr Bild auch (der Zusatz stoerte codeToTrack).
-    mini.innerHTML = commMiniHtml(skCodeTeil(s.strecke));
+    // v1.7.119 / v2.1.56: virtuelle Strecken (<code>|v) & Nicht-CH-Strecken (frei:<id>) bekommen ihr Vorschaubild (inkl. Nachladen).
+    if (typeof commMiniFuellen === 'function') commMiniFuellen(mini, skCodeTeil(s.strecke));
+    else mini.innerHTML = commMiniHtml(skCodeTeil(s.strecke));
     auf.appendChild(mini);
     const tx = document.createElement('div');
     tx.className = 'community-text';
@@ -1293,18 +1294,30 @@
   function skDetailZeichnen() {
     if (!skDetail) { showSubpage('ch-community'); return; }
     const key = skDetail.strecke;
-    const p = codeToTrack(skCodeTeil(key));   // v1.6.60: virtuell '|v', freie Strecken ohne Code (frei:...)
+    const codeTeil = skCodeTeil(key);
+    const p = codeToTrack(codeTeil);   // v1.6.60: virtuell '|v', freie Strecken ohne Code (frei:...)
     if ($('sk-titel')) $('sk-titel').textContent = skDetail.name || key;
     const karte = $('sk-karte');
     if (karte) {
+      delete karte.dataset.freiVorschau;
       karte.innerHTML = '';
       try {
         if (p) { const merk = trackRotationDeg; trackRotationDeg = 0; try { karte.innerHTML = renderTrackPreview(p.tiles, null, { detailed: true, cars: [] }).html; } finally { trackRotationDeg = merk; } }
+        else if (typeof chFreiVorschauFuellen === 'function') chFreiVorschauFuellen(karte, codeTeil);
       } catch (e) { /* ohne Bild */ }
     }
     if ($('sk-fakten')) {
-      $('sk-fakten').textContent = (skDetail.name ? skDetail.name + ' · ' : '') + (p ? t('Code') + ' ' + skCodeTeil(key) : '') + (p ? ' · ' + t('Länge') + ' ' + chZahl(trackLaengeM(p.tiles), 2) + ' m · '
-        + p.tiles.length + ' ' + t('Teile') : '') + ' · ' + t('{n} Fahrer').replace('{n}', +skDetail.fahrer || 0);
+      const teile = [];
+      if (skDetail.name) teile.push(skDetail.name);
+      if (p) {
+        teile.push(t('Code') + ' ' + codeTeil);
+        teile.push(t('Länge') + ' ' + chZahl(trackLaengeM(p.tiles), 2) + ' m');
+        teile.push(p.tiles.length + ' ' + t('Teile'));
+      } else if (typeof chFreiIdAusCode === 'function' && chFreiIdAusCode(codeTeil)) {
+        teile.push(t('Virtuelle Strecke'));
+      }
+      teile.push(t('{n} Fahrer').replace('{n}', +skDetail.fahrer || 0));
+      $('sk-fakten').textContent = teile.join(' · ');
     }
     skZeichnen($('sk-detail-inhalt'), key);
     const z = skOnline.zeiten[key];

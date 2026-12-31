@@ -3835,8 +3835,10 @@
   .ch-sperre-hinweis { border-left: 3px solid var(--warn); padding: 4px 10px; margin: 0 0 8px; font-size: 12px;
     background: rgba(255,180,0,.08); color: #f3d9a0; }
   .ch-sperre-hinweis[hidden] { display: none; }
-  .ch-kachel .ch-mini { display: grid; place-items: center; height: clamp(64px, 26vh, 170px); padding: 6px 6px 2px; }
+  .ch-kachel .ch-mini { display: grid; place-items: center; height: clamp(64px, 26vh, 170px); padding: 6px 6px 2px; overflow: hidden; }
   .ch-mini svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; }
+  .ch-mini svg.ch-frei-svg { width: 100%; height: 100%; background: none; border: 0; }
+  .ch-mini img.ch-frei-foto { width: 100%; height: 100%; object-fit: cover; border-radius: 6px; display: block; }
   .ch-kachel .ch-k-woche { display: block; font-style: normal; font-size: 10.5px; letter-spacing: .04em; color: var(--dim, #a3acbd); text-align: center; padding: 0 4px 5px; }
   .ch-kachel .ch-k-beliebt { display: block; font-style: normal; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; color: #fff; background: #7a5bd6; text-align: center; padding: 3px 4px; margin: 0 4px 5px; border-radius: 4px; }
   .ch-kachel .ch-k-beliebt[hidden] { display: none; }
@@ -3911,6 +3913,8 @@
   .sk-karte { max-width: 420px; display: flex; justify-content: center; background: rgba(0,0,0,.25);
     border-radius: 8px; overflow: hidden; margin: 6px 0; }
   .sk-karte svg { display: block; max-width: 100%; max-height: 280px; width: auto; height: auto; }
+  .sk-karte svg.ch-frei-svg { width: 100%; height: 220px; max-height: 280px; background: none; border: 0; padding: 8px; box-sizing: border-box; }
+  .sk-karte img.ch-frei-foto { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 280px; object-fit: cover; }
   /* ---- Streckeneditor (v0.8.28) ---- */
   .te-warn { border-left: 3px solid var(--warn); padding: 3px 10px; font-size: 12px; color: #f3d9a0; background: rgba(255,180,0,.08); }
   .te-start-reihe { gap: 10px; align-items: center; margin: 8px 0; }
@@ -4734,6 +4738,7 @@
   .vf-laden-karte { position: absolute; inset: 0; display: grid; place-items: center;
     padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   .vf-laden-karte .tp-karte { width: 100%; height: 100%; max-width: none; max-height: none; background: none; border: 0; }
+  .vf-laden-karte .vf-laden-foto { width: 100%; height: 100%; object-fit: cover; opacity: .45; display: block; }
   /* v1.6.52 BESTELLT: "Ladebalken auf dem Ladebildschirm fuer virtuelles Fahren sollte unten links sein, nicht mitten ueber der Strecke". */
   .vf-laden-mitte { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); display: grid; gap: .5em;
     width: min(42vw, 320px); text-align: left; font-size: .9em;
@@ -5336,6 +5341,8 @@
   .community-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
   .community-mini { flex: none; width: 74px; height: 52px; display: grid; place-items: center; background: rgba(0,0,0,.25); border-radius: 6px; overflow: hidden; }
   .community-mini svg { width: 100%; height: 100%; }
+  .community-mini svg.ch-frei-svg { background: none; border: 0; padding: 3px; box-sizing: border-box; }
+  .community-mini img.ch-frei-foto { width: 100%; height: 100%; object-fit: cover; display: block; }
   .community-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .community-stand { margin: 6px 0 0; font-size: 12px; }
   /* v1.7.119: Ladeanimation in der Community-Liste, solange Listen und Zeiten unterwegs sind. */
@@ -6852,10 +6859,9 @@
        jetzt ueber die Kachel in den Einstellungen, genau wie Doku/Programmierschule/
        Entwickler/Selbsttest/Code-Sonde ueber Entwicklertools. -->
   <button class="tab-btn" data-tab="control" data-parent="options" hidden style="display:none">Renneinstellungen</button>
+  <!-- v2.1.56 BESTELLT: "Multiplayer aus der Garage Kachel raus und oben als eigenen Tab vor Challenges." -->
+  <button class="tab-btn" data-tab="mp">Mehrspieler</button>
   <button class="tab-btn" data-tab="challenges">Challenges</button>
-  <!-- v1.3.5 BESTELLT: "WLAN-Mehrspieler nicht als eigenen Tab, sondern als Button in der
-       FAHREN -> Garage-Kachel." Der Reiter bleibt als tabpage, erreichbar ueber #fa-mp. -->
-  <button class="tab-btn" data-tab="mp" data-parent="fahren" hidden style="display:none">WLAN Mehrspieler</button>
   <button class="tab-btn" data-tab="info" data-parent="options" hidden style="display:none">Info</button>
   <button class="tab-btn" data-tab="misc">Entwicklertools</button>
   <!-- Nicht in der Leiste, aber weiter als Tab-Knopf vorhanden: showTab() sucht genau
@@ -6973,7 +6979,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.55</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.56</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7029,8 +7035,6 @@
         <span class="k-knopfreihe">
           <button type="button" class="k-knopf" id="fa-verbinden">Verbinden</button>
           <button type="button" class="k-knopf" id="fa-garage">Garage</button>
-          <!-- v1.3.5: der WLAN-Mehrspieler als Knopf statt als Reiter, darueber der Stand. -->
-          <button type="button" class="k-knopf" id="fa-mp">Mehrspieler <span class="wip-tag">WIP</span></button>
           <!-- v1.8.276 BESTELLT: Wenn in einem Raum, in der Fahrzeug-Kachel "Raum verlassen" einblenden. -->
           <button type="button" class="k-knopf warn" id="fa-mp-weg" hidden>Raum verlassen</button>
         </span>
@@ -8510,6 +8514,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Ultra-Kartenbilder f&uuml;r Sonstige Strecken, Mehrspieler als eigener oberer Tab &amp; Challenges-Vorschaubilder f&uuml;r Nicht-CH-Strecken: Die Kategorie &#8222;Sonstige&#8220; (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab &#8222;Mehrspieler&#8220; direkt vor &#8222;Challenges&#8220;. Au&szlig;erdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverl&auml;ssig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).</li>
         <li>3. Cockpit-Seite (Touch-Steuerung f&uuml;r Spieler 1 echtes Auto) zuverl&auml;ssig sichtbar &amp; bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim &Ouml;ffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Ger&auml;te unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Ger&auml;te ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Au&szlig;erdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.</li>
         <li>Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt &amp; echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardm&auml;&szlig;ig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgef&uuml;hle und gespeicherten Nutzerwahlen bleiben unver&auml;ndert). Beim echten Boxenstopp im Selbstfahrend-Modus (&bdquo;Voll&ldquo;) und Mitlenken wird das tats&auml;chliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich z&uuml;giger heruntergebremst, fr&uuml;her rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.</li>
         <li>Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips &amp; Waschbretter) &amp; optionaler Pit-Limiter-Querlage-Modus f&uuml;r echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen f&uuml;r volle Bremskraft, L2 bleibt zus&auml;tzlich aktiv, ohne Boxenmen&uuml;-Meldungen). Die Dual-Stick-Steuerung trennt Bike und K&ouml;rper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei gro&szlig;en Spr&uuml;ngen mit nat&uuml;rlicher Drehimpuls-Tr&auml;gheit statt Gummiband-R&uuml;ckschnapper), w&auml;hrend der Rechte Stick das seitliche Tilting/Flachlegen f&uuml;r MotoWhips und Scrubs sowie K&ouml;rper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) &uuml;bernimmt. Auf Waschbrettern (Whoops) h&auml;lt die richtige Technik aus Heck runter (Linker Stick runter) und K&ouml;rper hoch (Rechter Stick hoch) mit gleichm&auml;&szlig;igem Gas das Vorderrad leicht &uuml;ber den Wellenkuppen f&uuml;r maximales Tempo ohne Aufschaukeln. F&uuml;r echte Autos gibt es unter Optionen &gt; Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vor&uuml;bergehend in den Modus &bdquo;Auto lenkt, ich bestimme Querlage&ldquo; schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige R&uuml;ckkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).</li>

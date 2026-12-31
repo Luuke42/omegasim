@@ -31,12 +31,11 @@
   // fuer Challenges."
   // BESTELLT (v0.8.35): "Reihenfolge der Tabs oben: FAHREN, MEHRSPIELER, CHALLENGES, OPTIONEN".
   // BESTELLT (v0.9.20): "Tausche die Tabs WLAN MEHRSPIELER und CHALLENGES (zuerst CHALLENGES)".
-  // v1.3.5 BESTELLT: "WLAN-Mehrspieler nicht als eigenen Tab, sondern als Button in der
-  // FAHREN -> Garage-Kachel" - mp ist jetzt eine tiefe Seite unter Fahren (#fa-mp).
-  const K_EBENE1 = ['fahren', 'challenges', 'options', 'misc'];
+  // v2.1.56 BESTELLT: "Multiplayer aus der Garage Kachel raus und oben als eigenen Tab vor 'Challenges'."
+  const K_EBENE1 = ['fahren', 'mp', 'challenges', 'options', 'misc'];
   const K_NAME = {
     home: 'Titel', fahren: 'Fahren', garage: 'Garage', race: 'Cockpit',
-    options: 'Optionen', control: 'Renneinstellungen', track: 'Strecke', mp: 'WLAN Mehrspieler',
+    options: 'Optionen', control: 'Renneinstellungen', track: 'Strecke', mp: 'Mehrspieler',
     info: 'Info', challenges: 'Challenges', misc: 'Entwickler', doc: 'Doku', school: 'Programmierschule',
     dev: 'BLE-Werkbank', selftest: 'Selbsttest', probe: 'Code-Sonde', numtrain: 'Zahlensysteme',
     record: 'Aufnahme-Modus',
@@ -44,7 +43,7 @@
   // Zu welchem Reiter der Ebene 1 eine tiefe Seite gehoert: der Reiter bleibt hervorgehoben,
   // und Kreis fuehrt dorthin, wenn der Stapel leer ist.
   const K_ELTERN = {
-    garage: 'fahren', info: 'options', control: 'fahren', track: 'fahren', mp: 'fahren',
+    garage: 'fahren', info: 'options', control: 'fahren', track: 'fahren',
     doc: 'misc', school: 'misc', dev: 'misc', selftest: 'misc', probe: 'misc',
     numtrain: 'misc', record: 'misc',
   };
@@ -290,6 +289,7 @@
       text: t(K_NAME[x]), an: x === wurzel,
       wahl: () => {
         if (x === tab) {
+          if (x === 'mp') { showSubpage('mp-inet'); return; }
           if (document.querySelector('.tabpage.active .subpage.on')) showSubpage('');
           return;
         }
@@ -1020,10 +1020,7 @@
       b.classList.toggle('an', an); b.setAttribute('aria-pressed', an ? 'true' : 'false');
     });
     if ($('fa-verbinden')) $('fa-verbinden').hidden = vfM;
-    // v1.8.130 BESTELLT: "Wifi Multiplayer: There is no multiplayer button in the garage box in the DRIVE menu for
-    // virtual driving." Der Mehrspieler-Knopf bleibt auch virtuell sichtbar: WLAN (seit 1.8.130 mit den Autos der
-    // Mitspieler, 97d-wlan-geister.js) und Internet Multiplayer gehen beide virtuell. Nur Verbinden (echte Autos) faellt weg.
-    if ($('fa-mp')) $('fa-mp').hidden = false;
+    // v2.1.56: Mehrspieler sitzt als eigener Reiter oben vor Challenges (kein Knopf mehr in #fa-auto).
     $('fa-auto-titel').textContent = vfM ? t('Virtuelles Auto') : autos.length ? autos.length + ' ' + t('verbunden') : t('Autos verbinden');
     // BESTELLT v0.8.126: mehrere verbundene Autos mit Fotos gemeinsam zeigen (die Garage auf dem
     // Fahren-Schirm). Erst ab zwei Fotos, sonst bleibt es beim einen Bild des Fahrer-Autos.
@@ -1165,7 +1162,14 @@
     if (vfK) bildNeu = 'vffrei:' + vfK + (vfFreiKarte ? ':da' : '');
     if (bild && bild.dataset.bild !== bildNeu) {
       let gezeichnet = false;
-      if (rallyeAn && typeof vfRallyeVorschauSvg === 'function') {
+      const sonstK = rallyeAn ? 'rallye' : flugAn ? 'flugplatz' : (vfK === 'mx_compound' ? 'mx_compound' : '');
+      const sonstUrl = sonstK && typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(sonstK) : '';
+      if (sonstUrl) {
+        bild.style.backgroundImage = 'url("' + sonstUrl + '")';
+        bild.innerHTML = '';
+        gezeichnet = true;
+      }
+      if (!gezeichnet && rallyeAn && typeof vfRallyeVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfRallyeVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
       }
       if (!gezeichnet && flugAn && typeof vfFlugplatzVorschauSvg === 'function') {
@@ -1459,7 +1463,6 @@
     });
     kn('fa-verbinden', () => { konsoleVerbinden(); });
     kn('fa-garage', () => konsoleGarageOeffnen());
-    kn('fa-mp', () => konsoleZeige('mp', 'mp-inet'));
     kn('fa-mp-weg', () => {
       if (typeof im !== 'undefined' && im && im.an && typeof imVerlassen === 'function') imVerlassen();
       else if (typeof mp !== 'undefined' && mp && mp.an && typeof mpLeave === 'function') mpLeave();

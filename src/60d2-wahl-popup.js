@@ -99,6 +99,15 @@
     }
     return { tiles, ersatz };
   }
+  // v2.1.56: Echte Ultra-Screenshots der Karten fuer die Kategorie "Sonstige" (Rallye auf Erdboden).
+  const VF_SONSTIGE_BILD = {
+    rallye: 'img/strecken/vorschau-rallye.webp',
+    mx_compound: 'img/strecken/vorschau-mx_compound.webp',
+    flugplatz: 'img/strecken/vorschau-flugplatz.webp',
+  };
+  function vfStreckenBildUrl(k) {
+    return (k && VF_SONSTIGE_BILD[k]) || '';
+  }
   function vfStreckenBildSvg(k) {
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
     if (k === 'mx_compound') return typeof vfMxVorschauSvg === 'function' ? vfMxVorschauSvg() : '';

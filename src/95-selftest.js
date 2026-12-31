@@ -12246,7 +12246,7 @@
       window.dispatchEvent(new KeyboardEvent('keyup', { key: 'x', bubbles: true }));
       if (kAktiverTab() !== 'fahren') f.push('Taste auf dem Titel fuehrt nach ' + kAktiverTab() + ' statt nach Fahren');
       konsoleReiterSchritt(1);
-      if (kAktiverTab() !== 'challenges') f.push('R1 im Fahren-Schirm fuehrt nach ' + kAktiverTab());
+      if (kAktiverTab() !== 'mp') f.push('R1 im Fahren-Schirm fuehrt nach ' + kAktiverTab());
       if (!konsoleZurueck() || kAktiverTab() !== 'fahren') f.push('Kreis auf der Ebene 1 fuehrt nicht nach Fahren (' + kAktiverTab() + ')');
       showTab('fahren');
       $('fa-garage').click();
@@ -12370,9 +12370,9 @@
       konsoleFokusAuf('fa-start');
       if (schritt('right') !== 'fa-start') f.push('rechts am Rand springt weg');
       konsoleFokusAuf('fa-auto');
-      // Unter AUTO erst seine Knoepfe (Verbinden, Garage, seit v1.3.5 Mehrspieler), dann FAHRGEFUEHL.
+      // Unter AUTO erst seine Knoepfe (Verbinden, Garage), dann FAHRGEFUEHL.
       const knopf = schritt('down');
-      if (['fa-garage', 'fa-verbinden', 'fa-mp'].indexOf(knopf) < 0) f.push('unter AUTO liegen nicht seine Knoepfe (' + knopf + ')');
+      if (['fa-garage', 'fa-verbinden'].indexOf(knopf) < 0) f.push('unter AUTO liegen nicht seine Knoepfe (' + knopf + ')');
       if (schritt('down') !== 'fa-profil') f.push('unter den AUTO-Knoepfen ist nicht FAHRGEFUEHL');
     } finally { if (merk) showTab(merk); }
     return { ok: !f.length, mass: f.length ? f.join('; ') + ' | ' + weg.join(' ') : weg.join(' ') };
@@ -19504,11 +19504,9 @@
       document.querySelector('#fa-modus [data-fm="virtuell"]').click();
       if (!fahrModusVirtuell() || !an('virtuell')) f.push('Tipp auf Virtuell schaltet nicht');
       if (!document.body.classList.contains('fm-virtuell')) f.push('Klasse fm-virtuell fehlt');
-      // v1.8.130: Erwartung auf Wunsch des Nutzers geaendert (BESTELLT: "Wifi Multiplayer: There is no multiplayer button
-      // in the garage box in the DRIVE menu for virtual driving."): virtuell bleibt nur Verbinden versteckt, Mehrspieler
-      // ist sichtbar (WLAN mit den Autos der Mitspieler und Internet Multiplayer gehen virtuell).
+      // v2.1.56: Mehrspieler liegt oben als eigener Tab vor Challenges, in der Autos-Kachel nur Verbinden (echt) & Garage.
       if (!$('fa-verbinden').hidden) f.push('virtuell: Verbinden sichtbar');
-      if ($('fa-mp').hidden) f.push('virtuell: Mehrspieler versteckt');
+      if (K_EBENE1.indexOf('mp') < 0) f.push('virtuell: Mehrspieler-Tab fehlt oben');
       if ($('fa-auto-titel').textContent !== t('Virtuelles Auto')) f.push('Titel ' + $('fa-auto-titel').textContent);
       if ($('fa-auto-bild').style.backgroundImage.search(/vorschau\.(png|webp)/) < 0) f.push('kein Vorschaubild');
       if ($('fa-auto-info').textContent.indexOf(vfAutoName(vfAutoWahl())) < 0) f.push('Autoname fehlt: ' + $('fa-auto-info').textContent);
@@ -20175,9 +20173,8 @@
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join(' | ') };
   });
 
-  // BESTELLT: "WLAN-Mehrspieler nicht als eigenen Tab, sondern als Button in der FAHREN ->
-  // Garage-Kachel. Dort dann anzeigen, wenn man hostet oder wo man beigetreten ist."
-  stAdd('Garage v1.3.5: kein Mehrspieler-Reiter, Knopf und Stand in der Autos-Kachel', () => {
+  // v1.3.5 / v2.1.56: Mehrspieler wieder als eigener oberer Tab vor Challenges, kein Knopf in der Autos-Kachel; Stand bleibt sichtbar.
+  stAdd('Garage v1.3.5 / v2.1.56: Mehrspieler als oberer Tab vor Challenges, Stand in der Autos-Kachel', () => {
     const f = [];
     const merk = { tab: kAktiverTab(), stapel: kStapel.slice(), mpAn: mp.an, mpHost: mp.host,
                    host: Object.assign({}, mpAppHost), mpiAn: mpi.an, mpiHost: mpi.host };
@@ -20186,19 +20183,17 @@
       kStapel = [];
       showTab('fahren');
       konsoleZeichnen();
-      if (K_EBENE1.indexOf('mp') >= 0) f.push('mp steht noch in Ebene 1');
+      const idxMp = K_EBENE1.indexOf('mp'), idxCh = K_EBENE1.indexOf('challenges');
+      if (idxMp < 0 || idxMp !== idxCh - 1) f.push('mp nicht direkt vor challenges in K_EBENE1: ' + K_EBENE1.join(','));
       const reiter = (konsoleReiterEbene1() || []).map((x) => x.text);
-      if (reiter.indexOf(t('WLAN Mehrspieler')) >= 0) f.push('Reiter WLAN Mehrspieler noch oben');
-      const tb = document.querySelector('.tab-btn[data-tab="mp"]');
-      if (tb && getComputedStyle(tb).display !== 'none') f.push('Tab-Knopf sichtbar');
-      const kn = $('fa-mp');
-      if (!kn || !$('fa-auto').contains(kn) || !kn.closest('.k-knopfreihe')) f.push('Knopf fehlt in der Autos-Kachel');
-      if (kn && !kn.querySelector('.wip-tag')) f.push('WIP fehlt am Knopf');
-      menuNavEnsureContext();
-      if (!menuNavRows().some((r) => r.el === kn)) f.push('Steuerkreuz erreicht den Knopf nicht');
-      if (kn) kn.click();
-      if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
-      if (!(konsoleReiterEbene1() || []).some((x) => x.an && x.text === t('Fahren'))) f.push('im Mehrspieler ist oben nicht FAHREN hervorgehoben');
+      if (reiter.indexOf(t('Mehrspieler')) < 0 || reiter.indexOf(t('Mehrspieler')) !== reiter.indexOf(t('Challenges')) - 1) {
+        f.push('Reiter Mehrspieler nicht vor Challenges: ' + reiter.join(','));
+      }
+      if (document.querySelector('#fa-mp')) f.push('fa-mp Knopf steht noch in der Autos-Kachel');
+      const rMp = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler'));
+      if (rMp) rMp.wahl();
+      if (kAktiverTab() !== 'mp') f.push('Reiter Mehrspieler fuehrt nach ' + kAktiverTab());
+      if (!(konsoleReiterEbene1() || []).some((x) => x.an && x.text === t('Mehrspieler'))) f.push('im Mehrspieler ist oben nicht Mehrspieler hervorgehoben');
       konsoleZurueck();
       if (kAktiverTab() !== 'fahren') f.push('Kreis im Mehrspieler fuehrt nach ' + kAktiverTab());
       // Stand: nichts, beigetreten, Host, Info-Screen.
@@ -20224,7 +20219,7 @@
       kStapel = merk.stapel;
       if (merk.tab) showTab(merk.tab);
     }
-    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Reiter weg, Knopf in der Kachel (Steuerkreuz, Kreis zurueck), Stand: ' + merk.text };
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : 'Reiter Mehrspieler vor Challenges, kein Knopf in Autos-Kachel, Stand: ' + merk.text };
   });
 
   // BESTELLT: "Auf dem Startbildschirm nicht die Tasten anzeigen, sondern die Buttons mit D-Pad
@@ -40088,26 +40083,13 @@
       kStapel = [];
       showTab('fahren');
       fahrModusSetzen('virtuell');
-      const kn = $('fa-mp');
-      if (!sichtbar(kn)) f.push('virtuell: Mehrspieler versteckt');
+      if (document.querySelector('#fa-mp')) f.push('virtuell: alter fa-mp Knopf noch vorhanden');
       if (sichtbar($('fa-verbinden'))) f.push('virtuell: Verbinden sichtbar');
-      menuNavEnsureContext();
-      if (!menuNavRows().some((r) => r.el === kn)) f.push('virtuell: Steuerkreuz erreicht den Knopf nicht');
-      if (innerWidth && innerHeight && kn) {
-        // Raeumlich: von Garage aus ist der Knopf mit hoechstens zwei Schritten (rechts/unten) zu erreichen.
-        konsoleFokusAuf('fa-garage');
-        let erreicht = false;
-        for (const d of ['right', 'down']) {
-          konsoleFokusAuf('fa-garage');
-          menuNavRaum(d);
-          const r = menuNavRows()[menuNavIndex];
-          if (r && r.el === kn) erreicht = true;
-        }
-        if (!erreicht) f.push('virtuell: von Garage nicht mit rechts/unten zum Mehrspieler');
-      }
-      if (kn) kn.click();
-      if (kAktiverTab() !== 'mp') f.push('Knopf fuehrt nach ' + kAktiverTab());
-      if (!seite('mp-inet')) f.push('fa-mp oeffnet nicht direkt mp-inet');
+      const rMp = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler'));
+      if (!rMp) f.push('virtuell: Mehrspieler-Tab fehlt oben');
+      if (rMp) rMp.wahl();
+      if (kAktiverTab() !== 'mp') f.push('Mehrspieler-Tab fuehrt nach ' + kAktiverTab());
+      if (!seite('mp-inet')) f.push('Mehrspieler-Tab oeffnet nicht direkt mp-inet');
       konsoleZurueck();
       if (kAktiverTab() !== 'fahren') f.push('Kreis fuehrt nach ' + kAktiverTab());
       konsoleZeige('options', 'opt-zwei');
@@ -40126,9 +40108,9 @@
         konsoleZeige('options', 'opt-zwei');
       });
       konsoleZeige('fahren');
-      // Echt wie bisher: Verbinden und Mehrspieler sichtbar, kein Hinweis.
+      // Echt wie bisher: Verbinden in der Autos-Kachel und Mehrspieler oben als Reiter, kein Hinweis.
       fahrModusSetzen('echt');
-      if (!sichtbar($('fa-verbinden')) || !sichtbar(kn)) f.push('echt: Verbinden/Mehrspieler versteckt');
+      if (!sichtbar($('fa-verbinden')) || !(konsoleReiterEbene1() || []).some((x) => x.text === t('Mehrspieler'))) f.push('echt: Verbinden/Mehrspieler-Tab fehlt');
       if (sichtbar($('mp-virtuell-hinweis'))) f.push('echt: Hinweis Virtuell sichtbar');
     } catch (e) { f.push(String(e && e.message || e).slice(0, 160)); }
     finally {
@@ -45790,10 +45772,11 @@
     const m = stImMerken();
     const rsVor = raceState;
     try {
-      // 1. Klick auf #fa-mp fuehrt direkt zum Server-Browser (#sub-mp-inet)
+      // 1. Klick auf den oberen Mehrspieler-Reiter fuehrt direkt zum Server-Browser (#sub-mp-inet)
       konsoleZeige('fahren');
-      $('fa-mp').click();
-      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('fa-mp oeffnet nicht direkt Server-Browser');
+      const rMp = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler'));
+      if (rMp) rMp.wahl(); else konsoleZeige('mp');
+      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('Mehrspieler-Tab oeffnet nicht direkt Server-Browser');
       // 2. Auswahl mit den 3 Typen steht unter Optionen -> Mehrspieler (#sub-opt-zwei)
       const typen = [...document.querySelectorAll('#sub-opt-zwei .mp-wege .misc-tile')];
       if (typen.length !== 3 || typen[0].dataset.sub !== 'mp-inet') f.push('3 Typen fehlen in Optionen > Mehrspieler (' + typen.length + ')');
@@ -46400,8 +46383,9 @@
     const soll = (x, wo) => { if (offen() !== x) f.push(wo + ': ' + offen() + ' statt ' + x); };
     try {
       kStapel = []; showTab('fahren');
-      $('fa-mp').click();
-      soll('mp/mp-inet', 'fa-mp');
+      const mpTabAuf = () => { const r = (konsoleReiterEbene1() || []).find((x) => x.text === t('Mehrspieler')); if (r) r.wahl(); else konsoleZeige('mp'); };
+      mpTabAuf();
+      soll('mp/mp-inet', 'Mehrspieler-Tab');
       konsoleZeichnen();
       if (konsoleReiterInnen() || !$('k-leiste2').hidden) f.push('zweite Leiste auf der Online-Seite');
       if (document.querySelectorAll('#tab-mp [data-sub="mp-app"], #tab-mp [data-sub="mp-pc"]').length) f.push('direkter Weg zu App/PC auf der Online-Seite');
@@ -46410,8 +46394,8 @@
       const i = ['im-zurueck', 'im-neu', 'im-druck-an', 'im-code-feld', 'im-bei', 'im-mp-optionen', 'im-liste-neu'].map((id) => rows.indexOf(id));
       if (!$('im-aussen').hidden && i.some((x, k) => x < 0 || (k && x <= i[k - 1]))) f.push('Steuerkreuz: ' + i.join());
       konsoleZurueck(); soll('fahren/', 'Zurueck von online');
-      $('fa-mp').click(); $('im-zurueck').click(); soll('fahren/', 'Knopf Fahren');
-      $('fa-mp').click(); $('im-mp-optionen').click(); soll('options/opt-zwei', 'Mehrspieler-Optionen');
+      mpTabAuf(); $('im-zurueck').click(); soll('fahren/', 'Knopf Fahren');
+      mpTabAuf(); $('im-mp-optionen').click(); soll('options/opt-zwei', 'Mehrspieler-Optionen');
       for (const w of ['mp-app', 'mp-pc']) {
         const kachel = document.querySelector('#sub-opt-zwei .mp-wege [data-sub="' + w + '"]');
         kachel.click(); soll('mp/' + w, 'Kachel ' + w);
@@ -57674,6 +57658,109 @@
       cockpitTouchSchirmAktualisieren();
       cockpitScreenZu(merkScreen, true);
       if (merkTab && typeof showTab === 'function') showTab(merkTab.replace(/^tab-/, ''));
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.56: Sonstige Ultra-Bilder, Mehrspieler-Tab vor Challenges & Non-CH Vorschaubilder in Challenges =====
+  stAdd('v2.1.56: Sonstige Ultra-Kartenbilder, Mehrspieler-Tab vor Challenges & Non-CH Vorschaubilder in Challenges', async () => {
+    const f = [], mass = [];
+    const merkTab = kAktiverTab(), merkFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
+    const merkStr = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const merkSkDetail = typeof skDetail !== 'undefined' ? skDetail : null;
+    try {
+      // 1. Sonstige Strecken: Ultra-Screenshot-URLs fuer rallye, mx_compound & flugplatz (im Popup & auf FAHREN-Kachel)
+      const sonstIds = ['rallye', 'mx_compound', 'flugplatz'];
+      for (const id of sonstIds) {
+        const u = vfStreckenBildUrl(id);
+        if (!u || !/img\/strecken\/vorschau-[a-z_]+\.webp$/.test(u)) f.push('Ultra-Bild-URL fehlt fuer ' + id + ': ' + u);
+      }
+      if (typeof fahrModusSetzen === 'function') fahrModusSetzen('virtuell');
+      vfStreckePopupOeffnen();
+      const pop = document.getElementById('vf-strecke-popup');
+      for (const id of sonstIds) {
+        const img = pop && pop.querySelector('.vf-gk[data-strecke="' + id + '"] .vf-gk-bild img');
+        if (!img || img.getAttribute('src') !== vfStreckenBildUrl(id)) f.push('Popup zeigt kein Ultra-Foto fuer ' + id);
+      }
+      vfStreckePopupZu();
+      showTab('fahren');
+      for (const id of sonstIds) {
+        vfStreckeSetzen(id);
+        konsoleFahrenZeichnen();
+        const bg = ($('fa-strecke-bild') && $('fa-strecke-bild').style.backgroundImage) || '';
+        if (bg.indexOf('vorschau-' + id + '.webp') < 0) f.push('FAHREN-Kachel zeigt kein Ultra-Foto fuer ' + id + ': ' + bg);
+      }
+      mass.push('Sonstige Ultra-Bilder (3/3) ok');
+
+      // 2. Multiplayer raus aus Garage-Kachel, oben als eigener Tab direkt vor Challenges
+      if (document.querySelector('#fa-mp')) f.push('#fa-mp noch im DOM');
+      const iMp = K_EBENE1.indexOf('mp'), iCh = K_EBENE1.indexOf('challenges');
+      if (iMp < 0 || iMp !== iCh - 1) f.push('K_EBENE1 Reihenfolge falsch: ' + K_EBENE1.join(','));
+      const r1 = konsoleReiterEbene1() || [];
+      const rMpIdx = r1.findIndex((x) => x.text === t('Mehrspieler'));
+      const rChIdx = r1.findIndex((x) => x.text === t('Challenges'));
+      if (rMpIdx < 0 || rMpIdx !== rChIdx - 1) f.push('Kopfzeile: Mehrspieler nicht vor Challenges');
+      r1[rMpIdx].wahl();
+      if (kAktiverTab() !== 'mp' || !$('sub-mp-inet').classList.contains('on')) f.push('Klick auf Mehrspieler-Tab oeffnet nicht mp-inet');
+      // Zweiter Klick auf aktiven Mehrspieler-Tab darf mp-inet nicht schliessen!
+      const r1b = konsoleReiterEbene1() || [];
+      const rMp2 = r1b.find((x) => x.text === t('Mehrspieler'));
+      if (rMp2) rMp2.wahl();
+      if (!$('sub-mp-inet').classList.contains('on')) f.push('Zweiter Klick auf Mehrspieler-Tab schliesst mp-inet');
+      mass.push('Mehrspieler-Tab vor Challenges ok');
+
+      // 3. Non-CH Vorschaubilder in Challenges (Startseite, Community-Liste & Detailseite)
+      await Promise.all([vfFreiLaden('hockenheim'), vfFreiLaden('toerner3steil')]);
+      const testEintraege = [
+        { strecke: 'frei:hockenheim|v', name: 'Hardtwaldring', fahrer: 2, laeufe: 5, je: {} },
+        { strecke: 'frei:toerner3steil|gegen|v', name: 'InDeQ-Ring', fahrer: 1, laeufe: 2, je: {} },
+        { strecke: 'frei:mx_compound|v', name: 'MX Freestyle Compound', fahrer: 1, laeufe: 1, je: {} },
+        { strecke: 'frei:flugplatz|v', name: 'Modellflugplatz', fahrer: 1, laeufe: 1, je: {} },
+      ];
+      // 3a. Community-Zeile (skZeile)
+      for (const s of testEintraege) {
+        const row = skZeile(s, 'schnell');
+        const mini = row.querySelector('.community-mini');
+        const istFoto = s.strecke.indexOf('mx_compound') >= 0 || s.strecke.indexOf('flugplatz') >= 0;
+        if (!mini || (istFoto ? !mini.querySelector('img.ch-frei-foto') : !mini.querySelector('svg.ch-frei-svg'))) {
+          f.push('skZeile Vorschaubild fehlt fuer ' + s.strecke);
+        }
+      }
+      // 3b. Challenges Startseiten-Karte (chVorschauKarte)
+      for (const s of testEintraege) {
+        const k = chVorschauKarteBauen();
+        const z = chVorschauEintragDaten({ art: 'strecke', s, key: s.strecke, spieler: s.fahrer, laeufe: s.laeufe }, { tracks: [], times: {} });
+        chVorschauKarte(k, z);
+        const mini = k.querySelector('.ch-mini');
+        const istFoto = s.strecke.indexOf('mx_compound') >= 0 || s.strecke.indexOf('flugplatz') >= 0;
+        if (!mini || (istFoto ? !mini.querySelector('img.ch-frei-foto') : !mini.querySelector('svg.ch-frei-svg'))) {
+          f.push('chVorschauKarte Vorschaubild fehlt fuer ' + s.strecke);
+        }
+      }
+      // 3c. Detailseite (skDetailZeichnen -> #sk-karte)
+      showTab('challenges');
+      for (const s of [testEintraege[0], testEintraege[2]]) {
+        skDetailOeffnen(s);
+        const karte = $('sk-karte');
+        const istFoto = s.strecke.indexOf('mx_compound') >= 0;
+        if (!karte || (istFoto ? !karte.querySelector('img.ch-frei-foto') : !karte.querySelector('svg.ch-frei-svg'))) {
+          f.push('skDetailZeichnen #sk-karte leer fuer ' + s.strecke);
+        }
+        if ($('sk-fakten') && /·\s*·/.test($('sk-fakten').textContent)) {
+          f.push('sk-fakten hat doppelten Punkt: ' + $('sk-fakten').textContent);
+        }
+      }
+      mass.push('Non-CH Vorschaubilder (Karte, Liste, Detail) ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      skDetail = merkSkDetail;
+      showSubpage('');
+      try { if (merkStr === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, merkStr); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+      try { if (merkFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, merkFm); } catch (e) { /* egal */ }
+      if (typeof konsoleFahrenZeichnen === 'function') konsoleFahrenZeichnen();
+      if (merkTab) showTab(merkTab);
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

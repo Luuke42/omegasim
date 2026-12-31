@@ -134,17 +134,27 @@
     if (z.art) karte.dataset.art = z.art; else delete karte.dataset.art;
     info.textContent = '';
     if (z.laedt) {
+      delete mini.dataset.freiVorschau;
       mini.innerHTML = typeof ladeAnimationHtml === 'function' ? ladeAnimationHtml('') : '';
       name.textContent = t('Lädt …');
       woche.textContent = '';
       anzahl.textContent = ''; anzahl.hidden = true;
     } else if (z.leer) {
+      delete mini.dataset.freiVorschau;
       mini.innerHTML = '';
       name.textContent = z.name;
       woche.textContent = z.info || '';
       anzahl.textContent = ''; anzahl.hidden = true;
     } else {
-      mini.innerHTML = chVorschauMini(z.tiles);
+      if (z.tiles && z.tiles.length >= 3) {
+        delete mini.dataset.freiVorschau;
+        mini.innerHTML = chVorschauMini(z.tiles);
+      } else if (z.code && typeof chFreiVorschauFuellen === 'function' && chFreiVorschauFuellen(mini, typeof skCodeTeil === 'function' ? skCodeTeil(z.code) : z.code)) {
+        // Nicht-CH-Strecke (frei:<id> / Sonstige): Ultra-Foto oder nachgeladenes Strecken-SVG.
+      } else {
+        delete mini.dataset.freiVorschau;
+        mini.innerHTML = chVorschauMini(z.tiles);
+      }
       name.textContent = z.name;
       info.textContent = z.info || '';
       woche.innerHTML = '';

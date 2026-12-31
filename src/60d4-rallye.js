@@ -4141,9 +4141,22 @@
       const manOvr = z.manOverrideT > 0;
 
       // Rueckwaertsgang: in Manuell NIE automatisch ueber Bremse, nur per Runterschalten aus dem 1. Gang im Stand.
-      if (autoShift && !manOvr && !z.revManual) {
-        if (z.vx < 0.35 && bremse > 0.15 && gas < 0.05) z.rev = true;
-        else if (gas > 0.08 && z.vx >= -0.3) z.rev = false;
+      // v2.1.52: In Automatik 1 s Bremse im Stand halten -> legt R ein und faehrt rueckwaerts; Gas bremst/wechselt vorwaerts.
+      const autoBrakeRev = e.autoBrakeReverse !== false;
+      const revHoldZiel = (e.autoBrakeReverseMs || 1000) / 1000;
+      if (autoShift && autoBrakeRev && !manOvr && !z.revManual) {
+        if (z.rev) {
+          z.revHold = 0;
+          if (gas > 0.08 && z.vx >= -0.35) z.rev = false;
+        } else if (Math.abs(z.vx) < 0.35 && bremse > 0.12 && gas < 0.05) {
+          z.revHold = (z.revHold || 0) + h;
+          if (z.revHold >= revHoldZiel) { z.rev = true; z.revHold = 0; }
+        } else {
+          z.revHold = 0;
+        }
+      } else {
+        z.revHold = 0;
+        if (z.rev && !z.revManual && (!autoShift || !autoBrakeRev)) z.rev = false;
       }
       const rev = !!z.rev;
       if (!hand && z.hbRel > 0) z.hbRel = Math.max(0, z.hbRel - h);
@@ -4924,8 +4937,12 @@
       boden = vfRallyeBodenRaeder(R, VF.x, VF.y, VF.h, spec, z.bo);
     }
     const autoShift = typeof vfSchaltungAuto === 'function' ? vfSchaltungAuto() : true;
+    const autoBrakeRev = !(physEngine && physEngine.config && physEngine.config.autoBrakeReverse === false);
+    const autoBrakeRevMs = (physEngine && physEngine.config && physEngine.config.autoBrakeReverseMs) || 1000;
     vfRallyePhysikSchritt(z, {
       lenk, gas, bremse, hand: !!VF.handbremse, autoShift,
+      autoBrakeReverse: autoBrakeRev,
+      autoBrakeReverseMs: autoBrakeRevMs,
       mu: (physEngine && physEngine.config && physEngine.config.gripScale) || 1,
       regen: R ? R.regen : 0,
       kompG: VF.kompG || 1,

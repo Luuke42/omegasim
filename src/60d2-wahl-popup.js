@@ -188,6 +188,7 @@
   function vfAutoPopupUebernehmen(autoId, o) {
     const store = ((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) ? VF_RALLYE_AUTO_STORE
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? VF_FLUG_AUTO_STORE
+      : (typeof vfIstMxModus === 'function' && vfIstMxModus()) ? VF_MX_AUTO_STORE
       : VF_AUTO_STORE;
     try { localStorage.setItem(store, autoId); } catch (e) { /* egal */ }
     // vfLivreeSetzen merkt sich die Lackierung zum gewaehlten Auto: erst das Auto setzen, dann Farbe/Lackierung.
@@ -297,7 +298,8 @@
     }
     const liste = vfAutoListe(), jetzt = vfAutoWahl();
     const unter = ((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) ? t('Rallye-Fahrzeuge')
-      : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Modellflugplatz · Nur Flugzeuge & Helikopter') : '';
+      : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? t('Modellflugplatz · Nur Flugzeuge & Helikopter')
+      : (typeof vfIstMxModus === 'function' && vfIstMxModus()) ? t('MX Freestyle Compound · Nur Motocross-Bikes') : '';
     const G = vfWahlGeruest(f, 'Fahrzeug wählen', unter, t('Schließen'), () => vfAutoPopupZu());
     const gruppen = vfAutoKategorien(liste);
     gruppen.forEach((kat) => {

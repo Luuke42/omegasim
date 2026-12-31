@@ -24,12 +24,14 @@
   // Kaesten je Objekt im eigenen System: x quer (rechts), z laengs (vorn), y0 Unterkante, sx/sy/sz Groesse, c Farbe,
   // kol = Auto stoesst daran. Funktion von der halben Fahrbahnbreite (nur die Ampel braucht sie).
   const DEKO_ARTEN = {
-    ampel: { name: 'Startampel', farbe: '#e0463c', quer: true, kaesten: (halb) => {
-      const W = halb + (typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2) + 2.5, K = [];
-      for (const sx of [-W, W]) K.push({ x: sx, z: 0, y0: 0, sx: 0.9, sy: 11.5, sz: 0.9, c: [0.55, 0.57, 0.6], kol: true });
-      K.push({ x: 0, z: 0, y0: 10.6, sx: 2 * W + 0.9, sy: 1.0, sz: 0.9, c: [0.2, 0.21, 0.23] });
-      K.push({ x: 0, z: 0, y0: 7.8, sx: 9, sy: 2.6, sz: 0.8, c: [0.07, 0.07, 0.08] });
-      for (let i = 0; i < 5; i++) K.push({ x: -3.6 + i * 1.8, z: -0.45, y0: 8.6, sx: 1.0, sy: 1.0, sz: 0.2, c: [0.95, 0.12, 0.1], licht: true });
+    // v2.1.52: Fotorealistische 3D-gedruckte & handbemalte 1:50 Carrera-Hybrid-Startampel (img/deko/ampel_ch/)
+    // mit 5x2 runden 28-Segment-LED-Linsen. Die Kaesten liefern Grundriss (Editor) und die 2 Pfosten-Stosskaesten.
+    ampel: { name: 'Startampel', farbe: '#e0463c', quer: true, modell: { id: 'ampel_ch', hoch: 12.40, gedreht: true }, kaesten: (halb) => {
+      const kerb = typeof TRACK_KERB_W === 'number' ? TRACK_KERB_W : 2.2093;
+      const W = halb + kerb + 2.5, K = [];
+      for (const sx of [-W, W]) K.push({ x: sx, z: 0, y0: 0, sx: 1.1, sy: 12.4, sz: 1.2, c: [0.32, 0.34, 0.38], kol: true, unsichtbar: true });
+      K.push({ x: 0, z: 0, y0: 9.65, sx: 2 * W + 1.5, sy: 2.75, sz: 1.4, c: [0.22, 0.24, 0.28], unsichtbar: true });
+      for (let i = 0; i < 5; i++) K.push({ x: -4.2 + i * 2.1, z: -0.52, y0: 7.12, sx: 0.72, sy: 1.70, sz: 0.22, c: [0.95, 0.12, 0.1], licht: true, unsichtbar: true });
       return K;
     } },
     mauer: { name: 'Mauer', farbe: '#b9bcc2', kaesten: () => {
@@ -371,16 +373,42 @@
       if (dekoAufBahn(d, pts, halb, kerb)) continue;
       const r = o.h * Math.PI / 180, F = [Math.sin(r), -Math.cos(r)], R = [Math.cos(r), Math.sin(r)];
       let rad = 0;
+      // v2.1.52: Skalierungsfaktor der CH-Startampel bei abweichender Fahrbahnbreite (auf Standard-CH exakt 1.0).
+      const ampelRefW = (typeof TRACK_HALF_W === 'number' ? TRACK_HALF_W : 11.6279) + kerb + 2.5;
+      const ampelSk = d.art === 'ampel' ? ((halb + kerb + 2.5) / ampelRefW) : 1;
+      // 28-Segment-Kuppel fuer runde LED-Linsen der Startampel (2 gestapelte Linsen je Pod, Blick Richtung -z).
+      const ledKuppel = (arr, cx, cy, cz, rad, cKern, cRand) => {
+        const N = 28, r1 = rad * 0.56, dz1 = 0.075 * ampelSk, dz0 = 0.115 * ampelSk;
+        const pt = (lx, ly, lz) => [o.x + R[0] * lx + F[0] * lz, ly, o.y + R[1] * lx + F[1] * lz];
+        const p0 = pt(cx, cy, cz - dz0);
+        const cMid = [(cKern[0] + cRand[0]) * 0.55, (cKern[1] + cRand[1]) * 0.45, (cKern[2] + cRand[2]) * 0.42];
+        const dr = (A, B, C, ca, cb, cc) => {
+          arr.push(A[0], A[1], A[2], ca[0], ca[1], ca[2], B[0], B[1], B[2], cb[0], cb[1], cb[2], C[0], C[1], C[2], cc[0], cc[1], cc[2]);
+        };
+        for (let k = 0; k < N; k++) {
+          const w0 = (k / N) * Math.PI * 2, w1 = ((k + 1) / N) * Math.PI * 2;
+          const ca0 = Math.cos(w0), sa0 = Math.sin(w0), ca1 = Math.cos(w1), sa1 = Math.sin(w1);
+          const m0 = pt(cx + ca0 * r1, cy + sa0 * r1, cz - dz1);
+          const m1 = pt(cx + ca1 * r1, cy + sa1 * r1, cz - dz1);
+          const e0 = pt(cx + ca0 * rad, cy + sa0 * rad, cz);
+          const e1 = pt(cx + ca1 * rad, cy + sa1 * rad, cz);
+          dr(p0, m0, m1, cKern, cMid, cMid);
+          dr(m0, e0, e1, cMid, cRand, cRand);
+          dr(m0, e1, m1, cMid, cRand, cMid);
+        }
+      };
       for (const K of DEKO_ARTEN[d.art].kaesten(halb)) {
         const ecke = (u, y, v) => { const lx = K.x + u * K.sx / 2, lz = K.z + v * K.sz / 2; return [o.x + R[0] * lx + F[0] * lz, y, o.y + R[1] * lx + F[1] * lz]; };
         const y0 = K.y0, y1 = K.y0 + K.sy, c = K.c, hell = K.licht ? 1.25 : 1;
         const s = (f) => [Math.min(1, c[0] * f * hell), Math.min(1, c[1] * f * hell), Math.min(1, c[2] * f * hell)];
         if (d.art === 'ampel' && K.licht) {
-          // Lampe i (von links): an = hellrot, aus = dunkelrot; gezeichnet nach VF.ampelAn.
-          const li = Math.max(0, Math.min(4, Math.round((K.x + 3.6) / 1.8)));
-          ziel = lampen.an[li]; kasten6(ecke, y0, y1, (f) => [Math.min(1, 1.0 * f), 0.16 * f, 0.1 * f]);
-          ziel = lampen.aus[li]; kasten6(ecke, y0, y1, (f) => [0.26 * f, 0.04 * f, 0.04 * f]);
-          ziel = a;
+          // Lampe i (von links, 0..4): 2 gestapelte 28-Segment-Rund-LEDs je Pod im 3D-Druck-Gehaeuse.
+          const li = Math.max(0, Math.min(4, Math.round((K.x + 4.2) / 2.1)));
+          const lx = (-4.20 + li * 2.10) * ampelSk, lz = -0.52 * ampelSk, rad = 0.34 * ampelSk;
+          for (const ly of [8.48 * ampelSk, 7.46 * ampelSk]) {
+            ledKuppel(lampen.an[li], lx, ly, lz, rad, [1.0, 0.36, 0.16], [0.92, 0.08, 0.05]);
+            ledKuppel(lampen.aus[li], lx, ly, lz, rad, [0.22, 0.04, 0.04], [0.10, 0.02, 0.02]);
+          }
         } else if (!K.unsichtbar) kasten6(ecke, y0, y1, s);
         if (K.kol) {
           const cx = o.x + R[0] * K.x + F[0] * K.z, cy = o.y + R[1] * K.x + F[1] * K.z;
@@ -392,7 +420,7 @@
       if (DEKO_ARTEN[d.art].baum) baeume.push([o.x, o.y, o.h, DEKO_ARTEN[d.art].baum.hoch, (d.k + Math.round(Math.abs(d.a))) % 2, null]);   // v1.7.88
       // v1.7.90: Modelle aus Dateien; Winkel im Sinn des Shaders (Modell +x = rechts im eigenen System).
       const M = DEKO_ARTEN[d.art].modell;
-      if (M) baeume.push([o.x, o.y, M.gedreht ? -o.h : o.h, M.hoch, 0, M.id]);
+      if (M) baeume.push([o.x, o.y, M.gedreht ? -o.h : o.h, d.art === 'ampel' ? M.hoch * ampelSk : M.hoch, 0, M.id]);
       // v1.7.70 BESTELLT: "Flutlichter sollten richtiges Licht haben (so wie Autos)": Leuchtpunkte an den Lampen und ein
       // Lichtfleck auf dem Boden vor dem Mast (additiv, wie Scheinwerfer und Lichtkegel der Autos).
       if (d.art === 'flutlicht') {

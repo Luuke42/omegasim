@@ -28,7 +28,8 @@
     sicht: 1950, dicht: 2800,
   };
   function vfU3Mobil() { return vfHandy(); }   // Handy und Tablet: kleinere Bilder, weniger Halme
-  const VF_U3_KLEIN = { baeume_s: 2048, baeume_h: 2048, baeume_r: 1024 };
+  function vfU3Klein(gl) { return vfU3Mobil() || vfU3IstIgpu(gl || VF.gl); }   // v2.1.51: auch Desktop-iGPUs (Intel UHD/Iris/Vega) nutzen 2K-Atlas & 4K-Ring (4x weniger VRAM/Startzeit, kein WDDM-TDR)
+  const VF_U3_KLEIN = { baeume_s: 2048, baeume_h: 2048, baeume_r: 1024, himmel_heiter: 2048, himmel_bedeckt: 2048 };
   // Bild holen und ausserhalb des Hauptfadens entpacken; bleibt nicht im Speicher liegen (nach dem Hochladen geschlossen).
   async function vfU3BildHolen(name) {
     const url = VF_U3_NATUR.pfad + name + '.webp';
@@ -36,8 +37,8 @@
       if (typeof createImageBitmap === 'function' && typeof fetch === 'function') {
         const r = await fetch(url), b = r.ok || r.status === 0 ? await r.blob() : null;
         const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-        // v2.0.14: auf dem Handy gleich halb so gross entpacken (ein Viertel des Speichers in der Grafikkarte).
-        if (b && b.size && vfU3Mobil() && VF_U3_KLEIN[name]) { try { return await createImageBitmap(b, Object.assign({ resizeWidth: VF_U3_KLEIN[name], resizeQuality: 'medium' }, o)); } catch (e) { /* ohne Verkleinern */ } }
+        // v2.0.14 / v2.1.51: auf Handy & Desktop-iGPU gleich halb so gross entpacken (ein Viertel des Speichers & 4x schnellerer Start).
+        if (b && b.size && vfU3Klein() && VF_U3_KLEIN[name]) { try { return await createImageBitmap(b, Object.assign({ resizeWidth: VF_U3_KLEIN[name], resizeQuality: 'medium' }, o)); } catch (e) { /* ohne Verkleinern */ } }
         if (b && b.size) return await createImageBitmap(b, o);
       }
     } catch (e) { /* alte WebView oder file: weiter als Bild */ }
@@ -68,19 +69,23 @@
   function vfU3NaturSchritt(gl, N) {
     if (N.stand === 'laedt') {
       try {
-        const D = N.da, klein = vfU3Mobil();
+        const D = N.da, klein = vfU3Klein(gl);
         if (D.himmel_heiter) { N.wolken = vfU3WolkenPacken(gl, D.himmel_heiter, klein); D.himmel_heiter = null; return false; }
         if (D.baeume_s) { N.ts = vfU3Hoch(gl, D.baeume_s); D.baeume_s = null; return false; }
         if (D.baeume_h) { N.th = vfU3Hoch(gl, D.baeume_h); D.baeume_h = null; return false; }
+        // v2.1.51: Atlas- und Schatten-Bake auf zwei getrennte Bilder verteilen (verhindert Windows-WDDM-TDR auf iGPUs & Laptops).
         if (N.ts && N.th && !N.atlas) {
           N.atlas = vfU3Backen(gl, klein ? 2048 : 4096, klein ? 1024 : 2048, 'uniform sampler2D q2; void main(){ vec4 s = texture2D(q, uv); gl_FragColor = vec4(s.r, texture2D(q2, vec2(uv.x, uv.y * 0.6666667)).r, texture2D(q2, vec2(min(uv.x * 0.5, 0.4998), 0.6666667 + uv.y * 0.3333333)).r, s.a); }', 1, [N.ts, N.th]);
-          // Schattenbilder: 4 x 2 Kacheln zu 256 mit leerem Rand (fuer die Mipmaps).
-          N.sch = vfU3Backen(gl, 1024, 512, 'uniform sampler2D q2; void main(){ vec2 c = uv * vec2(4.0, 2.0), z = floor(c), f = (fract(c) * 256.0 - 8.0) / 240.0; float k = z.x + z.y * 4.0;'
+          return false;
+        }
+        if (N.atlas && N.ts && N.th && !N.sch) {
+          // Schattenbilder: 4 x 2 Kacheln mit leerem Rand (fuer die Mipmaps).
+          N.sch = vfU3Backen(gl, klein ? 512 : 1024, klein ? 256 : 512, 'uniform sampler2D q2; void main(){ vec2 c = uv * vec2(4.0, 2.0), z = floor(c), f = (fract(c) * 256.0 - 8.0) / 240.0; float k = z.x + z.y * 4.0;'
             + ' vec2 o = vec2(2056.0 + mod(k, 6.0) * 200.0, 2056.0 + floor(k / 6.0 + 0.01) * 200.0) + f * 192.0; float a = k < 6.5 && f.x > 0.0 && f.x < 1.0 && f.y > 0.0 && f.y < 1.0 ? texture2D(q2, o / vec2(4096.0, 3072.0)).r : 0.0; gl_FragColor = vec4(a, a, a, 1.0); }', 1, [N.ts, N.th]);
           gl.deleteTexture(N.ts); gl.deleteTexture(N.th); N.ts = N.th = null;
           return false;
         }
-        if (N.atlas && !N.ring) { N.ring = vfU3RingBauen(gl, N, klein); return false; }
+        if (N.atlas && N.sch && !N.ring) { N.ring = vfU3RingBauen(gl, N, klein); return false; }
         if (N.atlas && N.ring && N.wolken) {
           N.stand = 'fertig';
           log('Virtuell: Ultra-Natur bereit (' + Math.round(performance.now() - N.t0) + ' ms).', 'info');
@@ -135,8 +140,8 @@
   const VF_U3_RING = { e0: -1.6, e1: 9.6, garten1: 21 };
   function vfU3Wellen(rnd, n, von) { const W = []; for (let i = 0; i < n; i++) W.push([von + i, rnd() * 6.2832, 1 / (1 + i * 0.55)]); const s = W.reduce((a, w) => a + w[2], 0); return (g) => { let v = 0; for (const w of W) v += Math.sin(g * 0.0174533 * w[0] + w[1]) * w[2]; return 0.5 + 0.5 * v / s * 1.6; }; }
   function vfU3RingBauen(gl, N, klein) {
-    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!VF.gel, flug = !!(VF.frei && VF.frei.flugplatz);
-    const W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg || flug) ? 512 : 256;
+    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!(VF.gel || (VF.frei && VF.frei.mxCompound)), flug = !!(VF.frei && VF.frei.flugplatz);
+    const W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg || flug) ? (klein ? 384 : 512) : 256;
     const E0 = berg ? -4.5 : (flug ? -2.4 : VF_U3_RING.e0), E1 = garten ? VF_U3_RING.garten1 : (flug ? 7.6 : VF_U3_RING.e1), A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : flug ? 3207 : 1207), a = [];
     const X = (g) => g / 180, Y = (e) => (e - E0) / (E1 - E0) * 2 - 1, code = (D) => Math.sqrt(D / 9000);
     // Rechteck mit linkem/rechtem Winkel, unten/oben; Bild u0..u1 (u0 beim groesseren Winkel: im Blick links), an der Naht doppelt.
@@ -174,7 +179,7 @@
       const da = vfU3Wellen(rnd, 8, 2 + j);
       const kammW = (berg || flug) && bergKamm.length ? bergKamm[Math.min(bergKamm.length - 1, j + 1)] : null;
       for (let r = 0; r < reihen; r++) {
-        const D = D0 * (1 + 0.05 * (reihen - 1 - r)), schritt = H0 * eng / D * 57.2958;
+        const D = D0 * (1 + 0.05 * (reihen - 1 - r)), schritt = H0 * eng * (klein ? 1.32 : 1.08) / D * 57.2958;
         for (let g = -180; g < 180; g += schritt * (0.6 + 0.8 * rnd())) {
           if (da(g) > voll * 1.15) continue;
           const n = nadel(g + j * 9) + (rnd() - 0.5) * 0.5, art = n > (berg ? 0.48 : flug ? 0.58 : 0.62) ? (rnd() < 0.55 ? 3 : rnd() < 0.6 ? 4 : 5) : (rnd() < 0.46 ? 0 : rnd() < 0.82 ? 1 : 2);
@@ -211,7 +216,7 @@
   // ---- Himmel ----
   // backen: statt des Bildes ein Rundbild (waagerecht 360 Grad, senkrecht eb.x bis eb.y), fuer die Kuppel der leichten Stufen (60v2-himmelskuppel.js).
   function vfU3HimmelProg(gl, backen) {
-    const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod'), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')';
+    const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod'), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')', fbmOct = vfU3IstIgpu(gl) ? 3 : 4;
     const hol = (t, uv, l) => lod ? 'texture2DLodEXT(' + t + ', ' + uv + ', ' + l + ')' : 'texture2D(' + t + ', ' + uv + ')';
     return vfU3Prog(gl, backen ? 'attribute vec3 p; uniform vec2 eb; varying vec2 vq; void main(){ gl_Position = vec4(p.xy, 0.0, 1.0); vq = vec2(p.x * 3.14159265, mix(eb.x, eb.y, p.y * 0.5 + 0.5)); }'
       : 'attribute vec3 p; uniform vec3 right; uniform vec3 up; uniform vec3 fwd; uniform vec2 halb; uniform float ez; varying vec3 vdir; void main(){ gl_Position = vec4(p.xy, ez, 1.0); vdir = fwd + right * (p.x * halb.x) + up * (p.y * halb.y); }',
@@ -219,7 +224,7 @@
       + 'float hz1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }'
       + 'float cHash(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }'
       + 'float cNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cHash(i), cHash(i + vec2(1.0, 0.0)), f.x), mix(cHash(i + vec2(0.0, 1.0)), cHash(i + vec2(1.0, 1.0)), f.x), f.y); }'
-      + 'float cFbm(vec2 p){ float v = 0.0, a = 0.52; mat2 m = mat2(0.80, -0.60, 0.60, 0.80); for (int i = 0; i < 4; i++) { v += a * cNoise(p); p = m * p * 2.06 + vec2(13.7, 7.3); a *= 0.48; } return v; }'
+      + 'float cFbm(vec2 p){ float v = 0.0, a = 0.52; mat2 m = mat2(0.80, -0.60, 0.60, 0.80); for (int i = 0; i < ' + fbmOct + '; i++) { v += a * cNoise(p); p = m * p * 2.06 + vec2(13.7, 7.3); a *= 0.48; } return v' + (fbmOct < 4 ? ' * 1.055' : '') + '; }'
       // Wolkenbild (bedeckt/Regen): Sonnenanteil, Durchsicht, Himmelsanteil; zum Horizont im Dunst.
       + 'vec3 wolken(vec3 c, vec4 k, float hz, float hb){ return c * k.g + mix(k.r * k.r * 2.8125 * sonF + k.b * hb * himF, horF * 0.98 * (1.0 - k.g), hz); }'
       + 'void main(){ vec3 d = ' + (backen ? 'vec3(sin(vq.x) * cos(vq.y), sin(vq.y), cos(vq.x) * cos(vq.y))' : 'normalize(vdir)') + '; float dipR = ringE.w * 0.0174533, yH = max(d.y + dipR * smoothstep(0.45, 0.0, max(d.y, 0.0)), 0.0), y = yH, g = max(dot(d, SONNE), 0.0); vec2 hd = d.xz * inversesqrt(dot(d.xz, d.xz) + 1e-5), sAz = normalize(SONNE.xz + vec2(1e-5)); float s = max(dot(hd, sAz), 0.0);'
@@ -342,7 +347,15 @@
   function vfU3DekoBaum(o) { return vfU3NaturDa() && vfBaumStil() !== 'lowpoly' && vfBaumStil() !== 'laub' && (!o[5] || (o[5] === 'teppich' && (o[4] | 0) <= 2)); }
   function vfU3BaumListe() {
     const F = VF.flaeche, L = [], A = VF_U3_NATUR.arten, stil = vfBaumStil(), terr = F && F.terr, rnd = vfZufall(9182), klein = vfU3Mobil();
-    const hy = (x, z) => terr ? VF_U3_TERRASSE.tief : VF.gel ? vfGelG(x, z) - 0.05 : -0.05;
+    const istMxW = !!(VF.frei && VF.frei.mxCompound);
+    const hy = (x, z) => {
+      if (terr) return VF_U3_TERRASSE.tief;
+      if (istMxW && typeof vfMxBoden === 'function') {
+        const b = vfMxBoden(x, z);
+        return b.z - 0.65 - Math.max(0, 1.0 - (b.ny || 1)) * 7.5;
+      }
+      return VF.gel ? vfGelG(x, z) - 0.05 : -0.05;
+    };
     const setz = (x, z, h, art) => L.push({ x, z, y: hy(x, z) - (art === 6 ? h * 0.17 : 0), h, art, hell: 0.84 + rnd() * 0.30, gelb: (rnd() - 0.5) * 1.1 + (vfU3Feld(x / 90, z / 90, 5) - 0.5) * 0.9, z0: rnd() });
     const artWahl = (x, z) => { const n = vfU3Feld(x / 150, z / 150, 1) * 0.72 + rnd() * 0.42, q = rnd(); return n > 0.66 ? (q < 0.5 ? 3 : q < 0.75 ? 4 : 5) : (q < 0.42 ? 0 : q < 0.74 ? 1 : 2); };
     for (const o of VF.kbaumDeko || []) if (vfU3DekoBaum(o) && (o[5] !== 'teppich' || stil !== 'aus')) {
@@ -375,12 +388,27 @@
       const n = vfU3Feld(x / 520, z / 520, 3) * 0.74 + rnd() * 0.36, q = rnd();
       return n > 0.60 ? (q < 0.48 ? 3 : q < 0.78 ? 4 : 5) : (q < 0.44 ? 0 : q < 0.82 ? 1 : 2);
     };
+    const mxArt = (x, z) => {
+      const n = vfU3Feld(x / 170, z / 170, 7) * 0.70 + rnd() * 0.40, q = rnd();
+      return n > 0.78 ? (q < 0.55 ? 5 : 3) : (q < 0.46 ? 0 : q < 0.76 ? 1 : 2);
+    };
     if (stil === 'modell' && F && F.art && F.art.art === 'rasen') {
       for (const o of VF.baumOrte || []) {
         if (istFlugW) {
           // v2.0.38: Modellflugplatz (S_M = 8.5 u/m) - Unterholz-Buesche (< 75 u) & gemischter Kulturlandschafts-Wald ohne Schrumpfung an der Luft-Platzrunde.
           if (o[2] < 75.0) setz(o[0], o[1], o[2] * 0.82, 6);
           else setz(o[0], o[1], o[2] * 1.18, flugArt(o[0], o[1]));
+          continue;
+        }
+        if (istMxW) {
+          // v2.1.52: MX Freestyle Compound (1:1,845) - natuerliche Eichen-, Birken-, Linden- & Buschgruppen auf exakter Terrainhoehe.
+          const rohH = o[2] || 18;
+          if (rohH < 11.2 || (Math.abs(rohH - 18) < 0.01 && rnd() < 0.26)) {
+            setz(o[0], o[1], (rohH < 11.2 ? rohH : (6.8 + rnd() * 5.2)) * 0.92, 6);
+          } else {
+            const hMx = Math.abs(rohH - 18) < 0.01 ? (16.5 + rnd() * 15.5) : (rohH * 1.48);
+            setz(o[0], o[1], hMx, mxArt(o[0], o[1]));
+          }
           continue;
         }
         const d = ab(o[0], o[1]) - rand;
@@ -466,7 +494,7 @@
       // Schnee liegt dort, wo der Himmel hinkommt (Oberseite der Aeste).
       + ' if (vsn > 0.0) { float sf = smoothstep(0.50, 0.78, k.g + max(vsn - 1.0, 0.0) * 0.8 + (' + hol('rausch', 'px * 0.011', 'lo + 2.5') + '.b - 0.5) * 0.5) * min(vsn, 1.0) * 0.85; lb = mix(lb, vec3(0.80, 0.83, 0.87), sf); ri3 = mix(ri3, vec3(0.80, 0.83, 0.87), sf); du *= 1.0 - sf; }'
       + ' float krRim = smoothstep(0.45, 0.95, k.r) * (1.0 - ri);'
-      + (leicht ? ' float wSch = 1.0; vec3 sss = vec3(0.0);' : ' vec3 rDir = vw - auge; float wDist = length(rDir); rDir /= max(wDist, 1e-4); float wSch = wolkenSchatten(vw.xz); float back = pow(max(dot(rDir, SONNE), 0.0), 4.0); vec3 sss = ' + n3(V.durch) + ' * vton * sonF * (back * (1.0 - ri) * (0.28 + 0.72 * k.g) * vl.x * wSch * 0.95);')
+      + (leicht ? ' float wSch = 1.0; vec3 sss = vec3(0.0);' : ' vec3 rDir = vw - auge; float wDist = length(rDir); rDir /= max(wDist, 1e-4); float wSch = wolkenSchatten(vw.xz); float back0 = max(dot(rDir, SONNE), 0.0); float back = back0 * back0; back *= back; vec3 sss = ' + n3(V.durch) + ' * vton * sonF * (back * (1.0 - ri) * (0.28 + 0.72 * k.g) * vl.x * wSch * 0.95);')
       + ' vec3 c = mix(mix(lb, ' + n3(V.durch) + ' * vton, du), ri3, ri) * sonF * (k.r * k.r * (1.42 + 0.22 * krRim) * vl.x * wSch) + sss + mix(lb * 1.12, ri3, ri) * (himF * ((0.045 + 1.38 * k.g * k.g * (0.35 + 0.65 * k.g)) * vl.y) + vec3(0.35, 0.42, 0.56) * (uBlitz * 0.30 * k.g)' + (leicht ? (vfU3Dunkel() ? ' + vstr * (0.15 + 0.95 * k.g)' : '') : ' + (slN > 0.5 ? strahl(vw, vec3(0.0, 1.0, 0.0), 1.0) * (0.15 + 0.95 * k.g) : vec3(0.0))') + ');'
       + (leicht ? ' gl_FragColor = vec4(raus(mix(c, vdu.rgb, vdu.a)), mix(1.0, al, zitter)); }' : ' gl_FragColor = vec4(raus(dunst(c, rDir, wDist)), 1.0); }'), '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10) + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + String.fromCharCode(10) : ''));
   }
@@ -488,8 +516,8 @@
     let n = 0; const K = B.schl, f2 = (fern + 40) * (fern + 40);
     // v2.0.37: 65536 statt 16384 -> sicher fuer >20.000 mehrreihige Eifelwald-Baeume auf der Nordschleife ohne Index-Ueberlauf.
     for (let i = 0; i < B.n; i++) { const x = B.D[i * 12] - B.x, z = B.D[i * 12 + 2] - B.z, d = x * x + z * z; if (d < f2) K[n++] = Math.floor(d) * 65536 + i; }
-    const istFlugS = !!(VF.frei && VF.frei.flugplatz);
-    const dichtMax = B.n > 8000 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (B.n > 1500 ? (vfU3Mobil() ? 1500 : (vfU3Leicht() ? 1850 : 3000)) : (istFlugS ? (vfU3Mobil() ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : VF_U3_NATUR.dicht));
+    const istFlugS = !!(VF.frei && VF.frei.flugplatz), kleinB = vfU3Klein(gl);
+    const dichtMax = B.n > 8000 ? (kleinB ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (B.n > 1500 ? (kleinB ? 1500 : (vfU3Leicht() ? 1850 : 3000)) : (istFlugS ? (kleinB ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : (kleinB ? 1600 : VF_U3_NATUR.dicht)));
     const S = K.subarray(0, n).sort(), m = Math.min(n, dichtMax);
     for (let i = 0; i < m; i++) { const o = (S[i] % 65536) * 12; for (let j = 0; j < 12; j++) B.S[i * 12 + j] = B.D[o + j]; }
     B.zahl = m;
@@ -568,7 +596,7 @@
     if (VF.rallye) vfU3BaeumeBereit(gl, N);   // neue Abschnitte: Schatten neu
     let K = VF.u3Karte;
     if (!K) {
-      const n = vfU3Mobil() ? VF_U3_KARTE.n / 2 : VF_U3_KARTE.n, tex = vfU3Kachel(gl, n * 2, n, false), fb = gl.createFramebuffer();
+      const n = vfU3Klein(gl) ? VF_U3_KARTE.n / 2 : VF_U3_KARTE.n, tex = vfU3Kachel(gl, n * 2, n, false), fb = gl.createFramebuffer();
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
       K = VF.u3Karte = { tex, fb, n, P: vfU3KarteProg(gl), buf: gl.createBuffer(), b: [0, 0, 1, 1], w: [0, 0, 1, 1], nx: 1e9, nz: 1e9, wx: 1e9, wz: 1e9, fertig: false, rand: vfU3KarteRand(gl) };
       gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
@@ -593,7 +621,7 @@
     const a = [], p = VF.rallye ? [] : VF.pts, m = VF.nrm, gel = !!VF.gel, hw0 = vfHalbW() + (gel ? TRACK_KERB_W - 0.25 : 0.2), w = gel ? 4.2 : VF_U3_KARTE.erde;
     const bucht = gel && VF.boxBucht && VF.boxBucht.b ? VF.boxBucht.b : null, gasse = gel && VF.tiles && (VF.tiles.find((x) => x && x.gasse) || {}).gasse;
     const st = p && p.length > 3000 ? 2 : 1;
-    if (m && p && p.length > 2 && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && VF.frei.flugplatz)) for (let i = 0; i + st < p.length; i += st) for (const s of [1, -1]) {
+    if (m && p && p.length > 2 && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && (VF.frei.flugplatz || VF.frei.mxCompound))) for (let i = 0; i + st < p.length; i += st) for (const s of [1, -1]) {
       const hw = (k) => hw0 + (bucht && !gasse && s === VF_BOX_SEITE ? (bucht[k] || 0) : 0);
       const e = (k, d, u) => [p[k].x + m[k].x * d * s, p[k].y + m[k].y * d * s, u, 0, 2];
       const h0 = hw(i), h1 = hw(i + st);
@@ -673,7 +701,7 @@
     if (gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) throw new Error('keine Texturen im Eckenshader');
     const leicht = vfU3Leicht();
     return vfU3Prog(gl, 'attribute vec2 e; attribute vec4 i0; attribute vec4 i1; uniform mat4 m; uniform vec3 auge; uniform float zeit; uniform float sicht; uniform float nass; uniform sampler2D rausch;' + (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : ' uniform vec3 sonF; uniform vec3 himF; uniform vec3 uSonD_; uniform float uWind; #define SONNE uSonD_\n') + ' varying vec2 vt; varying vec3 vw; varying vec3 vf; varying vec3 vd; varying vec4 vk; varying vec3 vs;'
-      + vfU3KarteGlsl() + vfU3StrahlGlsl() + (leicht ? VF_U3_WIESE_GLSL_L : VF_U3_WIESE_GLSL)
+      + vfU3KarteGlsl(gl) + vfU3StrahlGlsl() + ((leicht || vfU3IstIgpu(gl)) ? VF_U3_WIESE_GLSL_L : VF_U3_WIESE_GLSL)
       + 'void main(){ vec2 c = auge.xz - i0.xz; float d = max(length(c), 0.001); c /= d; float h = i0.w * (1.0 - smoothstep(0.55, 1.0, d / sicht)); if (h < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }'
       + ' vec2 r = normalize(vec2(c.y, -c.x) + c * (i1.z - 0.5) * 1.1); vec3 p = i0.xyz + vec3(r.x, 0.0, r.y) * (e.x * i1.y) + vec3(0.0, e.y * h, 0.0);'
       + ' float wSp = max(uWind, 0.6); p.xz += vec2(sin(zeit * (1.2 + 0.5 * wSp) + i0.x * 0.11 + i0.z * 0.07), cos(zeit * (0.85 + 0.35 * wSp) + i0.x * 0.05)) * (e.y * e.y * h * 0.065 * wSp); gl_Position = m * vec4(p, 1.0); vw = p;'
@@ -688,7 +716,7 @@
       + ' vec3 c = g * (sonF * (vk.x * (0.70 + 0.36 * a.b)) + himF * (vk.y * (0.40 + 0.70 * a.b)) + sonF.g * 0.03 + vs * (0.45 + 0.65 * a.b)) + vd * a.b;'
       + ' gl_FragColor = vec4(raus(dunst(c, r, w)), ' + (leicht ? 'mix(1.0, al, zitter)' : '1.0') + '); }', '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10));
   }
-  function vfU3HalmeSicht() { const L = VF_U3_L[vfU3Stufe()]; return L.sicht === undefined ? VF_U3_HALME.sicht : L.sicht; }
+  function vfU3HalmeSicht() { const L = VF_U3_L[vfU3Stufe()]; const s = L.sicht === undefined ? VF_U3_HALME.sicht : L.sicht; return (s && !vfU3Leicht() && vfU3IstIgpu(VF.gl)) ? Math.min(s, 34) : s; }
   function vfU3HalmeAn() { const F = VF.flaeche; return !!(vfU3HalmeSicht() && F && F.art && F.art.art === 'rasen' && F.art.id !== 'teppich' && !F.terr && !VF.umwPass && !(VF.frei && (VF.frei.flugplatz || VF.frei.matteUeber > 0))); }
   // Eine Zelle: Orte aus acht festen Mustern (gespiegelt, gedreht), nie auf Bahn, Randstein, Boxenbucht oder befestigtem Boden. Abstand zur
   // Bahn und Rauschen stehen auf einem Gitter aus 7 x 7 Punkten und laufen dazwischen gerade: eine Zelle kostet damit unter einer halben
@@ -701,7 +729,7 @@
   }
   function vfU3HalmZelle(gl, N, i, j) {
     const Z = VF_U3_HALME.zelle, H = VF_U3_HZ, g = H.g, D = H.aus, zw = vfZufall(((i * 73856093) ^ (j * 19349663)) & 0x7fffffff), M = vfU3HalmMuster(Math.floor(zw() * 7.999)), sx = zw() < 0.5, sz = zw() < 0.5, dreh = zw() < 0.5;
-    const ab = N.bahnAb || (N.bahnAb = vfU3Bahnabstand()), rand = vfHalbW() + TRACK_KERB_W, bucht = VF.boxBucht && VF.boxBucht.b, gel = !!VF.gel, gras = !!(VF.frei && VF.frei.raster), kb = !gras && VF.flaeche.u3Kies && VF.flaeche.u3Kies.pu ? VF.flaeche.u3Kies.breite : null, n = Math.round(VF_U3_HALME.je * (vfU3Mobil() ? 0.3 : VF_U3_L[vfU3Stufe()].je || 1));
+    const ab = N.bahnAb || (N.bahnAb = vfU3Bahnabstand()), rand = vfHalbW() + TRACK_KERB_W, bucht = VF.boxBucht && VF.boxBucht.b, gel = !!VF.gel, gras = !!(VF.frei && VF.frei.raster), kb = !gras && VF.flaeche.u3Kies && VF.flaeche.u3Kies.pu ? VF.flaeche.u3Kies.breite : null, n = Math.round(VF_U3_HALME.je * (vfU3Mobil() ? 0.3 : (!vfU3Leicht() && vfU3IstIgpu(gl)) ? 0.55 : (VF_U3_L[vfU3Stufe()].je || 1)));
     const weit = ab((i + 0.5) * Z, (j + 0.5) * Z) > Z + rand + 12;
     for (let v = 0, k = 0; v < g; v++) for (let u = 0; u < g; u++, k++) {
       const x = (i + u / (g - 1)) * Z, z = (j + v / (g - 1)) * Z;

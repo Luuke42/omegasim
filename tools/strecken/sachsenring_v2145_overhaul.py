@@ -90,6 +90,118 @@ def load_font(size):
     return ImageFont.load_default()
 
 
+def _render_fia_pod_face_ss(w_3d, h_3d, out_w, out_h, ss_ppm=1000.0):
+    """Renders a photorealistic 2x2 FIA start light pod face on an isotropic 3D-proportional canvas
+    (>=4x supersampled in both axes) and LANCZOS-resamples to (out_w, out_h) for EXACT 1.000:1.000 circles!"""
+    W_ss = int(round(float(w_3d) * ss_ppm))
+    H_ss = int(round(float(h_3d) * ss_ppm))
+    ppm = float(ss_ppm)
+
+    yy = np.linspace(0.0, 1.0, H_ss, dtype=np.float32)[:, None]
+    bg = np.array([19.0, 21.0, 26.0], np.float32)[None, None, :] * (1.06 - 0.14 * yy[:, :, None])
+    pod_im = Image.fromarray(np.clip(np.broadcast_to(bg, (H_ss, W_ss, 3)).copy(), 0, 255).astype(np.uint8), 'RGB')
+    pdr = ImageDraw.Draw(pod_im)
+
+    # Chamfered dark gunmetal outer frame + recessed matte carbon faceplate + 4 corner hex bolts
+    frm = max(6, int(round(0.032 * ppm)))
+    r_c = max(8, int(round(0.045 * ppm)))
+    pdr.rectangle([0, 0, W_ss - 1, H_ss - 1], outline=(58, 63, 72), width=frm)
+    pdr.rounded_rectangle([frm, frm, W_ss - 1 - frm, H_ss - 1 - frm],
+                          radius=r_c, fill=(17, 19, 24), outline=(78, 84, 94), width=max(4, frm // 2))
+    # Subtle center seam line between upper standby row & lower glowing FIA red row
+    pdr.line([(frm * 2, H_ss // 2), (W_ss - frm * 2, H_ss // 2)], fill=(34, 38, 46), width=max(3, int(round(0.010 * ppm))))
+    br = max(4, int(round(0.016 * ppm)))
+    bo = frm + br * 2 + 6
+    for bx in (bo, W_ss - 1 - bo):
+        for by in (bo, H_ss - 1 - bo):
+            pdr.ellipse([bx - br, by - br, bx + br, by + br], fill=(92, 98, 108), outline=(28, 30, 36), width=2)
+
+    buf = np.asarray(pod_im, dtype=np.float32).copy()
+
+    def ss(a, b, v):
+        t = np.clip((v - a) / max(1e-6, b - a), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    def paint_lens(cx, cy, r_bezel, lit):
+        x0 = max(0, int(math.floor(cx - r_bezel * 1.14)))
+        x1 = min(W_ss, int(math.ceil(cx + r_bezel * 1.14)))
+        y0 = max(0, int(math.floor(cy - r_bezel * 1.14)))
+        y1 = min(H_ss, int(math.ceil(cy + r_bezel * 1.14)))
+        xx = (np.arange(x0, x1, dtype=np.float32) + 0.5 - cx) / float(r_bezel)
+        yy_l = (np.arange(y0, y1, dtype=np.float32) + 0.5 - cy) / float(r_bezel)
+        dx, dy = np.meshgrid(xx, yy_l)
+        r = np.hypot(dx, dy)
+        aa = max(1.35 / float(r_bezel), 0.010)
+        sub = buf[y0:y1, x0:x1].copy()
+
+        sh_m = (1.0 - ss(0.98, 1.13, r)) * ss(0.94, 1.01, r)
+        sub *= (1.0 - 0.34 * sh_m * np.clip(0.55 + 0.45 * dy, 0.25, 1.0))[:, :, None]
+
+        m_bez = 1.0 - ss(1.00 - aa, 1.00 + aa, r)
+        rim_lit = np.clip(0.56 - 0.36 * dy - 0.14 * dx, 0.18, 1.0)
+        bez_col = (np.array([26.0, 29.0, 34.0], np.float32)[None, None, :] +
+                   np.array([42.0, 45.0, 52.0], np.float32)[None, None, :] * rim_lit[:, :, None])
+        bev_hi = np.exp(-((r - 0.965) / 0.028) ** 2) * np.clip(0.65 - 0.55 * dy, 0.0, 1.0)
+        bez_col += bev_hi[:, :, None] * np.array([26.0, 28.0, 34.0], np.float32)
+        sub = sub * (1.0 - m_bez[:, :, None]) + bez_col * m_bez[:, :, None]
+
+        m_cav = 1.0 - ss(0.90 - aa, 0.90 + aa, r)
+        cav_col = np.full_like(sub, (9.0, 10.0, 12.0))
+        if lit:
+            spill = np.exp(-((r - 0.82) / 0.075) ** 2) * (0.45 + 0.55 * np.clip(dy + 0.4, 0.0, 1.0))
+            cav_col += spill[:, :, None] * np.array([108.0, 14.0, 10.0], np.float32)
+        else:
+            bot_lip = np.clip((dy - 0.15) / 0.75, 0.0, 1.0) * ss(0.76, 0.90, r)
+            cav_col += bot_lip[:, :, None] * np.array([16.0, 18.0, 22.0], np.float32)
+        sub = sub * (1.0 - m_cav[:, :, None]) + cav_col * m_cav[:, :, None]
+
+        r_lens = 0.82
+        m_lens = 1.0 - ss(r_lens - aa, r_lens + aa, r)
+        rn = np.clip(r / r_lens, 0.0, 1.2)
+        led_grid = np.clip(0.5 + 0.5 * np.cos(dx * 21.0) * np.cos(dy * 21.0), 0.0, 1.0)
+        fresnel = 0.5 + 0.5 * np.cos(rn * 17.0)
+        diode_mod = 0.90 + 0.14 * led_grid * (1.0 - ss(0.72, 0.96, rn)) + 0.03 * fresnel
+
+        if lit:
+            c_rim  = np.array([118.0,   7.0,  10.0], np.float32)
+            c_mid  = np.array([238.0,  22.0,  16.0], np.float32)
+            c_core = np.array([255.0,  74.0,  34.0], np.float32)
+            c_hot  = np.array([255.0, 152.0,  86.0], np.float32)
+            t_rm = 1.0 - ss(0.54, 1.00, rn)
+            lens_col = c_rim[None, None, :] * (1.0 - t_rm[:, :, None]) + c_mid[None, None, :] * t_rm[:, :, None]
+            t_co = np.exp(-((rn / 0.50) ** 2.2))
+            lens_col = lens_col * (1.0 - 0.72 * t_co[:, :, None]) + c_core[None, None, :] * (0.72 * t_co[:, :, None])
+            t_ht = np.exp(-((rn / 0.25) ** 2.0))
+            lens_col = lens_col * (1.0 - 0.58 * t_ht[:, :, None]) + c_hot[None, None, :] * (0.58 * t_ht[:, :, None])
+            lens_col *= diode_mod[:, :, None]
+        else:
+            c_rim  = np.array([20.0,  5.0,  7.0], np.float32)
+            c_core = np.array([62.0, 14.0, 14.0], np.float32)
+            t_co = 1.0 - ss(0.15, 0.96, rn)
+            lens_col = (c_rim[None, None, :] * (1.0 - t_co[:, :, None]) +
+                        c_core[None, None, :] * t_co[:, :, None]) * (0.88 + 0.18 * led_grid[:, :, None])
+
+        visor_d = dy + 0.66 - 0.16 * (dx * dx)
+        visor_sh = (0.68 if lit else 0.42) + (0.32 if lit else 0.58) * ss(-0.14, 0.14, visor_d)
+        lens_col *= visor_sh[:, :, None]
+
+        spec_r = np.hypot((dx + 0.27) * 1.15, (dy + 0.26) * 1.65)
+        spec = np.exp(-((spec_r / 0.145) ** 2.0)) * (1.0 - ss(0.68, 0.88, rn))
+        spec_col = np.array([255.0, 228.0, 212.0], np.float32) if lit else np.array([148.0, 166.0, 192.0], np.float32)
+        lens_col += spec[:, :, None] * (0.46 if lit else 0.36) * spec_col[None, None, :]
+
+        sub = sub * (1.0 - m_lens[:, :, None]) + lens_col * m_lens[:, :, None]
+        buf[y0:y1, x0:x1] = np.clip(sub, 0.0, 255.0)
+
+    r_bezel = min(W_ss * 0.190, H_ss * 0.175)
+    for r_i, cy_f in enumerate((0.285, 0.715)):
+        for cx_f in (0.275, 0.725):
+            paint_lens(W_ss * cx_f, H_ss * cy_f, r_bezel, lit=(r_i == 1))
+
+    out_ss = Image.fromarray(np.clip(np.round(buf), 0, 255).astype(np.uint8), 'RGB')
+    return out_ss.resize((int(out_w), int(out_h)), Image.LANCZOS)
+
+
 def build_atlas():
     S = 2048
     im = Image.new('RGB', (S, S), (112, 116, 122))
@@ -266,19 +378,15 @@ def build_atlas():
     dr.text((x0 + (w - (bb[2] - bb[0])) // 2 - bb[0], y0 + (h - (bb[3] - bb[1])) // 2 - bb[1]), txt, fill=(244, 245, 242), font=f_gan)
 
     # 5-pod FIA start light face (2 columns x 2 rows of circular optical red lenses in matte black housing)
+    # 3D pod quad is 0.88m x 1.08m mapped to padded UV rect (pad=0.003); isotropic 880x1080 SS canvas -> EXACT 1.000:1.000 circles!
     x0, y0, x1, y1 = rect_px('fia_lights')
-    w, h = x1 - x0, y1 - y0
-    dr.rectangle([x0, y0, x1, y1], fill=(24, 26, 30))
-    dr.rectangle([x0 + 8, y0 + 8, x1 - 8, y1 - 8], outline=(68, 72, 78), width=6)
-    rad = int(min(w, h) * 0.19)
-    for r_i, cy_f in enumerate((0.30, 0.70)):
-        for c_i, cx_f in enumerate((0.32, 0.68)):
-            cx, cy = x0 + int(w * cx_f), y0 + int(h * cy_f)
-            dr.ellipse([cx - rad - 5, cy - rad - 5, cx + rad + 5, cy + rad + 5], fill=(12, 12, 14))
-            col = (232, 32, 24) if r_i == 1 else (74, 22, 20)
-            dr.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=col)
-            if r_i == 1:
-                dr.ellipse([cx - rad // 2, cy - rad // 2, cx + rad // 3, cy + rad // 3], fill=(255, 130, 90))
+    dr.rectangle([x0, y0, x1, y1], fill=(19, 21, 26))
+    u0_f, v0_f, u1_f, v1_f = ATLAS_RECTS['fia_lights']
+    pad_f = 0.003
+    ax0, ay0 = int(round((u0_f + pad_f) * S)), int(round((v0_f + pad_f) * S))
+    ax1, ay1 = int(round((u1_f - pad_f) * S)), int(round((v1_f - pad_f) * S))
+    fia_im = _render_fia_pod_face_ss(w_3d=0.88, h_3d=1.08, out_w=ax1 - ax0, out_h=ay1 - ay0, ss_ppm=1000.0)
+    im.paste(fia_im, (ax0, ay0))
 
     # LED Timing Pylon (neutral motorsport positions 1..6, zero sponsor names, bold high-visibility digits)
     x0, y0, x1, y1 = rect_px('timing_led')

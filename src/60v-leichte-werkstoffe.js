@@ -269,8 +269,11 @@
       + (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(false) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }')
       + (q ? (vfGl2HwSchatten(gl)
         ? 'varying vec3 vsp; uniform highp sampler2DShadow sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
-          + 'float autoSchatten(vec3 s){ if (s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0; float t = 0.5 / schG.x, z = s.z - schG.y;'
-          + ' return 1.0 - (texture(sch, vec3(s.xy + vec2(-t, -t), z)) + texture(sch, vec3(s.xy + vec2(t, -t), z)) + texture(sch, vec3(s.xy + vec2(-t, t), z)) + texture(sch, vec3(s.xy + vec2(t, t), z))) * 0.25; }'
+          + (vfU3IstIgpu(gl)
+            ? 'float autoSchatten(vec3 s){ if (s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0; float t = 0.5 / schG.x, z = s.z - schG.y;'
+              + ' return 1.0 - (texture(sch, vec3(s.xy + vec2(-t, -t), z)) + texture(sch, vec3(s.xy + vec2(t, t), z))) * 0.5; }'
+            : 'float autoSchatten(vec3 s){ if (s.x < 0.002 || s.x > 0.998 || s.y < 0.002 || s.y > 0.998 || s.z > 1.0) return 0.0; float t = 0.5 / schG.x, z = s.z - schG.y;'
+              + ' return 1.0 - (texture(sch, vec3(s.xy + vec2(-t, -t), z)) + texture(sch, vec3(s.xy + vec2(t, -t), z)) + texture(sch, vec3(s.xy + vec2(-t, t), z)) + texture(sch, vec3(s.xy + vec2(t, t), z))) * 0.25; }')
         : 'varying vec3 vsp; uniform sampler2D sch; uniform float schatt; uniform vec2 schG; uniform samplerCube umw; uniform float umwAn;'
           + 'float hol(vec2 u){ return dot(' + (lod ? 'texture2DLodEXT(sch, u, 0.0)' : 'texture2D(sch, u)') + ', vec4(1.0, 0.003921569, 0.0000153787, 0.0000000603086)); }'
           // Selbstschatten: Fenster von zwei Texeln ueber 3 x 3 Vergleichen, stufenlos gewichtet. Ohne Zufall, denn hier mittelt nichts ueber die Zeit.

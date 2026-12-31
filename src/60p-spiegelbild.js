@@ -27,7 +27,8 @@
     if (VF.rallye) return VF.ultra ? Math.max(n, 0.3) : 0;
     const F = VF.flaeche;
     if (!F) return 0;
-    if (F.echt || (F.glanzBahn || 0) < 0.1 && F.art && F.art.art === 'rasen') return n > 0.05 ? n : 0;
+    if (VF.frei && (VF.frei.mxCompound || VF.frei.flugplatz)) return 0;
+    if (F.echt || (VF.frei && VF.frei.echt) || ((F.glanzBahn || 0) < 0.1 && F.art && F.art.art === 'rasen')) return n > 0.05 ? n : 0;
     return 1;
   }
   // Fuer dieses Bild? Nur das ganze Bild (kein geteilter Bildschirm, kein AR/VR, keine Rueckspiegel), nicht ab Stufe 1 der Bildraten-Wache.
@@ -61,16 +62,17 @@
   function vfSpbWeich(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
   // Die Autos dieses Bildes mit Ebene, Staerke und Bildausschnitt (uv 0..1, schon mit Rand fuer die Unschaerfe), nahe zuerst.
   function vfSpbAutos(L, K) {
+    const igpu = vfU3SparModus(VF.gl), weit = igpu ? 36 : VF_SPB.weit, nah = igpu ? 24 : VF_SPB.nah, maxA = igpu ? 2 : VF_SPB.autos;
     const auge = K.auge, aus = [], ueber = (VF.frei && VF.frei.matteUeber > 0) ? VF.frei.matteUeber : 0, ty = Math.tan(K.fov * Math.PI / 360);
     for (const a of L) {
       const D = Math.hypot(a.x - auge[0], a.y - auge[2]);
-      if (D > VF_SPB.weit) continue;
+      if (D > weit) continue;
       const m = vfLage(a.x, a.y, a.h), n = [m[4], m[5], m[6]];
       a.ueber = ueber; a.n = n; a.d = n[0] * m[12] + n[1] * (m[13] + ueber) + n[2] * m[14]; a.D = D; a.m = m;
       a.hy = n[0] * auge[0] + n[1] * auge[1] + n[2] * auge[2] - a.d;
       // Kamera im Auto (Motorhaube, Cockpit) oder unter der Fahrbahn: nichts zu sehen.
       if (a.hy < 0.35 || (D < VF_AUTO.L * 0.5 && a.hy < VF_AUTO.H * 1.15)) continue;
-      a.g = vfSpbWeich(VF_SPB.weit, VF_SPB.nah, D) * vfSpbEben(a, auge);
+      a.g = vfSpbWeich(weit, nah, D) * vfSpbEben(a, auge);
       if (a.g < 0.02) continue;
       const bx = VF_AUTO.B * 0.56, bz = VF_AUTO.L * 0.54;
       let x0 = 9, y0 = 9, x1 = -9, y1 = -9, nahe = false;
@@ -87,7 +89,7 @@
       aus.push(a);
     }
     aus.sort((p, q) => p.D - q.D);
-    return aus.slice(0, VF_SPB.autos);
+    return aus.slice(0, maxA);
   }
 
   // ---- Unschaerfe ----
@@ -107,7 +109,7 @@
       + '} }');
   }
   function vfSpbWeichProg(gl) {
-    const n = VF_SPB.autos, T = 6; let taps = '';
+    const n = VF_SPB.autos, T = vfU3IstIgpu(gl) ? 3 : 6; let taps = '';
     for (let i = 1; i <= T; i++) taps += ' w = exp(-0.5 * ' + (i * i).toFixed(1) + ' * q); o = dStep * (st * ' + i.toFixed(1) + '); s += (texture2D(t, vuv + o) + texture2D(t, vuv - o)) * w; g += 2.0 * w;';
     return vfFotoProg(gl, 'uniform sampler2D tx; uniform sampler2D tx1; uniform sampler2D tx2; uniform vec2 dir; uniform vec2 dir1; uniform vec2 dir2; uniform float pyr;'
       + 'uniform vec3 auge; uniform vec3 re; uniform vec3 ob; uniform vec3 vo; uniform vec4 au[' + n + ']; uniform vec2 ay[' + n + ']; uniform float auN; uniform vec2 auM; uniform vec4 kf;'
@@ -143,7 +145,8 @@
       B = VF.spb = { gl, w: 0, h: 0, h1: 0, h2: 0, quad: gl.createBuffer(), down: vfSpbDownProg(gl), weich: vfSpbWeichProg(gl), au: new Float32Array(VF_SPB.autos * 4), ay: new Float32Array(VF_SPB.autos * 2) };
       gl.bindBuffer(gl.ARRAY_BUFFER, B.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     }
-    const i = ultra ? 0 : 1, k = Math.min(VF_SPB.skala[i], Math.sqrt(VF_SPB.pixel[i] / Math.max(1, w * h))), W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k)), H1 = Math.max(4, H >> 1), H2 = Math.max(4, H >> 2);
+    const i = ultra ? 0 : 1, spar = vfU3SparModus(gl), skMax = spar ? 0.16 : VF_SPB.skala[i], pxMax = spar ? 4.6e4 : VF_SPB.pixel[i];
+    const k = Math.min(skMax, Math.sqrt(pxMax / Math.max(1, w * h))), W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k)), H1 = Math.max(4, H >> 1), H2 = Math.max(4, H >> 2);
     if (B.w !== W || B.h !== H || B.typ !== typ) {
       vfSpbWeg(gl, B);
       B.A = vfFotoFb(gl, vfFotoTex(gl, W * 2, H * 2, false, typ)); B.P0 = vfFotoFb(gl, vfFotoTex(gl, W, H, false, typ));

@@ -11,6 +11,7 @@
   // v1.8.136: kluge Automatik (40-physics.js, AUTO_KLUG) fuer die Fahrerautos, echt und virtuell; Zusatzspieler bekommen
   // sie ueber den Abgleich (Object.assign der Abstimmung). NPCs, Ghosts und Zeitmodelle bleiben bei der alten Regel.
   physEngine.config.autoKlug = true;
+  physEngine.config.autoBrakeReverse = true;   // v2.1.52: Automatisches Rueckwaertsfahren (1 s Bremse im Stand) standardmaessig AN
   let physLastTime = null;
   // ---- DIE ZWEITE INSTANZ, fuer Spieler 2 ----------------------------------------
   //
@@ -29,6 +30,7 @@
   function phys2TaktVergessen() { phys2LastTime = null; }
   physEngine2.spieler = 2;   // siehe den Konstruktor: Meldung, Ruck und Ton gehen dorthin
   physEngine2.config.autoKlug = true;   // v1.8.136
+  physEngine2.config.autoBrakeReverse = true;   // v2.1.52
   let phys2LastTime = null;
   // AN als Standard, weil die Original-App es praktisch immer an hat und ein beleuchtetes
   // Auto auf dem Tisch besser zu sehen ist.
@@ -808,6 +810,7 @@
     if (!gbHaltSeit[uhrKey]) gbHaltSeit[uhrKey] = jetzt;
     if (jetzt - gbHaltSeit[uhrKey] < gasBremseHaltMs()) { if (!z) gbStatus(gasRoh, bremsRoh, kmhAnz, 'Haltezeit läuft'); return null; }
     st.driveMode = 'reverse'; st.currentGear = 0; st.speedKmh = 0; st.neutralRpm = 0;
+    st.brakeRevAuto = false; st.brakeRevHold = 0;
     motor.meldung('R\u00fcckw\u00e4rtsgang'); motor.ruck(0.3, 0.2, 90, 'schalt'); motor.schaltTon(-1);
     gbHaltSeit[uhrKey] = 0; gbRueck[nr] = true; gbAktivAm[nr] = jetzt; gbAus[nr] = 0;
     if (!z) gbStatus(gasRoh, bremsRoh, kmhAnz, 'eingelegt');
@@ -907,6 +910,13 @@
     physEngine.config.autoShift = e.target.checked;
     showHudToast(e.target.checked ? 'Automatikgetriebe' : 'Manuelles Getriebe');
   });
+
+  if ($('setting-brake-reverse')) {
+    physEngine.config.autoBrakeReverse = physEngine2.config.autoBrakeReverse = !!$('setting-brake-reverse').checked;
+    $('setting-brake-reverse').addEventListener('change', (e) => {
+      physEngine.config.autoBrakeReverse = physEngine2.config.autoBrakeReverse = !!e.target.checked;
+    });
+  }
 
   // All three feed the launch model, so each one has to re-solve the calibration.
   $('setting-topspeed-kmh').addEventListener('input', (e) => {
@@ -4261,10 +4271,16 @@
         ? carModellWert(playerCar.modellId) : '';
       physEngine.lcAutoId = lcEchtAutoFuer(m1);
     }
+    let noAutoRev1 = startSperre1 || (typeof pitThrottleLock !== 'undefined' && !!pitThrottleLock)
+      || (typeof gasBremseAn === 'function' && gasBremseAn());
+    try {
+      if (fruehstartStrafeAktiv(1)) noAutoRev1 = true;
+      if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && derbyTot1) noAutoRev1 = true;
+    } catch (e) { /* beim Laden */ }
     const out = (typeof VF !== 'undefined' && VF && VF.aktiv && VF.rallye && typeof vfRallyePhysikAusgabe === 'function')
       ? vfRallyePhysikAusgabe(physEngine.state, steer, rawThrottle, rawBrake, headlightsOn)
       : physEngine.update({ steering: steer, throttle: rawThrottle, brake: rawBrake,
-                            headlights: headlightsOn, apFaehrt: !!ap }, dt);
+                            headlights: headlightsOn, apFaehrt: !!ap, noAutoRev: noAutoRev1 }, dt);
     // v2.0.45: Motorheulen beim Start (Spieler 1, Echt & Virtuell) - Motor dreht mit dem Pedal hoch,
     // aber motorPWM und speedKmh bleiben strikt 0 (kein Losrollen vor Gruen).
     const heulBlock1 = (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.laedt || VF.hubschrauber))
@@ -4442,9 +4458,14 @@
       const mz = (z && z.car && typeof carModellWert === 'function') ? carModellWert(z.car.modellId) : '';
       z.motor.lcAutoId = lcEchtAutoFuer(mz);
     }
+    let noAutoRevZ = startSperreZ || boxGesperrtVon(z) || (typeof gasBremseAn === 'function' && gasBremseAn());
+    try {
+      if (fruehstartStrafeAktiv(z.nr)) noAutoRevZ = true;
+      if (typeof derbyLaeuft !== 'undefined' && derbyLaeuft && z.derbyTot) noAutoRevZ = true;
+    } catch (e) { /* beim Laden */ }
     const out = z.motor.update({ steering: lenkung, throttle: gas,
                                      brake: bremse,
-                                     headlights: z.licht }, dt);
+                                     headlights: z.licht, apFaehrt: !!ap2, noAutoRev: noAutoRevZ }, dt);
     const heulBlockZ = (typeof VF !== 'undefined' && VF && VF.aktiv && (VF.laedt || VF.hubschrauber))
       || (typeof rennintroAktiv === 'function' && rennintroAktiv());
     if (startSperreZ && !heulBlockZ && typeof startHeulenAn !== 'undefined' && startHeulenAn && typeof startHeulenAnwenden === 'function') {

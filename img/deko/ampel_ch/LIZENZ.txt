@@ -1,0 +1,4 @@
+Carrera Hybrid 3D-Druck Startampel 1:50 (img/deko/ampel_ch/)
+Originales 3D-Modell und Cycles-gebackene PBR-Textur (atlas.webp): erstellt fuer OmegaSim mit Blender 5.3.
+Markenfrei (START / FINISH). Keine Fremd-Assets enthalten.
+Lizenz: AGPL-3.0 (wie OmegaSim).

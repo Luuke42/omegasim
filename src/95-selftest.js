@@ -57310,3 +57310,147 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.1.52: Automatisches Rueckwaertsfahren (1 s Bremse im Stand bei Automatik, Echt & Virtuell),
+  // MX-only Fahrzeugwahl + freies Erkunden ohne Reset/Brueckenwand + MX-vs-ATV-Physik/Fotorealismus,
+  // sowie Ultra-PC-iGPU-Optimierung und WebGL2-Licht-VBO-Fix.
+  stAdd('v2.1.52 Auto-Rückwärtsgang (1 s Bremse), MX-only Free-Roam & Ultra-PC-Fix', async () => {
+    const f = [], mass = [];
+    const altSt = localStorage.getItem(VF_STRECKE_STORE);
+    const altAuto = localStorage.getItem(VF_AUTO_STORE);
+    const altMxAuto = localStorage.getItem(VF_MX_AUTO_STORE);
+    try {
+      // 1. Standard-UI-Schalter #setting-brake-reverse ist standardmaessig AN, frische Instanz bitgleich AUS
+      const cb = $('setting-brake-reverse');
+      if (!cb || !cb.checked) f.push('#setting-brake-reverse fehlt oder nicht standardmaessig an');
+      if (!physEngine.config.autoBrakeReverse || !physEngine2.config.autoBrakeReverse) f.push('Spieler-Engines ohne autoBrakeReverse');
+      const frisch = new CarreraPhysicsEngine();
+      if (frisch.config.autoBrakeReverse !== false) f.push('Frische CarreraPhysicsEngine darf autoBrakeReverse nicht ab Werk aktivieren');
+
+      // 2. Automatik: 1 s Bremse im Stand -> R + Rueckwaertsfahrt auf Bremse, Gas -> 1. Gang vorwaerts
+      const sim = new CarreraPhysicsEngine();
+      sim.config.autoShift = true;
+      sim.config.autoBrakeReverse = true;
+      sim.config.autoBrakeReverseMs = 1000;
+      sim.state.driveMode = 'forward'; sim.state.speedKmh = 0;
+      for (let i = 0; i < 18; i++) sim.update({ steering: 0, throttle: 0, brake: 1, headlights: false }, 0.05);
+      if (sim.state.driveMode === 'reverse') f.push('Auto-R schaltete vor 1 s ein (0.9 s)');
+      for (let i = 0; i < 4; i++) sim.update({ steering: 0, throttle: 0, brake: 1, headlights: false }, 0.05);
+      if (sim.state.driveMode !== 'reverse' || !sim.state.brakeRevAuto) f.push('Auto-R nach 1 s Bremse nicht eingelegt');
+      let outRev = null;
+      for (let i = 0; i < 10; i++) outRev = sim.update({ steering: 0, throttle: 0, brake: 1, headlights: false }, 0.05);
+      if (!(sim.state.speedKmh < -0.05 && outRev && outRev.motorPWM < -0.02)) f.push('Auto-R faehrt mit gehaltener Bremse nicht rueckwaerts: v=' + sim.state.speedKmh);
+      if (outRev && outRev.lights && outRev.lights.brake) f.push('Bremslicht leuchtet beim Auto-Rueckwaertsfahren');
+      // Gas bremst auf 0 und schaltet zurueck in 1. Gang vorwaerts
+      for (let i = 0; i < 30; i++) sim.update({ steering: 0, throttle: 1, brake: 0, headlights: false }, 0.05);
+      if (sim.state.driveMode !== 'forward' || sim.state.brakeRevAuto || !(sim.state.speedKmh > 0.05)) {
+        f.push('Gas schaltet aus Auto-R nicht sauber vorwaerts: mode=' + sim.state.driveMode + ' v=' + sim.state.speedKmh);
+      }
+
+      // 3. Manuelles Getriebe & Sperren (noAutoRev, apFaehrt) legen NIEMALS automatisch R ein
+      const man = new CarreraPhysicsEngine();
+      man.config.autoShift = false; man.config.autoBrakeReverse = true;
+      man.state.driveMode = 'forward'; man.state.speedKmh = 0;
+      for (let i = 0; i < 40; i++) man.update({ steering: 0, throttle: 0, brake: 1, headlights: false }, 0.05);
+      if (man.state.driveMode === 'reverse') f.push('Manuell legte faelschlich Auto-R ein');
+      const blk = new CarreraPhysicsEngine();
+      blk.config.autoShift = true; blk.config.autoBrakeReverse = true;
+      blk.state.driveMode = 'forward'; blk.state.speedKmh = 0;
+      for (let i = 0; i < 40; i++) blk.update({ steering: 0, throttle: 0, brake: 1, headlights: false, noAutoRev: true }, 0.05);
+      if (blk.state.driveMode === 'reverse') f.push('noAutoRev verhinderte Auto-R nicht');
+
+      // 4. Echtes LibreCorsa (lcEchtSchritt) unterstuetzt Auto-Rueckwaertsfahren ueber Bremse
+      const lcSim = new CarreraPhysicsEngine({ ...PRESETS.librecorsa, ...GRAN_WERTE.librecorsa });
+      lcSim.config.autoShift = true; lcSim.config.autoBrakeReverse = true;
+      lcSim.state.driveMode = 'forward'; lcSim.state.speedKmh = 0;
+      let lcOut = null;
+      for (let i = 0; i < 32; i++) lcOut = lcSim.update({ steering: 0, throttle: 0, brake: 1, headlights: false }, 0.05);
+      if (lcSim.state.driveMode !== 'reverse' || !lcSim.state.brakeRevAuto || !(lcSim.state.speedKmh < -0.02 && lcOut && lcOut.motorPWM < -0.01)) {
+        f.push('LibreCorsa Echt Auto-R fehlerhaft: mode=' + lcSim.state.driveMode + ' v=' + lcSim.state.speedKmh);
+      }
+
+      // 5. Rallye: 1 s Brems-Haltezeit in Automatik, nie in Manuell
+      if (typeof vfRallyePhysikNeu === 'function' && typeof vfRallyePhysikSchritt === 'function') {
+        const specR = vfRallyeCarSpec('rally_impreza');
+        const rz = vfRallyePhysikNeu(specR);
+        vfRallyePhysikSchritt(rz, { lenk: 0, gas: 0, bremse: 1, hand: false, autoShift: true, autoBrakeReverse: true, autoBrakeReverseMs: 1000, mu: 1, regen: 0 }, 0.5, specR, VF_RALLYE_SURFACES[1]);
+        if (rz.rev) f.push('Rallye Auto-R schaltete vor 1 s ein');
+        vfRallyePhysikSchritt(rz, { lenk: 0, gas: 0, bremse: 1, hand: false, autoShift: true, autoBrakeReverse: true, autoBrakeReverseMs: 1000, mu: 1, regen: 0 }, 0.65, specR, VF_RALLYE_SURFACES[1]);
+        if (!rz.rev) f.push('Rallye Auto-R schaltete nach >1 s nicht ein');
+      }
+
+      // 6. MX Freestyle Compound: NUR MX-Bikes waehlbar (Garage, AutoWahl, NPCs) + Terrain/Telemetrie/Photorealismus
+      localStorage.setItem(VF_STRECKE_STORE, 'mx_compound');
+      localStorage.setItem(VF_AUTO_STORE, 'p992gt3r');
+      localStorage.removeItem(VF_MX_AUTO_STORE);
+      vfLsUngueltig(VF_STRECKE_STORE); vfLsUngueltig(VF_AUTO_STORE); vfLsUngueltig(VF_MX_AUTO_STORE);
+      if (typeof fahrModusVirtuell === 'function' && !fahrModusVirtuell()) {
+        // Modus kurz pruefen, falls Test im echten Modus laeuft -> vfIstMxModus direkt via VF.frei pruefen
+      }
+      const altFrei = VF.frei, altAkt = VF.aktiv;
+      VF.aktiv = true; VF.frei = VF_FREIE.mx_compound;
+      try {
+        if (!vfIstMxModus()) f.push('vfIstMxModus() false auf mx_compound');
+        const liste = vfAutoListe();
+        if (liste.length !== 3 || !liste.every((x) => VF_MX_AUTOS.indexOf(x.v) >= 0)) {
+          f.push('MX-AutoListe enthaelt nicht genau 3 MX-Bikes: ' + liste.map((x) => x.v).join(','));
+        }
+        const wahl = vfAutoWahl();
+        if (VF_MX_AUTOS.indexOf(wahl) < 0) f.push('vfAutoWahl() waehlt kein MX-Bike auf mx_compound: ' + wahl);
+        const npcs = vfNpcGegnerPlan('mx450f', '', 6, 'gemischt');
+        if (!npcs.length || npcs.some((n) => VF_MX_AUTOS.indexOf(n.auto) < 0)) {
+          f.push('MX-NPCs enthalten Fremdfahrzeug: ' + npcs.map((n) => n.auto).join(','));
+        }
+      } finally { VF.frei = altFrei; VF.aktiv = altAkt; }
+
+      // 7. MX Compound Terrain-Telemetrie, 1850 Foto-Baeume, Randbegrenzung & Zonen-Info (ohne Reset!)
+      if (typeof vfMxBoden !== 'function' || typeof vfMxZonenInfo !== 'function') f.push('vfMxBoden / vfMxZonenInfo fehlt');
+      else {
+        const dat = vfMxTerrainDatenBauen();
+        if (!(dat.baeumeOrte && dat.baeumeOrte.length >= 1500)) f.push('Zu wenige MX-Baeume: ' + (dat.baeumeOrte && dat.baeumeOrte.length));
+        const bEdge = vfMxBoden(320 * VF_MX_MASSSTAB, 0);
+        if (!(bEdge.zM > 20 && bEdge.edgeFactor > 0.7)) f.push('MX-Randbegrenzung zu flach: zM=' + bEdge.zM + ' edge=' + bEdge.edgeFactor);
+        const zi = vfMxZonenInfo(152 * VF_MX_MASSSTAB, -112 * VF_MX_MASSSTAB);
+        if (!zi || zi.id !== 'fmx') f.push('vfMxZonenInfo FMX falsch: ' + JSON.stringify(zi));
+      }
+
+      // 8. Ultra PC iGPU-Erkennung & schnelle AgX/TAA-Helfer vorhanden
+      if (typeof vfU3IstIgpu !== 'function' || typeof vfU3SparModus !== 'function') f.push('vfU3IstIgpu / vfU3SparModus fehlt');
+      if (vfU3IstIgpu({ getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => 'ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11)' }) !== true) {
+        f.push('vfU3IstIgpu erkennt Intel UHD 630 nicht');
+      }
+      if (vfU3IstIgpu({ getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 Direct3D11)' }) !== false) {
+        f.push('vfU3IstIgpu stuft RTX 4080 faelschlich als iGPU ein');
+      }
+      if (!I18N_EN['Automatisch rückwärts (Bremse halten)'] || !I18N_ES['Automatisch rückwärts (Bremse halten)']) {
+        f.push('I18N fuer Automatisch rueckwaerts fehlt');
+      }
+      if (!I18N_EN['MX Freestyle Compound · Nur Motocross-Bikes'] || !I18N_ES['MX Freestyle Compound · Nur Motocross-Bikes']) {
+        f.push('I18N fuer MX-only Untertitel fehlt');
+      }
+      // 9. 3D-gedruckte & handbemalte CH-Startampel (ampel_ch) + 28-Segment-Rund-LEDs
+      if (!VF_KMODELLE.ampel_ch || !DEKO_ARTEN.ampel || !DEKO_ARTEN.ampel.modell || DEKO_ARTEN.ampel.modell.id !== 'ampel_ch') {
+        f.push('DEKO_ARTEN.ampel nicht auf Blender-Modell ampel_ch umgestellt');
+      } else {
+        const merkD = localStorage.getItem(DEKO_STORE);
+        try {
+          const tilesA = codeToTrack(VF_ERSATZ_CODE).tiles, ptsA = trackGeschlossen(trackCenterline(tilesA));
+          dekoSpeichern(tilesA, [dekoAusPunkt('ampel', ptsA[20].x, ptsA[20].y, ptsA)]);
+          const DA = vfDekoBauen(tilesA);
+          if (!DA || !DA.baeume || !DA.baeume.some((b) => b[5] === 'ampel_ch')) f.push('ampel_ch nicht in vfDekoBauen.baeume');
+          if (!DA || !DA.lampen || DA.lampen.an.some((x) => x.length < 1000)) f.push('CH-Ampel 28-Segment-Rund-LEDs fehlen');
+        } finally {
+          if (merkD === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merkD);
+        }
+      }
+      mass.push('AutoRev(1s/Manuell/noAutoRev/LC/Rallye)=ok, MX-only(3 Bikes/1850 Trees/Edge=' + vfMxBoden(320 * VF_MX_MASSSTAB, 0).zM.toFixed(1) + 'm)=ok, iGPU-Det=ok, AmpelCH=ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt);
+      if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
+      if (altMxAuto === null) localStorage.removeItem(VF_MX_AUTO_STORE); else localStorage.setItem(VF_MX_AUTO_STORE, altMxAuto);
+      vfLsUngueltig(VF_STRECKE_STORE); vfLsUngueltig(VF_AUTO_STORE); vfLsUngueltig(VF_MX_AUTO_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

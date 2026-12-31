@@ -890,6 +890,156 @@ def _font(sz, bold=True):
         return ImageFont.load_default()
 
 
+def _paint_fia_optical_lens(buf, cx, cy, r_bezel, lit=True):
+    """Paints a single photorealistic circular FIA optical start light lens onto an isotropic float32 RGB buffer."""
+    H_b, W_b, _ = buf.shape
+    x0 = max(0, int(math.floor(cx - r_bezel * 1.14)))
+    x1 = min(W_b, int(math.ceil(cx + r_bezel * 1.14)))
+    y0 = max(0, int(math.floor(cy - r_bezel * 1.14)))
+    y1 = min(H_b, int(math.ceil(cy + r_bezel * 1.14)))
+    if x1 <= x0 or y1 <= y0:
+        return
+    xx = (np.arange(x0, x1, dtype=np.float32) + 0.5 - cx) / float(r_bezel)
+    yy = (np.arange(y0, y1, dtype=np.float32) + 0.5 - cy) / float(r_bezel)
+    dx, dy = np.meshgrid(xx, yy)
+    r = np.hypot(dx, dy)
+    aa = max(1.35 / float(r_bezel), 0.012)
+
+    def ss(a, b, v):
+        t = np.clip((v - a) / max(1e-6, b - a), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    sub = buf[y0:y1, x0:x1].copy()
+
+    # Soft recessed drop shadow onto pod housing
+    sh_m = (1.0 - ss(0.98, 1.13, r)) * ss(0.94, 1.01, r)
+    sub *= (1.0 - 0.34 * sh_m * np.clip(0.55 + 0.45 * dy, 0.25, 1.0))[:, :, None]
+
+    # Chamfered anodized dark gunmetal mounting bezel (r <= 1.00)
+    m_bez = 1.0 - ss(1.00 - aa, 1.00 + aa, r)
+    rim_lit = np.clip(0.56 - 0.36 * dy - 0.14 * dx, 0.18, 1.0)
+    bez_col = (np.array([26.0, 29.0, 34.0], np.float32)[None, None, :] +
+               np.array([42.0, 45.0, 52.0], np.float32)[None, None, :] * rim_lit[:, :, None])
+    bev_hi = np.exp(-((r - 0.965) / 0.028) ** 2) * np.clip(0.65 - 0.55 * dy, 0.0, 1.0)
+    bez_col += bev_hi[:, :, None] * np.array([26.0, 28.0, 34.0], np.float32)
+    sub = sub * (1.0 - m_bez[:, :, None]) + bez_col * m_bez[:, :, None]
+
+    # Deep matte-black recessed cylindrical visor socket (r <= 0.90)
+    m_cav = 1.0 - ss(0.90 - aa, 0.90 + aa, r)
+    cav_col = np.full_like(sub, (9.0, 10.0, 12.0))
+    if lit:
+        spill = np.exp(-((r - 0.82) / 0.075) ** 2) * (0.45 + 0.55 * np.clip(dy + 0.4, 0.0, 1.0))
+        cav_col += spill[:, :, None] * np.array([108.0, 14.0, 10.0], np.float32)
+    else:
+        bot_lip = np.clip((dy - 0.15) / 0.75, 0.0, 1.0) * ss(0.76, 0.90, r)
+        cav_col += bot_lip[:, :, None] * np.array([16.0, 18.0, 22.0], np.float32)
+    sub = sub * (1.0 - m_cav[:, :, None]) + cav_col * m_cav[:, :, None]
+
+    # Circular optical Fresnel / LED matrix lens (r <= 0.82)
+    r_lens = 0.82
+    m_lens = 1.0 - ss(r_lens - aa, r_lens + aa, r)
+    rn = np.clip(r / r_lens, 0.0, 1.2)
+    led_grid = np.clip(0.5 + 0.5 * np.cos(dx * 21.0) * np.cos(dy * 21.0), 0.0, 1.0)
+    fresnel = 0.5 + 0.5 * np.cos(rn * 17.0)
+    diode_mod = 0.90 + 0.14 * led_grid * (1.0 - ss(0.72, 0.96, rn)) + 0.03 * fresnel
+
+    if lit:
+        c_rim  = np.array([118.0,   7.0,  10.0], np.float32)
+        c_mid  = np.array([238.0,  22.0,  16.0], np.float32)
+        c_core = np.array([255.0,  74.0,  34.0], np.float32)
+        c_hot  = np.array([255.0, 152.0,  86.0], np.float32)
+        t_rm = 1.0 - ss(0.54, 1.00, rn)
+        lens_col = c_rim[None, None, :] * (1.0 - t_rm[:, :, None]) + c_mid[None, None, :] * t_rm[:, :, None]
+        t_co = np.exp(-((rn / 0.50) ** 2.2))
+        lens_col = lens_col * (1.0 - 0.72 * t_co[:, :, None]) + c_core[None, None, :] * (0.72 * t_co[:, :, None])
+        t_ht = np.exp(-((rn / 0.25) ** 2.0))
+        lens_col = lens_col * (1.0 - 0.58 * t_ht[:, :, None]) + c_hot[None, None, :] * (0.58 * t_ht[:, :, None])
+        lens_col *= diode_mod[:, :, None]
+    else:
+        c_rim  = np.array([20.0,  5.0,  7.0], np.float32)
+        c_core = np.array([62.0, 14.0, 14.0], np.float32)
+        t_co = 1.0 - ss(0.15, 0.96, rn)
+        lens_col = (c_rim[None, None, :] * (1.0 - t_co[:, :, None]) +
+                    c_core[None, None, :] * t_co[:, :, None]) * (0.88 + 0.18 * led_grid[:, :, None])
+
+    # Subtle overhead cylindrical sun-visor shadow crescent (keeps full glowing red disc 100% round at distance!)
+    visor_d = dy + 0.66 - 0.16 * (dx * dx)
+    visor_sh = (0.68 if lit else 0.42) + (0.32 if lit else 0.58) * ss(-0.14, 0.14, visor_d)
+    lens_col *= visor_sh[:, :, None]
+
+    # Convex glass specular glint (upper-left)
+    spec_r = np.hypot((dx + 0.27) * 1.15, (dy + 0.26) * 1.65)
+    spec = np.exp(-((spec_r / 0.145) ** 2.0)) * (1.0 - ss(0.68, 0.88, rn))
+    spec_col = np.array([255.0, 228.0, 212.0], np.float32) if lit else np.array([148.0, 166.0, 192.0], np.float32)
+    lens_col += spec[:, :, None] * (0.46 if lit else 0.36) * spec_col[None, None, :]
+
+    sub = sub * (1.0 - m_lens[:, :, None]) + lens_col * m_lens[:, :, None]
+    buf[y0:y1, x0:x1] = np.clip(sub, 0.0, 255.0)
+
+
+def _render_zolder_fia_visor_bar_ss(w_3d, h_3d, out_w, out_h, ss_h=400):
+    """Renders Zolder's 5-cluster FIA start light visor bar on an isotropic 3D-proportional canvas
+    (5988x400 -> 1020x100 LANCZOS) so every circular lens projects to an EXACT 1.000:1.000 circle!"""
+    a_3d = float(w_3d) / float(h_3d)
+    H_ss = int(ss_h)
+    W_ss = int(round(H_ss * a_3d))
+    ppm = H_ss / float(h_3d)  # exact isotropic pixels per 3D meter!
+
+    yy = np.linspace(0.0, 1.0, H_ss, dtype=np.float32)[:, None]
+    bg = np.array([14.0, 16.0, 20.0], np.float32)[None, None, :] * (0.90 + 0.16 * (1.0 - yy[:, :, None]))
+    bar_im = Image.fromarray(np.clip(np.broadcast_to(bg, (H_ss, W_ss, 3)).copy(), 0, 255).astype(np.uint8), 'RGB')
+    bdr = ImageDraw.Draw(bar_im)
+
+    # Top Belgian crimson accent rail (y=0..6% -> ~24px at 400ss, ~6px at 100px)
+    top_off = int(round(H_ss * 0.06))
+    bdr.rectangle([0, 0, W_ss, top_off], fill=(176, 26, 24))
+    bdr.rectangle([0, top_off - 4, W_ss, top_off], fill=(112, 16, 16))
+    # Subtle structural rail behind the 5 pods
+    rail_y = top_off + int(round((H_ss - top_off) * 0.5))
+    rail_hh = max(12, int(round(0.11 * ppm)))
+    bdr.rectangle([int(W_ss * 0.18), rail_y - rail_hh, int(W_ss * 0.82), rail_y + rail_hh], fill=(24, 27, 33))
+
+    # 5 FIA Start Light Pods centered neatly between the left/right TIME clocks over the starting grid!
+    usable_h_m = (H_ss - top_off) / ppm
+    pod_h_m = usable_h_m * 0.93      # ~1.12 m tall in 3D
+    pod_w_m = pod_h_m * 1.06         # ~1.19 m wide in 3D
+    pitch_m = 1.90                   # 5 pods span ~8.79 m centered over 12m track!
+    cx_mid = W_ss * 0.5
+    cy_mid = top_off + (H_ss - top_off) * 0.5
+    r_corn = max(6, int(round(0.046 * ppm)))
+    frm_w = max(4, int(round(0.022 * ppm)))
+
+    lens_centers = []
+    for k in range(-2, 3):
+        pcx = cx_mid + k * pitch_m * ppm
+        phw = pod_w_m * 0.5 * ppm
+        phh = pod_h_m * 0.5 * ppm
+        px0, py0 = int(round(pcx - phw)), int(round(cy_mid - phh))
+        px1, py1 = int(round(pcx + phw)), int(round(cy_mid + phh))
+        sh_o = max(4, int(round(0.022 * ppm)))
+        bdr.rounded_rectangle([px0 + sh_o, py0 + sh_o, px1 + sh_o, py1 + sh_o], radius=r_corn, fill=(6, 7, 9))
+        bdr.rounded_rectangle([px0, py0, px1, py1], radius=r_corn, fill=(21, 24, 29), outline=(82, 88, 100), width=frm_w)
+        in_p = frm_w + max(2, int(round(0.014 * ppm)))
+        bdr.rounded_rectangle([px0 + in_p, py0 + in_p, px1 - in_p, py1 - in_p],
+                              radius=max(3, r_corn - in_p // 2), fill=(17, 19, 24), outline=(36, 40, 48), width=max(2, frm_w // 2))
+        bdr.line([(px0 + in_p * 2, int(round(cy_mid))), (px1 - in_p * 2, int(round(cy_mid)))],
+                 fill=(34, 38, 46), width=max(2, int(round(0.010 * ppm))))
+
+        # 2x2 circular optical FIA lenses (top 2 dimmed standby, bottom 2 blazing luminous FIA red!)
+        r_bezel = min(pod_w_m * 0.194, pod_h_m * 0.198) * ppm
+        col_dx = pod_w_m * 0.222 * ppm
+        row_dy = pod_h_m * 0.232 * ppm
+        for r_i, dy_s in enumerate((-row_dy, +row_dy)):
+            for dx_s in (-col_dx, +col_dx):
+                lens_centers.append((pcx + dx_s, cy_mid + dy_s, r_bezel, r_i == 1))
+
+    buf = np.asarray(bar_im, dtype=np.float32).copy()
+    for lx, ly, rb, is_lit in lens_centers:
+        _paint_fia_optical_lens(buf, lx, ly, rb, lit=is_lit)
+    out_ss = Image.fromarray(np.clip(np.round(buf), 0, 255).astype(np.uint8), 'RGB')
+    return out_ss.resize((int(out_w), int(out_h)), Image.LANCZOS)
+
+
 def generate_zolder_sign_atlas(out_path):
     W, H = SIGN_W, SIGN_H
     im = Image.new('RGB', (W, H), (22, 26, 32))
@@ -943,18 +1093,12 @@ def generate_zolder_sign_atlas(out_path):
     dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 112), t2, font=f_sub, fill=(176, 24, 22))
 
     # Lower band (y=154..256): Dark Start-Light Visor Bar with 5 Glowing Crimson FIA Start-Light Clusters
+    # Gantry panel UV (2..1022, 2..254) = 1020x252 px maps to 35.400u x 5.95935u (19.187m x 3.230m).
+    # Therefore y=154..254 (100px) maps to 19.1870m x 1.28175m -> isotropic 5988x400 SS canvas gives EXACT 1.000:1.000 circles!
     dr.rectangle([0, 154, 1024, 256], fill=(14, 16, 20))
-    dr.rectangle([0, 154, 1024, 162], fill=(176, 26, 24))
-    for k in range(5):
-        bx0 = 266 + k * 102
-        bx1 = bx0 + 84
-        dr.rounded_rectangle([bx0, 168, bx1, 248], radius=6, fill=(22, 24, 28), outline=(88, 94, 106), width=3)
-        cx = (bx0 + bx1) // 2
-        dr.ellipse([cx - 10, 174, cx + 10, 192], fill=(22, 54, 28))
-        for ly in (208, 232):
-            dr.ellipse([cx - 14, ly - 12, cx + 14, ly + 12], fill=(165, 14, 14), outline=(52, 56, 64), width=2)
-            dr.ellipse([cx - 10, ly - 8, cx + 10, ly + 8], fill=(248, 36, 24))
-            dr.ellipse([cx - 4, ly - 4, cx + 4, ly + 4], fill=(255, 196, 138))
+    dr.rectangle([0, 154, 1024, 160], fill=(176, 26, 24))
+    z_fia_im = _render_zolder_fia_visor_bar_ss(w_3d=35.4000 / SC, h_3d=(3.2300 * 100.0 / 252.0), out_w=1020, out_h=100, ss_h=400)
+    im.paste(z_fia_im, (2, 154))
 
     # --- 2. Post-Kleine Concrete/Glazed Pedestrian Footbridge Fascia (0..512, 256..448) ---
     dr.rectangle([0, 256, 512, 448], fill=(208, 210, 206))

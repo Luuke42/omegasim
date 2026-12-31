@@ -735,6 +735,9 @@
         VF.baumOrte = B.orte;
         if (vfBaumDatei(stil)) VF.kbaumSzene = vfKbaumOrte(B.orte);
         else {
+          if (VF.frei && VF.frei.mxCompound && typeof vfMxBoden === 'function' && B.daten.length) {
+            for (let i = 0; i < B.daten.length; i += 6) B.daten[i + 1] += vfMxBoden(B.daten[i], B.daten[i + 2]).z - 0.12;
+          }
           VF.baeume = B.daten.length ? vfPuffer(gl, B.daten) : null;
           if (VF.weh) VF.weh.baeume = vfWehPuffer(gl, B.daten, B.gewicht);
         }
@@ -1295,7 +1298,7 @@
     if (!(aniso > 1)) return tx;
     const an = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')
       || gl.getExtension('MOZ_EXT_texture_filter_anisotropic');
-    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min((typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl)) ? Math.min(4, aniso) : aniso, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
     return tx;
   }
   // Aus PR 4 von gnen54: v < -0,5 heisst reines Weiss ohne Textur (Randstriche und Baender der freien Strecken;
@@ -2864,9 +2867,10 @@
     const osmOrte = (typeof VF !== 'undefined' && VF.frei && VF.frei.baeume === 'osm' && VF.frei.baeumeOrte) ? VF.frei.baeumeOrte : null;
     if (osmOrte) {
       const istFlugB = !!(VF.frei && VF.frei.flugplatz);
-      const tiefWald = !!(VF.frei && (VF.frei.baumMax > 8000 || istFlugB));
+      const istMxB = !!(VF.frei && VF.frei.mxCompound);
+      const tiefWald = !!(VF.frei && (VF.frei.baumMax > 8000 || istFlugB || istMxB));
       const maxB = (VF.frei && VF.frei.baumMax > 0)
-        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? (istFlugB ? 900 : 2800) : (istFlugB ? 1600 : 5200)) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
+        ? (nurOrte ? VF.frei.baumMax : (tiefWald ? (leicht ? (istFlugB ? 900 : istMxB ? 850 : 2800) : (istFlugB ? 1600 : istMxB ? 1500 : 5200)) : (dichtWald && leicht ? Math.round(VF.frei.baumMax * 0.52) : VF.frei.baumMax)))
         : M.n * 2;
       const zB = istFlugB ? 160 : 45, gB = (!nurOrte || !tiefWald) && osmOrte.length > 500 ? new Map() : null;
       const abF = dichtWald ? 0.28 : 0.55;
@@ -2874,9 +2878,9 @@
       for (let i = 0; i < osmOrte.length && orte.length < maxB; i += schrittO) {
         if (!nurOrte && leicht && (i % 2)) continue;
         const x = osmOrte[i][0], z = osmOrte[i][1], hoch = osmOrte[i][2] || 18, r = hoch * 0.3;
-        if (!istFlugB && (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3)) continue;
+        if (!istFlugB && !istMxB && (x < K.x0 + r + 3 || x > K.x1 - r - 3 || z < K.z0 + r + 3 || z > K.z1 - r - 3)) continue;
         if (nurOrte && tiefWald) { orte.push([x, z, hoch]); continue; }
-        if (!istFlugB && !frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
+        if (!istFlugB && !istMxB && !frei(x, z, r * (dichtWald ? 0.55 : 0.8))) continue;
         let nahB = false;
         if (gB) {
           const gx = Math.floor(x / zB), gz = Math.floor(z / zB);
@@ -3077,6 +3081,8 @@
     teppich: { pfad: 'img/deko/teppich/', basis: 'modell', schatten: true },
     // v1.9.94: 4 Blender 1:50 Motorsport-Streckenfuehrungs-Props (Leitpfeile & Trennbloecke)
     leitpfeil: { pfad: 'img/deko/leitpfeil/', basis: 'modell', schatten: true },
+    // v2.1.52: Fotorealistische 3D-gedruckte & handbemalte 1:50 Carrera-Hybrid-Startampel (Blender Cycles PBR)
+    ampel_ch: { pfad: 'img/deko/ampel_ch/', basis: 'modell', schatten: true },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump": Deko-GLB, Laufzeit-Lader dekoGlbLaden (60k2), mit Bodenschatten.
     tanksaeule: { pfad: 'img/deko/tanksaeule/', glb: true, schatten: true },
   };
@@ -3593,7 +3599,7 @@
   function vfUmweltMalen(gl, dt) {
     if (VF.umwKaputt) return;
     if (!VF.umw) {
-      const N = VF.ultra ? (vfHandy() ? 128 : 256) : VF.u3 ? (vfHandy() ? 64 : 128) : VF_UMW.groesse, tex = gl.createTexture();   // v1.7.26: Ultra feiner; v1.7.116: Rechner 256 (Fenster im Lack)
+      const N = VF.ultra ? ((vfHandy() || (typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl))) ? 128 : 256) : VF.u3 ? (vfHandy() ? 64 : 128) : VF_UMW.groesse, tex = gl.createTexture();   // v1.7.26 / v2.1.52: iGPU 128, Desktop dGPU 256
       const fb = gl.createFramebuffer();
       // v2.1.12: 256-px HDR (RGBA16F) Umgebungskarte + 6-Mip GGX Split-Sum Prefilter in WebGL 2 Ultra (mit automatischem LDR-Rueckfall).
       const willHdr = !!(VF.ultra && VF.u3 && !vfHandy() && vfGlIst2(gl) && typeof vfFotoHdrTyp === 'function' && vfFotoHdrTyp(gl));
@@ -4479,7 +4485,7 @@
     gravelpark: { name: 'InDeQ Gravel Park', pfad: 'img/strecken/gravelpark.json', szene: 'gravelparkmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true,
       stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0] },   // 23.12.: Fahrer in der Box vor der Nissenhalle
     // v2.1.42: Offenes 650x650 m Motocross- & FMX-Freestyle-Gelaende (60d7-mx-compound.js) mit Outdoor-MX, SX-Infield, FMX-Rampen, Duenen & Hillclimb.
-    mx_compound: { name: 'MX Freestyle Compound', pfad: '', himmel: 'baeume', fern: 7800, nebel: 2.8, baeume: 'osm', baumMax: 480, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, mxCompound: true },
+    mx_compound: { name: 'MX Freestyle Compound', pfad: '', himmel: 'baeume', fern: 7800, nebel: 2.8, baeume: 'osm', baumMax: 2200, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, mxCompound: true },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
     flugplatz: { name: 'Modellflugplatz', pfad: 'img/strecken/flugplatz.json', szene: 'flugszene', baeume: 'osm', baumMax: 3600, himmel: 'baeume', fern: 32000, nebel: 4.0, keineBoxMauer: true, ohneLinien: true, flugplatz: true } };
   // v2.0.44: Aktuelle Carrera-Hybrid-Multiplayer-Strecke ermitteln (aktiver Raum oder taegliche MP-Strecke aus
@@ -4845,6 +4851,23 @@
   // v1.6.27 BESTELLT: "Der Helikopter sollte nur im freien Training waehlbar sein." Ausserhalb des Trainings steht er
   // nicht in der Liste, und eine gespeicherte Wahl faehrt dort als Vulture (vfAutoWahl) - gespeichert bleibt sie.
   const VF_FLUG_AUTO_STORE = 'omegasim-vf-flugauto';
+  const VF_MX_AUTO_STORE = 'omegasim-vf-mxauto';
+  const VF_MX_AUTOS = ['mx450f', 'mx450sx', 'mx125_2t'];
+  function vfIstMxModus() {
+    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.frei && VF.frei.mxCompound) return true;
+    try {
+      if (typeof fahrModusVirtuell !== 'function' || !fahrModusVirtuell()) return false;
+    } catch (e) { return false; }
+    try { if (typeof chLauf !== 'undefined' && chLauf) return false; } catch (e) { /* TDZ */ }
+    try {
+      if (typeof im !== 'undefined' && im && im.an && im.raum && typeof imPlanSt === 'function') {
+        const st = imPlanSt(im.raum.plan);
+        if (st && st.f === 'mx_compound') return true;
+        if (st && (st.f || st.c || st.d)) return false;
+      }
+    } catch (e) { /* TDZ */ }
+    try { return vfStreckeWahl() === 'mx_compound'; } catch (e) { return false; }
+  }
   function vfIstFlugplatzModus() {
     if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.frei && VF.frei.flugplatz) return true;
     try {
@@ -4953,6 +4976,9 @@
         { v: VF_HELIKOPTER, name: t('RC Stunt Copter') + ' (WIP)' },
       ];
     }
+    if (vfIstMxModus()) {
+      return voll.filter((a) => VF_MX_AUTOS.indexOf(a.v) >= 0);
+    }
     if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof VF_RALLYE_AUTOS !== 'undefined') {   // 22.12.2026: Gravel Park wie Rallye; v2.1.42: inkl. MX-Bikes
       const extra = typeof VF_RALLYE_NUR_AUTOS !== 'undefined' ? VF_RALLYE_NUR_AUTOS : [];
       return extra.concat(voll.filter((a) => a.v === 'mx450f' || a.v === 'mx450sx' || a.v === 'mx125_2t' || a.v === 'fmccentre04' || a.v === 'saxxon'));
@@ -4991,6 +5017,14 @@
       const va = vfLsLesen(VF_AUTO_STORE);
       if (va && vfIstLuftId(va)) return va;
       return VF_FLUG_P51;
+    }
+    if (vfIstMxModus()) {
+      if (vfMpZwang && vfMpZwang.auto && VF_MX_AUTOS.indexOf(vfMpZwang.auto) >= 0) return vfMpZwang.auto;
+      const vm = vfLsLesen(VF_MX_AUTO_STORE);
+      if (vm && VF_MX_AUTOS.indexOf(vm) >= 0) return vm;
+      const va = vfLsLesen(VF_AUTO_STORE);
+      if (va && VF_MX_AUTOS.indexOf(va) >= 0) return va;
+      return 'mx450f';
     }
     if (((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) && typeof vfRallyeAutoWahl === 'function') {
       return vfRallyeAutoWahl();
@@ -5241,6 +5275,11 @@
     if (typeof vfIstGravelModus === 'function' && vfIstGravelModus()) {
       const rallye = VF_RALLYE_AUTOS.filter(istBodenAuto), davon = kandidaten.filter((id) => rallye.indexOf(id) >= 0);
       kandidaten = davon.length ? davon : rallye;
+    }
+    // v2.1.52: Auf dem MX Freestyle Compound fahren ausschliesslich Motocross-Bikes (auch fuer NPCs).
+    if (vfIstMxModus()) {
+      const mx = VF_MX_AUTOS.filter(istBodenAuto), davon = kandidaten.filter((id) => mx.indexOf(id) >= 0);
+      kandidaten = davon.length ? davon : mx;
     }
     if (!kandidaten.length) kandidaten = VF_NPC_POOL.filter(istBodenAuto);
 
@@ -8448,7 +8487,7 @@
     mRad: 70, luft: 0.38, gears: [{ ratio: 1, topFrac: 1 }], rpmScale: REDLINE_RPM, upshiftRpm: Infinity, downshiftRpm: -1, driftGrad: 90 });
   const VF_RCDRIFT_HILFE = 2.1, VF_RCDRIFT_GYRO_R = 0.4;
   function vfIstDrift() { const h = vfHandling(); return h === 'drift' || h === 'rcdrift'; }
-  function vfHatHandbremse() { return vfIstDrift() || vfHandling() === 'rallye' || !!(typeof VF !== 'undefined' && VF && VF.rallye); }
+  function vfHatHandbremse() { return vfIstDrift() || vfHandling() === 'rallye' || !!(typeof VF !== 'undefined' && VF && VF.rallye) || (typeof vfIstMxBike === 'function' && vfIstMxBike()); }
   function vfDriftAuto() { return vfHandling() === 'rcdrift' ? VF_RCDRIFT_AUTO : VF_DRIFT_AUTO; }
   function vfDriftHilfe() {
     const f = vfDriftGyro(), rc = vfHandling() === 'rcdrift';
@@ -9201,7 +9240,7 @@
     const S2 = VF.schatte2, P2 = VF.schatte2Prog, SP = VF.schatteProg;
     if (!S2 || !P2 || !SP || VF.rallye || VF.ar || VF.vr || VF.marker || (typeof vfU3Raum === 'function' && vfU3Raum())) return;
     if (!VF.kbaum && !VF.deko && !VF.autoMauer) { S2.fertig = false; return; }
-    const cx = VF.x || 0, cz = VF.y || 0, cy = (VF.gel ? vfHzSpieler().z : 0);
+    const cx = VF.x || 0, cz = VF.y || 0, cy = ((VF.gel || (typeof vfMxAktiv === 'function' && vfMxAktiv())) ? vfHzSpieler().z : 0);
     const sd = vfSonne(), sdKey = sd[0].toFixed(3) + ',' + sd[1].toFixed(3) + ',' + sd[2].toFixed(3);
     const dx = cx - (S2.cx || 1e9), dz = cz - (S2.cz || 1e9);
     if (S2.fertig && (dx * dx + dz * dz) < 28 * 28 && S2.sdKey === sdKey && S2.kbRef === VF.kbaum && S2.dkRef === VF.deko && S2.amRef === VF.autoMauer) return;
@@ -9822,7 +9861,7 @@
           || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')
           || gl.getExtension('MOZ_EXT_texture_filter_anisotropic');
         if (an) {
-          const zielA = VF.ultra ? 16 : vfGrafikQual() ? 8 : 4;
+          const zielA = VF.ultra ? ((typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl)) ? 4 : 16) : vfGrafikQual() ? ((typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl)) ? 4 : 8) : 4;
           gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(zielA, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
         }
       } else {
@@ -10217,7 +10256,8 @@
     W.mittel += (roh - W.mittel) * 0.05;
     if (now - W.start < VF_WACHE.anlauf) return;
     if (!VF.grafik || W.stufe >= 2) { vfWacheKlein(W, now); return; }
-    if (W.mittel > 1000 / VF_WACHE.fps && !vfAuflReserve()) {   // v2.0.8: in Ultra sinkt zuerst die innere Aufloesung (60o-kamera.js)
+    const wFps = (typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(VF.gl)) ? 22 : VF_WACHE.fps;
+    if (W.mittel > 1000 / wFps && !vfAuflReserve()) {   // v2.0.8 / v2.1.52: in Ultra sinkt zuerst die innere Aufloesung; iGPU-Grenze 22 FPS
       if (!W.langsamSeit) W.langsamSeit = now;
       else if (now - W.langsamSeit > VF_WACHE.ms) vfWacheRunter(W, now);
     } else W.langsamSeit = 0;
@@ -12578,7 +12618,7 @@
     // gebe, geht er aus dem Rueckwaertsgang raus"), nur Automatik: erst rueckwaerts gefahren, dann mit losgelassenem
     // Gas zum Stehen gekommen - der naechste Gasstoss legt den Vorwaertsgang ein. Ausgewertet wird der ANSTIEG des
     // Gases, damit es nicht an der Bildrate haengt, ob er umschaltet.
-    if (st.driveMode === 'reverse' && physEngine.config.autoShift) {
+    if (st.driveMode === 'reverse' && physEngine.config.autoShift && !st.brakeRevAuto) {
       const ty = typeof throttleY === 'number' ? throttleY : 0, v = Math.abs(st.speedKmh || 0), gas = ty > 0.1;
       if (gas && !VF.rueckGas && VF.rueckLief && VF.rueckHalt) {
         physEngine.triggerShift(1); VF.rueckLief = false; VF.rueckHalt = false;
@@ -12689,7 +12729,7 @@
     // Bruecke und Rampen (aus PR 4 von gnen54): seitlich begrenzt (Bordwand), herunterfallen gibt es nicht. Die
     // Steigung bremst bergauf und beschleunigt bergab (g mal sin, verkleinert um REAL_SCALE wie die Physik).
     const Hb = vfHzSpieler();
-    if (Hb.z > 0.3 && !VF.gel && !(VF.frei && VF.frei.relief)) {   // v1.8.70: auf echten Strecken ist die Hoehe Gelaende, keine Bruecke; 25.12.2026 (Gnen54): ebenso das Gelaende im Gravel Park (hohe Sandstellen bremsten wie eine Brueckenwand)
+    if (Hb.z > 0.3 && !VF.gel && !(VF.frei && (VF.frei.relief || VF.frei.mxCompound || VF.frei.offen))) {   // v1.8.70 / v2.1.52: Gelaende & offene Karten (MX Compound, Gravel Park) haben keine Brueckenwand!
       const grenze = vfHalbW() + TRACK_KERB_W - VF_AUTO.B * 0.5;
       if (Math.abs(o.quer) > grenze) {
         const zu = (Math.abs(o.quer) - grenze) * Math.sign(o.quer);
@@ -12802,7 +12842,7 @@
         VF.dyn.r *= Math.exp(-(bel === 1 ? 1.8 : 0.9) * dt);
       }
       if (hart) VF.abseitsSeit = rennZeitJetzt();
-      else if (vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
+      else if (!(VF.frei && (VF.frei.offen || VF.frei.mxCompound)) && vfZuruecksetzenAn() && rennZeitJetzt() - VF.abseitsSeit > VF_ABSEITS_ZURUECK_MS) vfZuruecksetzen();
     }
     return { physMs, ortMs };
   }
@@ -13555,12 +13595,40 @@
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
-    // v1.7.64: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
-    if (VF.deko) {
+    // v1.7.64 / v2.1.52: Deko (Startampel, Mauer, Flutlicht, Tribuene), beidseitig gezeichnet.
+    // v2.1.52: Lampen der 3D-Startampel (VF.dekoLampen) unabhaengig von VF.deko.n zeichnen (da die neue
+    // 3D-gedruckte CH-Startampel ueber VF.kbaum laeuft) und in Ultra-HDR mit echtem LED-Leuchtschub rendern.
+    if ((VF.deko && VF.deko.n > 0) || VF.dekoLampen || VF.dekoLicht) {
       const cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
-      if (!vfU3FarbeMalen(gl, pv, auge, VF.deko, 1)) zeichne(VF.deko, VF_EINS);
-      if (VF.dekoLampen) { const an = VF.ampelAn || 0; for (let i = 0; i < 5; i++) { const pu = (i < an ? VF.dekoLampen.an : VF.dekoLampen.aus)[i]; if (pu) zeichne(pu, VF_EINS); } }
-      if (VF.dekoLicht && typeof vfDekoLichtMalen === 'function') { if (cull) gl.enable(gl.CULL_FACE); vfDekoLichtMalen(gl, L, zeichne, blick); if (cull) gl.disable(gl.CULL_FACE); }
+      if (VF.deko && VF.deko.n > 0) {
+        if (!vfU3FarbeMalen(gl, pv, auge, VF.deko, 1)) {
+          gl.useProgram(VF.prog);
+          zeichne(VF.deko, VF_EINS);
+        }
+      }
+      if (VF.dekoLampen) {
+        gl.useProgram(VF.prog);
+        gl.uniformMatrix4fv(L.m, false, L.pv);
+        gl.uniform1f(L.alf, 1.0);
+        const an = VF.ampelAn || 0, hdrLed = !!(VF.u3 && VF.foto && !VF.fotoKaputt);
+        for (let i = 0; i < 5; i++) {
+          const leuchtet = i < an;
+          const pu = (leuchtet ? VF.dekoLampen.an : VF.dekoLampen.aus)[i];
+          if (!pu || !pu.n) continue;
+          if (hdrLed) {
+            if (leuchtet) gl.uniform3f(L.sonne, 2.85, 2.85, 2.85);
+            else gl.uniform3f(L.sonne, 0.55, 0.55, 0.55);
+          }
+          zeichne(pu, VF_EINS);
+        }
+        if (hdrLed) vfTzSetzen(gl, L);
+      }
+      if (VF.dekoLicht && typeof vfDekoLichtMalen === 'function') {
+        gl.useProgram(VF.prog);
+        if (cull) gl.enable(gl.CULL_FACE);
+        vfDekoLichtMalen(gl, L, zeichne, blick);
+        if (cull) gl.disable(gl.CULL_FACE);
+      }
       if (cull) gl.enable(gl.CULL_FACE);
       gl.disableVertexAttribArray(L.p); gl.disableVertexAttribArray(L.c);
     }
@@ -13751,11 +13819,12 @@
     const dprMax = navigator.maxTouchPoints > 0
       ? (ultraAn ? 1.5 : qPix ? 1.35 : 1.25)
       : (ultraAn ? 1.5 : !VF.grafik ? 1.25 : qPix ? 1.5 : 1.25);
-    const dpr = Math.min(dprMax, window.devicePixelRatio || 1);
+    const istIgpu = typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl);
+    const dpr = Math.min(istIgpu ? 1 : dprMax, window.devicePixelRatio || 1);
     let w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-    // v1.8.203 / v1.8.220: am Desktop nie unter 1:1 CSS-Aufloesung skalieren; Performance und Quality deckeln HiDPI-Explosionen.
-    const maxPx = navigator.maxTouchPoints > 0 ? 1600000 : Math.max(!VF.grafik ? 2100000 : 2400000, cv.clientWidth * cv.clientHeight);
-    if (!ultraAn && w * h > maxPx) {
+    // v1.8.203 / v1.8.220 / v2.1.52: HiDPI-Deckel fuer Quality/Performance sowie integrierte Desktop-GPUs (UHD/Iris/Vega) auch in Ultra.
+    const maxPx = istIgpu ? 1150000 : (navigator.maxTouchPoints > 0 ? 1600000 : Math.max(!VF.grafik ? 2100000 : 2400000, cv.clientWidth * cv.clientHeight));
+    if ((!ultraAn || istIgpu) && w * h > maxPx) {
       const sk = Math.sqrt(maxPx / (w * h));
       w = Math.max(1, Math.round(w * sk)); h = Math.max(1, Math.round(h * sk));
     }
@@ -13906,7 +13975,7 @@
     if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
       if (schere) gl.disable(gl.SCISSOR_TEST);
       vfPassZeit('sch', () => {
-        VF.schM = vfSchattenMatrix([VF.x, (VF.gel || VF.rallye) ? vfHzSpieler().z : 0, VF.y]);   // v1.8.70: Mitte auf der Hoehe des Autos
+        VF.schM = vfSchattenMatrix([VF.x, (VF.gel || VF.rallye || (typeof vfMxAktiv === 'function' && vfMxAktiv())) ? vfHzSpieler().z : 0, VF.y]);   // v1.8.70 / v2.1.52: Mitte auf der Hoehe des Fahrzeugs (inkl. MX-Huegel)
         const hz = VF.hdrZiel; VF.hdrZiel = false;   // v2.0.8: gepackte Tiefe, kein Licht
         try { vfSchattenPass(gl); if (erste && VF.schatte2) vfSchatten2Pass(gl); vfU3SchattenWeich(gl); } finally { VF.hdrZiel = hz; }
         gl.bindFramebuffer(gl.FRAMEBUFFER, VF.zielFb || null);
@@ -15861,9 +15930,9 @@
       if (cTex !== tx) { gl.bindTexture(gl.TEXTURE_2D, tx); cTex = tx; }
       gl.drawElements(gl.TRIANGLES, t.indizes, t._u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, t.index0 * (t._u32 ? 4 : 2));
     };
-    const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt), bis 24 Ecken ohne bufferData-Neuallokation
+    const flaeche = (ecken, tx) => {      // ecken: je Ecke x y z u v (Welt), dynamische Groesse gegen WebGL2 GL_INVALID_OPERATION (v2.1.52)
       vaoAus();
-      const cap = 24 * 8, nE = ecken.length;
+      const nE = ecken.length, cap = Math.max(48, nE) * 8;
       const a = (M.quadF && M.quadF.length >= cap) ? M.quadF : (M.quadF = new Float32Array(cap));
       for (let i = 0; i < nE; i++) {
         const e = ecken[i], o = i * 8;
@@ -17494,7 +17563,7 @@
     // v1.6.46 GEMELDET: "der Schatten unter den virtuellen Autos im Performance-Modus ist heller als die Strasse". Mit dem
     // Alphakanal der Leinwand (Vorgabe) senkte jede halbdurchsichtige Flaeche (Schatten, Geist, Rauch) die Deckkraft des
     // Bildes, und der helle Seitenhintergrund schien durch. alpha: false = undurchsichtige Leinwand.
-    const gl = vfGlHolen(cv, { antialias: true, alpha: false, xrCompatible: !!(opts.ar || opts.vr) });
+    const gl = vfGlHolen(cv, { antialias: !vfGrafikUltra(), alpha: false, xrCompatible: !!(opts.ar || opts.vr) });
     if (!gl) { vfMpZwangAufraeumen(); schicht.remove(); showHudToast(t('Dieses Gerät kann kein WebGL')); return false; }
     if (VF.ar || VF.vr) cv.style.visibility = 'hidden';
     // v1.6.73: in AR (WebXR und Marker) kein Dunst/Nebel - er beginnt 250 Einheiten vor dem Auge, in AR (1:2) also schon
@@ -17512,8 +17581,10 @@
     gl.getExtension('OES_standard_derivatives');
     // Verliert das Handy den Grafikkontext (Speicherdruck, App im Hintergrund), sauber beenden statt
     // mit toten Puffern weiterzuzeichnen. Wiederherstellen lohnt nicht: die Fahrt startet neu in Sekunden.
-    cv.addEventListener('webglcontextlost', () => {
+    cv.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
       if (!VF.aktiv || VF.cv !== cv) return;
+      log('Virtuell: WebGL-Kontext verloren (TDR/Speicherdruck), beende sauber.', 'warn');
       showHudToast(t('Grafik verloren: virtuelle Fahrt beendet'));
       virtuellBeenden();
     });
@@ -17556,11 +17627,12 @@
       // v1.8.175 (Leistung): Quality auf Desktop 1024 (4x weniger Schatten-Pixel, mit weichem PCF optisch gleich), Ultra bleibt 2048; Mobil 512.
       try {
         const mobil = navigator.maxTouchPoints > 0 && Math.min(screen.width || 1024, screen.height || 768) < 700;
-        const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? 2048 : 1024);
+        const igpuS = typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl);
+        const sz = (mobil || VF.vr) ? 512 : (VF.ultra ? (igpuS ? 1024 : 2048) : 1024);
         VF.schatte = vfSchattenBauen(gl, sz) || vfSchattenBauen(gl, sz / 2) || vfSchattenBauen(gl, sz / 4);
         VF.schatteProg = VF.schatte ? vfProgrammSchatten(gl) : null;
         if (VF.ultra && !mobil && !VF.vr && vfGl2HwSchatten(gl)) {
-          VF.schatte2 = vfSchattenBauen(gl, 1024);
+          VF.schatte2 = vfSchattenBauen(gl, igpuS ? 512 : 1024);
           VF.schatte2Prog = VF.schatte2 ? vfProgrammSchatten2(gl) : null;
         }
       } catch (e) { VF.schatte = null; VF.schatteProg = null; VF.schatte2 = null; VF.schatte2Prog = null; }
@@ -17636,7 +17708,14 @@
     if (!(tiles[0] && tiles[0].frei) && typeof vfDekoBauen === 'function') {
       try {
         const D = vfDekoBauen(tiles);
-        if (D) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW); VF.deko = { b, n: D.daten.length / 6 }; VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte;
+        if (D) {
+          if (D.daten.length) {
+            const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(D.daten), gl.STATIC_DRAW);
+            VF.deko = { b, n: D.daten.length / 6 };
+          } else {
+            VF.deko = null;
+          }
+          VF.dekoKasten = D.kasten; VF.dekoOrte = D.orte;
           // v1.7.68: Lampen der Startampel(n) je Lampe an/aus als eigene Puffer (leuchten mit der Startampel der Fahrt).
           const puffer = (arr) => { if (!arr.length) return null; const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return { b: bb, n: arr.length / 6 }; };
           VF.dekoLampen = D.lampen ? { an: D.lampen.an.map(puffer), aus: D.lampen.aus.map(puffer) } : null;
@@ -17682,6 +17761,9 @@
       const stil = vfBaumStil(); VF.kbaumStil = stil;   // v1.7.90: auch 'laub'
       try { const B = stil === 'aus' ? { daten: [], orte: [], gewicht: [], anzahl: 0 } : vfBaeumeBauen(VF.pts, { nurOrte: vfBaumDatei(stil) || vfU3NaturDa() }); VF.baumOrte = B.orte;
         if (VF.gel) vfGelAnheben(B.daten, 6, 'g');   // v1.8.70: Baeume auf dem Gelaende
+        else if (VF.frei && VF.frei.mxCompound && typeof vfMxBoden === 'function' && B.daten.length) {
+          for (let i = 0; i < B.daten.length; i += 6) B.daten[i + 1] += vfMxBoden(B.daten[i], B.daten[i + 2]).z - 0.12;
+        }
         if (vfBaumDatei(stil)) VF.kbaumSzene = vfKbaumOrte(B.orte); VF.baeume = B.daten.length ? vfPuffer(gl, B.daten) : null;
         // v1.5.94 (G4, nur Quality): Baeume und Grasbueschel wehen im Wind.
         if (VF.grafik) {
@@ -17689,7 +17771,7 @@
           const jeAlt = VF_GRAS.je;
           if (VF.ultra) VF_GRAS.je = jeAlt * 2;
           let G;
-          try { G = (VF.frei && VF.frei.flugplatz) || vfU3NaturDa() ? { daten: [] } : vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
+          try { G = (VF.frei && (VF.frei.flugplatz || VF.frei.mxCompound)) || vfU3NaturDa() ? { daten: [] } : vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); } finally { VF_GRAS.je = jeAlt; }
           if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); }   // v1.8.70: kein Gras im Kies
           if (VF.frei && VF.frei.raster && typeof vfRasterNurRasen === 'function') G.daten = vfRasterNurRasen(G.daten, 7);   // 22.12.2026 kein Gras auf der DXF-Flaeche
           VF.weh = { prog: vfProgrammWehen(gl), baeume: vfWehPuffer(gl, B.daten, B.gewicht), gras: vfPufferTeilen(gl, G.daten, 7) };

@@ -632,6 +632,182 @@ def _font(sz, bold=True):
         return ImageFont.load_default()
 
 
+def _paint_fia_optical_lens(buf, cx, cy, r_bezel, lit=True):
+    """Paints a single photorealistic circular FIA optical start light lens onto an isotropic float32 RGB buffer.
+    Includes chamfered dark gunmetal mounting bezel, recessed matte-black cylindrical sun-hood cavity,
+    overhead sun-visor shadow crescent, deep ruby Fresnel rim, LED diode micro-matrix core, and convex glass glint."""
+    H_b, W_b, _ = buf.shape
+    x0 = max(0, int(math.floor(cx - r_bezel * 1.14)))
+    x1 = min(W_b, int(math.ceil(cx + r_bezel * 1.14)))
+    y0 = max(0, int(math.floor(cy - r_bezel * 1.14)))
+    y1 = min(H_b, int(math.ceil(cy + r_bezel * 1.14)))
+    if x1 <= x0 or y1 <= y0:
+        return
+    xx = (np.arange(x0, x1, dtype=np.float32) + 0.5 - cx) / float(r_bezel)
+    yy = (np.arange(y0, y1, dtype=np.float32) + 0.5 - cy) / float(r_bezel)
+    dx, dy = np.meshgrid(xx, yy)
+    r = np.hypot(dx, dy)
+    aa = max(1.35 / float(r_bezel), 0.012)
+
+    def ss(a, b, v):
+        t = np.clip((v - a) / max(1e-6, b - a), 0.0, 1.0)
+        return t * t * (3.0 - 2.0 * t)
+
+    sub = buf[y0:y1, x0:x1].copy()
+
+    # 1. Soft recessed drop shadow onto pod housing around outer bezel
+    sh_m = (1.0 - ss(0.98, 1.13, r)) * ss(0.94, 1.01, r)
+    sh_dir = np.clip(0.55 + 0.45 * dy, 0.25, 1.0)
+    sub *= (1.0 - 0.34 * sh_m * sh_dir)[:, :, None]
+
+    # 2. Chamfered anodized dark gunmetal mounting bezel (r <= 1.01)
+    m_bez = 1.0 - ss(1.00 - aa, 1.00 + aa, r)
+    rim_lit = np.clip(0.56 - 0.36 * dy - 0.14 * dx, 0.18, 1.0)
+    bez_col = (np.array([26.0, 29.0, 34.0], np.float32)[None, None, :] +
+               np.array([42.0, 45.0, 52.0], np.float32)[None, None, :] * rim_lit[:, :, None])
+    # Subtle machined bevel sheen ring near r=0.96
+    bev_hi = np.exp(-((r - 0.965) / 0.028) ** 2) * np.clip(0.65 - 0.55 * dy, 0.0, 1.0)
+    bez_col += bev_hi[:, :, None] * np.array([26.0, 28.0, 34.0], np.float32)
+    sub = sub * (1.0 - m_bez[:, :, None]) + bez_col * m_bez[:, :, None]
+
+    # 3. Deep matte-black recessed cylindrical visor socket (r <= 0.90)
+    m_cav = 1.0 - ss(0.90 - aa, 0.90 + aa, r)
+    cav_col = np.full_like(sub, (9.0, 10.0, 12.0))
+    # Subtle lower inner-hood bounce catchlight (and warm crimson reflection when lit!)
+    bot_lip = np.clip((dy - 0.15) / 0.75, 0.0, 1.0) * ss(0.76, 0.90, r)
+    if lit:
+        spill = np.exp(-((r - 0.82) / 0.075) ** 2) * (0.45 + 0.55 * np.clip(dy + 0.4, 0.0, 1.0))
+        cav_col += spill[:, :, None] * np.array([108.0, 14.0, 10.0], np.float32)
+    else:
+        cav_col += bot_lip[:, :, None] * np.array([16.0, 18.0, 22.0], np.float32)
+    sub = sub * (1.0 - m_cav[:, :, None]) + cav_col * m_cav[:, :, None]
+
+    # 4. Circular optical Fresnel / LED matrix lens (r <= 0.82)
+    r_lens = 0.82
+    m_lens = 1.0 - ss(r_lens - aa, r_lens + aa, r)
+    rn = np.clip(r / r_lens, 0.0, 1.2)
+
+    # Fine LED diode array + subtle concentric Fresnel lens rings
+    led_grid = np.clip(0.5 + 0.5 * np.cos(dx * 21.0) * np.cos(dy * 21.0), 0.0, 1.0)
+    fresnel = 0.5 + 0.5 * np.cos(rn * 17.0)
+    diode_mod = 0.90 + 0.14 * led_grid * (1.0 - ss(0.72, 0.96, rn)) + 0.03 * fresnel
+
+    if lit:
+        # Authentic FIA high-intensity red LED cluster: deep ruby outer edge -> blazing pure FIA red -> hot LED core
+        c_rim  = np.array([118.0,   7.0,  10.0], np.float32)
+        c_mid  = np.array([238.0,  22.0,  16.0], np.float32)
+        c_core = np.array([255.0,  74.0,  34.0], np.float32)
+        c_hot  = np.array([255.0, 152.0,  86.0], np.float32)
+        t_rm = 1.0 - ss(0.54, 1.00, rn)
+        lens_col = c_rim[None, None, :] * (1.0 - t_rm[:, :, None]) + c_mid[None, None, :] * t_rm[:, :, None]
+        t_co = np.exp(-((rn / 0.50) ** 2.2))
+        lens_col = lens_col * (1.0 - 0.72 * t_co[:, :, None]) + c_core[None, None, :] * (0.72 * t_co[:, :, None])
+        t_ht = np.exp(-((rn / 0.25) ** 2.0))
+        lens_col = lens_col * (1.0 - 0.58 * t_ht[:, :, None]) + c_hot[None, None, :] * (0.58 * t_ht[:, :, None])
+        lens_col *= diode_mod[:, :, None]
+    else:
+        # Dimmed/standby unlit FIA dark ruby polycarbonate optic
+        c_rim  = np.array([20.0,  5.0,  7.0], np.float32)
+        c_core = np.array([62.0, 14.0, 14.0], np.float32)
+        t_co = 1.0 - ss(0.15, 0.96, rn)
+        lens_col = (c_rim[None, None, :] * (1.0 - t_co[:, :, None]) +
+                    c_core[None, None, :] * t_co[:, :, None]) * (0.88 + 0.18 * led_grid[:, :, None])
+
+    # Subtle overhead cylindrical sun-visor shadow crescent (keeps full glowing red disc 100% round at distance!)
+    visor_d = dy + 0.66 - 0.16 * (dx * dx)
+    visor_sh = (0.68 if lit else 0.42) + (0.32 if lit else 0.58) * ss(-0.14, 0.14, visor_d)
+    lens_col *= visor_sh[:, :, None]
+
+    # Crisp curved convex glass specular reflection glint (upper-left)
+    spec_r = np.hypot((dx + 0.27) * 1.15, (dy + 0.26) * 1.65)
+    spec = np.exp(-((spec_r / 0.145) ** 2.0)) * (1.0 - ss(0.68, 0.88, rn))
+    spec_col = np.array([255.0, 228.0, 212.0], np.float32) if lit else np.array([148.0, 166.0, 192.0], np.float32)
+    lens_col += spec[:, :, None] * (0.46 if lit else 0.36) * spec_col[None, None, :]
+
+    sub = sub * (1.0 - m_lens[:, :, None]) + lens_col * m_lens[:, :, None]
+    buf[y0:y1, x0:x1] = np.clip(sub, 0.0, 255.0)
+
+
+def _render_fia_5cluster_bar_ss(w_3d, h_3d, out_w, out_h, ss_h=736, top_red_bar_frac=0.0):
+    """Renders a 5-cluster FIA overhead start light bar on an isotropic 3D-proportional canvas (>=4x supersampled)
+    and LANCZOS-resamples to (out_w, out_h) so every circular optical lens projects to an EXACT 1.000:1.000 circle!"""
+    a_3d = float(w_3d) / float(h_3d)
+    H_ss = int(ss_h)
+    W_ss = int(round(H_ss * a_3d))
+    ppm = H_ss / float(h_3d)  # isotropic pixels per 3D meter in BOTH X and Y!
+
+    # Matte carbon carrier backing with subtle vertical overhead shading gradient
+    yy = np.linspace(0.0, 1.0, H_ss, dtype=np.float32)[:, None]
+    bg = np.array([14.0, 16.0, 20.0], np.float32)[None, None, :] * (0.90 + 0.18 * (1.0 - yy[:, :, None]))
+    bar_im = Image.fromarray(np.clip(np.broadcast_to(bg, (H_ss, W_ss, 3)).copy(), 0, 255).astype(np.uint8), 'RGB')
+    bdr = ImageDraw.Draw(bar_im)
+
+    top_off = int(round(H_ss * top_red_bar_frac))
+    if top_off > 0:
+        bdr.rectangle([0, 0, W_ss, top_off], fill=(176, 26, 24))
+        bdr.rectangle([0, top_off - max(2, top_off // 5), W_ss, top_off], fill=(112, 16, 16))
+    else:
+        # Anodized outer structural bar frame & horizontal twin mounting rails behind the 5 pods
+        bw = max(8, int(round(0.038 * ppm)))
+        bdr.rectangle([bw // 2, bw // 2, W_ss - 1 - bw // 2, H_ss - 1 - bw // 2], outline=(58, 64, 74), width=bw)
+        rail_h = max(10, int(round(0.11 * ppm)))
+        for ry_f in (0.27, 0.73):
+            ry = int(round(H_ss * ry_f))
+            bdr.rectangle([bw, ry - rail_h // 2, W_ss - bw, ry + rail_h // 2], fill=(28, 32, 38))
+            bdr.rectangle([bw, ry - rail_h // 2, W_ss - bw, ry - rail_h // 2 + max(2, rail_h // 6)], fill=(54, 60, 70))
+
+    # 5 distinct matte-carbon FIA start light pods centered over the racing track
+    usable_h = (H_ss - top_off) / ppm  # real 3D meters available vertically for pods
+    pod_h_m = usable_h * 0.89
+    pod_w_m = pod_h_m * 0.88
+    # Fit 5 pods comfortably with generous dark separation gaps (capped at 1.88m pitch on wide gantries!)
+    max_pitch = (float(w_3d) * 0.90 - pod_w_m) / 4.0
+    pitch_m = min(pod_w_m * 1.48, max_pitch)
+    cx_mid = W_ss * 0.5
+    cy_mid = top_off + (H_ss - top_off) * 0.5
+    r_corn = max(6, int(round(0.048 * ppm)))
+    frm_w = max(4, int(round(0.022 * ppm)))
+
+    lens_centers = []
+    for k in range(-2, 3):
+        pcx = cx_mid + k * pitch_m * ppm
+        phw = pod_w_m * 0.5 * ppm
+        phh = pod_h_m * 0.5 * ppm
+        px0, py0 = int(round(pcx - phw)), int(round(cy_mid - phh))
+        px1, py1 = int(round(pcx + phw)), int(round(cy_mid + phh))
+        # Subtle drop shadow behind each pod housing
+        sh_o = max(4, int(round(0.025 * ppm)))
+        bdr.rounded_rectangle([px0 + sh_o, py0 + sh_o, px1 + sh_o, py1 + sh_o], radius=r_corn, fill=(6, 7, 9))
+        # Matte-carbon pod enclosure with chamfered metallic gunmetal edge
+        bdr.rounded_rectangle([px0, py0, px1, py1], radius=r_corn, fill=(21, 24, 29), outline=(76, 82, 92), width=frm_w)
+        in_p = frm_w + max(2, int(round(0.015 * ppm)))
+        bdr.rounded_rectangle([px0 + in_p, py0 + in_p, px1 - in_p, py1 - in_p],
+                              radius=max(3, r_corn - in_p // 2), fill=(17, 19, 24), outline=(36, 40, 48), width=max(2, frm_w // 2))
+        # Horizontal center divider seam between upper standby bank & lower glowing FIA red bank
+        bdr.line([(px0 + in_p * 2, int(round(cy_mid))), (px1 - in_p * 2, int(round(cy_mid)))],
+                 fill=(34, 38, 46), width=max(2, int(round(0.010 * ppm))))
+        # 4 corner stainless hex mounting screws
+        bolt_r = max(2, int(round(0.016 * ppm)))
+        bolt_off = in_p + bolt_r * 2
+        for bx in (px0 + bolt_off, px1 - bolt_off):
+            for by in (py0 + bolt_off, py1 - bolt_off):
+                bdr.ellipse([bx - bolt_r, by - bolt_r, bx + bolt_r, by + bolt_r], fill=(92, 98, 108), outline=(28, 30, 36))
+
+        # 2 columns x 2 rows of perfectly circular optical FIA lenses inside this pod
+        r_bezel = min(pod_w_m * 0.195, pod_h_m * 0.180) * ppm
+        col_dx = pod_w_m * 0.222 * ppm
+        row_dy = pod_h_m * 0.232 * ppm
+        for r_i, dy_s in enumerate((-row_dy, +row_dy)):
+            for dx_s in (-col_dx, +col_dx):
+                lens_centers.append((pcx + dx_s, cy_mid + dy_s, r_bezel, r_i == 1))
+
+    buf = np.asarray(bar_im, dtype=np.float32).copy()
+    for lx, ly, rb, is_lit in lens_centers:
+        _paint_fia_optical_lens(buf, lx, ly, rb, lit=is_lit)
+    out_ss = Image.fromarray(np.clip(np.round(buf), 0, 255).astype(np.uint8), 'RGB')
+    return out_ss.resize((int(out_w), int(out_h)), Image.LANCZOS)
+
+
 def generate_hockenheim_sign_atlas(out_path):
     W, H = 2048, 1024
     im = Image.new('RGB', (W, H), (22, 26, 34))
@@ -662,19 +838,11 @@ def generate_hockenheim_sign_atlas(out_path):
     bb2 = dr.textbbox((0, 0), sub, font=f_sub)
     dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 144), sub, font=f_sub, fill=(175, 205, 248))
 
-    # --- 2. 5-Cluster FIA Start Light Pod Faceplate (0..512, 256..448) ---
-    dr.rectangle([0, 256, 512, 448], fill=(16, 18, 22))
-    dr.rectangle([6, 262, 506, 442], outline=(58, 62, 70), width=4)
-    for k in range(5):
-        bx0 = 18 + k * 96
-        bx1 = bx0 + 82
-        dr.rounded_rectangle([bx0, 272, bx1, 432], radius=8, fill=(22, 24, 28), outline=(74, 78, 86), width=3)
-        cx = (bx0 + bx1) // 2
-        dr.ellipse([cx - 14, 282, cx + 14, 310], fill=(20, 48, 24), outline=(45, 72, 48), width=2)
-        for ly in (344, 398):
-            dr.ellipse([cx - 24, ly - 24, cx + 24, ly + 24], fill=(140, 12, 12), outline=(42, 44, 48), width=3)
-            dr.ellipse([cx - 17, ly - 17, cx + 17, ly + 17], fill=(235, 32, 24))
-            dr.ellipse([cx - 9, ly - 9, cx + 9, ly + 9], fill=(255, 165, 115))
+    # --- 2. 5-Cluster FIA Start Light Pod Faceplate (0..512, 256..448; active UV 4..508 x 260..444 -> 8.40m x 1.62m) ---
+    # 4x+ supersampled on isotropic 3D-proportional canvas (3816x736 -> 504x184 LANCZOS) for EXACT 1.000:1.000 circles!
+    dr.rectangle([0, 256, 512, 448], fill=(14, 16, 20))
+    fia_bar_im = _render_fia_5cluster_bar_ss(w_3d=8.40, h_3d=1.62, out_w=504, out_h=184, ss_h=736, top_red_bar_frac=0.0)
+    im.paste(fia_bar_im, (4, 260))
 
     # --- 3. Ultra-Crisp High-Contrast Braking Distance Boards: 150, 100, 50 ---
     # Pure white board, crimson+Hockenheim blue motorsport top accent bar, giant jet-black numerals & red chevrons!
@@ -1493,17 +1661,18 @@ def build_hockenheim_pit_and_props(ctx, lod='q'):
                    FASCIA_W * 0.98, G_H - 0.30 * SC, (1.0, 0.0), 2, 2, 1022, 254)
 
     # 5-Cluster FIA Overhead Race Start Light Pods hung visibly below gantry dead-center over track!
-    Y_POD = Y_CL - 1.55 * SC
-    A.add_prism_beam(to_bl(SF_G_S - 0.4 * SC, -5.8 * SC, Y_CL), to_bl(SF_G_S - 0.4 * SC, -5.8 * SC, Y_POD + 1.25 * SC),
+    # Realistic FIA proportions (8.40m x 1.62m faceplate -> aspect 5.185, 5.04m track clearance, exact 1:1 round lenses!)
+    Y_POD = Y_CL - 1.66 * SC
+    A.add_prism_beam(to_bl(SF_G_S - 0.4 * SC, -4.1 * SC, Y_CL + 0.25 * SC), to_bl(SF_G_S - 0.4 * SC, -4.1 * SC, Y_POD + 1.60 * SC),
                      0.22 * SC, 0.22 * SC, C_STEEL_DK, MAT_STEEL)
-    A.add_prism_beam(to_bl(SF_G_S - 0.4 * SC, 5.8 * SC, Y_CL), to_bl(SF_G_S - 0.4 * SC, 5.8 * SC, Y_POD + 1.25 * SC),
+    A.add_prism_beam(to_bl(SF_G_S - 0.4 * SC,  4.1 * SC, Y_CL + 0.25 * SC), to_bl(SF_G_S - 0.4 * SC,  4.1 * SC, Y_POD + 1.60 * SC),
                      0.22 * SC, 0.22 * SC, C_STEEL_DK, MAT_STEEL)
     A.add_box(to_bl(SF_G_S - 0.55 * SC, 0.0, Y_POD), fwd_bl, right_bl,
-              0.95 * SC, 11.4 * SC, 1.42 * SC, C_CARBON, MAT_STEEL)
-    A.add_box(to_bl(SF_G_S - 1.15 * SC, 0.0, Y_POD + 1.32 * SC), fwd_bl, right_bl,
-              0.68 * SC, 11.6 * SC, 0.14 * SC, C_STEEL_DK, MAT_STEEL)
+              0.95 * SC, 8.8 * SC, 1.74 * SC, C_CARBON, MAT_STEEL)
+    A.add_box(to_bl(SF_G_S - 1.15 * SC, 0.0, Y_POD + 1.66 * SC), fwd_bl, right_bl,
+              0.72 * SC, 9.0 * SC, 0.14 * SC, C_STEEL_DK, MAT_STEEL)
     add_sign_panel(SF_G_S - 1.06 * SC, 0.0, Y_POD + 0.06 * SC,
-                   11.0 * SC, 1.28 * SC, (-1.0, 0.0), 4, 260, 508, 444)
+                   8.4 * SC, 1.62 * SC, (-1.0, 0.0), 4, 260, 508, 444)
 
     # ------------------------------------------------------------------------------------------
     # 4. 26m ILLUMINATED RACE TIMING & POSITION TOWER (s = 34, q = 42.2)

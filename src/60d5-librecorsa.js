@@ -1095,6 +1095,7 @@
       if (z.takt % 30 === 0) E.sog += (vfLpSog(jeM) - E.sog) * 0.25;
     }
     g = gasKennlinie(g, C.throttleGamma) * z.gasKappe; b = Math.max(gasKennlinie(b, C.brakeGamma), z.bremsMin);
+    if (st && st.driveMode === 'reverse' && st.brakeRevAuto) { const tmpG = g; g = b; b = tmpG; }
     if (z.vx > E.vMax * 0.985) { g = 0; if (z.vx > E.vMax * 1.01) b = Math.max(b, Math.min(0.28, (z.vx / E.vMax - 1) * 5)); }   // Tempolimit (Box): Zuendung aus, sanft herunter
     // Fuss und Hydraulik: der Bremsdruck steht in 50 bis 70 ms, das Gas folgt fast sofort
     E.gas += Math.max(-dt * 16, Math.min(dt * 11, g - E.gas)); E.bremse += Math.max(-dt * 18, Math.min(dt * 15, b - E.bremse));
@@ -1508,10 +1509,13 @@
     const h = safeDt / nSub;
     let maxNutzV = 0, maxNutzH = 0, maxAbs = 0, maxBlock = 0, maxTc = 0;
 
+    const autoRevPedal = st.driveMode === 'reverse' && !!st.brakeRevAuto;
+    const effGasIn = autoRevPedal ? bremsIn : gasIn;
+    const effBremsIn = autoRevPedal ? gasIn : bremsIn;
     for (let s = 0; s < nSub; s++) {
-      let g = gasIn, b = bremsIn;
+      let g = effGasIn, b = effBremsIn;
       if (st.driveMode === 'reverse') {
-        // Im Rueckwaertsgang: Gas faehrt rueckwaerts, Bremse verzoegert.
+        // Im Rueckwaertsgang: manuell faehrt Gas rueckwaerts, bei Auto-Rueckwaerts (brakeRevAuto) die Bremse.
         if (Math.abs(z.vx) > E.vMax * 0.985) { g = 0; if (Math.abs(z.vx) > E.vMax * 1.01) b = Math.max(b, 0.25); }
       } else if (hartDeckel) {
         // Technischer Vmax-Deckel des echten Autos: volle Beschleunigung bis direkt davor, dann sanft bei 100 % PWM halten.
@@ -1556,7 +1560,7 @@
 
     // Zustand an App, Cockpit, Ton, Telemetrie, Rumble & DualSense zurueckschreiben
     const v = Math.hypot(z.vx, z.vy);
-    const steht = v < 0.06 && gasIn < 0.02;
+    const steht = v < 0.06 && effGasIn < 0.02;
     st.speedKmh = z.kmhAus = steht ? 0 : (E.rueck ? -v : v) / skala;
     st.virtualSpeed = Math.abs(st.speedKmh) / (cfg.topSpeedKmh || 4);
     if (!E.leer && !E.rueck) st.currentGear = z.gang;
@@ -1630,7 +1634,7 @@
     let output;
     if (E.rueck) {
       output = -Math.min(cfg.reverseOutputSpan, Math.abs(st.speedKmh) / vollKmh);
-      if (gasIn > 0.02) output = Math.min(output, -cfg.minMoveThrottle * gasIn * cfg.reverseOutputSpan);
+      if (effGasIn > 0.02 && !(effBremsIn > 0.02)) output = Math.min(output, -cfg.minMoveThrottle * effGasIn * cfg.reverseOutputSpan);
       output = Math.max(-cfg.reverseOutputSpan, Math.min(0, output));
     } else {
       output = Math.min(1, Math.max(0, st.speedKmh) / vollKmh);

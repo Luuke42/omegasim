@@ -20,7 +20,7 @@
   const OPT_WICHTIG = {
     'sub-opt-general': ['setting-cockpit', 'setting-ampel', 'dash-head-toggle', 'setting-ontrack', 'setting-fuel-drain', 'pit-enable',
       'setting-crash-schaden', 'setting-wx-radar'],
-    'sub-opt-feel': ['driver-assist', 'setting-grip', 'setting-brakepower', 'setting-autoshift', 'setting-topspeed-kmh', 'setting-fuelweight',
+    'sub-opt-feel': ['driver-assist', 'setting-grip', 'setting-brakepower', 'setting-autoshift', 'setting-brake-reverse', 'setting-topspeed-kmh', 'setting-fuelweight',
       'setting-tyres', 'setting-steer-calib'],
     'sub-opt-sound': ['sound-enable', 'sound-volume', 'ghost-sound', 'amb-enable', 'amb-volume', 'setting-rain', 'tyre-volume'],
     'sub-opt-ansagen': ['setting-announce', 'setting-announce-damage', 'setting-announce-fuel', 'setting-announce-tyre', 'setting-announce-rain',

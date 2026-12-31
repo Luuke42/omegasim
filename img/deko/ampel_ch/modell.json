@@ -1,0 +1,27 @@
+{
+ "v": 2,
+ "titel": "Carrera Hybrid 3D-Druck Startampel 1:50 (selbst gedruckt & handbemalt)",
+ "texturen": [
+  {
+   "datei": "atlas.webp",
+   "wdh": false
+  }
+ ],
+ "varianten": 1,
+ "teile": [
+  {
+   "name": "Ampel_CH_3DDruck",
+   "variante": 0,
+   "tex": 0,
+   "ecke0": 0,
+   "ecken": 28020,
+   "index0": 0,
+   "indizes": 52650
+  }
+ ],
+ "ecken": 28020,
+ "indizes": 52650,
+ "indexAb": 896640,
+ "autor": "OmegaSim",
+ "lizenz": "AGPL-3.0"
+}

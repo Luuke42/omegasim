@@ -12,6 +12,40 @@
   //    Verlauf der letzten Bilder (mit der Tiefe an die neue Stelle gerechnet, auch auf fahrenden Autos) ergibt daraus das volle Bild.
   //    Das glaettet Kanten, Zweige und Halme besser als FXAA und spart rund die Haelfte der Pixelarbeit. vfAufloesung passt die
   //    Pixelzahl an, bevor die Bildraten-Wache (VF_WACHE) Effekte abschalten muss.
+  // v2.1.51: Desktop-iGPU- & Langsam-GPU-Erkennung (diskrete RTX/RX/Arc bleiben 100 % unveraendert auf vollem Ultra;
+  // Intel UHD/HD/Iris/Xe-iGPU, AMD APU Vega/Radeon(TM) Graphics & Software-Renderer bekommen bandbreitenschonendes Ultra).
+  function vfU3IstIgpu(gl) {
+    const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
+    if (typeof VF !== 'undefined' && VF && typeof VF.u3Igpu === 'boolean') return VF.u3Igpu;
+    if (!g) return false;
+    if (g.__u3Igpu !== undefined) return g.__u3Igpu;
+    let ren = '';
+    try {
+      const dbg = g.getExtension('WEBGL_debug_renderer_info');
+      ren = String((dbg ? g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '') || g.getParameter(g.RENDERER) || '');
+    } catch (e) { ren = ''; }
+    const istDiskretArc = /\bArc\b.*\b[AB]\d{3}/i.test(ren);
+    const istIgpu = !istDiskretArc && (
+      /Intel.*(?:UHD|HD\s*Graphics|Iris|Graphics|Xe\b|GMA)/i.test(ren)
+      || /AMD\s+Radeon\(TM\)\s+Graphics|Radeon\(TM\)\s+R[2-7]\b|Radeon.*Vega\s*(?:[3-9]|1[01])\b|Radeon\s+(?:6[168]0M|7[468]0M|8[689]0M)/i.test(ren)
+      || /SwiftShader|llvmpipe|softpipe|Microsoft\s+Basic|WARP/i.test(ren)
+    );
+    g.__u3Igpu = istIgpu;
+    return istIgpu;
+  }
+  // Dynamischer Sparmodus: aktiv auf erkannten iGPUs ODER wenn ein maskierter Browser (z. B. Firefox resistFingerprinting)
+  // trotz niedriger TAA-Stufe dauerhaft > 28 ms GPU-Zeit meldet (rastet pro Kontext ein, kein Flackern).
+  function vfU3SparModus(gl) {
+    const g = gl || (typeof VF !== 'undefined' && VF ? VF.gl : null);
+    if (vfU3IstIgpu(g)) return true;
+    if (g && g.__u3Spar) return true;
+    const A = typeof VF !== 'undefined' && VF ? VF.aufl : null;
+    if (A && A.stufe <= 1 && ((A.gpu > 28 && A.n >= 30) || (!(A.gpu > 0) && A.bild > 36 && A.n >= 40))) {
+      if (g) g.__u3Spar = true;
+      return true;
+    }
+    return false;
+  }
   const VF_KAMERA = { ev: 2.18, kraft: 1.58, satt: 1.22, vignette: 0.12, korn: 0.0045, scharf: 0.78, hof: 0.14 };
   // v2.1.49: Waehlbare Foto-Look-Presets (Foto ACC / Cineastisch / TV-Onboard) & Motion-Blur-Stufen.
   const VF_LOOK_STORE = 'omegasim-vf-look';
@@ -78,6 +112,12 @@
       + ' c = ' + z(k[0]) + ' * c4 * c2 - ' + z(-k[1]) + ' * c4 * c + ' + z(k[2]) + ' * c4 - ' + z(-k[3]) + ' * c2 * c + ' + z(k[4]) + ' * c2 + ' + z(k[5]) + ' * c - ' + z(-k[6]) + ';'
       + ' c = pow(max(c, vec3(0.0)), vec3(' + z(K.kraft) + ')); c = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, ' + z(K.satt) + ');'
       + ' return clamp(mat3(1.196879, -0.052897, -0.052972, -0.098021, 1.151903, -0.098043, -0.099030, -0.098961, 1.151074) * c, 0.0, 1.0); }';
+  }
+  // Schnelle rationale AgX-Naeherung fuer Desktop-iGPUs (Fehler <= 0,007, identischer AgX-Farbraum, ohne log2/pow).
+  function vfKameraGlslFast() {
+    return 'vec3 kamera(vec3 c){ c = mat3(1.836604, 0.092275, 0.092380, 0.170986, 1.915062, 0.170986, 0.172708, 0.172582, 1.916532) * max(c, vec3(0.0));'
+      + ' c = c * (5.02351 * c + 3.18155) / (c * (4.88748 * c + 6.00079) + 1.0);'
+      + ' return clamp(mat3(1.413428, -0.111308, -0.111401, -0.276903, 1.247971, -0.276966, -0.136698, -0.136617, 1.388425) * c, 0.0, 1.0); }';
   }
   // Dieselbe Kurve fuer einen Grauwert (Umkehrung, Selbsttest).
   function vfKameraGrau(x) {
@@ -202,7 +242,9 @@
 
   // ---- Zeitliche Kantenglaettung mit Hochskalieren ----
   const VF_TAA_STUFEN = [0.5, 0.56, 0.62, 0.68, 0.75, 0.84, 1];
+  const VF_TAA_STUFEN_IGPU = [0.46, 0.52, 0.58, 0.64, 0.70, 0.78, 0.88];
   const VF_TAA_START = 3;
+  const VF_TAA_START_IGPU = 1;
   function vfTaaAn(F) { return !!(F && F.hdr && F.taaP && !VF.taaAus); }
   function vfHalton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
   // Vor der Szene: Versatz dieses Bildes (Bruchteil eines Pixels) in die Projektion.
@@ -236,6 +278,26 @@
       + ' gl_FragColor = vec4((q.xy / max(q.w, 1e-5) * 0.5 + 0.5 - uu) * 64.0, q.w <= 0.0 ? 1.0 : 0.0, id > 1.5 ? 1.0 : 0.0); }');
   }
   function vfTaaProg(gl) {
+    const igpu = vfU3IstIgpu(gl);
+    if (igpu) {
+      // v2.1.51 (iGPU-Leistung): 5-Tap-Kreuz-Varianzbox + Hardware-Bilinear-Verlauf (7 statt 15 RGBA16F-Zugriffe -> >2x schneller bei sauberer Kantenglaettung).
+      return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'
+        + 'vec3 ycc(vec3 c){ return vec3(dot(c, vec3(0.25, 0.5, 0.25)), c.r - c.b, dot(c, vec3(-0.5, 1.0, -0.5))); }'
+        + 'vec4 lies(vec2 u){ vec4 c = texture2D(jetzt, u); return vec4(ycc(c.rgb / (1.0 + max(max(c.r, c.g), c.b))), c.a); }'
+        + 'vec3 rgb(vec3 y){ float t = y.x - y.z * 0.5; return vec3(t + y.y * 0.5, y.x + y.z * 0.5, t - y.y * 0.5); }'
+        + 'void main(){ vec2 e = 1.0 / einG, p = vuv * einG + jit, m = floor(p) + 0.5, d = m - p; vec2 um = m * e; float ks = schaerfe;'
+        + ' vec4 c0 = lies(um), c1 = lies(um + vec2(e.x, 0.0)), c2 = lies(um - vec2(e.x, 0.0)), c3 = lies(um + vec2(0.0, e.y)), c4 = lies(um - vec2(0.0, e.y));'
+        + ' float dd = dot(d, d); vec4 w = 1.0 / (vec4(1.0) + ks * (vec4(dd + 1.0) + 2.0 * vec4(d.x, -d.x, d.y, -d.y))); float w0 = 1.0 / (1.0 + ks * dd);'
+        + ' vec4 s = (c0 * w0 + c1 * w.x + c2 * w.y + c3 * w.z + c4 * w.w) / (w0 + w.x + w.y + w.z + w.w);'
+        + ' vec4 W = texture2D(weg, um); vec2 hu = vuv + W.xy * 0.015625;'
+        + ' if (neu > 0.5 || W.z > 0.5 || hu.x < 0.0 || hu.x > 1.0 || hu.y < 0.0 || hu.y > 1.0) { gl_FragColor = vec4(max(rgb(s.rgb), vec3(0.0)), s.a); return; }'
+        + ' vec4 m1 = (c0 + c1 + c2 + c3 + c4) * 0.2, m2 = (c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4) * 0.2;'
+        + ' vec4 sg = sqrt(max(m2 - m1 * m1, vec4(0.0)));'
+        + ' vec4 a = texture2D(alt, hu);'
+        + ' float mv = length(W.xy * ausG) * 0.015625, calm = 1.0 - smoothstep(0.12, 1.20, mv);'
+        + ' vec4 v = vec4(ycc(max(a.rgb, vec3(0.0))), a.a), hb = max(sg * mix(1.28, 2.20, calm), vec4(0.004)), r = v - m1, k = abs(r / hb); float mk = max(k.x, max(k.y, k.z)); if (mk > 1.0) v.rgb = m1.rgb + r.rgb / mk; if (k.a > 1.0) v.a = m1.a + r.a / k.a;'
+        + ' v = mix(v, s, mix(mix(0.075, 0.18, w0), mix(0.045, 0.105, w0), calm)); gl_FragColor = vec4(max(rgb(v.rgb), vec3(0.0)), clamp(v.a, 0.0, 1.0)); }');
+    }
     return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'
       + 'vec3 ycc(vec3 c){ return vec3(dot(c, vec3(0.25, 0.5, 0.25)), c.r - c.b, dot(c, vec3(-0.5, 1.0, -0.5))); }'
       + 'vec4 lies(vec2 u){ vec4 c = texture2D(jetzt, u); return vec4(ycc(c.rgb / (1.0 + max(max(c.r, c.g), c.b))), c.a); }'
@@ -273,14 +335,15 @@
       const o = T.obj[i];
       M.o.set(o && o.alt ? vfMal(vfMal(T.pvAlt || K.pvOhne, vfMal(o.alt, vfAffinInvers(o.w))), iv) : M.rp, i * 16);
     }
-    const n = K.nah, f = K.fern, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * F.W / F.H, s = F.W / F.w;
+    const tw = F.tw || F.w, th = F.th || F.h;
+    const n = K.nah, f = K.fern, ty = Math.tan(K.fov * Math.PI / 360), tx = ty * F.W / F.H, s = F.W / tw;
     vfFotoZug(gl, F, F.wegP, F.V, F.W, F.H, [['tiefe', F.tz], ['szene', F.S.tex]], (u) => {
       gl.uniform2f(u.nf, n, f); gl.uniform2f(u.tanH, tx, ty); gl.uniform2f(u.einG, F.W, F.H); gl.uniform2f(u.jit, T.jit[0], T.jit[1]);
       gl.uniformMatrix4fv(u.rp, false, M.rp); gl.uniformMatrix4fv(u.rpO, false, M.o);
     });
-    vfFotoZug(gl, F, F.taaP, F.T[zu], F.w, F.h, [['jetzt', F.C.tex], ['weg', F.V.tex], ['alt', F.T[von].tex]], (u) => {
-      gl.uniform2f(u.einG, F.W, F.H); gl.uniform2f(u.ausG, F.w, F.h); gl.uniform2f(u.jit, T.jit[0], T.jit[1]);
-      gl.uniform1f(u.neu, neu ? 1 : 0); gl.uniform1f(u.schaerfe, 1.15 / (s * s));
+    vfFotoZug(gl, F, F.taaP, F.T[zu], tw, th, [['jetzt', F.C.tex], ['weg', F.V.tex], ['alt', F.T[von].tex]], (u) => {
+      gl.uniform2f(u.einG, F.W, F.H); gl.uniform2f(u.ausG, tw, th); gl.uniform2f(u.jit, T.jit[0], T.jit[1]);
+      gl.uniform1f(u.neu, neu ? 1 : 0); gl.uniform1f(u.schaerfe, 1.15 / Math.max(0.25, s * s));
     });
     T.pvAlt = K.pvOhne; T.neu = false; F.taaNeu = false;
   }
@@ -291,43 +354,51 @@
   // Kartenzeit, hoechstens zweimal je Fahrt nach einem Rueckschritt). Erst wenn die kleinste Stufe nicht reicht, greift VF_WACHE.
   // Ohne zeitliche Kantenglaettung (Handy, kein Halbfloat) gelten eigene Stufen auf den Grundfaktor (vfFotoFaktor). Handys messen die
   // Kartenzeit meist nicht: laeuft es 6 s glatt, wird einmal eine Stufe hoeher versucht, nach dem ersten Rueckschritt nicht mehr.
-  const VF_AUFL = { zielMs: 14.2, hochMs: 8.4, takt: 1.0, ohne: [0.60, 0.68, 0.77, 0.86, 0.93, 1, 1] };
+  const VF_AUFL = { zielMs: 14.2, hochMs: 8.4, igpuZielMs: 24.0, igpuHochMs: 15.0, takt: 1.0, ohne: [0.60, 0.68, 0.77, 0.86, 0.93, 1, 1] };
   function vfAufloesung(gl, roh) {
-    const A = VF.aufl || (VF.aufl = { stufe: vfAuflStart(), gpu: 0, langsam: 0, schnell: 0, dis: 0, n: 0, q: [], runter: 0 });
+    const A = VF.aufl || (VF.aufl = { stufe: vfAuflStart(gl), gpu: 0, langsam: 0, schnell: 0, dis: 0, n: 0, q: [], runter: 0 });
     if (A.ext === undefined) A.ext = gl.getExtension('EXT_disjoint_timer_query') || null;
     if (!(roh > 0) || roh > 250) { A.langsam = A.schnell = 0; return A; }
     A.bild = A.bild ? A.bild + (roh - A.bild) * 0.06 : roh;
     A.seit = (A.seit || 0) + roh;
     if (++A.n < 40 && A.seit < 1000) return A;
-    const zuViel = A.gpu > 0 ? A.gpu > VF_AUFL.zielMs : A.bild > 19.5;
+    const igpu = vfU3IstIgpu(gl);
+    const zielMs = igpu ? VF_AUFL.igpuZielMs : VF_AUFL.zielMs;
+    const hochMs = igpu ? VF_AUFL.igpuHochMs : VF_AUFL.hochMs;
+    const bildZiel = igpu ? 29.0 : 19.5;
+    const bildLuft = igpu ? 21.0 : 17.6;
+    const stufen = igpu ? VF_TAA_STUFEN_IGPU : VF_TAA_STUFEN;
+    const zuViel = A.gpu > 0 ? A.gpu > zielMs : A.bild > bildZiel;
     const blind = !(A.gpu > 0) && !(A.runter > 0) && !!VF.foto && !vfTaaAn(VF.foto);
-    const luft = A.bild < 17.6 && (blind || (A.gpu > 0 && A.gpu < VF_AUFL.hochMs));
+    const luft = A.bild < bildLuft && (blind || (A.gpu > 0 && A.gpu < hochMs));
     A.langsam = zuViel ? A.langsam + roh : Math.max(0, A.langsam - roh * 2);
     A.schnell = luft ? A.schnell + roh : 0;
     if (A.langsam > 700 && A.stufe > 0) { A.stufe--; A.langsam = 0; A.schnell = 0; A.n = 0; A.seit = 0; A.runter++; A.gpu = 0; }
-    else if (A.schnell > (blind ? 6000 : 3000) && A.stufe < VF_TAA_STUFEN.length - 1 && A.runter < 3) { A.stufe++; A.schnell = 0; A.n = 0; A.seit = 0; A.gpu = 0; }
+    else if (A.schnell > (blind ? 6000 : 3000) && A.stufe < stufen.length - 1 && A.runter < 3) { A.stufe++; A.schnell = 0; A.n = 0; A.seit = 0; A.gpu = 0; }
     return A;
   }
-  function vfAuflStart() { return VF_TAA_START; }
-  function vfAuflFaktor(ohne) { if (VF.auflFest) return ohne ? Math.min(1, VF.auflFest) : VF.auflFest; const A = VF.aufl; return (ohne ? VF_AUFL.ohne : VF_TAA_STUFEN)[A ? A.stufe : vfAuflStart()]; }
+  function vfAuflStart(gl) { return vfU3IstIgpu(gl || VF.gl) ? VF_TAA_START_IGPU : VF_TAA_START; }
+  function vfAuflFaktor(ohne) { if (VF.auflFest) return ohne ? Math.min(1, VF.auflFest) : VF.auflFest; const A = VF.aufl, igpu = vfU3IstIgpu(VF.gl), tab = ohne ? VF_AUFL.ohne : (igpu ? VF_TAA_STUFEN_IGPU : VF_TAA_STUFEN); return tab[A ? A.stufe : vfAuflStart()]; }
   // Solange die Aufloesung noch sinken kann, wartet die Bildraten-Wache (vfWacheMessen) mit Schatten und Leuchten.
   function vfAuflReserve() { return !!(VF.ultra && VF.foto && VF.foto.S && VF.aufl && VF.aufl.stufe > 0 && !VF.auflFest && !VF.p2); }
   // Zeitmessung um das ganze Bild; das Ergebnis kommt ein paar Bilder spaeter (kein Warten auf die Karte).
   function vfAuflMessen(gl, start) {
     const A = VF.aufl;
-    if (!A || !A.ext || VF.auflAus) return;
+    if (!A || !A.ext || VF.auflAus || !gl || gl.isContextLost()) return;
     const E = A.ext;
-    if (start) {
-      while (A.q.length) {
-        const q = A.q[0];
-        if (!E.getQueryObjectEXT(q, E.QUERY_RESULT_AVAILABLE_EXT)) break;
-        A.q.shift();
-        const ms = E.getQueryObjectEXT(q, E.QUERY_RESULT_EXT) / 1e6;
-        E.deleteQueryEXT(q);
-        if (ms > 0.2 && ms < 200) A.gpu = A.gpu ? A.gpu + (ms - A.gpu) * 0.12 : ms;
-      }
-      // Taktwechsel der Karte (Stromsparen) macht Zeiten ungueltig; selten abfragen, die Abfrage kann warten.
-      if (++A.dis > 90) { A.dis = 0; if (gl.getParameter(E.GPU_DISJOINT_EXT)) A.gpu = 0; }
-      if (A.q.length < 4 && !A.lauf) { A.lauf = E.createQueryEXT(); E.beginQueryEXT(E.TIME_ELAPSED_EXT, A.lauf); }
-    } else if (A.lauf) { E.endQueryEXT(E.TIME_ELAPSED_EXT); A.q.push(A.lauf); A.lauf = null; }
+    try {
+      if (start) {
+        while (A.q.length) {
+          const q = A.q[0];
+          if (!E.getQueryObjectEXT(q, E.QUERY_RESULT_AVAILABLE_EXT)) break;
+          A.q.shift();
+          const ms = E.getQueryObjectEXT(q, E.QUERY_RESULT_EXT) / 1e6;
+          E.deleteQueryEXT(q);
+          if (ms > 0.2 && ms < 200) A.gpu = A.gpu ? A.gpu + (ms - A.gpu) * 0.12 : ms;
+        }
+        // Taktwechsel der Karte (Stromsparen) macht Zeiten ungueltig; selten abfragen, die Abfrage kann warten.
+        if (++A.dis > 90) { A.dis = 0; if (gl.getParameter(E.GPU_DISJOINT_EXT)) A.gpu = 0; }
+        if (A.q.length < 4 && !A.lauf) { A.lauf = E.createQueryEXT(); E.beginQueryEXT(E.TIME_ELAPSED_EXT, A.lauf); }
+      } else if (A.lauf) { E.endQueryEXT(E.TIME_ELAPSED_EXT); A.q.push(A.lauf); A.lauf = null; }
+    } catch (e) { A.ext = null; A.lauf = null; A.q.length = 0; }
   }

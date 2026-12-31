@@ -520,7 +520,7 @@
       const m = window.MT_DIAG;
       if (m && abstand > 60 && abstand < 2000 && !document.hidden && herzJetzt - herzDiagLogAt > 2000) {
         herzDiagLogAt = herzJetzt;
-        const n = m.notifyN, ms = m.notifyMs;
+        const n = m.notifyN || 0, ms = typeof m.notifyMs === 'number' ? m.notifyMs : 0;
         setTimeout(() => log('Herzschlag-Ausreisser: ' + Math.round(abstand) + ' ms (Soll 45) · Meldungen seit letztem Takt: '
           + n + ' (' + ms.toFixed(1) + ' ms)', 'warn'), 0);
       }

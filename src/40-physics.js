@@ -1023,6 +1023,10 @@
         reverseTempo: 0.5,
         reverseRatio: 3.00,
         reverseOutputSpan: 0.50,
+        // v2.1.52: Automatisches Rueckwaertsfahren in Automatik (ab Werk auf frischen Instanzen aus fuer
+        // bitgleiche Ghosts/NPCs/Tests; Spieler-Engines schalten es in 50-drive.js standardmaessig ein).
+        autoBrakeReverse: false,
+        autoBrakeReverseMs: 1000,
       };
       this.state = {
         speedKmh: 0,          // SIGNED: negative means reversing
@@ -1032,6 +1036,8 @@
         // nothing engaged, engine free to rev.
         driveMode: 'neutral', // 'neutral' | 'forward' | 'reverse'
         neutralRpm: 0,        // lagged free-rev value, 0..1 of the usable rev range
+        brakeRevHold: 0,      // s gehalten im Stand auf Bremse fuer Auto-Rueckwaerts
+        brakeRevAuto: false,  // true: R per 1-s-Bremse eingelegt (Bremse faehrt rueckwaerts, Gas bremst/wechselt vorwaerts)
         currentGear: 0,
         rpm: IDLE_RPM,
         rpmFrac: 0,           // (rpm - idle) / (redline - idle)
@@ -1941,6 +1947,7 @@
       // nicht kurz ein anderes Auto zeigen.
       st.loadFront = this.config.loadFrontStatic;
       st.driveMode = 'neutral'; st.neutralRpm = 0;
+      st.brakeRevHold = 0; st.brakeRevAuto = false;
       st.currentGear = 0; st.rpm = IDLE_RPM; st.rpmFrac = 0;
       st.isShifting = false; st.engineLoad = 0; st.onLimiter = false;
       st.pacUnter = 1; st.pacUeber = 0; st.pacRichtung = 0;
@@ -2113,6 +2120,37 @@
       // Mechanik, die es hier nicht mehr gibt: triggerShift() wird nur aus Tastendruecken
       // gerufen, ein Dauerzustand kann es nicht wiederholt auslösen. Sechs Schreibstellen
       // ohne eine einzige Lesestelle, also war der Schutz ohnehin keiner.
+      // v2.1.52: Automatisches Rueckwaertsfahren in Automatik (Echt & Virtuell, Standard AN):
+      // 1 s im Stand auf der Bremse -> legt R ein und faehrt mit gehaltener Bremse rueckwaerts;
+      // Gas bremst aus dem Rueckwaertsgang ab und legt im Stand wieder den 1. Gang ein.
+      // Im manuellen Getriebe (autoShift === false), im Autopilot oder bei noAutoRev bleibt alles unveraendert.
+      if (cfg.autoShift && cfg.autoBrakeReverse && !inputs.apFaehrt && !inputs.noAutoRev) {
+        if (st.driveMode === 'reverse' && st.brakeRevAuto) {
+          st.brakeRevHold = 0;
+          if (inputs.throttle > 0.08 && stopped) {
+            st.driveMode = 'forward'; st.currentGear = 0; st.speedKmh = 0; st.neutralRpm = 0;
+            st.brakeRevAuto = false;
+            this.meldung('Vorw\u00e4rts'); this.ruck(0.2, 0.15, 70, 'schalt');
+            this.schaltTon(1);
+          }
+        } else if (st.driveMode !== 'reverse') {
+          if (stopped && inputs.brake > 0.12 && inputs.throttle < 0.05) {
+            st.brakeRevHold = (st.brakeRevHold || 0) + dt;
+            if (st.brakeRevHold >= (cfg.autoBrakeReverseMs || 1000) / 1000) {
+              st.driveMode = 'reverse'; st.currentGear = 0; st.speedKmh = 0; st.neutralRpm = 0;
+              st.brakeRevAuto = true; st.brakeRevHold = 0;
+              this.meldung('R\u00fcckw\u00e4rtsgang'); this.ruck(0.3, 0.2, 90, 'schalt');
+              this.schaltTon(-1);
+            }
+          } else {
+            st.brakeRevHold = 0;
+          }
+        }
+      } else {
+        st.brakeRevHold = 0;
+        if (st.brakeRevAuto) st.brakeRevAuto = false;
+      }
+
       const reversing = st.driveMode === 'reverse';
       const inNeutral = st.driveMode === 'neutral';
       const gearIdx = reversing ? -1 : st.currentGear;
@@ -2633,27 +2671,30 @@
       let output = 0;
 
       if (reversing) {
-        // In R the THROTTLE drives backwards and the brake slows down.
-        st.engineLoad = inputs.throttle;
+        // In R: bei manuellem R / Gas+Bremse faehrt Gas rueckwaerts; bei automatischem Brems-R (brakeRevAuto)
+        // faehrt die gehaltene Bremse rueckwaerts, waehrend Gas bremst und im Stand wieder vorwaerts einlegt.
+        const revThr = st.brakeRevAuto ? inputs.brake : inputs.throttle;
+        const revBrk = st.brakeRevAuto ? inputs.throttle : inputs.brake;
+        st.engineLoad = revThr;
         // Die Grenze sinkt, die Ausgabe bleibt Tempo / revTopKmh: halbe Grenze heisst halbes Byte, das
         // Auto faehrt also wirklich langsamer und nicht nur die Anzeige.
         const revAnteil = inputs.apFaehrt ? 1 : Math.max(0.05, Math.min(1, cfg.reverseTempo === undefined ? 1 : cfg.reverseTempo));
         const revCeiling = revTopKmh * revAnteil * cfg.speedLimitFactor;
-        if (inputs.brake > 0.02) {
+        if (revBrk > 0.02) {
           isBraking = true;
           const uR = Math.abs(st.speedKmh) / cfg.topSpeedKmh;
-          accel = +((cfg.brakeDecelBase + cfg.brakeDecelAero * uR) * inputs.brake
+          accel = +((cfg.brakeDecelBase + cfg.brakeDecelAero * uR) * revBrk
                     * (1 - st.brakeFade) * (1 - (st.brakeKalt || 0)) + resist);
-        } else if (inputs.throttle > 0.02 && !st.isShifting) {
-          accel = -this.thrustAt(st.speedKmh, -1, inputs.throttle, A) * st.gripLong * surf + resist;
+        } else if (revThr > 0.02 && !st.isShifting) {
+          accel = -this.thrustAt(st.speedKmh, -1, revThr, A) * st.gripLong * surf + resist;
         } else {
           accel = +resist; // coast back toward standstill
         }
         st.speedKmh = Math.max(-revCeiling, Math.min(0, st.speedKmh + accel * dt));
         const m = -st.speedKmh;
         output = -cfg.reverseOutputSpan * (revTopKmh > 0 ? m / revTopKmh : 0);
-        if (inputs.throttle > 0.02) {
-          output = Math.min(output, -cfg.minMoveThrottle * inputs.throttle * cfg.reverseOutputSpan);
+        if (revThr > 0.02 && !(revBrk > 0.02)) {
+          output = Math.min(output, -cfg.minMoveThrottle * revThr * cfg.reverseOutputSpan);
         }
         output = Math.max(-cfg.reverseOutputSpan, Math.min(0, output));
 
@@ -3086,6 +3127,7 @@
           if (direction > 0) {
             st.driveMode = 'forward'; st.currentGear = 0;
             st.speedKmh = 0; st.neutralRpm = 0;
+            st.brakeRevAuto = false; st.brakeRevHold = 0;
             this.meldung('Vorw\u00e4rts'); this.ruck(0.3, 0.2, 90, 'schalt');
             this.schaltTon(1);
           }
@@ -3095,6 +3137,7 @@
           if (langsam) {
             st.driveMode = 'reverse'; st.currentGear = 0;
             st.speedKmh = 0; st.neutralRpm = 0;
+            st.brakeRevAuto = false; st.brakeRevHold = 0;
             this.meldung('R\u00fcckw\u00e4rtsgang'); this.ruck(0.3, 0.2, 90, 'schalt');
             this.schaltTon(-1);
           } else {
@@ -3109,6 +3152,7 @@
       if (st.driveMode === 'reverse') {
         if (direction > 0 && stopped) {
           st.driveMode = 'neutral'; st.speedKmh = 0; st.neutralRpm = 0;
+          st.brakeRevAuto = false; st.brakeRevHold = 0;
           this.meldung('Leerlauf'); this.ruck(0.3, 0.2, 90, 'schalt');
           this.schaltTon(1);
         }
@@ -3118,12 +3162,14 @@
       if (st.driveMode === 'neutral') {
         if (direction > 0) {
           st.driveMode = 'forward'; st.currentGear = 0; st.neutralRpm = 0;
+          st.brakeRevAuto = false; st.brakeRevHold = 0;
           st.isShifting = true;
           st.shiftLeft = cfg.shiftMs / 1000;
           this.meldung('1. Gang'); this.ruck(0.15, 0.1, 40, 'schalt');
           this.schaltTon(1);
         } else if (stopped) {
           st.driveMode = 'reverse'; st.speedKmh = 0; st.neutralRpm = 0;
+          st.brakeRevAuto = false; st.brakeRevHold = 0;
           this.meldung('Rückwärtsgang'); this.ruck(0.3, 0.2, 90, 'schalt');
           this.schaltTon(-1);
         }
@@ -3132,6 +3178,7 @@
 
       if (direction < 0 && st.currentGear === 0) {
         st.driveMode = 'neutral'; st.neutralRpm = 0;
+      st.brakeRevHold = 0; st.brakeRevAuto = false;
         this.meldung('Leerlauf'); this.ruck(0.2, 0.12, 60, 'schalt');
         this.schaltTon(-1);
         return;

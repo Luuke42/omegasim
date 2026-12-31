@@ -6979,7 +6979,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.56</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.57</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8514,6 +8514,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Mehrspieler-Ladeanzeige (2 s) &amp; echter Boxenstopp (1. Pit-Teil f&uuml;r Spieler + NPCs ohne Doppel-Halt): Beim &Ouml;ffnen des Mehrspieler-Tabs zeigt die Raumliste jetzt zun&auml;chst mindestens 2 Sekunden lang &#8222;L&auml;dt &#8230;&#8220; (und blendet eingehende R&auml;ume sofort ein), statt direkt &#8222;Keine offenen R&auml;ume.&#8220; anzuzeigen. Beim echten Fahren k&ouml;nnen Spieler nun sowohl auf dem 1. Pit-Teil (0x0E) als auch auf dem 2. Pit-Teil (0x0F) tanken und den Boxenservice ausl&ouml;sen (Durchfahren auf 0x0E l&ouml;st weiterhin keinen Fehlstopp aus, und Mitlenken/Selbstfahren pitten weiterhin nur mit Pit-Limiter). Echte NPCs halten bei der Boxeneinfahrt jetzt stotterfrei mit konstantem Einfahrtstempo (&ge; 0,28 ohne PI-Einbruch), schalten auf 0x0F direkt im BLE-Empfang ohne Taktverzug auf Gas 0 und erkennen auch einen Firmware-Halt auf dem 1. Pit-Teil (0x0E), statt kurz zu stoppen, ein St&uuml;ck weiterzurollen und erst kurz vor dem Ausgang zu tanken.</li>
         <li>Ultra-Kartenbilder f&uuml;r Sonstige Strecken, Mehrspieler als eigener oberer Tab &amp; Challenges-Vorschaubilder f&uuml;r Nicht-CH-Strecken: Die Kategorie &#8222;Sonstige&#8220; (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab &#8222;Mehrspieler&#8220; direkt vor &#8222;Challenges&#8220;. Au&szlig;erdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverl&auml;ssig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).</li>
         <li>3. Cockpit-Seite (Touch-Steuerung f&uuml;r Spieler 1 echtes Auto) zuverl&auml;ssig sichtbar &amp; bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim &Ouml;ffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Ger&auml;te unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Ger&auml;te ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Au&szlig;erdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.</li>
         <li>Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt &amp; echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardm&auml;&szlig;ig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgef&uuml;hle und gespeicherten Nutzerwahlen bleiben unver&auml;ndert). Beim echten Boxenstopp im Selbstfahrend-Modus (&bdquo;Voll&ldquo;) und Mitlenken wird das tats&auml;chliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich z&uuml;giger heruntergebremst, fr&uuml;her rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.</li>
@@ -12314,7 +12315,7 @@
           <div class="muted" id="im-liste-info" data-i18n-skip></div>
           <table class="cm-tab im-browser-tab">
             <thead><tr><th>Raum</th><th>Strecke</th><th>Spieler</th><th>Fahrt</th><th>Status</th><th>Alter</th><th></th></tr></thead>
-            <tbody id="im-liste" data-i18n-skip><tr><td colspan="7" class="muted">Keine offenen R&auml;ume.</td></tr></tbody>
+            <tbody id="im-liste" data-i18n-skip><tr><td colspan="7" class="muted">L&auml;dt &hellip;</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -23975,6 +23976,7 @@
     "Motion Blur": "Motion blur",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Color and lens preset in Ultra: Photo (ACC) neutral and true to life, Cinematic with rich contrast, warm highlights and stronger bloom/god rays, TV Onboard razor sharp like a live race broadcast.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Camera-shutter motion blur in Ultra driven by TAA velocity vectors: your own car stays tack-sharp while tarmac and surroundings streak smoothly at speed.",
+    "Mehrspieler-Ladeanzeige (2 s) & echter Boxenstopp (1. Pit-Teil für Spieler + NPCs ohne Doppel-Halt): Beim Öffnen des Mehrspieler-Tabs zeigt die Raumliste jetzt zunächst mindestens 2 Sekunden lang „Lädt …“ (und blendet eingehende Räume sofort ein), statt direkt „Keine offenen Räume.“ anzuzeigen. Beim echten Fahren können Spieler nun sowohl auf dem 1. Pit-Teil (0x0E) als auch auf dem 2. Pit-Teil (0x0F) tanken und den Boxenservice auslösen (Durchfahren auf 0x0E löst weiterhin keinen Fehlstopp aus, und Mitlenken/Selbstfahren pitten weiterhin nur mit Pit-Limiter). Echte NPCs halten bei der Boxeneinfahrt jetzt stotterfrei mit konstantem Einfahrtstempo (≥ 0,28 ohne PI-Einbruch), schalten auf 0x0F direkt im BLE-Empfang ohne Taktverzug auf Gas 0 und erkennen auch einen Firmware-Halt auf dem 1. Pit-Teil (0x0E), statt kurz zu stoppen, ein Stück weiterzurollen und erst kurz vor dem Ausgang zu tanken.": "Multiplayer 2 s loading state & real pit stop fixes (1st pit piece for players + single smooth NPC stop): When opening the Multiplayer tab, the room list now shows \"Loading …\" for at least 2 seconds (revealing incoming rooms immediately) instead of flashing \"No open rooms.\" right away. In real-car driving, players can now refuel and start pit service on both the 1st pit piece (0x0E) and the 2nd pit piece (0x0F), while driving past 0x0E without stopping never triggers false stops and lane-assist/self-driving still only pit with an active pit limiter. Real NPCs now maintain steady pit-entry cruise throttle (>= 0.28 without PI drop-out), cut throttle to 0 immediately inside BLE notify on 0x0F with zero tick lag, and also catch firmware stops on the 1st pit piece (0x0E) instead of stopping briefly, creeping forward, and stopping a second time near the exit.",
     "Ultra-Kartenbilder für Sonstige Strecken, Mehrspieler als eigener oberer Tab & Challenges-Vorschaubilder für Nicht-CH-Strecken: Die Kategorie „Sonstige“ (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab „Mehrspieler“ direkt vor „Challenges“. Außerdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverlässig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).": "Ultra map screenshots for Other tracks, dedicated top Multiplayer tab & non-CH track previews in Challenges: The \"Other\" track category (Infinite Rallye on dirt, MX Freestyle Compound, and Model Airfield) now uses real Ultra-mode 3D map screenshots in the track picker popup, DRIVE track tile, loading screen, and Challenges instead of vector icons. The Multiplayer button has been removed from the Cars/Garage tile and moved to the top bar as its own \"Multiplayer\" tab directly before \"Challenges\". Non-Carrera-Hybrid tracks (roll-out tracks, real circuits, and Other maps) now also reliably show preview thumbnails on the Challenges landing page, in the Community list, and on the track detail page (with automatic lazy loading).",
     "3. Cockpit-Seite (Touch-Steuerung für Spieler 1 echtes Auto) zuverlässig sichtbar & bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim Öffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Geräte unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Geräte ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Außerdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.": "3rd Cockpit page (Player 1 real-car touch controls) reliably visible & responsive: After connecting a real car as Player 1, changing roles, disconnecting, or opening the Cockpit, the screen dots at the top left now update immediately and stay synced even when Bluetooth controllers disconnect silently. Phantom HID devices on Android and Windows (e.g. gpio-keys, fingerprint sensors, headsets, or devices without gamepad axes/buttons) no longer hide the 3rd page. You can also tap the screen dots directly to jump to a screen, and the 120 ms Cockpit refresh no longer resets held touch throttle/steering inputs.",
     "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Virtual default handling switched to Hybrid-Real & real Carrera Hybrid pit stop improved: Fresh starts in virtual driving now default to Hybrid-Real instead of Simulation (real driving already defaults to Sport; all handling physics and saved user choices stay unchanged). In real-car pit stops with self-driving (\"Full\") and lane-assist modes, the actual BLE throttle byte under an active pit limiter is now strictly capped below 100 km/h (84 km/h) even after top-speed scale (e.g. 1.8 in Sport) and battery compensation, brakes down briskly, pulls right earlier (from 3 tiles ahead) and locks throttle immediately on 0x0F so entering already works reliably on the 1st pit rail. Real NPCs now cut throttle and steering to 0 immediately upon reading 0x0F instead of pushing forward for 260 ms, stopping cleanly at the first pit spot instead of creeping forward near the exit.",
@@ -27382,6 +27384,7 @@
     "Motion Blur": "Desenfoque de movimiento",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Estilo de color y lente en Ultra: Foto (ACC) neutro y realista, Cinematográfico con contraste intenso, luces cálidas y mayor bloom/rayos de sol, TV Onboard muy nítido como una retransmisión de carreras.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Desenfoque de movimiento en Ultra a partir de los vectores TAA: tu coche permanece totalmente nítido mientras el asfalto y el entorno se difuminan suavemente con la velocidad.",
+    "Mehrspieler-Ladeanzeige (2 s) & echter Boxenstopp (1. Pit-Teil für Spieler + NPCs ohne Doppel-Halt): Beim Öffnen des Mehrspieler-Tabs zeigt die Raumliste jetzt zunächst mindestens 2 Sekunden lang „Lädt …“ (und blendet eingehende Räume sofort ein), statt direkt „Keine offenen Räume.“ anzuzeigen. Beim echten Fahren können Spieler nun sowohl auf dem 1. Pit-Teil (0x0E) als auch auf dem 2. Pit-Teil (0x0F) tanken und den Boxenservice auslösen (Durchfahren auf 0x0E löst weiterhin keinen Fehlstopp aus, und Mitlenken/Selbstfahren pitten weiterhin nur mit Pit-Limiter). Echte NPCs halten bei der Boxeneinfahrt jetzt stotterfrei mit konstantem Einfahrtstempo (≥ 0,28 ohne PI-Einbruch), schalten auf 0x0F direkt im BLE-Empfang ohne Taktverzug auf Gas 0 und erkennen auch einen Firmware-Halt auf dem 1. Pit-Teil (0x0E), statt kurz zu stoppen, ein Stück weiterzurollen und erst kurz vor dem Ausgang zu tanken.": "Indicador de carga de 2 s en Multijugador y paradas reales en boxes (1.er tramo para jugadores y NPC sin doble parada): Al abrir la pestaña Multijugador, la lista de salas muestra ahora «Cargando …» durante al menos 2 segundos (mostrando de inmediato las salas en cuanto llegan) en lugar de mostrar directamente «No hay salas abiertas.». En conducción real, los jugadores ya pueden repostar e iniciar el servicio tanto en el 1.er tramo de boxes (0x0E) como en el 2.º tramo (0x0F), sin falsas paradas al pasar de largo y manteniendo el requisito del limitador en modos con asistencia o autónomo. Los NPC reales mantienen ahora una entrada fluida constante (>= 0,28 sin caída del regulador PI), cortan el gas a 0 al instante al recibir 0x0F por BLE sin retraso de ciclo y detectan también una parada del firmware en el 1.er tramo (0x0E) en vez de detenerse brevemente, avanzar un poco y volver a parar cerca de la salida.",
     "Ultra-Kartenbilder für Sonstige Strecken, Mehrspieler als eigener oberer Tab & Challenges-Vorschaubilder für Nicht-CH-Strecken: Die Kategorie „Sonstige“ (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab „Mehrspieler“ direkt vor „Challenges“. Außerdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverlässig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).": "Capturas Ultra para circuitos Otros, pestaña superior propia de Multijugador y miniaturas de circuitos no-CH en Challenges: La categoría «Otros» (Infinite Rallye en tierra, MX Freestyle Compound y Aeródromo RC) utiliza ahora capturas reales en modo Ultra de cada mapa 3D en el selector de circuitos, la tarjeta de CONDUCIR, la pantalla de carga y Challenges en lugar de iconos vectoriales. El botón de Multijugador se ha quitado de la tarjeta de Coches/Garaje y ahora aparece arriba en la barra principal como pestaña propia «Multijugador» justo antes de «Challenges». Además, los circuitos que no son Carrera Hybrid (pistas enrollables, circuitos reales y Otros) muestran ahora sus vistas previas de forma fiable en la portada de Challenges, en la lista de Comunidad y en la página de detalle del circuito (con carga automática).",
     "3. Cockpit-Seite (Touch-Steuerung für Spieler 1 echtes Auto) zuverlässig sichtbar & bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim Öffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Geräte unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Geräte ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Außerdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.": "3.ª pantalla del Cockpit (controles táctiles para coche real Jugador 1) siempre visible y estable: Tras conectar un coche real como Jugador 1, cambiar roles, desconectar o abrir el Cockpit, los puntos superiores izquierdos se actualizan de inmediato y se mantienen sincronizados incluso si un mando Bluetooth se desconecta en silencio. Los dispositivos HID fantasma en Android y Windows (como gpio-keys, lector de huellas, auriculares o dispositivos sin ejes/botones de mando) ya no ocultan la 3.ª página. También se puede tocar directamente cualquier punto para saltar a esa pantalla, y el refresco de 120 ms del Cockpit ya no suelta el gas ni la dirección mientras los mantienes pulsados.",
     "Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt & echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardmäßig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgefühle und gespeicherten Nutzerwahlen bleiben unverändert). Beim echten Boxenstopp im Selbstfahrend-Modus („Voll“) und Mitlenken wird das tatsächliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich zügiger heruntergebremst, früher rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.": "Manejo virtual predeterminado cambiado a Hybrid-Real y mejoras en las paradas reales de Carrera Hybrid: Los nuevos inicios en conducción virtual usan ahora Hybrid-Real en lugar de Simulación (la conducción real ya viene en Sport; las físicas y preferencias guardadas no cambian). En las paradas reales en modo autónomo («Total») y asistencia lateral, el byte BLE de gas con limitador activo queda ahora estrictamente por debajo de 100 km/h (84 km/h) incluso tras el factor de gas (1,8 en Sport) y compensación de batería, frena más rápido, se pega antes a la derecha (3 tramos antes) y corta el gas al instante en 0x0F para entrar ya en el primer tramo de boxes. Los NPC reales cortan ahora gas y dirección a 0 de inmediato al detectar 0x0F en lugar de empujar 260 ms, deteniéndose limpiamente en el primer punto sin avanzar hasta casi la salida.",
@@ -108789,8 +108792,9 @@
   let pitBoxAutoAusgeloest = false;
   let pitBoxExitStart = 0;
   let pitBoxExitBis = 0;
-  const PIT_BOX_STAND_MS = 220;          // v2.0.58: 0x0f (Boxenbucht): nach 220 ms auf 0x0f (Mitlenken) bzw. Stillstand (RC) -> Service
-  const PIT_BOX_EIN_STAND_MS = 1400;     // Alt-Konstante (0x0e loest ab v2.0.58 keinen Pitstop mehr aus!)
+  const PIT_BOX_STAND_MS = 220;          // v2.0.58 / v2.1.57: Stillstand auf 1. (0x0e) oder 2. (0x0f) Pit-Teil -> Service
+  const PIT_BOX_EIN_HALT_MS = 1050;      // v2.1.57: Selbstfahrend ('voll') + Limiter: Firmware-Halt auf 1. Pit-Teil (0x0e) ohne Zaehlerwechsel
+  const PIT_BOX_EIN_STAND_MS = 1400;     // Alt-Konstante
   const PIT_BOX_RECHTS_SCHWELLE = 0.20;  // Rechtslenk-Schwelle fuer Einparkhilfe in 'quer'
   const PIT_BOX_EINFAHRT_FENSTER_MS = 650; // Zeitfenster ab Bahnteilbeginn fuer Stillstand-Abgrenzung
   const PIT_BOX_EINFAHRT_ROLL_MS = 250;  // Erste 250 ms ab Eintritt gelten auch beim Ausrollen im RC-Modus
@@ -109004,7 +109008,7 @@
         if (!dashBoxBuchtSeit) { dashBoxBuchtSeit = now; dashBoxBuchtK = boxHier(playerCar); }
       } else {
         dashBoxBuchtSeit = 0;
-        dashBoxStandSeit = 0;
+        if (dashBoxBuchtK < 0) dashBoxBuchtK = boxHier(playerCar);
       }
       if (neu) {
         dashInBox = true;
@@ -109350,34 +109354,39 @@
       return;
     }
 
-    // v2.0.58: Strenge Bindung an die physische Boxenbucht (0x0F / Alt-Code 0x07)!
-    // 0x0E (Einfahrt / Hauptspur links) loest NIEMALS einen Boxenstopp aus; sobald das Auto
-    // physisch auf 0x0F steht, klappt der Boxenstopp zuverlaessig in allen Modi (aus / quer / voll),
-    // ohne fragile Rechtslenk-Zeitfenster-Falle!
+    // v2.1.57: Spieler koennen auf BEIDEN Teilen der physischen Carrera Hybrid Boxengasse tanken:
+    //  - 1. Pit-Teil (0x0E) UND 2. Pit-Teil (0x0F / 0x07)!
+    //  - Durchfahren auf 0x0E ohne Stillstand loest keinen Fehlstopp aus; Mitlenken ('quer' / 'voll')
+    //    pittet weiterhin NUR mit aktiviertem Pit-Limiter (pitState === 'limited').
     dashBoxRechtsPruefen(now);
     const inBucht = dashInBoxBucht();
+    const inBoxTeil = dashInBox && !dashBoxStoppErledigt;
     const boxBerechtigt = inBucht && !dashBoxStoppErledigt;
     const stopped = Math.abs(physEngine.state.speedKmh) < PIT_STANDSTILL_KMH && throttleY < 0.1;
 
-    if (boxBerechtigt && stopped) {
+    if (inBoxTeil && stopped) {
       if (!dashBoxStandSeit) dashBoxStandSeit = now;
     } else {
       dashBoxStandSeit = 0;
     }
 
     const buchtMs = inBucht && dashBoxBuchtSeit ? (now - dashBoxBuchtSeit) : 0;
-    const standBuchtMs = boxBerechtigt && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
+    const standBuchtMs = inBoxTeil && dashBoxStandSeit ? (now - dashBoxStandSeit) : 0;
+    const fhJetzt = typeof fahrhilfeModusVon === 'function' ? fahrhilfeModusVon(typeof playerCar !== 'undefined' ? playerCar : null) : fahrhilfeModus;
+    const boxVollEinHalt = trig === 'boxengasse' && inBoxTeil && !inBucht && mitlenkenAktiv()
+      && fhJetzt === 'voll' && pitState === 'limited' && dashBoxCode === CODE_BOX_EIN
+      && dashBoxCodeSeit && (now - dashBoxCodeSeit >= PIT_BOX_EIN_HALT_MS);
 
-    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34 / v2.1.54):
+    // Im Mitlenken-/Selbstfahr-Modus ('quer' / 'voll', v2.1.34 / v2.1.54 / v2.1.57):
     //  - Pitten NUR wenn der Pit-Limiter aktiviert ist (pitState === 'limited')! Ohne Limiter wird KEIN
-    //    automatischer Stopp auf 0x0F ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
-    //  - Sobald 0x0F (entprellt) bei aktivem Pit-Limiter erreicht ist, SOFORT in servicing wechseln und Gas sperren,
-    //    damit kein Nachschub-Gas das Auto aus dem ersten Firmware-Halt weiterschiebt.
+    //    automatischer Stopp ausgeloest (verhindert ungewolltes Pitten in jeder Runde).
+    //  - Auf 0x0F (2. Pit-Teil) bei aktivem Pit-Limiter sofort in servicing + Gas sperren; auf 0x0E (1. Pit-Teil)
+    //    sofort bei Stillstand (alle Modi) oder nach erkanntem Firmware-Halt in 'voll'.
     // Im normalen Lenkmodus ('aus'):
-    //  - Mit Knopf: sofort bei Stillstand auf 0x0F; ohne Knopf: nach 220 ms echtem Stillstand auf 0x0F.
-    const boxFirmwareHalt = trig === 'boxengasse' && boxBerechtigt && mitlenkenAktiv()
-      && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS);
-    const boxRcStand = trig === 'boxengasse' && boxBerechtigt && !mitlenkenAktiv()
+    //  - Mit Knopf: sofort bei Stillstand auf 1. (0x0E) oder 2. (0x0F) Pit-Teil; ohne Knopf: nach 220 ms Stillstand.
+    const boxFirmwareHalt = trig === 'boxengasse' && mitlenkenAktiv()
+      && ((boxBerechtigt && (pitState === 'limited' || stopped || buchtMs >= PIT_BOX_STAND_MS)) || boxVollEinHalt);
+    const boxRcStand = trig === 'boxengasse' && inBoxTeil && !mitlenkenAktiv()
       && stopped && standBuchtMs >= PIT_BOX_STAND_MS;
 
     if (pitState === 'off' && pitLaneEnabled && trig === 'boxengasse'
@@ -109395,7 +109404,7 @@
     const effektivSteht = stopped || boxFirmwareHalt;
     const vfOrtOk = typeof vfBoxOrtOk !== 'function' || vfBoxOrtOk();
     const amOrt = (trig === 'offtrack' ? istAbseits()
-                 : trig === 'boxengasse' ? boxBerechtigt
+                 : trig === 'boxengasse' ? inBoxTeil
                  : true) && vfOrtOk;
     if (pitState === 'limited' && effektivSteht && amOrt) {
       if (boxFirmwareHalt) {
@@ -109984,17 +109993,19 @@
     if (!z.car || pitTriggerWirksam() !== 'boxengasse') { B.drin = false; B.buchtSeit = 0; B.erledigt = false; return; }
     if (c === undefined || c === null || c === 0xff || c === TILE_OFFTRACK) return;
     if (isBoxCode(c)) {
-      B.fremd = 0; B.drin = true; if (c === CODE_BOX_EIN) B.buchtSeit = 0; else if (!B.buchtSeit) { B.buchtSeit = now; B.buchtK = boxHier(z.car); }
+      B.fremd = 0; B.drin = true;
+      if (c === CODE_BOX_EIN) { B.buchtSeit = 0; if (B.buchtK < 0) B.buchtK = boxHier(z.car); }
+      else if (!B.buchtSeit) { B.buchtSeit = now; B.buchtK = boxHier(z.car); }
       if (B.buchtSeit && !B.tempoGeprueft && now - B.buchtSeit >= 80) { B.tempoGeprueft = true; boxTempoPruefen(z.nr); }   // ein einzelner Fehlleser zaehlt nicht
     } else if (++B.fremd >= 2) { B.drin = false; B.buchtSeit = 0; B.erledigt = false; B.tempoGeprueft = false; }
   }
   // Geteilter Bildschirm in der virtuellen Fahrt: Spieler 2 hat dort kein echtes Auto.
   function boxSplit(z) { return z.nr === 2 && typeof VF !== 'undefined' && !!VF && VF.aktiv && !!VF.p2; }
-  // Darf hier der Service beginnen? Dieselbe Regel wie amOrt bei Auto 1.
+  // Darf hier der Service beginnen? Dieselbe Regel wie amOrt bei Auto 1 (v2.1.57: 1. Pit-Teil 0x0E UND 2. Pit-Teil 0x0F).
   function boxOrtVon(z) {
     if (boxSplit(z)) return !VF.boxN || !!VF.p2.inBox;
     const wo = pitTriggerWirksam();
-    return !z.car || (wo === 'boxengasse' ? !!z.box.buchtSeit : wo === 'offtrack' ? !!z.abseits.aktiv : true);
+    return !z.car || (wo === 'boxengasse' ? !!(z.box.drin && !z.box.erledigt) : wo === 'offtrack' ? !!z.abseits.aktiv : true);
   }
   function pitOrtText(aufEinfahrt, gasse) { return aufEinfahrt ? t('In die Boxenbucht rechts fahren') : gasse ? t('In die Boxengasse fahren') : t('NEBEN DIE STRECKE FAHREN'); }
   // Mit Fahrhilfe haelt die Firmware das Auto in der Bucht an (und wuerde es von selbst wieder losschicken).
@@ -110332,13 +110343,14 @@
     // diese Falle steht bei Auto 1 schon beschrieben.
     // Im RC-Modus rechnet keine Physik mit, da heisst stehen: Finger weg vom Gas.
     const steht = (!(spielerPhysikAn(z) || z.apTakt) || Math.abs(z.motor.state.speedKmh) < PIT_STANDSTILL_KMH) && Math.abs(z.throttle) < 0.1;
+    const inTeil = !!B.drin && !B.erledigt;
     const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && (B.lage === 'angefordert' || now - B.buchtSeit >= PIT_BOX_STAND_MS);
-    if (!steht || !inBucht) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
+    if (!steht || !inTeil) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
     if (B.lage === 'aus') {
       B.letzterTick = null;
-      // v2.1.34: Ohne Pit-Limiter loest NUR manuelles Fahren ('aus') im echten Stand auf 0x0F aus;
+      // v2.1.34 / v2.1.57: Ohne Pit-Limiter loest NUR manuelles Fahren ('aus') im echten Stand auf 1. (0x0E) oder 2. (0x0F) Pit-Teil aus;
       // mit Fahrhilfe ('quer' / 'voll') wird ausschliesslich bei aktiviertem Pit-Limiter (B.lage === 'angefordert') gepittet!
-      if (!inBucht || !pitLaneEnabled || now < B.sperreBis || boxFirmwareVon(z) || !(B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS)) return;
+      if (!inTeil || !pitLaneEnabled || now < B.sperreBis || (z.car && mitlenkenAktiv(z.car)) || !(B.stehtSeit && now - B.stehtSeit >= PIT_BOX_STAND_MS)) return;
       boxLeeren(z, 'angefordert');
     }
     const dt = B.letzterTick !== null ? Math.max(0, Math.min(0.5, (now - B.letzterTick) / 1000)) : 0;
@@ -133921,6 +133933,22 @@
     }
     if (code !== car.tileCode) { car.tileCode = code; }
     if (car.tileCount !== b[11]) { car.tileCount = b[11]; car.tileAt = rennZeitJetzt(); }
+    // v2.1.57: Sofortiger 0-ms-Stopp fuer echte NPCs direkt im BLE-Empfang, sobald 0x0F (Boxenbucht) gemeldet wird:
+    // verhindert 45-90 ms Nachschub-Pakete (drive=0,32) bis zum naechsten ghostTick, die das Auto weiter Richtung Ausgang schieben.
+    if (!car.sim && (code === CODE_BOX_BUCHT || code === CODE_PIT) && car.ghost && car.ghost.running
+        && car.ghost.pit && car.ghost.pit.ort === 'boxengasse' && car.ghost.pit.phase === 'box_einfahrt') {
+      car.ghost.pit.boxGesehen = true;
+      car.ghost.pit.boxBayAt = rennZeitJetzt();
+      npcBoxStehen(car);
+      if (car.ghost.engine) {
+        car.ghost.engine.state.speedKmh = 0;
+        car.ghost.engine.state.virtualSpeed = 0;
+      }
+      if (typeof writeToCar === 'function') {
+        const lStop = LIGHT_HEAD | (ghostCfg.railMode ? RAIL_MODE.b14bit : trackModeBit()) | LIGHT_BRAKE;
+        writeToCar(car, 0, 0, lStop, car.modeBytes);
+      }
+    }
     // ---- DAS ABSEITS VON AUTO 2, aus SEINEN Bytes --------------------------------
     //
     // Fuer Auto 1 macht das handleDashboardBytes() in 70-race.js - und das laeuft nur fuer
@@ -136218,7 +136246,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // den Ausgang schieben.
   const PIT_BOX_ANFAHRT_TEMPO = 0.31;
   const PIT_BOX_EIN_TEMPO = 0.32;
+  const PIT_BOX_EIN_FLOOR = 0.28;        // v2.1.57: Stetiger Einfahrts-Mindestvorschub (<100 km/h) gegen PI-iTerm-Einbruch/Zwischenstopp
   const PIT_BOX_EIN_MAX_DRIVE = 0.34;
+  // PIT_BOX_EIN_HALT_MS (1050 ms) kommt aus 70-race.js (gemeinsame Schwelle fuer Firmware-Halt auf 1. Pit-Teil 0x0E).
   const PIT_BOX_BAY_ROLL = 0;
   const PIT_BOX_BAY_SETTLE_MS = 0;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
@@ -137286,10 +137316,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             return true;
           }
         } else {
-          // v2.0.51: 0x0E ist Einfahrt / normale Streckenbreite! Ein echtes Auto darf auf 0x0E NIEMALS
-          // stehen bleiben (sonst pittet es am rechten Rand der normalen Spur). Mit Vortrieb und vollem
-          // Rechtseinschlag weiter in die 0x0F-Bucht fahren; bleibt es zu lange ohne 0x0F, sauber abbrechen.
+          // v2.1.57: Auf 0x0E (1. Pit-Teil) stetig mit PIT_BOX_EIN_FLOOR..PIT_BOX_EIN_TEMPO einziehen.
+          // Haelt die Carrera-Hybrid-Firmware das Auto bereits auf 0x0E im Boxenbereich an (Zaehler steht
+          // >= PIT_BOX_EIN_HALT_MS ohne Weiterfahrt auf 0x02/0x0F und ohne Lenkdrehung), sofort in stand
+          // wechseln statt das Auto mit Dauer-Gas wieder anzuschieben und erst kurz vor dem Ausgang zu stoppen.
           if (!p.boxEinSeit) p.boxEinSeit = now;
+          if (!car.sim && (now - p.boxEinSeit) >= PIT_BOX_EIN_HALT_MS
+              && (now - (p.boxCodeSeit || p.boxEinSeit)) >= PIT_BOX_EIN_HALT_MS
+              && Math.abs(car.yaw || 0) <= 3) {
+            npcBoxStehen(car);
+            return true;
+          }
           if (!car.sim && now - p.boxEinSeit >= PIT_BOX_EIN_TIMEOUT_MS) {
             log(garageLabel(car) + ': Boxenbucht (0x0F) auf 0x0E nicht erreicht - naechster Versuch in der naechsten Runde.', 'info');
             g.pit = null;
@@ -143560,15 +143597,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const boxEinAktiv = !!(g.pit && g.pit.ort === 'boxengasse'
       && (g.pit.phase === 'anfahrt' || g.pit.phase === 'box_einfahrt'));
     if (!boxStehtHart && boxEinAktiv) {
-      const boxEinMax = (g.pit.phase === 'box_einfahrt'
-        && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT))
-        ? PIT_BOX_BAY_ROLL : PIT_BOX_EIN_MAX_DRIVE;
+      const aufBucht = g.pit.phase === 'box_einfahrt'
+        && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT);
+      const boxEinMax = aufBucht ? PIT_BOX_BAY_ROLL : PIT_BOX_EIN_MAX_DRIVE;
       const boxEinKmh = boxEinMax * cfg.topSpeedKmh;
       if (e.state.speedKmh > boxEinKmh) {
         // Realistische Boxen-Anbremsrate (~1,4 * topSpeed/s -> ~0,45 s von 100 % auf < 95 km/h),
         // damit auch MAX-NPCs vor 0x0E sauber unter 100 km/h (und ohne Dauer-Bremslicht) ankommen.
         e.state.speedKmh = Math.max(boxEinKmh, e.state.speedKmh - cfg.topSpeedKmh * 1.4 * dt);
         e.state.virtualSpeed = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+      }
+      // v2.1.57: Nach dem Herunterbremsen unter 100 km/h darf der PI-Regler (GHOST_KI_ABBAU) das Gas
+      // nicht mehr unter die Anfahrschwelle (0,06) fallen lassen -> kein kurzes Stehenbleiben + Nachrollen!
+      if (!aufBucht && armed && !offTrack && (e.state.speedKmh / cfg.topSpeedKmh) <= PIT_BOX_EIN_MAX_DRIVE + 0.03) {
+        if ((g.iTerm || 0) < PIT_BOX_EIN_FLOOR) g.iTerm = PIT_BOX_EIN_FLOOR;
+        if (drive < PIT_BOX_EIN_FLOOR) drive = PIT_BOX_EIN_FLOOR;
       }
       if (drive > boxEinMax) drive = boxEinMax;
     }
@@ -217659,7 +217702,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                  geschlossen: false, fallbackToastAt: 0,
                  hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
                  wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null, standby: null };
-  const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
+  const IM_BROWSER_LADE_MS = 2000;
+  const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '', ladeBis: 0, ladeTimer: null };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
   function imCodeGueltig(c) {
@@ -221802,6 +221846,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       else info.textContent = '';
     }
     if (!liste.length) {
+      const restLadeMs = (imBrowser.ladeBis || 0) - Date.now();
+      if (!imBrowser.fehler && (imBrowser.laeuft || restLadeMs > 0)) {
+        if (restLadeMs > 0 && !imBrowser.ladeTimer) {
+          imBrowser.ladeTimer = setTimeout(() => {
+            imBrowser.ladeTimer = null;
+            if (imBrowserOffen()) imBrowserZeichnen(imBrowser.raeume);
+          }, restLadeMs + 20);
+        }
+        tb.innerHTML = '<tr><td colspan="7" class="muted">' + imEsc(t('Lädt …')) + '</td></tr>';
+        return;
+      }
       tb.innerHTML = '<tr><td colspan="7" class="muted">' + imEsc(t('Keine offenen Räume.')) + '</td></tr>';
       return;
     }
@@ -221899,15 +221954,27 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const tp = $('tab-mp'), sub = $('sub-mp-inet');
     return !!(tp && tp.classList.contains('active') && sub && sub.classList.contains('on'));
   }
+  function imBrowserLadeFensterStarten() {
+    if (imBrowser.raeume.length) return;
+    imBrowser.ladeBis = Date.now() + IM_BROWSER_LADE_MS;
+    if (imBrowser.ladeTimer) { clearTimeout(imBrowser.ladeTimer); imBrowser.ladeTimer = null; }
+    imBrowser.ladeTimer = setTimeout(() => {
+      imBrowser.ladeTimer = null;
+      if (imBrowserOffen()) imBrowserZeichnen(imBrowser.raeume);
+    }, IM_BROWSER_LADE_MS + 20);
+  }
   function imBrowserTakt() {
     const offen = imBrowserOffen();
     if (offen && !imBrowser.timer) {
+      imBrowserLadeFensterStarten();
       imZeichnen();
+      imBrowserZeichnen(imBrowser.raeume);
       imBrowserLaden();
       imBrowser.timer = setInterval(() => { if (imBrowserOffen()) imBrowserLaden(); else imBrowserTakt(); }, IM_BROWSER_MS);
     } else if (!offen && imBrowser.timer) {
       clearInterval(imBrowser.timer);
       imBrowser.timer = null;
+      if (imBrowser.ladeTimer) { clearTimeout(imBrowser.ladeTimer); imBrowser.ladeTimer = null; }
     }
   }
 
@@ -223349,7 +223416,13 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     kn('im-drohne-zuschauen', () => imDrohneZuschauenStarten());
     kn('im-ende', () => imEndeFuerAlle());
     if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => imZeichnen());
-    kn('im-liste-neu', () => { if (imCfUrl()) imCf.wsBlockiertBis = 0; imBrowserLaden(); });
+    kn('im-liste-neu', () => {
+      if (imCfUrl()) imCf.wsBlockiertBis = 0;
+      imBrowser.fehler = '';
+      imBrowserLadeFensterStarten();
+      imBrowserZeichnen(imBrowser.raeume);
+      imBrowserLaden();
+    });
     kn('im-meister-knopf', () => { if (typeof meisterOeffnen === 'function') meisterOeffnen(); });
     kn('im-code-kopieren', () => { try { navigator.clipboard.writeText(im.code); showHudToast(t('Kopiert')); } catch (e) { /* egal */ } });
     kn('im-erkl-knopf', (e) => { e.stopPropagation(); if (typeof optInfoOeffnen === 'function') optInfoOeffnen(t('Internet Multiplayer'), imErklHtml()); });
@@ -238878,11 +238951,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     for (const nr of [2, 3]) {
       const z = u.auto(nr, 0x02, 1), B = z.box, tick = () => { boxTickVon(z); }, P = 'P' + nr + ' ';
       const fahr = (kachel, teil) => { z.car.tileCode = kachel; z.car.ghost.tileIndex = teil; z.motor.state.speedKmh = 1; z.throttle = 0.5; u.lauf(0.2, tick); }, halt = () => { z.motor.state.speedKmh = 0; z.throttle = 0; };
-      // 1. Auf der Bahn und auf der Einfahrt gibt es nichts, und es wird gesagt, wohin.
+      // 1. Auf der normalen Bahn (0x02) gibt es nichts, und es wird gesagt, wohin; auf dem 1. Pit-Teil (0x0e, v2.1.57) klappt der Halt bereits.
       tankFuellenVon(z, 30); schadenSetzenVon(z, 20); z.mischungWunsch = 'hart'; u.hud.length = 0; boxAnfordernVon(z); u.lauf(2, tick);
       if (B.lage !== 'angefordert') f.push(P + 'Service auf 0x02: ' + B.lage); if (u.gesagt(t('In die Boxengasse fahren')) !== 1) f.push(P + 'Hinweis Boxengasse ' + u.gesagt(t('In die Boxengasse fahren')) + 'x');
-      fahr(0x0e, 3); halt(); u.lauf(2, tick); if (B.lage !== 'angefordert') f.push(P + 'Service auf 0x0e: ' + B.lage); if (u.gesagt(t('In die Boxenbucht rechts fahren')) !== 1) f.push(P + 'Hinweis Bucht ' + u.gesagt(t('In die Boxenbucht rechts fahren')) + 'x');
       if (z.tank.stand !== 30) f.push(P + 'ausserhalb getankt');
+      fahr(0x0e, 3); u.lauf(0.4, tick); if (B.lage !== 'angefordert') f.push(P + 'Service beim Durchfahren auf 0x0e: ' + B.lage);
       // 2. In der Bucht alles, und zwar gleichzeitig; die Raeder sind so lange ab wie bei Auto 1, solange geht weder Gas noch Abbruch.
       fahr(0x0f, 3); halt(); const s = u.lauf(15, () => { tick(); if (B.lage === 'service' && !B.reifenFertig) { if (boxDeckelVon(z) !== 0) { f.push(P + 'Gas trotz Reifenwechsel'); return true; } if (boxAnfordernVon(z) || B.lage !== 'service') { f.push(P + 'Abbruch beim Reifenwechsel'); return true; } } return B.fertig; });
       const reif = B.reifenS, soll = Math.max(reif, 70 / PIT_FUEL_PER_SEC); if (!(B.reifenS > 3 && B.reifenS < 5)) f.push(P + 'Reifenwechsel ' + B.reifenS); if (!B.fertig || s < soll - 0.05 || s > soll + 1.2) f.push(P + 'fertig nach ' + s.toFixed(2) + ' s, erwartet ab ' + soll.toFixed(2));
@@ -239213,6 +239286,89 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (pitZiel(npc) !== 0 || pitQuer(npc) !== 0 || pitBremse(npc) !== 1) f.push('NPC im 0x0F-Stand nicht hart gestoppt: z=' + pitZiel(npc) + ' q=' + pitQuer(npc) + ' b=' + pitBremse(npc));
     pitPlatzRaeumen(npc);
     mass.push('voll(1.Pit:+1.0 ab 3 Teile, Deckel=' + einD + ', nach 0.63s=' + kmhNach.toFixed(0) + 'km/h, 0x0F sofort Lock); NPC(0x0F sofort stand/0/0)');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  }));
+
+  stAdd('v2.1.57: Mehrspieler 2s Laden, echtes Tanken auf 1. Pit-Teil (0x0E) & NPC-Einfahrt ohne Zwischenstopp', () => boxUmgebung((u) => {
+    const f = [], mass = [];
+    // 1) Spieler 1: Tanken/Service auf dem 1. Pit-Teil (0x0E) bei Stillstand (manuell mit & ohne Limiter, sowie quer/voll mit Limiter).
+    fahrhilfeModus = 'aus'; pitTrigger = 'boxengasse'; fuel = 40;
+    dashBoxZuruecksetzen(); setPitState('off');
+    // Durchfahren auf 0x0E (in Bewegung) loest KEINEN Boxenstopp aus!
+    physEngine.state.speedKmh = 1.5; throttleY = 0.5;
+    dashBoxCodePruefen(0x0e, 10); dashBoxCodePruefen(0x0e, 10);
+    u.lauf(0.4, () => { pitLaneTick(); });
+    if (pitState !== 'off') f.push('Durchfahren auf 0x0E loeste Stopp aus: ' + pitState);
+    // Anhalten auf 0x0E ohne Limiter (manuell) startet Service nach 220 ms Stillstand.
+    physEngine.state.speedKmh = 0; throttleY = 0;
+    const tAuto = u.lauf(1.0, () => { pitLaneTick(); return pitState === 'servicing'; });
+    if (pitState !== 'servicing' || !(tAuto >= 0.2 && tAuto < 0.45)) f.push('0x0E manuell ohne Limiter kein Service (' + pitState + ', ' + tAuto.toFixed(2) + 's)');
+    // Mit Pit-Limiter in 'quer': Stillstand auf 0x0E startet Service sofort; OHNE Limiter kein Stopp!
+    setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; fahrhilfeModus = 'quer';
+    dashBoxCodePruefen(0x0e, 11); dashBoxCodePruefen(0x0e, 11);
+    u.lauf(0.5, () => { pitLaneTick(); });
+    if (pitState !== 'off') f.push('quer ohne Limiter auf 0x0E startete Service');
+    setPitState('limited'); pitLaneTick();
+    if (pitState !== 'servicing') f.push('quer mit Limiter + Stillstand auf 0x0E kein Service: ' + pitState);
+    // Selbstfahrend ('voll') + Limiter: Firmware-Halt auf 0x0E (>= PIT_BOX_EIN_HALT_MS ohne Zaehlerwechsel) startet Service + Lock!
+    setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; fahrhilfeModus = 'voll';
+    physEngine.state.speedKmh = 1.0; throttleY = 0.8;
+    setPitState('limited');
+    dashBoxCodePruefen(0x0e, 12); dashBoxCodePruefen(0x0e, 12);
+    pitLaneTick();
+    if (pitState !== 'limited') f.push('voll auf 0x0E stoppte sofort statt erst bei Halt');
+    u.T += PIT_BOX_EIN_HALT_MS + 40; pitLaneTick();
+    if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll Firmware-Halt auf 0x0E kein Service+Lock: ' + pitState + '/' + pitThrottleLock);
+    setPitState('off'); dashBoxZuruecksetzen();
+    // 2) Spieler 2: Stillstand auf 0x0E (1. Pit-Teil) startet Service mit & ohne Limiter (manuell).
+    const z2 = u.auto(2, 0x0e, 3, 'aus'); tankFuellenVon(z2, 50);
+    boxAnfordernVon(z2); u.lauf(0.3, () => { boxTickVon(z2); return z2.box.lage === 'service'; });
+    if (z2.box.lage !== 'service') f.push('P2 mit Limiter auf 0x0E kein Service: ' + z2.box.lage);
+    boxEndeVon(z2, 'fertig'); z2.car = null;
+    // 3) NPC: 0-ms-Soforthalt direkt in onCarNotify auf 0x0F + Firmware-Halt auf 0x0E nach PIT_BOX_EIN_HALT_MS + Mindestvorschub >= 0,28.
+    if (!(PIT_BOX_EIN_FLOOR >= 0.25 && PIT_BOX_EIN_FLOOR <= 0.30)) f.push('PIT_BOX_EIN_FLOOR ausser Bereich: ' + PIT_BOX_EIN_FLOOR);
+    const npc = { device: { id: 'npc57a' }, role: 'ghost', alias: 'N57A', sim: false, tileCode: CODE_BOX_EIN, tileCount: 40, yaw: 0, testSenke: [],
+      ghost: { running: true, tileIndex: 3, engine: { state: { speedKmh: 1.2, virtualSpeed: 0.3 } }, pit: { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 4000, at: u.T, boxGesehen: true, boxEinSeit: u.T, boxCodeSeit: u.T, boxZaehler: 40, grund: 'sprit' } } };
+    garage.push(npc); pitPlatzBelegen(npc, 0);
+    // 3a) onCarNotify auf 0x0F schaltet sofort (0 ms) in stand + speedKmh=0!
+    const pkt = new Uint8Array(16); pkt[10] = 80; pkt[11] = 41; pkt[12] = CODE_BOX_BUCHT;
+    onCarNotify(npc, { target: { value: new DataView(pkt.buffer) } });
+    if (!npc.ghost.pit || npc.ghost.pit.phase !== 'stand' || npc.ghost.engine.state.speedKmh !== 0) {
+      f.push('NPC onCarNotify 0x0F kein 0ms-Stand: ' + (npc.ghost.pit && npc.ghost.pit.phase) + '/' + npc.ghost.engine.state.speedKmh);
+    }
+    pitPlatzRaeumen(npc);
+    // 3b) Firmware-Halt auf 0x0E (Zaehler unveraendert >= PIT_BOX_EIN_HALT_MS, yaw=0) -> direkt stand ohne Nachschieben!
+    const npcB = { device: { id: 'npc57b' }, role: 'ghost', alias: 'N57B', sim: false, tileCode: CODE_BOX_EIN, tileCount: 50, yaw: 0, testSenke: [],
+      ghost: { running: true, tileIndex: 3, pit: { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 4000, at: u.T, boxGesehen: true, boxEinSeit: u.T, boxCodeSeit: u.T, boxZaehler: 50, grund: 'sprit' } } };
+    garage.push(npcB); pitPlatzBelegen(npcB, 0);
+    u.T += 500; pitTick(npcB);
+    if (npcB.ghost.pit.phase !== 'box_einfahrt') f.push('NPC auf 0x0E zu frueh gestoppt bei 500ms');
+    u.T += PIT_BOX_EIN_HALT_MS; pitTick(npcB);
+    if (npcB.ghost.pit.phase !== 'stand') f.push('NPC Firmware-Halt auf 0x0E nicht erkannt: ' + npcB.ghost.pit.phase);
+    pitPlatzRaeumen(npcB);
+    // 4) Mehrspieler-Tab: zeigt mindestens 2 s "Lädt …" statt direkt "Keine offenen Räume.", aber echte Raeume sofort!
+    const tb = $('im-liste');
+    if (!tb) {
+      f.push('#im-liste fehlt');
+    } else {
+      const mIm = { raeume: imBrowser.raeume.slice(), fehler: imBrowser.fehler, laeuft: imBrowser.laeuft, ladeBis: imBrowser.ladeBis, ladeTimer: imBrowser.ladeTimer };
+      try {
+        imBrowser.raeume = []; imBrowser.fehler = ''; imBrowser.laeuft = false;
+        imBrowserLadeFensterStarten();
+        imBrowserZeichnen([]);
+        if (tb.textContent.indexOf(t('Lädt …')) < 0) f.push('MP-Liste zeigt waehrend 2s-Fenster nicht Laedt: "' + tb.textContent + '"');
+        imBrowserZeichnen([{ code: 'TEST99', host: 'Luuke', n: 1, max: 8, m: 'v', phase: 'lobby', alterS: 5 }]);
+        if (tb.textContent.indexOf('Luuke') < 0) f.push('MP-Liste zeigt eingegangenen Raum nicht sofort');
+        imBrowser.ladeBis = Date.now() - 10; imBrowser.laeuft = false;
+        imBrowserZeichnen([]);
+        if (tb.textContent.indexOf(t('Keine offenen Räume.')) < 0) f.push('MP-Liste zeigt nach 2s nicht Keine offenen Raeume: "' + tb.textContent + '"');
+      } finally {
+        if (imBrowser.ladeTimer) { clearTimeout(imBrowser.ladeTimer); imBrowser.ladeTimer = null; }
+        imBrowser.raeume = mIm.raeume; imBrowser.fehler = mIm.fehler; imBrowser.laeuft = mIm.laeuft; imBrowser.ladeBis = mIm.ladeBis;
+        imBrowserZeichnen(imBrowser.raeume);
+      }
+    }
+    mass.push('0x0E Spieler(manuell/quer/voll+P2)=ok; NPC(floor=' + PIT_BOX_EIN_FLOOR + ', 0ms-0x0F, 0x0E-Halt=' + PIT_BOX_EIN_HALT_MS + 'ms)=ok; MP 2s-Laden=ok');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   }));
   // ===== SELBSTTESTS: DER FAHRER IM VIRTUELLEN GEGNER (60d6-npc-fahrer.js), v2.1.24 =====

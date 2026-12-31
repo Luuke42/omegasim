@@ -6979,7 +6979,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.56</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.57</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8514,6 +8514,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Mehrspieler-Ladeanzeige (2 s) &amp; echter Boxenstopp (1. Pit-Teil f&uuml;r Spieler + NPCs ohne Doppel-Halt): Beim &Ouml;ffnen des Mehrspieler-Tabs zeigt die Raumliste jetzt zun&auml;chst mindestens 2 Sekunden lang &#8222;L&auml;dt &#8230;&#8220; (und blendet eingehende R&auml;ume sofort ein), statt direkt &#8222;Keine offenen R&auml;ume.&#8220; anzuzeigen. Beim echten Fahren k&ouml;nnen Spieler nun sowohl auf dem 1. Pit-Teil (0x0E) als auch auf dem 2. Pit-Teil (0x0F) tanken und den Boxenservice ausl&ouml;sen (Durchfahren auf 0x0E l&ouml;st weiterhin keinen Fehlstopp aus, und Mitlenken/Selbstfahren pitten weiterhin nur mit Pit-Limiter). Echte NPCs halten bei der Boxeneinfahrt jetzt stotterfrei mit konstantem Einfahrtstempo (&ge; 0,28 ohne PI-Einbruch), schalten auf 0x0F direkt im BLE-Empfang ohne Taktverzug auf Gas 0 und erkennen auch einen Firmware-Halt auf dem 1. Pit-Teil (0x0E), statt kurz zu stoppen, ein St&uuml;ck weiterzurollen und erst kurz vor dem Ausgang zu tanken.</li>
         <li>Ultra-Kartenbilder f&uuml;r Sonstige Strecken, Mehrspieler als eigener oberer Tab &amp; Challenges-Vorschaubilder f&uuml;r Nicht-CH-Strecken: Die Kategorie &#8222;Sonstige&#8220; (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab &#8222;Mehrspieler&#8220; direkt vor &#8222;Challenges&#8220;. Au&szlig;erdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverl&auml;ssig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).</li>
         <li>3. Cockpit-Seite (Touch-Steuerung f&uuml;r Spieler 1 echtes Auto) zuverl&auml;ssig sichtbar &amp; bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim &Ouml;ffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Ger&auml;te unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Ger&auml;te ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Au&szlig;erdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.</li>
         <li>Standard-Handling im virtuellen Fahren auf Hybrid-Echt umgestellt &amp; echter Carrera-Hybrid-Boxenstopp verbessert: Neue Starts im virtuellen Fahren nutzen jetzt standardm&auml;&szlig;ig Hybrid-Echt statt Simulation (echtes Fahren steht bereits ab Werk auf Sport; alle Fahrgef&uuml;hle und gespeicherten Nutzerwahlen bleiben unver&auml;ndert). Beim echten Boxenstopp im Selbstfahrend-Modus (&bdquo;Voll&ldquo;) und Mitlenken wird das tats&auml;chliche BLE-Gasbyte bei aktivem Pit-Limiter jetzt auch nach dem Gasfaktor (z. B. 1,8 in Sport) und Akku-Ausgleich hart unter 100 km/h (84 km/h) gehalten, deutlich z&uuml;giger heruntergebremst, fr&uuml;her rechts angelegt (ab 3 Teilen vor der Box) und auf 0x0F sofort gesperrt, sodass das Einbiegen bereits auf der 1. Pit-Schiene sicher klappt. Echte NPCs schalten beim Erreichen von 0x0F nun sofort auf Gas 0 und Lenkung 0 statt 260 ms nachzuschieben, sodass sie am ersten Haltepunkt sauber stehen bleiben statt vor dem Stopp noch einmal bis knapp vor den Ausgang weiterzufahren.</li>
@@ -12314,7 +12315,7 @@
           <div class="muted" id="im-liste-info" data-i18n-skip></div>
           <table class="cm-tab im-browser-tab">
             <thead><tr><th>Raum</th><th>Strecke</th><th>Spieler</th><th>Fahrt</th><th>Status</th><th>Alter</th><th></th></tr></thead>
-            <tbody id="im-liste" data-i18n-skip><tr><td colspan="7" class="muted">Keine offenen R&auml;ume.</td></tr></tbody>
+            <tbody id="im-liste" data-i18n-skip><tr><td colspan="7" class="muted">L&auml;dt &hellip;</td></tr></tbody>
           </table>
         </div>
       </div>

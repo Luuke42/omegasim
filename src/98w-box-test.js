@@ -76,11 +76,11 @@
     for (const nr of [2, 3]) {
       const z = u.auto(nr, 0x02, 1), B = z.box, tick = () => { boxTickVon(z); }, P = 'P' + nr + ' ';
       const fahr = (kachel, teil) => { z.car.tileCode = kachel; z.car.ghost.tileIndex = teil; z.motor.state.speedKmh = 1; z.throttle = 0.5; u.lauf(0.2, tick); }, halt = () => { z.motor.state.speedKmh = 0; z.throttle = 0; };
-      // 1. Auf der Bahn und auf der Einfahrt gibt es nichts, und es wird gesagt, wohin.
+      // 1. Auf der normalen Bahn (0x02) gibt es nichts, und es wird gesagt, wohin; auf dem 1. Pit-Teil (0x0e, v2.1.57) klappt der Halt bereits.
       tankFuellenVon(z, 30); schadenSetzenVon(z, 20); z.mischungWunsch = 'hart'; u.hud.length = 0; boxAnfordernVon(z); u.lauf(2, tick);
       if (B.lage !== 'angefordert') f.push(P + 'Service auf 0x02: ' + B.lage); if (u.gesagt(t('In die Boxengasse fahren')) !== 1) f.push(P + 'Hinweis Boxengasse ' + u.gesagt(t('In die Boxengasse fahren')) + 'x');
-      fahr(0x0e, 3); halt(); u.lauf(2, tick); if (B.lage !== 'angefordert') f.push(P + 'Service auf 0x0e: ' + B.lage); if (u.gesagt(t('In die Boxenbucht rechts fahren')) !== 1) f.push(P + 'Hinweis Bucht ' + u.gesagt(t('In die Boxenbucht rechts fahren')) + 'x');
       if (z.tank.stand !== 30) f.push(P + 'ausserhalb getankt');
+      fahr(0x0e, 3); u.lauf(0.4, tick); if (B.lage !== 'angefordert') f.push(P + 'Service beim Durchfahren auf 0x0e: ' + B.lage);
       // 2. In der Bucht alles, und zwar gleichzeitig; die Raeder sind so lange ab wie bei Auto 1, solange geht weder Gas noch Abbruch.
       fahr(0x0f, 3); halt(); const s = u.lauf(15, () => { tick(); if (B.lage === 'service' && !B.reifenFertig) { if (boxDeckelVon(z) !== 0) { f.push(P + 'Gas trotz Reifenwechsel'); return true; } if (boxAnfordernVon(z) || B.lage !== 'service') { f.push(P + 'Abbruch beim Reifenwechsel'); return true; } } return B.fertig; });
       const reif = B.reifenS, soll = Math.max(reif, 70 / PIT_FUEL_PER_SEC); if (!(B.reifenS > 3 && B.reifenS < 5)) f.push(P + 'Reifenwechsel ' + B.reifenS); if (!B.fertig || s < soll - 0.05 || s > soll + 1.2) f.push(P + 'fertig nach ' + s.toFixed(2) + ' s, erwartet ab ' + soll.toFixed(2));
@@ -411,5 +411,88 @@
     if (pitZiel(npc) !== 0 || pitQuer(npc) !== 0 || pitBremse(npc) !== 1) f.push('NPC im 0x0F-Stand nicht hart gestoppt: z=' + pitZiel(npc) + ' q=' + pitQuer(npc) + ' b=' + pitBremse(npc));
     pitPlatzRaeumen(npc);
     mass.push('voll(1.Pit:+1.0 ab 3 Teile, Deckel=' + einD + ', nach 0.63s=' + kmhNach.toFixed(0) + 'km/h, 0x0F sofort Lock); NPC(0x0F sofort stand/0/0)');
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  }));
+
+  stAdd('v2.1.57: Mehrspieler 2s Laden, echtes Tanken auf 1. Pit-Teil (0x0E) & NPC-Einfahrt ohne Zwischenstopp', () => boxUmgebung((u) => {
+    const f = [], mass = [];
+    // 1) Spieler 1: Tanken/Service auf dem 1. Pit-Teil (0x0E) bei Stillstand (manuell mit & ohne Limiter, sowie quer/voll mit Limiter).
+    fahrhilfeModus = 'aus'; pitTrigger = 'boxengasse'; fuel = 40;
+    dashBoxZuruecksetzen(); setPitState('off');
+    // Durchfahren auf 0x0E (in Bewegung) loest KEINEN Boxenstopp aus!
+    physEngine.state.speedKmh = 1.5; throttleY = 0.5;
+    dashBoxCodePruefen(0x0e, 10); dashBoxCodePruefen(0x0e, 10);
+    u.lauf(0.4, () => { pitLaneTick(); });
+    if (pitState !== 'off') f.push('Durchfahren auf 0x0E loeste Stopp aus: ' + pitState);
+    // Anhalten auf 0x0E ohne Limiter (manuell) startet Service nach 220 ms Stillstand.
+    physEngine.state.speedKmh = 0; throttleY = 0;
+    const tAuto = u.lauf(1.0, () => { pitLaneTick(); return pitState === 'servicing'; });
+    if (pitState !== 'servicing' || !(tAuto >= 0.2 && tAuto < 0.45)) f.push('0x0E manuell ohne Limiter kein Service (' + pitState + ', ' + tAuto.toFixed(2) + 's)');
+    // Mit Pit-Limiter in 'quer': Stillstand auf 0x0E startet Service sofort; OHNE Limiter kein Stopp!
+    setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; fahrhilfeModus = 'quer';
+    dashBoxCodePruefen(0x0e, 11); dashBoxCodePruefen(0x0e, 11);
+    u.lauf(0.5, () => { pitLaneTick(); });
+    if (pitState !== 'off') f.push('quer ohne Limiter auf 0x0E startete Service');
+    setPitState('limited'); pitLaneTick();
+    if (pitState !== 'servicing') f.push('quer mit Limiter + Stillstand auf 0x0E kein Service: ' + pitState);
+    // Selbstfahrend ('voll') + Limiter: Firmware-Halt auf 0x0E (>= PIT_BOX_EIN_HALT_MS ohne Zaehlerwechsel) startet Service + Lock!
+    setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; fahrhilfeModus = 'voll';
+    physEngine.state.speedKmh = 1.0; throttleY = 0.8;
+    setPitState('limited');
+    dashBoxCodePruefen(0x0e, 12); dashBoxCodePruefen(0x0e, 12);
+    pitLaneTick();
+    if (pitState !== 'limited') f.push('voll auf 0x0E stoppte sofort statt erst bei Halt');
+    u.T += PIT_BOX_EIN_HALT_MS + 40; pitLaneTick();
+    if (pitState !== 'servicing' || !pitThrottleLock) f.push('voll Firmware-Halt auf 0x0E kein Service+Lock: ' + pitState + '/' + pitThrottleLock);
+    setPitState('off'); dashBoxZuruecksetzen();
+    // 2) Spieler 2: Stillstand auf 0x0E (1. Pit-Teil) startet Service mit & ohne Limiter (manuell).
+    const z2 = u.auto(2, 0x0e, 3, 'aus'); tankFuellenVon(z2, 50);
+    boxAnfordernVon(z2); u.lauf(0.3, () => { boxTickVon(z2); return z2.box.lage === 'service'; });
+    if (z2.box.lage !== 'service') f.push('P2 mit Limiter auf 0x0E kein Service: ' + z2.box.lage);
+    boxEndeVon(z2, 'fertig'); z2.car = null;
+    // 3) NPC: 0-ms-Soforthalt direkt in onCarNotify auf 0x0F + Firmware-Halt auf 0x0E nach PIT_BOX_EIN_HALT_MS + Mindestvorschub >= 0,28.
+    if (!(PIT_BOX_EIN_FLOOR >= 0.25 && PIT_BOX_EIN_FLOOR <= 0.30)) f.push('PIT_BOX_EIN_FLOOR ausser Bereich: ' + PIT_BOX_EIN_FLOOR);
+    const npc = { device: { id: 'npc57a' }, role: 'ghost', alias: 'N57A', sim: false, tileCode: CODE_BOX_EIN, tileCount: 40, yaw: 0, testSenke: [],
+      ghost: { running: true, tileIndex: 3, engine: { state: { speedKmh: 1.2, virtualSpeed: 0.3 } }, pit: { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 4000, at: u.T, boxGesehen: true, boxEinSeit: u.T, boxCodeSeit: u.T, boxZaehler: 40, grund: 'sprit' } } };
+    garage.push(npc); pitPlatzBelegen(npc, 0);
+    // 3a) onCarNotify auf 0x0F schaltet sofort (0 ms) in stand + speedKmh=0!
+    const pkt = new Uint8Array(16); pkt[10] = 80; pkt[11] = 41; pkt[12] = CODE_BOX_BUCHT;
+    onCarNotify(npc, { target: { value: new DataView(pkt.buffer) } });
+    if (!npc.ghost.pit || npc.ghost.pit.phase !== 'stand' || npc.ghost.engine.state.speedKmh !== 0) {
+      f.push('NPC onCarNotify 0x0F kein 0ms-Stand: ' + (npc.ghost.pit && npc.ghost.pit.phase) + '/' + npc.ghost.engine.state.speedKmh);
+    }
+    pitPlatzRaeumen(npc);
+    // 3b) Firmware-Halt auf 0x0E (Zaehler unveraendert >= PIT_BOX_EIN_HALT_MS, yaw=0) -> direkt stand ohne Nachschieben!
+    const npcB = { device: { id: 'npc57b' }, role: 'ghost', alias: 'N57B', sim: false, tileCode: CODE_BOX_EIN, tileCount: 50, yaw: 0, testSenke: [],
+      ghost: { running: true, tileIndex: 3, pit: { phase: 'box_einfahrt', ort: 'boxengasse', platz: 0, laenge: 4000, at: u.T, boxGesehen: true, boxEinSeit: u.T, boxCodeSeit: u.T, boxZaehler: 50, grund: 'sprit' } } };
+    garage.push(npcB); pitPlatzBelegen(npcB, 0);
+    u.T += 500; pitTick(npcB);
+    if (npcB.ghost.pit.phase !== 'box_einfahrt') f.push('NPC auf 0x0E zu frueh gestoppt bei 500ms');
+    u.T += PIT_BOX_EIN_HALT_MS; pitTick(npcB);
+    if (npcB.ghost.pit.phase !== 'stand') f.push('NPC Firmware-Halt auf 0x0E nicht erkannt: ' + npcB.ghost.pit.phase);
+    pitPlatzRaeumen(npcB);
+    // 4) Mehrspieler-Tab: zeigt mindestens 2 s "Lädt …" statt direkt "Keine offenen Räume.", aber echte Raeume sofort!
+    const tb = $('im-liste');
+    if (!tb) {
+      f.push('#im-liste fehlt');
+    } else {
+      const mIm = { raeume: imBrowser.raeume.slice(), fehler: imBrowser.fehler, laeuft: imBrowser.laeuft, ladeBis: imBrowser.ladeBis, ladeTimer: imBrowser.ladeTimer };
+      try {
+        imBrowser.raeume = []; imBrowser.fehler = ''; imBrowser.laeuft = false;
+        imBrowserLadeFensterStarten();
+        imBrowserZeichnen([]);
+        if (tb.textContent.indexOf(t('Lädt …')) < 0) f.push('MP-Liste zeigt waehrend 2s-Fenster nicht Laedt: "' + tb.textContent + '"');
+        imBrowserZeichnen([{ code: 'TEST99', host: 'Luuke', n: 1, max: 8, m: 'v', phase: 'lobby', alterS: 5 }]);
+        if (tb.textContent.indexOf('Luuke') < 0) f.push('MP-Liste zeigt eingegangenen Raum nicht sofort');
+        imBrowser.ladeBis = Date.now() - 10; imBrowser.laeuft = false;
+        imBrowserZeichnen([]);
+        if (tb.textContent.indexOf(t('Keine offenen Räume.')) < 0) f.push('MP-Liste zeigt nach 2s nicht Keine offenen Raeume: "' + tb.textContent + '"');
+      } finally {
+        if (imBrowser.ladeTimer) { clearTimeout(imBrowser.ladeTimer); imBrowser.ladeTimer = null; }
+        imBrowser.raeume = mIm.raeume; imBrowser.fehler = mIm.fehler; imBrowser.laeuft = mIm.laeuft; imBrowser.ladeBis = mIm.ladeBis;
+        imBrowserZeichnen(imBrowser.raeume);
+      }
+    }
+    mass.push('0x0E Spieler(manuell/quer/voll+P2)=ok; NPC(floor=' + PIT_BOX_EIN_FLOOR + ', 0ms-0x0F, 0x0E-Halt=' + PIT_BOX_EIN_HALT_MS + 'ms)=ok; MP 2s-Laden=ok');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   }));

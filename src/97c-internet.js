@@ -187,7 +187,8 @@
                  geschlossen: false, fallbackToastAt: 0,
                  hatteOpen: false, initTimer: null, initFallback: null, lastCloseCode: 0,
                  wsBlockiertBis: 0, wsOkBis: 0, wsProbeLaeuft: null, standby: null };
-  const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '' };
+  const IM_BROWSER_LADE_MS = 2000;
+  const imBrowser = { timer: null, laeuft: false, raeume: [], zuletzt: 0, fehler: '', ladeBis: 0, ladeTimer: null };
 
   // ---- Reine Helfer (Selbsttests) ----------------------------------------------------------------------------------
   function imCodeGueltig(c) {
@@ -4330,6 +4331,17 @@
       else info.textContent = '';
     }
     if (!liste.length) {
+      const restLadeMs = (imBrowser.ladeBis || 0) - Date.now();
+      if (!imBrowser.fehler && (imBrowser.laeuft || restLadeMs > 0)) {
+        if (restLadeMs > 0 && !imBrowser.ladeTimer) {
+          imBrowser.ladeTimer = setTimeout(() => {
+            imBrowser.ladeTimer = null;
+            if (imBrowserOffen()) imBrowserZeichnen(imBrowser.raeume);
+          }, restLadeMs + 20);
+        }
+        tb.innerHTML = '<tr><td colspan="7" class="muted">' + imEsc(t('Lädt …')) + '</td></tr>';
+        return;
+      }
       tb.innerHTML = '<tr><td colspan="7" class="muted">' + imEsc(t('Keine offenen Räume.')) + '</td></tr>';
       return;
     }
@@ -4427,15 +4439,27 @@
     const tp = $('tab-mp'), sub = $('sub-mp-inet');
     return !!(tp && tp.classList.contains('active') && sub && sub.classList.contains('on'));
   }
+  function imBrowserLadeFensterStarten() {
+    if (imBrowser.raeume.length) return;
+    imBrowser.ladeBis = Date.now() + IM_BROWSER_LADE_MS;
+    if (imBrowser.ladeTimer) { clearTimeout(imBrowser.ladeTimer); imBrowser.ladeTimer = null; }
+    imBrowser.ladeTimer = setTimeout(() => {
+      imBrowser.ladeTimer = null;
+      if (imBrowserOffen()) imBrowserZeichnen(imBrowser.raeume);
+    }, IM_BROWSER_LADE_MS + 20);
+  }
   function imBrowserTakt() {
     const offen = imBrowserOffen();
     if (offen && !imBrowser.timer) {
+      imBrowserLadeFensterStarten();
       imZeichnen();
+      imBrowserZeichnen(imBrowser.raeume);
       imBrowserLaden();
       imBrowser.timer = setInterval(() => { if (imBrowserOffen()) imBrowserLaden(); else imBrowserTakt(); }, IM_BROWSER_MS);
     } else if (!offen && imBrowser.timer) {
       clearInterval(imBrowser.timer);
       imBrowser.timer = null;
+      if (imBrowser.ladeTimer) { clearTimeout(imBrowser.ladeTimer); imBrowser.ladeTimer = null; }
     }
   }
 
@@ -5877,7 +5901,13 @@
     kn('im-drohne-zuschauen', () => imDrohneZuschauenStarten());
     kn('im-ende', () => imEndeFuerAlle());
     if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => imZeichnen());
-    kn('im-liste-neu', () => { if (imCfUrl()) imCf.wsBlockiertBis = 0; imBrowserLaden(); });
+    kn('im-liste-neu', () => {
+      if (imCfUrl()) imCf.wsBlockiertBis = 0;
+      imBrowser.fehler = '';
+      imBrowserLadeFensterStarten();
+      imBrowserZeichnen(imBrowser.raeume);
+      imBrowserLaden();
+    });
     kn('im-meister-knopf', () => { if (typeof meisterOeffnen === 'function') meisterOeffnen(); });
     kn('im-code-kopieren', () => { try { navigator.clipboard.writeText(im.code); showHudToast(t('Kopiert')); } catch (e) { /* egal */ } });
     kn('im-erkl-knopf', (e) => { e.stopPropagation(); if (typeof optInfoOeffnen === 'function') optInfoOeffnen(t('Internet Multiplayer'), imErklHtml()); });

@@ -3332,6 +3332,22 @@
     }
     if (code !== car.tileCode) { car.tileCode = code; }
     if (car.tileCount !== b[11]) { car.tileCount = b[11]; car.tileAt = rennZeitJetzt(); }
+    // v2.1.57: Sofortiger 0-ms-Stopp fuer echte NPCs direkt im BLE-Empfang, sobald 0x0F (Boxenbucht) gemeldet wird:
+    // verhindert 45-90 ms Nachschub-Pakete (drive=0,32) bis zum naechsten ghostTick, die das Auto weiter Richtung Ausgang schieben.
+    if (!car.sim && (code === CODE_BOX_BUCHT || code === CODE_PIT) && car.ghost && car.ghost.running
+        && car.ghost.pit && car.ghost.pit.ort === 'boxengasse' && car.ghost.pit.phase === 'box_einfahrt') {
+      car.ghost.pit.boxGesehen = true;
+      car.ghost.pit.boxBayAt = rennZeitJetzt();
+      npcBoxStehen(car);
+      if (car.ghost.engine) {
+        car.ghost.engine.state.speedKmh = 0;
+        car.ghost.engine.state.virtualSpeed = 0;
+      }
+      if (typeof writeToCar === 'function') {
+        const lStop = LIGHT_HEAD | (ghostCfg.railMode ? RAIL_MODE.b14bit : trackModeBit()) | LIGHT_BRAKE;
+        writeToCar(car, 0, 0, lStop, car.modeBytes);
+      }
+    }
     // ---- DAS ABSEITS VON AUTO 2, aus SEINEN Bytes --------------------------------
     //
     // Fuer Auto 1 macht das handleDashboardBytes() in 70-race.js - und das laeuft nur fuer
@@ -5629,7 +5645,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // den Ausgang schieben.
   const PIT_BOX_ANFAHRT_TEMPO = 0.31;
   const PIT_BOX_EIN_TEMPO = 0.32;
+  const PIT_BOX_EIN_FLOOR = 0.28;        // v2.1.57: Stetiger Einfahrts-Mindestvorschub (<100 km/h) gegen PI-iTerm-Einbruch/Zwischenstopp
   const PIT_BOX_EIN_MAX_DRIVE = 0.34;
+  // PIT_BOX_EIN_HALT_MS (1050 ms) kommt aus 70-race.js (gemeinsame Schwelle fuer Firmware-Halt auf 1. Pit-Teil 0x0E).
   const PIT_BOX_BAY_ROLL = 0;
   const PIT_BOX_BAY_SETTLE_MS = 0;
   const PIT_BOX_EIN_TIMEOUT_MS = 4500;
@@ -6697,10 +6715,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
             return true;
           }
         } else {
-          // v2.0.51: 0x0E ist Einfahrt / normale Streckenbreite! Ein echtes Auto darf auf 0x0E NIEMALS
-          // stehen bleiben (sonst pittet es am rechten Rand der normalen Spur). Mit Vortrieb und vollem
-          // Rechtseinschlag weiter in die 0x0F-Bucht fahren; bleibt es zu lange ohne 0x0F, sauber abbrechen.
+          // v2.1.57: Auf 0x0E (1. Pit-Teil) stetig mit PIT_BOX_EIN_FLOOR..PIT_BOX_EIN_TEMPO einziehen.
+          // Haelt die Carrera-Hybrid-Firmware das Auto bereits auf 0x0E im Boxenbereich an (Zaehler steht
+          // >= PIT_BOX_EIN_HALT_MS ohne Weiterfahrt auf 0x02/0x0F und ohne Lenkdrehung), sofort in stand
+          // wechseln statt das Auto mit Dauer-Gas wieder anzuschieben und erst kurz vor dem Ausgang zu stoppen.
           if (!p.boxEinSeit) p.boxEinSeit = now;
+          if (!car.sim && (now - p.boxEinSeit) >= PIT_BOX_EIN_HALT_MS
+              && (now - (p.boxCodeSeit || p.boxEinSeit)) >= PIT_BOX_EIN_HALT_MS
+              && Math.abs(car.yaw || 0) <= 3) {
+            npcBoxStehen(car);
+            return true;
+          }
           if (!car.sim && now - p.boxEinSeit >= PIT_BOX_EIN_TIMEOUT_MS) {
             log(garageLabel(car) + ': Boxenbucht (0x0F) auf 0x0E nicht erreicht - naechster Versuch in der naechsten Runde.', 'info');
             g.pit = null;
@@ -12971,15 +12996,21 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const boxEinAktiv = !!(g.pit && g.pit.ort === 'boxengasse'
       && (g.pit.phase === 'anfahrt' || g.pit.phase === 'box_einfahrt'));
     if (!boxStehtHart && boxEinAktiv) {
-      const boxEinMax = (g.pit.phase === 'box_einfahrt'
-        && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT))
-        ? PIT_BOX_BAY_ROLL : PIT_BOX_EIN_MAX_DRIVE;
+      const aufBucht = g.pit.phase === 'box_einfahrt'
+        && (car.tileCode === CODE_BOX_BUCHT || car.tileCode === CODE_PIT);
+      const boxEinMax = aufBucht ? PIT_BOX_BAY_ROLL : PIT_BOX_EIN_MAX_DRIVE;
       const boxEinKmh = boxEinMax * cfg.topSpeedKmh;
       if (e.state.speedKmh > boxEinKmh) {
         // Realistische Boxen-Anbremsrate (~1,4 * topSpeed/s -> ~0,45 s von 100 % auf < 95 km/h),
         // damit auch MAX-NPCs vor 0x0E sauber unter 100 km/h (und ohne Dauer-Bremslicht) ankommen.
         e.state.speedKmh = Math.max(boxEinKmh, e.state.speedKmh - cfg.topSpeedKmh * 1.4 * dt);
         e.state.virtualSpeed = Math.abs(e.state.speedKmh) / cfg.topSpeedKmh;
+      }
+      // v2.1.57: Nach dem Herunterbremsen unter 100 km/h darf der PI-Regler (GHOST_KI_ABBAU) das Gas
+      // nicht mehr unter die Anfahrschwelle (0,06) fallen lassen -> kein kurzes Stehenbleiben + Nachrollen!
+      if (!aufBucht && armed && !offTrack && (e.state.speedKmh / cfg.topSpeedKmh) <= PIT_BOX_EIN_MAX_DRIVE + 0.03) {
+        if ((g.iTerm || 0) < PIT_BOX_EIN_FLOOR) g.iTerm = PIT_BOX_EIN_FLOOR;
+        if (drive < PIT_BOX_EIN_FLOOR) drive = PIT_BOX_EIN_FLOOR;
       }
       if (drive > boxEinMax) drive = boxEinMax;
     }

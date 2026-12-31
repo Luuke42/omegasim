@@ -14189,6 +14189,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (padConnected) {
         releaseInput(SRC.PAD);
         prevLightFlash = false;
+        if (typeof VF !== 'undefined' && VF) VF.motoPad = null;
       }
       padConnected = false;
       padDiagSetzen('kein Pad fuer Spieler 1', null);
@@ -14237,17 +14238,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       releaseInput(SRC.PAD); padDiagSetzen('Tastenzuweisung wartet (Optionen > Controller)', pad);
       tryCaptureBinding(pad);
     } else {
+      const imVf = typeof vfAktiv === 'function' && vfAktiv();
+      const mxPadAktiv = !!(imVf && !(typeof VF !== 'undefined' && VF && VF.zuschauer)
+        && !(typeof konsoleMenue === 'function' && konsoleMenue())
+        && typeof vfIstMxBike === 'function' && vfIstMxBike());
       let throttleRaw = applyDeadzone(Math.max(0, readBindingValue(pad, bindings.throttle)), TRIGGER_DEADZONE);
       let brakeRaw = applyDeadzone(Math.max(0, readBindingValue(pad, bindings.brake)), TRIGGER_DEADZONE);
+      let mxL1Br = 0, mxR1Br = 0;
+      if (mxPadAktiv) {
+        const bL1 = readBindingValue(pad, bindings.tyreSelect);
+        const bR1 = readBindingValue(pad, bindings.fuelSelect);
+        const stdL1 = (pad.mapping === 'standard' && pad.buttons && pad.buttons[4]) ? (pad.buttons[4].value || (pad.buttons[4].pressed ? 1 : 0)) : 0;
+        const stdR1 = (pad.mapping === 'standard' && pad.buttons && pad.buttons[5]) ? (pad.buttons[5].value || (pad.buttons[5].pressed ? 1 : 0)) : 0;
+        mxL1Br = applyDeadzone(Math.max(0, Math.min(1, Math.max(bL1, stdL1))), TRIGGER_DEADZONE);
+        mxR1Br = applyDeadzone(Math.max(0, Math.min(1, Math.max(bR1, stdR1))), TRIGGER_DEADZONE);
+      }
       const steerRaw = applyDeadzone(readBindingValue(pad, bindings.steering));
-      [throttleRaw, brakeRaw] = rennPauseFilterGas(1, throttleRaw, brakeRaw);
-      padDiagSetzen('keiner - Pad faehrt', pad, throttleRaw, brakeRaw, steerRaw);
+      let brakePadEff = mxPadAktiv
+        ? Math.max(brakeRaw, mxL1Br * 0.52, mxR1Br * 0.72, (mxL1Br > 0.2 && mxR1Br > 0.2) ? Math.max(mxL1Br, mxR1Br) : 0)
+        : brakeRaw;
+      [throttleRaw, brakePadEff] = rennPauseFilterGas(1, throttleRaw, brakePadEff);
+      if (typeof VF !== 'undefined' && VF) {
+        VF.motoPad = mxPadAktiv ? { rear: brakePadEff > 0 ? mxL1Br : 0, front: brakePadEff > 0 ? mxR1Br : 0, l2: brakeRaw, t: performance.now() } : null;
+      }
+      padDiagSetzen('keiner - Pad faehrt', pad, throttleRaw, brakePadEff, steerRaw);
 
       // v0.9.26 (Plan Schritt 2): die Live-Texte nur bei ANDERUNG schreiben - dieser Weg
       // laeuft jeden Frame und zusaetzlich im Sendetakt, und jedes textContent= ist Arbeit
       // fuer die WebView, auch wenn derselbe Wert drinsteht.
       padText('pad-live-throttle', throttleRaw.toFixed(2));
-      padText('pad-live-brake', brakeRaw.toFixed(2));
+      padText('pad-live-brake', brakePadEff.toFixed(2));
       padText('pad-live-steer', steerRaw.toFixed(2));
       // Damit sich nicht wieder raten laesst, ob das Kreuz erkannt wird: hier steht, was
       // ankommt und woher - als Knopf oder als Achse.
@@ -14272,9 +14292,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       applySteerInput(SRC.PAD, steerRaw);
       // Rueckwaertsgang per Gas+Bremse (50-drive.js): im von dort eingelegten Rueckwaertsgang gilt statt "Gas minus
       // Bremse" (das waere bei beiden Pedalen 0) der Rueckgabewert.
-      const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakeRaw) : null;
-      applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakeRaw,
-        gbUeber !== null ? undefined : throttleRaw, gbUeber !== null ? undefined : brakeRaw);
+      const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakePadEff) : null;
+      applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakePadEff,
+        gbUeber !== null ? undefined : throttleRaw, gbUeber !== null ? undefined : brakePadEff);
 
       // Headlight flash, edge-triggered: one press = one three-blink burst, the way GT3
       // drivers signal a pass. The handbrake that used to sit on this button is gone, and
@@ -14283,7 +14303,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.1.11 schaltete R3 (die Lichthupen-Belegung) in der virtuellen Fahrt die Kamera weiter. Seit PR 4
       // von gnen54 ist R3 auch dort die Lichthupe (das virtuelle Auto blinkt mit, vfLichtMitHupe); die
       // Kamera hat eine eigene Taste (bindings.vfkamera, unten), dazu Knopf und Taste C.
-      const imVf = typeof vfAktiv === 'function' && vfAktiv();
       if (flashNow && !prevLightFlash) triggerHeadlightFlash();
       // v1.7.68 BESTELLT: "R3 Stick auf Gamepad sollte Kamera wieder zentrieren (und gleichzeitig weiterhin Lichthupe
       // machen)". In der virtuellen Fahrt setzt R3 (bzw. die Lichthupen-Belegung) eine gedrehte Kamera zurueck; die
@@ -14377,19 +14396,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (trackViewNow && !prevTrackView) toggleTrackView();
       prevTrackView = trackViewNow;
 
-      // LB/RB: Reifenwahl und Tankvorwahl, dieselben Funktionen, die vorher am
-      // Steuerkreuz hoch/runter hingen (siehe die Begruendung bei den Bindings oben).
-      // BESTELLT (ACC-Menue): "schultertasten zum tab wechseln" - in den Menues wechseln
-      // L1/R1 die Reiter der innersten Ebene, im Cockpit bleiben sie Reifen- und Tankvorwahl.
+      // LB/RB: Reifenwahl und Tankvorwahl; auf MX-Bikes (v2.1.53) sind L1/R1 Hinterrad- und Vorderradbremse
+      // wie in MX vs. ATV Legends (Menues und Streckeneditor bleiben unveraendert).
       const tyreNow = readBindingValue(pad, bindings.tyreSelect) > BUTTON_CAPTURE_THRESHOLD;
-      if (tyreNow && !prevTyreSelect) { if (trackEditorPad('prev')) { /* Editor */ } else if (konsoleMenue()) konsoleReiterSchritt(-1); else pitMischungWeiter(); }
+      if (tyreNow && !prevTyreSelect) { if (trackEditorPad('prev')) { /* Editor */ } else if (konsoleMenue()) konsoleReiterSchritt(-1); else if (!mxPadAktiv) pitMischungWeiter(); }
       prevTyreSelect = tyreNow;
 
       const fuelNow = readBindingValue(pad, bindings.fuelSelect) > BUTTON_CAPTURE_THRESHOLD;
       if (fuelNow && !prevFuelSelect) {
         if (trackEditorPad('next')) { /* Editor */ }
         else if (konsoleMenue()) konsoleReiterSchritt(1);
-        else pitVorwahlSchalten('refuel');
+        else if (!mxPadAktiv) pitVorwahlSchalten('refuel');
       }
       prevFuelSelect = fuelNow;
 

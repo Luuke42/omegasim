@@ -5309,6 +5309,29 @@
     if (carreraBoxengasseEingebaut()) return 'boxengasse';
     return pitTrigger;
   }
+  // v2.1.53: Optional (ab Werk aus!): Aktiver Pit-Limiter schaltet echte Autos auf der Bahn von
+  // Fahrhilfe 'aus' voruebergehend in 'quer' ("Auto lenkt, ich bestimme Querlage"), damit die
+  // Carrera Hybrid Boxengasse und das Querlagen-Verhalten gezielt getestet werden koennen.
+  let pitLimiterQuer = false;
+  function pitLimiterQuerAktivFuer(car) {
+    if (!pitLimiterQuer) return false;
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return false; } catch (e) { /* VF noch nicht da */ }
+    if (typeof trackMode !== 'string' || trackMode !== 'on') return false;
+    const c = car || (typeof playerCar !== 'undefined' ? playerCar : null);
+    if (!c || (typeof playerCar !== 'undefined' && c === playerCar)) {
+      return pitState === 'limited' || pitState === 'servicing'
+        || (dashInBox && dashBoxStoppErledigt && pitBoxExitBis > 0);
+    }
+    if (typeof zusatzPlaetze === 'function') {
+      const z = zusatzPlaetze().find((x) => x && x.car === c);
+      if (z && z.box) {
+        const B = z.box;
+        return B.lage === 'angefordert' || B.lage === 'service'
+          || (B.drin && B.erledigt && B.exitAb > 0);
+      }
+    }
+    return false;
+  }
   // Mitlenken-Modus (Fahrhilfe 'quer' = Querlage oder 'voll' = Auto lenkt selbst):
   // Firmware drosselt in der Carrera Hybrid Boxengasse (0x0e/0x0f), haelt an und faehrt weiter.
   function mitlenkenAktiv(car) {
@@ -6219,6 +6242,11 @@
     const modusLesen = () => { pitModus = $('pit-modus').value === 'standard' ? 'standard' : 'minigame'; };
     $('pit-modus').addEventListener('change', modusLesen);
     modusLesen();
+  }
+  if ($('pit-limiter-quer')) {
+    const plqLesen = () => { pitLimiterQuer = !!$('pit-limiter-quer').checked; };
+    $('pit-limiter-quer').addEventListener('change', plqLesen);
+    plqLesen();
   }
 
   $('pit-enable').addEventListener('change', (e) => {

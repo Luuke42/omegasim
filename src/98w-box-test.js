@@ -4,7 +4,7 @@
   function boxUmgebung(fn) {
     const P = zusatzPlaetze(), e = physEngine, tiefe = (x) => JSON.parse(JSON.stringify(x));
     const m = { zeit: rennZeitJetzt, pause: rennPauseAktiv, hud: showHudToast, sound: soundEnabled, garage: garage.slice(), tiles: currentTrackTiles, tm: trackMode, vf: VF.aktiv, vp2: VF.p2, boxN: VF.boxN, trig: pitTrigger, an: pitLaneEnabled, modus: pitModus,
-      fh: fahrhilfeModus, zwei: zweiSpieler, auto: playerCar, kmh: e.state.speedKmh, thr: throttleY, sx: steerX, fuel, dmg: damage, ty: tyres, mw: mischungWunsch, vor: pitVorwahl, rearm: pitRearmBlockedUntil, tick: pitLastTick, phys: physicsEnabled, crash: crashDetectionEnabled,
+      fh: fahrhilfeModus, plq: pitLimiterQuer, zwei: zweiSpieler, auto: playerCar, kmh: e.state.speedKmh, thr: throttleY, sx: steerX, fuel, dmg: damage, ty: tyres, mw: mischungWunsch, vor: pitVorwahl, rearm: pitRearmBlockedUntil, tick: pitLastTick, phys: physicsEnabled, crash: crashDetectionEnabled,
       drain: fuelDrainPerSec, eff: e.config.tyreEffect, rs: raceState, flag: flagState, form: raceFormationLap, box: ghostCfg.pitBoxengasse, pAn: ghostCfg.pitAn, wetter: weather,
       z: P.map((z) => ({ car: z.car, thr: z.throttle, st: z.steer, box: tiefe(z.box), tank: z.tank.stand, ziel: z.tankZiel, rf: z.reifen, mw: z.mischungWunsch, dmg: z.schaden.wert, kmh: z.motor.state.speedKmh, eff: z.motor.config.tyreEffect, lt: z.lastTime })) };
     const u = { T: 5000000, hud: [], gesagt: (x) => u.hud.filter((h) => h.indexOf(x) >= 0).length };
@@ -14,7 +14,7 @@
       rennZeitJetzt = () => u.T; rennPauseAktiv = () => false; showHudToast = (x) => { u.hud.push(String(x)); }; soundEnabled = false;
       setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; pitLastTick = null; pitPlaetze.fill(null);
       const tiles = codeToTrack('SGR2G2R2').tiles.map((x) => Object.assign({}, x)); tiles.splice(3, 0, { type: TILE_TYPE.PIT });
-      currentTrackTiles = tiles; trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard'; fahrhilfeModus = 'aus'; zweiSpieler = false; raceState = 'idle'; flagState = 'green'; raceFormationLap = false;
+      currentTrackTiles = tiles; trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard'; fahrhilfeModus = 'aus'; pitLimiterQuer = false; zweiSpieler = false; raceState = 'idle'; flagState = 'green'; raceFormationLap = false;
       physicsEnabled = true; crashDetectionEnabled = true; fuelDrainPerSec = 1; e.config.tyreEffect = 1; damage = 0; fuel = 100; weather = 'dry'; tyres = 'mittel'; mischungWunsch = null; pitVorwahl = { refuel: null, tyres: null, repair: null };
       e.state.speedKmh = 0; throttleY = 0; steerX = 0; ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true; garage.length = 0;
       playerCar = { role: 'player', alias: 'Eins', device: { id: 'box-1' }, ghost: { tileIndex: 0 } }; garage.push(playerCar);
@@ -26,7 +26,7 @@
       for (const z of P) { boxLeeren(z, 'aus'); stopPitLoopsFuer(z.nr); }
       setPitState('off'); dashBoxZuruecksetzen(); pitPlaetze.fill(null); garage.length = 0; m.garage.forEach((c) => garage.push(c));
       rennZeitJetzt = m.zeit; rennPauseAktiv = m.pause; showHudToast = m.hud; soundEnabled = m.sound; currentTrackTiles = m.tiles; trackMode = m.tm; VF.aktiv = m.vf; VF.p2 = m.vp2; VF.boxN = m.boxN; pitTrigger = m.trig; pitLaneEnabled = m.an; pitModus = m.modus;
-      fahrhilfeModus = m.fh; zweiSpieler = m.zwei; playerCar = m.auto; e.state.speedKmh = m.kmh; throttleY = m.thr; steerX = m.sx; fuel = m.fuel; damage = m.dmg; tyres = m.ty; mischungWunsch = m.mw; pitVorwahl = m.vor; pitRearmBlockedUntil = m.rearm; pitLastTick = m.tick; physicsEnabled = m.phys; crashDetectionEnabled = m.crash;
+      fahrhilfeModus = m.fh; pitLimiterQuer = m.plq; zweiSpieler = m.zwei; playerCar = m.auto; e.state.speedKmh = m.kmh; throttleY = m.thr; steerX = m.sx; fuel = m.fuel; damage = m.dmg; tyres = m.ty; mischungWunsch = m.mw; pitVorwahl = m.vor; pitRearmBlockedUntil = m.rearm; pitLastTick = m.tick; physicsEnabled = m.phys; crashDetectionEnabled = m.crash;
       fuelDrainPerSec = m.drain; e.config.tyreEffect = m.eff; raceState = m.rs; flagState = m.flag; raceFormationLap = m.form; ghostCfg.pitBoxengasse = m.box; ghostCfg.pitAn = m.pAn; weather = m.wetter;
       P.forEach((z, i) => { const a = m.z[i]; z.car = a.car; z.throttle = a.thr; z.steer = a.st; Object.assign(z.box, a.box); z.tank.stand = a.tank; z.tankZiel = a.ziel; z.reifen = a.rf; z.mischungWunsch = a.mw; schadenSetzenVon(z, a.dmg); z.motor.state.speedKmh = a.kmh; z.motor.config.tyreEffect = a.eff; z.lastTime = a.lt; });
       applySurface(); applySpeedLimit(); refreshPitThrottleLock(); updatePitUI();
@@ -304,4 +304,69 @@
     if (vfRennenFrisch.toString().indexOf('vfSplitFrisch') < 0 || vfSplitStarten.toString().indexOf('vfSplitFrisch') < 0) f.push('vfSplitFrisch wird nicht gerufen');
     VF.p2 = null; if (boxAnfordernVon(z)) f.push('ohne Auto und ohne geteilten Bildschirm angenommen');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'in der Bucht ' + s.toFixed(1) + ' s, ohne Bucht ueberall' };
+  }));
+
+  stAdd('Boxenstopp v2.1.53: Pit-Limiter wechselt echte Autos optional in Querlage-Modus (ab Werk aus)', () => boxUmgebung((u) => {
+    const f = [], mass = [], el = $('pit-limiter-quer'), altChk = el ? el.checked : null;
+    try {
+      if (!el) f.push('#pit-limiter-quer fehlt');
+      else if (el.defaultChecked) f.push('#pit-limiter-quer ab Werk angehakt');
+      // 1. Ab Werk (aus): Pit-Limiter laesst Fahrhilfe auf 'aus' und modeBytes null.
+      playerCar.ghost = { nurOrt: true, tileIndex: 2, lastCount: 10, tileStart: u.T, tileRing: [], tilesTotal: 0, laps: 0, ortStimmen: null, kurveMix: 0 };
+      playerCar.tileCount = 10; playerCar.tileCode = 0x04; playerCar.modeBytes = null;
+      pitLimiterQuer = false; fahrhilfeModus = 'aus'; setPitState('limited'); spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'aus' || driverAssistAktiv(playerCar) || playerCar.modeBytes) {
+        f.push('Option aus aendert Fahrhilfe: ' + fahrhilfeModusVon(playerCar));
+      }
+      setPitState('off');
+      // 2. Option an: im freien Fahren weiter 'aus'; mit Pit-Limiter sofort 'quer' + Spurhalte-Bytes + Querlage-Stick!
+      pitLimiterQuer = true; spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'aus' || playerCar.modeBytes) f.push('ohne Limiter schon quer');
+      setPitState('limited'); spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'quer' || !driverAssistAktiv(playerCar) || fahrhilfeVollGilt(playerCar)) {
+        f.push('mit Limiter nicht quer: fh=' + fahrhilfeModusVon(playerCar) + ' voll=' + fahrhilfeVollGilt(playerCar));
+      }
+      if (!playerCar.modeBytes || playerCar.modeBytes[10] !== AUTO_MODE.b10 || playerCar.modeBytes[15] !== AUTO_MODE.b15 || !playerCar.modeBytes[16]) {
+        f.push('modeBytes fehlen bei Limiter+Quer: ' + JSON.stringify(playerCar.modeBytes));
+      }
+      // Auf 0x0E hilft pitBoxMitlenkLenk bei Rechtslenken in die Bucht (+1.0), und LibreCorsa nutzt Querlage statt Radwinkel.
+      dashBoxCodePruefen(0x0e, 11); dashBoxCodePruefen(0x0e, 11); steerX = 0.4;
+      if (pitBoxMitlenkLenk(0.4) !== 1) f.push('0x0E Rechtslenken in quer=' + pitBoxMitlenkLenk(0.4));
+      const mGran = physEngine.config.granArt, mSpeed = physEngine.state.speedKmh, mExpo = physEngine.config.steerExpo;
+      physEngine.config.granArt = 'librecorsa'; physEngine.config.steerExpo = 1.0; physEngine.state.speedKmh = 1.8;
+      const lcOut = lcEchtSchritt(physEngine, { throttle: 0.25, brake: 0, steering: 0.65, headlights: false }, 0.045);
+      physEngine.config.granArt = mGran; physEngine.config.steerExpo = mExpo; physEngine.state.speedKmh = mSpeed;
+      if (!(lcOut && Math.abs(lcOut.servoAngle - 0.65) < 0.08)) f.push('LibreCorsa nicht in Querlage: ' + (lcOut && lcOut.servoAngle));
+      // Abschalten stellt sofort 'aus' und modeBytes = null wieder her (auch nach Abbruch in 0x0E).
+      requestPitStop(); spielerOrtTick(playerCar);
+      if (pitState !== 'off' || fahrhilfeModusVon(playerCar) !== 'aus' || playerCar.modeBytes !== null) {
+        f.push('nach Abschalten nicht wieder aus: pit=' + pitState + ' fh=' + fahrhilfeModusVon(playerCar) + ' mb=' + JSON.stringify(playerCar.modeBytes));
+      }
+      // 3. Vollstaendiger Boxenstopp auf 0x0F: bleibt in servicing und beim Herausfahren aus der Bucht 'quer', danach sofort 'aus'.
+      dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; fuel = 60; pitVorwahl = { refuel: 100, tyres: false, repair: false };
+      setPitState('limited'); dashBoxCodePruefen(0x0f, 12); dashBoxCodePruefen(0x0f, 12);
+      u.lauf(0.4, () => { dashBoxCodePruefen(0x0f, 12); pitLaneTick(); });
+      if (pitState !== 'servicing' || fahrhilfeModusVon(playerCar) !== 'quer') f.push('servicing nicht quer: ' + pitState + '/' + fahrhilfeModusVon(playerCar));
+      u.lauf(6, () => { dashBoxCodePruefen(0x0f, 12); pitLaneTick(); return pitReady; });
+      throttleY = 0.5; physEngine.state.speedKmh = 0.7; pitLaneTick();
+      if (pitState !== 'off' || fahrhilfeModusVon(playerCar) !== 'quer') f.push('Ausfahrt aus Bucht nicht mehr quer: ' + pitState + '/' + fahrhilfeModusVon(playerCar));
+      dashBoxCodePruefen(0x02, 13); dashBoxCodePruefen(0x02, 13); spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'aus' || playerCar.modeBytes !== null) f.push('nach Bucht verlassen nicht wieder aus: ' + fahrhilfeModusVon(playerCar));
+      // 4. Kein Downgrade von 'voll', nicht in VF oder Ausdruck-Modus, aber fuer P2 auf Bahn aktiv.
+      fahrhilfeModus = 'voll'; setPitState('limited');
+      if (fahrhilfeModusVon(playerCar) !== 'voll') f.push('voll herabgestuft auf ' + fahrhilfeModusVon(playerCar));
+      fahrhilfeModus = 'aus'; VF.aktiv = true;
+      if (fahrhilfeModusVon(playerCar) !== 'aus') f.push('greift im virtuellen Fahren');
+      VF.aktiv = false; trackMode = 'off';
+      if (fahrhilfeModusVon(playerCar) !== 'aus') f.push('greift im Ausdruck-Modus');
+      trackMode = 'on'; setPitState('off');
+      const z2 = u.auto(2, 0x02, 1, 'aus'); boxAnfordernVon(z2);
+      if (fahrhilfeModusVon(z2.car) !== 'quer') f.push('P2 mit Limiter nicht quer: ' + fahrhilfeModusVon(z2.car));
+      boxEndeVon(z2, 'abgebrochen');
+      if (fahrhilfeModusVon(z2.car) !== 'aus') f.push('P2 nach Abbruch nicht aus');
+      mass.push('default=aus; Limiter->quer+modeBytes(0x' + AUTO_MODE.b10.toString(16) + '/0x' + AUTO_MODE.b15.toString(16) + ')+LC-Querlage; Aus/Ausfahrt->aus; P2 ok');
+    } finally {
+      if (el && altChk !== null) el.checked = altChk;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   }));

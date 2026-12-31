@@ -3471,7 +3471,9 @@
   // v1.1.3 BESTELLT: "Selbstlenkmodus in der Garage einstellbar." Je Auto (car.fahrhilfe):
   // '' = wie in Optionen, sonst aus/quer/voll. Ohne Auto gilt die Einstellung aus Optionen.
   function fahrhilfeModusVon(car) {
-    return car && FAHRHILFE_MODI.indexOf(car.fahrhilfe) >= 0 ? car.fahrhilfe : fahrhilfeModus;
+    const basis = car && FAHRHILFE_MODI.indexOf(car.fahrhilfe) >= 0 ? car.fahrhilfe : fahrhilfeModus;
+    if (basis === 'aus' && typeof pitLimiterQuerAktivFuer === 'function' && pitLimiterQuerAktivFuer(car)) return 'quer';
+    return basis;
   }
   function driverAssistAktiv(car) {
     return fahrhilfeModusVon(car) !== 'aus' || !!autopilotGrund();

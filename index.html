@@ -6973,7 +6973,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.52</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.53</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8510,6 +8510,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips &amp; Waschbretter) &amp; optionaler Pit-Limiter-Querlage-Modus f&uuml;r echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen f&uuml;r volle Bremskraft, L2 bleibt zus&auml;tzlich aktiv, ohne Boxenmen&uuml;-Meldungen). Die Dual-Stick-Steuerung trennt Bike und K&ouml;rper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei gro&szlig;en Spr&uuml;ngen mit nat&uuml;rlicher Drehimpuls-Tr&auml;gheit statt Gummiband-R&uuml;ckschnapper), w&auml;hrend der Rechte Stick das seitliche Tilting/Flachlegen f&uuml;r MotoWhips und Scrubs sowie K&ouml;rper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) &uuml;bernimmt. Auf Waschbrettern (Whoops) h&auml;lt die richtige Technik aus Heck runter (Linker Stick runter) und K&ouml;rper hoch (Rechter Stick hoch) mit gleichm&auml;&szlig;igem Gas das Vorderrad leicht &uuml;ber den Wellenkuppen f&uuml;r maximales Tempo ohne Aufschaukeln. F&uuml;r echte Autos gibt es unter Optionen &gt; Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vor&uuml;bergehend in den Modus &bdquo;Auto lenkt, ich bestimme Querlage&ldquo; schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige R&uuml;ckkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).</li>
         <li>Automatisches R&uuml;ckw&auml;rtsfahren, Ultra-Grafik auf PC-iGPUs, runde Rennstrecken-Startampeln, 3D-gedruckte CH-Startampel &amp; MX Freestyle Compound auf Rennstrecken-Niveau: Bei aktiver Automatik schaltet das Fahrzeug nach 1 Sekunde Bremse im Stand automatisch in den R&uuml;ckw&auml;rtsgang (echtes und virtuelles Fahren, alle Modi, Fahrer und Eingabeger&auml;te; Gas bremst wieder ab und wechselt in den 1. Gang; abschaltbar unter Optionen &gt; Fahrgef&uuml;hl, Manuell unver&auml;ndert). Die Ultra-Grafik l&auml;uft nun auch auf Desktop-PCs mit integrierter Grafik (z. B. Intel UHD) fl&uuml;ssig und ohne WebGL-Fehler durch einen gestaffelten Ultra-Natur-Aufbau, HDR-Himmelskuppel-Cache, 5-Tap-TAA mit RCAS-Sch&auml;rfen und behobenen Lichtpuffer-VAO, w&auml;hrend dedizierte GPUs die volle Ultra-Pipeline behalten. Alle f&uuml;nf realen Rennstrecken (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring und Eifelschleife) zeigen wieder exakt kreisrunde FIA-Startampellichter ohne Seitenverh&auml;ltnis-Verzerrung, und die 3D-Startampel f&uuml;r gebaute Carrera-Hybrid-Strecken wurde komplett in Blender 5.3 Cycles neu gebaut im fotorealistischen 3D-Druck- und handbemalten Acryl-Look (FDM-Layerlinien, verschraubte Fachwerk-St&uuml;tzen mit M3-Schrauben, Klemmf&uuml;&szlig;e, Kabelkanal, handbemaltes Start/Finish-Schild und 5x2 leuchtende runde 28-Segment-LED-Linsen unter gebogenen Sonnenblenden). Der MX Freestyle Compound wurde komplett auf das Fotorealismus-Niveau der Rennstrecken gehoben (neue kachelbare Cycles-PBR-Texturen, einheitliche lineare Ultra-HDR-Beleuchtung mit Wolken-, Baum- und Kontaktschatten, 1.850 Foto-B&auml;ume auf H&uuml;geln, moosige 3D-Felsen und 15.500 windbewegte 3D-Wildgrasb&uuml;schel); auf der MX-Karte sind ausschlie&szlig;lich MX-Bikes w&auml;hlbar, freies Erkunden l&auml;uft komplett ohne automatisches Zur&uuml;cksetzen oder Br&uuml;ckenwand-Klammer, und die Motocross-Physik bietet jetzt volle MX-vs-ATV-Dual-Stick-MotoWhips, Rev-Tap, Pre-Load, Scrub, Clutch-Kick, Brake-Slide, 3-Zonen-Fahrwerk und 9-Segment-Fahrer-IK.</li>
         <li>Virtueller Modus: Gro&szlig;e Performance-Optimierung ohne Qualit&auml;tsverlust: Ein sicherer WebGL-Zustandscache eliminiert doppelte Programm-, Textur-, VAO- und Statuswechsel sowie synchrone Treiberabfragen (gl.isEnabled), ein bildlokaler Konfigurations-Cache senkt wiederkehrende Speicherzugriffe w&auml;hrend Physik und Rendering um &uuml;ber 99&nbsp;%, der globale Licht-/Wetter-UBO l&auml;dt nur noch einmal statt bis zu 30-mal pro Bild hoch, aufeinanderfolgende Autos teilen sich pass-konstante Uniforms und Texturbindungen, Bremsscheiben und Cockpit-Spiegel nutzen WebGL-2-VAOs, der Regenschatten-Pass beh&auml;lt den 1-Draw-Schattenpuffer bei, dynamische Baum-Instanzen &uuml;berspringen unver&auml;nderte Puffer-Uploads, und exakte Shader-Fr&uuml;habbr&uuml;che in Regentropfen-, Lampen- und Schatten-Shadern sparen GPU-Last bei exakt identischer Bildqualit&auml;t.</li>
         <li>Cineastische Ultra-Grafik, dynamisches Licht, extremes Regenwetter (4 Pakete) &amp; Klangfeinschliff echtes Fahren: Dynamischer Sonnenstand je Tageszeit (echte tiefe 12&deg;- bis 14,5&deg;-Golden-Hour-Sonne morgens und abends mit langen Schatten), 2-Kaskaden-Architekturschatten (Startbr&uuml;cken, Trib&uuml;nen und Boxengeb&auml;ude werfen reale wandernde Schatten &uuml;ber Asphalt, Motorhaube und Cockpit), ziehende Wolkenschatten, exponentieller Tal-/Waldnebel sowie Live-HDR-Umgebungsreflektionen auf VIP-Verglasung und Stahltr&auml;gern. Bei Regen beleben animierte konzentrische Regentropfen-Ringe stehende Pf&uuml;tzen neben der Gummi-Ideallinie, Reifen ziehen dunkle Wasserspuren, Scheinwerfer und Bremslichter erzeugen gestreckte anisotrope Lichtstreifen auf nassem Asphalt sowie volumetrische 3D-Lichtkegel in Regen, Nebel und Nacht; dichte Gischtfahnen leuchten rubinrot von innen durch die FIA-Regenlichter, zweilagiger Windregen zieht durch die Luft und schwerer Rundstrecken-Regen bringt gelegentliches fernes Wetterleuchten mit Donner. Die Kamera-Pipeline erh&auml;lt eine 4-stufige Karis-HDR-Bloom-Pyramide mit dezentem Anamorphic-Linsenstreifen, tiefenverdeckte Screen-Space-God-Rays, Per-Pixel-Shutter-Motion-Blur aus dem TAA-Geschwindigkeitspuffer (Aus / Dezent / Stark), weiche Auto-Belichtung, Screen-Space-Kontaktschatten (SSCS) sowie drei w&auml;hlbare Foto-Look-Presets (Foto (ACC), Cineastisch und TV-Onboard). Dazu kommen windabh&auml;ngiges Baumschwanken mit Gegenlicht-Blatt-SSS sowie blaue/orange HDR-Auspuff-Backfire-Flammen beim Runterschalten und Gaswegnehmen samt Standgas-Hitzeflimmern. Beim echten Fahren ist das s&auml;gende Getriebeheulen standardm&auml;&szlig;ig abgeschaltet (in Optionen &gt; Ton bei Bedarf zuschaltbar) und das Turbopfeifen deutlich weicher abgestimmt, und echte NPC-Autos spielen automatisch immer den Motorklang ihres in der Garage zugeordneten Fahrzeugmodells statt den von Spieler 1.</li>
@@ -13411,6 +13412,12 @@
           <option value="offtrack">Neben der Strecke (von Hand, Start erst abseits)</option>
           <option value="double">Doppelter Start-Ausdruck (experimentell)</option>
         </select></div>
+      <div class="opt-row"><div class="opt-label">Pit-Limiter wechselt in Querlage-Modus
+          <small>Nur f&uuml;r echte Autos auf der Bahn: Ist die Fahrhilfe auf &bdquo;Aus&ldquo;,
+          wechselt ein aktiver Pit-Limiter vor&uuml;bergehend in &bdquo;Auto lenkt, ich bestimme
+          Querlage&ldquo; (Spurhalte-Bytes aktiv, Stick w&auml;hlt die Querlage). Beim Abschalten
+          oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zur&uuml;ck.
+          Ab Werk aus.</small></div><label class="tgl"><input type="checkbox" id="pit-limiter-quer" data-preset-skip><span></span></label></div>
       <div class="opt-row"><div class="opt-label">Boxenstopp-Modus <span class="wip-tag">experimentell</span>
           <small>Standard: gemacht wird, was geplant ist, und losfahren beendet den Stopp.
           Minigame: gemacht wird auch, was geplant ist, aber du kommst erst los, wenn alles fertig ist. In der Mitte
@@ -23961,6 +23968,9 @@
     "Motion Blur": "Motion blur",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Color and lens preset in Ultra: Photo (ACC) neutral and true to life, Cinematic with rich contrast, warm highlights and stronger bloom/god rays, TV Onboard razor sharp like a live race broadcast.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Camera-shutter motion blur in Ultra driven by TAA velocity vectors: your own car stays tack-sharp while tarmac and surroundings streak smoothly at speed.",
+    "Pit-Limiter wechselt in Querlage-Modus": "Pit limiter switches to lateral-position mode",
+    "Nur für echte Autos auf der Bahn: Ist die Fahrhilfe auf „Aus“, wechselt ein aktiver Pit-Limiter vorübergehend in „Auto lenkt, ich bestimme Querlage“ (Spurhalte-Bytes aktiv, Stick wählt die Querlage). Beim Abschalten oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zurück. Ab Werk aus.": "Real cars on track only: When driving assist is set to \"Off\", an active pit limiter temporarily switches to \"Car steers, I control lateral position\" (lane-keep bytes active, stick chooses lateral position). Normal steering returns immediately when turned off or after leaving the pit lane. Off by default.",
+    "Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips & Waschbretter) & optionaler Pit-Limiter-Querlage-Modus für echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen für volle Bremskraft, L2 bleibt zusätzlich aktiv, ohne Boxenmenü-Meldungen). Die Dual-Stick-Steuerung trennt Bike und Körper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei großen Sprüngen mit natürlicher Drehimpuls-Trägheit statt Gummiband-Rückschnapper), während der Rechte Stick das seitliche Tilting/Flachlegen für MotoWhips und Scrubs sowie Körper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) übernimmt. Auf Waschbrettern (Whoops) hält die richtige Technik aus Heck runter (Linker Stick runter) und Körper hoch (Rechter Stick hoch) mit gleichmäßigem Gas das Vorderrad leicht über den Wellenkuppen für maximales Tempo ohne Aufschaukeln. Für echte Autos gibt es unter Optionen > Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vorübergehend in den Modus „Auto lenkt, ich bestimme Querlage“ schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige Rückkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).": "MX vs. ATV Legends motocross controls (dual-stick, L1/R1 brakes, backflips & whoops) & optional pit-limiter lateral mode for real cars: On motocross bikes, L1 (rear brake with ground brake-slides and mid-air nose-down gyro tap) and R1 (front brake with fork dive) now work directly as dual brakes like MX vs. ATV Legends (L1+R1 together for full braking power, L2 stays active as combined brake, without pit menu popups). Dual-stick controls cleanly separate bike and rider: Left Stick turns/spins the bike and pitches forward/back (including 360 deg backflips and frontflips on big jumps with natural rotational inertia instead of rubber-band snap-back), while Right Stick handles lateral tilting/laying flat for MotoWhips and scrubs plus rider body up/down (pre-load crouch and backflip tuck). Over whoops, using proper technique with tail down (Left Stick down) and body up (Right Stick up) under steady throttle keeps the front wheel light across the crests for maximum speed without bucking. For real cars, Options > Pit Stop adds a new opt-in toggle (off by default) where an active pit limiter not only limits speed on track, but temporarily switches the car to \"Car steers, I control lateral position\" (lane-keep bytes active, stick controls lateral position, immediate return to normal steering when disabled or after exiting the pit lane).",
     "Automatisches Rückwärtsfahren, Ultra-Grafik auf PC-iGPUs, runde Rennstrecken-Startampeln, 3D-gedruckte CH-Startampel & MX Freestyle Compound auf Rennstrecken-Niveau: Bei aktiver Automatik schaltet das Fahrzeug nach 1 Sekunde Bremse im Stand automatisch in den Rückwärtsgang (echtes und virtuelles Fahren, alle Modi, Fahrer und Eingabegeräte; Gas bremst wieder ab und wechselt in den 1. Gang; abschaltbar unter Optionen > Fahrgefühl, Manuell unverändert). Die Ultra-Grafik läuft nun auch auf Desktop-PCs mit integrierter Grafik (z. B. Intel UHD) flüssig und ohne WebGL-Fehler durch einen gestaffelten Ultra-Natur-Aufbau, HDR-Himmelskuppel-Cache, 5-Tap-TAA mit RCAS-Schärfen und behobenen Lichtpuffer-VAO, während dedizierte GPUs die volle Ultra-Pipeline behalten. Alle fünf realen Rennstrecken (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring und Eifelschleife) zeigen wieder exakt kreisrunde FIA-Startampellichter ohne Seitenverhältnis-Verzerrung, und die 3D-Startampel für gebaute Carrera-Hybrid-Strecken wurde komplett in Blender 5.3 Cycles neu gebaut im fotorealistischen 3D-Druck- und handbemalten Acryl-Look (FDM-Layerlinien, verschraubte Fachwerk-Stützen mit M3-Schrauben, Klemmfüße, Kabelkanal, handbemaltes Start/Finish-Schild und 5x2 leuchtende runde 28-Segment-LED-Linsen unter gebogenen Sonnenblenden). Der MX Freestyle Compound wurde komplett auf das Fotorealismus-Niveau der Rennstrecken gehoben (neue kachelbare Cycles-PBR-Texturen, einheitliche lineare Ultra-HDR-Beleuchtung mit Wolken-, Baum- und Kontaktschatten, 1.850 Foto-Bäume auf Hügeln, moosige 3D-Felsen und 15.500 windbewegte 3D-Wildgrasbüschel); auf der MX-Karte sind ausschließlich MX-Bikes wählbar, freies Erkunden läuft komplett ohne automatisches Zurücksetzen oder Brückenwand-Klammer, und die Motocross-Physik bietet jetzt volle MX-vs-ATV-Dual-Stick-MotoWhips, Rev-Tap, Pre-Load, Scrub, Clutch-Kick, Brake-Slide, 3-Zonen-Fahrwerk und 9-Segment-Fahrer-IK.": "Automatic reverse, Ultra graphics on PC iGPUs, round circuit start lights, 3D-printed CH start gantry & MX Freestyle Compound at racetrack photorealism: With automatic shifting enabled, holding brake at standstill for 1 second automatically engages reverse (real and virtual driving, all modes, players and inputs; pressing throttle brakes back to a stop and shifts into 1st gear; toggleable in Options > Driving Feel, Manual unchanged). Ultra graphics now run smoothly without WebGL errors on integrated desktop GPUs (such as Intel UHD) via staggered Ultra-Nature initialization, HDR sky-dome caching, 5-tap TAA with RCAS sharpening and a fixed light-buffer VAO, while discrete GPUs keep the full Ultra pipeline. All five real-world circuits (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring and Eifelschleife) now display perfectly circular FIA start lights with zero aspect distortion, and the 3D start gantry for built Carrera Hybrid tracks was rebuilt from scratch in Blender 5.3 Cycles with a photorealistic 3D-printed and hand-painted acrylic look (FDM layer lines, bolted truss towers with M3 hardware, track-edge clip feet, cable channel, hand-painted Start/Finish plaque and 5x2 glowing round 28-segment LED domes under curved sun visors). MX Freestyle Compound is upgraded to racetrack photorealism (new tileable Cycles PBR textures, unified linear Ultra HDR lighting with cloud, canopy and contact shadows, 1,850 hilltop photo trees, mossy 3D rock slabs and 15,500 wind-swaying 3D wild grass tufts); only MX bikes are selectable on the MX map, free-roaming has zero automatic resets or bridge-wall clamping, and motocross physics feature full MX-vs-ATV dual-stick MotoWhips, rev-tap, pre-load, scrub, clutch-kick, brake-slide, 3-zone suspension and 9-segment rider IK.",
     "Cineastische Ultra-Grafik, dynamisches Licht, extremes Regenwetter (4 Pakete) & Klangfeinschliff echtes Fahren: Dynamischer Sonnenstand je Tageszeit (echte tiefe 12°- bis 14,5°-Golden-Hour-Sonne morgens und abends mit langen Schatten), 2-Kaskaden-Architekturschatten (Startbrücken, Tribünen und Boxengebäude werfen reale wandernde Schatten über Asphalt, Motorhaube und Cockpit), ziehende Wolkenschatten, exponentieller Tal-/Waldnebel sowie Live-HDR-Umgebungsreflektionen auf VIP-Verglasung und Stahlträgern. Bei Regen beleben animierte konzentrische Regentropfen-Ringe stehende Pfützen neben der Gummi-Ideallinie, Reifen ziehen dunkle Wasserspuren, Scheinwerfer und Bremslichter erzeugen gestreckte anisotrope Lichtstreifen auf nassem Asphalt sowie volumetrische 3D-Lichtkegel in Regen, Nebel und Nacht; dichte Gischtfahnen leuchten rubinrot von innen durch die FIA-Regenlichter, zweilagiger Windregen zieht durch die Luft und schwerer Rundstrecken-Regen bringt gelegentliches fernes Wetterleuchten mit Donner. Die Kamera-Pipeline erhält eine 4-stufige Karis-HDR-Bloom-Pyramide mit dezentem Anamorphic-Linsenstreifen, tiefenverdeckte Screen-Space-God-Rays, Per-Pixel-Shutter-Motion-Blur aus dem TAA-Geschwindigkeitspuffer (Aus / Dezent / Stark), weiche Auto-Belichtung, Screen-Space-Kontaktschatten (SSCS) sowie drei wählbare Foto-Look-Presets (Foto (ACC), Cineastisch und TV-Onboard). Dazu kommen windabhängiges Baumschwanken mit Gegenlicht-Blatt-SSS sowie blaue/orange HDR-Auspuff-Backfire-Flammen beim Runterschalten und Gaswegnehmen samt Standgas-Hitzeflimmern. Beim echten Fahren ist das sägende Getriebeheulen standardmäßig abgeschaltet (in Optionen > Ton bei Bedarf zuschaltbar) und das Turbopfeifen deutlich weicher abgestimmt, und echte NPC-Autos spielen automatisch immer den Motorklang ihres in der Garage zugeordneten Fahrzeugmodells statt den von Spieler 1.": "Cinematic Ultra graphics, dynamic lighting, dramatic rain weather (4 packages) & real-driving audio polish: Dynamic sun elevation per time of day (true low 12-14.5 deg Golden Hour sunrise and sunset with long shadows), 2-cascade architecture shadows (start gantries, grandstands and pit complexes cast real moving shadows across asphalt, hood and cockpit), rolling cloud shadows, exponential valley/forest height fog and live HDR reflections on VIP glass and steel trusses. In rain, animated concentric raindrop ripples enliven standing puddles off the rubbered racing line, tires clear darker wet tracks, headlights and brake lights cast elongated anisotropic wet-road light streaks plus volumetric 3D light cones in rain, fog and night; dense spray plumes glow ruby-red from within behind FIA rain lights, two-layer wind-driven rain sweeps across the air and heavy circuit rain brings occasional distant storm lightning and thunder. The camera pipeline gains a 4-level Karis HDR bloom pyramid with a subtle anamorphic flare streak, depth-occluded screen-space god rays, per-pixel shutter motion blur from the TAA velocity buffer (Off / Subtle / Strong), smooth eye-adaptation auto-exposure, screen-space contact shadows (SSCS) and three selectable Photo Look presets (Photo (ACC), Cinematic and TV Onboard), alongside wind-scaled tree sway with backlit foliage subsurface scattering plus blue/orange HDR exhaust backfire flames on downshifts/overrun and idle heat shimmer. In real driving, the raspy straight-cut gearbox whine is now turned off by default (optional toggle in Options > Sound) with a smoother turbo whistle, and real NPC cars now automatically play the engine sound of their assigned garage car model instead of Player 1's engine.",
     "Kompletter Rundum-Landschaftsabgleich für Limburg Circuit & Hardtwaldring: Beide Strecken rendern nun ihren gesamten Wald rund um die volle Runde (3.100 Hardtwald-Bäume in Hardtwaldring, 2.930 belgische Waldbäume in Limburg Circuit, sektorweise gemischt für PC und Mobilgeräte samt Nadelwald-Unterholz). In Limburg Circuit rückte die Start/Ziel-Gitterbrücke sichtbar vor die Startlinie, das Boxengebäude erhielt echte geöffnete FIA-Garagen und verglaste VIP-Etagen, graue OSM-Klötze nahe der Strecke wurden entfernt, und 27 gut lesbare 150/100/50-m-Bremsschilder, 14 FIA-Streckenposten, 49 Mauern/Reifenstapel/Fangzäune, 27 Kerbs und markenfreie Banden säumen alle Sektoren. Am Hardtwaldring wurden das Start/Ziel-Gantry, die Parabolika-Fachwerkbrücke und die Spitzkehre-Bogenbrücke deutlich präsenter platziert, Parabolika und Einfahrt mit durchgehenden weißen Betonwänden und Fangzäunen eingefasst, die hellblauen Auslaufzonen an Spitzkehre und Mercedes Arena lückenlos verbreitert, 21 gut lesbare Bremsschilder, 38 Banden, 8 Streckenposten sowie 18 neue Kiesbett-Reifenstapel und Fangzäune ergänzt.": "Full-lap landscape alignment for Limburg Circuit & Hardtwaldring: Both circuits now render their complete surrounding forests across the entire lap (3,100 Hardtwald pines at Hardtwaldring and 2,930 Belgian forest trees at Limburg Circuit, interleaved evenly across all sectors for both desktop and mobile with conifer undergrowth). At Limburg Circuit, the arched start/finish gantry now sits visibly ahead of the grid, the pit complex features recessed FIA garages and glazed VIP galleries, generic grey OSM blocks near the track were removed, and 27 legible 150/100/50 m braking boards, 14 FIA marshal posts, 49 barriers/tire walls/catchfences, 27 kerbs and brand-free trackside boards line every sector. At Hardtwaldring, the start/finish gantry, Parabolika box-truss bridge and Spitzkehre arched bridge were placed prominently, Parabolika and its entry gained continuous white concrete walls with angled catchfences, the bright-blue Spitzkehre and Mercedes Arena runoffs were widened seamlessly, and 21 clear braking boards, 38 wall boards, 8 marshal posts plus 18 gravel-trap tire walls and catchfences were added.",
@@ -27362,6 +27372,9 @@
     "Motion Blur": "Desenfoque de movimiento",
     "Farb- und Linsenstil in Ultra: Foto (ACC) neutral und realitätsnah, Cineastisch mit sattem Kontrast, warmen Lichtern und stärkerem Bloom/God-Rays, TV-Onboard gestochen scharf wie eine Rennübertragung.": "Estilo de color y lente en Ultra: Foto (ACC) neutro y realista, Cinematográfico con contraste intenso, luces cálidas y mayor bloom/rayos de sol, TV Onboard muy nítido como una retransmisión de carreras.",
     "Kameraverschluss-Bewegungsunschärfe in Ultra aus den TAA-Bewegungsvektoren: das eigene Auto bleibt gestochen scharf, während Asphalt und Umgebung bei Tempo weich vorbeiziehen.": "Desenfoque de movimiento en Ultra a partir de los vectores TAA: tu coche permanece totalmente nítido mientras el asfalto y el entorno se difuminan suavemente con la velocidad.",
+    "Pit-Limiter wechselt in Querlage-Modus": "El limitador de boxes activa el modo de posición lateral",
+    "Nur für echte Autos auf der Bahn: Ist die Fahrhilfe auf „Aus“, wechselt ein aktiver Pit-Limiter vorübergehend in „Auto lenkt, ich bestimme Querlage“ (Spurhalte-Bytes aktiv, Stick wählt die Querlage). Beim Abschalten oder nach dem Verlassen der Boxengasse kehrt die normale Lenkung sofort zurück. Ab Werk aus.": "Solo para coches reales en pista: si la asistencia está en «Off», un limitador de boxes activo cambia temporalmente a «El coche dirige, yo controlo la posición lateral» (bytes de carril activos, el stick elige la posición lateral). La dirección normal vuelve de inmediato al apagarlo o al salir de boxes. Desactivado de fábrica.",
+    "Motocross-Steuerung im MX-vs-ATV-Legends-Stil (Dual-Stick, L1/R1-Bremsen, Backflips & Waschbretter) & optionaler Pit-Limiter-Querlage-Modus für echte Autos: Auf Motocross-Bikes dienen L1 (Hinterradbremse mit Brake-Slide am Boden und Nase-runter-Gyro in der Luft) und R1 (Vorderradbremse mit Gabeltauchen) jetzt direkt als Zweikreis-Bremsen wie in MX vs. ATV Legends (L1+R1 zusammen für volle Bremskraft, L2 bleibt zusätzlich aktiv, ohne Boxenmenü-Meldungen). Die Dual-Stick-Steuerung trennt Bike und Körper sauber: Linker Stick dreht das Bike und steuert Vorne/Hinten (inkl. Backflips und Frontflips bei großen Sprüngen mit natürlicher Drehimpuls-Trägheit statt Gummiband-Rückschnapper), während der Rechte Stick das seitliche Tilting/Flachlegen für MotoWhips und Scrubs sowie Körper hoch/runter (Pre-Load-Hocke und Backflip-Tuck) übernimmt. Auf Waschbrettern (Whoops) hält die richtige Technik aus Heck runter (Linker Stick runter) und Körper hoch (Rechter Stick hoch) mit gleichmäßigem Gas das Vorderrad leicht über den Wellenkuppen für maximales Tempo ohne Aufschaukeln. Für echte Autos gibt es unter Optionen > Boxenstopp eine neue, ab Werk ausgeschaltete Option, mit der ein aktiver Pit-Limiter das Auto auf der Bahn nicht nur drosselt, sondern vorübergehend in den Modus „Auto lenkt, ich bestimme Querlage“ schaltet (Spurhalte-Bytes an, Stick bestimmt die Querlage, sofortige Rückkehr zur normalen Lenkung beim Ausschalten bzw. nach der Boxenausfahrt).": "Controles de motocross estilo MX vs. ATV Legends (doble stick, frenos L1/R1, backflips y whoops) y modo opcional de posición lateral con limitador de boxes para coches reales: En motos MX, L1 (freno trasero con derrape controlado en suelo y giroscopio para bajar el morro en el aire) y R1 (freno delantero con hundimiento de horquilla) actúan ahora directamente como frenos independientes estilo MX vs. ATV Legends (L1+R1 juntos dan el 100 % de frenada, L2 sigue activo como freno combinado y sin avisos de boxes). El control de doble stick separa moto y piloto: el stick izquierdo gira la moto y controla el cabeceo delante/detrás (incluidos backflips y frontflips de 360° en saltos grandes con inercia natural en lugar de resorte rígido), mientras el stick derecho controla la inclinación lateral para MotoWhips y scrubs además de subir o bajar el cuerpo (pre-load y recogida en backflip). En las zonas de whoops, la técnica correcta con cola abajo (stick izquierdo abajo) y cuerpo arriba (stick derecho arriba) manteniendo gas constante mantiene la rueda delantera ligera sobre las crestas para máxima velocidad sin rebotes. Para coches reales, Opciones > Boxes añade una nueva opción desactivada de fábrica con la que el limitador de boxes no solo limita la velocidad en pista, sino que cambia temporalmente al modo «El coche dirige, yo controlo la posición lateral» (bytes de carril activos, el stick controla la posición lateral y vuelta inmediata a la dirección normal al desactivarlo o salir de boxes).",
     "Automatisches Rückwärtsfahren, Ultra-Grafik auf PC-iGPUs, runde Rennstrecken-Startampeln, 3D-gedruckte CH-Startampel & MX Freestyle Compound auf Rennstrecken-Niveau: Bei aktiver Automatik schaltet das Fahrzeug nach 1 Sekunde Bremse im Stand automatisch in den Rückwärtsgang (echtes und virtuelles Fahren, alle Modi, Fahrer und Eingabegeräte; Gas bremst wieder ab und wechselt in den 1. Gang; abschaltbar unter Optionen > Fahrgefühl, Manuell unverändert). Die Ultra-Grafik läuft nun auch auf Desktop-PCs mit integrierter Grafik (z. B. Intel UHD) flüssig und ohne WebGL-Fehler durch einen gestaffelten Ultra-Natur-Aufbau, HDR-Himmelskuppel-Cache, 5-Tap-TAA mit RCAS-Schärfen und behobenen Lichtpuffer-VAO, während dedizierte GPUs die volle Ultra-Pipeline behalten. Alle fünf realen Rennstrecken (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring und Eifelschleife) zeigen wieder exakt kreisrunde FIA-Startampellichter ohne Seitenverhältnis-Verzerrung, und die 3D-Startampel für gebaute Carrera-Hybrid-Strecken wurde komplett in Blender 5.3 Cycles neu gebaut im fotorealistischen 3D-Druck- und handbemalten Acryl-Look (FDM-Layerlinien, verschraubte Fachwerk-Stützen mit M3-Schrauben, Klemmfüße, Kabelkanal, handbemaltes Start/Finish-Schild und 5x2 leuchtende runde 28-Segment-LED-Linsen unter gebogenen Sonnenblenden). Der MX Freestyle Compound wurde komplett auf das Fotorealismus-Niveau der Rennstrecken gehoben (neue kachelbare Cycles-PBR-Texturen, einheitliche lineare Ultra-HDR-Beleuchtung mit Wolken-, Baum- und Kontaktschatten, 1.850 Foto-Bäume auf Hügeln, moosige 3D-Felsen und 15.500 windbewegte 3D-Wildgrasbüschel); auf der MX-Karte sind ausschließlich MX-Bikes wählbar, freies Erkunden läuft komplett ohne automatisches Zurücksetzen oder Brückenwand-Klammer, und die Motocross-Physik bietet jetzt volle MX-vs-ATV-Dual-Stick-MotoWhips, Rev-Tap, Pre-Load, Scrub, Clutch-Kick, Brake-Slide, 3-Zonen-Fahrwerk und 9-Segment-Fahrer-IK.": "Marcha atrás automática, gráficos Ultra en iGPU de PC, semáforos redondos en circuitos, pórtico 3D impreso para CH y Parque MX Freestyle a nivel fotorrealista: Con el cambio automático activo, mantener el freno detenido durante 1 segundo engrana automáticamente la marcha atrás (conducción real y virtual, todos los modos, jugadores y mandos; acelerar frena y vuelve a 1.ª; desactivable en Opciones > Sensación, Manual sin cambios). Los gráficos Ultra funcionan ahora con fluidez y sin errores WebGL en gráficas integradas de PC (como Intel UHD) mediante carga escalonada de Ultra-Natur, caché HDR de cúpula celeste, TAA de 5 muestras con nitidez RCAS y corrección del VAO de luces, mientras las GPU dedicadas mantienen la tubería Ultra completa. Los cinco circuitos reales (Hardtwaldring, Limburg Circuit, Erzgebirgsring, Emslandring y Eifelschleife) muestran de nuevo luces FIA perfectamente redondas sin deformación, y el semáforo 3D para pistas Carrera Hybrid construidas se ha remodelado por completo en Blender 5.3 Cycles con aspecto realista impreso en 3D y pintado a mano en acrílico (líneas de capa FDM, pilares en celosía con tornillos M3, pies de anclaje, canal de cableado, letrero Start/Finish pintado a mano y 5x2 lentes LED redondas luminosas de 28 segmentos bajo viseras curvas). El Parque MX Freestyle alcanza el nivel fotorrealista de los circuitos (nuevas texturas PBR de Cycles sin costuras, iluminación lineal Ultra HDR unificada con sombras de nubes, copas y contacto, 1.850 árboles fotográficos en colinas, rocas 3D con musgo y 15.500 matas de hierba 3D mecidas por el viento); solo se pueden elegir motos MX en el mapa MX, la exploración libre no reinicia ni bloquea nunca al piloto y la física de motocross incorpora MotoWhips de doble stick estilo MX vs. ATV, rev-tap, pre-load, scrub, clutch-kick, brake-slide, suspensión de 3 zonas y cinemática de piloto de 9 segmentos.",
     "Cineastische Ultra-Grafik, dynamisches Licht, extremes Regenwetter (4 Pakete) & Klangfeinschliff echtes Fahren: Dynamischer Sonnenstand je Tageszeit (echte tiefe 12°- bis 14,5°-Golden-Hour-Sonne morgens und abends mit langen Schatten), 2-Kaskaden-Architekturschatten (Startbrücken, Tribünen und Boxengebäude werfen reale wandernde Schatten über Asphalt, Motorhaube und Cockpit), ziehende Wolkenschatten, exponentieller Tal-/Waldnebel sowie Live-HDR-Umgebungsreflektionen auf VIP-Verglasung und Stahlträgern. Bei Regen beleben animierte konzentrische Regentropfen-Ringe stehende Pfützen neben der Gummi-Ideallinie, Reifen ziehen dunkle Wasserspuren, Scheinwerfer und Bremslichter erzeugen gestreckte anisotrope Lichtstreifen auf nassem Asphalt sowie volumetrische 3D-Lichtkegel in Regen, Nebel und Nacht; dichte Gischtfahnen leuchten rubinrot von innen durch die FIA-Regenlichter, zweilagiger Windregen zieht durch die Luft und schwerer Rundstrecken-Regen bringt gelegentliches fernes Wetterleuchten mit Donner. Die Kamera-Pipeline erhält eine 4-stufige Karis-HDR-Bloom-Pyramide mit dezentem Anamorphic-Linsenstreifen, tiefenverdeckte Screen-Space-God-Rays, Per-Pixel-Shutter-Motion-Blur aus dem TAA-Geschwindigkeitspuffer (Aus / Dezent / Stark), weiche Auto-Belichtung, Screen-Space-Kontaktschatten (SSCS) sowie drei wählbare Foto-Look-Presets (Foto (ACC), Cineastisch und TV-Onboard). Dazu kommen windabhängiges Baumschwanken mit Gegenlicht-Blatt-SSS sowie blaue/orange HDR-Auspuff-Backfire-Flammen beim Runterschalten und Gaswegnehmen samt Standgas-Hitzeflimmern. Beim echten Fahren ist das sägende Getriebeheulen standardmäßig abgeschaltet (in Optionen > Ton bei Bedarf zuschaltbar) und das Turbopfeifen deutlich weicher abgestimmt, und echte NPC-Autos spielen automatisch immer den Motorklang ihres in der Garage zugeordneten Fahrzeugmodells statt den von Spieler 1.": "Gráficos Ultra cinematográficos, iluminación dinámica, lluvia extrema (4 paquetes) y ajuste de sonido en conducción real: Posición solar dinámica según la hora (auténtico sol bajo de 12-14,5° en hora dorada al amanecer y atardecer con sombras largas), sombras de arquitectura en 2 cascadas (pórticos, gradas y boxes proyectan sombras móviles reales sobre asfalto, capó y cabina), sombras de nubes en movimiento, niebla exponencial de valle y reflejos HDR en vivo sobre cristales VIP y vigas de acero. Bajo la lluvia, ondas concéntricas animadas animan los charcos fuera de la trazada engomada, los neumáticos abren surcos oscuros, faros y frenos generan destellos anisotrópicos alargados y conos volumétricos 3D; las densas estelas de spray brillan en rojo rubí desde los pilotos FIA traseros y la lluvia intensa en circuito incluye relámpagos lejanos con trueno. La cámara estrena pirámide Bloom HDR Karis de 4 niveles con destello anamórfico sutil, rayos de sol (God Rays) con oclusión de profundidad, desenfoque de movimiento por píxel desde el búfer TAA (Off / Sutil / Fuerte), autoexposición suave, sombras de contacto en pantalla (SSCS) y tres perfiles visuales (Foto (ACC), Cinematográfico y TV Onboard), junto con balanceo de árboles con el viento, SSS foliar a contraluz y llamas HDR de escape al reducir. En conducción real se desactiva de serie el zumbido metálico del cambio (opcional en Opciones > Sonido), el turbo suena mucho más suave y los coches NPC reales reproducen siempre el sonido del modelo asignado en el garaje en lugar del de Jugador 1.",
     "Kompletter Rundum-Landschaftsabgleich für Limburg Circuit & Hardtwaldring: Beide Strecken rendern nun ihren gesamten Wald rund um die volle Runde (3.100 Hardtwald-Bäume in Hardtwaldring, 2.930 belgische Waldbäume in Limburg Circuit, sektorweise gemischt für PC und Mobilgeräte samt Nadelwald-Unterholz). In Limburg Circuit rückte die Start/Ziel-Gitterbrücke sichtbar vor die Startlinie, das Boxengebäude erhielt echte geöffnete FIA-Garagen und verglaste VIP-Etagen, graue OSM-Klötze nahe der Strecke wurden entfernt, und 27 gut lesbare 150/100/50-m-Bremsschilder, 14 FIA-Streckenposten, 49 Mauern/Reifenstapel/Fangzäune, 27 Kerbs und markenfreie Banden säumen alle Sektoren. Am Hardtwaldring wurden das Start/Ziel-Gantry, die Parabolika-Fachwerkbrücke und die Spitzkehre-Bogenbrücke deutlich präsenter platziert, Parabolika und Einfahrt mit durchgehenden weißen Betonwänden und Fangzäunen eingefasst, die hellblauen Auslaufzonen an Spitzkehre und Mercedes Arena lückenlos verbreitert, 21 gut lesbare Bremsschilder, 38 Banden, 8 Streckenposten sowie 18 neue Kiesbett-Reifenstapel und Fangzäune ergänzt.": "Ajuste completo del paisaje en toda la vuelta para Limburg Circuit y Hardtwaldring: Ambos circuitos renderizan ahora sus bosques completos en toda la vuelta (3.100 pinos del Hardtwald en Hardtwaldring y 2.930 árboles belgas en Limburg Circuit, distribuidos por sectores para PC y móvil con sotobosque de coníferas). En Limburg Circuit, el pórtico en arco de salida/meta se sitúa ahora visiblemente delante de la parrilla, boxes estrena garajes FIA abiertos y pisos VIP acristalados, se eliminaron los bloques grises OSM cercanos a la pista y 27 carteles legibles de 150/100/50 m, 14 puestos de comisarios FIA, 49 muros/neumáticos/vallas, 27 pianos y vallas sin marcas rodean todos los sectores. En Hardtwaldring, el pórtico de meta, el puente de celosía de Parabolika y el puente arqueado de Spitzkehre son mucho más visibles, Parabolika y su entrada reciben muros blancos continuos con vallas inclinadas, las escapatorias azul brillante de Spitzkehre y Mercedes Arena se ensancharon sin huecos, y se añadieron 21 carteles claros de frenada, 38 paneles, 8 puestos de comisarios y 18 barreras de neumáticos y vallas junto a las gravas.",
@@ -37012,7 +37025,9 @@
   // v1.1.3 BESTELLT: "Selbstlenkmodus in der Garage einstellbar." Je Auto (car.fahrhilfe):
   // '' = wie in Optionen, sonst aus/quer/voll. Ohne Auto gilt die Einstellung aus Optionen.
   function fahrhilfeModusVon(car) {
-    return car && FAHRHILFE_MODI.indexOf(car.fahrhilfe) >= 0 ? car.fahrhilfe : fahrhilfeModus;
+    const basis = car && FAHRHILFE_MODI.indexOf(car.fahrhilfe) >= 0 ? car.fahrhilfe : fahrhilfeModus;
+    if (basis === 'aus' && typeof pitLimiterQuerAktivFuer === 'function' && pitLimiterQuerAktivFuer(car)) return 'quer';
+    return basis;
   }
   function driverAssistAktiv(car) {
     return fahrhilfeModusVon(car) !== 'aus' || !!autopilotGrund();
@@ -40023,6 +40038,7 @@
   // ---- Titel: jede Taste fuehrt nach FAHREN ------------------------------------------
   // BESTELLT: "Standardmäßig komme ich danach in den Tab, der 'FAHREN' heißt."
   function konsoleTitelWeiter() {
+    if (typeof vfAktiv === 'function' && vfAktiv()) return false;
     if (kAktiverTab() !== 'home') return false;
     kStapel = [];
     konsoleZeige('fahren');
@@ -40898,6 +40914,7 @@
       kTitelSperre = false;
       return false;
     }
+    if (typeof vfAktiv === 'function' && vfAktiv()) return false;
     if (kAktiverTab() !== 'home') return false;
     // v1.3.5: Steuerkreuz links/rechts waehlt den Knopf (96-home.js), L1/R1 die Sprache.
     if (neu === 14 || neu === 15) { homeFokusSchritt(neu === 14 ? -1 : 1); return true; }
@@ -69022,7 +69039,7 @@
     }
     vfHudBauen(schicht);
     vfCockpitHudKlasse();
-    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.tasten = {}; VF.touchMotoLeanY = 0; VF.touchMotoActive = false;
+    vfDrehNull(); VF.stick = null; VF.stickL = null; VF.p2Stick = null; VF.p2StickL = null; VF.motoPad = null; VF.tasten = {}; VF.touchMotoLeanY = 0; VF.touchMotoActive = false;
     vfTouchBauen();   // v1.3.122: Beruehrungs-Steuerung (Touch), falls Geraet und kein Gamepad
     VF.splits = null; VF.besteSplits = null;
     VF.tiles = tiles;
@@ -80284,7 +80301,13 @@
     //    und Massstab (1:50/1:43/1:36) kommen unmittelbar aus dem 4-Rad-Modell (z.r & z.delta).
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
-    const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
+    const lcAuto = (typeof physEngine !== 'undefined' && engine === physEngine)
+      ? (typeof playerCar !== 'undefined' ? playerCar : null)
+      : (typeof zusatzPlaetze === 'function' ? ((zusatzPlaetze().find((z) => z && z.motor === engine) || {}).car || null) : null);
+    const fhJetzt = typeof fahrhilfeModusVon === 'function'
+      ? fahrhilfeModusVon(lcAuto)
+      : (typeof fahrhilfeModus === 'string' ? fahrhilfeModus : 'aus');
+    const istEchtQuer = (fhJetzt === 'quer' || fhJetzt === 'voll')
       && !(typeof vfAktiv === 'function' && vfAktiv());
     let servoOut;
     if (istEchtQuer) {
@@ -80625,6 +80648,7 @@
       slopeR: 0,            // rad aktuelle Querneigung / Berm-Winkel (+ = rechts hoeher)
       rampSlope: 0,         // rad gemerkte Absprung-Lippen-Steigung der letzten ~90 ms
       launchSlope: 0,       // rad Steigung beim Absprung
+      launchVz: 0,          // m/s vertikale Absprunggeschwindigkeit (fuer Backflip-/Big-Air-Freigabe!)
       lipCarve: 0,          // -1..+1 gemerkter Lippen-Carve-Impuls fuer muhelose 1-Stick/Tastatur-Whips!
       preloadPeak: 0,       // 0..1 maximale Vorspannung vor der Lippe
       preloadWindow: 0,     // s Zeitfenster nach dem Einfedern
@@ -80635,10 +80659,12 @@
       scrubActive: 0,       // 0..1 aktiver Scrub am Absprung
       whipYaw: 0,           // rad Heck-Gierwinkel in der Luft (bis +-84 Grad!)
       whipYawVel: 0,
-      whipRoll: 0,          // rad Flachlegen in der Luft (bis +-76 Grad!)
+      whipRoll: 0,          // rad Flachlegen / Tilting in der Luft (bis +-76 Grad!)
       whipRollVel: 0,
-      airPitch: 0,          // rad Nickwinkel in der Luft (inkl. Backflip auf FMX-Rampen!)
+      airPitch: 0,          // rad Nickwinkel in der Luft (volle 360°-Backflips & Frontflips auf grossen Spruengen!)
       airPitchVel: 0,
+      airFlipTotal: 0,      // rad kumulierte Rotation im aktuellen Sprung (fuer Stomp-Bonus bei 360°!)
+      frontBrake: 0,        // 0..1 Vorderradbremse (R1 / L2)
       crossUp: 0,           // rad Gegen-Einschlag des Vorderrads in Flugrichtung (Cross-Up!)
       revTapCool: 0,
       snapPulse: 0,         // 0..1 aktiver Rev-Tap-Gyro-Rueckschnapper
@@ -80689,6 +80715,7 @@
   function vfMotoEnde() {
     if (typeof physEngine !== 'undefined' && physEngine && physEngine.vfMoto) vfMotoMotorAus(physEngine);
     VF.moto = null;
+    VF.motoPad = null;
   }
   function vfMotoMotorUpdate(ein, dt) {
     const K = Object.getPrototypeOf(this);
@@ -80743,8 +80770,9 @@
     let val = 0;
     const sL = (typeof VF !== 'undefined' && VF) ? VF.stickL : null;
     const padMs = (typeof VF_DREH_PAD_MS === 'number') ? VF_DREH_PAD_MS : 450;
-    if (sL && performance.now() - sL.t < padMs && Number.isFinite(sL.y)) {
-      val += -sL.y;   // Standard-Gamepad & Quest Touch Plus: axes Y = -1 hoch (vor), +1 runter (zurueck)
+    if (sL && performance.now() - sL.t < padMs && Number.isFinite(sL.y) && Math.abs(sL.y) > 1e-4) {
+      // Wie beim rechten Stick sanft entzerren (^0.72), damit Linker Stick Vorne/Hinten feinfuehlig anspricht!
+      val += -Math.sign(sL.y) * Math.pow(Math.min(1, Math.abs(sL.y)), 0.72);
     }
     if (!(typeof VF !== 'undefined' && VF && VF.p2 && VF.p2.getauscht)) {
       if (typeof VF !== 'undefined' && VF && typeof VF.touchMotoLeanY === 'number' && Number.isFinite(VF.touchMotoLeanY)) {
@@ -80941,26 +80969,51 @@
     gasIn = Math.max(0, Math.min(1, gasIn * (M.gasKappe !== undefined ? M.gasKappe : 1)));
     brIn = Math.max(0, Math.min(1, Math.max(brIn, M.bremsMin || 0)));
 
-    // VR-Grips, Handbremse & Tastatur-Kupplung ('b' auf MX-Bikes): Links = Hinterradbremse / Kupplung, Rechts = Pre-Load / Scrub!
+    // Getrennte MX-Bremsen wie in MX vs. ATV Legends (v2.1.53):
+    //   - L1 (padRear) / X / Space / VR-LeftGrip = Hinterradbremse (Brake-Slide am Boden, Brake-Tap Nase runter in der Luft!)
+    //   - R1 (padFront) = Vorderradbremse (starke Verzoegerung + Gabeltauchen, Stoppie bei Vorlehnen)
+    //   - L1 + R1 gemeinsam = 100 % volle Zweikreis-Kombibremse; L2 bleibt zusaetzlich als Kombibremse aktiv!
     const vrG = (typeof VF !== 'undefined' && VF && VF.vrMotoGrip && (performance.now() - VF.vrMotoGrip.t < 450)) ? VF.vrMotoGrip : null;
+    const mPad = (isMx && !mxOpt && typeof VF !== 'undefined' && VF && VF.motoPad && (performance.now() - VF.motoPad.t < 450)) ? VF.motoPad : null;
     const keyClutch = (isMx && typeof keys !== 'undefined' && keys && typeof keys.has === 'function' && keys.has('b')) ? 1 : 0;
-    const leftGrip = (mxOpt && typeof mxOpt.rearBrake === 'number') ? mxOpt.rearBrake
-      : Math.max(vrG ? (vrG.left || 0) : 0, (typeof VF !== 'undefined' && VF && VF.handbremse) ? 1 : 0, keyClutch);
+    const padRear = (mxOpt && typeof mxOpt.rearBrake === 'number') ? mxOpt.rearBrake : (mPad ? (mPad.rear || 0) : 0);
+    const padFront = (mxOpt && typeof mxOpt.frontBrake === 'number') ? mxOpt.frontBrake : (mPad ? (mPad.front || 0) : 0);
+    const l2BrIn = (mxOpt && typeof mxOpt.brake === 'number') ? brIn : (mPad ? Math.max(0, Math.min(1, mPad.l2 || 0)) : brIn);
+    const handBrIn = (typeof VF !== 'undefined' && VF && VF.handbremse) ? 1 : 0;
+    const rearBrIn = isMx
+      ? Math.max(0, Math.min(1, Math.max(padRear, vrG ? (vrG.left || 0) : 0, handBrIn, l2BrIn * 0.80)))
+      : Math.max(vrG ? (vrG.left || 0) : 0, handBrIn);
+    const frontBrIn = isMx
+      ? Math.max(0, Math.min(1, Math.max(padFront, l2BrIn)))
+      : brIn;
+    // Kombinierte Bremswirkung fuer Auto-Reverse, Bremslicht & Rueckwaertsgang
+    const brCombined = isMx
+      ? Math.max(l2BrIn, Math.min(1, frontBrIn * 0.66 + rearBrIn * 0.42))
+      : brIn;
+    const leftGrip = Math.max(vrG ? (vrG.left || 0) : 0, handBrIn, keyClutch, (isMx && l2BrIn > 0.45 && gasIn > 0.45) ? l2BrIn : 0);
     const rightGrip = (mxOpt && typeof mxOpt.rightGrip === 'number') ? mxOpt.rightGrip
       : (vrG ? (vrG.right || 0) : 0);
-    M.rearBrake = leftGrip;
+    M.rearBrake = rearBrIn;
+    M.frontBrake = frontBrIn;
 
-    // Laengs-Balance (-1 = zurueck/Pre-Load-Hocke, +1 = nach vorn/Tuck/Scrub) & Rechter Stick (MX-vs-ATV Rider Reflex!)
+    // Echtes MX-vs-ATV-Legends Dual-Stick-System (v2.1.53):
+    //   - Linker Stick (Bike):  X = Drehen / Lenken / Whip-Yaw,  Y = Vorne/Hinten (Bike-Pitch, Heck runter, Backflip!)
+    //   - Rechter Stick (Body): X = Tilting (Roll / Flachlegen / Kurven-Carve), Y = Hoch/Runter (Koerper hoch in Whoops, Hocke/Pre-Load/Flip-Tuck!)
     M.leanYCmd = vfMotoLeanYEingabe(leanYOpt);
-    M.leanY += (M.leanYCmd - M.leanY) * Math.min(1, sdt * (isMx ? 11.5 : 7.5));
+    M.leanY += (M.leanYCmd - M.leanY) * Math.min(1, sdt * (isMx ? 12.5 : 7.5));
     const rStick = vfMotoRiderEingabe(mxOpt);
     M.riderX += (rStick.x - M.riderX) * Math.min(1, sdt * 16.0);
     M.riderY += (rStick.y - M.riderY) * Math.min(1, sdt * 16.0);
-    // Auf MX-Bikes steuert der rechte Stick (Rider Reflex Y) auch am Boden Gewicht vor/zurueck (Wheelies, Whoops, Sand, Pre-Load, Scrub)!
-    const effLeanYCmd = isMx ? Math.max(-1, Math.min(1, M.leanYCmd + rStick.y * 0.92)) : M.leanYCmd;
-    const effLeanY = isMx ? Math.max(-1, Math.min(1, M.leanY + M.riderY * 0.92)) : M.leanY;
-    const leanFwd = Math.max(0, effLeanY);
-    const leanBack = Math.max(0, -effLeanY);
+    // Getrennte Achsen fuer MX: Bike-Vorne/Hinten (M.leanY) UND Koerper Hoch/Runter (M.riderY) heben sich NICHT mehr gegenseitig auf!
+    const bikeFwd = Math.max(0, M.leanY);
+    const bikeBack = Math.max(0, -M.leanY);
+    const riderUp = isMx ? Math.max(0, M.riderY) : 0;
+    const riderDown = isMx ? Math.max(0, -M.riderY) : 0;
+    const riderUpCmd = isMx ? Math.max(0, rStick.y) : 0;
+    const riderDownCmd = isMx ? Math.max(0, -rStick.y) : 0;
+    const effLeanY = isMx ? Math.max(-1, Math.min(1, M.leanY)) : M.leanY;
+    const leanFwd = isMx ? bikeFwd : Math.max(0, effLeanY);
+    const leanBack = isMx ? bikeBack : Math.max(0, -effLeanY);
 
     // Automatik darf nie im Leerlauf haengen bleiben: bei Gas sofort 1. Gang einlegen!
     const autoShiftAn = !e || !e.config || e.config.autoShift !== false;
@@ -81027,8 +81080,8 @@
         M.vx = 0;
         rueck = false;
       } else {
-        const revIn = isBrakeRev ? brIn : gasIn;
-        const stopIn = isBrakeRev ? gasIn : brIn;
+        const revIn = isBrakeRev ? Math.max(brCombined, rearBrIn, frontBrIn) : gasIn;
+        const stopIn = isBrakeRev ? gasIn : brCombined;
         if (stopIn > 0.05 && M.vx < -0.02) {
           M.vx = Math.min(0, M.vx + (5.2 + stopIn * 8.0) * sdt);
         } else {
@@ -81139,41 +81192,48 @@
       M.clutchPrevHeld = false;
     }
 
-    // 3. Pre-Load / Seat-Bounce Zustandsautomat (Linker Stick, Rechter Stick, VR-Grip oder automatisches Rampen-Einfedern!)
+    // 3. Pre-Load / Seat-Bounce Zustandsautomat (Rechter Stick Runter -> Hoch fuer Legends Pre-Load; in Whoops DEAKTIVIERT, damit "Koerper hoch + Heck runter" nie hockt!)
     if (!M.airborne && bInfo.hasRelief) {
       if (M.preloadWindow > 0) M.preloadWindow = Math.max(0, M.preloadWindow - sdt);
       if (M.preloadTimer > 0) M.preloadTimer = Math.max(0, M.preloadTimer - sdt);
-      const onJumpFace = bInfo.isLip || bInfo.slopeF > 0.14 || bInfo.mat === 4;
-      const explicitPop = effLeanYCmd > 0.15;
-      const seatComp = (isMx && onJumpFace && !explicitPop && effLeanYCmd < -0.10 && M.rearComp > 0.125 && gasIn > 0.45)
-        ? Math.min(0.75, (M.rearComp - 0.11) / 0.13) : 0;
-      const crouchIn = Math.max(
-        0,
-        (-effLeanYCmd - 0.20) / 0.76,
-        (rightGrip > 0.45 && Math.abs(M.lean) < 0.38) ? 0.88 : 0,
-        seatComp
-      );
-      if (M.preloadWindow > 0 && M.preloadPeak > 0.14 && (
-        explicitPop
-        || (rightGrip < 0.2 && crouchIn <= 0.08 && M.preloadPeak >= 0.65)
-        || (onJumpFace && crouchIn <= 0.08 && M.preloadPeak > 0.35 && effLeanYCmd > -0.05)
-      )) {
-        // Hochschnellen aus der Hocke (oder Loslassen direkt an der Lippe) speichert den vollen Pre-Load-Pop!
-        const releaseMul = explicitPop ? 1.0 : 0.84;
-        M.preloadCharge = Math.max(M.preloadCharge, M.preloadPeak * releaseMul);
-        M.preloadTimer = 0.52;
-        M.preloadPeak = 0;
+      if (isMx && bInfo.isWhoop) {
+        // In Waschbrettern: kein Sprung-Pre-Load-Hocken, sondern sauberes Aufstehen ("Koerper hoch")!
+        M.preloadPeak *= Math.exp(-sdt * 14.0);
         M.preloadWindow = 0;
-      } else if (crouchIn > 0.08) {
-        M.preloadPeak = Math.max(M.preloadPeak, Math.min(1, crouchIn));
-        M.preloadWindow = 0.58;
+      } else {
+        const onJumpFace = bInfo.isLip || bInfo.slopeF > 0.14 || bInfo.mat === 4;
+        const explicitPop = isMx ? (riderUpCmd > 0.18 || (M.leanYCmd > 0.18 && riderDownCmd < 0.1)) : (M.leanYCmd > 0.15);
+        const seatComp = (isMx && onJumpFace && !explicitPop && (riderDownCmd > 0.12 || M.leanYCmd < -0.15) && M.rearComp > 0.125 && gasIn > 0.45)
+          ? Math.min(0.75, (M.rearComp - 0.11) / 0.13) : 0;
+        const crouchIn = Math.max(
+          0,
+          isMx ? Math.max((riderDownCmd - 0.18) / 0.78, (riderUpCmd < 0.10 ? (-M.leanYCmd - 0.24) / 0.72 : 0)) : ((-M.leanYCmd - 0.20) / 0.76),
+          (rightGrip > 0.45 && Math.abs(M.lean) < 0.38) ? 0.88 : 0,
+          seatComp
+        );
+        if (M.preloadWindow > 0 && M.preloadPeak > 0.14 && (
+          explicitPop
+          || (rightGrip < 0.2 && crouchIn <= 0.08 && M.preloadPeak >= 0.65)
+          || (onJumpFace && crouchIn <= 0.08 && M.preloadPeak > 0.35 && riderDownCmd < 0.08)
+        )) {
+          // Hochschnellen aus der Hocke (Rechter Stick Runter -> Hoch direkt an der Lippe!) speichert den vollen Pre-Load-Pop!
+          const releaseMul = explicitPop ? 1.0 : 0.86;
+          M.preloadCharge = Math.max(M.preloadCharge, M.preloadPeak * releaseMul);
+          M.preloadTimer = 0.54;
+          M.preloadPeak = 0;
+          M.preloadWindow = 0;
+        } else if (crouchIn > 0.08) {
+          M.preloadPeak = Math.max(M.preloadPeak, Math.min(1, crouchIn));
+          M.preloadWindow = 0.60;
+        }
+        if (M.preloadWindow <= 0 && crouchIn <= 0.08) M.preloadPeak *= Math.exp(-sdt * 7.5);
       }
-      if (M.preloadWindow <= 0 && crouchIn <= 0.08) M.preloadPeak *= Math.exp(-sdt * 7.5);
     }
 
     // =========================================================================
-    // 4. LUFTPHASE: BALLISTIK, DUAL-STICK & 1-STICK MOTOWHIPS (+-84°), CROSS-UP,
-    //    REV-TAP SNAP-BACK, BRAKE-TAP NOSE-DOWN & VERZEIHENDE PRO-LANDEZONEN!
+    // 4. LUFTPHASE (v2.1.53): ECHTE DREHIMPULS-TRAGHEIT, DUAL-STICK LEGENDS
+    //    (L-STICK = DREHEN + VORNE/HINTEN, R-STICK = TILTING + HOCH/RUNTER),
+    //    NATUERLICHE MOTOWHIPS, 360°-BACKFLIPS & FRONTFLIPS, L1 BRAKE-TAP!
     // =========================================================================
     if (M.airborne) {
       M.airTime += sdt;
@@ -81181,7 +81241,7 @@
       M.brakeSlide *= Math.exp(-sdt * 10.0);
       M.whoopSkim *= Math.exp(-sdt * (M.airTime < 0.25 ? 1.8 : 8.0));
       // Ballistische Flugbahn (Kurs VF.h bleibt ballistisch stabil!)
-      M.vz -= (g + 0.022 * M.vz) * sdt;
+      M.vz -= (g + 0.020 * M.vz) * sdt;
       M.worldZ += M.vz * sdt;
       M.airZ = Math.max(0, M.worldZ - bInfo.zM);
       if (M.airZ > M.peakAirZ) M.peakAirZ = M.airZ;
@@ -81199,94 +81259,150 @@
       VF.y += (sH * M.vy - cH * M.vx) * jeM * sdt;
       applyMxPerimeter(true);
 
-      // Frei drehender Motor & Hinterrad-Gyro in der Luft (authentic mid-air rev!)
+      // Frei drehender Motor & Hinterrad-Gyro in der Luft (L1 Rear Brake stoppt Hinterrad sofort -> Nase runter!)
       if (M.schaltT > 0) M.schaltT = Math.max(0, M.schaltT - sdt);
-      const brAir = Math.max(brIn, M.rearBrake * 0.92);
-      const airRpmZiel = brAir > 0.2
+      const rearBrAir = Math.max(rearBrIn, l2BrIn * 0.88);
+      const frontBrAir = frontBrIn;
+      const airRpmZiel = rearBrAir > 0.18
         ? P.leerlauf
         : (P.leerlauf + (P.begrenzer - P.leerlauf) * Math.min(1.01, 0.14 + gasIn * 0.88));
-      M.rpm += (airRpmZiel - M.rpm) * Math.min(1, sdt * (brAir > 0.2 ? 32 : 24));
+      M.rpm += (airRpmZiel - M.rpm) * Math.min(1, sdt * (rearBrAir > 0.18 ? 36 : 24));
       M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
-      // Rev-Tap Whip Snap-Back erkennen: Gasstoss / Sinkflug-Gas-Blip + Gegenlenken (oder RiderX-Gegenflick) schnappt selbst 84°-Whips gerade!
+      // Rev-Tap Whip Snap-Back erkennen: Gasstoss + Gegenlenken (oder neutral im Sinkflug) zieht selbst 84°-Whips organisch gerade!
       const gasRise = gasIn - (M.gasPrevAir || 0);
-      const counterInput = steerRoh * M.whipYaw < -0.08
-        || (M.riderX * M.whipYaw > 0.18)
-        || (Math.abs(steerRoh) < 0.25 && Math.abs(M.riderX) < 0.25 && Math.abs(M.whipYaw) > 0.18);
-      const descentRevTap = isMx && M.vz < -0.7 && gasRise > 0.13 && gasIn > 0.32;
-      const revTapTrigger = ((gasRise > 0.18 && gasIn > 0.40) || descentRevTap || (gasIn > 0.62 && counterInput && M.revTapCool <= 0))
-        && Math.abs(M.whipYaw) > 0.09;
+      const counterInput = steerRoh * M.whipYaw < -0.10
+        || (M.riderX * M.whipYaw > 0.22)
+        || (Math.abs(steerRoh) < 0.18 && Math.abs(M.riderX) < 0.18 && Math.abs(M.whipYaw) > 0.20 && M.vz < -1.0);
+      const descentRevTap = isMx && M.vz < -0.8 && gasRise > 0.14 && gasIn > 0.35;
+      const revTapTrigger = ((gasRise > 0.18 && gasIn > 0.42) || descentRevTap || (gasIn > 0.65 && counterInput && M.revTapCool <= 0))
+        && Math.abs(M.whipYaw) > 0.10;
       if (revTapTrigger) {
         M.snapPulse = 1.0;
-        M.revTapCool = 0.15;
-        // Hinterrad-Gyro hebt Nase spuerbar an & gibt knackigen Whip-Crack!
-        M.airPitchVel += (1.35 + 0.70 * gasIn) * (isMx ? 1.0 : 0.65);
+        M.revTapCool = 0.16;
+        M.airPitchVel += (1.15 + 0.60 * gasIn) * (isMx ? 1.0 : 0.60);
       } else if (M.snapPulse > 0.15 && gasIn > 0.55 && counterInput && Math.abs(M.whipYaw) > 0.08) {
-        M.snapPulse = Math.max(M.snapPulse, 0.90);
+        M.snapPulse = Math.max(M.snapPulse, 0.85);
       }
       M.gasPrevAir = gasIn;
 
-      // Dual-Stick & 1-Stick/Tastatur/Touch MotoWhip-Dynamik:
-      //   Linker Stick X = Bike auswerfen, Rechter Stick X = Fahrer-Gegengewicht!
-      //   1-Stick / Tastatur / Touch werfen bereits stylische ~75°-Whips; Dual-Stick oeffnet volle +-84° & +-76°!
+      // Dual-Stick MX vs. ATV Legends Luftphysik (ECHTER DREHIMPULS statt Gummiband-Feder!):
+      //   - Linker Stick X (bikeX) = Bike DREHEN / Whip-Yaw (schwingt Heck organisch zur Seite)
+      //   - Rechter Stick X (M.riderX) = Bike TILTING / Flachlegen (Roll) + Rider-Gegengewicht!
+      //   - Sticks loslassen -> Bike gleitet natuerlich mit Traegheit weiter (kein robotisches Zurueckschnappen!)
       const agil = (P.whipAgil || 0.72) * (isMx ? 1.0 : 0.58);
       const whipMaxYaw = (isMx ? 84 : 44) * Math.PI / 180;
       const whipMaxRoll = (isMx ? 76 : 38) * Math.PI / 180;
       const bikeX = Math.max(-1, Math.min(1, steerRoh));
-      const singleStickBoost = (isMx && Math.abs(M.riderX) < 0.08) ? 1.24 : 1.12;
-      const whipCouple = Math.max(-1.72, Math.min(1.72, bikeX * singleStickBoost - M.riderX * 0.96));
+      const tiltX = Math.max(-1, Math.min(1, M.riderX));
+      const hasYawIn = Math.abs(bikeX) > 0.06 || Math.abs(tiltX) > 0.06;
+      const touchAssist = (typeof VF !== 'undefined' && VF && VF.touchMotoActive && Math.abs(bikeX) < 0.10 && M.vz < -0.6) ? 1 : 0;
 
-      // Smart Auto-Whip-Return im Sinkflug (Touch ODER beide Sticks losgelassen im Sinkflug -> sanfte Butter-Landung!)
-      const touchAssist = (typeof VF !== 'undefined' && VF && VF.touchMotoActive && Math.abs(bikeX) < 0.12 && M.vz < -0.3) ? 1 : 0;
-      const neutralDescend = (isMx && Math.abs(bikeX) < 0.12 && Math.abs(M.riderX) < 0.12 && M.vz < -0.8 && M.airTime > 0.18 && Math.abs(M.whipYaw) > 0.07)
-        ? (M.airZ < 3.5 ? 1.0 : 0.62) : 0;
-      const snapBoost = M.snapPulse * (counterInput ? 3.8 : 2.5);
-      const autoRet = Math.max(touchAssist, neutralDescend);
-      const snapTarget = (snapBoost > 0.35 || autoRet > 0.5) ? 0 : Math.max(-whipMaxYaw, Math.min(whipMaxYaw, whipCouple * (58 * Math.PI / 180)));
-      const yawOmega = (6.2 + 6.8 * snapBoost + autoRet * 4.2) * Math.sqrt(agil);
-      const yawZeta = (snapBoost > 0.35 || autoRet > 0.5) ? 0.85 : 0.58;
-      const yawAcc = yawOmega * yawOmega * (snapTarget - M.whipYaw) - 2 * yawZeta * yawOmega * M.whipYawVel;
+      // 1) Bike-Gieren (Whip-Yaw, "drehen"): Linker Stick X treibt Drehimpuls, Rechter Stick X als subtiler Gegenhebel
+      const snapPullYaw = M.snapPulse > 0.05 ? (-M.whipYaw * (counterInput ? 18.0 : 10.5) * M.snapPulse) : 0;
+      const softWeathervane = hasYawIn ? 0 : (-M.whipYaw * (touchAssist ? 9.5 : 1.85));
+      const yawTorque = (bikeX * (isMx ? 17.5 : 9.5) - tiltX * (isMx ? (Math.abs(bikeX) > 0.15 ? 6.2 : 2.6) : 2.2)) * agil;
+      // Weiches Endanschlag-Polster nahe +-84° (kein harter Wand-Stopp!)
+      const yawEdge = Math.max(0, Math.abs(M.whipYaw) - whipMaxYaw * 0.78);
+      const yawCushion = yawEdge > 0 ? (-Math.sign(M.whipYaw) * yawEdge * 28.0) : 0;
+      const yawDamp = (M.snapPulse > 0.25 ? 5.6 : (hasYawIn ? 3.15 : 2.55)) * Math.sqrt(agil);
+      const yawAcc = yawTorque + snapPullYaw + softWeathervane + yawCushion - M.whipYawVel * yawDamp;
       M.whipYawVel += yawAcc * sdt;
       M.whipYaw = Math.max(-whipMaxYaw, Math.min(whipMaxYaw, M.whipYaw + M.whipYawVel * sdt));
+      if (Math.abs(M.whipYaw) >= whipMaxYaw - 1e-4 && M.whipYaw * M.whipYawVel > 0) M.whipYawVel *= 0.2;
 
-      // Flachlegen (Whip-Roll): koppelt an Whip-Winkel + Lenkimpuls + Scrub-Startlage
-      const rollTarget = (snapBoost > 0.35 || autoRet > 0.5)
-        ? 0
-        : Math.max(-whipMaxRoll, Math.min(whipMaxRoll, (M.whipYaw * 0.88 + bikeX * 0.24 - M.riderX * 0.18) * (0.96 + 0.20 * M.scrubActive)));
-      const rollOmega = (6.8 + 6.0 * snapBoost + autoRet * 4.2) * Math.sqrt(agil);
-      const rollAcc = rollOmega * rollOmega * (rollTarget - M.whipRoll) - 2 * 0.76 * rollOmega * M.whipRollVel;
+      // 2) Bike-Tilting (Whip-Roll, "tilting"): Rechter Stick X neigt das Bike direkt & kraftvoll seitlich!
+      //    R-Stick allein = feines direktes Tilting bis ~70° (ohne dass whipYaw dagegenkaempft);
+      //    L-Stick + R-Stick gegensinnig = epischer flacher MotoWhip / Scrub!
+      const snapPullRoll = M.snapPulse > 0.05 ? (-M.whipRoll * (counterInput ? 16.5 : 9.5) * M.snapPulse) : 0;
+      const rollCoupleGain = Math.abs(tiltX) > 0.14 ? 0.0 : (Math.abs(bikeX) > 0.12 ? 3.2 : (touchAssist ? 9.0 : 1.9));
+      const naturalRollCoupling = (M.whipYaw * 0.44 - M.whipRoll) * rollCoupleGain;
+      const rollTorque = (tiltX * (isMx ? 23.0 : 8.5) + bikeX * (isMx ? (Math.abs(tiltX) > 0.14 ? 0.0 : 4.2) : 2.0)) * agil;
+      const rollEdge = Math.max(0, Math.abs(M.whipRoll) - whipMaxRoll * 0.78);
+      const rollCushion = rollEdge > 0 ? (-Math.sign(M.whipRoll) * rollEdge * 26.0) : 0;
+      const rollDamp = (M.snapPulse > 0.25 ? 5.4 : 3.20) * Math.sqrt(agil);
+      const rollAcc = rollTorque + naturalRollCoupling + snapPullRoll + rollCushion - M.whipRollVel * rollDamp;
       M.whipRollVel += rollAcc * sdt;
       M.whipRoll = Math.max(-whipMaxRoll, Math.min(whipMaxRoll, M.whipRoll + M.whipRollVel * sdt));
+      if (Math.abs(M.whipRoll) >= whipMaxRoll - 1e-4 && M.whipRoll * M.whipRollVel > 0) M.whipRollVel *= 0.2;
       M.lean *= Math.exp(-sdt * 6.5);
 
-      // Cross-Up Vorderrad: Lenker dreht gegen whipYaw voll in Flugrichtung fuer die ikonische MX-Silhouette!
-      const crossTarget = Math.max(-0.72, Math.min(0.72, -M.whipYaw * 0.70 - bikeX * 0.16));
-      M.crossUp += (crossTarget - M.crossUp) * Math.min(1, sdt * 16.5);
+      // Cross-Up Vorderrad: Lenker dreht natuerlich gegen whipYaw in Flugrichtung!
+      const crossTarget = Math.max(-0.72, Math.min(0.72, -M.whipYaw * 0.68 - bikeX * 0.16));
+      M.crossUp += (crossTarget - M.crossUp) * Math.min(1, sdt * 15.0);
       M.steerHead = M.crossUp;
 
-      // Air-Pitch: LeanY + RiderY + Gas-Tap (Nase hoch!) + Brake-Tap (Nase runter!) + optionaler FMX-Backflip!
-      const pitchIn = Math.max(-1.25, Math.min(1.25, -(M.leanYCmd * 0.85 + M.riderY * 0.65))); // + = Nase hoch, - = Nase runter
-      const allowBackflip = isMx && (M.launchSlope > 0.46 || M.peakAirZ > 2.4) && M.airTime > 0.10;
-      const holdingFlip = allowBackflip && (M.leanYCmd < -0.78 || (M.leanYCmd < -0.42 && M.riderY < -0.58));
-      if (holdingFlip) {
-        const flipRate = 4.65 * agil;
-        M.airPitchVel += (flipRate - M.airPitchVel) * Math.min(1, sdt * 9.0);
+      // 3) Natuerliches Air-Pitching ("vorne/hinten" auf L-Stick Y) + ECHTE 360°-BACKFLIPS & FRONTFLIPS auf grossen Spruengen!
+      //    + R2 Gas-Gyro (Nase hoch) + L1 Hinterradbrems-Tap (knackig Nase runter!) + R1 feine Front-Korrektur!
+      const bikePitchStick = -M.leanYCmd;    // +1 = L-Stick RUNTER (Nase hoch / Backflip), -1 = L-Stick HOCH (Nase runter / Frontflip)
+      const bodyTuckBack = isMx ? Math.max(0, -rStick.y) : 0; // R-Stick RUNTER = kompakt zusammenziehen fuer schnellen Backflip!
+      const bodyPushFwd = isMx ? Math.max(0, rStick.y) : 0;   // R-Stick HOCH = Vorwaerts-Impuls fuer Frontflip!
+      const bigJumpFlip = isMx && (M.launchSlope >= 0.26 || (M.launchVz || 0) >= 5.8 || M.peakAirZ >= 1.75) && M.airTime > 0.04;
+      const pitchWrappedNow = Math.atan2(Math.sin(M.airPitch), Math.cos(M.airPitch));
+      const isInverted = Math.abs(pitchWrappedNow) > 1.02;
+
+      const backflipCommit = bigJumpFlip && (
+        (bikePitchStick > 0.72)
+        || (bikePitchStick > 0.45 && bodyTuckBack > 0.40)
+        || (isInverted && M.airPitchVel > 1.8 && (bikePitchStick > 0.30 || bodyTuckBack > 0.35))
+      );
+      const frontflipCommit = bigJumpFlip && ((M.launchVz || 0) >= 6.8 || M.peakAirZ >= 2.2) && (
+        (bikePitchStick < -0.72 && bodyPushFwd > 0.35)
+        || (isInverted && M.airPitchVel < -1.8 && bikePitchStick < -0.35)
+      );
+
+      if (backflipCommit) {
+        // Flussiger, kraftvoller 360°-Backflip (mit R-Stick Tuck bis ~7,3 rad/s -> Double Backflip auf 35-m-FMX-Rampe!)
+        const tuckMul = 1.0 + bodyTuckBack * 0.28 + Math.max(0, gasIn - 0.3) * 0.14;
+        const flipTargetRate = Math.min(7.8, (5.55 + Math.max(0, bikePitchStick - 0.45) * 1.45) * agil * tuckMul);
+        const brTapBrake = rearBrAir > 0.25 ? (-rearBrAir * 9.5) : 0;
+        M.airPitchVel += ((flipTargetRate - M.airPitchVel) * Math.min(1, sdt * 8.5)) + brTapBrake * sdt;
+      } else if (frontflipCommit) {
+        const pushMul = 1.0 + bodyPushFwd * 0.22 + rearBrAir * 0.18;
+        const flipTargetRate = -Math.min(7.0, 5.45 * agil * pushMul);
+        M.airPitchVel += (flipTargetRate - M.airPitchVel) * Math.min(1, sdt * 8.0);
       } else {
-        // Gas-Tap hebt Nase spuerbar (+) & bremst sofortiges Vornueberkippen (realer Hinterrad-Kreisel!), Brake-Tap drueckt Nase knackig runter (-)!
-        const gasBlipPitch = (isMx && gasRise > 0.10 && gasIn > 0.35) ? (gasRise * 12.0) : 0;
-        const panicRevArrest = (isMx && gasIn > 0.35 && M.airPitchVel < 0) ? (-M.airPitchVel * gasIn * 7.5) : 0;
-        const gyroGas = gasIn > 0.18 ? ((gasIn * 8.2 + gasBlipPitch + panicRevArrest) * (isMx ? 1.0 : 0.45)) : 0;
-        const gyroBrake = brAir > 0.12 ? (-brAir * 11.8 * (isMx ? 1.0 : 0.6)) : 0;
-        // Sanfte natuerliche Flugbahn-Nachfuehrung (Flugwinkel atan2(vz, vx)), wenn keine Eingabe
+        // Natuerliches drehimpulsbasiertes Air-Tilting (KEIN harter Feder-Snap!):
+        //   - L-Stick Y neigt Nase weich hoch/runter
+        //   - R2 Gas-Gyro hebt Nase spuerbar an & faengt Nose-Dive ab
+        //   - L1 Hinterradbremse drueckt Nase knackig runter (MX vs. ATV Legends Brake-Tap!)
+        const stickPitchIn = Math.max(-1.15, Math.min(1.15, bikePitchStick * 0.92 + (isMx ? (-rStick.y * 0.26) : 0)));
+        const hasPitchIn = Math.abs(stickPitchIn) > 0.08;
+        const gasBlipPitch = (isMx && gasRise > 0.10 && gasIn > 0.32) ? (gasRise * 10.5) : 0;
+        const panicRevArrest = (isMx && gasIn > 0.35 && M.airPitchVel < 0 && !isInverted) ? (-M.airPitchVel * gasIn * 5.2) : 0;
+        const gyroGas = gasIn > 0.16 ? ((gasIn * 6.4 + gasBlipPitch + panicRevArrest) * (isMx ? 1.0 : 0.45)) : 0;
+        const gyroBrake = (-rearBrAir * 11.8 - frontBrAir * 2.6) * (isMx ? 1.0 : 0.60);
         const flightSlope = Math.atan2(M.vz, Math.max(6, M.vx));
-        const desiredPitch = Math.max(-0.90, Math.min(1.08, flightSlope * 0.58 + pitchIn * 0.90));
-        const pitchErr = Math.atan2(Math.sin(desiredPitch - M.airPitch), Math.cos(desiredPitch - M.airPitch));
-        const pAcc = pitchErr * (14.5 * agil) - M.airPitchVel * 5.2 + gyroGas + gyroBrake;
+        // Backflip-Abfangen ("Open Up to Spot Landing"): Beim Loslassen kurz vor 360°-Vollendung streckt sich der Fahrer ->
+        // Traegheitsmoment stoppt Ueberdrehung sauber auf dem Landehang statt ueber 410° hinauszudrehen!
+        const flipCatch = isMx && !hasPitchIn && Math.abs(M.airFlipTotal || 0) > 3.6 && Math.abs(pitchWrappedNow) < 1.25;
+        let trimAcc = 0;
+        if (flipCatch) {
+          const pErr = Math.atan2(Math.sin(flightSlope * 0.45 - M.airPitch), Math.cos(flightSlope * 0.45 - M.airPitch));
+          trimAcc = pErr * 6.2;
+        } else if (isInverted) {
+          trimAcc = -M.airPitchVel * 2.6;
+        } else if (!hasPitchIn && rearBrAir < 0.12 && gasIn < 0.25) {
+          // Sehr sanfte aerodynamische Flugbahn-Tendenz nur wenn komplett neutral (haelt Lage natuerlich!)
+          const pErr = Math.atan2(Math.sin(flightSlope * 0.52 - M.airPitch), Math.cos(flightSlope * 0.52 - M.airPitch));
+          trimAcc = pErr * 2.8;
+        } else if (!bigJumpFlip) {
+          // Bei kleinen Huepfern weiches Winkelpolster nahe +-55°, damit man nicht ungewollt auf kleinen Wellen kippt
+          const limP = pitchWrappedNow > 0 ? 1.02 : -0.92;
+          if (Math.abs(pitchWrappedNow) > Math.abs(limP) * 0.82) {
+            trimAcc = -(pitchWrappedNow - limP * 0.82) * 16.0;
+          }
+        }
+        const pitchTorque = stickPitchIn * (isMx ? 11.2 : 7.5) * agil;
+        const pitchDamp = flipCatch ? 8.8 : (isInverted ? 2.4 : (hasPitchIn ? 3.2 : 3.5));
+        const pAcc = pitchTorque + gyroGas + gyroBrake + trimAcc - M.airPitchVel * pitchDamp;
         M.airPitchVel += pAcc * sdt;
       }
-      M.airPitch += M.airPitchVel * sdt;
-      if (!allowBackflip) {
-        M.airPitch = Math.max(-0.98, Math.min(1.18, M.airPitch));
+      const dAirPitch = M.airPitchVel * sdt;
+      M.airPitch += dAirPitch;
+      M.airFlipTotal = (M.airFlipTotal || 0) + dAirPitch;
+      if (!bigJumpFlip) {
+        M.airPitch = Math.max(-0.98, Math.min(1.12, M.airPitch));
       } else if (M.airPitch > Math.PI * 2) {
         M.airPitch -= Math.PI * 2;
       } else if (M.airPitch < -Math.PI * 2) {
@@ -81299,17 +81415,18 @@
       M.forkVel = 0; M.rearVel = 0;
       M.forkDive = M.forkComp; M.rearSquat = M.rearComp;
 
-      // Fahrer-Haltung in der Luft: dynamisches Gegengewicht auf MotoWhips & Scrubs!
-      M.standPose += (1.0 - M.standPose) * Math.min(1, sdt * 10.5);
-      const airCounter = Math.max(-1, Math.min(1, M.riderX * 0.85 - M.whipRoll * 0.62 - M.whipYaw * 0.30));
+      // Fahrer-Haltung in der Luft: dynamisches Gegengewicht auf MotoWhips, Tilting & Backflip-Tuck!
+      const airStandZiel = isMx ? Math.max(0.28, Math.min(1.0, 0.85 + riderUp * 0.15 - riderDown * 0.55)) : 1.0;
+      M.standPose += (airStandZiel - M.standPose) * Math.min(1, sdt * 11.0);
+      const airCounter = Math.max(-1, Math.min(1, M.riderX * 0.88 - M.whipRoll * 0.55 - M.whipYaw * 0.28));
       M.hangOff += (airCounter - M.hangOff) * Math.min(1, sdt * 13.0);
       M.kneeL *= Math.exp(-sdt * 10); M.kneeR *= Math.exp(-sdt * 10);
       M.legOutL *= Math.exp(-sdt * 10); M.legOutR *= Math.exp(-sdt * 10);
       M.wheelie *= Math.exp(-sdt * 8);
 
-      // Raddrehung in der Luft (Hinterrad reagiert sofort auf Rev-Tap & Brake-Tap!)
-      const rearSpinV = brAir > 0.25 ? 0 : Math.max(M.vx * 0.4, (M.rpm / Math.max(1000, P.begrenzer)) * 34);
-      M.wheelRotF = (M.wheelRotF + M.vx * 0.85 * sdt / P.rV) % (Math.PI * 2);
+      // Raddrehung in der Luft (L1 Rear-Brake stoppt Hinterrad sofort sichtbar!)
+      const rearSpinV = rearBrAir > 0.20 ? 0 : Math.max(M.vx * 0.4, (M.rpm / Math.max(1000, P.begrenzer)) * 34);
+      M.wheelRotF = (M.wheelRotF + (frontBrAir > 0.25 ? 0 : M.vx * 0.85) * sdt / P.rV) % (Math.PI * 2);
       M.wheelRotR = (M.wheelRotR + rearSpinV * sdt / P.rH) % (Math.PI * 2);
 
       // ---- LANDUNG PRUEFEN (3 VERZEIHENDE PRO-LANDEZONEN - NIEMALS RESET!) ----
@@ -81319,33 +81436,35 @@
         M.airborne = false;
 
         const whipErrDeg = Math.abs(M.whipYaw) * 180 / Math.PI;
+        const rollErrDeg = Math.abs(M.whipRoll) * 180 / Math.PI;
         const pitchWrapped = Math.atan2(Math.sin(M.airPitch - bInfo.slopeF), Math.cos(M.airPitch - bInfo.slopeF));
         const pitchErrDeg = Math.abs(pitchWrapped) * 180 / Math.PI;
-        const slopeMatch = Math.max(0, Math.min(1, 1 - pitchErrDeg / 26));
+        const slopeMatch = Math.max(0, Math.min(1, 1 - pitchErrDeg / 28));
+        const flippedClean = Math.abs(M.airFlipTotal || 0) >= 4.9 && pitchErrDeg < 45;
         // Aufprallgeschwindigkeit senkrecht zum Landehang (passender Downslope macht 15-m-FMX-Spruenge butterweich!)
         const slopeTan = Math.tan(Math.max(-0.78, Math.min(0.78, bInfo.slopeF)));
         const impactVel = Math.max(0, -M.vz + M.vx * slopeTan);
         const fTrav = P.forkTravel || 0.30, rTrav = P.rearTravel || 0.30;
 
         const isDownLand = bInfo.slopeF < -0.07 || !!bInfo.isLanding;
-        if (whipErrDeg < 22 && pitchErrDeg < 30 && impactVel < (isDownLand ? 15.8 : 14.5)) {
-          // ZONE 1: BUTTER-PLUSH 300mm SOAK + DOWNSLOPE-MATCH FLOW-BOOST + ROOST!
+        if (whipErrDeg < 24 && rollErrDeg < 34 && pitchErrDeg < 34 && impactVel < (isDownLand ? 16.5 : 15.0)) {
+          // ZONE 1: BUTTER-PLUSH 300mm SOAK + DOWNSLOPE-MATCH FLOW-BOOST + STOMP-ROOST!
           M.landZone = 1;
           const soakScale = (1 - 0.18 * slopeMatch) * (bInfo.isLanding ? 0.92 : 1.0);
           M.forkVel += impactVel * (isMx ? 0.56 : 0.72) * soakScale;
           M.rearVel += impactVel * (isMx ? 0.62 : 0.78) * soakScale;
-          M.camHeaveVel += Math.min(2.3, impactVel * 0.15 * soakScale);
-          if (isDownLand && M.airTime > 0.28) {
-            M.vx *= (1.030 + 0.022 * slopeMatch); // Downslope-Match Flow-Boost!
-            M.landFlowBoost = 0.82;
+          M.camHeaveVel += Math.min(2.5, impactVel * (flippedClean ? 0.18 : 0.15) * soakScale);
+          if ((isDownLand || flippedClean) && M.airTime > 0.28) {
+            M.vx *= (1.032 + 0.024 * slopeMatch + (flippedClean ? 0.018 : 0)); // Downslope- & Flip-Stomp-Flow-Boost!
+            M.landFlowBoost = flippedClean ? 1.05 : 0.82;
           } else if (M.airTime > 0.32) {
             M.landFlowBoost = 0.42;
           }
-          if (isMx && M.airTime > 0.26) M.roostBurst = Math.max(M.roostBurst, 0.44);
-          if (typeof padRumble === 'function') padRumble(0.16, 0.24, 75, 'land');
-        } else if (whipErrDeg <= 50 && pitchErrDeg < 48 && impactVel < 17.5) {
+          if (isMx && M.airTime > 0.26) M.roostBurst = Math.max(M.roostBurst, flippedClean ? 0.70 : 0.44);
+          if (typeof padRumble === 'function') padRumble(flippedClean ? 0.28 : 0.16, flippedClean ? 0.36 : 0.24, flippedClean ? 110 : 75, 'land');
+        } else if (whipErrDeg <= 52 && pitchErrDeg < 54 && impactVel < 18.0) {
           // ZONE 2: KONTROLLIERBARER WHIP-SLIDE-CATCH (mit Dreck-Fontaene & kurzem Lenker-Zuck!)
-          const hardMix = whipErrDeg > 42 ? Math.min(1, (whipErrDeg - 42) / 8.0) : 0;
+          const hardMix = whipErrDeg > 42 ? Math.min(1, (whipErrDeg - 42) / 10.0) : 0;
           M.landZone = hardMix > 0.6 ? 3 : 2;
           M.forkVel += impactVel * (0.72 + 0.22 * hardMix);
           M.rearVel += impactVel * (0.78 + 0.22 * hardMix);
@@ -81358,34 +81477,43 @@
           M.roostBurst = Math.max(M.roostBurst, 0.68);
           if (typeof padRumble === 'function') padRumble(0.44, 0.40, 130, 'land');
         } else {
-          // ZONE 3: HARTER BOTTOM-OUT + STAUB-EXPLOSION + KURZE ERHOLUNG (~0,4 s) - NIEMALS RESET!
+          // ZONE 3: HARTER BOTTOM-OUT / VERPATZTER BACKFLIP + STAUB-EXPLOSION + SANFTE ERHOLUNG - NIEMALS RESET!
           M.landZone = 3;
           M.forkComp = fTrav * 0.96;
           M.rearComp = rTrav * 0.96;
           M.forkVel = 0; M.rearVel = 0;
           M.bottomOut = 1.0;
-          M.camHeaveVel += 3.1;
-          M.vx *= 0.68;
+          M.camHeaveVel += 3.2;
+          M.vx *= (pitchErrDeg > 78 ? 0.52 : 0.68);
           M.vy += Math.sin(M.whipYaw) * Math.min(7.5, M.vx * 0.42);
           M.landTwitch = Math.sign(M.whipYaw || 1) * 0.42;
           M.rearSlip = 0.88;
           M.roostBurst = Math.max(M.roostBurst, 0.95);
-          if (typeof padRumble === 'function') padRumble(0.82, 0.74, 195, 'land');
+          if (typeof padRumble === 'function') padRumble(0.84, 0.76, 200, 'land');
+        }
+
+        // Einschlag in die ansteigende Flanke eines Waschbretts (bei falscher Technik / Vorlehnen): bockt & bremst spuerbar!
+        const whoopFaceCase = isMx && bInfo.isWhoop && bInfo.slopeF > 0.05 && (bikeFwd > 0.12 || riderDown > 0.12 || M.whoopSkim < 0.30);
+        if (whoopFaceCase) {
+          const casePen = Math.min(1, 0.45 + bikeFwd * 0.35 + riderDown * 0.25);
+          M.vx *= (1 - 0.20 * casePen);
+          M.forkVel += 3.2 * casePen;
+          M.bottomOut = Math.max(M.bottomOut, 0.55 * casePen);
         }
 
         // Rest-Whip weich ins Chassis uebernehmen (fuer sichtbaren Slide-Catch!)
         M.lean = Math.max(-0.75, Math.min(0.75, M.whipRoll * 0.35));
         M.whipRoll *= 0.30;
         M.whipYaw *= 0.45;
-        M.whipYawVel = 0; M.whipRollVel = 0; M.airPitchVel = 0; M.airPitch = 0;
+        M.whipYawVel = 0; M.whipRollVel = 0; M.airPitchVel = 0; M.airPitch = 0; M.airFlipTotal = 0; M.launchVz = 0;
         M.vz = M.vx * slopeTan;
         M.rampSlope = 0;
         M.scrubActive = 0;
       }
 
       vfMxKameraUpdate(M, sdt, bInfo, isMx);
-      M.gasAlt = gasIn; M.bremseAlt = brIn;
-      vfMotoSyncApp(M, st, gasIn, brIn, skala);
+      M.gasAlt = gasIn; M.bremseAlt = brCombined;
+      vfMotoSyncApp(M, st, gasIn, brCombined, skala);
       return;
     }
 
@@ -81431,27 +81559,38 @@
       M.bermExitBoost = Math.min(0.68, M.bermExitBoost + sdt * 2.0);
     }
 
-    // Whoops-Skimming (nutzt bInfo.isWhoop SOFORT ab der 1. Welle + bumpRough!):
-    // Gewicht leicht zurueck + gleichmaessig Gas = Vorderrad surft leicht ueber die Wellenkuppen!
+    // Waschbretter ("Whoops") mit echter MX-Pro-Technik (v2.1.53):
+    //   "Heck runter" (L-Stick runter -> bikeBack) + "Koerper hoch" (R-Stick hoch -> riderUp) + gleichmaessig Gas!
+    //   Falsche Technik (Vorlehnen bikeFwd, Hocken riderDown, Gas weg oder Vorderradbremse R1) -> Vorderrad schlaegt ins Tal & bockt!
     let whoopBad = 0;
-    const inWhoops = isMx && (bInfo.isWhoop || M.bumpRough > 0.18) && v > 4.2;
+    const inWhoops = isMx && (bInfo.isWhoop || M.bumpRough > 0.18) && v > 3.6;
     if (inWhoops) {
-      const wf = bInfo.isWhoop ? Math.max(0.72, Math.min(1, M.bumpRough / 0.25)) : Math.min(1, (M.bumpRough - 0.18) / 0.28);
-      const goodTech = Math.min(1, Math.max(0, (leanBack - 0.08) / 0.36)) * Math.min(1, Math.max(0, (gasIn - 0.42) / 0.36));
-      whoopBad = wf * Math.min(1, Math.max(0, (leanFwd - 0.10) / 0.44) * 0.85 + Math.max(0, (0.40 - gasIn) / 0.40) * 0.55);
-      M.whoopSkim += (wf * goodTech - M.whoopSkim) * Math.min(1, sdt * 15.0);
+      const wf = bInfo.isWhoop ? Math.max(0.82, Math.min(1, M.bumpRough / 0.22)) : Math.min(1, (M.bumpRough - 0.18) / 0.26);
+      const gasSteady = Math.min(1, Math.max(0, (gasIn - 0.38) / 0.38));
+      const heckOk = Math.min(1, Math.max(0, (bikeBack - 0.10) / 0.45));
+      const bodyOk = Math.min(1, Math.max(0, (riderUp - 0.10) / 0.45));
+      // Volle 100 % Pro-Technik mit L-Stick runter ("Heck runter") + R-Stick hoch ("Koerper hoch"), Ein-Stick funktioniert zu ~68 %
+      const comboBonus = (heckOk > 0.25 && bodyOk > 0.25) ? 0.28 : 0;
+      const goodTech = Math.min(1, heckOk * 0.68 + bodyOk * 0.56 + comboBonus) * gasSteady * (1 - Math.min(1, frontBrIn * 1.4));
+      whoopBad = wf * Math.min(1,
+        Math.max(0, (bikeFwd - 0.08) / 0.40) * 0.85
+        + Math.max(0, (riderDown - 0.12) / 0.45) * 0.55
+        + Math.max(0, (0.38 - gasIn) / 0.38) * 0.52
+        + frontBrIn * 0.75
+      );
+      M.whoopSkim += (wf * goodTech - M.whoopSkim) * Math.min(1, sdt * 16.0);
     } else {
-      M.whoopSkim *= Math.exp(-sdt * 6.0);
+      M.whoopSkim *= Math.exp(-sdt * 6.5);
     }
 
-    // Smooth Brake-Slide / Backing-In auf losem MX-Untergrund (Bremse in Schraeglage dreht Heck sauber ein!)
-    const rearBrOnly = (isMx && leftGrip > 0.2 && gasIn < 0.35) ? leftGrip : 0;
-    if (isMx && bInfo.mat !== 4 && Math.abs(M.lean) > 0.15 && v > 4.2 && (brIn > 0.16 || rearBrOnly > 0.20)) {
-      const looseF = (bInfo.mat === 2 || bInfo.mat === 3 || bInfo.mat === 0) ? 1.15 : 0.92;
-      const slideIn = Math.max(brIn * 0.95, rearBrOnly * 1.05);
-      const bsTarget = Math.min(1, slideIn * Math.min(1, (Math.abs(M.lean) - 0.12) / 0.42) * looseF * (1 - 0.45 * M.bermLock));
-      M.brakeSlide += (bsTarget - M.brakeSlide) * Math.min(1, sdt * 12.0);
-      if (M.brakeSlide > 0.28) M.roostBurst = Math.max(M.roostBurst, 0.24);
+    // Smooth Brake-Slide / Backing-In auf losem MX-Untergrund (L1 Hinterradbremse dreht das Heck sauber ein, R1 bremst stabil vorn!)
+    const rearBrOnly = (isMx && rearBrIn > 0.14) ? rearBrIn : 0;
+    if (isMx && bInfo.mat !== 4 && Math.abs(M.lean) > 0.14 && v > 3.8 && (rearBrOnly > 0.15 || (l2BrIn > 0.18 && frontBrIn < 0.9))) {
+      const looseF = (bInfo.mat === 2 || bInfo.mat === 3 || bInfo.mat === 0) ? 1.18 : 0.95;
+      const slideIn = Math.max(rearBrOnly * 1.12, l2BrIn * 0.82);
+      const bsTarget = Math.min(1, slideIn * Math.min(1, (Math.abs(M.lean) - 0.10) / 0.40) * looseF * (1 - 0.42 * M.bermLock));
+      M.brakeSlide += (bsTarget - M.brakeSlide) * Math.min(1, sdt * 13.0);
+      if (M.brakeSlide > 0.24) M.roostBurst = Math.max(M.roostBurst, 0.24);
     } else {
       M.brakeSlide *= Math.exp(-sdt * 8.5);
     }
@@ -81459,7 +81598,7 @@
     const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04))
       * (1 + (isMx ? (0.18 * M.bermLock * Math.max(0.28, bermBank) + 0.13 * riderCarve) : 0));
     const standUpScale = isMx ? (0.38 * (1 - 0.55 * M.brakeSlide)) : 1.0;
-    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * brIn * (0.22 + 0.06 * leanFwd - 0.05 * leanBack) * speedBlend * standUpScale;
+    const standUp = -Math.sign(M.lean) * Math.min(1, Math.abs(M.lean) / 0.65) * frontBrIn * (0.22 + 0.06 * leanFwd - 0.05 * leanBack) * speedBlend * standUpScale;
     const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45;
 
     const gyro = 1 + v * P.gyroFaktor;
@@ -81551,7 +81690,9 @@
       M.roostBurst = Math.max(M.roostBurst, 0.26);
     }
     const pWatt = P.kW * 1000 * moment * clutchSnap * (0.42 + 0.58 * Math.min(1, M.rpmFrac * 1.45 + 0.22));
-    const wheelieDriveF = 1 - Math.max(0, M.wheelie - 0.14) * 0.85;
+    // Beim sauberen Whoops-Skimming ("Heck runter & Koerper hoch") kein Leistungsabzug durch das leicht gelupfte Vorderrad!
+    const wheelieLim = (isMx && M.whoopSkim > 0.15) ? 0.30 : 0.14;
+    const wheelieDriveF = 1 - Math.max(0, M.wheelie - wheelieLim) * 0.85;
     const fAntriebRoh = gasIn * cut * Math.max(0.45, wheelieDriveF) * Math.min(P.m * g * (isMx ? 1.45 : 1.18), pWatt / Math.max(3.6, v));
     const traktLean = 1 + 0.14 * leanBack - 0.08 * leanFwd + (isMx ? 0.06 * riderCounter : 0);
     const bermTraktBonus = isMx ? (1 + (centrifugalLoad - 1) * 0.78 + M.bermLock * 0.16) : 1.0;
@@ -81577,27 +81718,28 @@
     if (gripRes.sandSurf > 0.25 && gasIn > 0.55) slipZiel = Math.max(slipZiel, gripRes.sandSurf * 0.26);
     M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 15);
 
-    // Bremsen je nach Lehnung (Street + MX)
-    const brEffIn = Math.max(brIn, rearBrOnly * 0.42);
+    // Getrennte Zweikreis-Bremsen fuer MX (R1 = Vorderradbremse ~64 %, L1 = Hinterradbremse ~36 %, L1+R1 / L2 = 100 %!)
+    const brEffIn = isMx ? Math.min(1, frontBrIn * 0.64 + rearBrIn * 0.36) : Math.max(brIn, rearBrOnly * 0.42);
     const brProg = (!isMx && hilfen.abs > 0) ? brEffIn : (brEffIn < 0.75 ? brEffIn * 0.90 : 0.675 + (brEffIn - 0.75) * 1.30);
     const stoppieBremsAbzug = Math.max(0, -M.wheelie) * 0.45;
     const bremsLean = Math.max(0.72, 1 + 0.12 * leanBack - 0.12 * leanFwd - stoppieBremsAbzug);
     const fBremsMax = P.m * g * P.bremsG * bremsLean * muEff * Math.max(0.42, laengsReserve * 1.08);
     const fBrems = Math.min(fBremsMax, brProg * P.m * g * P.bremsG * bremsLean * 1.05) * (v > 0.12 ? 1 : 0);
     const frontSlipF = Math.max(0.55, 1 + 0.35 * leanFwd - 0.35 * leanBack) * (1 - (isMx ? (0.65 * M.bermLock + 0.45 * M.brakeSlide) : 0));
-    M.frontSlip = (brIn > 0.74 && absLean > 0.50 && (isMx || hilfen.abs <= 0)) ? Math.min(0.6, (brIn - 0.74) * absLean * 1.4 * frontSlipF) : 0;
+    M.frontSlip = (frontBrIn > 0.74 && absLean > 0.50 && (isMx || hilfen.abs <= 0)) ? Math.min(0.6, (frontBrIn - 0.74) * absLean * 1.4 * frontSlipF) : 0;
 
     // Aero, Rollwiderstand, Motorbremse, Whoops-Skim & Hangabtriebskraft (inkl. 32°-Hillclimb!)
-    // Hinweis: Auf Strassen-Bikes wirkt leanBack als MotoGP-Brems-Aufrichten (+0.65); auf MX-Bikes bleibt der Fahrer in kompakter Attack-Pose (+0.14)!
-    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck + (isMx ? 0.14 : 0.65) * leanBack);
+    const whoopAeroRelief = (isMx && M.whoopSkim > 0.1) ? (1 - M.whoopSkim * 0.85) : 1.0;
+    const cwEff = P.cwA * (1 - P.tuckBonus * M.tuck * (isMx && bInfo.isWhoop ? 0.15 : 1.0) + (isMx ? 0.12 : 0.65) * leanBack * whoopAeroRelief);
     const fLuft = 0.5 * 1.225 * cwEff * v * v;
     const abseitsPen = (VF.abseits && !(VF.frei && VF.frei.offen) && !isMx) ? 0.045 : 0;
-    const whoopDrag = isMx ? (0.14 * whoopBad - 0.018 * M.whoopSkim) : 0;
-    const fRoll = P.m * g * Math.max(0.004, 0.015 + abseitsPen + gripRes.extraDrag + whoopDrag) * (v > 0.04 ? 1 : 0);
+    const whoopDrag = isMx ? (0.34 * whoopBad - 0.028 * M.whoopSkim) : 0;
+    const fRoll = P.m * g * Math.max(0.003, 0.015 + abseitsPen + gripRes.extraDrag + whoopDrag) * (v > 0.04 ? 1 : 0);
     const fSchlepp = (1 - gasIn) * (v > 1.2 ? (45 + 115 * M.rpmFrac) : 0);
     const slopeClamped = Math.max(-0.85, Math.min(0.85, bInfo.slopeF));
-    const whoopHangScale = (isMx && slopeClamped > 0 && M.whoopSkim > 0.05) ? (1 - 0.78 * M.whoopSkim) : 1.0;
-    const whoopTroughHit = (isMx && inWhoops && whoopBad > 0.12 && slopeClamped > 0.04) ? (P.m * g * 0.42 * whoopBad * Math.min(1, slopeClamped / 0.22)) : 0;
+    const whoopHangScale = (isMx && bInfo.isWhoop && M.whoopSkim > 0.05)
+      ? (1 - (slopeClamped > 0 ? 0.92 : 0.45) * M.whoopSkim) : 1.0;
+    const whoopTroughHit = (isMx && inWhoops && whoopBad > 0.10 && slopeClamped > 0.02) ? (P.m * g * 0.78 * whoopBad * Math.min(1, slopeClamped / 0.18)) : 0;
     const fHang = (bInfo.hasRelief ? (P.m * g * Math.sin(slopeClamped) * 0.78 * whoopHangScale) : 0) + whoopTroughHit;
 
     const ax = (fAntrieb - fBrems - fLuft - fRoll - fSchlepp - fHang) / P.m;
@@ -81664,12 +81806,14 @@
       const faceLoad = (bInfo.hasRelief && (bInfo.slopeF > 0.12 || bInfo.isLip) && v > 5.0)
         ? Math.min(0.058, Math.max(0.08, bInfo.slopeF) * v * 0.0076) : 0;
       const sandNoseDive = gripRes.sandBog * 0.042 - gripRes.sandSurf * 0.025;
-      const whoopFrontLight = -M.whoopSkim * 0.032 + whoopBad * 0.028;
-      const fStatic = Math.max(0.015, Math.min(fTrav * 0.85, 0.068 + preloadSag * 0.92 + faceLoad * 0.90 + sandNoseDive + whoopFrontLight + Math.max(0, -axG) * 0.105 * (1 + 0.22 * leanFwd)));
-      const rStatic = Math.max(0.015, Math.min(rTrav * 0.85, 0.072 + preloadSag * 1.24 + faceLoad * 1.08 + Math.max(0, axG) * 0.108 * (1 + 0.24 * leanBack)));
+      const whoopFrontLight = -M.whoopSkim * 0.042 + whoopBad * 0.036;
+      const whoopRearPlant = M.whoopSkim * 0.032; // Heck runter auf Waschbrettern!
+      const frontBrakeDiveBoost = frontBrIn * 0.026 * (v > 2 ? 1 : 0);
+      const fStatic = Math.max(0.015, Math.min(fTrav * 0.85, 0.068 + preloadSag * 0.92 + faceLoad * 0.90 + sandNoseDive + whoopFrontLight + frontBrakeDiveBoost + Math.max(0, -axG) * 0.105 * (1 + 0.22 * leanFwd)));
+      const rStatic = Math.max(0.015, Math.min(rTrav * 0.85, 0.072 + preloadSag * 1.24 + faceLoad * 1.08 + whoopRearPlant + Math.max(0, axG) * 0.108 * (1 + 0.24 * leanBack)));
 
       // Getrennte Vorder-/Hinterrad-Bodenanregung fuer echtes Wellenlaufen ueber Whoops!
-      const bumpF = bInfo.hasRelief ? Math.max(-5.5, Math.min(7.0, (frontGroundVz * 0.72 + groundVz * 0.28) * (0.36 - 0.12 * M.whoopSkim))) : 0;
+      const bumpF = bInfo.hasRelief ? Math.max(-5.5, Math.min(7.0, (frontGroundVz * 0.72 + groundVz * 0.28) * (0.36 - 0.16 * M.whoopSkim))) : 0;
       const bumpR = bInfo.hasRelief ? Math.max(-5.5, Math.min(7.0, (rearGroundVz * 0.72 + groundVz * 0.28) * 0.36)) : 0;
 
       // 3-Zonen-Federkennlinie: 0..65 % plueschig, 65..80 % straffer Mid-Stroke, 80..100 % hydraulischer Durchschlags-Konus!
@@ -81720,13 +81864,13 @@
     let pitchZiel = 0;
     if (axG > wheelieSchwelle && absLean < 0.28 && M.gang <= (leanBack > 0.30 ? 3 : 2)) {
       pitchZiel = Math.min(isMx ? 0.46 : 0.38, (axG - wheelieSchwelle) * (0.48 + leanBack * 0.26));
-    } else if (leanFwd > 0.22 && brIn > 0.35 && -axG > stoppieSchwelle && absLean < 0.22 && M.vx > 4.0) {
+    } else if (leanFwd > 0.22 && frontBrIn > 0.35 && -axG > stoppieSchwelle && absLean < 0.22 && M.vx > 4.0) {
       const stoppieF = Math.min(1, (leanFwd - 0.22) / 0.78);
       pitchZiel = -Math.min(0.24, (-axG - stoppieSchwelle) * 0.32 * stoppieF);
     }
-    // Whoops-Skimming & Sand-Surfen halten das Vorderrad federleicht ueber den Kuppen (nie Stoppie!)
-    if (isMx && brIn < 0.15 && M.vx > 4.5 && pitchZiel >= 0) {
-      const lightFront = Math.max(M.whoopSkim * 0.155, gripRes.sandSurf * 0.095);
+    // Whoops-Skimming ("Heck runter & Koerper hoch") & Sand-Surfen halten das Vorderrad federleicht ueber den Kuppen!
+    if (isMx && frontBrIn < 0.15 && M.vx > 4.0 && pitchZiel >= 0) {
+      const lightFront = Math.max(M.whoopSkim * 0.25 + (bInfo.isWhoop ? bikeBack * 0.06 : 0), gripRes.sandSurf * 0.10);
       if (lightFront > pitchZiel) pitchZiel = lightFront;
     }
     const pAcc = 44 * (pitchZiel - M.wheelie) - 11 * M.wheelieRate;
@@ -81748,24 +81892,34 @@
       else M.rampSlope *= Math.exp(-sdt / rampTau);
 
       const vzGround = M.vx * slopeTanNow;
-      // Beim sauberen Whoops-Skimming (isWhoop / hohe bumpRough + whoopSkim, kleine Wellen < 0.42 rad) bleibt das Hinterrad kraftschluessig!
-      const whoopHold = (isMx && (bInfo.isWhoop || M.bumpRough > 0.24) && M.whoopSkim > 0.14 && M.rampSlope < 0.42)
-        ? Math.min(1, M.whoopSkim * 1.30) : 0;
+      // Beim sauberen Whoops-Skimming (bInfo.isWhoop + "Heck runter & Koerper hoch") bleibt das Hinterrad kraftschluessig ueber ALLE 12 Waschbretter (auch bei 0,44 rad Wellenflanke)!
+      const whoopHold = (isMx && ((bInfo.isWhoop && M.rampSlope < 0.65) || (M.bumpRough > 0.24 && M.rampSlope < 0.44)) && M.whoopSkim > 0.14)
+        ? Math.min(1, M.whoopSkim * 1.45) : 0;
       const vzBallistic = M.vz - g * sdt;
       const unloading = M.vx > 4.8 && (vzBallistic > vzGround + 0.02);
       const predVz = unloading ? vzBallistic : vzGround;
       const predZ = unloading ? (M.worldZ + M.vz * sdt - 0.5 * g * sdt * sdt) : bNext.zM;
       const droopGap = predZ - bNext.zM;
-      const droopThresh = isMx ? (0.055 + whoopHold * 0.14) : 0.095;
-      const crestBreak = M.vx > 5.0 && M.rampSlope > (0.105 + whoopHold * 0.28) && (slopeNow < M.rampSlope - 0.062);
+      const droopThresh = isMx ? (0.055 + whoopHold * 0.26) : 0.095;
+      const crestBreak = M.vx > 5.0 && M.rampSlope > (0.105 + whoopHold * 0.52) && (slopeNow < M.rampSlope - 0.062);
       const dropOff = M.vx > 4.8 && (droopGap > droopThresh);
-      const seatPop = isMx && M.preloadTimer > 0 && M.vx > 5.8 && M.rampSlope > 0.065 && slopeNow < M.rampSlope - 0.022;
+      const seatPop = isMx && !bInfo.isWhoop && M.preloadTimer > 0 && M.vx > 5.8 && M.rampSlope > 0.065 && slopeNow < M.rampSlope - 0.022;
 
       if (crestBreak || dropOff || seatPop) {
         let launchSlope = Math.max(slopeNow, M.rampSlope * 0.94);
         const onFmxSteel = isMx && (bInfo.mat === 4 || M.fmxRampMem > 0);
         const reboundPop = isMx ? Math.max(0, Math.min(onFmxSteel ? 0.28 : 0.58, ((M.rearComp || 0) - 0.080) * 3.2)) : 0;
         let baseVz = Math.max(predVz, M.vx * Math.tan(Math.max(0, Math.min(0.94, launchSlope))) * (dropOff ? 0.90 : 1.0) + reboundPop);
+        // Auf Waschbrettern (Whoops): falsche Technik (Vorlehnen / Hocken) katapultiert NICHT sauber 3 m hoch ueber 6 Wellen,
+        // sondern staucht das Vorderrad mit spuerbarem Tempoverlust & flachem Bocken direkt in das naechste Wellental!
+        let whoopBuckPitch = 0;
+        if (isMx && bInfo.isWhoop && M.whoopSkim < 0.50) {
+          const buckF = Math.min(1, Math.max(0.35, whoopBad * 1.1 + (0.50 - M.whoopSkim)));
+          baseVz = Math.min(baseVz * (0.48 - 0.14 * buckF), 3.1 - 0.9 * buckF);
+          M.vx *= (1 - 0.15 * buckF);
+          M.forkVel += 3.6 * buckF;
+          whoopBuckPitch = -2.6 * buckF;
+        }
         if (baseVz > (isMx ? 1.40 : 2.15) || droopGap > 0.12) {
           // SCRUB: starke Schraeglage + Vorlehnen (oder Dual-Stick Reflex-Scrub) -> -15 % bis -25 % Hoehe bei 100 % Speed!
           const isScrub = isMx && (
@@ -81798,25 +81952,29 @@
               M.preloadTimer = 0; M.preloadCharge = 0; M.preloadPeak = 0;
             }
             M.scrubActive = 0;
-            // Lip-Carve-Impuls fuer muhelose 1-Stick-, Tastatur- & Touch-MotoWhips direkt aus dem Absprung heraus!
+            // Lip-Carve-Impuls fuer muhelose Dual-Stick- & 1-Stick-MotoWhips direkt aus dem Absprung heraus!
             const carveSig = Math.abs(steerRoh) > 0.22 ? steerRoh : M.lipCarve;
             if (isMx && (Math.abs(carveSig) > 0.22 || Math.abs(M.lean) > 0.20 || Math.abs(M.riderX) > 0.25)) {
               const agil0 = P.whipAgil || 1.0;
               const rawDir = Math.abs(carveSig) > 0.22 ? carveSig : (Math.abs(M.lean) > 0.20 ? M.lean : -M.riderX);
               const dir = Math.sign(rawDir || 1);
               const mag = Math.min(1, Math.max(Math.abs(carveSig), Math.abs(M.lean) * 0.85, Math.abs(M.riderX) * 0.85));
-              M.whipRoll = Math.max(-0.58, Math.min(0.58, M.lean * 0.58));
-              M.whipYawVel = dir * (2.6 + 2.4 * mag) * agil0;
-              M.whipRollVel = dir * (2.2 + 2.0 * mag) * agil0;
+              M.whipRoll = Math.max(-0.56, Math.min(0.56, M.lean * 0.52 + M.riderX * 0.22));
+              M.whipYawVel = dir * (2.2 + 2.0 * mag) * agil0;
+              M.whipRollVel = (Math.abs(M.riderX) > 0.22 ? Math.sign(M.riderX) : dir) * (1.8 + 1.8 * mag) * agil0;
             }
           }
           M.airborne = true;
           M.airTime = 0;
           M.peakAirZ = 0;
           M.vz = baseVz;
+          M.launchVz = baseVz;
           M.launchSlope = launchSlope;
           M.airPitch = Math.max(-0.45, Math.min(0.88, launchSlope + M.wheelie * 0.5));
-          M.airPitchVel = 0;
+          // Sanfter Backflip-Startimpuls, wenn Spieler an der Lippe schon voll zurueckzieht (oder Nasen-Buck bei falschem Whoops-Einschlag!)
+          const lipBackPull = isMx && !bInfo.isWhoop && (launchSlope >= 0.26 || baseVz >= 6.0) && M.leanYCmd < -0.65;
+          M.airPitchVel = whoopBuckPitch !== 0 ? whoopBuckPitch : (lipBackPull ? (2.2 + riderDown * 1.4) : 0);
+          M.airFlipTotal = 0;
           M.gasPrevAir = gasIn;
           M.worldZ = Math.max(bNext.zM + 0.02, predZ);
           M.airZ = Math.max(0, M.worldZ - bNext.zM);
@@ -81849,11 +82007,15 @@
     ));
     M.hangOff += (hangZiel - M.hangOff) * Math.min(1, sdt * (isMx ? 9.5 : 7.5));
     if (isMx) {
-      // MX: Stehende Attack-Position ueber Whoops/Wellen/Geraden, weiches Vor-auf-den-Tank-Setzen in Kurven & Anliegern!
+      // MX: Stehende Attack-Position (R-Stick HOCH hebt Koerper direkt hoch, R-Stick RUNTER hockt fuer Pre-Load!)
       const inTurn = Math.max(0, Math.min(1, (absLean - 0.12) / 0.36 + M.bermLock * 0.46));
-      const roughStand = (bInfo.isWhoop ? 0.35 : 0) + M.bumpRough * 0.45 + M.whoopSkim * 0.24;
-      const standZiel = Math.max(0.04, Math.min(1, 0.78 + roughStand - inTurn * 0.78 * (1 - Math.min(0.65, roughStand * 0.65)) - M.preloadPeak * 0.56));
-      M.standPose += (standZiel - M.standPose) * Math.min(1, sdt * 8.5);
+      const roughStand = (bInfo.isWhoop ? 0.38 : 0) + M.bumpRough * 0.45 + M.whoopSkim * 0.32;
+      const standZiel = Math.max(0.04, Math.min(1,
+        0.74 + roughStand + riderUp * 0.42 - riderDown * 0.52
+        - inTurn * 0.74 * (1 - Math.min(0.75, roughStand * 0.65 + riderUp * 0.55))
+        - M.preloadPeak * 0.52
+      ));
+      M.standPose += (standZiel - M.standPose) * Math.min(1, sdt * 10.0);
       const legSitF = Math.max(0.18, 1 - M.standPose * 0.74);
       const legL = Math.max(0, Math.min(1, (-M.lean - 0.11) / 0.36 + (M.bermLock > 0.25 && M.lean < -0.08 ? 0.25 : 0))) * legSitF;
       const legR = Math.max(0, Math.min(1, ( M.lean - 0.11) / 0.36 + (M.bermLock > 0.25 && M.lean >  0.08 ? 0.25 : 0))) * legSitF;
@@ -81880,8 +82042,8 @@
     }
 
     vfMxKameraUpdate(M, sdt, bInfo, isMx);
-    M.gasAlt = gasIn; M.bremseAlt = brIn;
-    vfMotoSyncApp(M, st, gasIn, brIn, skala);
+    M.gasAlt = gasIn; M.bremseAlt = brCombined;
+    vfMotoSyncApp(M, st, gasIn, brCombined, skala);
   }
 
   // ---- Geglaettete MX-vs-ATV-Untamed/Legends Verfolgerkamera-Dynamik (500 Hz) & Read-Only-Export vfMxKameraDaten() ----
@@ -81914,21 +82076,24 @@
     const rollMag = Math.abs(M.whipRoll || 0);
     const airH = Math.max(0, M.airZ || 0);
 
-    // 1. distAdd (+0..+3.4 Welteinheiten): Speed + weites Herausziehen bei 10-16-m-FMX-Spruengen & +-84°-Whips!
-    const airPull = M.airborne ? Math.min(2.35, 0.28 + airH * 0.19 + (M.airTime || 0) * 0.28) : 0;
-    const distT = Math.min(3.40,
+    // 1. distAdd (+0..+3.8 Welteinheiten): Speed + weites Herausziehen bei Big Air, MotoWhips & 360°-Backflips!
+    const pitchWCam = Math.atan2(Math.sin(M.airPitch || 0), Math.cos(M.airPitch || 0));
+    const flipMag = M.airborne ? Math.min(1, Math.max(0, (Math.abs(pitchWCam) - 0.85) / 0.90)) : 0;
+    const airPull = M.airborne ? Math.min(2.65, 0.28 + airH * 0.19 + (M.airTime || 0) * 0.28 + flipMag * 0.85) : 0;
+    const distT = Math.min(3.85,
       Math.pow(speedFrac, 1.30) * 0.70
       + airPull
       + Math.min(0.62, whipMag * 0.42 + rollMag * 0.16));
     D.distAdd += (distT - D.distAdd) * (1 - Math.exp(-sdt / 0.22));
 
-    // 2. hochAdd (+0..+2.65): sanftes Anheben bei hohen FMX-Spruengen & Sinkflug, damit der Landehuegel IMMER klar sichtbar bleibt!
+    // 2. hochAdd (+0..+2.95): sanftes Anheben bei hohen FMX-Spruengen & Backflips, damit Landehuegel & Bike klar im Bild bleiben!
     const bigAirLift = M.airborne
-      ? Math.min(2.65,
+      ? Math.min(2.95,
           Math.max(0, airH - 1.2) * 0.15
+          + flipMag * 0.45
           + ((M.vz || 0) < 2.0 ? Math.min(1.35, Math.max(0, (2.0 - (M.vz || 0)) / 10.0) * 0.95) : 0))
       : 0;
-    const hochT = Math.max(-0.15, Math.min(2.65, bigAirLift - speedFrac * 0.08));
+    const hochT = Math.max(-0.15, Math.min(2.95, bigAirLift - speedFrac * 0.08));
     D.hochAdd += (hochT - D.hochAdd) * (1 - Math.exp(-sdt / 0.21));
 
     // 3. fovAdd (+0..+7.5°): dynamischer Tempo-, Downslope-Flow-, Clutch-Kick- & Berm-Exit-FOV-Boost!
@@ -81959,8 +82124,8 @@
       : Math.max(-0.16, Math.min(0.16, -M.camHeaveDip * (roughMode ? 0.10 : 0.20) + (M.slopeF || 0) * (roughMode ? 0.05 : 0.12)));
     D.pitchLag += (airDownLook - D.pitchLag) * (1 - Math.exp(-sdt / 0.19));
 
-    // Ruhige Helm-/VR-Kamera-Nickdaempfung gegen Whoops-Flimmern
-    const hPitchTarget = M.airborne ? ((M.airPitch || 0) * 0.24) : (M.wheelie * 0.42 - (M.forkDive - 0.068) * (roughMode ? 0.08 : 0.22));
+    // Ruhige Helm-/VR-Kamera-Nickdaempfung (Math.sin gegen 2*PI-Sprung bei 360°-Backflips!)
+    const hPitchTarget = M.airborne ? (Math.sin(M.airPitch || 0) * 0.26) : (M.wheelie * 0.42 - (M.forkDive - 0.068) * (roughMode ? 0.08 : 0.22));
     D.helmetPitchLag = (D.helmetPitchLag || 0) + (hPitchTarget - (D.helmetPitchLag || 0)) * (1 - Math.exp(-sdt / (roughMode ? 0.14 : 0.07)));
   }
 
@@ -81988,7 +82153,7 @@
     VF.ay = M.ay;
     VF.lenkWinkel = M.steerHead;
     VF.raddreh = M.wheelRotR;
-    VF.pitch = M.airborne ? M.airPitch : (M.wheelie - M.forkDive * 0.35);
+    VF.pitch = M.airborne ? Math.atan2(Math.sin(M.airPitch), Math.cos(M.airPitch)) : (M.wheelie - M.forkDive * 0.35);
     if (!VF.feder) VF.feder = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
     VF.feder.z = M.rearSquat * 0.4 + M.forkDive * 0.4;
     VF.feder.th = M.forkDive * 0.55 - M.rearSquat * 0.45 - M.wheelie;
@@ -82015,7 +82180,7 @@
     }
     if (typeof physEngine !== 'undefined' && physEngine && physEngine.outputs) {
       if (!physEngine.outputs.lights) physEngine.outputs.lights = {};
-      physEngine.outputs.lights.brake = brIn > 0.08 || M.rearBrake > 0.2;
+      physEngine.outputs.lights.brake = brIn > 0.08 || M.rearBrake > 0.16 || M.frontBrake > 0.16;
     }
   }
 
@@ -82226,20 +82391,22 @@
       : 0;
     const preloadCrouch = (isMx && !M.airborne) ? Math.max(0, Math.min(1, M.preloadPeak || 0)) : 0;
     const popExtend = isMx ? Math.max(0, Math.min(1, M.preloadPopVis || 0)) : 0;
-    const effLeanYVis = isMx ? Math.max(-1, Math.min(1, (M.leanY || 0) + (M.riderY || 0) * 0.90)) : (M.leanY || 0);
+    const riderUpVis = isMx ? Math.max(0, M.riderY || 0) : 0;
+    const riderDownVis = isMx ? Math.max(0, -(M.riderY || 0)) : 0;
+    const effLeanYVis = isMx ? Math.max(-1, Math.min(1, M.leanY || 0)) : (M.leanY || 0);
     const airWhipShift = (isMx && M.airborne)
       ? Math.max(-0.122, Math.min(0.122, M.hangOff * 0.115))
       : (M.hangOff * 0.052);
     const hShiftX = isMx ? airWhipShift : (-M.hangOff * P.riderHangMax);
     const hShiftY = isMx
-      ? (-Math.abs(M.hangOff) * 0.015 - susAbsorb - preloadCrouch * 0.068 + popExtend * 0.052)
+      ? (-Math.abs(M.hangOff) * 0.015 - susAbsorb - Math.max(preloadCrouch, riderDownVis * 0.78) * 0.068 + Math.max(popExtend, riderUpVis * 0.85) * 0.054)
       : (-Math.abs(M.hangOff) * 0.035);
     const standPoseMx = isMx ? Math.max(0, Math.min(1, M.standPose || 0)) : 0;
     const standRel = isMx ? (standPoseMx - 0.45) : 0;
     const sitBerm = isMx && !M.airborne ? Math.max(0, Math.min(1, (0.55 - standPoseMx) / 0.50)) : 0;
-    const standY = isMx ? (standRel * 0.086) : 0;
-    // Im Attack-Stand Huefte athletisch ueber den Rasten, vor der Lippe tief in die Pre-Load-Hocke, im Anlieger vor auf den Tank!
-    const standZ = isMx ? (-0.048 - standRel * 0.058 + sitBerm * 0.070 - preloadCrouch * 0.042) : 0;
+    const standY = isMx ? (standRel * 0.095 + riderUpVis * 0.028) : 0;
+    // Im Attack-Stand & Whoops ("Koerper hoch & Heck runter") Huefte hoch und nach hinten, bei Pre-Load tief in die Hocke!
+    const standZ = isMx ? (-0.048 - standRel * 0.062 + sitBerm * 0.070 - preloadCrouch * 0.042 - Math.max(0, -effLeanYVis) * 0.036) : 0;
     const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
     const hipL = rig.hipL, hipR = rig.hipR;
 
@@ -82276,8 +82443,9 @@
     const torsoW = vfMal(bikeW, torsoLoc);
 
     const totalTorsoRoll = M.lean + M.whipRoll * 0.65 + torsoRoll;
-    const headCounterRoll = -totalTorsoRoll * 0.62;
-    const apexYaw = -M.hangOff * 0.24 + M.whipYaw * 0.74 - torsoYaw * 0.55;
+    const uprightFade = M.airborne ? Math.max(0, Math.cos(M.airPitch || 0)) : 1.0;
+    const headCounterRoll = -totalTorsoRoll * 0.62 * uprightFade;
+    const apexYaw = (-M.hangOff * 0.24 + M.whipYaw * 0.74 - torsoYaw * 0.55) * (0.25 + 0.75 * uprightFade);
     const airLandLook = (isMx && M.airborne && (M.vz || 0) < -0.8) ? Math.min(0.24, (-(M.vz || 0) / 14) * 0.20) : 0;
     const headPitchUp = -tuckPitch * 0.72 + airLandLook;
     const headW = vfKette(
@@ -108475,6 +108643,29 @@
     if (carreraBoxengasseEingebaut()) return 'boxengasse';
     return pitTrigger;
   }
+  // v2.1.53: Optional (ab Werk aus!): Aktiver Pit-Limiter schaltet echte Autos auf der Bahn von
+  // Fahrhilfe 'aus' voruebergehend in 'quer' ("Auto lenkt, ich bestimme Querlage"), damit die
+  // Carrera Hybrid Boxengasse und das Querlagen-Verhalten gezielt getestet werden koennen.
+  let pitLimiterQuer = false;
+  function pitLimiterQuerAktivFuer(car) {
+    if (!pitLimiterQuer) return false;
+    try { if (typeof VF !== 'undefined' && VF && VF.aktiv) return false; } catch (e) { /* VF noch nicht da */ }
+    if (typeof trackMode !== 'string' || trackMode !== 'on') return false;
+    const c = car || (typeof playerCar !== 'undefined' ? playerCar : null);
+    if (!c || (typeof playerCar !== 'undefined' && c === playerCar)) {
+      return pitState === 'limited' || pitState === 'servicing'
+        || (dashInBox && dashBoxStoppErledigt && pitBoxExitBis > 0);
+    }
+    if (typeof zusatzPlaetze === 'function') {
+      const z = zusatzPlaetze().find((x) => x && x.car === c);
+      if (z && z.box) {
+        const B = z.box;
+        return B.lage === 'angefordert' || B.lage === 'service'
+          || (B.drin && B.erledigt && B.exitAb > 0);
+      }
+    }
+    return false;
+  }
   // Mitlenken-Modus (Fahrhilfe 'quer' = Querlage oder 'voll' = Auto lenkt selbst):
   // Firmware drosselt in der Carrera Hybrid Boxengasse (0x0e/0x0f), haelt an und faehrt weiter.
   function mitlenkenAktiv(car) {
@@ -109385,6 +109576,11 @@
     const modusLesen = () => { pitModus = $('pit-modus').value === 'standard' ? 'standard' : 'minigame'; };
     $('pit-modus').addEventListener('change', modusLesen);
     modusLesen();
+  }
+  if ($('pit-limiter-quer')) {
+    const plqLesen = () => { pitLimiterQuer = !!$('pit-limiter-quer').checked; };
+    $('pit-limiter-quer').addEventListener('change', plqLesen);
+    plqLesen();
   }
 
   $('pit-enable').addEventListener('change', (e) => {
@@ -144357,6 +144553,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (padConnected) {
         releaseInput(SRC.PAD);
         prevLightFlash = false;
+        if (typeof VF !== 'undefined' && VF) VF.motoPad = null;
       }
       padConnected = false;
       padDiagSetzen('kein Pad fuer Spieler 1', null);
@@ -144405,17 +144602,36 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       releaseInput(SRC.PAD); padDiagSetzen('Tastenzuweisung wartet (Optionen > Controller)', pad);
       tryCaptureBinding(pad);
     } else {
+      const imVf = typeof vfAktiv === 'function' && vfAktiv();
+      const mxPadAktiv = !!(imVf && !(typeof VF !== 'undefined' && VF && VF.zuschauer)
+        && !(typeof konsoleMenue === 'function' && konsoleMenue())
+        && typeof vfIstMxBike === 'function' && vfIstMxBike());
       let throttleRaw = applyDeadzone(Math.max(0, readBindingValue(pad, bindings.throttle)), TRIGGER_DEADZONE);
       let brakeRaw = applyDeadzone(Math.max(0, readBindingValue(pad, bindings.brake)), TRIGGER_DEADZONE);
+      let mxL1Br = 0, mxR1Br = 0;
+      if (mxPadAktiv) {
+        const bL1 = readBindingValue(pad, bindings.tyreSelect);
+        const bR1 = readBindingValue(pad, bindings.fuelSelect);
+        const stdL1 = (pad.mapping === 'standard' && pad.buttons && pad.buttons[4]) ? (pad.buttons[4].value || (pad.buttons[4].pressed ? 1 : 0)) : 0;
+        const stdR1 = (pad.mapping === 'standard' && pad.buttons && pad.buttons[5]) ? (pad.buttons[5].value || (pad.buttons[5].pressed ? 1 : 0)) : 0;
+        mxL1Br = applyDeadzone(Math.max(0, Math.min(1, Math.max(bL1, stdL1))), TRIGGER_DEADZONE);
+        mxR1Br = applyDeadzone(Math.max(0, Math.min(1, Math.max(bR1, stdR1))), TRIGGER_DEADZONE);
+      }
       const steerRaw = applyDeadzone(readBindingValue(pad, bindings.steering));
-      [throttleRaw, brakeRaw] = rennPauseFilterGas(1, throttleRaw, brakeRaw);
-      padDiagSetzen('keiner - Pad faehrt', pad, throttleRaw, brakeRaw, steerRaw);
+      let brakePadEff = mxPadAktiv
+        ? Math.max(brakeRaw, mxL1Br * 0.52, mxR1Br * 0.72, (mxL1Br > 0.2 && mxR1Br > 0.2) ? Math.max(mxL1Br, mxR1Br) : 0)
+        : brakeRaw;
+      [throttleRaw, brakePadEff] = rennPauseFilterGas(1, throttleRaw, brakePadEff);
+      if (typeof VF !== 'undefined' && VF) {
+        VF.motoPad = mxPadAktiv ? { rear: brakePadEff > 0 ? mxL1Br : 0, front: brakePadEff > 0 ? mxR1Br : 0, l2: brakeRaw, t: performance.now() } : null;
+      }
+      padDiagSetzen('keiner - Pad faehrt', pad, throttleRaw, brakePadEff, steerRaw);
 
       // v0.9.26 (Plan Schritt 2): die Live-Texte nur bei ANDERUNG schreiben - dieser Weg
       // laeuft jeden Frame und zusaetzlich im Sendetakt, und jedes textContent= ist Arbeit
       // fuer die WebView, auch wenn derselbe Wert drinsteht.
       padText('pad-live-throttle', throttleRaw.toFixed(2));
-      padText('pad-live-brake', brakeRaw.toFixed(2));
+      padText('pad-live-brake', brakePadEff.toFixed(2));
       padText('pad-live-steer', steerRaw.toFixed(2));
       // Damit sich nicht wieder raten laesst, ob das Kreuz erkannt wird: hier steht, was
       // ankommt und woher - als Knopf oder als Achse.
@@ -144440,9 +144656,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       applySteerInput(SRC.PAD, steerRaw);
       // Rueckwaertsgang per Gas+Bremse (50-drive.js): im von dort eingelegten Rueckwaertsgang gilt statt "Gas minus
       // Bremse" (das waere bei beiden Pedalen 0) der Rueckgabewert.
-      const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakeRaw) : null;
-      applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakeRaw,
-        gbUeber !== null ? undefined : throttleRaw, gbUeber !== null ? undefined : brakeRaw);
+      const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakePadEff) : null;
+      applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakePadEff,
+        gbUeber !== null ? undefined : throttleRaw, gbUeber !== null ? undefined : brakePadEff);
 
       // Headlight flash, edge-triggered: one press = one three-blink burst, the way GT3
       // drivers signal a pass. The handbrake that used to sit on this button is gone, and
@@ -144451,7 +144667,6 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       // v1.1.11 schaltete R3 (die Lichthupen-Belegung) in der virtuellen Fahrt die Kamera weiter. Seit PR 4
       // von gnen54 ist R3 auch dort die Lichthupe (das virtuelle Auto blinkt mit, vfLichtMitHupe); die
       // Kamera hat eine eigene Taste (bindings.vfkamera, unten), dazu Knopf und Taste C.
-      const imVf = typeof vfAktiv === 'function' && vfAktiv();
       if (flashNow && !prevLightFlash) triggerHeadlightFlash();
       // v1.7.68 BESTELLT: "R3 Stick auf Gamepad sollte Kamera wieder zentrieren (und gleichzeitig weiterhin Lichthupe
       // machen)". In der virtuellen Fahrt setzt R3 (bzw. die Lichthupen-Belegung) eine gedrehte Kamera zurueck; die
@@ -144545,19 +144760,17 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (trackViewNow && !prevTrackView) toggleTrackView();
       prevTrackView = trackViewNow;
 
-      // LB/RB: Reifenwahl und Tankvorwahl, dieselben Funktionen, die vorher am
-      // Steuerkreuz hoch/runter hingen (siehe die Begruendung bei den Bindings oben).
-      // BESTELLT (ACC-Menue): "schultertasten zum tab wechseln" - in den Menues wechseln
-      // L1/R1 die Reiter der innersten Ebene, im Cockpit bleiben sie Reifen- und Tankvorwahl.
+      // LB/RB: Reifenwahl und Tankvorwahl; auf MX-Bikes (v2.1.53) sind L1/R1 Hinterrad- und Vorderradbremse
+      // wie in MX vs. ATV Legends (Menues und Streckeneditor bleiben unveraendert).
       const tyreNow = readBindingValue(pad, bindings.tyreSelect) > BUTTON_CAPTURE_THRESHOLD;
-      if (tyreNow && !prevTyreSelect) { if (trackEditorPad('prev')) { /* Editor */ } else if (konsoleMenue()) konsoleReiterSchritt(-1); else pitMischungWeiter(); }
+      if (tyreNow && !prevTyreSelect) { if (trackEditorPad('prev')) { /* Editor */ } else if (konsoleMenue()) konsoleReiterSchritt(-1); else if (!mxPadAktiv) pitMischungWeiter(); }
       prevTyreSelect = tyreNow;
 
       const fuelNow = readBindingValue(pad, bindings.fuelSelect) > BUTTON_CAPTURE_THRESHOLD;
       if (fuelNow && !prevFuelSelect) {
         if (trackEditorPad('next')) { /* Editor */ }
         else if (konsoleMenue()) konsoleReiterSchritt(1);
-        else pitVorwahlSchalten('refuel');
+        else if (!mxPadAktiv) pitVorwahlSchalten('refuel');
       }
       prevFuelSelect = fuelNow;
 
@@ -214389,6 +214602,135 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.1.53: MX vs. ATV Legends Dual-Stick-Steuerung (L = Drehen + Vorne/Hinten, R = Tilting + Hoch/Runter),
+  // L1 (Hinterradbremse) & R1 (Vorderradbremse), 360°-Backflips bei grossen Spruengen & Waschbretter ("Heck runter + Koerper hoch")!
+  stAdd('v2.1.53 MX Legends Dual-Stick, L1/R1-Bremsen, Backflips & Waschbretter-Technik', async () => {
+    const f = [], mass = [];
+    const altAkt = VF.aktiv, altFrei = VF.frei, altMoto = VF.moto, altMotoPad = VF.motoPad;
+    const altX = VF.x, altY = VF.y, altH = VF.h, altAuto = localStorage.getItem(VF_AUTO_STORE), altMxA = localStorage.getItem(VF_MX_AUTO_STORE);
+    const warTitel = document.body.classList.contains('k-titel');
+    const echtPads = navigator.getGamepads;
+    const mkPad = (l1, r1) => ({
+      id: 'DualSense Test', index: 0, connected: true, mapping: 'standard',
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => {
+        const v = i === 4 ? l1 : (i === 5 ? r1 : 0);
+        return { pressed: v > 0.5, touched: v > 0.1, value: v };
+      }),
+    });
+    const flach = () => ({ zM: 0, zFrontM: 0, zRearM: 0, slopeF: 0, slopeR: 0, mat: 1, rut: 0, rutStrength: 0, rutDirX: 0, rutDirZ: 0, onTrack: true, isWhoop: false, isLip: false, isBerm: false, isLanding: false, hasRelief: true, source: 'mx' });
+    const simSt = { driveMode: 'forward', speedKmh: 0, currentGear: 0, rpm: 1850, rpmFrac: 0 };
+    try {
+      if (warTitel) document.body.classList.remove('k-titel');
+      VF.aktiv = true;
+      VF.frei = VF_FREIE.mx_compound;
+      localStorage.setItem(VF_MX_AUTO_STORE, 'mx450f');
+      vfLsUngueltig(VF_MX_AUTO_STORE);
+
+      // 1. L1 (Hinterradbremse) & R1 (Vorderradbremse) ueber pollGamepad() + kein Boxen-Reifenwechsel
+      const reifenVor = typeof pitMischung !== 'undefined' ? pitMischung : null;
+      navigator.getGamepads = () => [mkPad(0, 0), null, null, null];
+      pollGamepad(); // Titel-Sperre ggf. loesen
+      navigator.getGamepads = () => [mkPad(1, 0), null, null, null];
+      pollGamepad();
+      if (!VF.motoPad || !(VF.motoPad.rear > 0.9) || VF.motoPad.front > 0.1) f.push('L1 setzt VF.motoPad.rear nicht: ' + JSON.stringify(VF.motoPad));
+      if (reifenVor !== null && typeof pitMischung !== 'undefined' && pitMischung !== reifenVor) f.push('L1 hat auf MX-Bike die Boxen-Reifenmischung verstellt');
+      navigator.getGamepads = () => [mkPad(0, 1), null, null, null];
+      pollGamepad();
+      if (!VF.motoPad || !(VF.motoPad.front > 0.9) || VF.motoPad.rear > 0.1) f.push('R1 setzt VF.motoPad.front nicht: ' + JSON.stringify(VF.motoPad));
+      navigator.getGamepads = () => [mkPad(0, 0), null, null, null];
+      pollGamepad();
+
+      // Bremsvergleich am Boden: R1 > L1 (Vorderrad staerker), L1+R1 > R1, L1 erzeugt Brake-Slide in Schraeglage
+      const bremsTest = (rearB, frontB, lean0) => {
+        VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+        VF.moto.vx = 18; VF.moto.lean = lean0 || 0;
+        for (let i = 0; i < 200; i++) vfMotoTeil(0.002, simSt, lean0 ? 0.8 : 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: rearB, frontBrake: frontB, riderX: 0, riderY: 0, groundFn: flach });
+        return { v: VF.moto.vx, dive: VF.moto.forkComp, slide: VF.moto.brakeSlide };
+      };
+      const bL1 = bremsTest(1, 0, 0.35), bR1 = bremsTest(0, 1, 0), bBeide = bremsTest(1, 1, 0);
+      if (!(bR1.v < bL1.v && bBeide.v < bR1.v)) f.push('L1/R1 Bremskraft-Staffelung falsch: L1=' + bL1.v.toFixed(1) + ' R1=' + bR1.v.toFixed(1) + ' Beide=' + bBeide.v.toFixed(1));
+      if (!(bL1.slide > 0.25)) f.push('L1 Hinterradbremse loest keinen Brake-Slide aus: ' + bL1.slide.toFixed(2));
+      mass.push('L1/R1(' + bL1.v.toFixed(1) + '/' + bR1.v.toFixed(1) + '/' + bBeide.v.toFixed(1) + 'm/s,slide=' + bL1.slide.toFixed(2) + ')');
+
+      // 2. Dual-Stick Luftphysik: L-Stick X = Drehen (whipYaw), R-Stick X = Tilting (whipRoll), Traegheit + L1 Nase-runter-Gyro!
+      VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+      const M = VF.moto;
+      M.airborne = true; M.worldZ = 10; M.airZ = 10; M.vz = 5; M.vx = 20; M.launchVz = 9; M.launchSlope = 0.55; M.groundZInit = true;
+      for (let i = 0; i < 160; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0.95, riderY: 0, groundFn: flach });
+      const rollOnly = M.whipRoll;
+      if (!(rollOnly > 0.45)) f.push('Rechter Stick X (Tilting) neigt Bike in Luft zu schwach: ' + rollOnly.toFixed(2));
+      // Dual-Stick Whip (L links + R rechts) + Loslassen (muss natuerlich gleiten, nicht sofort auf 0 springen!)
+      for (let i = 0; i < 200; i++) vfMotoTeil(0.002, simSt, -1, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0.9, riderY: 0, groundFn: flach });
+      const whipPeak = Math.abs(M.whipYaw);
+      for (let i = 0; i < 80; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+      const whipHold = Math.abs(M.whipYaw);
+      if (!(whipPeak > 0.70 && whipHold > whipPeak * 0.55)) f.push('MotoWhip unnatuerlich / schnappt zu hart zurueck: peak=' + whipPeak.toFixed(2) + ' hold=' + whipHold.toFixed(2));
+      // L1 Brake-Tap in der Luft drueckt Nase nach unten!
+      const pVor = M.airPitch;
+      for (let i = 0; i < 100; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 1, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+      if (!(M.airPitch < pVor - 0.15)) f.push('L1 Brake-Tap drueckt Nase in der Luft nicht runter: ' + pVor.toFixed(2) + ' -> ' + M.airPitch.toFixed(2));
+      mass.push('Air(tilt=' + (rollOnly * 57.3).toFixed(0) + '°,whip=' + (whipPeak * 57.3).toFixed(0) + '°->' + (whipHold * 57.3).toFixed(0) + '°)');
+
+      // 3. Echter 360°-Backflip bei grossem Sprung (L-Stick runter + R-Stick runter -> >340° Drehung & saubere Landung!)
+      VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+      const Mb = VF.moto;
+      Mb.airborne = true; Mb.worldZ = 0.6; Mb.airZ = 0.6; Mb.vz = 9.4; Mb.launchVz = 9.4; Mb.launchSlope = 0.62; Mb.vx = 20; Mb.airPitch = 0.58; Mb.airPitchVel = 2.6; Mb.groundZInit = true;
+      let maxFlipDeg = 0;
+      for (let i = 0; i < 1100 && Mb.airborne; i++) {
+        const deg = (Mb.airFlipTotal || 0) * 180 / Math.PI;
+        if (deg > maxFlipDeg) maxFlipDeg = deg;
+        const holdBack = deg < 305;
+        vfMotoTeil(0.002, simSt, 0, holdBack ? -1 : 0, { id: 'mx450f', gas: holdBack ? 0.8 : 0.1, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: holdBack ? -1 : 0, groundFn: flach });
+      }
+      if (Mb.airborne || !(maxFlipDeg >= 330) || Mb.landZone > 2) {
+        f.push('360°-Backflip fehlgeschlagen: maxDeg=' + maxFlipDeg.toFixed(0) + ' landZone=' + Mb.landZone + ' air=' + Mb.airborne);
+      }
+      mass.push('Backflip=' + maxFlipDeg.toFixed(0) + '°(Zone ' + Mb.landZone + ')');
+
+      // 4. Waschbretter ("Whoops") auf echter 12-Wellen-MX-Sektion: "Heck runter (L runter) + Koerper hoch (R hoch)" vs. Vorlehnen!
+      const Dmx = vfMxTerrainDatenBauen();
+      const sPts = Dmx && Dmx.spline ? Dmx.spline.pts : [];
+      let iW0 = -1;
+      for (let i = 0; i < sPts.length; i++) if (sPts[i].isWhoop && sPts[i].s >= 488 && sPts[i].s <= 505) { iW0 = i; break; }
+      if (iW0 < 0) {
+        f.push('Whoops-Startpunkt auf MX-Spline nicht gefunden');
+      } else {
+        const pW = sPts[iW0], pW2 = sPts[(iW0 + 1) % sPts.length];
+        const hW = Math.atan2(pW2.x - pW.x, -(pW2.z - pW.z)) * 180 / Math.PI;
+        const runWhoops = (leanYVal, riderYVal) => {
+          VF.moto = vfMotoNeu('mx450f');
+          VF.x = pW.x * VF_MX_MASSSTAB; VF.y = pW.z * VF_MX_MASSSTAB; VF.h = hW;
+          VF.moto.vx = 18.0; VF.moto.gang = 3;
+          let maxSkim = 0, maxStand = 0, airFrames = 0;
+          for (let i = 0; i < 1200; i++) {
+            vfMotoTeil(0.002, simSt, 0, leanYVal, { id: 'mx450f', gas: 0.92, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: riderYVal });
+            if (VF.moto.whoopSkim > maxSkim) maxSkim = VF.moto.whoopSkim;
+            if (VF.moto.standPose > maxStand) maxStand = VF.moto.standPose;
+            if (VF.moto.airborne) airFrames++;
+          }
+          return { kmh: VF.moto.vx * 3.6, maxSkim, maxStand, airFrames };
+        };
+        const wPro = runWhoops(-0.95, 0.95);   // Heck runter + Koerper hoch!
+        const wBad = runWhoops(0.95, -0.85);   // Vorlehnen + Hocken!
+        if (!(wPro.maxSkim > 0.72 && wPro.maxStand > 0.88)) f.push('Whoops Pro-Technik unvollstaendig: skim=' + wPro.maxSkim.toFixed(2) + ' stand=' + wPro.maxStand.toFixed(2));
+        if (!(wPro.kmh > wBad.kmh + 10)) f.push('Whoops Pro-Technik nicht klar schneller als falsch: Pro=' + wPro.kmh.toFixed(1) + ' vs Bad=' + wBad.kmh.toFixed(1));
+        mass.push('Whoops(Pro=' + wPro.kmh.toFixed(0) + 'km/h,skim=' + wPro.maxSkim.toFixed(2) + ' vs Bad=' + wBad.kmh.toFixed(0) + 'km/h)');
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      navigator.getGamepads = echtPads;
+      if (warTitel) document.body.classList.add('k-titel');
+      VF.aktiv = altAkt; VF.frei = altFrei; VF.moto = altMoto; VF.motoPad = altMotoPad;
+      VF.x = altX; VF.y = altY; VF.h = altH;
+      if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
+      if (altMxA === null) localStorage.removeItem(VF_MX_AUTO_STORE); else localStorage.setItem(VF_MX_AUTO_STORE, altMxA);
+      vfLsUngueltig(VF_AUTO_STORE); vfLsUngueltig(VF_MX_AUTO_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
   // ============================== HOME ==============================
   // Der Schirm beim Laden, erreichbar ueber das Logo. Die Zahl der Einstellungen wird
   // zur Laufzeit gezaehlt, damit sie nicht veraltet.
@@ -238053,7 +238395,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function boxUmgebung(fn) {
     const P = zusatzPlaetze(), e = physEngine, tiefe = (x) => JSON.parse(JSON.stringify(x));
     const m = { zeit: rennZeitJetzt, pause: rennPauseAktiv, hud: showHudToast, sound: soundEnabled, garage: garage.slice(), tiles: currentTrackTiles, tm: trackMode, vf: VF.aktiv, vp2: VF.p2, boxN: VF.boxN, trig: pitTrigger, an: pitLaneEnabled, modus: pitModus,
-      fh: fahrhilfeModus, zwei: zweiSpieler, auto: playerCar, kmh: e.state.speedKmh, thr: throttleY, sx: steerX, fuel, dmg: damage, ty: tyres, mw: mischungWunsch, vor: pitVorwahl, rearm: pitRearmBlockedUntil, tick: pitLastTick, phys: physicsEnabled, crash: crashDetectionEnabled,
+      fh: fahrhilfeModus, plq: pitLimiterQuer, zwei: zweiSpieler, auto: playerCar, kmh: e.state.speedKmh, thr: throttleY, sx: steerX, fuel, dmg: damage, ty: tyres, mw: mischungWunsch, vor: pitVorwahl, rearm: pitRearmBlockedUntil, tick: pitLastTick, phys: physicsEnabled, crash: crashDetectionEnabled,
       drain: fuelDrainPerSec, eff: e.config.tyreEffect, rs: raceState, flag: flagState, form: raceFormationLap, box: ghostCfg.pitBoxengasse, pAn: ghostCfg.pitAn, wetter: weather,
       z: P.map((z) => ({ car: z.car, thr: z.throttle, st: z.steer, box: tiefe(z.box), tank: z.tank.stand, ziel: z.tankZiel, rf: z.reifen, mw: z.mischungWunsch, dmg: z.schaden.wert, kmh: z.motor.state.speedKmh, eff: z.motor.config.tyreEffect, lt: z.lastTime })) };
     const u = { T: 5000000, hud: [], gesagt: (x) => u.hud.filter((h) => h.indexOf(x) >= 0).length };
@@ -238063,7 +238405,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       rennZeitJetzt = () => u.T; rennPauseAktiv = () => false; showHudToast = (x) => { u.hud.push(String(x)); }; soundEnabled = false;
       setPitState('off'); dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; pitLastTick = null; pitPlaetze.fill(null);
       const tiles = codeToTrack('SGR2G2R2').tiles.map((x) => Object.assign({}, x)); tiles.splice(3, 0, { type: TILE_TYPE.PIT });
-      currentTrackTiles = tiles; trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard'; fahrhilfeModus = 'aus'; zweiSpieler = false; raceState = 'idle'; flagState = 'green'; raceFormationLap = false;
+      currentTrackTiles = tiles; trackMode = 'on'; VF.aktiv = false; pitTrigger = 'anywhere'; pitLaneEnabled = true; pitModus = 'standard'; fahrhilfeModus = 'aus'; pitLimiterQuer = false; zweiSpieler = false; raceState = 'idle'; flagState = 'green'; raceFormationLap = false;
       physicsEnabled = true; crashDetectionEnabled = true; fuelDrainPerSec = 1; e.config.tyreEffect = 1; damage = 0; fuel = 100; weather = 'dry'; tyres = 'mittel'; mischungWunsch = null; pitVorwahl = { refuel: null, tyres: null, repair: null };
       e.state.speedKmh = 0; throttleY = 0; steerX = 0; ghostCfg.pitAn = true; ghostCfg.pitBoxengasse = true; garage.length = 0;
       playerCar = { role: 'player', alias: 'Eins', device: { id: 'box-1' }, ghost: { tileIndex: 0 } }; garage.push(playerCar);
@@ -238075,7 +238417,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       for (const z of P) { boxLeeren(z, 'aus'); stopPitLoopsFuer(z.nr); }
       setPitState('off'); dashBoxZuruecksetzen(); pitPlaetze.fill(null); garage.length = 0; m.garage.forEach((c) => garage.push(c));
       rennZeitJetzt = m.zeit; rennPauseAktiv = m.pause; showHudToast = m.hud; soundEnabled = m.sound; currentTrackTiles = m.tiles; trackMode = m.tm; VF.aktiv = m.vf; VF.p2 = m.vp2; VF.boxN = m.boxN; pitTrigger = m.trig; pitLaneEnabled = m.an; pitModus = m.modus;
-      fahrhilfeModus = m.fh; zweiSpieler = m.zwei; playerCar = m.auto; e.state.speedKmh = m.kmh; throttleY = m.thr; steerX = m.sx; fuel = m.fuel; damage = m.dmg; tyres = m.ty; mischungWunsch = m.mw; pitVorwahl = m.vor; pitRearmBlockedUntil = m.rearm; pitLastTick = m.tick; physicsEnabled = m.phys; crashDetectionEnabled = m.crash;
+      fahrhilfeModus = m.fh; pitLimiterQuer = m.plq; zweiSpieler = m.zwei; playerCar = m.auto; e.state.speedKmh = m.kmh; throttleY = m.thr; steerX = m.sx; fuel = m.fuel; damage = m.dmg; tyres = m.ty; mischungWunsch = m.mw; pitVorwahl = m.vor; pitRearmBlockedUntil = m.rearm; pitLastTick = m.tick; physicsEnabled = m.phys; crashDetectionEnabled = m.crash;
       fuelDrainPerSec = m.drain; e.config.tyreEffect = m.eff; raceState = m.rs; flagState = m.flag; raceFormationLap = m.form; ghostCfg.pitBoxengasse = m.box; ghostCfg.pitAn = m.pAn; weather = m.wetter;
       P.forEach((z, i) => { const a = m.z[i]; z.car = a.car; z.throttle = a.thr; z.steer = a.st; Object.assign(z.box, a.box); z.tank.stand = a.tank; z.tankZiel = a.ziel; z.reifen = a.rf; z.mischungWunsch = a.mw; schadenSetzenVon(z, a.dmg); z.motor.state.speedKmh = a.kmh; z.motor.config.tyreEffect = a.eff; z.lastTime = a.lt; });
       applySurface(); applySpeedLimit(); refreshPitThrottleLock(); updatePitUI();
@@ -238353,6 +238695,71 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     if (vfRennenFrisch.toString().indexOf('vfSplitFrisch') < 0 || vfSplitStarten.toString().indexOf('vfSplitFrisch') < 0) f.push('vfSplitFrisch wird nicht gerufen');
     VF.p2 = null; if (boxAnfordernVon(z)) f.push('ohne Auto und ohne geteilten Bildschirm angenommen');
     return { ok: !f.length, mass: f.length ? f.join(' | ') : 'in der Bucht ' + s.toFixed(1) + ' s, ohne Bucht ueberall' };
+  }));
+
+  stAdd('Boxenstopp v2.1.53: Pit-Limiter wechselt echte Autos optional in Querlage-Modus (ab Werk aus)', () => boxUmgebung((u) => {
+    const f = [], mass = [], el = $('pit-limiter-quer'), altChk = el ? el.checked : null;
+    try {
+      if (!el) f.push('#pit-limiter-quer fehlt');
+      else if (el.defaultChecked) f.push('#pit-limiter-quer ab Werk angehakt');
+      // 1. Ab Werk (aus): Pit-Limiter laesst Fahrhilfe auf 'aus' und modeBytes null.
+      playerCar.ghost = { nurOrt: true, tileIndex: 2, lastCount: 10, tileStart: u.T, tileRing: [], tilesTotal: 0, laps: 0, ortStimmen: null, kurveMix: 0 };
+      playerCar.tileCount = 10; playerCar.tileCode = 0x04; playerCar.modeBytes = null;
+      pitLimiterQuer = false; fahrhilfeModus = 'aus'; setPitState('limited'); spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'aus' || driverAssistAktiv(playerCar) || playerCar.modeBytes) {
+        f.push('Option aus aendert Fahrhilfe: ' + fahrhilfeModusVon(playerCar));
+      }
+      setPitState('off');
+      // 2. Option an: im freien Fahren weiter 'aus'; mit Pit-Limiter sofort 'quer' + Spurhalte-Bytes + Querlage-Stick!
+      pitLimiterQuer = true; spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'aus' || playerCar.modeBytes) f.push('ohne Limiter schon quer');
+      setPitState('limited'); spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'quer' || !driverAssistAktiv(playerCar) || fahrhilfeVollGilt(playerCar)) {
+        f.push('mit Limiter nicht quer: fh=' + fahrhilfeModusVon(playerCar) + ' voll=' + fahrhilfeVollGilt(playerCar));
+      }
+      if (!playerCar.modeBytes || playerCar.modeBytes[10] !== AUTO_MODE.b10 || playerCar.modeBytes[15] !== AUTO_MODE.b15 || !playerCar.modeBytes[16]) {
+        f.push('modeBytes fehlen bei Limiter+Quer: ' + JSON.stringify(playerCar.modeBytes));
+      }
+      // Auf 0x0E hilft pitBoxMitlenkLenk bei Rechtslenken in die Bucht (+1.0), und LibreCorsa nutzt Querlage statt Radwinkel.
+      dashBoxCodePruefen(0x0e, 11); dashBoxCodePruefen(0x0e, 11); steerX = 0.4;
+      if (pitBoxMitlenkLenk(0.4) !== 1) f.push('0x0E Rechtslenken in quer=' + pitBoxMitlenkLenk(0.4));
+      const mGran = physEngine.config.granArt, mSpeed = physEngine.state.speedKmh, mExpo = physEngine.config.steerExpo;
+      physEngine.config.granArt = 'librecorsa'; physEngine.config.steerExpo = 1.0; physEngine.state.speedKmh = 1.8;
+      const lcOut = lcEchtSchritt(physEngine, { throttle: 0.25, brake: 0, steering: 0.65, headlights: false }, 0.045);
+      physEngine.config.granArt = mGran; physEngine.config.steerExpo = mExpo; physEngine.state.speedKmh = mSpeed;
+      if (!(lcOut && Math.abs(lcOut.servoAngle - 0.65) < 0.08)) f.push('LibreCorsa nicht in Querlage: ' + (lcOut && lcOut.servoAngle));
+      // Abschalten stellt sofort 'aus' und modeBytes = null wieder her (auch nach Abbruch in 0x0E).
+      requestPitStop(); spielerOrtTick(playerCar);
+      if (pitState !== 'off' || fahrhilfeModusVon(playerCar) !== 'aus' || playerCar.modeBytes !== null) {
+        f.push('nach Abschalten nicht wieder aus: pit=' + pitState + ' fh=' + fahrhilfeModusVon(playerCar) + ' mb=' + JSON.stringify(playerCar.modeBytes));
+      }
+      // 3. Vollstaendiger Boxenstopp auf 0x0F: bleibt in servicing und beim Herausfahren aus der Bucht 'quer', danach sofort 'aus'.
+      dashBoxZuruecksetzen(); pitRearmBlockedUntil = 0; fuel = 60; pitVorwahl = { refuel: 100, tyres: false, repair: false };
+      setPitState('limited'); dashBoxCodePruefen(0x0f, 12); dashBoxCodePruefen(0x0f, 12);
+      u.lauf(0.4, () => { dashBoxCodePruefen(0x0f, 12); pitLaneTick(); });
+      if (pitState !== 'servicing' || fahrhilfeModusVon(playerCar) !== 'quer') f.push('servicing nicht quer: ' + pitState + '/' + fahrhilfeModusVon(playerCar));
+      u.lauf(6, () => { dashBoxCodePruefen(0x0f, 12); pitLaneTick(); return pitReady; });
+      throttleY = 0.5; physEngine.state.speedKmh = 0.7; pitLaneTick();
+      if (pitState !== 'off' || fahrhilfeModusVon(playerCar) !== 'quer') f.push('Ausfahrt aus Bucht nicht mehr quer: ' + pitState + '/' + fahrhilfeModusVon(playerCar));
+      dashBoxCodePruefen(0x02, 13); dashBoxCodePruefen(0x02, 13); spielerOrtTick(playerCar);
+      if (fahrhilfeModusVon(playerCar) !== 'aus' || playerCar.modeBytes !== null) f.push('nach Bucht verlassen nicht wieder aus: ' + fahrhilfeModusVon(playerCar));
+      // 4. Kein Downgrade von 'voll', nicht in VF oder Ausdruck-Modus, aber fuer P2 auf Bahn aktiv.
+      fahrhilfeModus = 'voll'; setPitState('limited');
+      if (fahrhilfeModusVon(playerCar) !== 'voll') f.push('voll herabgestuft auf ' + fahrhilfeModusVon(playerCar));
+      fahrhilfeModus = 'aus'; VF.aktiv = true;
+      if (fahrhilfeModusVon(playerCar) !== 'aus') f.push('greift im virtuellen Fahren');
+      VF.aktiv = false; trackMode = 'off';
+      if (fahrhilfeModusVon(playerCar) !== 'aus') f.push('greift im Ausdruck-Modus');
+      trackMode = 'on'; setPitState('off');
+      const z2 = u.auto(2, 0x02, 1, 'aus'); boxAnfordernVon(z2);
+      if (fahrhilfeModusVon(z2.car) !== 'quer') f.push('P2 mit Limiter nicht quer: ' + fahrhilfeModusVon(z2.car));
+      boxEndeVon(z2, 'abgebrochen');
+      if (fahrhilfeModusVon(z2.car) !== 'aus') f.push('P2 nach Abbruch nicht aus');
+      mass.push('default=aus; Limiter->quer+modeBytes(0x' + AUTO_MODE.b10.toString(16) + '/0x' + AUTO_MODE.b15.toString(16) + ')+LC-Querlage; Aus/Ausfahrt->aus; P2 ok');
+    } finally {
+      if (el && altChk !== null) el.checked = altChk;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   }));
   // ===== SELBSTTESTS: DER FAHRER IM VIRTUELLEN GEGNER (60d6-npc-fahrer.js), v2.1.24 =====
   // BESTELLT (28.12.2026): "Dann mache das virtuelle NPC Verhalten so realistisch wie möglich".

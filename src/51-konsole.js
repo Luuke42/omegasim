@@ -462,6 +462,7 @@
   // ---- Titel: jede Taste fuehrt nach FAHREN ------------------------------------------
   // BESTELLT: "Standardmäßig komme ich danach in den Tab, der 'FAHREN' heißt."
   function konsoleTitelWeiter() {
+    if (typeof vfAktiv === 'function' && vfAktiv()) return false;
     if (kAktiverTab() !== 'home') return false;
     kStapel = [];
     konsoleZeige('fahren');
@@ -1337,6 +1338,7 @@
       kTitelSperre = false;
       return false;
     }
+    if (typeof vfAktiv === 'function' && vfAktiv()) return false;
     if (kAktiverTab() !== 'home') return false;
     // v1.3.5: Steuerkreuz links/rechts waehlt den Knopf (96-home.js), L1/R1 die Sprache.
     if (neu === 14 || neu === 15) { homeFokusSchritt(neu === 14 ? -1 : 1); return true; }

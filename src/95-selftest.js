@@ -57454,3 +57454,132 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // v2.1.53: MX vs. ATV Legends Dual-Stick-Steuerung (L = Drehen + Vorne/Hinten, R = Tilting + Hoch/Runter),
+  // L1 (Hinterradbremse) & R1 (Vorderradbremse), 360°-Backflips bei grossen Spruengen & Waschbretter ("Heck runter + Koerper hoch")!
+  stAdd('v2.1.53 MX Legends Dual-Stick, L1/R1-Bremsen, Backflips & Waschbretter-Technik', async () => {
+    const f = [], mass = [];
+    const altAkt = VF.aktiv, altFrei = VF.frei, altMoto = VF.moto, altMotoPad = VF.motoPad;
+    const altX = VF.x, altY = VF.y, altH = VF.h, altAuto = localStorage.getItem(VF_AUTO_STORE), altMxA = localStorage.getItem(VF_MX_AUTO_STORE);
+    const warTitel = document.body.classList.contains('k-titel');
+    const echtPads = navigator.getGamepads;
+    const mkPad = (l1, r1) => ({
+      id: 'DualSense Test', index: 0, connected: true, mapping: 'standard',
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, (_, i) => {
+        const v = i === 4 ? l1 : (i === 5 ? r1 : 0);
+        return { pressed: v > 0.5, touched: v > 0.1, value: v };
+      }),
+    });
+    const flach = () => ({ zM: 0, zFrontM: 0, zRearM: 0, slopeF: 0, slopeR: 0, mat: 1, rut: 0, rutStrength: 0, rutDirX: 0, rutDirZ: 0, onTrack: true, isWhoop: false, isLip: false, isBerm: false, isLanding: false, hasRelief: true, source: 'mx' });
+    const simSt = { driveMode: 'forward', speedKmh: 0, currentGear: 0, rpm: 1850, rpmFrac: 0 };
+    try {
+      if (warTitel) document.body.classList.remove('k-titel');
+      VF.aktiv = true;
+      VF.frei = VF_FREIE.mx_compound;
+      localStorage.setItem(VF_MX_AUTO_STORE, 'mx450f');
+      vfLsUngueltig(VF_MX_AUTO_STORE);
+
+      // 1. L1 (Hinterradbremse) & R1 (Vorderradbremse) ueber pollGamepad() + kein Boxen-Reifenwechsel
+      const reifenVor = typeof pitMischung !== 'undefined' ? pitMischung : null;
+      navigator.getGamepads = () => [mkPad(0, 0), null, null, null];
+      pollGamepad(); // Titel-Sperre ggf. loesen
+      navigator.getGamepads = () => [mkPad(1, 0), null, null, null];
+      pollGamepad();
+      if (!VF.motoPad || !(VF.motoPad.rear > 0.9) || VF.motoPad.front > 0.1) f.push('L1 setzt VF.motoPad.rear nicht: ' + JSON.stringify(VF.motoPad));
+      if (reifenVor !== null && typeof pitMischung !== 'undefined' && pitMischung !== reifenVor) f.push('L1 hat auf MX-Bike die Boxen-Reifenmischung verstellt');
+      navigator.getGamepads = () => [mkPad(0, 1), null, null, null];
+      pollGamepad();
+      if (!VF.motoPad || !(VF.motoPad.front > 0.9) || VF.motoPad.rear > 0.1) f.push('R1 setzt VF.motoPad.front nicht: ' + JSON.stringify(VF.motoPad));
+      navigator.getGamepads = () => [mkPad(0, 0), null, null, null];
+      pollGamepad();
+
+      // Bremsvergleich am Boden: R1 > L1 (Vorderrad staerker), L1+R1 > R1, L1 erzeugt Brake-Slide in Schraeglage
+      const bremsTest = (rearB, frontB, lean0) => {
+        VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+        VF.moto.vx = 18; VF.moto.lean = lean0 || 0;
+        for (let i = 0; i < 200; i++) vfMotoTeil(0.002, simSt, lean0 ? 0.8 : 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: rearB, frontBrake: frontB, riderX: 0, riderY: 0, groundFn: flach });
+        return { v: VF.moto.vx, dive: VF.moto.forkComp, slide: VF.moto.brakeSlide };
+      };
+      const bL1 = bremsTest(1, 0, 0.35), bR1 = bremsTest(0, 1, 0), bBeide = bremsTest(1, 1, 0);
+      if (!(bR1.v < bL1.v && bBeide.v < bR1.v)) f.push('L1/R1 Bremskraft-Staffelung falsch: L1=' + bL1.v.toFixed(1) + ' R1=' + bR1.v.toFixed(1) + ' Beide=' + bBeide.v.toFixed(1));
+      if (!(bL1.slide > 0.25)) f.push('L1 Hinterradbremse loest keinen Brake-Slide aus: ' + bL1.slide.toFixed(2));
+      mass.push('L1/R1(' + bL1.v.toFixed(1) + '/' + bR1.v.toFixed(1) + '/' + bBeide.v.toFixed(1) + 'm/s,slide=' + bL1.slide.toFixed(2) + ')');
+
+      // 2. Dual-Stick Luftphysik: L-Stick X = Drehen (whipYaw), R-Stick X = Tilting (whipRoll), Traegheit + L1 Nase-runter-Gyro!
+      VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+      const M = VF.moto;
+      M.airborne = true; M.worldZ = 10; M.airZ = 10; M.vz = 5; M.vx = 20; M.launchVz = 9; M.launchSlope = 0.55; M.groundZInit = true;
+      for (let i = 0; i < 160; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0.95, riderY: 0, groundFn: flach });
+      const rollOnly = M.whipRoll;
+      if (!(rollOnly > 0.45)) f.push('Rechter Stick X (Tilting) neigt Bike in Luft zu schwach: ' + rollOnly.toFixed(2));
+      // Dual-Stick Whip (L links + R rechts) + Loslassen (muss natuerlich gleiten, nicht sofort auf 0 springen!)
+      for (let i = 0; i < 200; i++) vfMotoTeil(0.002, simSt, -1, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0.9, riderY: 0, groundFn: flach });
+      const whipPeak = Math.abs(M.whipYaw);
+      for (let i = 0; i < 80; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+      const whipHold = Math.abs(M.whipYaw);
+      if (!(whipPeak > 0.70 && whipHold > whipPeak * 0.55)) f.push('MotoWhip unnatuerlich / schnappt zu hart zurueck: peak=' + whipPeak.toFixed(2) + ' hold=' + whipHold.toFixed(2));
+      // L1 Brake-Tap in der Luft drueckt Nase nach unten!
+      const pVor = M.airPitch;
+      for (let i = 0; i < 100; i++) vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 1, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+      if (!(M.airPitch < pVor - 0.15)) f.push('L1 Brake-Tap drueckt Nase in der Luft nicht runter: ' + pVor.toFixed(2) + ' -> ' + M.airPitch.toFixed(2));
+      mass.push('Air(tilt=' + (rollOnly * 57.3).toFixed(0) + '°,whip=' + (whipPeak * 57.3).toFixed(0) + '°->' + (whipHold * 57.3).toFixed(0) + '°)');
+
+      // 3. Echter 360°-Backflip bei grossem Sprung (L-Stick runter + R-Stick runter -> >340° Drehung & saubere Landung!)
+      VF.moto = vfMotoNeu('mx450f'); VF.x = 0; VF.y = 0; VF.h = 0;
+      const Mb = VF.moto;
+      Mb.airborne = true; Mb.worldZ = 0.6; Mb.airZ = 0.6; Mb.vz = 9.4; Mb.launchVz = 9.4; Mb.launchSlope = 0.62; Mb.vx = 20; Mb.airPitch = 0.58; Mb.airPitchVel = 2.6; Mb.groundZInit = true;
+      let maxFlipDeg = 0;
+      for (let i = 0; i < 1100 && Mb.airborne; i++) {
+        const deg = (Mb.airFlipTotal || 0) * 180 / Math.PI;
+        if (deg > maxFlipDeg) maxFlipDeg = deg;
+        const holdBack = deg < 305;
+        vfMotoTeil(0.002, simSt, 0, holdBack ? -1 : 0, { id: 'mx450f', gas: holdBack ? 0.8 : 0.1, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: holdBack ? -1 : 0, groundFn: flach });
+      }
+      if (Mb.airborne || !(maxFlipDeg >= 330) || Mb.landZone > 2) {
+        f.push('360°-Backflip fehlgeschlagen: maxDeg=' + maxFlipDeg.toFixed(0) + ' landZone=' + Mb.landZone + ' air=' + Mb.airborne);
+      }
+      mass.push('Backflip=' + maxFlipDeg.toFixed(0) + '°(Zone ' + Mb.landZone + ')');
+
+      // 4. Waschbretter ("Whoops") auf echter 12-Wellen-MX-Sektion: "Heck runter (L runter) + Koerper hoch (R hoch)" vs. Vorlehnen!
+      const Dmx = vfMxTerrainDatenBauen();
+      const sPts = Dmx && Dmx.spline ? Dmx.spline.pts : [];
+      let iW0 = -1;
+      for (let i = 0; i < sPts.length; i++) if (sPts[i].isWhoop && sPts[i].s >= 488 && sPts[i].s <= 505) { iW0 = i; break; }
+      if (iW0 < 0) {
+        f.push('Whoops-Startpunkt auf MX-Spline nicht gefunden');
+      } else {
+        const pW = sPts[iW0], pW2 = sPts[(iW0 + 1) % sPts.length];
+        const hW = Math.atan2(pW2.x - pW.x, -(pW2.z - pW.z)) * 180 / Math.PI;
+        const runWhoops = (leanYVal, riderYVal) => {
+          VF.moto = vfMotoNeu('mx450f');
+          VF.x = pW.x * VF_MX_MASSSTAB; VF.y = pW.z * VF_MX_MASSSTAB; VF.h = hW;
+          VF.moto.vx = 18.0; VF.moto.gang = 3;
+          let maxSkim = 0, maxStand = 0, airFrames = 0;
+          for (let i = 0; i < 1200; i++) {
+            vfMotoTeil(0.002, simSt, 0, leanYVal, { id: 'mx450f', gas: 0.92, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: riderYVal });
+            if (VF.moto.whoopSkim > maxSkim) maxSkim = VF.moto.whoopSkim;
+            if (VF.moto.standPose > maxStand) maxStand = VF.moto.standPose;
+            if (VF.moto.airborne) airFrames++;
+          }
+          return { kmh: VF.moto.vx * 3.6, maxSkim, maxStand, airFrames };
+        };
+        const wPro = runWhoops(-0.95, 0.95);   // Heck runter + Koerper hoch!
+        const wBad = runWhoops(0.95, -0.85);   // Vorlehnen + Hocken!
+        if (!(wPro.maxSkim > 0.72 && wPro.maxStand > 0.88)) f.push('Whoops Pro-Technik unvollstaendig: skim=' + wPro.maxSkim.toFixed(2) + ' stand=' + wPro.maxStand.toFixed(2));
+        if (!(wPro.kmh > wBad.kmh + 10)) f.push('Whoops Pro-Technik nicht klar schneller als falsch: Pro=' + wPro.kmh.toFixed(1) + ' vs Bad=' + wBad.kmh.toFixed(1));
+        mass.push('Whoops(Pro=' + wPro.kmh.toFixed(0) + 'km/h,skim=' + wPro.maxSkim.toFixed(2) + ' vs Bad=' + wBad.kmh.toFixed(0) + 'km/h)');
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      navigator.getGamepads = echtPads;
+      if (warTitel) document.body.classList.add('k-titel');
+      VF.aktiv = altAkt; VF.frei = altFrei; VF.moto = altMoto; VF.motoPad = altMotoPad;
+      VF.x = altX; VF.y = altY; VF.h = altH;
+      if (altAuto === null) localStorage.removeItem(VF_AUTO_STORE); else localStorage.setItem(VF_AUTO_STORE, altAuto);
+      if (altMxA === null) localStorage.removeItem(VF_MX_AUTO_STORE); else localStorage.setItem(VF_MX_AUTO_STORE, altMxA);
+      vfLsUngueltig(VF_AUTO_STORE); vfLsUngueltig(VF_MX_AUTO_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

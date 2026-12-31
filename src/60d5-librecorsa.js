@@ -1650,7 +1650,13 @@
     //    und Massstab (1:50/1:43/1:36) kommen unmittelbar aus dem 4-Rad-Modell (z.r & z.delta).
     const trim = (cfg.steerResponse || 3.0) / 3.0;
     const zug = (st.tyrePull || 0) * Math.min(1, Math.abs(st.speedKmh) / (cfg.topSpeedKmh * 0.15));
-    const istEchtQuer = typeof fahrhilfeModus === 'string' && (fahrhilfeModus === 'quer' || fahrhilfeModus === 'voll')
+    const lcAuto = (typeof physEngine !== 'undefined' && engine === physEngine)
+      ? (typeof playerCar !== 'undefined' ? playerCar : null)
+      : (typeof zusatzPlaetze === 'function' ? ((zusatzPlaetze().find((z) => z && z.motor === engine) || {}).car || null) : null);
+    const fhJetzt = typeof fahrhilfeModusVon === 'function'
+      ? fahrhilfeModusVon(lcAuto)
+      : (typeof fahrhilfeModus === 'string' ? fahrhilfeModus : 'aus');
+    const istEchtQuer = (fhJetzt === 'quer' || fhJetzt === 'voll')
       && !(typeof vfAktiv === 'function' && vfAktiv());
     let servoOut;
     if (istEchtQuer) {

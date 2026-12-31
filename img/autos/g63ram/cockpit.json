@@ -1,0 +1,230 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.391,
+  1.565,
+  -0.1
+ ],
+ "sitz": [
+  0.391,
+  1.565,
+  -0.1
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_g63ram_0",
+  "INT_ExtInterior_g63ram_1",
+  "INT_ExtInterior_g63ram_2",
+  "INT_ExtInterior_g63ram_3.001",
+  "INT_ExtInterior_g63ram_4",
+  "INT_ExtInterior_g63ram_5"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 34055,
+ "indizes": 132681,
+ "teile": [
+  {
+   "name": "INT_Native_g63ram_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 392,
+   "index0": 0,
+   "indizes": 1581,
+   "rough": 0.72,
+   "tex": "img/autos/g63ram/tx_g63_carbon1.webp"
+  },
+  {
+   "name": "INT_Native_g63ram_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 392,
+   "ecken": 257,
+   "index0": 1581,
+   "indizes": 918,
+   "rough": 0.72,
+   "tex": "img/autos/g63ram/tx_g63_coloured.webp"
+  },
+  {
+   "name": "INT_Native_g63ram_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 649,
+   "ecken": 163,
+   "index0": 2499,
+   "indizes": 552,
+   "rough": 0.72,
+   "tex": "img/autos/g63ram/tx_g63_grille6a.webp"
+  },
+  {
+   "name": "INT_Native_g63ram_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 812,
+   "ecken": 26165,
+   "index0": 3051,
+   "indizes": 98781,
+   "rough": 0.72,
+   "tex": "img/autos/g63ram/tx_g63_interiora.webp"
+  },
+  {
+   "name": "INT_Native_g63ram_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 26977,
+   "ecken": 162,
+   "index0": 101832,
+   "indizes": 594,
+   "rough": 0.72,
+   "tex": "img/autos/g63ram/tx_g63_interiortilling.webp"
+  },
+  {
+   "name": "INT_Native_g63ram_5",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 27139,
+   "ecken": 1474,
+   "index0": 102426,
+   "indizes": 5619,
+   "rough": 0.72,
+   "tex": "img/autos/g63ram/tx_g63_leather_brown.webp"
+  },
+  {
+   "name": "INT_Wheel_g63ram_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 28613,
+   "ecken": 623,
+   "index0": 108045,
+   "indizes": 3018,
+   "rough": 0.46,
+   "tex": "img/autos/g63ram/tx_g63_carbon1.webp"
+  },
+  {
+   "name": "INT_Wheel_g63ram_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 29236,
+   "ecken": 842,
+   "index0": 111063,
+   "indizes": 4308,
+   "rough": 0.46,
+   "tex": "img/autos/g63ram/tx_g63_coloured.webp"
+  },
+  {
+   "name": "INT_Wheel_g63ram_2",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 30078,
+   "ecken": 3902,
+   "index0": 115371,
+   "indizes": 17094,
+   "rough": 0.46,
+   "tex": "img/autos/g63ram/tx_g63_interiora.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 33980,
+   "ecken": 25,
+   "index0": 132465,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 34005,
+   "ecken": 25,
+   "index0": 132537,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 34030,
+   "ecken": 25,
+   "index0": 132609,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3911,
+   1.2921,
+   0.3902
+  ],
+  "tilt_deg": 24.24,
+  "faktor": 3.0
+ },
+ "lenkradMitte": [
+  0.3911,
+  1.2921,
+  0.3902
+ ],
+ "lenkradAchse": [
+  0.0006,
+  0.4105,
+  -0.9119
+ ],
+ "lenkradRadius": 0.1886,
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.08,
+    1.312,
+    0.52
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -1.08,
+    1.312,
+    0.52
+   ],
+   "yaw": -16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.72,
+    -2.18
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 476770,
+ "quant": {
+  "pos": [
+   0.0,
+   1.2014608085155487,
+   -0.46267902851104736,
+   3.1776204407369735e-05,
+   2.030872424048224e-05,
+   4.6496072308670184e-05
+  ],
+  "uv": [
+   0.8476557731628418,
+   -0.25243091583251953,
+   0.00043286215481542887,
+   0.00023632504758346753
+  ]
+ }
+}

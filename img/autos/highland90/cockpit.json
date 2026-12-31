@@ -1,0 +1,376 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.415,
+  1.602,
+  -0.14
+ ],
+ "sitz": [
+  0.415,
+  1.602,
+  -0.14
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "Defender:Mirrors_XY_Mirrors_XY_LR_Defender_97_Pl",
+  "Defender:Roof_XY_Roof_XY_Shared_Glass_Mat_Defend",
+  "INT_ExtInterior_highland90_0",
+  "INT_ExtInterior_highland90_1",
+  "INT_ExtInterior_highland90_10",
+  "INT_ExtInterior_highland90_11",
+  "INT_ExtInterior_highland90_12",
+  "INT_ExtInterior_highland90_13",
+  "INT_ExtInterior_highland90_14",
+  "INT_ExtInterior_highland90_15",
+  "INT_ExtInterior_highland90_16",
+  "INT_ExtInterior_highland90_17",
+  "INT_ExtInterior_highland90_2",
+  "INT_ExtInterior_highland90_3",
+  "INT_ExtInterior_highland90_4",
+  "INT_ExtInterior_highland90_5",
+  "INT_ExtInterior_highland90_6",
+  "INT_ExtInterior_highland90_7",
+  "INT_ExtInterior_highland90_8",
+  "INT_ExtInterior_highland90_9"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 13335,
+ "indizes": 39951,
+ "teile": [
+  {
+   "name": "INT_Native_highland90_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 182,
+   "index0": 0,
+   "indizes": 384,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_badge_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 182,
+   "ecken": 13,
+   "index0": 384,
+   "indizes": 30,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_blackhole_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 195,
+   "ecken": 285,
+   "index0": 414,
+   "indizes": 618,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_bodycolour_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 480,
+   "ecken": 148,
+   "index0": 1032,
+   "indizes": 441,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendercarpetshortblack_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 628,
+   "ecken": 1627,
+   "index0": 1473,
+   "indizes": 7050,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendercustomisable_interiorcolour_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_5",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2255,
+   "ecken": 128,
+   "index0": 8523,
+   "indizes": 333,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defenderlr_defender_97_carpet_y_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_6",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2383,
+   "ecken": 7,
+   "index0": 8856,
+   "indizes": 15,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendershared_braidedsteelhose_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_7",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2390,
+   "ecken": 211,
+   "index0": 8871,
+   "indizes": 474,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendershared_chrome_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_8",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2601,
+   "ecken": 546,
+   "index0": 9345,
+   "indizes": 1140,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendershared_exhauststeelsatin_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_9",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 3147,
+   "ecken": 849,
+   "index0": 10485,
+   "indizes": 2442,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendershared_leathersatinblack_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_10",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 3996,
+   "ecken": 834,
+   "index0": 12927,
+   "indizes": 3150,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendershared_leathersmoothblack_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_11",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 4830,
+   "ecken": 434,
+   "index0": 16077,
+   "indizes": 1206,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_defendershared_stitch_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_12",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 5264,
+   "ecken": 233,
+   "index0": 17283,
+   "indizes": 609,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_details_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_13",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 5497,
+   "ecken": 902,
+   "index0": 17892,
+   "indizes": 1782,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_paintsatinblack_y_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_14",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 6399,
+   "ecken": 3995,
+   "index0": 19674,
+   "indizes": 10395,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_plasticroughblack_y_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_15",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 10394,
+   "ecken": 1553,
+   "index0": 30069,
+   "indizes": 4422,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_plasticsmoothblack_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_16",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 11947,
+   "ecken": 633,
+   "index0": 34491,
+   "indizes": 1614,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_rubber_y_mat1.webp"
+  },
+  {
+   "name": "INT_Native_highland90_17",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 12580,
+   "ecken": 24,
+   "index0": 36105,
+   "indizes": 36,
+   "rough": 0.72,
+   "tex": "img/autos/highland90/tx_screwb_mat1.webp"
+  },
+  {
+   "name": "INT_Wheel_highland90_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 12604,
+   "ecken": 11,
+   "index0": 36141,
+   "indizes": 24,
+   "rough": 0.46,
+   "tex": "img/autos/highland90/tx_badge_mat1.webp"
+  },
+  {
+   "name": "INT_Wheel_highland90_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 12615,
+   "ecken": 10,
+   "index0": 36165,
+   "indizes": 24,
+   "rough": 0.46,
+   "tex": "img/autos/highland90/tx_defendershared_leathersatinblack_mat1.webp"
+  },
+  {
+   "name": "INT_Wheel_highland90_2",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 12625,
+   "ecken": 635,
+   "index0": 36189,
+   "indizes": 3546,
+   "rough": 0.46,
+   "tex": "img/autos/highland90/tx_plasticroughblack_y_mat1.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 13260,
+   "ecken": 25,
+   "index0": 39735,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 13285,
+   "ecken": 25,
+   "index0": 39807,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 13310,
+   "ecken": 25,
+   "index0": 39879,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.4151,
+   1.3449,
+   0.2387
+  ],
+  "tilt_deg": 31.59,
+  "faktor": 3.2
+ },
+ "lenkradMitte": [
+  0.4151,
+  1.3449,
+  0.2387
+ ],
+ "lenkradAchse": [
+  0.0001,
+  0.5239,
+  -0.8518
+ ],
+ "lenkradRadius": 0.205,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.945,
+    1.369,
+    0.42
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -0.945,
+    1.369,
+    0.42
+   ],
+   "yaw": -16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.72,
+    -1.96
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 186690,
+ "quant": {
+  "pos": [
+   0.0,
+   1.1469430029392242,
+   0.16726785898208618,
+   2.783716996457465e-05,
+   1.6634328090213574e-05,
+   2.22608422972545e-05
+  ],
+  "uv": [
+   -1.1535959243774414,
+   4.2932281494140625,
+   0.0007043641403821782,
+   0.0002308891301741987
+  ]
+ }
+}

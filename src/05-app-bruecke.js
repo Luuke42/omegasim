@@ -119,8 +119,12 @@
   // v1.5: bis hierher toter Code. Jetzt verdrahtet: liegt in der App ein Gamepad an, wird von Anfang an
   // SCHONEND verbunden (siehe Gatt._verbinden).
   function gamepadGekoppelt() {
-    try { if (navigator.getGamepads && Array.from(navigator.getGamepads()).some(p => p)) return true; }
-    catch (e) { /* ohne Gamepad-API */ }
+    try {
+      if (navigator.getGamepads) {
+        const pads = Array.from(navigator.getGamepads());
+        if (pads.some((p) => (typeof window.istEchtesGamepad === 'function' ? window.istEchtesGamepad(p) : !!(p && p.connected !== false)))) return true;
+      }
+    } catch (e) { /* ohne Gamepad-API */ }
     try {
       const o = window.OmegaPad;
       if (o && typeof o.lesen === 'function') return +String(o.lesen()).split(',')[7] >= 1;
@@ -517,13 +521,17 @@
       // Controller am selben Funkchip haengt. Schonend heisst: SCHONEND_PAUSE_MS Pause vor der
       // Dienstsuche und KEINE Prioritaetsanfrage in den ersten 5 s. Gilt, wenn ein Gamepad anliegt, oder
       // wenn 90-ghosts.js es nach einem Fehlschlag verlangt (gatt.schonend, der zweite Versuch).
-      let pad = false;
+      let pad = false, mehrAutos = false;
       try { pad = !!padDa(); } catch (e) { pad = false; }
-      this.schonendAktiv = !!this.schonend || pad;
+      try { mehrAutos = !!(B && typeof B.mehrereAutosAktiv === 'function' && B.mehrereAutosAktiv(id)); } catch (e) { mehrAutos = false; }
+      this.schonendAktiv = !!this.schonend || pad || mehrAutos;
       this._pauseOffen = this.schonendAktiv;
       this._prioErstDran = false;
       clearTimeout(this._prioErst);
-      if (this.schonendAktiv) proto(this._pname, 'schonend', pad && !this.schonend ? 'Gamepad verbunden' : 'zweiter Versuch');
+      if (this.schonendAktiv) {
+        const grund = this.schonend ? 'zweiter Versuch' : (mehrAutos && pad ? 'Gamepad & weiteres Auto' : mehrAutos ? 'weiteres Auto aktiv' : 'Gamepad verbunden');
+        proto(this._pname, 'schonend', grund);
+      }
       if (!this.device._trennAbo) {
         this.device._trennAbo = C.addListener(PLUGIN, 'disconnected|' + id, () => {
           const war = this.connected;

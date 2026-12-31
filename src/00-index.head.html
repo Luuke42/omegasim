@@ -2189,6 +2189,16 @@
   .vgl-marke.zwei { color: #3d8bff; }
   .vgl-marke.drei { color: #c77dff; }
   .vgl-marke.vier { color: #ff5ea8; }
+  /* v2.1.60: Eigenes Pit-Limiter- / Boxenstopp-Banner je Spieler-Spalte (P1..P4). */
+  .vgl-pit { display: none; text-align: center; padding: 3px 6px; border-radius: 5px;
+    font: 700 clamp(9px, 1.35vw, 12px)/1.2 var(--mono, ui-monospace, monospace);
+    letter-spacing: .06em; text-transform: uppercase;
+    background: rgba(255, 176, 46, .2); border: 1px solid #ffb02e; color: #ffd479;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vgl-pit.on { display: block; }
+  .vgl-pit.on.srv { background: rgba(46, 224, 106, .18); border-color: #2ee06a; color: #8ff5b0; }
+  .vgl-pit.on.fertig { background: rgba(46, 224, 106, .34); border-color: #46f381; color: #fff; }
+  .vgl-grid.vier .vgl-pit { padding: 2px 4px; font-size: clamp(8px, 1.2vw, 10.5px); }
   /* DREI/VIER SPALTEN (v0.9.17 / v1.9.48), sobald Spieler 3 bzw. 4 ein Auto haben. Auf schmalen
      Schirmen fallen Bremse und Akku weg - Tank, Zustand und Reifen sind die Werte, nach denen
      man in der Box entscheidet. Bei vier Spielern unter 1100 px als 2x2-Raster. */
@@ -5090,6 +5100,11 @@
   .vf-gk-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding: 5px 6px; min-height: 2.6em; font-weight: 600; overflow-wrap: anywhere; }
   .vf-gk-haken { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-weight: 700;
     background: var(--k-blau); color: var(--k-blau-text); font-size: 14px; }
+  .vf-gk.gesperrt { opacity: .78; border-color: rgba(251,191,36,.32); }
+  .vf-gk.gesperrt .vf-gk-bild img { filter: grayscale(.65) brightness(.68); }
+  .vf-gk-schloss { position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 6px; font-size: 12px;
+    background: rgba(10,14,22,.82); border: 1px solid rgba(251,191,36,.5); color: #fbbf24; line-height: 1.2; }
+  .vf-gk-hinweis { display: block; padding: 0 6px 5px; font-size: 10px; line-height: 1.25; color: #fbbf24; font-weight: 600; }
   .vf-gp .k-pause-dialog .vf-gp-zu { flex: 0 0 auto; text-align: center; min-height: 40px; }
   @media (max-height: 480px) {
     .vf-gp .k-pause-dialog { padding: 6px 10px 6px; gap: 5px; }
@@ -6979,7 +6994,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.59</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.60</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -7707,6 +7722,7 @@
             <div class="vgl-kopf"><span class="vgl-marke">Spieler 1</span>
               <span class="vgl-name" id="vgl1-name" data-i18n-skip>&ndash;</span>
               <span class="vgl-runde" id="vgl1-runde" data-i18n-skip></span></div>
+            <div class="vgl-pit" id="vgl1-pit" hidden data-i18n-skip></div>
             <div class="gt3-shift vgl-shift" id="vgl1-shift">
               <span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span><span></span><span></span>
@@ -7754,6 +7770,7 @@
             <div class="vgl-kopf"><span class="vgl-marke zwei">Spieler 2</span>
               <span class="vgl-name" id="vgl2-name" data-i18n-skip>&ndash;</span>
               <span class="vgl-runde" id="vgl2-runde" data-i18n-skip></span></div>
+            <div class="vgl-pit" id="vgl2-pit" hidden data-i18n-skip></div>
             <div class="gt3-shift vgl-shift" id="vgl2-shift">
               <span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span><span></span><span></span>
@@ -7796,6 +7813,7 @@
             <div class="vgl-kopf"><span class="vgl-marke drei">Spieler 3</span>
               <span class="vgl-name" id="vgl3-name" data-i18n-skip>&ndash;</span>
               <span class="vgl-runde" id="vgl3-runde" data-i18n-skip></span></div>
+            <div class="vgl-pit" id="vgl3-pit" hidden data-i18n-skip></div>
             <div class="gt3-shift vgl-shift" id="vgl3-shift">
               <span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span><span></span><span></span>
@@ -7838,6 +7856,7 @@
             <div class="vgl-kopf"><span class="vgl-marke vier">Spieler 4</span>
               <span class="vgl-name" id="vgl4-name" data-i18n-skip>&ndash;</span>
               <span class="vgl-runde" id="vgl4-runde" data-i18n-skip></span></div>
+            <div class="vgl-pit" id="vgl4-pit" hidden data-i18n-skip></div>
             <div class="gt3-shift vgl-shift" id="vgl4-shift">
               <span></span><span></span><span></span><span></span><span></span>
               <span></span><span></span><span></span><span></span><span></span>
@@ -8467,6 +8486,8 @@
       <p class="muted">Porsche 917K, Ferrari 512 BB LM &amp; Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/&lt;id&gt;/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) &amp; RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
       <p class="muted">Ferrari 296 GT3: Modell &#8222;Ferrari 296 GT3&#8220; von MattDoesBlender (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, ausgerichtet und verkleinert, Fahrdaten gesch&auml;tzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ferrari-296-gt3-e6760847bb2d4b579d43cf916f348526" target="_blank" rel="noopener noreferrer">MattDoesBlender (Sketchfab)</a> &middot; img/autos/ferrari296gt3/LIZENZ.txt</p>
+      <p class="muted">Costa Corsa Bonusfahrzeuge (9 freischaltbare 3x3-Modelle: Bellini Rossa V12, Schwaben V10 Spyder, Bellini Quaranta V8, Piccolo Riviera, Canyon 4x4 Open-Top, Caledonia 90 Expedition, Alpenkraft V8 Bullbar, Baja Apex V8 Pickup &amp; Ironblock 70 Blower V8): Basismodelle &#8222;1984 Ferrari Testarossa&#8220; (CC BY 4.0), &#8222;2004 Porsche Carrera GT&#8220; (CC BY-NC-SA 4.0), &#8222;1987 Ferrari F40&#8220; (CC BY 4.0), &#8222;1965 Fiat 500F&#8220; (CC BY-NC-SA 4.0), &#8222;2007 Jeep Wrangler Rubicon&#8220; (CC BY-NC-SA 4.0), &#8222;1997 Land Rover Defender 90&#8220; (CC BY-NC-SA 4.0), &#8222;2020 Mercedes-Benz G-Class AMG G 63&#8220; (CC BY-NC-SA 4.0), &#8222;2021 Ram 1500 TRX&#8220; (CC BY-NC-SA 4.0) und &#8222;1970 Dodge Charger R/T Fast &amp; Furious&#8220; (CC BY-NC-SA 4.0) von Ddiaz Design (Sketchfab), f&uuml;r OmegaSim markenfrei bereinigt, normiert und mit 6-DOF-Innenraum-Cockpit ausgestattet.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener noreferrer">Ddiaz Design (Sketchfab)</a> &middot; <a href="https://sketchfab.com/3d-models/1984-ferrari-testarossa-f110-16b3c7c010b742acb3f18d0e1be64ac7" target="_blank" rel="noopener noreferrer">testa84</a> &middot; <a href="https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058" target="_blank" rel="noopener noreferrer">carreragt</a> &middot; <a href="https://sketchfab.com/3d-models/none-80b0cdeb364b4223a006f3be12f16dc4" target="_blank" rel="noopener noreferrer">corsa40</a> &middot; <a href="https://sketchfab.com/3d-models/1965-fiat-500f-91c9a625d0c24026b266fbe68352e6fa" target="_blank" rel="noopener noreferrer">cinque65</a> &middot; <a href="https://sketchfab.com/3d-models/2007-jeep-wrangler-rubicon-a50b83c3f6554230818a9a7a93587c37" target="_blank" rel="noopener noreferrer">dune4x4</a> &middot; <a href="https://sketchfab.com/3d-models/none-8896fdfcb98542d290c04f198766e61c" target="_blank" rel="noopener noreferrer">highland90</a> &middot; <a href="https://sketchfab.com/3d-models/2020-mercedes-benz-g-class-amg-g-63-64db1862be754722bbf4f23695bf06a5" target="_blank" rel="noopener noreferrer">g63ram</a> &middot; <a href="https://sketchfab.com/3d-models/2021-ram-1500-trx-372fbf37230c46eca1997841bfaf0758" target="_blank" rel="noopener noreferrer">bajatrx</a> &middot; <a href="https://sketchfab.com/3d-models/none-cb4c12fc416f456188f3048b9a3bc08d" target="_blank" rel="noopener noreferrer">charger70</a> &middot; img/autos/*/LIZENZ.txt</p>
       <p class="muted">BMW M4 GT3 &amp; Chevrolet Corvette C6.R (2010, WIP): Importierte 3D-Modelle (Downloads-Archiv, Lizenz vor Ver&ouml;ffentlichung pr&uuml;fen, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/mustanggt3/LIZENZ.txt</p>
       <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
@@ -8514,6 +8535,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>Costa Corsa (Open World) mit 9 (3x3) freischaltbaren Bonus-Autos &amp; Mehrspieler-Controller-Update: Neue frei befahrbare 4x4-km-Mittelmeer-Alpen-Insel (16 km&sup2;) in der eigenen Streckenkategorie &bdquo;Open World&ldquo; ohne Minimap und ohne Rundenzeiten-Box oben links, mit &uuml;ber 61 km vernetztem Stra&szlig;ennetz (47 Stra&szlig;en, 2x2-spurige Autostrada, K&uuml;sten-Corniche, 7-Kehren-Seealpenpass Passo Alto bis +290 m mit Steinschlag-Galerie, 2 Felstunnel, 9 Br&uuml;cken inkl. Bucht-Bogenviadukt und Steinbogenbr&uuml;cke, Altstadt-Kopfsteinpflaster in Porto Corsa, WRC-Schotteretappen im Valle Pini, Forst-Enduro, K&uuml;stend&uuml;nen, Red-Clay-MX-Kurs, 1,15-km-Startbahn Aerodromo Corsa und Club-Circuit), 7 physikalischen Untergr&uuml;nden, 11.528 Foto-B&auml;umen, gestreamten 3D-Wahrzeichen, Schnellreise (M1-M6) sowie deterministischem KI-Stra&szlig;enverkehr im Einzel- und Internet-Multiplayer. Neun einzigartige, markenfreie Bonus-Autos mit voll modelliertem 3D-Innenraum und 6-DOF-VR-Cockpit fahren live &uuml;ber die Insel und schalten sich schrittweise bei jedem Meilenstein (1/3, 2/3, 3/3) dauerhaft f&uuml;r die Garage frei: je ein Supercar pro Blitzer &gt; 100 km/h (Bellini Rossa V12, Schwaben V10 Spyder, Bellini Quaranta V8), je ein Klassiker/Offroader pro zerst&ouml;rter Holzkiste (Piccolo Riviera, Canyon 4x4 Open-Top, Caledonia 90 Expedition) und je ein Schwergewicht pro abgedr&auml;ngtem NPC (Alpenkraft V8 Bullbar, Baja Apex V8 Pickup, Ironblock 70 Blower V8). Im Mehrspieler-Modus mit mehreren Gamepads bedient jetzt strikt nur Spieler 1 die Men&uuml;s; USB- und DirectInput-Gamepads werden neben Bluetooth zuverl&auml;ssig erkannt (inkl. 500-ms-Erkennung), jedes verbundene echte Spieler-Auto l&auml;sst sich in der Garage einzeln einem bestimmten Controller zuweisen, alle vier Spieler (Spieler 1-4) k&ouml;nnen eigene Tastenbelegungen auch bei identischen Controllern getrennt speichern, jeder Spieler erh&auml;lt seinen eigenen Pit-Limiter-Hinweis samt Spaltenbanner und Haptik, und die Bluetooth-Funkpriorisierung staffelt Mehrspieler-Verbindungen und Priorit&auml;tswechsel schonend ohne Verbindungsabbr&uuml;che.</li>
         <li>Mehrspieler-Ladeanzeige (2 s) &amp; echter Boxenstopp (1. Pit-Teil f&uuml;r Spieler + NPCs ohne Doppel-Halt): Beim &Ouml;ffnen des Mehrspieler-Tabs zeigt die Raumliste jetzt zun&auml;chst mindestens 2 Sekunden lang &#8222;L&auml;dt &#8230;&#8220; (und blendet eingehende R&auml;ume sofort ein), statt direkt &#8222;Keine offenen R&auml;ume.&#8220; anzuzeigen. Beim echten Fahren k&ouml;nnen Spieler nun sowohl auf dem 1. Pit-Teil (0x0E) als auch auf dem 2. Pit-Teil (0x0F) tanken und den Boxenservice ausl&ouml;sen (Durchfahren auf 0x0E l&ouml;st weiterhin keinen Fehlstopp aus, und Mitlenken/Selbstfahren pitten weiterhin nur mit Pit-Limiter). Echte NPCs halten bei der Boxeneinfahrt jetzt stotterfrei mit konstantem Einfahrtstempo (&ge; 0,28 ohne PI-Einbruch), schalten auf 0x0F direkt im BLE-Empfang ohne Taktverzug auf Gas 0 und erkennen auch einen Firmware-Halt auf dem 1. Pit-Teil (0x0E), statt kurz zu stoppen, ein St&uuml;ck weiterzurollen und erst kurz vor dem Ausgang zu tanken.</li>
         <li>Ultra-Kartenbilder f&uuml;r Sonstige Strecken, Mehrspieler als eigener oberer Tab &amp; Challenges-Vorschaubilder f&uuml;r Nicht-CH-Strecken: Die Kategorie &#8222;Sonstige&#8220; (Infinite Rallye auf Erdboden, MX Freestyle Compound und Modellflugplatz) nutzt im Strecken-Popup, auf der FAHREN-Kachel, im Ladebild und in Challenges jetzt echte Ultra-Screenshots der jeweiligen 3D-Karten statt einfacher Vektorsymbole. Der Mehrspieler-Knopf wurde aus der Autos-/Garagen-Kachel entfernt und steht stattdessen oben in der Hauptleiste als eigener Tab &#8222;Mehrspieler&#8220; direkt vor &#8222;Challenges&#8220;. Au&szlig;erdem zeigen Nicht-Carrera-Hybrid-Strecken (Rollrennstrecken, Echte Strecken und Sonstige) in Challenges nun zuverl&auml;ssig ihr Vorschaubild auf der Startseite, in der Community-Liste und auf der Strecken-Detailseite (inkl. automatischem Nachladen).</li>
         <li>3. Cockpit-Seite (Touch-Steuerung f&uuml;r Spieler 1 echtes Auto) zuverl&auml;ssig sichtbar &amp; bedienbar: Nach dem Verbinden eines echten Autos als Spieler 1, bei Rollenwechseln, beim Trennen sowie beim &Ouml;ffnen des Cockpits werden die Schirm-Punkte oben links jetzt sofort aktualisiert und laufen auch bei stumm getrennten Bluetooth-Controllern live nach. Phantom-HID-Ger&auml;te unter Android und Windows (z. B. gpio-keys, Fingerabdrucksensor, Headset oder Ger&auml;te ohne Gamepad-Achsen/-Tasten) blockieren die 3. Seite nicht mehr. Au&szlig;erdem lassen sich die Schirm-Punkte oben links direkt antippen, und der 120-ms-Cockpit-Takt unterbricht gehaltene Touch-Eingaben (Gas/Lenken) nicht mehr.</li>
@@ -15651,15 +15673,15 @@
         X (links) = runterschalten, B (rechts) = hochschalten: wie bei einem Xbox-Controller. Klicke
         "Neu zuweisen" und betätige dann den gewünschten Knopf/Stick/Trigger am Controller.
       </p>
-      <!-- BESTELLT: "baue ein, dass sich Tasten von 2 Spielern unabhaengig zuweisen
-           lassen." Nur sichtbar im Zwei-Spieler-Modus (bindPlayerRowZeichnen in
-           90-ghosts.js) - ohne ihn gibt es nur Spieler 1s Belegung, wie bisher. -->
-      <div class="row" id="bind-player-row" hidden style="gap:8px; margin-bottom:10px">
+      <!-- v2.1.60: Spieler-Umschalter (1..4) immer sichtbar, damit jeder Spieler jederzeit
+           seine eigene Tastenbelegung konfigurieren kann. -->
+      <div class="row" id="bind-player-row" style="gap:8px; margin-bottom:10px">
         <button type="button" class="bind-player-btn sel" data-spieler="1">Spieler 1</button>
         <button type="button" class="bind-player-btn" data-spieler="2">Spieler 2</button>
         <button type="button" class="bind-player-btn" data-spieler="3">Spieler 3</button>
         <button type="button" class="bind-player-btn" data-spieler="4">Spieler 4</button>
       </div>
+      <div class="muted" id="bind-player-pad-info" style="font-size:12px; margin:-4px 0 8px 0" data-i18n-skip></div>
       <table class="bind-table">
         <thead><tr><th>Aktion</th><th>Belegung</th><th></th></tr></thead>
         <tbody id="bind-table-body"></tbody>

@@ -1,0 +1,335 @@
+{
+ "name": "Ironblock 70 Blower V8 (1970)",
+ "kennung": "charger70",
+ "quelle": "Sketchfab: 1970 Dodge Charger R/T Fast & Furious by Ddiaz Design (cb4c12fc416f456188f3048b9a3bc08d)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.796,
+    0.514,
+    2.416,
+    0.13
+   ],
+   [
+    -0.796,
+    0.514,
+    2.416,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.627,
+    0.774,
+    -2.599,
+    0.12
+   ],
+   [
+    -0.627,
+    0.774,
+    -2.599,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.627,
+    0.774,
+    -2.599,
+    0.14
+   ],
+   [
+    -0.627,
+    0.774,
+    -2.599,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.92,
+  "hoch": 1.24
+ },
+ "physik": {
+  "masse": 1680.0,
+  "gefedert": 1560.0,
+  "schwerpunktHoehe": 0.42,
+  "a": 1.32,
+  "b": 1.61,
+  "massenVerteilung": 0.66,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.58,
+  "cw": 0.44,
+  "cx": 0.44,
+  "stirnflaeche": 2.18,
+  "abtrieb": 0.08,
+  "auftriebVorn": 0.04,
+  "auftriebHinten": 0.1,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.06,
+  "leistungKw": 595.0,
+  "antrieb": "rwd",
+  "leerlauf": 850.0,
+  "begrenzer": 6500.0,
+  "feder": {
+   "vorn": {
+    "k": 92000,
+    "druck": 7800,
+    "zug": 11800,
+    "weg": 0.11,
+    "stab": 36000
+   },
+   "hinten": {
+    "k": 108000,
+    "druck": 8600,
+    "zug": 13000,
+    "weg": 0.11,
+    "stab": 28000
+   }
+  },
+  "radstand": 2.9321,
+  "vorderachse": 1.6296,
+  "hinterachse": -1.3025,
+  "laenge": 5.2798,
+  "breite": 1.9827,
+  "hoehe": 1.4211,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3475,
+    "breite": 0.2834,
+    "spur": 1.5452,
+    "bodenfreiheit": 0.0,
+    "mu": 1.14
+   },
+   "hinten": {
+    "radius": 0.3484,
+    "breite": 0.3546,
+    "spur": 1.5394,
+    "bodenfreiheit": 0.0,
+    "mu": 1.14
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Tiefschwarze US-Muscle-Car-Legende mit hoch aufragendem Chrom-Kompressor-Blower, brutalem Big-Block-Drehmoment und Überrollkäfig.",
+   "en": "Sinister gloss-black American muscle icon crowned by a towering chrome hood supercharger blower, earth-shaking V8 torque and full roll cage.",
+   "es": "Icono muscle car americano en negro brillante con compresor cromado sobresaliendo del capó, par brutal V8 y jaula antivuelco."
+  },
+  "motor": {
+   "de": "7,0 l V8 Kompressor-Blower (810 PS / 595 kW)",
+   "en": "7.0 L Supercharged V8 Blower (810 hp / 595 kW)",
+   "es": "7,0 L V8 con Compresor (810 CV / 595 kW)"
+  },
+  "daten": {
+   "hubraum": 7.0,
+   "ps": 810
+  }
+ },
+ "ecken": 54637,
+ "indizes": 165948,
+ "indexAb": 1748384,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_charger70_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_charger70_paint.webp",
+   "ecke0": 0,
+   "ecken": 23637,
+   "index0": 0,
+   "indizes": 83166
+  },
+  {
+   "name": "Dodge:Base_Geo_lodA_Base_Geo_lodA_Dodge_ChargerR",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970base_material.webp",
+   "ecke0": 23637,
+   "ecken": 1758,
+   "index0": 83166,
+   "indizes": 3738
+  },
+  {
+   "name": "Ext_charger70_Coloured_Rest",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970coloured_mate.webp",
+   "ecke0": 25395,
+   "ecken": 7676,
+   "index0": 86904,
+   "indizes": 16614
+  },
+  {
+   "name": "Ext_charger70_Blower_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970coloured_mate.webp",
+   "ecke0": 33071,
+   "ecken": 6067,
+   "index0": 103518,
+   "indizes": 18090
+  },
+  {
+   "name": "Dodge:Grille1_Geo_lodA_Grille1_Geo_lodA_Dodge_Ch",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970grille1a_mate.webp",
+   "ecke0": 39138,
+   "ecken": 4,
+   "index0": 121608,
+   "indizes": 6
+  },
+  {
+   "name": "Dodge:Light_Geo_lodA_Light_Geo_lod_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970lighta_materi.webp",
+   "ecke0": 39142,
+   "ecken": 100,
+   "index0": 121614,
+   "indizes": 252
+  },
+  {
+   "name": "Dodge:Light_Geo_lodA_Light_Geo_lod_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970lighta_materi.webp",
+   "ecke0": 39242,
+   "ecken": 1177,
+   "index0": 121866,
+   "indizes": 4770
+  },
+  {
+   "name": "Dodge:ManufacturerPlate_Geo_lodA_ManufacturerPla",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970manufacturerp.webp",
+   "ecke0": 40419,
+   "ecken": 47,
+   "index0": 126636,
+   "indizes": 192
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_lodA_Dodge_Char",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 40466,
+   "ecken": 502,
+   "index0": 126828,
+   "indizes": 1884
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_l_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass_light.webp",
+   "ecke0": 40968,
+   "ecken": 69,
+   "index0": 128712,
+   "indizes": 204
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_l_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 41037,
+   "ecken": 292,
+   "index0": 128916,
+   "indizes": 1296
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_lodA_Dodge_Char",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 41329,
+   "ecken": 513,
+   "index0": 130212,
+   "indizes": 2274
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_lodA_Dodge_Char",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 41842,
+   "ecken": 140,
+   "index0": 132486,
+   "indizes": 618
+  },
+  {
+   "name": "Ext_charger70_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970callipergloss.webp",
+   "ecke0": 41982,
+   "ecken": 481,
+   "index0": 133104,
+   "indizes": 939
+  },
+  {
+   "name": "INT_ExtInterior_charger70_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970interiora_mat.webp",
+   "ecke0": 42463,
+   "ecken": 3798,
+   "index0": 134043,
+   "indizes": 8280
+  },
+  {
+   "name": "Wheel_charger70_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dodgedodge_chargerrtf1_1970_wheel1a_3d_3.webp",
+   "achse": "vorn",
+   "ecke0": 46261,
+   "ecken": 4146,
+   "index0": 142323,
+   "indizes": 11880
+  },
+  {
+   "name": "Wheel_charger70_rl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dodgedodge_chargerrtf1_1970_wheel1a_3d_3.webp",
+   "achse": "hinten",
+   "ecke0": 50407,
+   "ecken": 4230,
+   "index0": 154203,
+   "indizes": 11745
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.384,
+  1.155,
+  0.095
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_charger70_0"
+ ],
+ "pbr": {
+  "tex": "tx_charger70_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

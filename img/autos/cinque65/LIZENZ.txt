@@ -1,0 +1,7 @@
+Piccolo Riviera (1965) (cinque65)
+Original-Modell: 1965 Fiat 500F
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/1965-fiat-500f-91c9a625d0c24026b266fbe68352e6fa
+Lizenz: CC Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_cc_wave2a.py.

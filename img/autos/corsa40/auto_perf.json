@@ -1,0 +1,308 @@
+{
+ "ecken": 31042,
+ "indizes": 86859,
+ "indexAb": 434588,
+ "teile": [
+  {
+   "name": "Body_corsa40_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_corsa40_paint.webp",
+   "ecke0": 0,
+   "ecken": 8519,
+   "index0": 0,
+   "indizes": 20877
+  },
+  {
+   "name": "F:Carbon1M_Geo_lodA_Carbon1M_Geo_lodA_Ferrari_F4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987carbon1m_.webp",
+   "ecke0": 8519,
+   "ecken": 462,
+   "index0": 20877,
+   "indizes": 1257
+  },
+  {
+   "name": "F:Engine_Geo_lodA_Engine_Geo_lodA_Ferrari_F40Rew",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987enginea_m.webp",
+   "ecke0": 8981,
+   "ecken": 2012,
+   "index0": 22134,
+   "indizes": 4836
+  },
+  {
+   "name": "F:Grille1_Geo_lodA_Grille1_Geo_lodA_Ferrari_F40R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987grille1a_.webp",
+   "ecke0": 10993,
+   "ecken": 122,
+   "index0": 26970,
+   "indizes": 336
+  },
+  {
+   "name": "F:Grille2_Geo_lodA_Grille2_Geo_lodA_Ferrari_F40R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987grille2a_.webp",
+   "ecke0": 11115,
+   "ecken": 84,
+   "index0": 27306,
+   "indizes": 222
+  },
+  {
+   "name": "F:Grille3_Geo_lodA_Grille3_Geo_lodA_Ferrari_F40R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987grille3a_.webp",
+   "ecke0": 11199,
+   "ecken": 10,
+   "index0": 27528,
+   "indizes": 12
+  },
+  {
+   "name": "F:Kevlar1_Geo_lodA_Kevlar1_Geo_lodA_Ferrari_F40R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987kevlar1_m.webp",
+   "ecke0": 11209,
+   "ecken": 455,
+   "index0": 27540,
+   "indizes": 1041
+  },
+  {
+   "name": "F:Kit0_Base_Geo_lodA_Kit0_Base_Geo_lodA_Ferrari_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987base_mate.webp",
+   "ecke0": 11664,
+   "ecken": 175,
+   "index0": 28581,
+   "indizes": 393
+  },
+  {
+   "name": "F:Kit0_Coloured_Geo_lodA_Kit0_Coloured_Geo_lodA_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987coloured_.webp",
+   "ecke0": 11839,
+   "ecken": 3295,
+   "index0": 28974,
+   "indizes": 5979
+  },
+  {
+   "name": "F:Kit0_Window_Geo_lodA_Kit0_Window_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 15134,
+   "ecken": 253,
+   "index0": 34953,
+   "indizes": 1110
+  },
+  {
+   "name": "F:Kit0_Window_Geo_lodA_Kit0_Window_glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 15387,
+   "ecken": 1220,
+   "index0": 36063,
+   "indizes": 5214
+  },
+  {
+   "name": "F:Kit0_Window_Geo_lodA_Kit0_Window_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987window_ma.webp",
+   "ecke0": 16607,
+   "ecken": 290,
+   "index0": 41277,
+   "indizes": 1092
+  },
+  {
+   "name": "F:Kit0_Window_Geo_lodA_Kit0_Window_ruecklicht.00",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 16897,
+   "ecken": 384,
+   "index0": 42369,
+   "indizes": 1920
+  },
+  {
+   "name": "F:Kit0_Window_Geo_lodA_Kit0_Window_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 17281,
+   "ecken": 130,
+   "index0": 44289,
+   "indizes": 672
+  },
+  {
+   "name": "F:Kit0_Window_Geo_lodA_Kit0_Window_Geo_lodA_Ferr",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 17411,
+   "ecken": 594,
+   "index0": 44961,
+   "indizes": 2868
+  },
+  {
+   "name": "F:Kit0_WindowInside_Geo_lodA_Kit0__ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 18005,
+   "ecken": 352,
+   "index0": 47829,
+   "indizes": 1728
+  },
+  {
+   "name": "F:Kit0_WindowInside_Geo_lodA_Kit0__anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 18357,
+   "ecken": 80,
+   "index0": 49557,
+   "indizes": 312
+  },
+  {
+   "name": "F:Kit0_WindowInside_Geo_lodA_Kit0_WindowInside_G",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 18437,
+   "ecken": 482,
+   "index0": 49869,
+   "indizes": 2304
+  },
+  {
+   "name": "F:Light_Geo_lodA_Light_Geo_lodA_Fe_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987lighta_ma.webp",
+   "ecke0": 18919,
+   "ecken": 752,
+   "index0": 52173,
+   "indizes": 2670
+  },
+  {
+   "name": "F:Light_Geo_lodA_Light_Geo_lodA_Fe_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987lighta_ma.webp",
+   "ecke0": 19671,
+   "ecken": 1081,
+   "index0": 54843,
+   "indizes": 3804
+  },
+  {
+   "name": "F:ManufacturerPlate_Geo_lodA_ManufacturerPlate_G",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987manufactu.webp",
+   "ecke0": 20752,
+   "ecken": 97,
+   "index0": 58647,
+   "indizes": 384
+  },
+  {
+   "name": "Ext_corsa40_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987calliperg.webp",
+   "ecke0": 20849,
+   "ecken": 406,
+   "index0": 59031,
+   "indizes": 885
+  },
+  {
+   "name": "INT_ExtInterior_corsa40_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987coloured_.webp",
+   "ecke0": 21255,
+   "ecken": 233,
+   "index0": 59916,
+   "indizes": 600
+  },
+  {
+   "name": "INT_ExtInterior_corsa40_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987interiora.webp",
+   "ecke0": 21488,
+   "ecken": 1301,
+   "index0": 60516,
+   "indizes": 2520
+  },
+  {
+   "name": "INT_ExtInterior_corsa40_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_f40rewardrecycled_1987interiort.webp",
+   "ecke0": 22789,
+   "ecken": 158,
+   "index0": 63036,
+   "indizes": 696
+  },
+  {
+   "name": "Wheel_corsa40_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fferrari_f40rewardrecycled_1987_wheel1a_.webp",
+   "achse": "vorn",
+   "ecke0": 22947,
+   "ecken": 4034,
+   "index0": 63732,
+   "indizes": 11400
+  },
+  {
+   "name": "Wheel_corsa40_rl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fferrari_f40rewardrecycled_1987_wheel1a_.webp",
+   "achse": "hinten",
+   "ecke0": 26981,
+   "ecken": 4061,
+   "index0": 75132,
+   "indizes": 11727
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   2.9802322387695312e-08,
+   0.30929726362228394,
+   -0.01989459991455078,
+   2.9905512258189896e-05,
+   2.459339449831836e-05,
+   6.719703265686156e-05
+  ],
+  "uv": [
+   7.498813629150391,
+   -2.4158782958984375,
+   0.003578259029790655,
+   0.0017460973152116173
+  ]
+ },
+ "vr_eye": [
+  0.312,
+  0.935,
+  -0.04
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_corsa40_0",
+  "INT_ExtInterior_corsa40_1",
+  "INT_ExtInterior_corsa40_2"
+ ]
+}

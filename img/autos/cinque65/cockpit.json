@@ -1,0 +1,204 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.276,
+  1.048,
+  -0.045
+ ],
+ "sitz": [
+  0.276,
+  1.048,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_cinque65_0",
+  "INT_ExtInterior_cinque65_1",
+  "INT_ExtInterior_cinque65_2",
+  "INT_ExtInterior_cinque65_3",
+  "INT_ExtInterior_cinque65_4",
+  "INT_ExtInterior_cinque65_5",
+  "INT_ExtInterior_cinque65_6",
+  "fiat:SM_Body_101_SM_Body_101_MI_Exhaust_015_fiat",
+  "fiat:SM_SideMirror_L_101_SM_SideMirror_L_101_MI_"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 36482,
+ "indizes": 145998,
+ "teile": [
+  {
+   "name": "INT_Native_cinque65_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 7820,
+   "index0": 0,
+   "indizes": 36033,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_cinque65_paint.webp"
+  },
+  {
+   "name": "INT_Native_cinque65_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 7820,
+   "ecken": 16220,
+   "index0": 36033,
+   "indizes": 53781,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_fiatmi_cabin1.webp"
+  },
+  {
+   "name": "INT_Native_cinque65_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 24040,
+   "ecken": 865,
+   "index0": 89814,
+   "indizes": 4194,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_fiatmi_cabin_carpet_a1.webp"
+  },
+  {
+   "name": "INT_Native_cinque65_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 24905,
+   "ecken": 2775,
+   "index0": 94008,
+   "indizes": 12207,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_fiatmi_cabin_leather_a1.webp"
+  },
+  {
+   "name": "INT_Native_cinque65_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 27680,
+   "ecken": 1362,
+   "index0": 106215,
+   "indizes": 6240,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_fiatmi_cabin_leather_b1.webp"
+  },
+  {
+   "name": "INT_Native_cinque65_5",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 29042,
+   "ecken": 52,
+   "index0": 112455,
+   "indizes": 144,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_fiatmi_dashboard1.webp"
+  },
+  {
+   "name": "INT_Native_cinque65_6",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 29094,
+   "ecken": 3679,
+   "index0": 112599,
+   "indizes": 14109,
+   "rough": 0.72,
+   "tex": "img/autos/cinque65/tx_leather.webp"
+  },
+  {
+   "name": "INT_Wheel_cinque65_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 32773,
+   "ecken": 3659,
+   "index0": 126708,
+   "indizes": 19146,
+   "rough": 0.46,
+   "tex": "img/autos/cinque65/tx_fiatmi_cabin1.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 36432,
+   "ecken": 25,
+   "index0": 145854,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 36457,
+   "ecken": 25,
+   "index0": 145926,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.2762,
+   0.8693,
+   0.379
+  ],
+  "tilt_deg": 34.39,
+  "faktor": 3.1
+ },
+ "lenkradMitte": [
+  0.2762,
+  0.8693,
+  0.379
+ ],
+ "lenkradAchse": [
+  -0.0,
+  0.5648,
+  -0.8252
+ ],
+ "lenkradRadius": 0.1916,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.665,
+    0.936,
+    0.45
+   ],
+   "yaw": 16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.18,
+    -1.46
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 510748,
+ "quant": {
+  "pos": [
+   0.0,
+   0.7738619521260262,
+   -0.01970696449279785,
+   1.9668499558366396e-05,
+   1.600207787363058e-05,
+   3.0525490970386305e-05
+  ],
+  "uv": [
+   0.49618750473018736,
+   0.49622049927711487,
+   1.5070421607304783e-05,
+   1.5069414662911718e-05
+  ]
+ }
+}

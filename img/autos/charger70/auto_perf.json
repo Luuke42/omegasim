@@ -1,0 +1,206 @@
+{
+ "ecken": 28951,
+ "indizes": 75909,
+ "indexAb": 405314,
+ "teile": [
+  {
+   "name": "Body_charger70_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_charger70_paint.webp",
+   "ecke0": 0,
+   "ecken": 10075,
+   "index0": 0,
+   "indizes": 26514
+  },
+  {
+   "name": "Dodge:Base_Geo_lodA_Base_Geo_lodA_Dodge_ChargerR",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970base_material.webp",
+   "ecke0": 10075,
+   "ecken": 582,
+   "index0": 26514,
+   "indizes": 1191
+  },
+  {
+   "name": "Ext_charger70_Coloured_Rest",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970coloured_mate.webp",
+   "ecke0": 10657,
+   "ecken": 3193,
+   "index0": 27705,
+   "indizes": 5295
+  },
+  {
+   "name": "Ext_charger70_Blower_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970coloured_mate.webp",
+   "ecke0": 13850,
+   "ecken": 2420,
+   "index0": 33000,
+   "indizes": 5763
+  },
+  {
+   "name": "Dodge:Grille1_Geo_lodA_Grille1_Geo_lodA_Dodge_Ch",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970grille1a_mate.webp",
+   "ecke0": 16270,
+   "ecken": 4,
+   "index0": 38763,
+   "indizes": 6
+  },
+  {
+   "name": "Dodge:Light_Geo_lodA_Light_Geo_lod_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970lighta_materi.webp",
+   "ecke0": 16274,
+   "ecken": 100,
+   "index0": 38769,
+   "indizes": 252
+  },
+  {
+   "name": "Dodge:Light_Geo_lodA_Light_Geo_lod_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970lighta_materi.webp",
+   "ecke0": 16374,
+   "ecken": 1177,
+   "index0": 39021,
+   "indizes": 4770
+  },
+  {
+   "name": "Dodge:ManufacturerPlate_Geo_lodA_ManufacturerPla",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970manufacturerp.webp",
+   "ecke0": 17551,
+   "ecken": 47,
+   "index0": 43791,
+   "indizes": 192
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_lodA_Dodge_Char",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 17598,
+   "ecken": 502,
+   "index0": 43983,
+   "indizes": 1884
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_l_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass_light.webp",
+   "ecke0": 18100,
+   "ecken": 69,
+   "index0": 45867,
+   "indizes": 204
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_l_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 18169,
+   "ecken": 292,
+   "index0": 46071,
+   "indizes": 1296
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_lodA_Dodge_Char",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 18461,
+   "ecken": 202,
+   "index0": 47367,
+   "indizes": 723
+  },
+  {
+   "name": "Dodge:Window_Geo_lodA_Window_Geo_lodA_Dodge_Char",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 18663,
+   "ecken": 140,
+   "index0": 48090,
+   "indizes": 618
+  },
+  {
+   "name": "Ext_charger70_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970callipergloss.webp",
+   "ecke0": 18803,
+   "ecken": 481,
+   "index0": 48708,
+   "indizes": 939
+  },
+  {
+   "name": "INT_ExtInterior_charger70_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dodgedodge_chargerrtf1_1970interiora_mat.webp",
+   "ecke0": 19284,
+   "ecken": 1291,
+   "index0": 49647,
+   "indizes": 2637
+  },
+  {
+   "name": "Wheel_charger70_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dodgedodge_chargerrtf1_1970_wheel1a_3d_3.webp",
+   "achse": "vorn",
+   "ecke0": 20575,
+   "ecken": 4146,
+   "index0": 52284,
+   "indizes": 11880
+  },
+  {
+   "name": "Wheel_charger70_rl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dodgedodge_chargerrtf1_1970_wheel1a_3d_3.webp",
+   "achse": "hinten",
+   "ecke0": 24721,
+   "ecken": 4230,
+   "index0": 64164,
+   "indizes": 11745
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.460672527551651,
+   -0.00820624828338623,
+   2.9921679019884323e-05,
+   2.930290269637765e-05,
+   7.990492046175868e-05
+  ],
+  "uv": [
+   0.5,
+   0.5000019073486328,
+   0.0007535593515567778,
+   0.000568691592091778
+  ]
+ },
+ "vr_eye": [
+  0.384,
+  1.155,
+  0.095
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_charger70_0"
+ ]
+}

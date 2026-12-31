@@ -1,0 +1,315 @@
+{
+ "ecken": 31390,
+ "indizes": 80289,
+ "indexAb": 439460,
+ "teile": [
+  {
+   "name": "Body_testa84_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_testa84_paint.webp",
+   "ecke0": 0,
+   "ecken": 10163,
+   "index0": 0,
+   "indizes": 28419
+  },
+  {
+   "name": "FT:M_CarPaint_Trim_PlasticSmoothBlack_Max1_car_p",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_trim_black.webp",
+   "ecke0": 10163,
+   "ecken": 3244,
+   "index0": 28419,
+   "indizes": 6072
+  },
+  {
+   "name": "FT:M_Chassis_Max_chassis_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_chassis.webp",
+   "ecke0": 13407,
+   "ecken": 881,
+   "index0": 34491,
+   "indizes": 1413
+  },
+  {
+   "name": "FT:M_Chassis_MaxM_CarPaintNormal_Max_chassis_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_chassis.webp",
+   "ecke0": 14288,
+   "ecken": 82,
+   "index0": 35904,
+   "indizes": 126
+  },
+  {
+   "name": "FT:M_Engine_Max_FT:phong9SG1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong9sg1.webp",
+   "ecke0": 14370,
+   "ecken": 1304,
+   "index0": 36030,
+   "indizes": 1905
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ftphong15sg1.webp",
+   "ecke0": 15674,
+   "ecken": 186,
+   "index0": 37935,
+   "indizes": 666
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 15860,
+   "ecken": 94,
+   "index0": 38601,
+   "indizes": 306
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_ruecklicht.00",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 15954,
+   "ecken": 387,
+   "index0": 38907,
+   "indizes": 1395
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_anbau.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 16341,
+   "ecken": 61,
+   "index0": 40302,
+   "indizes": 288
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong17SG1_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 16402,
+   "ecken": 517,
+   "index0": 40590,
+   "indizes": 1965
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_glass_mat_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 16919,
+   "ecken": 538,
+   "index0": 42555,
+   "indizes": 2265
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_glass_mat_0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass_mat.webp",
+   "ecke0": 17457,
+   "ecken": 72,
+   "index0": 44820,
+   "indizes": 204
+  },
+  {
+   "name": "FT:M_Glass_WindowSurroundRight_Max_chassis_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_chassis.webp",
+   "ecke0": 17529,
+   "ecken": 64,
+   "index0": 45024,
+   "indizes": 126
+  },
+  {
+   "name": "FT:M_GlassOpaque_Mirror_Max_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_mirror.webp",
+   "ecke0": 17593,
+   "ecken": 77,
+   "index0": 45150,
+   "indizes": 327
+  },
+  {
+   "name": "FT:M_GrilleA_Max_FT:phong7SG1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong7sg1.webp",
+   "ecke0": 17670,
+   "ecken": 210,
+   "index0": 45477,
+   "indizes": 456
+  },
+  {
+   "name": "FT:M_GrilleB_Max_FT:phong8SG1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong8sg1.webp",
+   "ecke0": 17880,
+   "ecken": 131,
+   "index0": 45933,
+   "indizes": 564
+  },
+  {
+   "name": "FT:M_LBucket_Max_FT:phong6SG1_0_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ftphong6sg1.webp",
+   "ecke0": 18011,
+   "ecken": 1337,
+   "index0": 46497,
+   "indizes": 3453
+  },
+  {
+   "name": "FT:M_LBucket_Max_FT:phong6SG1_0_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ftphong6sg1.webp",
+   "ecke0": 19348,
+   "ecken": 739,
+   "index0": 49950,
+   "indizes": 1689
+  },
+  {
+   "name": "FT:M_Opaque_AluminumBlackRough_Max_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_exhaust.webp",
+   "ecke0": 20087,
+   "ecken": 359,
+   "index0": 51639,
+   "indizes": 1086
+  },
+  {
+   "name": "FT:M_Opaque_PlasticRoughBlack_Max_plastic_B_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_trim_black.webp",
+   "ecke0": 20446,
+   "ecken": 4388,
+   "index0": 52725,
+   "indizes": 8790
+  },
+  {
+   "name": "FT:M_Opaque_PlasticRoughBlack_MaxM_LicensePlate_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_plate.webp",
+   "ecke0": 24834,
+   "ecken": 215,
+   "index0": 61515,
+   "indizes": 432
+  },
+  {
+   "name": "Ext_testa84_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_512tr_1991_calliperscallipera_z.webp",
+   "ecke0": 25049,
+   "ecken": 537,
+   "index0": 61947,
+   "indizes": 957
+  },
+  {
+   "name": "Ext_testa84_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 25586,
+   "ecken": 1258,
+   "index0": 62904,
+   "indizes": 4608
+  },
+  {
+   "name": "INT_ExtInterior_testa84_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong12sg1.webp",
+   "ecke0": 26844,
+   "ecken": 1227,
+   "index0": 67512,
+   "indizes": 1767
+  },
+  {
+   "name": "Wheel_testa84_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_testa84_rim_alloy.webp",
+   "ecke0": 28071,
+   "ecken": 1928,
+   "index0": 69279,
+   "indizes": 5928
+  },
+  {
+   "name": "Wheel_testa84_fl_Cap",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ftphong19sg1.webp",
+   "ecke0": 29999,
+   "ecken": 78,
+   "index0": 75207,
+   "indizes": 300
+  },
+  {
+   "name": "Wheel_testa84_fl_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fferrari_512tr_1991_wheel1a_3d_3dwheel1a.webp",
+   "ecke0": 30077,
+   "ecken": 1102,
+   "index0": 75507,
+   "indizes": 4152
+  },
+  {
+   "name": "Wheel_testa84_fl_3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fferrari_512tr_1991_wheel1a_3d_3dwheel1a.webp",
+   "ecke0": 31179,
+   "ecken": 211,
+   "index0": 79659,
+   "indizes": 630
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.32230208814144135,
+   -0.0001226663589477539,
+   3.022511754047737e-05,
+   2.5031393683272845e-05,
+   6.844149585551228e-05
+  ],
+  "uv": [
+   0.5,
+   0.5,
+   0.0007004951628162481,
+   0.005615405743583483
+  ]
+ },
+ "vr_eye": [
+  0.357,
+  0.915,
+  -0.09
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "FT:M_GlassOpaque_Mirror_Max_mirror_0",
+  "INT_ExtInterior_testa84_0"
+ ]
+}

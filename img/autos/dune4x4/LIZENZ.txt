@@ -1,0 +1,7 @@
+Canyon 4x4 Open-Top (dune4x4)
+Original-Modell: 2007 Jeep Wrangler Rubicon
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/2007-jeep-wrangler-rubicon-a50b83c3f6554230818a9a7a93587c37
+Lizenz: CC Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_cc_wave2b.py.

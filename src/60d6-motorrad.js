@@ -574,6 +574,30 @@
       };
     }
 
+    // 1b. Costa Corsa 4x4 km Open World (60d8-openworld.js: 12 Untergruende, Bruecken-Decks, MX-Bowl, Sandduenen & Alpenpass!)
+    if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwBoden === 'function') {
+      const sOw = (typeof VF_OW_MASSSTAB === 'number' && VF_OW_MASSSTAB > 0) ? VF_OW_MASSSTAB : s;
+      const bC = vfOwBoden(x, y);
+      const refY = bC ? bC.zM : undefined;
+      const bF = vfOwBoden(x + fx * wbHalf, y + fz * wbHalf, refY);
+      const bR = vfOwBoden(x - fx * wbHalf, y - fz * wbHalf, refY);
+      const bRight = vfOwBoden(x + rx * 0.55 * s, y + rz * 0.55 * s, refY);
+      const bLeft = vfOwBoden(x - rx * 0.55 * s, y - rz * 0.55 * s, refY);
+      const slopeF = Math.atan2(bF.zM - bR.zM, Math.max(0.4, (P && P.radstand) || 1.48));
+      const slopeR = Math.atan2(bRight.zM - bLeft.zM, 1.10);
+      return {
+        zM: bC.zM, zFrontM: bF.zM, zRearM: bR.zM, slopeF, slopeR, mat: bC.mat,
+        rut: bC.rut || 0, rutStrength: bC.rutStrength || 0, rutDirX: bC.rutDirX || 0, rutDirZ: bC.rutDirZ || 0,
+        onTrack: !!(bC.onRoad || bC.isMx),
+        isWhoop: !!(bC.isWhoop || bF.isWhoop || bR.isWhoop),
+        isLip: !!(bC.isLip || bF.isLip),
+        isBerm: !!(bC.isBerm || Math.abs(slopeR) > 0.14),
+        isLanding: !!(bC.isLanding || bF.isLanding),
+        xM: x / sOw, zMCoord: y / sOw, scaleMx: sOw,
+        hasRelief: true, source: 'ow',
+      };
+    }
+
     // 2. Infinite Rallye (vfRallyeBodenH inkl. R.kuppen & 6 Untergruende!)
     if (typeof VF !== 'undefined' && VF && VF.rallye && typeof vfRallyeBodenH === 'function') {
       const R = VF.rallye;
@@ -636,6 +660,21 @@
         sandBog = Math.min(1, Math.max(0, (0.32 - gIn) / 0.32) * 0.62 + Math.max(0, lFw - 0.14) * 0.72);
         extraDrag = extraDrag * (1 - 0.52 * sandSurf) + 0.032 * sandBog;
         muBoden *= (1 + 0.12 * sandSurf - 0.08 * sandBog);
+      }
+    } else if (info.source === 'ow' && info.mat >= 0) {
+      const owBel = (typeof VF_OW_BELAEGE !== 'undefined' && VF_OW_BELAEGE[info.mat]) ? VF_OW_BELAEGE[info.mat] : null;
+      if (owBel) {
+        muBoden *= isMx ? (owBel.muMx || 1.0) : (owBel.muStreet || owBel.grip || 0.85);
+        extraDrag = (owBel.drag || 0) * (isMx ? 0.12 : 0.22);
+        if (isMx && info.mat === 4) {
+          const gIn = typeof gasIn === 'number' ? gasIn : 0;
+          const lBk = typeof leanBack === 'number' ? leanBack : 0;
+          const lFw = typeof leanFwd === 'number' ? leanFwd : 0;
+          sandSurf = Math.min(1, Math.max(0, (gIn - 0.30) / 0.55) * (0.45 + 0.55 * Math.min(1, lBk / 0.55)));
+          sandBog = Math.min(1, Math.max(0, (0.32 - gIn) / 0.32) * 0.62 + Math.max(0, lFw - 0.14) * 0.72);
+          extraDrag = extraDrag * (1 - 0.50 * sandSurf) + 0.028 * sandBog;
+          muBoden *= (1 + 0.12 * sandSurf - 0.08 * sandBog);
+        }
       }
     } else if (info.source === 'rallye' && info.rallyeMix) {
       const id = info.rallyeMix.id || 'schotter';
@@ -782,6 +821,13 @@
     if (bInfo.source === 'mx' && typeof vfMxBoden === 'function') {
       const b = vfMxBoden(xW, yW);
       // vfMxBoden liefert Welt-Normale (nx, ny, nz) -> Projektion in Heading-Frame (+X links, +Y hoch, +Z vorn)
+      const nL = b.nx * lx + b.nz * lz;
+      const nU = b.ny;
+      const nF = b.nx * fx + b.nz * fz;
+      return { zM: b.zM, nL, nU, nF, mat: b.mat, isWhoop: !!b.isWhoop, isBerm: !!b.isBerm, isLanding: !!b.isLanding };
+    }
+    if (bInfo.source === 'ow' && typeof vfOwBoden === 'function') {
+      const b = vfOwBoden(xW, yW, fallbackZ);
       const nL = b.nx * lx + b.nz * lz;
       const nU = b.ny;
       const nF = b.nx * fx + b.nz * fz;

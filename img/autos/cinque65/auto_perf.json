@@ -1,0 +1,282 @@
+{
+ "ecken": 26095,
+ "indizes": 79257,
+ "indexAb": 365330,
+ "teile": [
+  {
+   "name": "Body_cinque65_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_paint.webp",
+   "ecke0": 0,
+   "ecken": 13137,
+   "index0": 0,
+   "indizes": 40206
+  },
+  {
+   "name": "fiat:SM_Body_101_SM_Body_101_MI_Exhaust_015_fiat",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_mirror.webp",
+   "ecke0": 13137,
+   "ecken": 34,
+   "index0": 40206,
+   "indizes": 90
+  },
+  {
+   "name": "fiat:SM_SideMirror_L_101_SM_SideMirror_L_101_MI_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_mirror.webp",
+   "ecke0": 13171,
+   "ecken": 63,
+   "index0": 40296,
+   "indizes": 177
+  },
+  {
+   "name": "Ext_cinque65_PlateCC65",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_plate.webp",
+   "ecke0": 13234,
+   "ecken": 20,
+   "index0": 40473,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_anbau_fiatMI_ChangeB_Decals_Roof_Clo",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_changeb_decals_roof_cloth1.webp",
+   "ecke0": 13254,
+   "ecken": 418,
+   "index0": 40503,
+   "indizes": 1188
+  },
+  {
+   "name": "Ext_anbau_fiatMI_Change_Brake1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_change_brake1.webp",
+   "ecke0": 13672,
+   "ecken": 693,
+   "index0": 41691,
+   "indizes": 1182
+  },
+  {
+   "name": "Ext_anbau_fiatMI_Exhaust1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_exhaust1.webp",
+   "ecke0": 14365,
+   "ecken": 2196,
+   "index0": 42873,
+   "indizes": 4662
+  },
+  {
+   "name": "Ext_anbau_fiatMI_Grid_A1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_grid_a1.webp",
+   "ecke0": 16561,
+   "ecken": 92,
+   "index0": 47535,
+   "indizes": 384
+  },
+  {
+   "name": "Ext_anbau_fiatorange_glass",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 16653,
+   "ecken": 113,
+   "index0": 47919,
+   "indizes": 555
+  },
+  {
+   "name": "Ext_glas_fiatMI_Glass1",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 16766,
+   "ecken": 661,
+   "index0": 48474,
+   "indizes": 2148
+  },
+  {
+   "name": "Ext_ruecklicht_fiatMI_Light1",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_light1.webp",
+   "ecke0": 17427,
+   "ecken": 205,
+   "index0": 50622,
+   "indizes": 537
+  },
+  {
+   "name": "Ext_ruecklicht_fiatorange_glass",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 17632,
+   "ecken": 350,
+   "index0": 51159,
+   "indizes": 1410
+  },
+  {
+   "name": "Ext_ruecklicht_fiatred_glass",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 17982,
+   "ecken": 295,
+   "index0": 52569,
+   "indizes": 1248
+  },
+  {
+   "name": "Ext_scheinwerfer_fiatMI_Light1",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_light1.webp",
+   "ecke0": 18277,
+   "ecken": 1221,
+   "index0": 53817,
+   "indizes": 3501
+  },
+  {
+   "name": "Ext_scheinwerferglas_fiatMI_Glass_Light1",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 19498,
+   "ecken": 1014,
+   "index0": 57318,
+   "indizes": 2982
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_paint.webp",
+   "ecke0": 20512,
+   "ecken": 262,
+   "index0": 60300,
+   "indizes": 534
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin1.webp",
+   "ecke0": 20774,
+   "ecken": 1092,
+   "index0": 60834,
+   "indizes": 2064
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin_carpet_a1.webp",
+   "ecke0": 21866,
+   "ecken": 245,
+   "index0": 62898,
+   "indizes": 921
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin_leather_a1.webp",
+   "ecke0": 22111,
+   "ecken": 257,
+   "index0": 63819,
+   "indizes": 600
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin_leather_b1.webp",
+   "ecke0": 22368,
+   "ecken": 161,
+   "index0": 64419,
+   "indizes": 402
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_dashboard1.webp",
+   "ecke0": 22529,
+   "ecken": 52,
+   "index0": 64821,
+   "indizes": 144
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_leather.webp",
+   "ecke0": 22581,
+   "ecken": 306,
+   "index0": 64965,
+   "indizes": 522
+  },
+  {
+   "name": "Wheel_cinque65_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fiatmi_classic_tyre1.webp",
+   "ecke0": 22887,
+   "ecken": 1230,
+   "index0": 65487,
+   "indizes": 6030
+  },
+  {
+   "name": "Wheel_cinque65_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fiatmi_rim1.webp",
+   "ecke0": 24117,
+   "ecken": 1978,
+   "index0": 71517,
+   "indizes": 7740
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.016111165285110474,
+   0.4274106025695801,
+   -0.0021218061447143555,
+   2.058937740445257e-05,
+   2.8303160157941332e-05,
+   4.55652779392223e-05
+  ],
+  "uv": [
+   0.5221672058105469,
+   0.450531005859375,
+   0.001812674126313786,
+   0.0011137156926429052
+  ]
+ },
+ "vr_eye": [
+  0.276,
+  1.048,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_cinque65_0",
+  "INT_ExtInterior_cinque65_1",
+  "INT_ExtInterior_cinque65_2",
+  "INT_ExtInterior_cinque65_3",
+  "INT_ExtInterior_cinque65_4",
+  "INT_ExtInterior_cinque65_5",
+  "INT_ExtInterior_cinque65_6",
+  "fiat:SM_Body_101_SM_Body_101_MI_Exhaust_015_fiat",
+  "fiat:SM_SideMirror_L_101_SM_SideMirror_L_101_MI_"
+ ]
+}

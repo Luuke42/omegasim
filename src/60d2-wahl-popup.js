@@ -21,9 +21,10 @@
   function vfWahlKachel(opt) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'k-knopf vf-gk' + (opt.aktuell ? ' aktuell' : '');
+    b.className = 'k-knopf vf-gk' + (opt.aktuell ? ' aktuell' : '') + (opt.gesperrt ? ' gesperrt' : '');
     Object.keys(opt.daten || {}).forEach((k) => { b.dataset[k] = opt.daten[k]; });
     if (opt.aktuell) b.setAttribute('aria-current', 'true');
+    if (opt.gesperrt) b.setAttribute('aria-disabled', 'true');
     if (opt.titel) b.title = opt.titel;
     const bild = document.createElement('span');
     bild.className = 'vf-gk-bild';
@@ -35,12 +36,26 @@
       bild.appendChild(img);
     } else if (opt.bildHtml) bild.innerHTML = opt.bildHtml;
     if (opt.bildStil) bild.style.cssText += opt.bildStil;
+    if (opt.gesperrt) {
+      const sch = document.createElement('span');
+      sch.className = 'vf-gk-schloss';
+      sch.setAttribute('aria-hidden', 'true');
+      sch.textContent = '🔒';
+      bild.appendChild(sch);
+    }
     b.appendChild(bild);
     const n = document.createElement('span');
     n.className = 'vf-gk-name';
     n.setAttribute('data-i18n-skip', '');
     n.textContent = opt.name;
     b.appendChild(n);
+    if (opt.gesperrt && opt.hinweis) {
+      const hi = document.createElement('span');
+      hi.className = 'vf-gk-hinweis';
+      hi.setAttribute('data-i18n-skip', '');
+      hi.textContent = opt.hinweis;
+      b.appendChild(hi);
+    }
     if (opt.aktuell) { const h = document.createElement('span'); h.className = 'vf-gk-haken'; h.textContent = '✓'; b.appendChild(h); }
     b.onclick = opt.onclick;
     return b;
@@ -99,8 +114,9 @@
     }
     return { tiles, ersatz };
   }
-  // v2.1.56: Echte Ultra-Screenshots der Karten fuer die Kategorie "Sonstige" (Rallye auf Erdboden).
+  // v2.1.56 / v2.2.0: Echte Ultra-Screenshots der Karten fuer die Kategorien "Open World" & "Sonstige".
   const VF_SONSTIGE_BILD = {
+    costa_corsa: 'img/strecken/vorschau-costa_corsa.webp',
     rallye: 'img/strecken/vorschau-rallye.webp',
     mx_compound: 'img/strecken/vorschau-mx_compound.webp',
     flugplatz: 'img/strecken/vorschau-flugplatz.webp',
@@ -109,6 +125,7 @@
     return (k && VF_SONSTIGE_BILD[k]) || '';
   }
   function vfStreckenBildSvg(k) {
+    if (k === 'costa_corsa') return typeof vfOwVorschauSvg === 'function' ? vfOwVorschauSvg() : '';
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
     if (k === 'mx_compound') return typeof vfMxVorschauSvg === 'function' ? vfMxVorschauSvg() : '';
     if (k === 'flugplatz') return typeof vfFlugplatzVorschauSvg === 'function' ? vfFlugplatzVorschauSvg() : '';
@@ -148,12 +165,14 @@
     { id: 'ch', name: 'Carrera Hybrid' },
     { id: 'roll', name: 'Rollrennstrecken' },
     { id: 'echt', name: 'Echte Strecken' },
+    { id: 'openworld', name: 'Open World' },
     { id: 'sonstige', name: 'Sonstige' },
   ];
   function vfStreckeKlasse(k) {
     if (!k || k === 'mp_tag') return 'ch';
-    if (k === 'rallye' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
     const def = typeof VF_FREIE !== 'undefined' && VF_FREIE[k];
+    if (k === 'costa_corsa' || (def && def.openWorld)) return 'openworld';
+    if (k === 'rallye' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
     if (def && (def.flugplatz || def.mxCompound)) return 'sonstige';
     if (def && def.massstab > 0) return 'echt';
     return 'roll';
@@ -195,6 +214,13 @@
   }
   // Fahrzeug UND Farbe uebernehmen (erst jetzt, nicht schon bei der Wahl des Fahrzeugs), Popup zu, Garage neu.
   function vfAutoPopupUebernehmen(autoId, o) {
+    if (typeof vfCcFreigeschaltet === 'function' && !vfCcFreigeschaltet(autoId)) {
+      if (typeof showHudToast === 'function') {
+        const txt = typeof vfCcFortschrittText === 'function' ? vfCcFortschrittText(autoId) : 'Costa Corsa';
+        showHudToast(t('Gesperrt') + ' · ' + txt);
+      }
+      return;
+    }
     const store = ((typeof vfIstRallyeModus === 'function' && vfIstRallyeModus()) || (typeof vfIstGravelModus === 'function' && vfIstGravelModus())) ? VF_RALLYE_AUTO_STORE
       : (typeof vfIstFlugplatzModus === 'function' && vfIstFlugplatzModus()) ? VF_FLUG_AUTO_STORE
       : (typeof vfIstMxModus === 'function' && vfIstMxModus()) ? VF_MX_AUTO_STORE
@@ -329,9 +355,16 @@
       hdr.appendChild(cnt);
       G.raster.appendChild(hdr);
       kat.autos.forEach((a) => {
+        const frei = typeof vfCcFreigeschaltet !== 'function' || vfCcFreigeschaltet(a.v);
+        const hinweis = !frei && typeof vfCcFortschrittText === 'function' ? vfCcFortschrittText(a.v) : '';
         G.raster.appendChild(vfWahlKachel({
-          daten: { auto: a.v, klasse: kat.id }, name: a.name, titel: a.name, aktuell: a.v === jetzt, bildUrl: vfVorschauUrl(a.v),
+          daten: { auto: a.v, klasse: kat.id }, name: a.name, titel: frei ? a.name : (a.name + ' · ' + hinweis),
+          aktuell: frei && a.v === jetzt, gesperrt: !frei, hinweis, bildUrl: vfVorschauUrl(a.v),
           onclick: () => {
+            if (!frei) {
+              if (typeof showHudToast === 'function') showHudToast(t('Gesperrt') + ' · ' + (hinweis || 'Costa Corsa'));
+              return;
+            }
             // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
             const o = vfLackOptionen(a.v);
             if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);

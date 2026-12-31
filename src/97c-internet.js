@@ -977,7 +977,17 @@
   // plus Gierwinkel-Versatz dh = VF.h - bahnH, damit Position (Spur, Kerb, Boxengasse, Gras) und Ausrichtung (Drift/Dreher)
   // beim Empfaenger millimetergenau uebereinstimmen.
   function imVfOrt() {
-    if (typeof VF === 'undefined' || !VF.aktiv || !VF.pts || !VF.nrm) return null;
+    if (typeof VF === 'undefined' || !VF.aktiv) return null;
+    // v2.2.0 Costa Corsa Open World: exakte Weltkoordinaten (x, y, h, z) im gesamten 4x4-km-Raum ohne Cloudflare-Worker-Umbau!
+    if (VF.frei && VF.frei.openWorld) {
+      const span = 4400 * (VF.frei.massstab || 1.845);
+      const v = Math.max(0.001, Math.min(0.999, VF.x / span + 0.5));
+      const dh = Number.isFinite(VF.h) ? ((((VF.h % 360) + 540) % 360) - 180) : 0;
+      const out = { v, q: VF.y, dh };
+      if (VF.hubschrauber) { out.flug = true; out.z = Math.max(0, Number(VF.z) || 0); }
+      return out;
+    }
+    if (!VF.pts || !VF.nrm) return null;
     const P = VF.pts, N = VF.nrm, n = P.length;
     if (!n) return null;
     const x = VF.x, y = VF.y;
@@ -1102,7 +1112,14 @@
     return Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI;
   }
   function imGeistLage(g, anz) {
-    if (typeof VF === 'undefined' || !VF.pts || !VF.nrm || !anz) return null;
+    if (typeof VF === 'undefined' || !anz) return null;
+    if (VF.frei && VF.frei.openWorld) {
+      const span = 4400 * (VF.frei.massstab || 1.845);
+      const x = (anz.v - 0.5) * span, y = anz.q;
+      const h = (!g.echt && g.hatDh && Number.isFinite(g.dh)) ? g.dh : 0;
+      return { x, y, h, s: anz.v * span, z: imGeistIstFlug(g) ? Math.max(0, anz.z || 0) : 0 };
+    }
+    if (!VF.pts || !VF.nrm) return null;
     const B = imBogen(VF.pts);
     let s;
     if (g.echt) {
@@ -4291,6 +4308,7 @@
       const code = typeof st === 'string' ? st : (st.c || '');
       const frei = typeof st === 'object' ? (st.f || '') : '';
       if (frei) {
+        if (frei === 'costa_corsa' && typeof vfOwVorschauSvg === 'function') return vfOwVorschauSvg() || '';
         if (frei === 'flugplatz' && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg() || '';
         if (typeof vfFreiCache !== 'undefined' && vfFreiCache[frei] && vfFreiCache[frei].pts && typeof vfLadeKarteSvg === 'function') {
           return vfLadeKarteSvg(null, vfFreiCache[frei].pts) || '';

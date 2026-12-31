@@ -57960,3 +57960,376 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ===== v2.1.60: Costa Corsa Open World (4x4 km, 61.8 km Strassennetz, 7 Untergruende, Deterministischer MP-Verkehr & Live-WebGL) =====
+  stAdd('v2.1.60: Costa Corsa Open World (Terrain, 61 km Strassennetz, 7 Belaege, 3x3-Challenges, MP-Verkehr & Live-Start)', async () => {
+    const f = [], mass = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    const altFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
+    try {
+      // 1. Streckeneintrag, eigene Open-World-Kategorie, Vorschaubild & alle Fahrzeugklassen waehlbar
+      if (!VF_FREIE || !VF_FREIE.costa_corsa || !VF_FREIE.costa_corsa.openWorld) f.push('VF_FREIE.costa_corsa fehlt');
+      const owKat = (typeof VF_STRECKEN_KLASSEN !== 'undefined') && VF_STRECKEN_KLASSEN.find((k) => k && k.id === 'openworld');
+      if (!owKat || typeof vfStreckeKlasse !== 'function' || vfStreckeKlasse('costa_corsa') !== 'openworld') {
+        f.push('costa_corsa fehlt in Open-World-Kategorie');
+      }
+      const bildUrl = typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl('costa_corsa') : '';
+      if (bildUrl !== 'img/strecken/vorschau-costa_corsa.webp') f.push('Vorschaubild-URL falsch: ' + bildUrl);
+      const pvResp = await fetch('img/strecken/vorschau-costa_corsa.webp?st=' + Date.now());
+      if (!pvResp.ok) f.push('vorschau-costa_corsa.webp fehlt (HTTP ' + pvResp.status + ')');
+
+      // 2. Asynchrones Laden aller Binaer- & Szeneriedaten (terrain, surface, roads, trees, szene_index)
+      const daten = await vfFreiLaden('costa_corsa');
+      const ow = (typeof vfOwDaten !== 'undefined') ? vfOwDaten : (daten && daten.owDaten);
+      if (!daten || !daten.openWorld || !ow || !ow.heightM) {
+        f.push('vfFreiLaden(costa_corsa) liefert keine Open-World-Daten');
+      } else {
+        const rdCnt = Array.isArray(ow.roads) ? ow.roads.length : 0;
+        const km = (ow.meta && ow.meta.totalKm) || 0;
+        const brCnt = Array.isArray(ow.bridges) ? ow.bridges.length : 0;
+        const tuCnt = Array.isArray(ow.tunnels) ? ow.tunnels.length : 0;
+        const hbCnt = Array.isArray(ow.hubs) ? ow.hubs.length : 0;
+        const scCnt = Array.isArray(ow.sectors) ? ow.sectors.length : 0;
+        const tlCnt = Array.isArray(ow.trafficLanes) ? ow.trafficLanes.length : 0;
+        const trCnt = (ow.trees && ow.trees.count) || 0;
+        const szCnt = Array.isArray(ow.szeneTiles) ? ow.szeneTiles.length : 0;
+        if (rdCnt < 40) f.push('zu wenig Strassen: ' + rdCnt);
+        if (km < 55) f.push('Strassennetz zu kurz: ' + km + ' km');
+        if (brCnt < 8) f.push('zu wenig Bruecken: ' + brCnt);
+        if (tuCnt < 3) f.push('zu wenig Tunnel/Galerien: ' + tuCnt);
+        if (hbCnt !== 6) f.push('Hubs nicht 6: ' + hbCnt);
+        if (scCnt !== 4) f.push('Sektoren nicht 4: ' + scCnt);
+        if (tlCnt < 20) f.push('zu wenig Verkehrs-Spuren: ' + tlCnt);
+        if (trCnt < 10000) f.push('zu wenig Baeume: ' + trCnt);
+        if (szCnt < 10) f.push('zu wenig 3D-Szenerie-Kacheln: ' + szCnt);
+        if (!Array.isArray(daten.baeumeOrte) || daten.baeumeOrte.length < 10000) f.push('baeumeOrte nicht an Fotobaeume gekoppelt');
+        mass.push('roads=' + rdCnt + '(' + km.toFixed(1) + 'km)', 'br=' + brCnt, 'tu=' + tuCnt, 'lanes=' + tlCnt, 'trees=' + trCnt, 'szTiles=' + szCnt);
+
+        // 3. Multi-Surface-Physik (Asphalt > Schotter > Sand) & Passo-Alto-Hoehe + Brueckendeck
+        const s = typeof VF_OW_MASSSTAB === 'number' ? VF_OW_MASSSTAB : 1.845;
+        const bAsph = VF_OW_BELAEGE[10], bGrav = VF_OW_BELAEGE[7], bSand = VF_OW_BELAEGE[4];
+        if (!(bAsph.grip > bGrav.grip && bGrav.grip > bSand.grip)) f.push('Belag-Grip-Reihenfolge falsch');
+        const m3 = ow.hubs.find((h) => h.id === 'm3');
+        if (m3) {
+          const bm3 = vfOwBoden(m3.x * s, m3.z * s);
+          if (!(bm3.zM > 270 && bm3.zM < 310)) f.push('Passo Alto Hoehe unplausibel: ' + bm3.zM);
+        }
+        const bayBr = ow.bridges.find((b) => b.id === 'bridge_bay_arch') || ow.bridges[0];
+        if (bayBr && Array.isArray(bayBr.pts) && bayBr.pts.length > 2) {
+          const mp = bayBr.pts[Math.floor(bayBr.pts.length / 2)];
+          const bBr = vfOwBoden(mp[0] * s, mp[2] * s, mp[1]);
+          if (!bBr.onBridge || !(bBr.zM > 8)) f.push('Brueckendeck nicht erkannt: onBridge=' + bBr.onBridge + ' zM=' + bBr.zM);
+        }
+
+        // 4. Deterministischer MP-Verkehr (0.000 mm Drift bei identischer Serverzeit + Seed)
+        if (typeof vfVerkehrInit !== 'function' || typeof vfVerkehrSchritt !== 'function') {
+          f.push('60d9-verkehr.js fehlt');
+        } else {
+          const m1 = ow.hubs[0];
+          const origNow = Date.now;
+          let snapA = [], snapB = [];
+          try {
+            Date.now = () => 1700000123456;
+            vfVerkehrInit(ow, vfOwBoden);
+            vfVerkehrDichteSetzen(2);
+            vfVerkehrSchritt(0.016, m1.x * s, m1.z * s, 0, 0, 0);
+            snapA = (vfVerkehrMinimapDaten() || []).slice();
+            vfVerkehrInit(ow, vfOwBoden);
+            vfVerkehrDichteSetzen(2);
+            vfVerkehrSchritt(0.016, m1.x * s, m1.z * s, 0, 0, 0);
+            snapB = (vfVerkehrMinimapDaten() || []).slice();
+          } finally {
+            Date.now = origNow;
+          }
+          if (snapA.length < 4 || snapA.length !== snapB.length) {
+            f.push('KI-Verkehr leer oder nicht deterministisch: ' + snapA.length + '/' + snapB.length);
+          } else {
+            let maxDiff = 0;
+            for (let i = 0; i < snapA.length; i++) maxDiff = Math.max(maxDiff, Math.abs(snapA[i] - snapB[i]));
+            if (maxDiff > 1e-6) f.push('KI-Verkehr MP-Drift > 0: ' + maxDiff);
+            mass.push('traffic=' + (snapA.length / 4) + '(drift=' + maxDiff.toFixed(6) + ')');
+          }
+        }
+
+        // 5. Live-Start auf Costa Corsa + Alle Fahrzeugklassen + MP-Welt-Koordinaten + M3-Teleport + sauberer Exit
+        localStorage.setItem(VF_STRECKE_STORE, 'costa_corsa');
+        if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+        if (!virtuellStarten()) {
+          f.push('virtuellStarten(costa_corsa) fehlgeschlagen');
+        } else {
+          try {
+            if (!vfOwAktiv()) f.push('vfOwAktiv() nach Start false');
+            const erlaubte = typeof vfAutoListe === 'function' ? vfAutoListe() : [];
+            const hatGt = erlaubte.some((a) => a && a.v === 'bmwm4gt3');
+            const hatMx = erlaubte.some((a) => a && a.v === 'mx450f');
+            const hatHeli = erlaubte.some((a) => a && a.v === 'hubschrauber');
+            const hatRallye = erlaubte.some((a) => a && a.v === 'rally_quattro');
+            if (!hatGt || !hatMx || !hatHeli || !hatRallye) {
+              f.push('Nicht alle Fahrzeugklassen auf Costa Corsa erlaubt: gt=' + hatGt + ' mx=' + hatMx + ' heli=' + hatHeli + ' rallye=' + hatRallye);
+            }
+            if (!VF.schicht || !VF.schicht.querySelector('.vf-ow-hud')) f.push('Open-World-HUD (.vf-ow-hud) fehlt');
+            if (VF.schicht && VF.schicht.querySelector('.vf-ow-map-wrap')) f.push('Minimap darf in Costa Corsa nicht angezeigt werden');
+            if (VF.hud && !VF.hud.hidden && VF.hud.style.display !== 'none') f.push('Zeiten-Box oben links (.vf-hud) in Open World nicht ausgeblendet');
+            // Keine Trick-Banner / Trick-Overlays im Bild (AGENTS.md)
+            if (VF.schicht && VF.schicht.querySelector('.vf-trick, .trick-banner, .combo-line')) f.push('Verbotenes Trick-Overlay im DOM');
+            // Exakter MP-Koordinaten-Roundtrip ueber 4x4 km (imVfOrt -> imGeistLage)
+            if (typeof imVfOrt === 'function' && typeof imGeistLage === 'function') {
+              VF.x = -1140 * s; VF.y = -1120 * s; VF.h = 58.5;
+              const pkt = imVfOrt();
+              const back = pkt ? imGeistLage({ echt: false, hatDh: true, dh: pkt.dh }, pkt) : null;
+              const errW = back ? Math.hypot((back.x || 0) - VF.x, (back.y || 0) - VF.y) : 9999;
+              if (!(errW < 2.0)) f.push('MP-Weltkoordinaten-Fehler zu gross: ' + errW.toFixed(2));
+              mass.push('mpErr=' + (errW / s).toFixed(2) + 'm');
+            }
+            // Schnellreise nach M3 (Passo Alto +290 m)
+            const tpOk = vfOwTeleport('m3');
+            const tpBoden = vfOwBoden(VF.x, VF.y);
+            if (!tpOk || !(tpBoden && tpBoden.zM > 270)) f.push('M3-Teleport fehlgeschlagen: zM=' + (tpBoden ? tpBoden.zM.toFixed(1) : '?'));
+            // 6. 3x3 Open-World-Challenges (9 einzigartige Autos: 1 Auto je Blitzer / Holzkiste / Takedown), Roaming-Heros & Garage-Sperre
+            if (typeof vfOwChallengeDaten !== 'function' || typeof vfOwHeroListe !== 'function' || typeof vfCcFreigeschaltet !== 'function') {
+              f.push('3x3 Challenge-/Hero-API fehlt');
+            } else {
+              const alle9 = ['testa84', 'carreragt', 'corsa40', 'cinque65', 'dune4x4', 'highland90', 'g63ram', 'bajatrx', 'charger70'];
+              const chD = vfOwChallengeDaten();
+              const nBl = (chD && Array.isArray(chD.blitzer)) ? chD.blitzer.length : 0;
+              const nKi = (chD && Array.isArray(chD.kisten)) ? chD.kisten.length : 0;
+              if (nBl < 6) f.push('zu wenig Blitzer: ' + nBl);
+              if (nKi < 12) f.push('zu wenig Holzkisten: ' + nKi);
+              const heros = vfOwHeroListe() || [];
+              const hIds = heros.map((h) => h && h.id).sort().join(',');
+              if (hIds !== alle9.slice().sort().join(',')) f.push('Roaming-Hero-Autos unvollstaendig: ' + hIds);
+              if (heros.some((h) => !Number.isFinite(h.x) || !Number.isFinite(h.y) || !Number.isFinite(h.h))) f.push('Roaming-Hero-Position NaN');
+              const altCc = (() => { try { return localStorage.getItem(VF_CC_FREISCHALT_STORE); } catch (e) { return null; } })();
+              try {
+                vfCcTestReset();
+                const schonFrei = alle9.filter((id) => vfCcFreigeschaltet(id));
+                if (schonFrei.length) f.push('Bonus-Autos nach Reset nicht gesperrt: ' + schonFrei.join(','));
+                if (!vfCcFreigeschaltet('v5r')) f.push('Standard-Auto v5r faelschlich gesperrt');
+                // 1-zu-1 Meilenstein-Freischaltung (1/3 -> g63ram, 2/3 -> bajatrx, 3/3 -> charger70) + Dedupe
+                vfCcTakedownMelden('st-slot-1');
+                vfCcTakedownMelden('st-slot-1'); // gleicher Slot darf nicht doppelt zaehlen
+                if (!vfCcFreigeschaltet('g63ram') || vfCcFreigeschaltet('bajatrx') || vfCcFreigeschaltet('charger70')) {
+                  f.push('Takedown 1/3 Meilenstein falsch');
+                }
+                vfCcTakedownMelden('st-slot-2');
+                if (!vfCcFreigeschaltet('bajatrx') || vfCcFreigeschaltet('charger70')) {
+                  f.push('Takedown 2/3 Meilenstein falsch');
+                }
+                vfCcTakedownMelden('st-slot-3');
+                if (!vfCcFreigeschaltet('charger70')) f.push('charger70 nach 3 Takedowns nicht freigeschaltet');
+                // Auch Blitzer- & Kisten-Meilensteine (1/3, 2/3, 3/3) ueber vfCcTestFreischalten('alle') pruefen
+                vfCcTestFreischalten('alle');
+                const nochGesperrt = alle9.filter((id) => !vfCcFreigeschaltet(id));
+                if (nochGesperrt.length) f.push('Nach alle-Freischaltung noch gesperrt: ' + nochGesperrt.join(','));
+              } finally {
+                try { if (altCc === null) localStorage.removeItem(VF_CC_FREISCHALT_STORE); else localStorage.setItem(VF_CC_FREISCHALT_STORE, altCc); } catch (e) { /* egal */ }
+                if (typeof vfCcFortschritt === 'function') vfCcFortschritt();
+              }
+              mass.push('blitzer=' + nBl, 'kisten=' + nKi, 'heros=' + heros.length);
+            }
+            if (VF.gl && VF.gl.getError() !== 0) f.push('WebGL-Fehler auf Costa Corsa');
+          } finally {
+            virtuellBeenden();
+          }
+          if (VF.schicht && VF.schicht.querySelector('.vf-ow-hud')) f.push('.vf-ow-hud nach Beenden nicht entfernt');
+        }
+        // 7. Alle 9 einzigartigen Sketchfab-Bonusautos mit voll modelliertem Cockpit & Vorschau vorhanden
+        for (const cid of ['testa84', 'carreragt', 'corsa40', 'cinque65', 'dune4x4', 'highland90', 'g63ram', 'bajatrx', 'charger70']) {
+          if (!VF_MODELL_PFADE[cid]) f.push('VF_MODELL_PFADE fehlt fuer ' + cid);
+          const aj = await fetch('img/autos/' + cid + '/auto.json?st=' + Date.now());
+          const cj = await fetch('img/autos/' + cid + '/cockpit.json?st=' + Date.now());
+          const vp = await fetch('img/autos/' + cid + '/vorschau.webp?st=' + Date.now());
+          if (!aj.ok || !cj.ok || !vp.ok) f.push('Asset fehlt fuer ' + cid + ' (auto=' + aj.status + ',cockpit=' + cj.status + ',vorschau=' + vp.status + ')');
+        }
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      try { if (altFm === null) localStorage.removeItem(FAHR_MODUS_STORE); else localStorage.setItem(FAHR_MODUS_STORE, altFm); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.60: Mehrspieler-Gamepads (Menue nur P1, USB-Pads, Auto-Pad-Wahl, P1..P4 Belegung, Pit-Limiter je Spieler & BLE-Prio-Schutz) =====
+  stAdd('v2.1.60: Mehrspieler-Gamepads (Menue nur P1, USB-Pads, Auto-Pad-Wahl, P1..P4 Tastenbelegung, Pit-Limiter je Spieler & BLE-Prio-Schutz)', () => {
+    const f = [], mass = [];
+    const origPads = navigator.getGamepads;
+    const merkZwei = zweiSpieler;
+    const merkPc = playerCar;
+    const merkGar = garage.slice();
+    const z2 = zusatzPlatz(2), z3 = zusatzPlatz(3), z4 = zusatzPlatz(4);
+    const merkC2 = z2.car, merkC3 = z3.car, merkC4 = z4.car;
+    const merkPit1 = pitState;
+    const merkB2 = Object.assign({}, z2.box), merkB3 = Object.assign({}, z3.box), merkB4 = Object.assign({}, z4.box);
+    const merkTab = document.querySelector('nav.tabs [data-tab].active');
+    const merkRollenRaw = (() => { try { return localStorage.getItem('chc.rollen.v1'); } catch (e) { return null; } })();
+    const mkBtn = () => ({ pressed: false, value: 0 });
+    const mkPad = (i, id, mapping, nAx, nBt, ts) => ({
+      id, index: i, mapping, connected: true, timestamp: ts || 1000,
+      axes: Array.from({ length: nAx }, () => 0),
+      buttons: Array.from({ length: nBt }, mkBtn),
+    });
+    const fakeCar = (id, role, alias) => ({
+      device: { id, gatt: { connected: true } },
+      role, alias, sim: false, padWahl: '',
+      rx: { battery: 90, speedKmh: 0, trackPiece: 0x05 },
+      race: { laps: [{ ms: 9200 }] },
+      send: () => {},
+    });
+    try {
+      // 1. USB & non-standard DirectInput Gamepads erkannt, Phantom-HIDs blockiert
+      const usbStd = mkPad(0, 'Xbox 360 Wired USB Controller (Vendor: 045e Product: 028e)', 'standard', 4, 16, 100);
+      const usbRaw = mkPad(1, 'Generic USB DirectInput Gamepad (Vendor: 0079 Product: 0006)', '', 4, 12, 200);
+      const usbWheel = mkPad(2, 'USB Racing Wheel', '', 3, 2, 300);
+      const phantomStub = mkPad(3, 'Virtual HID Stub', '', 2, 0, 400);
+      const phantomGpio = mkPad(4, 'gpio-keys', '', 4, 12, 500);
+      const phantomTouch = mkPad(5, 'Synaptics Touchpad', 'standard', 4, 8, 600);
+      if (!istEchtesGamepad(usbStd)) f.push('Standard-USB-Gamepad abgelehnt');
+      if (!istEchtesGamepad(usbRaw)) f.push('DirectInput-USB-Gamepad abgelehnt');
+      if (!istEchtesGamepad(usbWheel)) f.push('USB-Lenkrad (3 Achsen, 2 Tasten) abgelehnt');
+      if (istEchtesGamepad(phantomStub)) f.push('Virtual HID Stub nicht blockiert');
+      if (istEchtesGamepad(phantomGpio)) f.push('gpio-keys nicht blockiert');
+      if (istEchtesGamepad(phantomTouch)) f.push('Touchpad nicht blockiert');
+
+      // 2. Bei mehreren Gamepads darf im Menue NUR Spieler 1 navigieren (neuerer Timestamp von Pad 2 uebernimmt p1 NICHT!)
+      const optBtn = document.querySelector('nav.tabs [data-tab="options"]');
+      if (optBtn) optBtn.click();
+      zweiSpieler = false;
+      playerCar = null; z2.car = null; z3.car = null; z4.car = null;
+      const pA = mkPad(0, 'DualSense Wireless Controller', 'standard', 4, 17, 1000);
+      const pB = mkPad(1, 'Logitech USB Gamepad F310', 'standard', 4, 17, 999999);
+      navigator.getGamepads = () => [pA, pB];
+      const spMenue = padsFuerSpieler();
+      if (!spMenue.p1 || spMenue.p1.index !== 0) f.push('Im Menue hat Pad 2 p1 uebernommen: ' + (spMenue.p1 && spMenue.p1.index));
+      if (spMenue.p2 !== null) f.push('Im Einzel-Menue darf p2 nicht aktiv sein');
+
+      // 3. Per-Auto Controller-Zuweisung (car.padWahl) im Garagenmenue + Persistenz + Kollisionsschutz
+      zweiSpieler = true;
+      const c1 = fakeCar('mp60-car-1', 'player', 'Auto 1');
+      const c2 = fakeCar('mp60-car-2', 'player2', 'Auto 2');
+      const c3 = fakeCar('mp60-car-3', 'player3', 'Auto 3');
+      const c4 = fakeCar('mp60-car-4', 'player4', 'Auto 4');
+      playerCar = c1; z2.car = c2; z3.car = c3; z4.car = c4;
+      garage.length = 0; garage.push(c1, c2, c3, c4);
+      // Spieler 2 waehlt explizit Pad 0 (pA) -> p2 bekommt Pad 0, p1 rutscht kollisionsfrei auf Pad 1 (pB)!
+      c2.padWahl = padKennung(pA);
+      const spWahl = padsFuerSpieler();
+      if (!spWahl.p2 || spWahl.p2.index !== 0) f.push('Manuelle Pad-Wahl fuer P2 ignoriert: ' + (spWahl.p2 && spWahl.p2.index));
+      if (!spWahl.p1 || spWahl.p1.index !== 1) f.push('P1 nach manueller P2-Wahl nicht auf freies Pad 1 gewechselt: ' + (spWahl.p1 && spWahl.p1.index));
+      carRolleMerken(c2);
+      const gespeichert = JSON.parse(localStorage.getItem('chc.rollen.v1') || '{}');
+      if (!gespeichert['mp60-car-2'] || gespeichert['mp60-car-2'].padWahl !== c2.padWahl) {
+        f.push('padWahl nicht in chc.rollen.v1 gespeichert');
+      }
+
+      // 4. Unabhaengige Tastenbelegung fuer Spieler 1..4 (auch bei 4 identischen Controller-IDs & !zweiSpieler)
+      zweiSpieler = false;
+      bindPlayerRowZeichnen();
+      const bindRow = $('bind-player-row');
+      if (!bindRow || bindRow.hidden) f.push('#bind-player-row bei !zweiSpieler versteckt');
+      const k1 = padBelegungKey(1, 'IdenticalUSB');
+      const k2 = padBelegungKey(2, 'IdenticalUSB');
+      const k3 = padBelegungKey(3, 'IdenticalUSB');
+      const k4 = padBelegungKey(4, 'IdenticalUSB');
+      if (new Set([k1, k2, k3, k4]).size !== 4) f.push('padBelegungKey nicht je Spieler eindeutig: ' + [k1, k2, k3, k4].join(','));
+      if (k1 !== PAD_BELEGUNG_PRAEFIX + 'IdenticalUSB') f.push('Spieler-1-Schluessel nicht abwaertskompatibel: ' + k1);
+      if (!Object.prototype.hasOwnProperty.call(padBelegungFuer, 4)) f.push('padBelegungFuer[4] fehlt');
+
+      // 5. Eigener Pit-Limiter-Hinweis fuer JEDEN Spieler (P1..P4) auf Vergleichsschirm, Cockpit & Uebersicht
+      zweiSpieler = true;
+      pitState = 'limited';
+      z2.box.lage = 'angefordert';
+      z3.box.lage = 'angefordert';
+      z4.box.lage = 'angefordert';
+      p2ScreenRender();
+      for (let nr = 1; nr <= 4; nr++) {
+        const bEl = $('vgl' + nr + '-pit');
+        if (!bEl) { f.push('vgl' + nr + '-pit fehlt im DOM'); continue; }
+        if (bEl.hidden || !/PIT LIMITER/i.test(bEl.textContent || '')) {
+          f.push('vgl' + nr + '-pit zeigt Pit-Limiter nicht: hidden=' + bEl.hidden + ' txt=' + bEl.textContent);
+        }
+      }
+      const fussTxt = $('p2s-fuss') ? $('p2s-fuss').textContent : '';
+      if (!/P1/.test(fussTxt) || !/P2/.test(fussTxt) || !/P3/.test(fussTxt) || !/P4/.test(fussTxt)) {
+        f.push('p2s-fuss zeigt nicht alle 4 Pit-Limiter: ' + fussTxt);
+      }
+      updateRaceScreen(physEngine.state);
+      const gt3PitTxt = $('gt3-pit') ? $('gt3-pit').textContent : '';
+      if (!/P1/.test(gt3PitTxt) || !/P2/.test(gt3PitTxt) || !/P3/.test(gt3PitTxt) || !/P4/.test(gt3PitTxt)) {
+        f.push('gt3-pit zeigt nicht alle 4 Pit-Limiter: ' + gt3PitTxt);
+      }
+      if (typeof ovMalen === 'function') {
+        ovMalen();
+        const ovPit = $('ov-kopf-pit');
+        if (!ovPit || ovPit.hidden || !/P1/.test(ovPit.textContent) || !/P4/.test(ovPit.textContent)) {
+          f.push('ov-kopf-pit zeigt Mehrspieler-Pit-Limiter nicht: ' + (ovPit && ovPit.textContent));
+        }
+      }
+
+      // 6. BLE-Priorisierung-Sicherheit bei mehreren Spielern
+      if (!(window.OMEGA_BRUECKE && typeof window.OMEGA_BRUECKE.mehrereAutosAktiv === 'function')) {
+        f.push('OMEGA_BRUECKE.mehrereAutosAktiv fehlt (schonendAktiv fuer Auto 2..4)');
+      } else if (!window.OMEGA_BRUECKE.mehrereAutosAktiv('neu-car-5')) {
+        f.push('mehrereAutosAktiv erkennt verbundene Autos nicht');
+      }
+      // Reihenfolge bei Start-Priorisierung: Spieler 1 -> 2 -> 3 -> 4 vor NPCs (150 ms Abstand!)
+      const prioLog = [];
+      const prioZeiten = [];
+      const fakeNpc = fakeCar('mp60-npc-1', 'ghost', 'NPC 1');
+      const merkPrioFn = window.OMEGA_BRUECKE.prioritaetSetzen;
+      const merkPrioCb = $('setting-funk-prio') ? $('setting-funk-prio').checked : null;
+      try {
+        if ($('setting-funk-prio')) $('setting-funk-prio').checked = true;
+        window.OMEGA_BRUECKE.prioritaetSetzen = (id, stufe) => { prioLog.push(id + ':' + stufe); return { ok: true }; };
+        funkPrioritaetVorStart({
+          autos: [fakeNpc, c4, c2, c1, c3],
+          planen: (fn, ms) => { prioZeiten.push(ms); fn(); },
+        });
+      } finally {
+        window.OMEGA_BRUECKE.prioritaetSetzen = merkPrioFn;
+        if ($('setting-funk-prio') && merkPrioCb !== null) $('setting-funk-prio').checked = merkPrioCb;
+      }
+      const reihenfolge = prioLog.join(',');
+      if (reihenfolge !== 'mp60-car-1:hoch,mp60-car-2:hoch,mp60-car-3:hoch,mp60-car-4:hoch,mp60-npc-1:ausgewogen') {
+        f.push('BLE-Startprio-Reihenfolge falsch: ' + reihenfolge);
+      }
+      if (prioZeiten.join(',') !== '150,300,450,600') {
+        f.push('BLE-Startprio-Staffelung falsch: ' + prioZeiten.join(','));
+      }
+      // npcSendeAbstand schuetzt BLE-Funkzeit bei 3-4 Spielern ohne 1-2 Spieler zu veraendern
+      const fakeNpc2 = fakeCar('mp60-npc-2', 'ghost', 'NPC 2');
+      fakeNpc.ghost = { running: true };
+      fakeNpc2.ghost = { running: true };
+      garage.push(fakeNpc, fakeNpc2);
+      npcZahlCache.at = 0;
+      const abstand4Sp = npcSendeAbstand();
+      z3.car = null; z4.car = null;
+      garage.length = 0; garage.push(c1, c2, fakeNpc, fakeNpc2);
+      npcZahlCache.at = 0;
+      const abstand2Sp = npcSendeAbstand();
+      if (!(abstand4Sp > abstand2Sp && abstand2Sp > 0)) {
+        f.push('npcSendeAbstand bei 4 Spielern nicht konservativer als bei 2: ' + abstand4Sp + ' vs ' + abstand2Sp);
+      }
+      mass.push('usb=ok', 'menueLock=P1', 'padWahl=ok', 'keys=P1..P4', 'pitBanner=P1..P4', 'bleOrder=P1>P2>P3>P4>NPC');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      navigator.getGamepads = origPads;
+      zweiSpieler = merkZwei;
+      playerCar = merkPc;
+      garage.length = 0; merkGar.forEach((c) => garage.push(c));
+      z2.car = merkC2; z3.car = merkC3; z4.car = merkC4;
+      pitState = merkPit1;
+      Object.assign(z2.box, merkB2); Object.assign(z3.box, merkB3); Object.assign(z4.box, merkB4);
+      try {
+        if (merkRollenRaw === null) localStorage.removeItem('chc.rollen.v1');
+        else localStorage.setItem('chc.rollen.v1', merkRollenRaw);
+      } catch (e) { /* egal */ }
+      if (merkTab) merkTab.click();
+      p2ScreenRender();
+      bindPlayerRowZeichnen();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

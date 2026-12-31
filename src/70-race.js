@@ -5514,6 +5514,15 @@
     if (z.box.buchtSeit || z.car.tileCode === CODE_BOX_BUCHT || z.car.tileCode === CODE_PIT) return 0;
     return PIT_BOX_ANFAHRT_LIMIT;
   }
+  // v2.1.60: Sanfte Ausfahrrampe nach Boxenausfahrt in Mitlenken/Voll auch fuer Spieler 2..4 (wie Player 1).
+  function pitBoxExitThrottleDeckelVon(z, now) {
+    if (!z || !z.box || !z.box.exitAb) return 1;
+    const t0 = now !== undefined ? now : rennZeitJetzt();
+    const verg = t0 - z.box.exitAb;
+    if (verg >= PIT_BOX_EXIT_RAMPE_MS) { z.box.exitAb = 0; return 1; }
+    const p = Math.max(0, Math.min(1, verg / Math.max(1, PIT_BOX_EXIT_RAMPE_MS)));
+    return PIT_BOX_EXIT_MIN_THR + (1 - PIT_BOX_EXIT_MIN_THR) * p;
+  }
   function pitBoxExitTick(now) {
     if (!pitBoxExitBis) return;
     const p = pitBoxExitFortschritt(now);
@@ -6866,7 +6875,9 @@
       return false;
     }
     boxLeeren(z, 'angefordert');
-    if (!boxBelegtMelden(z.nr)) showHudToast('P' + z.nr + ': ' + t('Boxenstopp: anhalten'));
+    const kmhZ = Math.round(boxDeckelVon(z) * z.motor.config.topSpeedKmh * TACHO_SCALE);
+    if (!boxBelegtMelden(z.nr)) showHudToast('P' + z.nr + ': ' + t('PIT-LIMITER AN') + ' \u00b7 ' + kmhZ + ' km/h');
+    padRumble(0.18, 0.12, 90, 'box', z.nr);
     log('P' + z.nr + ': Boxenstopp angefordert, Tempolimit '
         + Math.round(boxDeckelVon(z) * 100) + ' %. Zum Beginnen anhalten.', 'info');
     return true;
@@ -8999,11 +9010,29 @@
     const bestEl = $('ov-eigen-beste');
     const pitEl = $('ov-kopf-pit');
     if (pitEl) {
-      const pitAktiv = pitState !== 'off';
-      pitEl.hidden = !pitAktiv;
-      if (pitAktiv) {
-        pitEl.classList.toggle('ov-kopf-pit-srv', pitState === 'servicing');
-        schreibeWert(pitEl, pitState === 'servicing' ? t('BOX SERVICE') : t('BOX AKTIV'));
+      const aktivListe = [];
+      let irgendSrv = false;
+      if (pitState !== 'off') {
+        const srv1 = pitState === 'servicing';
+        if (srv1) irgendSrv = true;
+        aktivListe.push({ nr: 1, srv: srv1 });
+      }
+      if (typeof zweiSpieler !== 'undefined' && zweiSpieler && typeof zusatzAktiv === 'function') {
+        for (const z of zusatzAktiv()) {
+          if (z && z.box && z.box.lage !== 'aus') {
+            const srv = z.box.lage === 'service';
+            if (srv) irgendSrv = true;
+            aktivListe.push({ nr: z.nr, srv });
+          }
+        }
+      }
+      pitEl.hidden = !aktivListe.length;
+      if (aktivListe.length) {
+        pitEl.classList.toggle('ov-kopf-pit-srv', irgendSrv);
+        const txt = (aktivListe.length === 1 && aktivListe[0].nr === 1 && !(typeof zweiSpieler !== 'undefined' && zweiSpieler && typeof zusatzAktiv === 'function' && zusatzAktiv().length))
+          ? (aktivListe[0].srv ? t('BOX SERVICE') : t('BOX AKTIV'))
+          : aktivListe.map((x) => 'P' + x.nr + ' ' + (x.srv ? t('BOX SERVICE') : 'PIT LIMITER')).join(' \u00b7 ');
+        schreibeWert(pitEl, txt);
       }
     }
     const eigenZ = zeilen.find((z) => z.rolle === 'player') || null;
@@ -9609,7 +9638,12 @@
         return;
       }
       setPitState('limited');
-      boxBelegtMelden(1);
+      if (!boxBelegtMelden(1)) {
+        const kmh1 = Math.round(limitPit * physEngine.config.topSpeedKmh * TACHO_SCALE);
+        const pfx = (typeof zweiSpieler !== 'undefined' && zweiSpieler && typeof zusatzAktiv === 'function' && zusatzAktiv().length) ? 'P1: ' : '';
+        showHudToast(pfx + t('PIT-LIMITER AN') + ' \u00b7 ' + kmh1 + ' km/h');
+      }
+      padRumble(0.18, 0.12, 90, 'box', 1);
       return;
     }
     // v1.1.42 BESTELLT: "Mach, dass ich den Boxenstopp nicht abbrechen kann, wenn Reifen gewechselt

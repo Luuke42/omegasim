@@ -1,0 +1,314 @@
+{
+ "name": "Canyon 4x4 Open-Top",
+ "kennung": "dune4x4",
+ "quelle": "Sketchfab: 2007 Jeep Wrangler Rubicon by Ddiaz Design (a50b83c3f6554230818a9a7a93587c37)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.814,
+    0.831,
+    2.079,
+    0.13
+   ],
+   [
+    -0.814,
+    0.831,
+    2.079,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.654,
+    1.204,
+    -1.844,
+    0.12
+   ],
+   [
+    -0.654,
+    1.204,
+    -1.844,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.654,
+    1.204,
+    -1.844,
+    0.14
+   ],
+   [
+    -0.654,
+    1.204,
+    -1.844,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.56,
+  "hoch": 1.38
+ },
+ "physik": {
+  "masse": 1820.0,
+  "gefedert": 1650.0,
+  "schwerpunktHoehe": 0.58,
+  "a": 1.18,
+  "b": 1.3,
+  "massenVerteilung": 0.55,
+  "lenkGrad": 44.0,
+  "bremsVorn": 0.6,
+  "cw": 0.54,
+  "cx": 0.54,
+  "stirnflaeche": 2.72,
+  "abtrieb": 0.02,
+  "auftriebVorn": 0.02,
+  "auftriebHinten": 0.04,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leistungKw": 210.0,
+  "antrieb": "awd",
+  "leerlauf": 780.0,
+  "begrenzer": 6200.0,
+  "feder": {
+   "vorn": {
+    "k": 50000,
+    "druck": 4800,
+    "zug": 6400,
+    "weg": 0.2,
+    "stab": 14500
+   },
+   "hinten": {
+    "k": 56000,
+    "druck": 5200,
+    "zug": 7000,
+    "weg": 0.2,
+    "stab": 11500
+   }
+  },
+  "radstand": 2.488,
+  "vorderachse": 1.3766,
+  "hinterachse": -1.1114,
+  "laenge": 4.2192,
+  "breite": 2.0014,
+  "hoehe": 1.7902,
+  "reifen": {
+   "vorn": {
+    "radius": 0.4116,
+    "breite": 0.2607,
+    "spur": 1.5883,
+    "bodenfreiheit": 0.0,
+    "mu": 1.06
+   },
+   "hinten": {
+    "radius": 0.4116,
+    "breite": 0.2607,
+    "spur": 1.5883,
+    "bodenfreiheit": 0.0,
+    "mu": 1.06
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Offener 4x4-Canyon-Geländewagen mit abgenommenem Verdeck, massivem Überrollbügel, langem Schraubenfederweg und grobstolligen Geländereifen für Felsen, Dünen und Küstenpisten.",
+   "en": "Open-top 4x4 canyon off-roader with exposed roll bar, long-travel coil suspension and chunky mud-terrain rubber built for rocks, dunes and coastal trails.",
+   "es": "Todoterreno 4x4 descapotable con barra antivuelco, suspensión de largo recorrido y neumáticos de tacos para rocas, dunas y pistas costeras."
+  },
+  "motor": {
+   "de": "3,8 l V6 4x4 (286 PS / 210 kW)",
+   "en": "3.8 L V6 4x4 (286 hp / 210 kW)",
+   "es": "3,8 L V6 4x4 (286 CV / 210 kW)"
+  },
+  "daten": {
+   "hubraum": 3.8,
+   "ps": 286
+  }
+ },
+ "ecken": 52949,
+ "indizes": 159294,
+ "indexAb": 1694368,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_dune4x4_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_dune4x4_paint.webp",
+   "ecke0": 0,
+   "ecken": 16610,
+   "index0": 0,
+   "indizes": 57441
+  },
+  {
+   "name": "Ext_dune4x4_Plate",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune4x4_plate.webp",
+   "ecke0": 16610,
+   "ecken": 4,
+   "index0": 57441,
+   "indizes": 6
+  },
+  {
+   "name": "Ext_anbau_JMAT_Brake1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_brake1.webp",
+   "ecke0": 16614,
+   "ecken": 1824,
+   "index0": 57447,
+   "indizes": 3531
+  },
+  {
+   "name": "Ext_anbau_JMAT_Details_Chassis_0002_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_chassis_0002_006.webp",
+   "ecke0": 18438,
+   "ecken": 141,
+   "index0": 60978,
+   "indizes": 321
+  },
+  {
+   "name": "Ext_anbau_JMAT_Details_EXT1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_ext1.webp",
+   "ecke0": 18579,
+   "ecken": 308,
+   "index0": 61299,
+   "indizes": 870
+  },
+  {
+   "name": "Ext_anbau_JMAT_Details_MAT1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_mat1.webp",
+   "ecke0": 18887,
+   "ecken": 19486,
+   "index0": 62169,
+   "indizes": 56505
+  },
+  {
+   "name": "Ext_glas_JMAT_Glass1",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 38373,
+   "ecken": 225,
+   "index0": 118674,
+   "indizes": 984
+  },
+  {
+   "name": "Ext_ruecklicht_JMAT_Lights1",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_dune_lights1.webp",
+   "ecke0": 38598,
+   "ecken": 1178,
+   "index0": 119658,
+   "indizes": 4626
+  },
+  {
+   "name": "Ext_scheinwerfer_JMAT_Lights1",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_dune_lights1.webp",
+   "ecke0": 39776,
+   "ecken": 439,
+   "index0": 124284,
+   "indizes": 1956
+  },
+  {
+   "name": "Ext_scheinwerferglas_JMAT_Glass1",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 40215,
+   "ecken": 173,
+   "index0": 126240,
+   "indizes": 792
+  },
+  {
+   "name": "INT_ExtInterior_dune4x4_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_int1.webp",
+   "ecke0": 40388,
+   "ecken": 278,
+   "index0": 127032,
+   "indizes": 606
+  },
+  {
+   "name": "INT_ExtInterior_dune4x4_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_mat1.webp",
+   "ecke0": 40666,
+   "ecken": 9422,
+   "index0": 127638,
+   "indizes": 22452
+  },
+  {
+   "name": "Wheel_dune4x4_fl_Disk",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dune_disk1.webp",
+   "ecke0": 50088,
+   "ecken": 222,
+   "index0": 150090,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_dune4x4_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dune_hub1.webp",
+   "ecke0": 50310,
+   "ecken": 2271,
+   "index0": 150666,
+   "indizes": 7278
+  },
+  {
+   "name": "Wheel_dune4x4_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dune_llanta.webp",
+   "ecke0": 52581,
+   "ecken": 368,
+   "index0": 157944,
+   "indizes": 1350
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.371,
+  1.505,
+  -0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_dune4x4_0",
+  "INT_ExtInterior_dune4x4_1"
+ ],
+ "pbr": {
+  "tex": "tx_dune4x4_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

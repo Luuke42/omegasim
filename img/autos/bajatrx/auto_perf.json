@@ -1,0 +1,362 @@
+{
+ "ecken": 32735,
+ "indizes": 79401,
+ "indexAb": 458290,
+ "teile": [
+  {
+   "name": "Body_bajatrx_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_bajatrx_paint.webp",
+   "ecke0": 0,
+   "ecken": 12250,
+   "index0": 0,
+   "indizes": 29853
+  },
+  {
+   "name": "Base_Geo_lodA_RAM_1500TRX_2021Base_Material_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_underbody.webp",
+   "ecke0": 12250,
+   "ecken": 365,
+   "index0": 29853,
+   "indizes": 534
+  },
+  {
+   "name": "Ext_bajatrx_Col_RockersFlares",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 12615,
+   "ecken": 1131,
+   "index0": 30387,
+   "indizes": 2064
+  },
+  {
+   "name": "Ext_bajatrx_Col_Hidden",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 13746,
+   "ecken": 326,
+   "index0": 32451,
+   "indizes": 372
+  },
+  {
+   "name": "Ext_bajatrx_Col_Bumpers",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 14072,
+   "ecken": 676,
+   "index0": 32823,
+   "indizes": 1368
+  },
+  {
+   "name": "Ext_bajatrx_Col_Mirrors",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 14748,
+   "ecken": 368,
+   "index0": 34191,
+   "indizes": 810
+  },
+  {
+   "name": "Grille2_Geo_lodA_RAM_1500TRX_2021Grille2A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille2a.webp",
+   "ecke0": 15116,
+   "ecken": 274,
+   "index0": 35001,
+   "indizes": 618
+  },
+  {
+   "name": "Grille3_Geo_lodA_RAM_1500TRX_2021Grille3A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille3a.webp",
+   "ecke0": 15390,
+   "ecken": 130,
+   "index0": 35619,
+   "indizes": 252
+  },
+  {
+   "name": "Grille6_Geo_lodA_RAM_1500TRX_2021Grille6A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille6a.webp",
+   "ecke0": 15520,
+   "ecken": 86,
+   "index0": 35871,
+   "indizes": 291
+  },
+  {
+   "name": "Grille7_Geo_lodA_RAM_1500TRX_2021Grille7A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille7a.webp",
+   "ecke0": 15606,
+   "ecken": 302,
+   "index0": 36162,
+   "indizes": 645
+  },
+  {
+   "name": "Grille8_Geo_lodA_RAM_1500TRX_2021Grille8A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille8a.webp",
+   "ecke0": 15908,
+   "ecken": 80,
+   "index0": 36807,
+   "indizes": 168
+  },
+  {
+   "name": "Light_Geo_lodA_RAM_1500TRX_2021Lig_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_trx_lighta.webp",
+   "ecke0": 15988,
+   "ecken": 1218,
+   "index0": 36975,
+   "indizes": 2202
+  },
+  {
+   "name": "Light_Geo_lodA_RAM_1500TRX_2021Lig_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_trx_lighta.webp",
+   "ecke0": 17206,
+   "ecken": 463,
+   "index0": 39177,
+   "indizes": 996
+  },
+  {
+   "name": "ManufacturerPlate_Geo_lodA_RAM_1500TRX_2021Manuf",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_plate.webp",
+   "ecke0": 17669,
+   "ecken": 44,
+   "index0": 40173,
+   "indizes": 192
+  },
+  {
+   "name": "Window_Geo_lodA_ORANGE_GLASS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 17713,
+   "ecken": 147,
+   "index0": 40365,
+   "indizes": 576
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 17860,
+   "ecken": 782,
+   "index0": 40941,
+   "indizes": 1863
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 18642,
+   "ecken": 66,
+   "index0": 42804,
+   "indizes": 198
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 18708,
+   "ecken": 512,
+   "index0": 43002,
+   "indizes": 1812
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 19220,
+   "ecken": 161,
+   "index0": 44814,
+   "indizes": 606
+  },
+  {
+   "name": "Window_Geo_lodA_RED_GLASS_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 19381,
+   "ecken": 401,
+   "index0": 45420,
+   "indizes": 1680
+  },
+  {
+   "name": "Ext_bajatrx_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_caliper.webp",
+   "ecke0": 19782,
+   "ecken": 369,
+   "index0": 47100,
+   "indizes": 753
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_carbon1m.webp",
+   "ecke0": 20151,
+   "ecken": 130,
+   "index0": 47853,
+   "indizes": 315
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_carbon1.webp",
+   "ecke0": 20281,
+   "ecken": 67,
+   "index0": 48168,
+   "indizes": 189
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 20348,
+   "ecken": 65,
+   "index0": 48357,
+   "indizes": 87
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille1a.webp",
+   "ecke0": 20413,
+   "ecken": 225,
+   "index0": 48444,
+   "indizes": 543
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille4a.webp",
+   "ecke0": 20638,
+   "ecken": 100,
+   "index0": 48987,
+   "indizes": 270
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille5a.webp",
+   "ecke0": 20738,
+   "ecken": 173,
+   "index0": 49257,
+   "indizes": 231
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille9a.webp",
+   "ecke0": 20911,
+   "ecken": 85,
+   "index0": 49488,
+   "indizes": 159
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_7.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_interiora.webp",
+   "ecke0": 20996,
+   "ecken": 636,
+   "index0": 49647,
+   "indizes": 948
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_interiortilling.webp",
+   "ecke0": 21632,
+   "ecken": 334,
+   "index0": 50595,
+   "indizes": 786
+  },
+  {
+   "name": "Wheel_bajatrx_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_trx_wheel1a.webp",
+   "ecke0": 21966,
+   "ecken": 2041,
+   "index0": 51381,
+   "indizes": 4698
+  },
+  {
+   "name": "Wheel_bajatrx_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_trx_wheel1a.webp",
+   "ecke0": 24007,
+   "ecken": 8728,
+   "index0": 56079,
+   "indizes": 23322
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.7846077680587769,
+   0.007577657699584961,
+   3.806754224093086e-05,
+   3.9204314342441385e-05,
+   9.015773065715858e-05
+  ],
+  "uv": [
+   58.352821350097656,
+   0.9293479919433594,
+   0.004097484067415745,
+   0.0023401394083054096
+  ]
+ },
+ "vr_eye": [
+  0.476,
+  1.625,
+  0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_bajatrx_0",
+  "INT_ExtInterior_bajatrx_1",
+  "INT_ExtInterior_bajatrx_2",
+  "INT_ExtInterior_bajatrx_3",
+  "INT_ExtInterior_bajatrx_4",
+  "INT_ExtInterior_bajatrx_5",
+  "INT_ExtInterior_bajatrx_6",
+  "INT_ExtInterior_bajatrx_7.001",
+  "INT_ExtInterior_bajatrx_8"
+ ]
+}

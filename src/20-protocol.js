@@ -550,6 +550,10 @@
       // Release only the PAD's claim, and at most once. Zeroing everything here would
       // also wipe a value the keyboard is legitimately holding.
       releaseInput(SRC.PAD);
+      // v2.1.60: auch Zusatzspieler (P2..P4) neutralisieren, wenn rAF haengt (kein klebendes Vollgas).
+      if (typeof zusatzPlaetze === 'function') {
+        for (const z of zusatzPlaetze()) { z.steer = 0; z.throttle = 0; }
+      }
       if (padLoopRunning) schedulePadTick(); // self-heal if the frame chain ever broke
     }
     // PAD FRISCH LESEN, UNMITTELBAR VOR DER PHYSIK (v0.9.26, Plan Schritt 2): bisher fuhr der
@@ -667,13 +671,16 @@
     physicsStepVon(z);
     // v1.0.25: auch im Modus "Aus" (RC) die Physik-Ausgabe, solange der Autopilot faehrt.
     const physJetzt = spielerPhysikAn(z) || !!z.apTakt;   // v1.2.4: eigener Modus je Spieler
-    // v1.1.3: RC wie Auto 1 - Lenkung roh, Gas durch rcGas (vorher fuhr die Bremse sofort rueckwaerts).
-    let steer = physJetzt ? z.outSteer : z.steer;
+    // v1.1.3 / v2.1.60: RC wie Auto 1 - Lenkung roh (ausser Selbstfahren 'voll'), Gas durch rcGas + Boxensperre.
+    let steer = physJetzt ? z.outSteer
+      : ((typeof fahrhilfeVollGilt === 'function' && fahrhilfeVollGilt(z.car)) ? 0 : z.steer);
     if (!z.apLenkt && typeof boxMitlenkLenkVon === 'function') steer = boxMitlenkLenkVon(z, steer);   // 28.12.2026: in die Boxenbucht wie Auto 1
     if (!z.rcLage) z.rcLage = rcLageNeu();
-    let throttle = physJetzt ? z.outThrottle : rcGas(z.throttle, undefined, z.rcLage);
+    const boxGesp = typeof boxGesperrtVon === 'function' && boxGesperrtVon(z);
+    let throttle = physJetzt ? z.outThrottle : rcGas(boxGesp && z.throttle > 0 ? 0 : z.throttle, undefined, z.rcLage);
     if (!physJetzt) {
       boxTickVon(z); throttle = Math.min(throttle, boxDeckelVon(z));   // 28.12.2026: Boxenstopp auch im RC-Modus (sonst aus physicsStepVon)
+      if (boxGesp && throttle > 0) throttle = 0;
       try { if (fruehstartGasPruefen(z.nr, z.throttle)) throttle = 0; } catch (e) { /* beim Laden */ }
     }
     // ---- DIE ZWEI GLOBALEN, DIE NICHT IN config STEHEN -----------------------------
@@ -700,6 +707,11 @@
         && typeof pitBoxEinfahrtThrottleDeckelVon === 'function') {
       const einDeckel2 = pitBoxEinfahrtThrottleDeckelVon(z);
       if (einDeckel2 < 1) throttle = Math.min(throttle, einDeckel2);
+    }
+    if (throttle > 0 && !(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr))
+        && typeof pitBoxExitThrottleDeckelVon === 'function') {
+      const bxDeckel2 = pitBoxExitThrottleDeckelVon(z);
+      if (bxDeckel2 < 1) throttle = Math.min(throttle, bxDeckel2);
     }
     // Kein Drift-Gegenlenken fuer Auto 2 (v0.9.15): driftGegenlenken liest den Kreisel und das
     // Tempo von AUTO 1 - fuer Auto 2 lenkte es also nach den Daten des falschen Autos.

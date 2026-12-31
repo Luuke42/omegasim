@@ -257,17 +257,22 @@
   // anderen. Jetzt zusaetzlich je Controller-Kennung (pad.id); verbindet sich ein bekanntes Pad
   // als Spieler 1 oder 2, kommt seine Belegung mit (padBelegungAbgleichen in pollGamepad).
   const PAD_BELEGUNG_PRAEFIX = 'carrera-hybrid-gamepad-pad:';
-  const padBelegungFuer = { 1: null, 2: null, 3: null };
+  // v2.1.60: Alle 4 Spielerplaetze erfasst; Spieler 2..4 nutzen eigenen Namensraum ('p2:', 'p3:', 'p4:'),
+  // damit baugleiche Controller (identische pad.id) sich niemals gegenseitig ihre Belegung ueberschreiben!
+  const padBelegungFuer = { 1: null, 2: null, 3: null, 4: null };
+  function padBelegungKey(spielerNr, id) {
+    return spielerNr <= 1 ? (PAD_BELEGUNG_PRAEFIX + id) : (PAD_BELEGUNG_PRAEFIX + 'p' + spielerNr + ':' + id);
+  }
   function padBelegungSpeichern(spielerNr, b) {
     const id = padBelegungFuer[spielerNr];
     if (!id) return;
-    try { localStorage.setItem(PAD_BELEGUNG_PRAEFIX + id, JSON.stringify(b)); } catch (e) { /* voll */ }
+    try { localStorage.setItem(padBelegungKey(spielerNr, id), JSON.stringify(b)); } catch (e) { /* voll */ }
   }
   // v1.9.31: fuer Proben und den Selbsttest. tryCaptureBinding() speichert sofort, auch in die Kopie des Controllers. Wer nur
   // probiert, merkt sich hier den Speicher und loest die Zuordnung zum Controller; der Rueckgabewert stellt beides zurueck.
   // Ohne das blieb nach der Probe "Bremse auf Dreieck, Licht auf L2" gespeichert und kam beim naechsten Pad-Wechsel zurueck.
   function padBelegungSpeicherMerken() {
-    const keys = [GAMEPAD_BINDINGS_KEY, GAMEPAD_BINDINGS_KEY2];
+    const keys = [GAMEPAD_BINDINGS_KEY, GAMEPAD_BINDINGS_KEY2, GAMEPAD_BINDINGS_PRAEFIX + 3, GAMEPAD_BINDINGS_PRAEFIX + 4];
     const roh = keys.map((k) => localStorage.getItem(k)), fuer = { ...padBelegungFuer };
     Object.keys(padBelegungFuer).forEach((nr) => { padBelegungFuer[nr] = null; });
     return () => {
@@ -345,7 +350,7 @@
       if (!id || id === padBelegungFuer[nr]) continue;
       padBelegungFuer[nr] = id;
       let roh = null;
-      try { roh = localStorage.getItem(PAD_BELEGUNG_PRAEFIX + id); } catch (e) { /* privat */ }
+      try { roh = localStorage.getItem(padBelegungKey(nr, id)); } catch (e) { /* privat */ }
       if (!roh) continue;
       try {
         const saved = JSON.parse(roh);
@@ -425,16 +430,18 @@
   // gehoert der Sitzung (oder der Sperre danach), sonst nichts tun.
   function bindPadSitzung(pad, nr) {
     if (!bindSitzung) return bindSperreBisLos;
-    if (listeningFor && bindSitzung.spieler === nr) {
+    if (listeningFor && (bindSitzung.spieler === nr || (nr === 1 && padsSortiert().length === 1))) {
       tryCaptureBinding(pad);
       return true;
     }
-    const opt = pad.buttons && pad.buttons[9] && (pad.buttons[9].pressed || (pad.buttons[9].value || 0) > 0.5);
-    const jetzt = performance.now();
-    if (opt) {
-      if (!bindSitzung.optionsSeit) bindSitzung.optionsSeit = jetzt;
-      else if (jetzt - bindSitzung.optionsSeit >= BIND_OPTIONS_HALTEN_MS) bindSitzungEnde(true);
-    } else if (bindSitzung) bindSitzung.optionsSeit = 0;
+    if (nr === 1 || bindSitzung.spieler === nr) {
+      const opt = pad.buttons && pad.buttons[9] && (pad.buttons[9].pressed || (pad.buttons[9].value || 0) > 0.5);
+      const jetzt = performance.now();
+      if (opt) {
+        if (!bindSitzung.optionsSeit) bindSitzung.optionsSeit = jetzt;
+        else if (jetzt - bindSitzung.optionsSeit >= BIND_OPTIONS_HALTEN_MS) bindSitzungEnde(true);
+      } else if (bindSitzung) bindSitzung.optionsSeit = 0;
+    }
     return true;
   }
   if (bindings.__migrated) {
@@ -588,21 +595,34 @@
     });
   }
 
-  // ---- DER SPIELER-UMSCHALTER UEBER DER TABELLE -------------------------------------
-  //
-  // Nur sichtbar, wenn der Zwei-Spieler-Modus an ist - ohne ihn gibt es nichts zum
-  // Umschalten, und ein Umschalter mit einer einzigen sinnvollen Stellung ist eine Frage
-  // ohne Antwort. Bleibt der Modus aus, editiert die Tabelle stillschweigend Spieler 1s
-  // Belegung weiter, wie vor dieser Aenderung.
+  // ---- DER SPIELER-UMSCHALTER UEBER DER TABELLE (v2.1.60) ---------------------------
+  // Immer sichtbar fuer alle 4 Spieler, damit jeder Spieler jederzeit seine eigene
+  // Tastenbelegung konfigurieren kann (inkl. Live-Hinweis auf den zugewiesenen Controller).
+  function bindPadHinweisZeichnen() {
+    const el = $('bind-player-pad-info');
+    if (!el) return;
+    let sp = null, sortiert = [];
+    try {
+      if (typeof padsSortiert === 'function') sortiert = padsSortiert();
+      if (typeof padsFuerSpieler === 'function') sp = padsFuerSpieler({ alleSlots: true });
+    } catch (e) { /* beim Laden vor Deklaration */ }
+    const pad = sp ? sp['p' + bindEditSpieler] : null;
+    const pos = pad ? sortiert.indexOf(pad) : -1;
+    const label = pad && typeof padKurzName === 'function' ? padKurzName(pad, pos >= 0 ? pos : 0) : '';
+    el.textContent = t('Spieler') + ' ' + bindEditSpieler + ' \u00b7 '
+      + (label ? (t('Controller') + ': ' + label)
+        : (sortiert.length === 1 && bindEditSpieler >= 2
+          ? t('kein eigener Controller erkannt (Zuweisung mit Controller 1 möglich)')
+          : t('kein eigener Controller erkannt')));
+  }
   function bindPlayerRowZeichnen() {
     const row = $('bind-player-row');
     if (!row) return;
-    const zeigen = typeof zweiSpieler !== 'undefined' && zweiSpieler;
-    row.hidden = !zeigen;
-    if (!zeigen) bindEditSpieler = 1;
+    row.hidden = false;
     row.querySelectorAll('.bind-player-btn').forEach(b => {
       b.classList.toggle('sel', Number(b.dataset.spieler) === bindEditSpieler);
     });
+    bindPadHinweisZeichnen();
   }
 
   function renderBindTable() {
@@ -943,19 +963,55 @@
     try { pollGamepad(); } finally { schedulePadTick(); }
   }
 
+  // v2.1.60: USB- und Bluetooth-Gamepads zuverlaessig erkennen — auch wenn Chrome/WebView fuer
+  // ein per USB (DirectInput/XInput/OTG) angeschlossenes Pad kein 'gamepadconnected'-Ereignis feuert.
+  let padListeSig = '';
+  function padStatusAnzeigen(sortiert) {
+    const da = sortiert.length > 0;
+    const dot = $('pad-dot'), txt = $('pad-status-text');
+    if (dot) dot.classList.toggle('on', da);
+    if (txt) {
+      if (!da) txt.textContent = 'kein Controller erkannt';
+      else if (sortiert.length === 1) {
+        const p = sortiert[0];
+        txt.textContent = `Verbunden: ${p.id}`
+          + (p.mapping === 'standard' ? '' : ' \u00b7 ' + t('ohne Standardbelegung'));
+      } else {
+        txt.textContent = sortiert.length + ' ' + t('Controller') + ': '
+          + sortiert.map((p, i) => padKurzName(p, i)).join(' | ');
+      }
+    }
+  }
+  function padUeberwachen() {
+    const sortiert = padsSortiert();
+    const sig = sortiert.map((p) => padKennung(p)).join('||');
+    if (sortiert.length > 0 && !padLoopRunning) startPadLoop();
+    if (sig === padListeSig) return;
+    padListeSig = sig;
+    padConnected = sortiert.length > 0;
+    padStatusAnzeigen(sortiert);
+    if (typeof cockpitTouchSchirmAktualisieren === 'function') cockpitTouchSchirmAktualisieren();
+    if (typeof triggerLageZeigen === 'function') triggerLageZeigen();
+    if (typeof zweiSpielerKachelZeichnen === 'function') zweiSpielerKachelZeichnen();
+    if (typeof bindPadHinweisZeichnen === 'function') bindPadHinweisZeichnen();
+    const garTab = $('tab-garage');
+    if (garTab && garTab.classList.contains('active') && typeof renderGarage === 'function') renderGarage();
+  }
+  setInterval(padUeberwachen, 500);
+
   window.addEventListener('gamepadconnected', (e) => {
+    const p = e && e.gamepad;
+    if (typeof istEchtesGamepad === 'function' && !istEchtesGamepad(p)) return;
     padConnected = true;
-    $('pad-dot').classList.add('on');
-    $('pad-status-text').textContent = `Verbunden: ${e.gamepad.id}`
-      + (e.gamepad.mapping === 'standard' ? '' : ' · ' + t('ohne Standardbelegung'));
-    log(`Gamepad verbunden: ${e.gamepad.id}`, 'info');
     startPadLoop();
+    padUeberwachen();
+    if (p) log(`Gamepad verbunden: ${p.id}`, 'info');
     // CONTROLLER OHNE STANDARDBELEGUNG (v0.8.41). GEMELDET: "Die Tab-Wechseltasten gehen im
     // Browser nicht auf dem alten Handy (mit No-Name-Wireless-Controller)." Solche Pads melden
     // andere Knopfnummern, L1/R1 liegen dann nicht auf 4/5. Einmal je Controller ein Hinweis,
     // mit dem Weg zur eigenen Zuordnung.
-    if (e.gamepad.mapping !== 'standard') {
-      const schl = 'omegasim-pad-hinweis:' + e.gamepad.id;
+    if (p && p.mapping !== 'standard') {
+      const schl = 'omegasim-pad-hinweis:' + p.id;
       let gesehen = false;
       try { gesehen = localStorage.getItem(schl) === '1'; localStorage.setItem(schl, '1'); } catch (err) { /* privat */ }
       if (!gesehen && typeof konsoleFrage === 'function') {
@@ -966,12 +1022,7 @@
     }
   });
   window.addEventListener('gamepaddisconnected', () => {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    padConnected = Array.from(pads).some(p => p);
-    if (!padConnected) {
-      $('pad-dot').classList.remove('on');
-      $('pad-status-text').textContent = 'kein Controller erkannt';
-    }
+    padUeberwachen();
   });
 
   // D-pad live tuning (standard mapping): up/down = acceleration factor,
@@ -1191,7 +1242,9 @@
       // v1.0.22: der NPC-Motor je Auto ("" = Vorgabe aus Optionen -> Ton).
       ghostMotor: car.ghostMotor || '',
       // v1.1.3: Selbstlenkung je Auto ("" = wie in Optionen).
-      fahrhilfe: car.fahrhilfe || '' };
+      fahrhilfe: car.fahrhilfe || '',
+      // v2.1.60: Manuelle Controller-Zuordnung je echtem gesteuerten Auto ("" = Automatisch).
+      padWahl: car.padWahl || '' };
     try { localStorage.setItem(CAR_ROLLEN_STORE, JSON.stringify(alle)); } catch (e) { /* voll */ }
   }
   function carStoreSchreiben(all) {
@@ -1640,10 +1693,19 @@
   function npcSendeAbstand() {
     const jetzt = performance.now();
     if (jetzt - npcZahlCache.at > 500) {
-      npcZahlCache = { at: jetzt, n: garage.filter((c) => c.rx && c.ghost && c.ghost.running && c.role !== 'player').length };
+      const npcN = garage.filter((c) => c.rx && c.ghost && c.ghost.running && !/^player\d?$/.test(c.role || '')).length;
+      const spN = garage.filter((c) => c && !c.sim && c.rx && /^player\d?$/.test(c.role || '')).length;
+      npcZahlCache = { at: jetzt, n: npcN, sp: spN };
     }
     const n = npcZahlCache.n;
-    return n <= 1 ? 0 : Math.max(CONTROL_SEND_INTERVAL_MS, Math.round(1000 * n / NPC_BUDGET_PRO_S)) - 5;
+    const sp = npcZahlCache.sp || 0;
+    // v2.1.60: Bei 1-2 menschlichen Spielern exakt bewaehrtes Budget (30/s); erst ab 3-4 gleichzeitigen
+    // Spielern das NPC-Sendebudget sanft senken, damit die BLE-Funkzeit der Spieler stabil bleibt.
+    if (sp < 3) {
+      return n <= 1 ? 0 : Math.max(CONTROL_SEND_INTERVAL_MS, Math.round(1000 * n / NPC_BUDGET_PRO_S)) - 5;
+    }
+    const budget = Math.max(12, NPC_BUDGET_PRO_S - (sp - 2) * 8);
+    return n <= 0 ? 0 : Math.max(CONTROL_SEND_INTERVAL_MS, Math.round(1000 * n / budget)) - 5;
   }
   const AKKU_BLINK_MS = 150, AKKU_BLINK_PHASEN = 10;
   function akkuBlinken(car) {
@@ -1742,7 +1804,16 @@
       }
     }
     if (zNeu) {
-      garage.forEach(c => { if (c !== car && c.role === role) c.role = 'none'; });
+      garage.forEach(c => {
+        if (c !== car && c.role === role) {
+          c.role = 'none';
+          c.ghost = null;
+          c.modeBytes = null;
+          c.railLight = null;
+          if (c.rx) writeToCar(c, 0, 0, trackModeBit() | LIGHT_HEAD);
+          carRolleMerken(c);
+        }
+      });
       zNeu.car = car;
     }
     car.role = role;
@@ -2020,6 +2091,51 @@
       // Optionen > Ton > Motorton). Die Daten (#sound-profile, -2, -3) und garMotorZeile bleiben; GAR_MOTOR_ZEILE = true
       // zeigt sie wieder.
       if (GAR_MOTOR_ZEILE && /^player\d?$/.test(car.role)) box.appendChild(garMotorZeile(car));
+      // v2.1.60: Controller-Zuordnung je gesteuertem echtem Auto (Automatisch oder gezieltes USB-/BT-Pad).
+      if (!car.sim && /^player\d?$/.test(car.role)) {
+        const sortiert = padsSortiert();
+        const nrAuto = zusatzPlatzVonRolle(car.role) ? Number(String(car.role).replace('player', '')) : 1;
+        const aktSp = padsFuerSpieler({ alleSlots: true });
+        const aktPad = aktSp['p' + nrAuto] || null;
+        const aktPos = aktPad ? sortiert.indexOf(aktPad) : -1;
+        const optionen = [{ v: '', name: t('Automatisch') + ' (' + (aktPad ? padKurzName(aktPad, aktPos >= 0 ? aktPos : 0) : t('keiner')) + ')' }];
+        sortiert.forEach((p, idx) => {
+          optionen.push({ v: padKennung(p), name: padKurzName(p, idx) });
+        });
+        const wahlJetzt = car.padWahl || '';
+        let jPad = optionen.findIndex((o) => o.v === wahlJetzt);
+        if (jPad < 0 && wahlJetzt) {
+          // Gespeicherte Wahl passt ggf. ueber pad.id auf neuen Index oder ist gerade getrennt.
+          const getroffen = padFindeFuerWahl(wahlJetzt, sortiert, new Set());
+          if (getroffen) {
+            jPad = optionen.findIndex((o) => o.v === padKennung(getroffen));
+          } else {
+            optionen.push({ v: wahlJetzt, name: t('Automatisch') + ' (' + t('Wahl getrennt') + ')' });
+            jPad = optionen.length - 1;
+          }
+        }
+        if (jPad < 0) jPad = 0;
+        const padWahlWechsel = (d) => {
+          const neu = optionen[(jPad + d + optionen.length) % optionen.length];
+          car.padWahl = neu.v;
+          // Kollisionsschutz: war genau dieses Pad bei einem anderen gesteuerten Auto fest gewaehlt,
+          // jenes Auto sauber auf Automatisch zurueckstellen (nie zwei Autos unabsichtlich auf einem Pad).
+          if (neu.v) {
+            garage.forEach((c) => {
+              if (c !== car && !c.sim && c.padWahl && (c.padWahl === neu.v || (padFindeFuerWahl(c.padWahl, sortiert, new Set()) === padFindeFuerWahl(neu.v, sortiert, new Set())))) {
+                c.padWahl = '';
+                carRolleMerken(c);
+                log(garageLabel(c) + ': Controller-Zuordnung auf Automatisch zurueckgesetzt.', 'info');
+              }
+            });
+          }
+          carRolleMerken(car);
+          if (typeof zweiSpielerKachelZeichnen === 'function') zweiSpielerKachelZeichnen();
+          if (typeof bindPadHinweisZeichnen === 'function') bindPadHinweisZeichnen();
+          renderGarage();
+        };
+        box.appendChild(garWertZeile(t('Controller'), optionen[jPad].name, () => padWahlWechsel(-1), () => padWahlWechsel(1)));
+      }
       // v1.1.3 BESTELLT: "Selbstlenkmodus in der Garage einstellbar." Je Auto; "wie Optionen"
       // folgt Optionen > Fahrgefuehl > "Fahrhilfe: Auto lenkt selbst".
       if (/^player\d?$/.test(car.role)) {
@@ -2486,7 +2602,7 @@
   function refreshGarageGo() {
     const btn = $('gar-go');
     if (!btn) return;
-    const player = garage.find(c => c.role === 'player');
+    const player = garage.find(c => /^player\d?$/.test(c.role));
     const ghosts = garage.filter(c => c.role === 'ghost').length;
     // Ein Fahrer ist NICHT mehr Voraussetzung. Vorher war der Knopf ohne "Steuern"-Auto
     // gesperrt, also liess sich ein Feld aus reinen Ghosts nicht losschicken - dabei ist
@@ -2548,7 +2664,7 @@
 
   $('gar-go').onclick = () => { garageGhostsStarten(); };
   function garageGhostsStarten() {
-    const player = garage.find(c => c.role === 'player');
+    const player = garage.find(c => /^player\d?$/.test(c.role));
     const ghosts = garage.filter(c => c.role === 'ghost');
     if (!player && !ghosts.length) return;
     // Latenz (WIP): freie Fahrt ohne Ampel - die Prioritaet je Rolle hier, solange noch alle stehen.
@@ -2948,6 +3064,7 @@
         if (typeof gemerkt.ghostSound === 'boolean') car.ghostSound = gemerkt.ghostSound;
         if (typeof gemerkt.ghostMotor === 'string') car.ghostMotor = gemerkt.ghostMotor;
         if (typeof gemerkt.fahrhilfe === 'string') car.fahrhilfe = gemerkt.fahrhilfe;
+        if (typeof gemerkt.padWahl === 'string') car.padWahl = gemerkt.padWahl;
       }
       const frei = gemerkt && garRollenFrei(car).some((r) => r.id === gemerkt.role);
       // v1.5: VOR der Rolle - setCarRole setzt fuer eine Spielerrolle sonst sofort HOCH, und in den ersten
@@ -3054,7 +3171,8 @@
   // Adapter lag es dauerhaft darueber - dann handelte das Handy etwa alle 5 s mit irgendeinem Auto die
   // Verbindung neu aus, und jede Neuverhandlung kann den Funk stocken lassen. Jetzt: erst wenn ein Auto
   // MELDE_LANGSAM_DAUER_MS lang ueber MELDE_LANGSAM_MS liegt, und nur EINMAL je Verbindung (car.rx).
-  const MELDE_LANGSAM_MS = 120, MELDE_LANGSAM_DAUER_MS = 5000;
+  const MELDE_LANGSAM_MS = 120, MELDE_LANGSAM_DAUER_MS = 5000, MELDE_PRIO_COOLDOWN_MS = 4000;
+  let meldetaktPrioLetztAt = -Infinity, meldetaktPrioLetztCar = null;
   // Latenz (WIP): die letzten MELDE_RING_N Abstaende je Auto fuer "Funk je Auto" - ein Ringpuffer fester
   // Groesse, einmal je Auto angelegt; je Meldung nur ein Eintrag, keine Allokation.
   const MELDE_RING_N = 64;
@@ -3070,12 +3188,19 @@
       if (car.meldeAbstand > MELDE_LANGSAM_MS) {
         if (!car.langsamSeit) car.langsamSeit = jetzt;
       } else car.langsamSeit = 0;
-      // v1.3.15: mit "Funkprioritaet beim Start" nur noch fuer gesteuerte Autos - NPCs & Co. stehen
-      // absichtlich auf BALANCED, hier hochgezogen waere die Absicht umgekehrt.
+      // v1.3.15 / v2.1.60: mit "Funkprioritaet beim Start" nur noch fuer gesteuerte Autos; ausserdem
+      // niemals waehrend ein weiteres Auto gerade verbindet, und nicht fuer mehrere Autos gleichzeitig
+      // innerhalb von MELDE_PRIO_COOLDOWN_MS (verhindert BLE-Neuverhandlungs-Stuerme bei 2-4 Spielern).
+      const verbindeLaeuft = typeof garVerbindetGerade !== 'undefined' && garVerbindetGerade.size > 0;
+      const anderAutoKuerzlich = meldetaktPrioLetztCar && meldetaktPrioLetztCar !== car
+        && (jetzt - meldetaktPrioLetztAt) >= 0 && (jetzt - meldetaktPrioLetztAt) < MELDE_PRIO_COOLDOWN_MS;
       if (car.langsamSeit && jetzt - car.langsamSeit > MELDE_LANGSAM_DAUER_MS && car.prioFuerRx !== car.rx
+          && !verbindeLaeuft && !anderAutoKuerzlich
           && b && typeof b.prioritaetHoch === 'function' && (!funkPrioAn() || funkPrioGesteuert(car))) {
         car.prioFuerRx = car.rx;
         car.prioAt = jetzt;
+        meldetaktPrioLetztAt = jetzt;
+        meldetaktPrioLetztCar = car;
         b.prioritaetHoch(car.device.id);
         log(garageLabel(car) + ': Meldungen nur alle ' + Math.round(car.meldeAbstand) + ' ms - schnelles Verbindungsintervall neu angefordert.', 'info');
       }
@@ -3114,8 +3239,14 @@
     const verbunden = (c) => !!(c && !c.sim && c.device && c.device.id && c.device.gatt
       && c.device.gatt.connected !== false && !(c.rx && c.rx.verbindungWeg));
     const autos = (opt.autos || garage).filter(verbunden);
-    // Gesteuerte zuerst: sie sollen ihr kurzes Intervall als erste haben.
-    const liste = autos.filter(funkPrioGesteuert).concat(autos.filter((c) => !funkPrioGesteuert(c)));
+    // Gesteuerte zuerst in strikter Spielerreihenfolge (Spieler 1 -> 2 -> 3 -> 4), danach NPCs & Co.
+    const spRang = (c) => {
+      if (c === playerCar || c.role === 'player') return 1;
+      const m = /^player(\d+)$/.exec(String(c.role || ''));
+      return m ? Number(m[1]) : 9;
+    };
+    const gest = autos.filter(funkPrioGesteuert).sort((a, b) => spRang(a) - spRang(b));
+    const liste = gest.concat(autos.filter((c) => !funkPrioGesteuert(c)));
     const lauf = ++funkPrioLauf;
     liste.forEach((car, i) => {
       const stufe = funkPrioGesteuert(car) ? 'hoch' : 'ausgewogen';
@@ -3181,38 +3312,79 @@
   // Nach dem (Neu-)Verbinden: die Stufe der Rolle, einmal, nach FUNK_PRIO_NACH_VERBINDEN_MS. Gehoert zum
   // Verbindungsaufbau (die Bruecke fragte an derselben Stelle immer HIGH nach), auch waehrend eines Rennens.
   // opt.planen nur fuer den Selbsttest.
+  let funkPrioNachVerbLetztZiel = 0;
   function funkPrioNachVerbinden(car, opt) {
     if (!car || car.sim || !funkPrioAn()) return false;
-    const planen = (opt && opt.planen) || ((fn, ms) => setTimeout(fn, ms));
+    const hatTestPlaner = !!(opt && opt.planen);
+    const planen = hatTestPlaner ? opt.planen : ((fn, ms) => setTimeout(fn, ms));
     const rx = car.rx;
-    car.funkPrioNachVerbindenBis = performance.now() + FUNK_PRIO_NACH_VERBINDEN_MS + 500;
-    planen(() => {
+    let warteMs = FUNK_PRIO_NACH_VERBINDEN_MS;
+    if (!hatTestPlaner) {
+      // v2.1.60: Bei mehreren Autos (z. B. Auto-Connect) 5-s-Prioritaetsanfragen sauber staffeln
+      // (mind. 450 ms Abstand), damit nie zwei GATT-Verhandlungen zugleich auf den BLE-Chip treffen.
+      const jetzt = performance.now();
+      const soll = Math.max(jetzt + FUNK_PRIO_NACH_VERBINDEN_MS, funkPrioNachVerbLetztZiel + 450);
+      funkPrioNachVerbLetztZiel = soll;
+      warteMs = Math.max(FUNK_PRIO_NACH_VERBINDEN_MS, Math.round(soll - jetzt));
+    }
+    car.funkPrioNachVerbindenBis = performance.now() + warteMs + 500;
+    const ausfuehren = () => {
+      if (garage.indexOf(car) < 0 || car.rx !== rx) { car.funkPrioNachVerbindenBis = 0; return; }
+      if (!hatTestPlaner && garVerbindetGerade.size > 0) {
+        // Noch ein anderes Auto im Verbindungsaufbau -> schonend 1,5 s warten statt hineinzuverhandeln.
+        car.funkPrioNachVerbindenBis = performance.now() + 2000;
+        planen(ausfuehren, 1500);
+        return;
+      }
       car.funkPrioNachVerbindenBis = 0;
-      if (garage.indexOf(car) < 0 || car.rx !== rx) return;   // getrennt oder inzwischen neu verbunden
       funkPrioEinzeln(car, funkPrioSollStufe(car), 'verbunden', true);
-    }, FUNK_PRIO_NACH_VERBINDEN_MS);
+    };
+    planen(ausfuehren, warteMs);
     return true;
   }
   // Rollenwechsel: alle verbundenen Autos auf die Stufe ihrer Rolle (nur geaenderte, siehe funkPrioEinzeln).
   // Faehrt etwas, bleibt es beim Stand - der naechste Start (Countdown, Training, Losfahren) setzt ohnehin.
   // Autos im Verbindungsaufbau ueberlaesst es funkPrioNachVerbinden. Rueckgabe: Zahl der Anfragen, -1 = faehrt.
-  // v1.5.3: HOCHSTUFEN GILT SOFORT, auch waehrend der Fahrt. GEMELDET: "bei 2 Spielern ohne Bahn am selben
-  // Handy ist die Verbindung oefter mal schlecht. Das ist neu." Das zweite Auto wird beim Verbinden NPC und
-  // bekommt nach 5 s AUSGEWOGEN; wurde es danach Spieler 2, setzte diese Funktion nichts, solange irgendein
-  // Auto rollte - ohne Ampel oder "Losfahren" blieb Spieler 2 dauerhaft auf AUSGEWOGEN. Jetzt wartet nur noch
-  // das HERABSTUFEN auf den Stillstand (Rueckgabe -1, wenn deshalb etwas offen blieb).
+  // v1.5.3: HOCHSTUFEN GILT SOFORT, auch waehrend der Fahrt.
+  // v2.1.60: Im Live-Betrieb niemals waehrend eines laufenden BLE-Verbindungsaufbaus und bei >= 2 Autos
+  // gestaffelt (FUNK_PRIO_ABSTAND_MS), damit Android nie mehrere Prioritaets-Neuverhandlungen parallel bekommt.
+  let funkPrioRolleLauf = 0;
   function funkPrioRolleAnwenden(opt) {
     if (!funkPrioAn()) return 0;
+    const testModus = !!(opt && opt.autos);
+    if (!testModus && garVerbindetGerade.size > 0) {
+      funkPrioRolleGeaendert();
+      return 0;
+    }
     const faehrt = funkPrioFahrtLaeuft();
     const jetzt = performance.now();
-    let n = 0, offen = false;
-    for (const car of ((opt && opt.autos) || garage)) {
+    const faellig = [];
+    let offen = false;
+    for (const car of (testModus ? opt.autos : garage)) {
       if (!car || car.sim || (car.funkPrioNachVerbindenBis && jetzt < car.funkPrioNachVerbindenBis)) continue;
       const soll = funkPrioSollStufe(car);
       if (faehrt && soll !== 'hoch') { if (car.funkPrioStufe !== soll) offen = true; continue; }
-      if (funkPrioEinzeln(car, soll, 'Rolle')) n++;
+      if (car.funkPrioStufe !== soll) faellig.push({ car, soll });
     }
-    return faehrt && !n && offen ? -1 : n;
+    if (!faellig.length) return faehrt && offen ? -1 : 0;
+    // Gesteuerte Autos (hoch) immer vor Herabstufungen (ausgewogen).
+    faellig.sort((a, b) => (a.soll === 'hoch' ? 0 : 1) - (b.soll === 'hoch' ? 0 : 1));
+    if (testModus || faellig.length === 1) {
+      let n = 0;
+      for (const f of faellig) if (funkPrioEinzeln(f.car, f.soll, 'Rolle')) n++;
+      return faehrt && !n && offen ? -1 : n;
+    }
+    const lauf = ++funkPrioRolleLauf;
+    let n = 0;
+    faellig.forEach((f, i) => {
+      const los = () => {
+        if (lauf !== funkPrioRolleLauf || garVerbindetGerade.size > 0) return;
+        funkPrioEinzeln(f.car, f.soll, 'Rolle');
+      };
+      if (i === 0) { if (funkPrioEinzeln(f.car, f.soll, 'Rolle')) n++; }
+      else { setTimeout(los, i * Math.max(FUNK_PRIO_ABSTAND_MS, 250)); n++; }
+    });
+    return n;
   }
   let funkPrioRolleUhr = null;
   function funkPrioRolleGeaendert() {
@@ -3227,7 +3399,17 @@
     const k = String(id);
     return garVerbindetGerade.has(k) || garage.some((c) => c.device && String(c.device.id) === k);
   }
-  if (window.OMEGA_BRUECKE) window.OMEGA_BRUECKE.prioNachVerbindenSelbst = funkPrioNachVerbindenSelbst;
+  // v2.1.60: Sagt der Android-Bruecke, ob bereits ein anderes echtes BLE-Auto verbunden ist.
+  // Dann verbindet jedes weitere Auto automatisch im schonenden Modus (600 ms Pause, kein 1-s-HIGH-Burst).
+  function funkMehrereAutosAktiv(id) {
+    const k = String(id || '');
+    return garage.some((c) => c && !c.sim && c.device && String(c.device.id) !== k
+      && c.device.gatt && c.device.gatt.connected !== false);
+  }
+  if (window.OMEGA_BRUECKE) {
+    window.OMEGA_BRUECKE.prioNachVerbindenSelbst = funkPrioNachVerbindenSelbst;
+    window.OMEGA_BRUECKE.mehrereAutosAktiv = funkMehrereAutosAktiv;
+  }
 
   // ---- FUNK JE AUTO (Latenz, WIP) -------------------------------------------------------------
   // BESTELLT: je verbundenes Auto eine Zeile unter Optionen > System - Name/Rolle, Weg (direkt, Plugin,
@@ -13894,9 +14076,48 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // greift nicht mehr. Die Reihenfolge der Pads ergibt sich aus der Rollenvergabe.
   function padTauschenSetzen(v) { padTauschen = false; }
   function padTauschenLesen() { return padTauschen; }
+  function padKennung(pad) {
+    if (!pad) return '';
+    return (pad.index | 0) + '|' + String(pad.id || '').slice(0, 120);
+  }
+  function padKurzName(pad, pos) {
+    if (!pad) return t('keiner');
+    const roh = String(pad.id || '').trim();
+    const sauber = roh
+      .replace(/\s*\([^)]*(?:vendor|product|standard gamepad)[^)]*\)/ig, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || ('Pad ' + ((pos | 0) + 1));
+    const usbTag = (/usb/i.test(roh) && !/usb/i.test(sauber)) ? ' USB' : '';
+    const kurz = (sauber + usbTag).slice(0, 26);
+    return 'Pad ' + ((pos | 0) + 1) + ': ' + kurz;
+  }
+  function padFindeFuerWahl(wahl, sortiert, belegt) {
+    if (!wahl || !sortiert || !sortiert.length) return null;
+    const exakt = sortiert.find((p) => !belegt.has(p) && padKennung(p) === wahl);
+    if (exakt) return exakt;
+    const sep = String(wahl).indexOf('|');
+    const idTeil = sep >= 0 ? String(wahl).slice(sep + 1) : '';
+    if (idTeil) {
+      const nachId = sortiert.find((p) => !belegt.has(p) && String(p.id || '').slice(0, 120) === idTeil);
+      if (nachId) return nachId;
+    }
+    return null;
+  }
+  function spielerAutoVon(nr) {
+    if (nr === 1) return (typeof playerCar !== 'undefined' && playerCar) ? playerCar : null;
+    const z = typeof zusatzPlatz === 'function' ? zusatzPlatz(nr) : null;
+    return z && z.car ? z.car : null;
+  }
+  function istImMenueFuerPads() {
+    if (typeof konsoleMenue === 'function' && konsoleMenue()) return true;
+    if (typeof raceGridOffen === 'function' && raceGridOffen()) return true;
+    if (typeof vfAktiv === 'function' && vfAktiv()) return false;
+    const tab = typeof kAktiverTab === 'function' ? kAktiverTab() : '';
+    return !!tab && tab !== 'race';
+  }
   function padsSortiert() {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-    const list = Array.from(pads).filter(p => p);
+    const list = Array.from(pads).filter((p) => (typeof istEchtesGamepad === 'function' ? istEchtesGamepad(p) : !!(p && p.connected !== false)));
     const gemappt = list.filter(p => p.mapping === 'standard');
     const roh = list.filter(p => p.mapping !== 'standard');
     return gemappt.concat(roh);
@@ -13908,30 +14129,50 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
     return best;
   }
-  function padsFuerSpieler() {
+  function padsFuerSpieler(opt) {
     const sortiert = padsSortiert();
-    // OHNE ZWEI-SPIELER-MODUS (v0.8.41): das zuletzt benutzte Pad faehrt und bedient die Menues,
-    // gemappte vor rohen (Windows listet dasselbe Pad oft zweimal). GEMELDET: "im Multiplayer-
-    // modus ging gar kein Waehlen" - "Controller tauschen" mit EINEM Pad machte p1 zu null, und
-    // pollGamepad kehrte vor allen Menues zurueck; und das "erste" Pad der Browserliste kippt,
-    // wenn ein Bluetooth-Pad kurz schlaeft.
-    if (typeof zweiSpieler === 'undefined' || !zweiSpieler) {
-      return { p1: padsAktivBest(sortiert), p2: null, p3: null, p4: null };
+    const out = { p1: null, p2: null, p3: null, p4: null };
+    if (!sortiert.length) return out;
+    const vergeben = new Set();
+    // Pass 1: Explizite Controller-Wahl je verbundenem gesteuertem Auto (Garage -> Controller).
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const c = spielerAutoVon(nr);
+      if (!c || c.sim || !c.padWahl) continue;
+      const getroffen = padFindeFuerWahl(c.padWahl, sortiert, vergeben);
+      if (getroffen) {
+        out['p' + nr] = getroffen;
+        vergeben.add(getroffen);
+      }
     }
-    // v2.0.47: Solange kein Zusatzspieler-Auto (Spieler 2..4) und kein virtueller Splitscreen aktiv ist,
-    // bleibt das zuletzt bewegte Standard-Pad Spieler 1 (bei gleichen Zeitstempeln unveraendert sortiert[0..3]).
-    const echtMehr = zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2);
-    if (!echtMehr) {
-      const best = padsAktivBest(sortiert);
-      const rest = best ? sortiert.filter((p) => p !== best) : [];
-      return { p1: best, p2: rest[0] || null, p3: rest[1] || null, p4: rest[2] || null };
+    const hatManuelleWahl = vergeben.size > 0;
+    const mehrAktiv = typeof zweiSpieler !== 'undefined' && zweiSpieler;
+    const echtMehr = mehrAktiv && (zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2));
+    const imMenue = istImMenueFuerPads();
+    const alleSlots = !!(opt && opt.alleSlots);
+    const freie = sortiert.filter((p) => !vergeben.has(p));
+
+    // v2.1.60: Sind mehrere Gamepads verbunden, darf im Menue IMMER NUR Spieler 1 (fester Slot p1 bzw.
+    // seine gewaehlte Zuordnung) navigieren — kein Uebernehmen durch Pad 2/3/4 per neuerem Zeitstempel!
+    // Ebenso strikte Slot-Reihenfolge sobald Mehrspieler aktiv ist oder ein Auto eine manuelle Wahl hat.
+    if (echtMehr || hatManuelleWahl || (imMenue && sortiert.length > 1) || alleSlots) {
+      let fi = 0;
+      for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+        if (!out['p' + nr] && fi < freie.length) out['p' + nr] = freie[fi++];
+      }
+      if (!mehrAktiv && !alleSlots && !hatManuelleWahl && !(bindSitzung || listeningFor)) {
+        out.p2 = null; out.p3 = null; out.p4 = null;
+      }
+      return out;
     }
-    const a = sortiert[0] || null;
-    const b = sortiert.length > 1 ? sortiert[1] : null;
-    // Das dritte Pad faehrt Spieler 3 (v0.9.17), das vierte Spieler 4 (v1.9.48). Tauschen dreht nur 1 und 2 um.
-    const c = sortiert.length > 2 ? sortiert[2] : null;
-    const d = sortiert.length > 3 ? sortiert[3] : null;
-    return padTauschen && a && b ? { p1: b, p2: a, p3: c, p4: d } : { p1: a, p2: b, p3: c, p4: d };
+
+    // Einzelfahrt im Cockpit (ohne manuelle Wahl & ohne Zusatzspieler): schlafendes Pad auf Slot 0
+    // blockiert aktives Pad auf Slot 1 nicht (v2.0.47).
+    const best = padsAktivBest(freie);
+    const rest = best ? freie.filter((p) => p !== best) : [];
+    if (!mehrAktiv) {
+      return { p1: best, p2: null, p3: null, p4: null };
+    }
+    return { p1: best, p2: rest[0] || null, p3: rest[1] || null, p4: rest[2] || null };
   }
 
   // ---- Die Bedienung der Kachel "2 Spieler" ---------------------------------------
@@ -14124,9 +14365,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   function padNativ(pad) {
     padNativLage.an = false;
     const o = window.OmegaPad;
-    const mehrPad = typeof zweiSpieler !== 'undefined' && zweiSpieler
-      && (zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2))
-      && padsSortiert().length > 1;
+    // v2.1.60: Sobald mehr als 1 echtes Gamepad verbunden ist, nativen Einzelgeraete-Direktweg
+    // strikt aus lassen, damit ein 2./3./4. Pad niemals ueber OmegaPad in Spieler 1 hineinmischt.
+    const mehrPad = padsSortiert().length > 1;
     // DIAGNOSE (temporaer, Latenz): ein paar Mal ausgeben, warum der Direktweg nicht greift.
     if (window.MT_DIAG && window.MT_DIAG.padLog < 3) {
       let dw = null, grund;
@@ -14194,7 +14435,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     ].join('\n');
   }
   function pollGamepad() {
-    const spieler = padsFuerSpieler();
+    const imBindEdit = !!(bindSitzung || listeningFor);
+    const spieler = padsFuerSpieler(imBindEdit ? { alleSlots: true } : undefined);
     if (spieler.p1) spieler.p1 = padNativ(spieler.p1);
     padBelegungAbgleichen(spieler);
     // v1.1.45: nach einer Abgleich-Sitzung erst wieder reagieren, wenn an KEINEM Pad noch eine Taste gehalten wird.
@@ -14202,17 +14444,26 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       const alle = [spieler.p1].concat(zusatzPlaetze().map((z) => spieler['p' + z.nr])).filter(Boolean);
       if (alle.every(padAllesLos)) bindSperreBisLos = false;
     }
-    // Spieler 2 zuerst, und ohne Bedingung auf `pad`: sein Eingang muss auch dann auf null
+    // Spieler 2..4 zuerst, und ohne Bedingung auf `pad`: ihr Eingang muss auch dann auf null
     // gehen, wenn Spieler 1 gar kein Pad hat (der Rumpf darunter kehrt dann frueh zurueck).
-    // v2.0.47: Ist kein Spieler-1-Auto vergeben, aber genau ein Zusatzspieler-Auto (z. B. Spieler 2
-    // nach Rollenwechsel) und nur 1 Controller verbunden, faehrt dieser im Cockpit ueber p1 mit.
+    // v2.0.47 / v2.1.60: Ist kein Spieler-1-Auto vergeben, aber genau ein Zusatzspieler-Auto und
+    // genau 1 Controller verbunden (ohne abweichende manuelle Wahl), faehrt dieser im Cockpit ueber p1 mit.
     const aktivZ = zweiSpieler ? zusatzAktiv() : [];
-    const alleinZ = (!playerCar && aktivZ.length === 1 && spieler.p1 && !spieler['p' + aktivZ[0].nr]
+    const padAnzahl = padsSortiert().length;
+    const alleinZ = (!playerCar && aktivZ.length === 1 && padAnzahl === 1 && spieler.p1 && !spieler['p' + aktivZ[0].nr]
+      && !(aktivZ[0].car && aktivZ[0].car.padWahl)
       && !(typeof VF !== 'undefined' && VF && VF.aktiv)
       && !(typeof konsoleMenue === 'function' && konsoleMenue())) ? aktivZ[0] : null;
     for (const z of zusatzPlaetze()) {
-      if (zweiSpieler) pollPadZusatz(spieler['p' + z.nr] || (z === alleinZ ? spieler.p1 : null), z);
-      else {
+      const zPad = spieler['p' + z.nr] || (z === alleinZ ? spieler.p1 : null);
+      if (zweiSpieler) {
+        pollPadZusatz(zPad, z);
+      } else {
+        // v2.1.60: Auch wenn zweiSpieler noch aus ist, Tastenbelegung fuer Spieler 2..4 direkt an deren Pad erfassen!
+        if ((bindSitzung || bindSperreBisLos || (listeningFor && bindEditSpieler === z.nr)) && zPad) {
+          if (bindSitzung || bindSperreBisLos) bindPadSitzung(zPad, z.nr);
+          else if (listeningFor && bindEditSpieler === z.nr) tryCaptureBinding(zPad);
+        }
         z.steer = 0; z.throttle = 0;
         if (typeof gasBremseRueckwaertsPruefen === 'function') gasBremseRueckwaertsPruefen(0, 0, z);
       }
@@ -14267,10 +14518,9 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return;
     }
 
-    // Nur abfangen, wenn hier auch wirklich Spieler 1s Belegung dran ist - waehrend
-    // Spieler 2s Tabelle bearbeitet wird (bindEditSpieler === 2), soll Spieler 1
-    // weiterfahren koennen, statt fuer eine fremde Zuordnung stillzustehen.
-    if (listeningFor && bindEditSpieler < 2) {
+    // Nur abfangen, wenn hier Spieler 1s Belegung dran ist (oder nur 1 Pad gesamt verbunden ist,
+    // um damit ggf. auch Spieler 2..4 vorzubelegen).
+    if (listeningFor && (bindEditSpieler < 2 || padAnzahl === 1)) {
       releaseInput(SRC.PAD); padDiagSetzen('Tastenzuweisung wartet (Optionen > Controller)', pad);
       tryCaptureBinding(pad);
     } else {
@@ -14668,11 +14918,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     }
   }
 
-  // Some browsers/pads report as already-connected on page load without firing the event.
-  if (navigator.getGamepads && Array.from(navigator.getGamepads()).some(p => p)) {
-    padConnected = true;
-    startPadLoop();
-  }
+  // Some browsers/pads (especially USB pads) report as already-connected on page load without firing the event.
+  padUeberwachen();
 
 
 

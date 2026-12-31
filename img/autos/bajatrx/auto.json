@@ -1,0 +1,491 @@
+{
+ "name": "Baja Apex V8 Pickup (2021)",
+ "kennung": "bajatrx",
+ "quelle": "Sketchfab: 2021 Ram 1500 TRX by Ddiaz Design (372fbf37230c46eca1997841bfaf0758)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.831,
+    0.94,
+    2.775,
+    0.13
+   ],
+   [
+    -0.831,
+    0.94,
+    2.775,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.925,
+    1.34,
+    -2.9,
+    0.12
+   ],
+   [
+    -0.925,
+    1.34,
+    -2.9,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.925,
+    1.34,
+    -2.9,
+    0.14
+   ],
+   [
+    -0.925,
+    1.34,
+    -2.9,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.48,
+  "hoch": 1.54
+ },
+ "physik": {
+  "masse": 2880.0,
+  "gefedert": 2580.0,
+  "schwerpunktHoehe": 0.72,
+  "a": 1.65,
+  "b": 2.04,
+  "massenVerteilung": 0.56,
+  "lenkGrad": 41.0,
+  "bremsVorn": 0.58,
+  "cw": 0.56,
+  "cx": 0.56,
+  "stirnflaeche": 3.85,
+  "abtrieb": 0.02,
+  "auftriebVorn": 0.02,
+  "auftriebHinten": 0.04,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leistungKw": 523.0,
+  "antrieb": "awd",
+  "leerlauf": 720.0,
+  "begrenzer": 6500.0,
+  "feder": {
+   "vorn": {
+    "k": 72000,
+    "druck": 6200,
+    "zug": 8800,
+    "weg": 0.22,
+    "stab": 18000
+   },
+   "hinten": {
+    "k": 78000,
+    "druck": 6800,
+    "zug": 9600,
+    "weg": 0.22,
+    "stab": 15000
+   }
+  },
+  "radstand": 3.6647,
+  "vorderachse": 1.9506,
+  "hinterachse": -1.7142,
+  "laenge": 5.8934,
+  "breite": 2.4947,
+  "hoehe": 2.0101,
+  "reifen": {
+   "vorn": {
+    "radius": 0.4492,
+    "breite": 0.3439,
+    "spur": 1.843,
+    "bodenfreiheit": 0.0,
+    "mu": 1.08
+   },
+   "hinten": {
+    "radius": 0.449,
+    "breite": 0.3439,
+    "spur": 1.8629,
+    "bodenfreiheit": 0.0,
+    "mu": 1.08
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Brachialer Baja-Kompressor-V8-Pickup mit Breitbau-Kotflügeln, 35-Zoll-Geländereifen, extralangem Wüsten-Federweg und funktioneller Lufthutze.",
+   "en": "Ferocious widebody supercharged V8 Baja desert pickup riding on 35-inch all-terrain tires, ultra-long-travel suspension and functional hood scoop.",
+   "es": "Pickup Baja V8 sobrealimentado de carrocería ancha con neumáticos todoterreno de 35 pulgadas, suspensión de recorrido extralargo y toma de aire en el capó."
+  },
+  "motor": {
+   "de": "6,2 l V8 Kompressor 4x4 (711 PS / 523 kW)",
+   "en": "6.2 L Supercharged V8 4x4 (711 hp / 523 kW)",
+   "es": "6,2 L V8 Sobrealimentado 4x4 (711 CV / 523 kW)"
+  },
+  "daten": {
+   "hubraum": 6.2,
+   "ps": 711
+  }
+ },
+ "ecken": 57324,
+ "indizes": 173631,
+ "indexAb": 1834368,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_bajatrx_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_bajatrx_paint.webp",
+   "ecke0": 0,
+   "ecken": 31731,
+   "index0": 0,
+   "indizes": 110109
+  },
+  {
+   "name": "Base_Geo_lodA_RAM_1500TRX_2021Base_Material_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_underbody.webp",
+   "ecke0": 31731,
+   "ecken": 365,
+   "index0": 110109,
+   "indizes": 534
+  },
+  {
+   "name": "Ext_bajatrx_Col_RockersFlares",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 32096,
+   "ecken": 3120,
+   "index0": 110643,
+   "indizes": 7614
+  },
+  {
+   "name": "Ext_bajatrx_Col_Hidden",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 35216,
+   "ecken": 326,
+   "index0": 118257,
+   "indizes": 372
+  },
+  {
+   "name": "Ext_bajatrx_Col_Bumpers",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 35542,
+   "ecken": 2059,
+   "index0": 118629,
+   "indizes": 5046
+  },
+  {
+   "name": "Ext_bajatrx_Col_Mirrors",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 37601,
+   "ecken": 1021,
+   "index0": 123675,
+   "indizes": 3003
+  },
+  {
+   "name": "Grille2_Geo_lodA_RAM_1500TRX_2021Grille2A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille2a.webp",
+   "ecke0": 38622,
+   "ecken": 274,
+   "index0": 126678,
+   "indizes": 618
+  },
+  {
+   "name": "Grille3_Geo_lodA_RAM_1500TRX_2021Grille3A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille3a.webp",
+   "ecke0": 38896,
+   "ecken": 130,
+   "index0": 127296,
+   "indizes": 252
+  },
+  {
+   "name": "Grille6_Geo_lodA_RAM_1500TRX_2021Grille6A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille6a.webp",
+   "ecke0": 39026,
+   "ecken": 86,
+   "index0": 127548,
+   "indizes": 291
+  },
+  {
+   "name": "Grille7_Geo_lodA_RAM_1500TRX_2021Grille7A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille7a.webp",
+   "ecke0": 39112,
+   "ecken": 302,
+   "index0": 127839,
+   "indizes": 645
+  },
+  {
+   "name": "Grille8_Geo_lodA_RAM_1500TRX_2021Grille8A_Materi",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille8a.webp",
+   "ecke0": 39414,
+   "ecken": 80,
+   "index0": 128484,
+   "indizes": 168
+  },
+  {
+   "name": "Light_Geo_lodA_RAM_1500TRX_2021Lig_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_trx_lighta.webp",
+   "ecke0": 39494,
+   "ecken": 1218,
+   "index0": 128652,
+   "indizes": 2202
+  },
+  {
+   "name": "Light_Geo_lodA_RAM_1500TRX_2021Lig_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_trx_lighta.webp",
+   "ecke0": 40712,
+   "ecken": 463,
+   "index0": 130854,
+   "indizes": 996
+  },
+  {
+   "name": "ManufacturerPlate_Geo_lodA_RAM_1500TRX_2021Manuf",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_plate.webp",
+   "ecke0": 41175,
+   "ecken": 44,
+   "index0": 131850,
+   "indizes": 192
+  },
+  {
+   "name": "Window_Geo_lodA_ORANGE_GLASS_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 41219,
+   "ecken": 147,
+   "index0": 132042,
+   "indizes": 576
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 41366,
+   "ecken": 782,
+   "index0": 132618,
+   "indizes": 1863
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 42148,
+   "ecken": 66,
+   "index0": 134481,
+   "indizes": 198
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 42214,
+   "ecken": 512,
+   "index0": 134679,
+   "indizes": 1812
+  },
+  {
+   "name": "Window_Geo_lodA_RAM_1500TRX_2021Wi_scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 42726,
+   "ecken": 161,
+   "index0": 136491,
+   "indizes": 606
+  },
+  {
+   "name": "Window_Geo_lodA_RED_GLASS_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 42887,
+   "ecken": 401,
+   "index0": 137097,
+   "indizes": 1680
+  },
+  {
+   "name": "Ext_bajatrx_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_caliper.webp",
+   "ecke0": 43288,
+   "ecken": 369,
+   "index0": 138777,
+   "indizes": 753
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_carbon1m.webp",
+   "ecke0": 43657,
+   "ecken": 130,
+   "index0": 139530,
+   "indizes": 315
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_carbon1.webp",
+   "ecke0": 43787,
+   "ecken": 67,
+   "index0": 139845,
+   "indizes": 189
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_coloured.webp",
+   "ecke0": 43854,
+   "ecken": 65,
+   "index0": 140034,
+   "indizes": 87
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille1a.webp",
+   "ecke0": 43919,
+   "ecken": 225,
+   "index0": 140121,
+   "indizes": 543
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille4a.webp",
+   "ecke0": 44144,
+   "ecken": 100,
+   "index0": 140664,
+   "indizes": 270
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille5a.webp",
+   "ecke0": 44244,
+   "ecken": 173,
+   "index0": 140934,
+   "indizes": 231
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_grille9a.webp",
+   "ecke0": 44417,
+   "ecken": 85,
+   "index0": 141165,
+   "indizes": 159
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_7.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_interiora.webp",
+   "ecke0": 44502,
+   "ecken": 1719,
+   "index0": 141324,
+   "indizes": 3501
+  },
+  {
+   "name": "INT_ExtInterior_bajatrx_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_trx_interiortilling.webp",
+   "ecke0": 46221,
+   "ecken": 334,
+   "index0": 144825,
+   "indizes": 786
+  },
+  {
+   "name": "Wheel_bajatrx_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_trx_wheel1a.webp",
+   "ecke0": 46555,
+   "ecken": 2041,
+   "index0": 145611,
+   "indizes": 4698
+  },
+  {
+   "name": "Wheel_bajatrx_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_trx_wheel1a.webp",
+   "ecke0": 48596,
+   "ecken": 8728,
+   "index0": 150309,
+   "indizes": 23322
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.476,
+  1.625,
+  0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_bajatrx_0",
+  "INT_ExtInterior_bajatrx_1",
+  "INT_ExtInterior_bajatrx_2",
+  "INT_ExtInterior_bajatrx_3",
+  "INT_ExtInterior_bajatrx_4",
+  "INT_ExtInterior_bajatrx_5",
+  "INT_ExtInterior_bajatrx_6",
+  "INT_ExtInterior_bajatrx_7.001",
+  "INT_ExtInterior_bajatrx_8"
+ ],
+ "pbr": {
+  "tex": "tx_bajatrx_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

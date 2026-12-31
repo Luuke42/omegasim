@@ -1,0 +1,411 @@
+{
+ "name": "Piccolo Riviera (1965)",
+ "kennung": "cinque65",
+ "quelle": "Sketchfab: 1965 Fiat 500F by Ddiaz Design (91c9a625d0c24026b266fbe68352e6fa)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.48,
+    0.519,
+    1.388,
+    0.13
+   ],
+   [
+    -0.48,
+    0.519,
+    1.388,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.44,
+    0.502,
+    -1.413,
+    0.12
+   ],
+   [
+    -0.44,
+    0.502,
+    -1.413,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.44,
+    0.502,
+    -1.413,
+    0.14
+   ],
+   [
+    -0.44,
+    0.502,
+    -1.413,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.45,
+  "hoch": 1.02
+ },
+ "physik": {
+  "masse": 560.0,
+  "gefedert": 495.0,
+  "schwerpunktHoehe": 0.46,
+  "a": 1.04,
+  "b": 0.8,
+  "massenVerteilung": 0.58,
+  "lenkGrad": 44.0,
+  "bremsVorn": 0.58,
+  "cw": 0.42,
+  "cx": 0.42,
+  "stirnflaeche": 1.48,
+  "abtrieb": 0.02,
+  "auftriebVorn": 0.01,
+  "auftriebHinten": 0.02,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leistungKw": 52.0,
+  "antrieb": "rwd",
+  "leerlauf": 900.0,
+  "begrenzer": 6600.0,
+  "feder": {
+   "vorn": {
+    "k": 36000,
+    "druck": 3400,
+    "zug": 4800,
+    "weg": 0.12,
+    "stab": 11000
+   },
+   "hinten": {
+    "k": 42000,
+    "druck": 3900,
+    "zug": 5400,
+    "weg": 0.12,
+    "stab": 9000
+   }
+  },
+  "radstand": 1.8415,
+  "vorderachse": 1.0001,
+  "hinterachse": -0.8414,
+  "laenge": 2.9697,
+  "breite": 1.3163,
+  "hoehe": 1.3001,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2513,
+    "breite": 0.1588,
+    "spur": 1.0858,
+    "bodenfreiheit": 0.0,
+    "mu": 1.06
+   },
+   "hinten": {
+    "radius": 0.2513,
+    "breite": 0.1618,
+    "spur": 1.1054,
+    "bodenfreiheit": 0.0,
+    "mu": 1.06
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Federleichter italienischer Riviera-Klassiker mit Faltdach, Heckmotor und spritzig getuntem Zweizylinder — wendig wie ein Kart in jeder Küstenserpentine.",
+   "en": "Featherweight Italian Riviera classic with canvas rollback roof, rear-mounted spirited twin and go-kart agility through every coastal hairpin.",
+   "es": "Clásico ligero de la Riviera italiana con techo de lona, motor trasero bicilíndrico vitaminado y agilidad de kart en cada curva costera."
+  },
+  "motor": {
+   "de": "0,65 l R2 Sport-Heckmotor (71 PS / 52 kW)",
+   "en": "0.65 L Tuned Rear Twin (71 hp / 52 kW)",
+   "es": "0,65 L Bicilíndrico Trasero Sport (71 CV / 52 kW)"
+  },
+  "daten": {
+   "hubraum": 0.65,
+   "ps": 71
+  }
+ },
+ "ecken": 55177,
+ "indizes": 198960,
+ "indexAb": 1765664,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_cinque65_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_paint.webp",
+   "ecke0": 0,
+   "ecken": 34290,
+   "index0": 0,
+   "indizes": 134817
+  },
+  {
+   "name": "fiat:SM_Body_101_SM_Body_101_MI_Exhaust_015_fiat",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_mirror.webp",
+   "ecke0": 34290,
+   "ecken": 34,
+   "index0": 134817,
+   "indizes": 90
+  },
+  {
+   "name": "fiat:SM_SideMirror_L_101_SM_SideMirror_L_101_MI_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_mirror.webp",
+   "ecke0": 34324,
+   "ecken": 63,
+   "index0": 134907,
+   "indizes": 177
+  },
+  {
+   "name": "Ext_cinque65_PlateCC65",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_plate.webp",
+   "ecke0": 34387,
+   "ecken": 20,
+   "index0": 135084,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_anbau_fiatMI_ChangeB_Decals_Roof_Clo",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_changeb_decals_roof_cloth1.webp",
+   "ecke0": 34407,
+   "ecken": 1120,
+   "index0": 135114,
+   "indizes": 3984
+  },
+  {
+   "name": "Ext_anbau_fiatMI_Change_Brake1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_change_brake1.webp",
+   "ecke0": 35527,
+   "ecken": 798,
+   "index0": 139098,
+   "indizes": 1449
+  },
+  {
+   "name": "Ext_anbau_fiatMI_Exhaust1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_exhaust1.webp",
+   "ecke0": 36325,
+   "ecken": 5929,
+   "index0": 140547,
+   "indizes": 15633
+  },
+  {
+   "name": "Ext_anbau_fiatMI_Grid_A1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_grid_a1.webp",
+   "ecke0": 42254,
+   "ecken": 92,
+   "index0": 156180,
+   "indizes": 384
+  },
+  {
+   "name": "Ext_anbau_fiatorange_glass",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 42346,
+   "ecken": 341,
+   "index0": 156564,
+   "indizes": 1872
+  },
+  {
+   "name": "Ext_glas_fiatMI_Glass1",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 42687,
+   "ecken": 661,
+   "index0": 158436,
+   "indizes": 2148
+  },
+  {
+   "name": "Ext_ruecklicht_fiatMI_Light1",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_light1.webp",
+   "ecke0": 43348,
+   "ecken": 205,
+   "index0": 160584,
+   "indizes": 537
+  },
+  {
+   "name": "Ext_ruecklicht_fiatorange_glass",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 43553,
+   "ecken": 350,
+   "index0": 161121,
+   "indizes": 1410
+  },
+  {
+   "name": "Ext_ruecklicht_fiatred_glass",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 43903,
+   "ecken": 295,
+   "index0": 162531,
+   "indizes": 1248
+  },
+  {
+   "name": "Ext_scheinwerfer_fiatMI_Light1",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_light1.webp",
+   "ecke0": 44198,
+   "ecken": 1221,
+   "index0": 163779,
+   "indizes": 3501
+  },
+  {
+   "name": "Ext_scheinwerferglas_fiatMI_Glass_Light1",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 45419,
+   "ecken": 1014,
+   "index0": 167280,
+   "indizes": 2982
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cinque65_paint.webp",
+   "ecke0": 46433,
+   "ecken": 630,
+   "index0": 170262,
+   "indizes": 1800
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin1.webp",
+   "ecke0": 47063,
+   "ecken": 2863,
+   "index0": 172062,
+   "indizes": 6921
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin_carpet_a1.webp",
+   "ecke0": 49926,
+   "ecken": 245,
+   "index0": 178983,
+   "indizes": 921
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin_leather_a1.webp",
+   "ecke0": 50171,
+   "ecken": 659,
+   "index0": 179904,
+   "indizes": 2022
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_cabin_leather_b1.webp",
+   "ecke0": 50830,
+   "ecken": 363,
+   "index0": 181926,
+   "indizes": 1362
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fiatmi_dashboard1.webp",
+   "ecke0": 51193,
+   "ecken": 52,
+   "index0": 183288,
+   "indizes": 144
+  },
+  {
+   "name": "INT_ExtInterior_cinque65_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_leather.webp",
+   "ecke0": 51245,
+   "ecken": 724,
+   "index0": 183432,
+   "indizes": 1758
+  },
+  {
+   "name": "Wheel_cinque65_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fiatmi_classic_tyre1.webp",
+   "ecke0": 51969,
+   "ecken": 1230,
+   "index0": 185190,
+   "indizes": 6030
+  },
+  {
+   "name": "Wheel_cinque65_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fiatmi_rim1.webp",
+   "ecke0": 53199,
+   "ecken": 1978,
+   "index0": 191220,
+   "indizes": 7740
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.276,
+  1.048,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_cinque65_0",
+  "INT_ExtInterior_cinque65_1",
+  "INT_ExtInterior_cinque65_2",
+  "INT_ExtInterior_cinque65_3",
+  "INT_ExtInterior_cinque65_4",
+  "INT_ExtInterior_cinque65_5",
+  "INT_ExtInterior_cinque65_6",
+  "fiat:SM_Body_101_SM_Body_101_MI_Exhaust_015_fiat",
+  "fiat:SM_SideMirror_L_101_SM_SideMirror_L_101_MI_"
+ ],
+ "pbr": {
+  "tex": "tx_cinque65_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

@@ -1,0 +1,131 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.357,
+  0.915,
+  -0.09
+ ],
+ "sitz": [
+  0.357,
+  0.915,
+  -0.09
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "FT:M_GlassOpaque_Mirror_Max_mirror_0",
+  "INT_ExtInterior_testa84_0"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 15000,
+ "indizes": 36915,
+ "teile": [
+  {
+   "name": "INT_Native_testa84_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 13620,
+   "index0": 0,
+   "indizes": 32652,
+   "rough": 0.72,
+   "tex": "img/autos/testa84/tx_ftphong12sg1.webp"
+  },
+  {
+   "name": "INT_Wheel_testa84_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 13620,
+   "ecken": 1330,
+   "index0": 32652,
+   "indizes": 4119,
+   "rough": 0.46,
+   "tex": "img/autos/testa84/tx_ftphong12sg1.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 14950,
+   "ecken": 25,
+   "index0": 36771,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 14975,
+   "ecken": 25,
+   "index0": 36843,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3572,
+   0.6901,
+   0.3724
+  ],
+  "tilt_deg": 28.24,
+  "faktor": 2.9
+ },
+ "lenkradMitte": [
+  0.3572,
+  0.6901,
+  0.3724
+ ],
+ "lenkradAchse": [
+  0.0,
+  0.4731,
+  -0.881
+ ],
+ "lenkradRadius": 0.1897,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.955,
+    0.951,
+    0.31
+   ],
+   "yaw": 18.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.04,
+    -2.22
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 210000,
+ "quant": {
+  "pos": [
+   0.0,
+   0.6373385116457939,
+   0.03208953142166138,
+   2.878213833201105e-05,
+   1.500629857930585e-05,
+   3.0208855278924834e-05
+  ],
+  "uv": [
+   0.7832029461860657,
+   0.5001095235347748,
+   7.15277547653235e-05,
+   1.5158284102302012e-05
+  ]
+ }
+}

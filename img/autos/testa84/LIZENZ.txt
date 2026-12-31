@@ -1,0 +1,7 @@
+Bellini Rossa V12 (1984) (testa84)
+Original-Modell: 1984 Ferrari Testarossa (f110)
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/1984-ferrari-testarossa-f110-16b3c7c010b742acb3f18d0e1be64ac7
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_cc_wave2a.py.

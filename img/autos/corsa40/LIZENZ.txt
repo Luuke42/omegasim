@@ -1,0 +1,7 @@
+Bellini Quaranta V8 (1987) (corsa40)
+Original-Modell: 1987 Ferrari F40
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/1987-ferrari-f40-80b0cdeb364b4223a006f3be12f16dc4
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_costa_corsa_cars.py.

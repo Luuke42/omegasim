@@ -1,0 +1,7 @@
+Caledonia 90 Expedition (1997) (highland90)
+Original-Modell: 1997 Land Rover Defender 90
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/1997-land-rover-defender-90-8896fdfcb98542d290c04f198766e61c
+Lizenz: CC Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_costa_corsa_cars.py.

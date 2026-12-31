@@ -1,0 +1,279 @@
+{
+ "ecken": 31956,
+ "indizes": 79860,
+ "indexAb": 447384,
+ "teile": [
+  {
+   "name": "Body_carreragt_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_carreragt_paint.webp",
+   "ecke0": 0,
+   "ecken": 13051,
+   "index0": 0,
+   "indizes": 34095
+  },
+  {
+   "name": "Ext_carreragt_ExhaustTips",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_exhaust.webp",
+   "ecke0": 13051,
+   "ecken": 925,
+   "index0": 34095,
+   "indizes": 1569
+  },
+  {
+   "name": "Ext_anbau_C1_Base",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_base.webp",
+   "ecke0": 13976,
+   "ecken": 388,
+   "index0": 35664,
+   "indizes": 993
+  },
+  {
+   "name": "Ext_anbau_C1_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_carbon.webp",
+   "ecke0": 14364,
+   "ecken": 692,
+   "index0": 36657,
+   "indizes": 1866
+  },
+  {
+   "name": "Ext_anbau_C1_Color_Plastico_Negro",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_trim_black.webp",
+   "ecke0": 15056,
+   "ecken": 780,
+   "index0": 38523,
+   "indizes": 1683
+  },
+  {
+   "name": "Ext_anbau_C1_Engine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_engine.webp",
+   "ecke0": 15836,
+   "ecken": 1254,
+   "index0": 40206,
+   "indizes": 3114
+  },
+  {
+   "name": "Ext_anbau_C1_Grilla1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla1.webp",
+   "ecke0": 17090,
+   "ecken": 57,
+   "index0": 43320,
+   "indizes": 162
+  },
+  {
+   "name": "Ext_anbau_C1_Grilla_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla_f.webp",
+   "ecke0": 17147,
+   "ecken": 197,
+   "index0": 43482,
+   "indizes": 801
+  },
+  {
+   "name": "Ext_anbau_C1_Vidrios_Tr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_vidrios_tr.webp",
+   "ecke0": 17344,
+   "ecken": 39,
+   "index0": 44283,
+   "indizes": 66
+  },
+  {
+   "name": "Ext_anbau_Default_Material",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_default_material.webp",
+   "ecke0": 17383,
+   "ecken": 75,
+   "index0": 44349,
+   "indizes": 198
+  },
+  {
+   "name": "Ext_anbau_Porsche_CarreraGTLPClassic_200",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_porsche_carreragtlpclassic_2003_calliper.webp",
+   "ecke0": 17458,
+   "ecken": 790,
+   "index0": 44547,
+   "indizes": 918
+  },
+  {
+   "name": "Ext_glas_C1_Vidrios_Tr",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 18248,
+   "ecken": 418,
+   "index0": 45465,
+   "indizes": 1236
+  },
+  {
+   "name": "Ext_ruecklicht_C1_Light",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_c1_light.webp",
+   "ecke0": 18666,
+   "ecken": 923,
+   "index0": 46701,
+   "indizes": 1692
+  },
+  {
+   "name": "Ext_ruecklicht_C1_Vidiro_Rojo",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 19589,
+   "ecken": 634,
+   "index0": 48393,
+   "indizes": 2403
+  },
+  {
+   "name": "Ext_ruecklicht_C1_Vidrios_Tr",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_c1_vidrios_tr.webp",
+   "ecke0": 20223,
+   "ecken": 602,
+   "index0": 50796,
+   "indizes": 1821
+  },
+  {
+   "name": "Ext_scheinwerfer_C1_Light",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_c1_light.webp",
+   "ecke0": 20825,
+   "ecken": 2598,
+   "index0": 52617,
+   "indizes": 5010
+  },
+  {
+   "name": "Ext_scheinwerferglas_C1_Vidrios_Tr",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 23423,
+   "ecken": 558,
+   "index0": 57627,
+   "indizes": 2172
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_seatbelt.webp",
+   "ecke0": 23981,
+   "ecken": 297,
+   "index0": 59799,
+   "indizes": 762
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_carbon.webp",
+   "ecke0": 24278,
+   "ecken": 389,
+   "index0": 60561,
+   "indizes": 984
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_gilla_int.webp",
+   "ecke0": 24667,
+   "ecken": 80,
+   "index0": 61545,
+   "indizes": 270
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla_2.webp",
+   "ecke0": 24747,
+   "ecken": 46,
+   "index0": 61815,
+   "indizes": 126
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla_n.webp",
+   "ecke0": 24793,
+   "ecken": 79,
+   "index0": 61941,
+   "indizes": 213
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_interior.webp",
+   "ecke0": 24872,
+   "ecken": 2531,
+   "index0": 62154,
+   "indizes": 4605
+  },
+  {
+   "name": "Wheel_carreragt_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_porsche_carreragtlpclassic_2003_wheel1a_.webp",
+   "ecke0": 27403,
+   "ecken": 4553,
+   "index0": 66759,
+   "indizes": 13101
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -5.960464477539063e-08,
+   0.3445765972137451,
+   -0.0006661415100097656,
+   3.051259212288417e-05,
+   2.5727468956217876e-05,
+   7.038231855287621e-05
+  ],
+  "uv": [
+   0.5,
+   0.8191375732421875,
+   0.001125276319733304,
+   0.0010692590498184269
+  ]
+ },
+ "vr_eye": [
+  0.31,
+  0.922,
+  -0.075
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_carreragt_0",
+  "INT_ExtInterior_carreragt_1",
+  "INT_ExtInterior_carreragt_2",
+  "INT_ExtInterior_carreragt_3",
+  "INT_ExtInterior_carreragt_4",
+  "INT_ExtInterior_carreragt_5"
+ ]
+}

@@ -1,0 +1,408 @@
+{
+ "name": "Schwaben V10 Spyder (2004)",
+ "kennung": "carreragt",
+ "quelle": "Sketchfab: 2004 Porsche Carrera GT by Ddiaz Design (a43be10ac0174dc0a35984c2d41d4058)",
+ "lizenz": "CC BY-NC-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.798,
+    0.604,
+    2.056,
+    0.13
+   ],
+   [
+    -0.798,
+    0.604,
+    2.056,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.717,
+    0.647,
+    -2.224,
+    0.12
+   ],
+   [
+    -0.717,
+    0.647,
+    -2.224,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.717,
+    0.647,
+    -2.224,
+    0.14
+   ],
+   [
+    -0.717,
+    0.647,
+    -2.224,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.8,
+  "hoch": 0.96
+ },
+ "physik": {
+  "masse": 1380.0,
+  "gefedert": 1270.0,
+  "schwerpunktHoehe": 0.31,
+  "a": 1.52,
+  "b": 1.21,
+  "massenVerteilung": 0.7,
+  "lenkGrad": 39.0,
+  "bremsVorn": 0.56,
+  "cw": 0.39,
+  "cx": 0.39,
+  "stirnflaeche": 1.9,
+  "abtrieb": 0.32,
+  "auftriebVorn": 0.15,
+  "auftriebHinten": 0.28,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.22,
+  "leistungKw": 450.0,
+  "antrieb": "rwd",
+  "leerlauf": 950.0,
+  "begrenzer": 8400.0,
+  "feder": {
+   "vorn": {
+    "k": 175000,
+    "druck": 12600,
+    "zug": 19200,
+    "weg": 0.075,
+    "stab": 64000
+   },
+   "hinten": {
+    "k": 195000,
+    "druck": 13800,
+    "zug": 20800,
+    "weg": 0.075,
+    "stab": 54000
+   }
+  },
+  "radstand": 2.7077,
+  "vorderachse": 1.2901,
+  "hinterachse": -1.4176,
+  "laenge": 4.613,
+  "breite": 2.0013,
+  "hoehe": 1.1592,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3327,
+    "breite": 0.2882,
+    "spur": 1.5907,
+    "bodenfreiheit": 0.0,
+    "mu": 1.22
+   },
+   "hinten": {
+    "radius": 0.3541,
+    "breite": 0.3587,
+    "spur": 1.5393,
+    "bodenfreiheit": 0.0,
+    "mu": 1.22
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Offener Carbon-Monocoque-Supersportwagen mit hochdrehendem Rennsport-V10-Sauger, Keramik-Bremsanlage, Buchenholz-Schaltknauf und warmem Terrakotta-Leder.",
+   "en": "Open-top carbon-monocoque analogue supercar powered by an 8,400-rpm motorsport V10, ceramic brakes, beechwood gear knob and warm terracotta leather.",
+   "es": "Superdeportivo descapotable con monocasco de carbono, V10 atmosférico de competición a 8.400 rpm, frenos cerámicos y cuero terracota."
+  },
+  "motor": {
+   "de": "5,7 l V10 Sauger (612 PS / 450 kW)",
+   "en": "5.7 L Naturally Aspirated V10 (612 hp / 450 kW)",
+   "es": "5,7 L V10 Atmosférico (612 CV / 450 kW)"
+  },
+  "daten": {
+   "hubraum": 5.7,
+   "ps": 612
+  }
+ },
+ "ecken": 56067,
+ "indizes": 166548,
+ "indexAb": 1794144,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_carreragt_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_carreragt_paint.webp",
+   "ecke0": 0,
+   "ecken": 26834,
+   "index0": 0,
+   "indizes": 93606
+  },
+  {
+   "name": "Ext_carreragt_ExhaustTips",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_exhaust.webp",
+   "ecke0": 26834,
+   "ecken": 1825,
+   "index0": 93606,
+   "indizes": 4308
+  },
+  {
+   "name": "Ext_anbau_C1_Base",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_base.webp",
+   "ecke0": 28659,
+   "ecken": 388,
+   "index0": 97914,
+   "indizes": 993
+  },
+  {
+   "name": "Ext_anbau_C1_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_carbon.webp",
+   "ecke0": 29047,
+   "ecken": 1591,
+   "index0": 98907,
+   "indizes": 5133
+  },
+  {
+   "name": "Ext_anbau_C1_Color_Plastico_Negro",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_trim_black.webp",
+   "ecke0": 30638,
+   "ecken": 1901,
+   "index0": 104040,
+   "indizes": 4623
+  },
+  {
+   "name": "Ext_anbau_C1_Engine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_engine.webp",
+   "ecke0": 32539,
+   "ecken": 3812,
+   "index0": 108663,
+   "indizes": 8556
+  },
+  {
+   "name": "Ext_anbau_C1_Grilla1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla1.webp",
+   "ecke0": 36351,
+   "ecken": 57,
+   "index0": 117219,
+   "indizes": 162
+  },
+  {
+   "name": "Ext_anbau_C1_Grilla_F",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla_f.webp",
+   "ecke0": 36408,
+   "ecken": 481,
+   "index0": 117381,
+   "indizes": 2214
+  },
+  {
+   "name": "Ext_anbau_C1_Vidrios_Tr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_vidrios_tr.webp",
+   "ecke0": 36889,
+   "ecken": 39,
+   "index0": 119595,
+   "indizes": 66
+  },
+  {
+   "name": "Ext_anbau_Default_Material",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_default_material.webp",
+   "ecke0": 36928,
+   "ecken": 75,
+   "index0": 119661,
+   "indizes": 198
+  },
+  {
+   "name": "Ext_anbau_Porsche_CarreraGTLPClassic_200",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_porsche_carreragtlpclassic_2003_calliper.webp",
+   "ecke0": 37003,
+   "ecken": 1716,
+   "index0": 119859,
+   "indizes": 2520
+  },
+  {
+   "name": "Ext_glas_C1_Vidrios_Tr",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 38719,
+   "ecken": 418,
+   "index0": 122379,
+   "indizes": 1236
+  },
+  {
+   "name": "Ext_ruecklicht_C1_Light",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_c1_light.webp",
+   "ecke0": 39137,
+   "ecken": 923,
+   "index0": 123615,
+   "indizes": 1692
+  },
+  {
+   "name": "Ext_ruecklicht_C1_Vidiro_Rojo",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 40060,
+   "ecken": 634,
+   "index0": 125307,
+   "indizes": 2403
+  },
+  {
+   "name": "Ext_ruecklicht_C1_Vidrios_Tr",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_c1_vidrios_tr.webp",
+   "ecke0": 40694,
+   "ecken": 602,
+   "index0": 127710,
+   "indizes": 1821
+  },
+  {
+   "name": "Ext_scheinwerfer_C1_Light",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_c1_light.webp",
+   "ecke0": 41296,
+   "ecken": 2598,
+   "index0": 129531,
+   "indizes": 5010
+  },
+  {
+   "name": "Ext_scheinwerferglas_C1_Vidrios_Tr",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 43894,
+   "ecken": 558,
+   "index0": 134541,
+   "indizes": 2172
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_cgt_seatbelt.webp",
+   "ecke0": 44452,
+   "ecken": 297,
+   "index0": 136713,
+   "indizes": 762
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_carbon.webp",
+   "ecke0": 44749,
+   "ecken": 902,
+   "index0": 137475,
+   "indizes": 2709
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_gilla_int.webp",
+   "ecke0": 45651,
+   "ecken": 80,
+   "index0": 140184,
+   "indizes": 270
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla_2.webp",
+   "ecke0": 45731,
+   "ecken": 46,
+   "index0": 140454,
+   "indizes": 126
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_grilla_n.webp",
+   "ecke0": 45777,
+   "ecken": 79,
+   "index0": 140580,
+   "indizes": 213
+  },
+  {
+   "name": "INT_ExtInterior_carreragt_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_c1_interior.webp",
+   "ecke0": 45856,
+   "ecken": 5658,
+   "index0": 140793,
+   "indizes": 12654
+  },
+  {
+   "name": "Wheel_carreragt_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_porsche_carreragtlpclassic_2003_wheel1a_.webp",
+   "ecke0": 51514,
+   "ecken": 4553,
+   "index0": 153447,
+   "indizes": 13101
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.31,
+  0.922,
+  -0.075
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_carreragt_0",
+  "INT_ExtInterior_carreragt_1",
+  "INT_ExtInterior_carreragt_2",
+  "INT_ExtInterior_carreragt_3",
+  "INT_ExtInterior_carreragt_4",
+  "INT_ExtInterior_carreragt_5"
+ ],
+ "pbr": {
+  "tex": "tx_carreragt_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

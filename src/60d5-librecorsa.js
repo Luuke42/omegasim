@@ -968,16 +968,29 @@
         hart = Math.max(hart, Math.min(1, u / 0.9));
       }
       if (neu) {
-        // Belag unter dem Rad: 9 Fahrbahn, 0 Rasen, 1 Kies, 2 Asphalt, 3 Beton (60d3); ohne Raster zaehlt der Abstand zur Kante
-        let b = 9;
-        if (u > kb + 0.12) b = VF.gel ? vfGelBelag(VF.x + (fx * xk + rx * yk) * je, VF.y + (fy * xk + ry * yk) * je) : 0;
-        z.belag[k] = b;
-        if (b === 0) { z.mu[k] = E.abAn ? K.muRasenAn : K.muRasen; z.zieh[k] = E.abAn ? K.ziehRasen : 0; }
-        else if (b === 1) { z.mu[k] = E.abAn ? K.muKiesAn : K.muKies; z.zieh[k] = E.abAn || E.kiesImmer ? K.ziehKies : 0; }
-        else { z.mu[k] = u > 0 && kb > 0 && u < kb ? K.mu : 1; z.zieh[k] = 0; }
+        if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwBoden === 'function') {
+          // v2.2.0 Costa Corsa Open World: exakter 12-Belag-Grip & Rollwiderstand je Rad (Asphalt, Bergasphalt, Kopfstein, Schotter, Lehm, Sand, Beton!)
+          const wx = VF.x + (fx * xk + rx * yk) * je, wy = VF.y + (fy * xk + ry * yk) * je;
+          const ob = vfOwBoden(wx, wy);
+          const mId = ob ? (ob.mat | 0) : 10;
+          z.belag[k] = mId >= 9 ? 9 : (mId === 8 ? 8 : (mId === 4 || mId === 7 ? 1 : 0));
+          z.owRough = z.owRough || [0, 0, 0, 0];
+          z.owRough[k] = ob ? (ob.rough || 0) : 0;
+          z.mu[k] = ob ? Math.max(0.45, Math.min(1.04, ob.grip || 1.0)) : 1.0;
+          z.zieh[k] = ob ? Math.max(0, ob.drag || 0) : 0;
+        } else {
+          // Belag unter dem Rad: 9 Fahrbahn, 0 Rasen, 1 Kies, 2 Asphalt, 3 Beton (60d3); ohne Raster zaehlt der Abstand zur Kante
+          let b = 9;
+          if (u > kb + 0.12) b = VF.gel ? vfGelBelag(VF.x + (fx * xk + rx * yk) * je, VF.y + (fy * xk + ry * yk) * je) : 0;
+          z.belag[k] = b;
+          if (b === 0) { z.mu[k] = E.abAn ? K.muRasenAn : K.muRasen; z.zieh[k] = E.abAn ? K.ziehRasen : 0; }
+          else if (b === 1) { z.mu[k] = E.abAn ? K.muKiesAn : K.muKies; z.zieh[k] = E.abAn || E.kiesImmer ? K.ziehKies : 0; }
+          else { z.mu[k] = u > 0 && kb > 0 && u < kb ? K.mu : 1; z.zieh[k] = 0; }
+        }
       }
       const b = z.belag[k];
-      if (b === 0) zn += 0.017 * vfLpRausch(X / 2.3, Y / 2.3) + 0.007 * vfLpRausch(X / 0.8 + 11, Y / 0.8);
+      if (b === 8) zn += 0.008 * Math.sin(X * 19.0) * Math.cos(Y * 19.0) + 0.004 * vfLpRausch(X / 0.35, Y / 0.35);
+      else if (b === 0) zn += 0.017 * vfLpRausch(X / 2.3, Y / 2.3) + 0.007 * vfLpRausch(X / 0.8 + 11, Y / 0.8);
       else if (b === 1) zn += 0.013 * vfLpRausch(X / 1.7, Y / 1.7) + 0.006 * vfLpRausch(X / 0.6 + 11, Y / 0.6) - 0.02;
       zn += kh; z.kerbH[k] = kh;
       if (z.ortNeu) { z.zsV[k] = 0; z.hub[k] = zn; z.hubV[k] = 0; } else z.zsV[k] = Math.max(-3.5, Math.min(3.5, (zn - z.zs[k]) / dt));

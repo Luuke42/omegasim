@@ -1,0 +1,288 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.476,
+  1.625,
+  0.34
+ ],
+ "sitz": [
+  0.476,
+  1.625,
+  0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_bajatrx_0",
+  "INT_ExtInterior_bajatrx_1",
+  "INT_ExtInterior_bajatrx_2",
+  "INT_ExtInterior_bajatrx_3",
+  "INT_ExtInterior_bajatrx_4",
+  "INT_ExtInterior_bajatrx_5",
+  "INT_ExtInterior_bajatrx_6",
+  "INT_ExtInterior_bajatrx_7.001",
+  "INT_ExtInterior_bajatrx_8"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 42110,
+ "indizes": 152142,
+ "teile": [
+  {
+   "name": "INT_Native_bajatrx_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 222,
+   "index0": 0,
+   "indizes": 1020,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_carbon1.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 222,
+   "ecken": 626,
+   "index0": 1020,
+   "indizes": 2634,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_carbon1m.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 848,
+   "ecken": 436,
+   "index0": 3654,
+   "indizes": 882,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_coloured.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1284,
+   "ecken": 2690,
+   "index0": 4536,
+   "indizes": 5436,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_grille1a.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 3974,
+   "ecken": 100,
+   "index0": 9972,
+   "indizes": 270,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_grille4a.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_5",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 4074,
+   "ecken": 967,
+   "index0": 10242,
+   "indizes": 2220,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_grille5a.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_6",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 5041,
+   "ecken": 454,
+   "index0": 12462,
+   "indizes": 1614,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_grille9a.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_7",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 5495,
+   "ecken": 32482,
+   "index0": 14076,
+   "indizes": 120051,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_interiora.webp"
+  },
+  {
+   "name": "INT_Native_bajatrx_8",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 37977,
+   "ecken": 1077,
+   "index0": 134127,
+   "indizes": 4356,
+   "rough": 0.72,
+   "tex": "img/autos/bajatrx/tx_trx_interiortilling.webp"
+  },
+  {
+   "name": "INT_Wheel_bajatrx_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 39054,
+   "ecken": 202,
+   "index0": 138483,
+   "indizes": 894,
+   "rough": 0.46,
+   "tex": "img/autos/bajatrx/tx_trx_carbon1.webp"
+  },
+  {
+   "name": "INT_Wheel_bajatrx_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 39256,
+   "ecken": 110,
+   "index0": 139377,
+   "indizes": 528,
+   "rough": 0.46,
+   "tex": "img/autos/bajatrx/tx_trx_carbon1m.webp"
+  },
+  {
+   "name": "INT_Wheel_bajatrx_2",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 39366,
+   "ecken": 36,
+   "index0": 139905,
+   "indizes": 96,
+   "rough": 0.46,
+   "tex": "img/autos/bajatrx/tx_trx_grille5a.webp"
+  },
+  {
+   "name": "INT_Wheel_bajatrx_3",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 39402,
+   "ecken": 1939,
+   "index0": 140001,
+   "indizes": 8409,
+   "rough": 0.46,
+   "tex": "img/autos/bajatrx/tx_trx_interiora.webp"
+  },
+  {
+   "name": "INT_Wheel_bajatrx_4",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 41341,
+   "ecken": 694,
+   "index0": 148410,
+   "indizes": 3516,
+   "rough": 0.46,
+   "tex": "img/autos/bajatrx/tx_trx_interiortilling.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 42035,
+   "ecken": 25,
+   "index0": 151926,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 42060,
+   "ecken": 25,
+   "index0": 151998,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 42085,
+   "ecken": 25,
+   "index0": 152070,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.4761,
+   1.3923,
+   0.8837
+  ],
+  "tilt_deg": 22.32,
+  "faktor": 3.2
+ },
+ "lenkradMitte": [
+  0.4761,
+  1.3923,
+  0.8837
+ ],
+ "lenkradAchse": [
+  -0.0,
+  0.3797,
+  -0.9251
+ ],
+ "lenkradRadius": 0.2023,
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.26,
+    1.526,
+    0.95
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -1.26,
+    1.526,
+    0.95
+   ],
+   "yaw": -16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.8,
+    -2.92
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 589540,
+ "quant": {
+  "pos": [
+   0.0,
+   1.3091616332530975,
+   0.4002469480037689,
+   3.612852767421382e-05,
+   2.01746933729527e-05,
+   3.73877405985691e-05
+  ],
+  "uv": [
+   58.5,
+   0.9375,
+   0.004093295083468123,
+   0.0023403881954405345
+  ]
+ }
+}

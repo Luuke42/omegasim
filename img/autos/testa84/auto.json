@@ -1,0 +1,444 @@
+{
+ "name": "Bellini Rossa V12 (1984)",
+ "kennung": "testa84",
+ "quelle": "Sketchfab: 1984 Ferrari Testarossa (f110) by Ddiaz Design (16b3c7c010b742acb3f18d0e1be64ac7)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.786,
+    0.422,
+    2.189,
+    0.13
+   ],
+   [
+    -0.786,
+    0.422,
+    2.189,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.77,
+    0.595,
+    -2.206,
+    0.12
+   ],
+   [
+    -0.77,
+    0.595,
+    -2.206,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.77,
+    0.595,
+    -2.206,
+    0.14
+   ],
+   [
+    -0.77,
+    0.595,
+    -2.206,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.78,
+  "hoch": 0.94
+ },
+ "physik": {
+  "masse": 1506.0,
+  "gefedert": 1390.0,
+  "schwerpunktHoehe": 0.34,
+  "a": 1.48,
+  "b": 1.07,
+  "massenVerteilung": 0.68,
+  "lenkGrad": 38.0,
+  "bremsVorn": 0.56,
+  "cw": 0.36,
+  "cx": 0.36,
+  "stirnflaeche": 1.92,
+  "abtrieb": 0.16,
+  "auftriebVorn": 0.08,
+  "auftriebHinten": 0.14,
+  "fluegelVorn": 0.04,
+  "fluegelHinten": 0.1,
+  "leistungKw": 287.0,
+  "antrieb": "rwd",
+  "leerlauf": 950.0,
+  "begrenzer": 7000.0,
+  "feder": {
+   "vorn": {
+    "k": 132000,
+    "druck": 9800,
+    "zug": 15000,
+    "weg": 0.085,
+    "stab": 48000
+   },
+   "hinten": {
+    "k": 154000,
+    "druck": 11200,
+    "zug": 17000,
+    "weg": 0.085,
+    "stab": 42000
+   }
+  },
+  "radstand": 2.587,
+  "vorderachse": 1.1576,
+  "hinterachse": -1.4294,
+  "laenge": 4.485,
+  "breite": 1.9809,
+  "hoehe": 1.1425,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3255,
+    "breite": 0.264,
+    "spur": 1.5181,
+    "bodenfreiheit": 0.0,
+    "mu": 1.15
+   },
+   "hinten": {
+    "radius": 0.3357,
+    "breite": 0.3245,
+    "spur": 1.6183,
+    "bodenfreiheit": 0.0,
+    "mu": 1.15
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Breitschultrige italienische 80er-Keilform-Legende mit markanten seitlichen Luftlamellen, hochgesetztem Einzelsitz-Spiegel und freisaugendem 180°-Zwölfzylinder.",
+   "en": "Wide-shouldered 1980s Italian wedge icon with signature side strakes, high-mounted Monospecchio driver mirror and a screaming 180-degree flat-12.",
+   "es": "Leyenda italiana en cuña de los años 80 con branquias laterales, espejo elevado único y un atmosférico doce cilindros a 180 grados."
+  },
+  "motor": {
+   "de": "4,9 l 180°-V12 Sauger (390 PS / 287 kW)",
+   "en": "4.9 L 180-deg Flat-12 (390 hp / 287 kW)",
+   "es": "4,9 L 12 Cilindros 180° (390 CV / 287 kW)"
+  },
+  "daten": {
+   "hubraum": 4.9,
+   "ps": 390
+  }
+ },
+ "ecken": 55832,
+ "indizes": 155673,
+ "indexAb": 1786624,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_testa84_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_testa84_paint.webp",
+   "ecke0": 0,
+   "ecken": 20253,
+   "index0": 0,
+   "indizes": 70896
+  },
+  {
+   "name": "FT:M_CarPaint_Trim_PlasticSmoothBlack_Max1_car_p",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_trim_black.webp",
+   "ecke0": 20253,
+   "ecken": 6705,
+   "index0": 70896,
+   "indizes": 15153
+  },
+  {
+   "name": "FT:M_Chassis_Max_chassis_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_chassis.webp",
+   "ecke0": 26958,
+   "ecken": 2101,
+   "index0": 86049,
+   "indizes": 3528
+  },
+  {
+   "name": "FT:M_Chassis_MaxM_CarPaintNormal_Max_chassis_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_chassis.webp",
+   "ecke0": 29059,
+   "ecken": 82,
+   "index0": 89577,
+   "indizes": 126
+  },
+  {
+   "name": "FT:M_Engine_Max_FT:phong9SG1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong9sg1.webp",
+   "ecke0": 29141,
+   "ecken": 2898,
+   "index0": 89703,
+   "indizes": 4761
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ftphong15sg1.webp",
+   "ecke0": 32039,
+   "ecken": 186,
+   "index0": 94464,
+   "indizes": 666
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 32225,
+   "ecken": 94,
+   "index0": 95130,
+   "indizes": 306
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_ruecklicht.00",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 32319,
+   "ecken": 387,
+   "index0": 95436,
+   "indizes": 1395
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong_anbau.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 32706,
+   "ecken": 61,
+   "index0": 96831,
+   "indizes": 288
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_FT:phong17SG1_0",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 32767,
+   "ecken": 517,
+   "index0": 97119,
+   "indizes": 1965
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_glass_mat_0",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 33284,
+   "ecken": 538,
+   "index0": 99084,
+   "indizes": 2265
+  },
+  {
+   "name": "FT:M_Glass_WindowRear_Max_glass_mat_0.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_glass_mat.webp",
+   "ecke0": 33822,
+   "ecken": 72,
+   "index0": 101349,
+   "indizes": 204
+  },
+  {
+   "name": "FT:M_Glass_WindowSurroundRight_Max_chassis_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_chassis.webp",
+   "ecke0": 33894,
+   "ecken": 64,
+   "index0": 101553,
+   "indizes": 126
+  },
+  {
+   "name": "FT:M_GlassOpaque_Mirror_Max_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_mirror.webp",
+   "ecke0": 33958,
+   "ecken": 77,
+   "index0": 101679,
+   "indizes": 327
+  },
+  {
+   "name": "FT:M_GrilleA_Max_FT:phong7SG1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong7sg1.webp",
+   "ecke0": 34035,
+   "ecken": 210,
+   "index0": 102006,
+   "indizes": 456
+  },
+  {
+   "name": "FT:M_GrilleB_Max_FT:phong8SG1_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong8sg1.webp",
+   "ecke0": 34245,
+   "ecken": 131,
+   "index0": 102462,
+   "indizes": 564
+  },
+  {
+   "name": "FT:M_LBucket_Max_FT:phong6SG1_0_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_ftphong6sg1.webp",
+   "ecke0": 34376,
+   "ecken": 1337,
+   "index0": 103026,
+   "indizes": 3453
+  },
+  {
+   "name": "FT:M_LBucket_Max_FT:phong6SG1_0_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_ftphong6sg1.webp",
+   "ecke0": 35713,
+   "ecken": 739,
+   "index0": 106479,
+   "indizes": 1689
+  },
+  {
+   "name": "FT:M_Opaque_AluminumBlackRough_Max_mirror_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_exhaust.webp",
+   "ecke0": 36452,
+   "ecken": 761,
+   "index0": 108168,
+   "indizes": 2721
+  },
+  {
+   "name": "FT:M_Opaque_PlasticRoughBlack_Max_plastic_B_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_trim_black.webp",
+   "ecke0": 37213,
+   "ecken": 9917,
+   "index0": 110889,
+   "indizes": 21930
+  },
+  {
+   "name": "FT:M_Opaque_PlasticRoughBlack_MaxM_LicensePlate_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_testa84_plate.webp",
+   "ecke0": 47130,
+   "ecken": 215,
+   "index0": 132819,
+   "indizes": 432
+  },
+  {
+   "name": "Ext_testa84_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fferrari_512tr_1991_calliperscallipera_z.webp",
+   "ecke0": 47345,
+   "ecken": 1165,
+   "index0": 133251,
+   "indizes": 2394
+  },
+  {
+   "name": "Ext_testa84_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 48510,
+   "ecken": 1258,
+   "index0": 135645,
+   "indizes": 4608
+  },
+  {
+   "name": "INT_ExtInterior_testa84_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_ftphong12sg1.webp",
+   "ecke0": 49768,
+   "ecken": 2745,
+   "index0": 140253,
+   "indizes": 4410
+  },
+  {
+   "name": "Wheel_testa84_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_testa84_rim_alloy.webp",
+   "ecke0": 52513,
+   "ecken": 1928,
+   "index0": 144663,
+   "indizes": 5928
+  },
+  {
+   "name": "Wheel_testa84_fl_Cap",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ftphong19sg1.webp",
+   "ecke0": 54441,
+   "ecken": 78,
+   "index0": 150591,
+   "indizes": 300
+  },
+  {
+   "name": "Wheel_testa84_fl_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fferrari_512tr_1991_wheel1a_3d_3dwheel1a.webp",
+   "ecke0": 54519,
+   "ecken": 1102,
+   "index0": 150891,
+   "indizes": 4152
+  },
+  {
+   "name": "Wheel_testa84_fl_3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fferrari_512tr_1991_wheel1a_3d_3dwheel1a.webp",
+   "ecke0": 55621,
+   "ecken": 211,
+   "index0": 155043,
+   "indizes": 630
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.357,
+  0.915,
+  -0.09
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "FT:M_GlassOpaque_Mirror_Max_mirror_0",
+  "INT_ExtInterior_testa84_0"
+ ],
+ "pbr": {
+  "tex": "tx_testa84_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

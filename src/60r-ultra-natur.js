@@ -123,7 +123,7 @@
         if (!VF.u3) vfAutoMauernSetzen(gl, VF.tiles, VF.boxSeite || VF_BOX_SEITE);   // Leitplanken ohne Zink-Merkmal
         vfBaeumeUmschalten();
         const A = VF.flaeche.art;
-        if (VF.weh && A && A.art === 'rasen' && A.id !== 'teppich' && !(VF.frei && VF.frei.flugplatz)) { const G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); } VF.weh.gras = vfPufferTeilen(gl, G.daten, 7); }
+        if (VF.weh && A && A.art === 'rasen' && A.id !== 'teppich' && !(VF.frei && (VF.frei.flugplatz || VF.frei.openWorld))) { const G = vfGrasBueschel(VF.pts, VF.nrm, VF.boxBucht ? VF.boxBucht.b : null); if (VF.gel) { G.daten = vfGelNurRasen(G.daten, 7); vfGelAnheben(G.daten, 7, 'g'); } VF.weh.gras = vfPufferTeilen(gl, G.daten, 7); }
       } catch (e) { log('Virtuell: Baeume: ' + e.message, 'warn'); }
     }, 0);
   }
@@ -142,7 +142,7 @@
   const VF_U3_RING = { e0: -1.6, e1: 9.6, garten1: 21 };
   function vfU3Wellen(rnd, n, von) { const W = []; for (let i = 0; i < n; i++) W.push([von + i, rnd() * 6.2832, 1 / (1 + i * 0.55)]); const s = W.reduce((a, w) => a + w[2], 0); return (g) => { let v = 0; for (const w of W) v += Math.sin(g * 0.0174533 * w[0] + w[1]) * w[2]; return 0.5 + 0.5 * v / s * 1.6; }; }
   function vfU3RingBauen(gl, N, klein) {
-    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!(VF.gel || (VF.frei && VF.frei.mxCompound)), flug = !!(VF.frei && VF.frei.flugplatz);
+    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!(VF.gel || (VF.frei && (VF.frei.mxCompound || VF.frei.openWorld))), flug = !!(VF.frei && VF.frei.flugplatz);
     const W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg || flug) ? (klein ? 384 : 512) : 256;
     const E0 = berg ? -4.5 : (flug ? -2.4 : VF_U3_RING.e0), E1 = garten ? VF_U3_RING.garten1 : (flug ? 7.6 : VF_U3_RING.e1), A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : flug ? 3207 : 1207), a = [];
     const X = (g) => g / 180, Y = (e) => (e - E0) / (E1 - E0) * 2 - 1, code = (D) => Math.sqrt(D / 9000);
@@ -269,14 +269,14 @@
   }
   // Horizontabsenkung beim Hoehenflug auf dem Modellflugplatz (Radiant): exakt passend zur Bodenkante bei vfFern().
   function vfU3HorizontDipRad() {
-    if (!(VF.frei && VF.frei.flugplatz && VF.augeJetzt)) return 0;
+    if (!(VF.frei && (VF.frei.flugplatz || VF.frei.openWorld) && VF.augeJetzt)) return 0;
     const h = Math.max(0, (VF.augeJetzt[1] || 0) - 10);
     if (h <= 0) return 0;
     return Math.min(8.0 * Math.PI / 180, Math.atan2(h, vfFern()));
   }
   // Licht, Wolken, Waldrand und Stufen des Himmelsprogramms (Texturen 0 bis 2).
   function vfU3HimmelSetzen(gl, N, u, umwelt, backen) {
-    const L = vfU3LichtSetzen(gl, u), tz = vfTz(), ringDa = vfU3RingDa(N), bed = N.wolkenB ? Math.min(1, L.k * 1.2) : 0;
+    const L = vfU3LichtSetzen(gl, u), tz = vfTz(), ringDa = vfU3RingDa(N) && !(VF.frei && VF.frei.openWorld), bed = N.wolkenB ? Math.min(1, L.k * 1.2) : 0;
     gl.uniform4f(u.an, N.wolken ? 1 : 0, bed, ringDa ? 1 : 0, 0);
     if (u.ringE) {
       const flug = !!(N.ring && N.ring.flug);
@@ -350,11 +350,16 @@
   function vfU3BaumListe() {
     const F = VF.flaeche, L = [], A = VF_U3_NATUR.arten, stil = vfBaumStil(), terr = F && F.terr, rnd = vfZufall(9182), klein = vfU3Mobil();
     const istMxW = !!(VF.frei && VF.frei.mxCompound);
+    const istOwW = !!(VF.frei && VF.frei.openWorld);
     const hy = (x, z) => {
       if (terr) return VF_U3_TERRASSE.tief;
       if (istMxW && typeof vfMxBoden === 'function') {
         const b = vfMxBoden(x, z);
         return b.z - 0.65 - Math.max(0, 1.0 - (b.ny || 1)) * 7.5;
+      }
+      if (istOwW && typeof vfOwBoden === 'function') {
+        const b = vfOwBoden(x, z);
+        return b.z - 0.55 - Math.max(0, 1.0 - (b.ny || 1)) * 6.5;
       }
       return VF.gel ? vfGelG(x, z) - 0.05 : -0.05;
     };
@@ -415,6 +420,19 @@
             const hMx = Math.abs(rohH - 18) < 0.01 ? (16.5 + rnd() * 15.5) : (rohH * 1.48);
             setz(o[0], o[1], hMx, mxArt(o[0], o[1]));
           }
+          continue;
+        }
+        if (istOwW) {
+          // v2.2.0: Costa Corsa Open World - 5 Mittelmeer-/Alpen-Baumarten ueber Fotobaeume & 3D-Raumbaeume.
+          const k = (o.length >= 4 && o[3] !== undefined && o[3] !== null) ? (o[3] | 0) : 0;
+          const rohH = o[2] || 18;
+          let art = 0, hOw = rohH * 1.16;
+          if (k === 0) { const q = rnd(); art = q < 0.56 ? 5 : (q < 0.86 ? 3 : 0); hOw = rohH * 1.18; }
+          else if (k === 1) { art = 4; hOw = rohH * 1.24; }
+          else if (k === 2) { const q = rnd(); art = q < 0.44 ? 6 : (q < 0.78 ? 1 : 0); hOw = rohH * (art === 6 ? 0.92 : 1.05); }
+          else if (k === 3) { const q = rnd(); art = q < 0.58 ? 3 : 4; hOw = rohH * 1.20; }
+          else { const q = rnd(); art = q < 0.50 ? 2 : 0; hOw = rohH * 1.12; }
+          setz(o[0], o[1], hOw, art, 1.15);
           continue;
         }
         const d = ab(o[0], o[1]) - rand;
@@ -637,7 +655,7 @@
     const a = [], p = VF.rallye ? [] : VF.pts, m = VF.nrm, gel = !!VF.gel, hw0 = vfHalbW() + (gel ? TRACK_KERB_W - 0.25 : 0.2), w = gel ? 4.2 : VF_U3_KARTE.erde;
     const bucht = gel && VF.boxBucht && VF.boxBucht.b ? VF.boxBucht.b : null, gasse = gel && VF.tiles && (VF.tiles.find((x) => x && x.gasse) || {}).gasse;
     const st = p && p.length > 3000 ? 2 : 1;
-    if (m && p && p.length > 2 && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && (VF.frei.flugplatz || VF.frei.mxCompound))) for (let i = 0; i + st < p.length; i += st) for (const s of [1, -1]) {
+    if (m && p && p.length > 2 && !(VF.flaeche && VF.flaeche.terr) && !(VF.frei && (VF.frei.flugplatz || VF.frei.mxCompound || VF.frei.openWorld))) for (let i = 0; i + st < p.length; i += st) for (const s of [1, -1]) {
       const hw = (k) => hw0 + (bucht && !gasse && s === VF_BOX_SEITE ? (bucht[k] || 0) : 0);
       const e = (k, d, u) => [p[k].x + m[k].x * d * s, p[k].y + m[k].y * d * s, u, 0, 2];
       const h0 = hw(i), h1 = hw(i + st);
@@ -733,7 +751,7 @@
       + ' gl_FragColor = vec4(raus(dunst(c, r, w)), ' + (leicht ? 'mix(1.0, al, zitter)' : '1.0') + '); }', '#extension GL_OES_standard_derivatives : enable' + String.fromCharCode(10));
   }
   function vfU3HalmeSicht() { const L = VF_U3_L[vfU3Stufe()]; const s = L.sicht === undefined ? VF_U3_HALME.sicht : L.sicht; return (s && !vfU3Leicht() && vfU3IstIgpu(VF.gl)) ? Math.min(s, 34) : s; }
-  function vfU3HalmeAn() { const F = VF.flaeche; return !!(vfU3HalmeSicht() && F && F.art && F.art.art === 'rasen' && F.art.id !== 'teppich' && !F.terr && !VF.umwPass && !(VF.frei && (VF.frei.flugplatz || VF.frei.matteUeber > 0))); }
+  function vfU3HalmeAn() { const F = VF.flaeche; return !!(vfU3HalmeSicht() && F && F.art && F.art.art === 'rasen' && F.art.id !== 'teppich' && !F.terr && !VF.umwPass && !(VF.frei && (VF.frei.flugplatz || VF.frei.openWorld || VF.frei.matteUeber > 0))); }
   // Eine Zelle: Orte aus acht festen Mustern (gespiegelt, gedreht), nie auf Bahn, Randstein, Boxenbucht oder befestigtem Boden. Abstand zur
   // Bahn und Rauschen stehen auf einem Gitter aus 7 x 7 Punkten und laufen dazwischen gerade: eine Zelle kostet damit unter einer halben
   // statt fuenf Millisekunden Rechenzeit, sonst ruckelte es beim Fahren auf langsamen Geraeten.

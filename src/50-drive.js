@@ -1383,9 +1383,10 @@
   function cockpitGesteuerteAutosZahl() {
     return cockpitGarageListe().filter((c) => c && !c.sim && (c.role === 'player' || /^player[2-9]$/.test(c.role))).length;
   }
-  // v2.1.55: Phantom-HID-Geraete unter Android/Windows (gpio-keys, Fingerabdruck, Headset,
-  // Eingabegeraete ohne echte Gamepad-Achsen/-Tasten) duerfen den Touch-Schirm nicht blockieren.
-  const KEIN_GAMEPAD_ID_RE = /gpio|fingerprint|\bfpc\d*|uinput-fpc|touchscreen|touchpad|stylus|\bs-?pen\b|headset|earphone|avrcp|volume|power\s*key|sensor|accel|gyro|keyboard|mouse|trackpad/i;
+  // v2.1.55 / v2.1.60: Phantom-HID-Geraete unter Android/Windows (gpio-keys, Fingerabdruck, Headset,
+  // Eingabegeraete ohne echte Gamepad-Achsen/-Tasten) ausfiltern, dabei aber ALLE echten USB- und
+  // Bluetooth-Gamepads (inkl. DirectInput-USB-Pads, Lenkraedern & RC-USB-Adaptern) zuverlaessig erkennen.
+  const KEIN_GAMEPAD_ID_RE = /gpio|fingerprint|\bfpc\d*|uinput-fpc|touchscreen|\btouchpad\b|stylus|\bs-?pen\b|headset|earphone|avrcp|volume|power\s*key|motion\s*sensor|sensor|accel|gyro|keyboard|mouse|trackpad/i;
   function istEchtesGamepad(p) {
     if (!p || p.connected === false) return false;
     const id = String(p.id || '');
@@ -1393,8 +1394,9 @@
     const ax = p.axes ? p.axes.length : 0;
     const bt = p.buttons ? p.buttons.length : 0;
     if (p.mapping === 'standard') return ax >= 2 || bt >= 4;
-    return ax >= 2 && bt >= 4;
+    return (ax >= 2 && bt >= 2) || ax >= 3 || bt >= 6;
   }
+  window.istEchtesGamepad = istEchtesGamepad;
   function cockpitGamepadVerbunden() {
     try {
       if (!navigator.getGamepads) return false;
@@ -2581,8 +2583,36 @@
     schreibeWert($(pre + '-batt'), akkuAnzeige(roh, true), true);
   }
 
+  // v2.1.60: Eigener Pit-Limiter- / Boxenstopp-Hinweis je Spieler direkt in dessen Cockpit-Spalte (P1..P4).
+  function vglPitBannerMalen(pre, nr, car, motor, lage, deckel, fertig, standS) {
+    const el = $(pre + '-pit');
+    if (!el) return;
+    const aus = !lage || lage === 'off' || lage === 'aus';
+    el.hidden = aus;
+    if (aus) {
+      el.classList.remove('on', 'srv', 'fertig');
+      return;
+    }
+    const istService = lage === 'servicing' || lage === 'service';
+    el.classList.add('on');
+    el.classList.toggle('srv', istService);
+    el.classList.toggle('fertig', istService && !!fertig);
+    if (!istService) {
+      const topKmh = (motor && motor.config && motor.config.topSpeedKmh) ? motor.config.topSpeedKmh : physEngine.config.topSpeedKmh;
+      const kmh = Math.round((deckel || PIT_SPEED_FACTOR) * topKmh * TACHO_SCALE);
+      const quer = typeof pitLimiterQuerAktivFuer === 'function' && pitLimiterQuerAktivFuer(car) ? ' \u00b7 QUER' : '';
+      const bk = typeof boxKurz === 'function' && boxKurz(nr) ? ' \u00b7 ' + boxKurz(nr) : '';
+      schreibeWert(el, 'PIT LIMITER \u00b7 ' + kmh + ' KM/H' + quer + bk, true);
+    } else if (fertig) {
+      schreibeWert(el, t('FERTIG \u00b7 LOS!'), true);
+    } else {
+      schreibeWert(el, 'BOXENSTOPP \u00b7 ' + (Number(standS) || 0).toFixed(1) + 's', true);
+    }
+  }
+
   function p2ScreenRender() {
-    vglSpalte('vgl1', typeof playerCar !== 'undefined' ? playerCar : null,
+    const car1 = typeof playerCar !== 'undefined' ? playerCar : null;
+    vglSpalte('vgl1', car1,
               physEngine, typeof fuel === 'number' ? fuel : 0,
               typeof damage === 'number' ? damage : 0);
     vglSpalte('vgl2', typeof playerCar2 !== 'undefined' ? playerCar2 : null,
@@ -2596,6 +2626,17 @@
     // auf Hoehe von "Spieler 1"/"Spieler 2".
     const car2 = typeof playerCar2 !== 'undefined' ? playerCar2 : null;
     const lage = typeof boxZweiLage === 'function' ? boxZweiLage() : 'aus';
+    const z2 = typeof zusatzPlatz === 'function' ? zusatzPlatz(2) : null;
+    // v2.1.60: Jeder Spieler (P1..P4) bekommt sein eigenes Live-Pit-Limiter-Banner in seiner Spalte!
+    const p1Stand = (typeof pitState !== 'undefined' && pitState === 'servicing' && typeof pitServiceStart === 'number' && pitServiceStart !== null)
+      ? Math.max(0, (rennZeitJetzt() - pitServiceStart) / 1000) : 0;
+    vglPitBannerMalen('vgl1', 1, car1, physEngine, typeof pitState === 'string' ? pitState : 'off',
+      typeof limitPit === 'number' && limitPit < 1 ? limitPit : PIT_SPEED_FACTOR,
+      typeof pitReady === 'boolean' && pitReady, p1Stand);
+    vglPitBannerMalen('vgl2', 2, car2, physEngine2, lage,
+      z2 && typeof boxDeckelVon === 'function' ? boxDeckelVon(z2) : PIT_SPEED_FACTOR,
+      typeof boxZweiFertig === 'function' && boxZweiFertig(),
+      z2 && z2.box ? z2.box.standS : 0);
     // v0.9.87: Spieler 1 aus raceLapTimes - dieselbe Quelle wie Ergebnis und Cockpit (vorher
     // car.race.laps, und die Zaehlungen konnten auseinanderlaufen). Dazu letzte und beste
     // Runde je Spalte.
@@ -2635,57 +2676,78 @@
     if ($('vgl3-spalte')) $('vgl3-spalte').hidden = !drei;
     if (drei) {
       vglSpalte('vgl3', z3.car, z3.motor, z3.tank.stand, z3.schaden.wert);
+      vglPitBannerMalen('vgl3', 3, z3.car, z3.motor, z3.box.lage,
+        typeof boxDeckelVon === 'function' ? boxDeckelVon(z3) : PIT_SPEED_FACTOR,
+        !!z3.box.fertig, z3.box.standS);
       const runden3 = (z3.car.race && z3.car.race.laps) || [];
       const r3z = $('vgl3-runde');
       if (r3z) r3z.textContent = t('Runde') + ' ' + runden3.length;
       vglZeiten('vgl3', runden3);
+    } else {
+      vglPitBannerMalen('vgl3', 3, null, null, 'aus', 1, false, 0);
     }
     if ($('vgl4-spalte')) $('vgl4-spalte').hidden = !vier;
     if (vier) {
       vglSpalte('vgl4', z4.car, z4.motor, z4.tank.stand, z4.schaden.wert);
+      vglPitBannerMalen('vgl4', 4, z4.car, z4.motor, z4.box.lage,
+        typeof boxDeckelVon === 'function' ? boxDeckelVon(z4) : PIT_SPEED_FACTOR,
+        !!z4.box.fertig, z4.box.standS);
       const runden4 = (z4.car.race && z4.car.race.laps) || [];
       const r4z = $('vgl4-runde');
       if (r4z) r4z.textContent = t('Runde') + ' ' + runden4.length;
       vglZeiten('vgl4', runden4);
+    } else {
+      vglPitBannerMalen('vgl4', 4, null, null, 'aus', 1, false, 0);
     }
     const fuss = $('p2s-fuss');
-    // Steht Spieler 3 oder 4 gerade in der Box, gehoert die Fusszeile ihm (Spieler 2 hat Vorrang).
-    const zBox = lage === 'aus'
-      ? ((drei && z3.box.lage !== 'aus') ? z3 : (vier && z4.box.lage !== 'aus') ? z4 : null)
-      : null;
-    if (fuss && zBox) {
-      if (zBox.box.lage === 'angefordert') {
-        fuss.textContent = t('P{n} Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
-          .replace('{n}', zBox.nr)
-          .replace('{a}', Math.round(Math.abs(zBox.motor.state.speedKmh) * TACHO_SCALE))
-          .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE)) + (boxKurz(zBox.nr) ? ' \u00b7 ' + boxKurz(zBox.nr) : '');
-      } else {
+    // v2.1.60: Alle aktiven Pit-Limiter / Boxenstopps (P1..P4) gleichzeitig sichtbar in der Fusszeile.
+    if (fuss) {
+      const boxZeileZ = (zb) => {
+        if (zb.box.lage === 'angefordert') {
+          return t('P{n} Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
+            .replace('{n}', zb.nr)
+            .replace('{a}', Math.round(Math.abs(zb.motor.state.speedKmh) * TACHO_SCALE))
+            .replace('{b}', Math.round(PIT_STANDSTILL_KMH * TACHO_SCALE)) + (boxKurz(zb.nr) ? ' \u00b7 ' + boxKurz(zb.nr) : '');
+        }
         const offen = [];
-        if (zBox.tank.stand < 100 - 0.05) offen.push('tankt');
-        if (zBox.schaden.wert > 0.05) offen.push('repariert');
-        if (zBox.box.reifenS > 0 && !zBox.box.reifenFertig) offen.push('Reifenwechsel');
-        fuss.textContent = zBox.box.fertig ? boxFertigZeile(zBox.nr)
-          : ('P' + zBox.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
+        if (zb.tank.stand < 100 - 0.05) offen.push('tankt');
+        if (zb.schaden.wert > 0.05) offen.push('repariert');
+        if (zb.box.reifenS > 0 && !zb.box.reifenFertig) offen.push('Reifenwechsel');
+        return zb.box.fertig ? boxFertigZeile(zb.nr)
+          : ('P' + zb.nr + ' Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
+      };
+      const meldungen = [];
+      if (typeof pitState === 'string' && pitState !== 'off') {
+        if (pitState === 'limited') {
+          const kmh1 = Math.round((typeof limitPit === 'number' && limitPit < 1 ? limitPit : PIT_SPEED_FACTOR) * physEngine.config.topSpeedKmh * TACHO_SCALE);
+          meldungen.push('P1 PIT LIMITER (' + kmh1 + ' km/h)' + (typeof boxKurz === 'function' && boxKurz(1) ? ' \u00b7 ' + boxKurz(1) : ''));
+        } else {
+          meldungen.push('P1 Boxenstopp' + (typeof pitReady === 'boolean' && pitReady ? ': ' + t('Fertig, losfahren!') : ''));
+        }
       }
-    } else if (fuss) {
-      if (!zweiSpieler) {
+      if (zweiSpieler && car2 && lage !== 'aus') {
+        if (lage === 'angefordert') {
+          const kmh = Math.abs(physEngine2.state.speedKmh) * REAL_SCALE;
+          const schwelle = PIT_STANDSTILL_KMH * REAL_SCALE;
+          meldungen.push(t('P2 Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
+            .replace('{a}', Math.round(kmh))
+            .replace('{b}', Math.round(schwelle)) + (boxKurz(2) ? ' \u00b7 ' + boxKurz(2) : ''));
+        } else if (lage === 'service') {
+          const offen = [];
+          if (tankZweiStand() < 100 - 0.05) offen.push('tankt');
+          if (schadenVon(2) > 0.05) offen.push('repariert');
+          if (boxZwei.reifenS > 0 && !boxZwei.reifenFertig) offen.push('Reifenwechsel');
+          meldungen.push(boxZweiFertig() ? boxFertigZeile(2) : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft'));
+        }
+      }
+      if (drei && z3.box.lage !== 'aus') meldungen.push(boxZeileZ(z3));
+      if (vier && z4.box.lage !== 'aus') meldungen.push(boxZeileZ(z4));
+      if (meldungen.length) {
+        fuss.textContent = meldungen.join(' \u00b7 ');
+      } else if (!zweiSpieler) {
         fuss.textContent = 'Der 2-Spieler-Modus ist aus \u2013 rechts steht nichts.';
-      } else if (!car2) {
+      } else if (!car2 && !drei && !vier) {
         fuss.textContent = 'In der Garage einem Auto die Rolle "Spieler 2" geben.';
-      } else if (lage === 'angefordert') {
-        const kmh = Math.abs(physEngine2.state.speedKmh) * REAL_SCALE;
-        const schwelle = PIT_STANDSTILL_KMH * REAL_SCALE;
-        fuss.textContent = t('P2 Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
-          .replace('{a}', Math.round(kmh))
-          .replace('{b}', Math.round(schwelle)) + (boxKurz(2) ? ' \u00b7 ' + boxKurz(2) : '');
-      } else if (lage === 'service') {
-        const offen = [];
-        if (tankZweiStand() < 100 - 0.05) offen.push('tankt');
-        if (schadenVon(2) > 0.05) offen.push('repariert');
-        if (boxZwei.reifenS > 0 && !boxZwei.reifenFertig) offen.push('Reifenwechsel');
-        fuss.textContent = boxZweiFertig()
-          ? boxFertigZeile(2)
-          : 'P2 Boxenstopp: ' + (offen.join(', ') || 'Standzeit laeuft');
       } else {
         fuss.textContent = (drei || vier) ? 'Boxenstopp: jede Spalte f\u00fcr ihr Auto.'
           : 'Boxenstopp: links f\u00fcr Auto 1, rechts f\u00fcr Auto 2.';
@@ -3176,20 +3238,30 @@
     // the shift lights to be seen: losing the rev display on entering the pit lane was a
     // bad trade for a warning.
     const pit = $('gt3-pit');
-    if (pitState === 'off') {
+    // v2.1.60: Auch im Haupt-Cockpit aktive Pit-Limiter / Boxenstopps der Spieler 2..4 anzeigen.
+    const extraPit = (typeof zweiSpieler !== 'undefined' && zweiSpieler && typeof zusatzAktiv === 'function')
+      ? zusatzAktiv().filter((z) => z && z.box && z.box.lage !== 'aus').map((z) => {
+        if (z.box.lage === 'angefordert') {
+          const kmh = Math.round((typeof boxDeckelVon === 'function' ? boxDeckelVon(z) : PIT_SPEED_FACTOR) * z.motor.config.topSpeedKmh * TACHO_SCALE);
+          return 'P' + z.nr + ' PIT LIMITER \u00b7 ' + kmh + ' KM/H' + (typeof boxKurz === 'function' && boxKurz(z.nr) ? ' \u00b7 ' + boxKurz(z.nr) : '');
+        }
+        return 'P' + z.nr + (z.box.fertig ? ' ' + t('FERTIG \u00b7 LOS!') : ' PIT STOP ' + z.box.standS.toFixed(1) + 's');
+      }) : [];
+    if (pitState === 'off' && !extraPit.length) {
       pit.classList.remove('on');
     } else {
       pit.classList.add('on');
-      $('race-pit-text').textContent = pitState === 'limited'
-        ? 'PIT LIMITER ENGAGED \u00b7 '
+      const p1Txt = pitState === 'off' ? '' : (pitState === 'limited'
+        ? (extraPit.length ? 'P1 ' : '') + 'PIT LIMITER ENGAGED \u00b7 '
           + Math.round(PIT_SPEED_FACTOR * physEngine.config.topSpeedKmh * TACHO_SCALE) + ' KM/H'
           + (boxKurz(1) ? ' \u00b7 ' + boxKurz(1) : '')
         : (pitSpielAktiv()
           ? 'PIT GAME \u00b7 ' + pitSpielRest().toFixed(1) + 's \u00b7 \u2713 ' + pitSpiel.treffer
             + '/' + PIT_SPIEL_ANZAHL
-          : 'PIT STOP \u00b7 ' + ((rennZeitJetzt() - (pitServiceStart || rennZeitJetzt())) / 1000).toFixed(1) + 's'
+          : (extraPit.length ? 'P1 ' : '') + 'PIT STOP \u00b7 ' + ((rennZeitJetzt() - (pitServiceStart || rennZeitJetzt())) / 1000).toFixed(1) + 's'
           + ' \u00b7 TANK +' + fuelLiters(pitFuelGained) + 'l'
-          + ' \u00b7 REP +' + Math.round(pitDamageRepaired) + '%');
+          + ' \u00b7 REP +' + Math.round(pitDamageRepaired) + '%'));
+      $('race-pit-text').textContent = (p1Txt ? [p1Txt] : []).concat(extraPit).join('  |  ');
     }
 
     if (raceState === 'finished' && racePartialMs !== null) {

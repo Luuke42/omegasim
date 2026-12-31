@@ -1,0 +1,7 @@
+Alpenkraft V8 Bullbar (2020) (g63ram)
+Original-Modell: 2020 Mercedes-Benz G-Class AMG G 63
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/2020-mercedes-benz-g-class-amg-g-63-64db1862be754722bbf4f23695bf06a5
+Lizenz: CC Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_cc_wave2b.py.

@@ -1,0 +1,553 @@
+{
+ "ecken": 32721,
+ "indizes": 75702,
+ "indexAb": 458094,
+ "teile": [
+  {
+   "name": "Body_highland90_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_highland90_paint.webp",
+   "ecke0": 0,
+   "ecken": 8511,
+   "index0": 0,
+   "indizes": 19989
+  },
+  {
+   "name": "Defender:Mirrors_XY_Mirrors_XY_LR_Defender_97_Pl",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendermirror_mat1.webp",
+   "ecke0": 8511,
+   "ecken": 68,
+   "index0": 19989,
+   "indizes": 192
+  },
+  {
+   "name": "Defender:Roof_XY_Roof_XY_Shared_Glass_Mat_Defend",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendermirror_mat1.webp",
+   "ecke0": 8579,
+   "ecken": 25,
+   "index0": 20181,
+   "indizes": 72
+  },
+  {
+   "name": "Ext_anbau_Badge_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_badge_mat1.webp",
+   "ecke0": 8604,
+   "ecken": 208,
+   "index0": 20253,
+   "indizes": 564
+  },
+  {
+   "name": "Ext_anbau_BlackHole_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_blackhole_mat1.webp",
+   "ecke0": 8812,
+   "ecken": 194,
+   "index0": 20817,
+   "indizes": 459
+  },
+  {
+   "name": "Ext_anbau_BodyColour_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bodycolour_mat1.webp",
+   "ecke0": 9006,
+   "ecken": 204,
+   "index0": 21276,
+   "indizes": 447
+  },
+  {
+   "name": "Ext_anbau_BoxGrille_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxgrille_mat1.webp",
+   "ecke0": 9210,
+   "ecken": 36,
+   "index0": 21723,
+   "indizes": 96
+  },
+  {
+   "name": "Ext_anbau_BrakesColour_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_brakescolour_mat1.webp",
+   "ecke0": 9246,
+   "ecken": 532,
+   "index0": 21819,
+   "indizes": 972
+  },
+  {
+   "name": "Ext_anbau_DefenderCarpetShortBlack_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendercarpetshortblack_mat1.webp",
+   "ecke0": 9778,
+   "ecken": 4,
+   "index0": 22791,
+   "indizes": 6
+  },
+  {
+   "name": "Ext_anbau_DefenderLR_Defender_97_Carpet_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defenderlr_defender_97_carpet_y_mat1.webp",
+   "ecke0": 9782,
+   "ecken": 51,
+   "index0": 22797,
+   "indizes": 84
+  },
+  {
+   "name": "Ext_anbau_DefenderShared_AluminiumSatin_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_aluminiumsatin_mat1.webp",
+   "ecke0": 9833,
+   "ecken": 208,
+   "index0": 22881,
+   "indizes": 456
+  },
+  {
+   "name": "Ext_anbau_DefenderShared_BraidedSteelHos",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_braidedsteelhose_mat1.webp",
+   "ecke0": 10041,
+   "ecken": 72,
+   "index0": 23337,
+   "indizes": 240
+  },
+  {
+   "name": "Ext_anbau_DefenderShared_Chrome_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_chrome_mat1.webp",
+   "ecke0": 10113,
+   "ecken": 262,
+   "index0": 23577,
+   "indizes": 570
+  },
+  {
+   "name": "Ext_anbau_DefenderShared_ExhaustSteelSat",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_exhauststeelsatin_mat1.webp",
+   "ecke0": 10375,
+   "ecken": 529,
+   "index0": 24147,
+   "indizes": 987
+  },
+  {
+   "name": "Ext_anbau_DefenderShared_LeatherSmoothBl",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_leathersmoothblack_mat1.webp",
+   "ecke0": 10904,
+   "ecken": 311,
+   "index0": 25134,
+   "indizes": 819
+  },
+  {
+   "name": "Ext_anbau_DefenderShared_SeatBelt_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_seatbelt_mat1.webp",
+   "ecke0": 11215,
+   "ecken": 288,
+   "index0": 25953,
+   "indizes": 732
+  },
+  {
+   "name": "Ext_anbau_Details_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_details_mat1.webp",
+   "ecke0": 11503,
+   "ecken": 89,
+   "index0": 26685,
+   "indizes": 246
+  },
+  {
+   "name": "Ext_anbau_MetalDiamond_Y_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_metaldiamond_y_mat1.webp",
+   "ecke0": 11592,
+   "ecken": 81,
+   "index0": 26931,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_anbau_PaintSatinBlack_Y_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_paintsatinblack_y_mat1.webp",
+   "ecke0": 11673,
+   "ecken": 2125,
+   "index0": 27279,
+   "indizes": 3441
+  },
+  {
+   "name": "Ext_anbau_PlasticRoughBlack_Y_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_plasticroughblack_y_mat1.webp",
+   "ecke0": 13798,
+   "ecken": 1991,
+   "index0": 30720,
+   "indizes": 4437
+  },
+  {
+   "name": "Ext_anbau_PlasticSmoothBlack_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_plasticsmoothblack_mat1.webp",
+   "ecke0": 15789,
+   "ecken": 346,
+   "index0": 35157,
+   "indizes": 738
+  },
+  {
+   "name": "Ext_anbau_Rubber_Y_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_rubber_y_mat1.webp",
+   "ecke0": 16135,
+   "ecken": 610,
+   "index0": 35895,
+   "indizes": 1185
+  },
+  {
+   "name": "Ext_anbau_ScrewB_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_screwb_mat1.webp",
+   "ecke0": 16745,
+   "ecken": 263,
+   "index0": 37080,
+   "indizes": 375
+  },
+  {
+   "name": "Ext_anbau_ScrewC_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_screwc_mat1.webp",
+   "ecke0": 17008,
+   "ecken": 160,
+   "index0": 37455,
+   "indizes": 240
+  },
+  {
+   "name": "Ext_anbau_TyreCover_Y_Mat1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_tyrecover_y_mat1.webp",
+   "ecke0": 17168,
+   "ecken": 233,
+   "index0": 37695,
+   "indizes": 561
+  },
+  {
+   "name": "Ext_glas_Glass_Y_Mat1",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 17401,
+   "ecken": 810,
+   "index0": 38256,
+   "indizes": 1827
+  },
+  {
+   "name": "Ext_ruecklicht_TaillightsGlass_Mat1",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_taillightsglass_mat1.webp",
+   "ecke0": 18211,
+   "ecken": 975,
+   "index0": 40083,
+   "indizes": 3315
+  },
+  {
+   "name": "Ext_ruecklicht_Taillights_Mat1",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_taillights_mat1.webp",
+   "ecke0": 19186,
+   "ecken": 402,
+   "index0": 43398,
+   "indizes": 1539
+  },
+  {
+   "name": "Ext_scheinwerfer_Headlights_Mat1",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_headlights_mat1.webp",
+   "ecke0": 19588,
+   "ecken": 458,
+   "index0": 44937,
+   "indizes": 1908
+  },
+  {
+   "name": "Ext_scheinwerferglas_HeadlightsGlass_Mat1",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 20046,
+   "ecken": 664,
+   "index0": 46845,
+   "indizes": 1869
+  },
+  {
+   "name": "INT_ExtInterior_highland90_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_badge_mat1.webp",
+   "ecke0": 20710,
+   "ecken": 84,
+   "index0": 48714,
+   "indizes": 120
+  },
+  {
+   "name": "INT_ExtInterior_highland90_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_blackhole_mat1.webp",
+   "ecke0": 20794,
+   "ecken": 13,
+   "index0": 48834,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_highland90_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bodycolour_mat1.webp",
+   "ecke0": 20807,
+   "ecken": 107,
+   "index0": 48864,
+   "indizes": 183
+  },
+  {
+   "name": "INT_ExtInterior_highland90_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendercarpetshortblack_mat1.webp",
+   "ecke0": 20914,
+   "ecken": 62,
+   "index0": 49047,
+   "indizes": 132
+  },
+  {
+   "name": "INT_ExtInterior_highland90_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendercustomisable_interiorcolour_mat1.webp",
+   "ecke0": 20976,
+   "ecken": 318,
+   "index0": 49179,
+   "indizes": 705
+  },
+  {
+   "name": "INT_ExtInterior_highland90_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defenderlr_defender_97_carpet_y_mat1.webp",
+   "ecke0": 21294,
+   "ecken": 128,
+   "index0": 49884,
+   "indizes": 333
+  },
+  {
+   "name": "INT_ExtInterior_highland90_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_braidedsteelhose_mat1.webp",
+   "ecke0": 21422,
+   "ecken": 7,
+   "index0": 50217,
+   "indizes": 15
+  },
+  {
+   "name": "INT_ExtInterior_highland90_7",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_chrome_mat1.webp",
+   "ecke0": 21429,
+   "ecken": 87,
+   "index0": 50232,
+   "indizes": 141
+  },
+  {
+   "name": "INT_ExtInterior_highland90_8",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_exhauststeelsatin_mat1.webp",
+   "ecke0": 21516,
+   "ecken": 172,
+   "index0": 50373,
+   "indizes": 342
+  },
+  {
+   "name": "INT_ExtInterior_highland90_9",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_leathersatinblack_mat1.webp",
+   "ecke0": 21688,
+   "ecken": 111,
+   "index0": 50715,
+   "indizes": 246
+  },
+  {
+   "name": "INT_ExtInterior_highland90_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_leathersmoothblack_mat1.webp",
+   "ecke0": 21799,
+   "ecken": 147,
+   "index0": 50961,
+   "indizes": 315
+  },
+  {
+   "name": "INT_ExtInterior_highland90_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_defendershared_stitch_mat1.webp",
+   "ecke0": 21946,
+   "ecken": 140,
+   "index0": 51276,
+   "indizes": 360
+  },
+  {
+   "name": "INT_ExtInterior_highland90_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_details_mat1.webp",
+   "ecke0": 22086,
+   "ecken": 86,
+   "index0": 51636,
+   "indizes": 180
+  },
+  {
+   "name": "INT_ExtInterior_highland90_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_paintsatinblack_y_mat1.webp",
+   "ecke0": 22172,
+   "ecken": 326,
+   "index0": 51816,
+   "indizes": 534
+  },
+  {
+   "name": "INT_ExtInterior_highland90_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_plasticroughblack_y_mat1.webp",
+   "ecke0": 22498,
+   "ecken": 278,
+   "index0": 52350,
+   "indizes": 546
+  },
+  {
+   "name": "INT_ExtInterior_highland90_15",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_plasticsmoothblack_mat1.webp",
+   "ecke0": 22776,
+   "ecken": 240,
+   "index0": 52896,
+   "indizes": 438
+  },
+  {
+   "name": "INT_ExtInterior_highland90_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_rubber_y_mat1.webp",
+   "ecke0": 23016,
+   "ecken": 262,
+   "index0": 53334,
+   "indizes": 483
+  },
+  {
+   "name": "INT_ExtInterior_highland90_17",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_screwb_mat1.webp",
+   "ecke0": 23278,
+   "ecken": 24,
+   "index0": 53817,
+   "indizes": 36
+  },
+  {
+   "name": "Wheel_highland90_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_ram_1500trx_2021_wheel1a_3d_3dwheel2a_ma.webp",
+   "ecke0": 23302,
+   "ecken": 7546,
+   "index0": 53853,
+   "indizes": 12825
+  },
+  {
+   "name": "Wheel_highland90_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_wheelwheel_customisable_a_mat1.webp",
+   "ecke0": 30848,
+   "ecken": 1873,
+   "index0": 66678,
+   "indizes": 9024
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -1.5703452825546265,
+   0.7709304094314575,
+   0.006562769412994385,
+   0.00014791568467151868,
+   3.8786901743566926e-05,
+   5.950647637838774e-05
+  ],
+  "uv": [
+   -1.1607837677001953,
+   6.2896177768707275,
+   0.0007036384142223347,
+   0.0002910088193272163
+  ]
+ },
+ "vr_eye": [
+  0.415,
+  1.602,
+  -0.14
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.2,
+ "cockpitAusblenden": [
+  "Defender:Mirrors_XY_Mirrors_XY_LR_Defender_97_Pl",
+  "Defender:Roof_XY_Roof_XY_Shared_Glass_Mat_Defend",
+  "INT_ExtInterior_highland90_0",
+  "INT_ExtInterior_highland90_1",
+  "INT_ExtInterior_highland90_10",
+  "INT_ExtInterior_highland90_11",
+  "INT_ExtInterior_highland90_12",
+  "INT_ExtInterior_highland90_13",
+  "INT_ExtInterior_highland90_14",
+  "INT_ExtInterior_highland90_15",
+  "INT_ExtInterior_highland90_16",
+  "INT_ExtInterior_highland90_17",
+  "INT_ExtInterior_highland90_2",
+  "INT_ExtInterior_highland90_3",
+  "INT_ExtInterior_highland90_4",
+  "INT_ExtInterior_highland90_5",
+  "INT_ExtInterior_highland90_6",
+  "INT_ExtInterior_highland90_7",
+  "INT_ExtInterior_highland90_8",
+  "INT_ExtInterior_highland90_9"
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.384,
+  1.155,
+  0.095
+ ],
+ "sitz": [
+  0.384,
+  1.155,
+  0.095
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_charger70_0"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 24557,
+ "indizes": 82953,
+ "teile": [
+  {
+   "name": "INT_Native_charger70_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 22078,
+   "index0": 0,
+   "indizes": 72321,
+   "rough": 0.72,
+   "tex": "img/autos/charger70/tx_dodgedodge_chargerrtf1_1970interiora_mat.webp"
+  },
+  {
+   "name": "INT_Wheel_charger70_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 22078,
+   "ecken": 2429,
+   "index0": 72321,
+   "indizes": 10488,
+   "rough": 0.46,
+   "tex": "img/autos/charger70/tx_dodgedodge_chargerrtf1_1970interiora_mat.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 24507,
+   "ecken": 25,
+   "index0": 82809,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 24532,
+   "ecken": 25,
+   "index0": 82881,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3845,
+   0.8739,
+   0.5335
+  ],
+  "tilt_deg": 19.39,
+  "faktor": 3.0
+ },
+ "lenkradMitte": [
+  0.3845,
+  0.8739,
+  0.5335
+ ],
+ "lenkradAchse": [
+  -0.0002,
+  0.3319,
+  -0.9433
+ ],
+ "lenkradRadius": 0.2016,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.955,
+    1.02,
+    0.295
+   ],
+   "yaw": 16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.28,
+    -2.58
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 343798,
+ "quant": {
+  "pos": [
+   0.014607846736907959,
+   0.8501907140016556,
+   -0.5960146188735962,
+   2.7928871656899763e-05,
+   1.6614189898705438e-05,
+   5.545064106151117e-05
+  ],
+  "uv": [
+   0.4994795072125271,
+   0.5047560082748532,
+   1.5185720611110233e-05,
+   1.5099215933664072e-05
+  ]
+ }
+}

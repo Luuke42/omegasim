@@ -1,0 +1,349 @@
+{
+ "ecken": 29256,
+ "indizes": 82053,
+ "indexAb": 409584,
+ "teile": [
+  {
+   "name": "Body_g63ram_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_g63ram_paint.webp",
+   "ecke0": 0,
+   "ecken": 11726,
+   "index0": 0,
+   "indizes": 29931
+  },
+  {
+   "name": "M:Base_Geo_lodA_Base_Geo_lodA_MercedesAMG_G63SUV",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_base.webp",
+   "ecke0": 11726,
+   "ecken": 475,
+   "index0": 29931,
+   "indizes": 1158
+  },
+  {
+   "name": "Ext_g63ram_Coloured_Rest",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_coloured.webp",
+   "ecke0": 12201,
+   "ecken": 1222,
+   "index0": 31089,
+   "indizes": 2208
+  },
+  {
+   "name": "Ext_g63ram_Bullbar_Grille",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_coloured.webp",
+   "ecke0": 13423,
+   "ecken": 1202,
+   "index0": 33297,
+   "indizes": 2898
+  },
+  {
+   "name": "Ext_g63ram_MirrorHousings",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_coloured.webp",
+   "ecke0": 14625,
+   "ecken": 320,
+   "index0": 36195,
+   "indizes": 1185
+  },
+  {
+   "name": "Ext_g63ram_RearWindowSeal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_coloured.webp",
+   "ecke0": 14945,
+   "ecken": 307,
+   "index0": 37380,
+   "indizes": 729
+  },
+  {
+   "name": "M:Grille1_Geo_lodA_Grille1_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille1a.webp",
+   "ecke0": 15252,
+   "ecken": 125,
+   "index0": 38109,
+   "indizes": 348
+  },
+  {
+   "name": "M:Grille2_Geo_lodA_Grille2_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille2a.webp",
+   "ecke0": 15377,
+   "ecken": 24,
+   "index0": 38457,
+   "indizes": 36
+  },
+  {
+   "name": "M:Grille3_Geo_lodA_Grille3_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille3a.webp",
+   "ecke0": 15401,
+   "ecken": 116,
+   "index0": 38493,
+   "indizes": 324
+  },
+  {
+   "name": "M:Grille4_Geo_lodA_Grille4_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille4a.webp",
+   "ecke0": 15517,
+   "ecken": 29,
+   "index0": 38817,
+   "indizes": 66
+  },
+  {
+   "name": "M:Grille5_Geo_lodA_Grille5_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille5a.webp",
+   "ecke0": 15546,
+   "ecken": 22,
+   "index0": 38883,
+   "indizes": 48
+  },
+  {
+   "name": "M:Grille8_Geo_lodA_Grille8_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille8a.webp",
+   "ecke0": 15568,
+   "ecken": 87,
+   "index0": 38931,
+   "indizes": 234
+  },
+  {
+   "name": "M:Grille9_Geo_lodA_Grille9_Geo_lodA_MercedesAMG_",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille9a.webp",
+   "ecke0": 15655,
+   "ecken": 34,
+   "index0": 39165,
+   "indizes": 84
+  },
+  {
+   "name": "M:Light_Geo_lodA_Light_Geo_lodA_Me_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_g63_lighta.webp",
+   "ecke0": 15689,
+   "ecken": 1878,
+   "index0": 39249,
+   "indizes": 4962
+  },
+  {
+   "name": "M:Light_Geo_lodA_Light_Geo_lodA_Me_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_g63_lighta.webp",
+   "ecke0": 17567,
+   "ecken": 366,
+   "index0": 44211,
+   "indizes": 1086
+  },
+  {
+   "name": "M:ManufacturerPlate_Geo_lodA_ManufacturerPlate_G",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_plate.webp",
+   "ecke0": 17933,
+   "ecken": 160,
+   "index0": 45297,
+   "indizes": 384
+  },
+  {
+   "name": "M:Window_Geo_lodA_Window_Geo_lodA__glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 18093,
+   "ecken": 480,
+   "index0": 45681,
+   "indizes": 1704
+  },
+  {
+   "name": "M:Window_Geo_lodA_Window_Geo_lodA__scheinwerferg",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 18573,
+   "ecken": 1578,
+   "index0": 47385,
+   "indizes": 3972
+  },
+  {
+   "name": "M:Window_Geo_lodA_Window_Geo_lodA__ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 20151,
+   "ecken": 106,
+   "index0": 51357,
+   "indizes": 288
+  },
+  {
+   "name": "M:Window_Geo_lodA_Window_Geo_lodA__anbau",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 20257,
+   "ecken": 103,
+   "index0": 51645,
+   "indizes": 456
+  },
+  {
+   "name": "M:Window_Geo_lodA_Window_Geo_lodA_MercedesAMG_G6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_orange_glass.webp",
+   "ecke0": 20360,
+   "ecken": 148,
+   "index0": 52101,
+   "indizes": 732
+  },
+  {
+   "name": "M:Window_Geo_lodA_Window_Geo_lodA_MercedesAMG_G6",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_red_glass.webp",
+   "ecke0": 20508,
+   "ecken": 390,
+   "index0": 52833,
+   "indizes": 1710
+  },
+  {
+   "name": "Ext_g63ram_Caliper_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_caliper_d7f9069.webp",
+   "ecke0": 20898,
+   "ecken": 410,
+   "index0": 54543,
+   "indizes": 756
+  },
+  {
+   "name": "Ext_g63ram_Caliper_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_calip_c2.webp",
+   "ecke0": 21308,
+   "ecken": 167,
+   "index0": 55299,
+   "indizes": 267
+  },
+  {
+   "name": "INT_ExtInterior_g63ram_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_carbon1.webp",
+   "ecke0": 21475,
+   "ecken": 267,
+   "index0": 55566,
+   "indizes": 825
+  },
+  {
+   "name": "INT_ExtInterior_g63ram_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_coloured.webp",
+   "ecke0": 21742,
+   "ecken": 274,
+   "index0": 56391,
+   "indizes": 939
+  },
+  {
+   "name": "INT_ExtInterior_g63ram_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_grille6a.webp",
+   "ecke0": 22016,
+   "ecken": 47,
+   "index0": 57330,
+   "indizes": 99
+  },
+  {
+   "name": "INT_ExtInterior_g63ram_3.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_interiora.webp",
+   "ecke0": 22063,
+   "ecken": 921,
+   "index0": 57429,
+   "indizes": 1677
+  },
+  {
+   "name": "INT_ExtInterior_g63ram_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_interiortilling.webp",
+   "ecke0": 22984,
+   "ecken": 51,
+   "index0": 59106,
+   "indizes": 105
+  },
+  {
+   "name": "INT_ExtInterior_g63ram_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_g63_leather_brown.webp",
+   "ecke0": 23035,
+   "ecken": 434,
+   "index0": 59211,
+   "indizes": 1011
+  },
+  {
+   "name": "Wheel_g63ram_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_g63_wheel1a.webp",
+   "ecke0": 23469,
+   "ecken": 5787,
+   "index0": 60222,
+   "indizes": 21831
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.7196443974971771,
+   0.0039250850677490234,
+   3.2885276092893456e-05,
+   3.716348510318655e-05,
+   7.418141568929824e-05
+  ],
+  "uv": [
+   2.36767578125,
+   0.7311787605285645,
+   0.0004780289382229072,
+   0.0002654920357913047
+  ]
+ },
+ "vr_eye": [
+  0.391,
+  1.565,
+  -0.1
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 4.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_g63ram_0",
+  "INT_ExtInterior_g63ram_1",
+  "INT_ExtInterior_g63ram_2",
+  "INT_ExtInterior_g63ram_3.001",
+  "INT_ExtInterior_g63ram_4",
+  "INT_ExtInterior_g63ram_5"
+ ]
+}

@@ -1,0 +1,7 @@
+Ironblock 70 Blower V8 (1970) (charger70)
+Original-Modell: 1970 Dodge Charger R/T Fast & Furious
+Autor: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+Sketchfab-URL: https://sketchfab.com/3d-models/1970-dodge-charger-rt-fast-furious-cb4c12fc416f456188f3048b9a3bc08d
+Lizenz: CC Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)
+Bearbeitung: Markenfrei entbrandet, normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn),
+  Radeinheiten & natives 6-DOF-Cockpit extrahiert mit tools/import_costa_corsa_cars.py.

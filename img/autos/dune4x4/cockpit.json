@@ -1,0 +1,171 @@
+{
+ "version": 3,
+ "style": "native_sketchfab_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.371,
+  1.505,
+  -0.34
+ ],
+ "sitz": [
+  0.371,
+  1.505,
+  -0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_dune4x4_0",
+  "INT_ExtInterior_dune4x4_1"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 16889,
+ "indizes": 50928,
+ "teile": [
+  {
+   "name": "INT_Native_dune4x4_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 267,
+   "index0": 0,
+   "indizes": 648,
+   "rough": 0.72,
+   "tex": "img/autos/dune4x4/tx_dune_details_int1.webp"
+  },
+  {
+   "name": "INT_Native_dune4x4_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 267,
+   "ecken": 15820,
+   "index0": 648,
+   "indizes": 47736,
+   "rough": 0.72,
+   "tex": "img/autos/dune4x4/tx_dune_details_mat1.webp"
+  },
+  {
+   "name": "INT_Wheel_dune4x4_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 16087,
+   "ecken": 55,
+   "index0": 48384,
+   "indizes": 162,
+   "rough": 0.46,
+   "tex": "img/autos/dune4x4/tx_dune_details_int1.webp"
+  },
+  {
+   "name": "INT_Wheel_dune4x4_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 16142,
+   "ecken": 672,
+   "index0": 48546,
+   "indizes": 2166,
+   "rough": 0.46,
+   "tex": "img/autos/dune4x4/tx_dune_details_mat1.webp"
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 16814,
+   "ecken": 25,
+   "index0": 50712,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 16839,
+   "ecken": 25,
+   "index0": 50784,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 16864,
+   "ecken": 25,
+   "index0": 50856,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3706,
+   1.276,
+   0.106
+  ],
+  "tilt_deg": 20.57,
+  "faktor": 3.2
+ },
+ "lenkradMitte": [
+  0.3706,
+  1.276,
+  0.106
+ ],
+ "lenkradAchse": [
+  -0.0,
+  0.3513,
+  -0.9363
+ ],
+ "lenkradRadius": 0.1923,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.99,
+    1.356,
+    0.265
+   ],
+   "yaw": 18.0
+  },
+  "R": {
+   "pos": [
+    -0.99,
+    1.356,
+    0.265
+   ],
+   "yaw": -18.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.66,
+    -2.08
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 236446,
+ "quant": {
+  "pos": [
+   0.0,
+   1.1664901077747345,
+   -0.47205477952957153,
+   2.99322749565223e-05,
+   1.8920205417767752e-05,
+   3.912285205395064e-05
+  ],
+  "uv": [
+   0.5018445055466145,
+   0.50210449565202,
+   1.5128467831534742e-05,
+   1.5018295720558409e-05
+  ]
+ }
+}

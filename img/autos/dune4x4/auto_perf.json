@@ -1,0 +1,185 @@
+{
+ "ecken": 29868,
+ "indizes": 73707,
+ "indexAb": 418152,
+ "teile": [
+  {
+   "name": "Body_dune4x4_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_dune4x4_paint.webp",
+   "ecke0": 0,
+   "ecken": 8908,
+   "index0": 0,
+   "indizes": 22308
+  },
+  {
+   "name": "Ext_dune4x4_Plate",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune4x4_plate.webp",
+   "ecke0": 8908,
+   "ecken": 4,
+   "index0": 22308,
+   "indizes": 6
+  },
+  {
+   "name": "Ext_anbau_JMAT_Brake1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_brake1.webp",
+   "ecke0": 8912,
+   "ecken": 890,
+   "index0": 22314,
+   "indizes": 1371
+  },
+  {
+   "name": "Ext_anbau_JMAT_Details_Chassis_0002_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_chassis_0002_006.webp",
+   "ecke0": 9802,
+   "ecken": 141,
+   "index0": 23685,
+   "indizes": 321
+  },
+  {
+   "name": "Ext_anbau_JMAT_Details_EXT1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_ext1.webp",
+   "ecke0": 9943,
+   "ecken": 308,
+   "index0": 24006,
+   "indizes": 870
+  },
+  {
+   "name": "Ext_anbau_JMAT_Details_MAT1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_mat1.webp",
+   "ecke0": 10251,
+   "ecken": 10076,
+   "index0": 24876,
+   "indizes": 21945
+  },
+  {
+   "name": "Ext_glas_JMAT_Glass1",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_glas_clear.webp",
+   "ecke0": 20327,
+   "ecken": 225,
+   "index0": 46821,
+   "indizes": 984
+  },
+  {
+   "name": "Ext_ruecklicht_JMAT_Lights1",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_dune_lights1.webp",
+   "ecke0": 20552,
+   "ecken": 1178,
+   "index0": 47805,
+   "indizes": 4626
+  },
+  {
+   "name": "Ext_scheinwerfer_JMAT_Lights1",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_dune_lights1.webp",
+   "ecke0": 21730,
+   "ecken": 439,
+   "index0": 52431,
+   "indizes": 1956
+  },
+  {
+   "name": "Ext_scheinwerferglas_JMAT_Glass1",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_scheinwerferglas.webp",
+   "ecke0": 22169,
+   "ecken": 173,
+   "index0": 54387,
+   "indizes": 792
+  },
+  {
+   "name": "INT_ExtInterior_dune4x4_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_int1.webp",
+   "ecke0": 22342,
+   "ecken": 278,
+   "index0": 55179,
+   "indizes": 606
+  },
+  {
+   "name": "INT_ExtInterior_dune4x4_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_dune_details_mat1.webp",
+   "ecke0": 22620,
+   "ecken": 4387,
+   "index0": 55785,
+   "indizes": 8718
+  },
+  {
+   "name": "Wheel_dune4x4_fl_Disk",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dune_disk1.webp",
+   "ecke0": 27007,
+   "ecken": 222,
+   "index0": 64503,
+   "indizes": 576
+  },
+  {
+   "name": "Wheel_dune4x4_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dune_hub1.webp",
+   "ecke0": 27229,
+   "ecken": 2271,
+   "index0": 65079,
+   "indizes": 7278
+  },
+  {
+   "name": "Wheel_dune4x4_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_dune_llanta.webp",
+   "ecke0": 29500,
+   "ecken": 368,
+   "index0": 72357,
+   "indizes": 1350
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.6451743394136429,
+   -0.003859877586364746,
+   3.033043114591184e-05,
+   3.494901301954163e-05,
+   6.4467872273632e-05
+  ],
+  "uv": [
+   15.996178626999608,
+   1.5048129558563232,
+   0.00048818080961634066,
+   4.6163059755826445e-05
+  ]
+ },
+ "vr_eye": [
+  0.371,
+  1.505,
+  -0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.8,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_dune4x4_0",
+  "INT_ExtInterior_dune4x4_1"
+ ]
+}

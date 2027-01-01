@@ -2814,6 +2814,15 @@
     const nass = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
     const nacht = typeof vfNachtLicht === 'function' ? vfNachtLicht() : 0;
     const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+    if (gl2 && typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
+    const sunCol = (tz && tz.sonne) || [1.0, 0.96, 0.90];
+    const horCol = (tz && tz.horizont) || [0.66, 0.78, 0.90];
+    const zenCol = (tz && tz.zenit) || [0.22, 0.42, 0.72];
+    const skyCol = (tz && tz.himmel) || [
+      0.5 * (horCol[0] + zenCol[0]),
+      0.5 * (horCol[1] + zenCol[1]),
+      0.5 * (horCol[2] + zenCol[2]),
+    ];
 
     // 1. Fahrbahn, Gegenfahrbahn & Huegel-Terrain (Ultra PBR oder Fallback)
     const TP = R.u3Prog || R.stdProg;
@@ -2838,9 +2847,9 @@
         const u = TP.u;
         if (u.m) gl.uniformMatrix4fv(u.m, false, TP.pv);
         if (u.aug && auge) gl.uniform3f(u.aug, auge[0], auge[1], auge[2]);
-        if (u.sonne) gl.uniform3f(u.sonne, tz.sonne[0], tz.sonne[1], tz.sonne[2]);
-        if (u.himmel) gl.uniform3f(u.himmel, tz.himmel[0], tz.himmel[1], tz.himmel[2]);
-        if (u.nebel) gl.uniform3f(u.nebel, tz.horizont[0], tz.horizont[1], tz.horizont[2]);
+        if (u.sonne) gl.uniform3f(u.sonne, sunCol[0], sunCol[1], sunCol[2]);
+        if (u.himmel) gl.uniform3f(u.himmel, skyCol[0], skyCol[1], skyCol[2]);
+        if (u.nebel) gl.uniform3f(u.nebel, horCol[0], horCol[1], horCol[2]);
         if (u.nass) gl.uniform1f(u.nass, nass);
         if (u.nacht) gl.uniform1f(u.nacht, nacht);
       }
@@ -2862,6 +2871,16 @@
     }
 
     // 2. Schutzplanken, Leitpfosten, Bruecken, Fachwerk-Portale, Baustellen-Baken & Betonwaende
+    if (VF.prog && !VF.loc) {
+      VF.loc = {
+        m: gl.getUniformLocation(VF.prog, 'm'), w: gl.getUniformLocation(VF.prog, 'w'),
+        nebel: gl.getUniformLocation(VF.prog, 'nebel'), alf: gl.getUniformLocation(VF.prog, 'alf'),
+        sonne: gl.getUniformLocation(VF.prog, 'sonne'), dunst: gl.getUniformLocation(VF.prog, 'dunst'),
+        aug: gl.getUniformLocation(VF.prog, 'aug'),
+        p: gl.getAttribLocation(VF.prog, 'p'), c: gl.getAttribLocation(VF.prog, 'c'),
+        pv: new Float32Array(16), w16: new Float32Array(16),
+      };
+    }
     const u3F = (VF.u3 && typeof vfU3Farbe === 'function') ? vfU3Farbe(gl, auge, 0.5) : null;
     if (u3F) {
       const L = u3F.loc;
@@ -2923,7 +2942,7 @@
       gl.uniformMatrix4fv(SP.m, false, SP.pv);
       gl.uniform1i(SP.tx, 0);
       if (SP.aug && auge) gl.uniform3f(SP.aug, auge[0], auge[1], auge[2]);
-      if (SP.nebel) gl.uniform3f(SP.nebel, tz.horizont[0], tz.horizont[1], tz.horizont[2]);
+      if (SP.nebel) gl.uniform3f(SP.nebel, horCol[0], horCol[1], horCol[2]);
       gl.activeTexture(gl.TEXTURE0);
       A.chunks.forEach((ch) => {
         if (!ch.signs || !ch.signs.length) return;
@@ -2947,7 +2966,7 @@
     }
 
     // 6. Klare Tagfahrlicht-/Scheinwerfer-Lichter auf der Gegenfahrbahn (weithin ueber den Mittelstreifen sichtbar!)
-    if (R.glowProg && A.traffic.length && auge && !VF.umwPass) {
+    if (R.glowProg && A.traffic.length && auge && !VF.umwPass && !VF.spiegelPass) {
       const GP = R.glowProg;
       const data = GP.data;
       let ptr = 0;

@@ -501,7 +501,7 @@
       + (vfGl2UboAktiv(gl) ? vfGl2LichtUboGlsl(gl) : (leicht ? ' uniform vec3 horF; uniform vec3 dunF; uniform float dunstK; uniform vec3 uSonD_; uniform float uWind; #define SONNE uSonD_\n' : ' uniform float uWind;'))
       + 'varying vec4 vt; varying vec4 vl; varying vec3 vw; varying vec3 vton; varying vec2 vsn;' + (leicht ? ' varying vec4 vdu;' + (vfU3Dunkel() ? ' varying vec3 vstr;' + vfU3StrahlGlsl() : '') : '')
       + (raum ? 'void main(){ float h = i0.w, kr = raumK(auge - vec3(i0.x, i0.y + 0.5 * h, i0.z), h), hy = clamp(e0.y, 0.0, 1.0); if (kr < 0.004) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } int n = int(i1.x + 0.5);'
-      + ' vec3 p = i0.xyz + e0.xyz * h; float wSp = max(uWind, 0.5); p.xz += vec2(sin(zeit * (0.85 + 0.35 * wSp) + i1.w * 40.0 + i0.x * 0.04), cos(zeit * (0.65 + 0.25 * wSp) + i1.w * 23.0 + i0.z * 0.04)) * (hy * hy * h * 0.0042 * wSp); float nl = length(e1.yzw), kn = dot(e1.yzw, normalize(auge - p)) / nl;'
+      + ' vec3 p = i0.xyz + e0.xyz * h; float wSp = clamp(uWind, 0.45, 1.50); p.xz += vec2(sin(zeit * (0.72 + 0.16 * wSp) + i1.w * 40.0 + i0.x * 0.04), cos(zeit * (0.54 + 0.12 * wSp) + i1.w * 23.0 + i0.z * 0.04)) * (hy * hy * h * 0.0030 * wSp); float nl = length(e1.yzw), kn = dot(e1.yzw, normalize(auge - p)) / nl;'
       // Eine Karte, die man fast von der Kante sieht, wird durchsichtig (sonst ein langer Strich); der Stamm hat vier Karten, sichtbar nur von vorn.
       + ' vt = vec4(e0.w, e1.x, 0.0, 0.0); vl = vec4(mix(i2.x, i2.y, hy), mix(i2.z, i2.w, hy), 0.0, min(1.0, 2.0 * kr) * (nl > 1.5 ? smoothstep(0.02, 0.22, kn) : smoothstep(' + (leicht ? '0.12, 0.40' : '0.16, 0.52') + ', abs(kn))));'
       : 'void main(){ vec3 q = auge - i0.xyz; float d = max(length(q.xz), 0.001); vec2 c = q.xz / d; float h = i0.w, kr = raumK(q - vec3(0.0, 0.5 * h, 0.0), h), hy = e.y; if (d > fern || d < h * 0.22 || kr > 0.996) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }'
@@ -509,7 +509,7 @@
       + ' int s = int(i1.x * 8.0 + k0 + 0.5), t = int(i1.x * 8.0 + k1 + 0.5), n = int(i1.x + 0.5); vec3 M = masse[n]; float ex = e.x * dot(hue[n], step(abs(vec4(0.0, 1.0, 2.0, 3.0) - e.y * 3.0), vec4(0.5))); vec2 g = vec2(ex * 0.5 + 0.5, 1.0 - e.y) * M.xy; vt = vec4(orte[s] + g, orte[t] + g);'
       // Von oben gesehen kippt die Tafel etwas nach hinten, sonst wuerde sie zum Strich (zu sehen nur noch beim Wechsel und ohne Raumbaeume).
       + ' float b = clamp(atan(q.y - 0.5 * h, d) * 0.42, 0.0, 0.62); vec3 r = vec3(c.y, 0.0, -c.x), o = vec3(-c.x * sin(b), cos(b), -c.y * sin(b));'
-      + ' vec3 p = i0.xyz + r * (ex * M.z * h) + o * ((e.y * 1.02 - 0.01) * h); float wSp = max(uWind, 0.5); p.xz += vec2(sin(zeit * (0.85 + 0.35 * wSp) + i1.w * 40.0 + i0.x * 0.04), cos(zeit * (0.65 + 0.25 * wSp) + i1.w * 23.0 + i0.z * 0.04)) * (e.y * e.y * h * 0.0042 * wSp);'
+      + ' vec3 p = i0.xyz + r * (ex * M.z * h) + o * ((e.y * 1.02 - 0.01) * h); float wSp = clamp(uWind, 0.45, 1.50); p.xz += vec2(sin(zeit * (0.72 + 0.16 * wSp) + i1.w * 40.0 + i0.x * 0.04), cos(zeit * (0.54 + 0.12 * wSp) + i1.w * 23.0 + i0.z * 0.04)) * (e.y * e.y * h * 0.0030 * wSp);'
       + ' vl = vec4(mix(i2.x, i2.y, e.y), mix(i2.z, i2.w, e.y), smoothstep(' + (vfU3Stufe() > 1 ? '0.25, 0.75' : '0.38, 0.62') + ', f), smoothstep(0.22, 0.42, d / h) * min(1.0, 2.0 - 2.0 * kr));') + ' gl_Position = m * vec4(p, 1.0); vw = p;'
       + ' float gb = i1.z > 5.0 ? -0.3 : i1.z; vsn = vec2(i1.z > 5.0 ? clamp(i1.z - 10.0, 0.0, 1.0) * (i1.x > 5.5 ? 1.0 + 0.7 * hy : 1.0) : 0.0, hy); vton = toene[n] * i1.y * vec3(1.0 + 0.13 * gb, 1.0 + 0.02 * gb, 1.0 - 0.22 * gb);'
       + (leicht ? ' vec3 bl = p - auge; float w = length(bl), x = w * dunstK, s2 = max(dot(bl.xz, normalize(SONNE.xz + vec2(1e-5))) / w, 0.0); vdu = vec4(mix(horF, dunF, s2 * s2 * 0.8), ' + VF_U3_DUNST_L + ');' + (vfU3Dunkel() ? ' vstr = strahl(p, vec3(0.0, 1.0, 0.0), 1.0);' : '') : '') + ' }',
@@ -576,8 +576,9 @@
     }
     const fid = VF.frameId || 0;
     const neben = !!(VF.umwPass || VF.spiegelPass);
+    // v2.1.72 (Cockpit-Leistung): Spiegel-/Umwelt-Durchgaenge duerfen die Haupt-Baumsortierung & B._fid niemals ueberschreiben!
+    if (neben && B.zahl > 0) return;
     if (B.zahl > 0 && B.fern === fern && dx * dx + dz * dz < weit * weit) {
-      if (neben) return;
       if (!hatDir || !B.hatDir || fx * B.fx + fz * B.fz > 0.95) return;
       if (fid && B._fid === fid) return;
     }
@@ -669,19 +670,20 @@
     const deck = vfU3Deckung(gl, true), cull = gl.isEnabled(gl.CULL_FACE); if (cull) gl.disable(gl.CULL_FACE);
     if (R && R.n) { vfU3BaumEinsatz(gl, N.P.raum, pv, auge, B, R, R.t, R.px, deck); vfU3RaumMalen(gl, N, R, ext); }
     vfU3BaumEinsatz(gl, P, pv, auge, B, R, N.atlas, [4096, 2048], deck);
+    const baumAnz = VF.spiegelPass ? Math.min(B.zahl, 420) : B.zahl;
     if (vfGl2VaoHolen(gl, B, P.p, () => {
       gl.bindBuffer(gl.ARRAY_BUFFER, P.ecken); gl.enableVertexAttribArray(P.a.e); gl.vertexAttribPointer(P.a.e, 2, gl.FLOAT, false, 8, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, B.b);
       ['i0', 'i1', 'i2'].forEach((n, i) => { const a = P.a[n]; if (!(a >= 0)) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 48, i * 16); ext.vertexAttribDivisorANGLE(a, 1); });
     })) {
-      ext.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 8, B.zahl);
+      ext.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 8, baumAnz);
       vfGl2VaoEnde(gl);
       if (deck) vfU3Deckung(gl, false);
     } else {
       gl.bindBuffer(gl.ARRAY_BUFFER, P.ecken); gl.enableVertexAttribArray(P.a.e); gl.vertexAttribPointer(P.a.e, 2, gl.FLOAT, false, 8, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, B.b);
       ['i0', 'i1', 'i2'].forEach((n, i) => { const a = P.a[n]; if (!(a >= 0)) return; gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 48, i * 16); ext.vertexAttribDivisorANGLE(a, 1); });
-      ext.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 8, B.zahl);
+      ext.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, 8, baumAnz);
       if (deck) vfU3Deckung(gl, false);
       ['i0', 'i1', 'i2'].forEach((n) => { const a = P.a[n]; if (!(a >= 0)) return; ext.vertexAttribDivisorANGLE(a, 0); gl.disableVertexAttribArray(a); });
       gl.disableVertexAttribArray(P.a.e);
@@ -842,7 +844,7 @@
       + vfU3KarteGlsl(gl) + vfU3StrahlGlsl() + ((leicht || vfU3IstIgpu(gl)) ? VF_U3_WIESE_GLSL_L : VF_U3_WIESE_GLSL)
       + 'void main(){ vec2 c = auge.xz - i0.xz; float d = max(length(c), 0.001); c /= d; float h = i0.w * (1.0 - smoothstep(0.55, 1.0, d / sicht)); if (h < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }'
       + ' vec2 r = normalize(vec2(c.y, -c.x) + c * (i1.z - 0.5) * 1.1); vec3 p = i0.xyz + vec3(r.x, 0.0, r.y) * (e.x * i1.y) + vec3(0.0, e.y * h, 0.0);'
-      + ' float wSp = max(uWind, 0.6); p.xz += vec2(sin(zeit * (1.2 + 0.5 * wSp) + i0.x * 0.11 + i0.z * 0.07), cos(zeit * (0.85 + 0.35 * wSp) + i0.x * 0.05)) * (e.y * e.y * h * 0.065 * wSp); gl_Position = m * vec4(p, 1.0); vw = p;'
+      + ' float wSp = clamp(uWind, 0.55, 1.75); p.xz += vec2(sin(zeit * (1.1 + 0.28 * wSp) + i0.x * 0.11 + i0.z * 0.07), cos(zeit * (0.80 + 0.22 * wSp) + i0.x * 0.05)) * (e.y * e.y * h * 0.055 * wSp); gl_Position = m * vec4(p, 1.0); vw = p;'
       + ' vt = vec2(mod(i1.x, 2.0) + 0.5 + e.x * 0.497, floor(i1.x * 0.5) + e.y * 0.985 + 0.004) * 0.5;'
       + ' float er; vec3 k = karte(vec3(i0.x, 0.0, i0.z), 0.0), to = wiese(i0.xz, k.b, er); to = mix(to, vec3(to.g) * vec3(1.16, 1.06, 0.56), clamp(0.46 * er + 0.20 * i1.w, 0.0, 1.0)); to *= mix(1.0, 0.62, nass) * (0.88 + 0.24 * fract(i1.w * 7.0));'
       + ' vec3 bl = normalize(p - auge); float gegen = pow(max(dot(bl, SONNE), 0.0), 2.0), fl = pow(1.0 - max(-bl.y, 0.0), 4.0); to = mix(to, vec3(to.g) * vec3(0.92, 0.98, 0.60), 0.20 * fl);'

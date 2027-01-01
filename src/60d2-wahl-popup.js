@@ -114,10 +114,11 @@
     }
     return { tiles, ersatz };
   }
-  // v2.1.56 / v2.2.0: Echte Ultra-Screenshots der Karten fuer die Kategorien "Open World" & "Sonstige".
+  // v2.1.56 / v2.1.72: Echte Ultra-Screenshots der Karten fuer die Kategorien "Open World" & "Sonstige".
   const VF_SONSTIGE_BILD = {
     costa_corsa: 'img/strecken/vorschau-costa_corsa.webp',
     rallye: 'img/strecken/vorschau-rallye.webp',
+    autobahn: 'img/strecken/vorschau-autobahn.webp',
     mx_compound: 'img/strecken/vorschau-mx_compound.webp',
     flugplatz: 'img/strecken/vorschau-flugplatz.webp',
   };

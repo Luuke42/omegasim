@@ -3490,7 +3490,8 @@
         gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
         gl.drawArrays(gl.TRIANGLES, 0, ch.polN);
       });
-      // Fliegende Poller + Flatterbaender (Streckenrand & am Auto) in einem Drawcall
+      // Fliegende Poller + Flatterbaender (Streckenrand & am Auto) in einem Drawcall (im Cockpit-Spiegel ueberspringen)
+      if (!VF.spiegelPass) {
       const dynVerts = S.dynVerts || (S.dynVerts = []);
       dynVerts.length = 0;
       R.chunks.forEach((ch) => {
@@ -3515,6 +3516,7 @@
         gl.vertexAttribPointer(L.p, 3, gl.FLOAT, false, 24, 0);
         gl.vertexAttribPointer(L.c, 3, gl.FLOAT, false, 24, 12);
         gl.drawArrays(gl.TRIANGLES, 0, dynVerts.length / 6);
+      }
       }
       gl.disableVertexAttribArray(L.p);
       gl.disableVertexAttribArray(L.c);

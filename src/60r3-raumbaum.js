@@ -47,7 +47,7 @@
   }
   // Gibt null zurueck oder die sichtbaren Baeume je Art in R.S (R.von/R.n). u = Werte fuer die Shader (beide Programme dieselben).
   function vfU3RaumWahl(gl, N, B, auge, pv) {
-    if (VF.umwPass || !B.zahl) return null;
+    if (VF.umwPass || VF.spiegelPass || !B.zahl) return null;
     if (B.raumX !== B.x || B.raumZ !== B.z || Math.abs(auge[1] - B.raumY) > 3) { vfU3RaumVorwahl(B, auge); B.raumX = B.x; B.raumZ = B.z; }
     if (!B.raum.length) return null;
     const R = N.raum; if (!R) { vfU3RaumLaden(gl, N); return null; }

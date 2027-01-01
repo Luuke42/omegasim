@@ -73,14 +73,14 @@
       + ' vec3 pr = ort(vuv + vec2(px.x, 0.0)), pl = ort(vuv - vec2(px.x, 0.0)), pu = ort(vuv + vec2(0.0, px.y)), pd = ort(vuv - vec2(0.0, px.y));'
       + ' vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl; vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;'
       + ' vec3 N = normalize(cross(dx, dy)); if (dot(N, P) > 0.0) N = -N;'
-      + ' float rpx = min(rad * fpx / -P.z, 96.0); float w = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0 + 3.1711 * bildNr); float s = 0.0;'
+      + ' float rpx = min(rad * fpx / -P.z, -P.z < 2.5 ? 20.0 : 96.0); float w = ign(gl_FragCoord.xy + 5.588238 * bildNr) * 6.2832; float j = ign(gl_FragCoord.yx + 7.0 + 3.1711 * bildNr); float s = 0.0;'
       // v1.8.220 / v2.1.51: 7 Spiralproben auf diskreten GPUs, 5 auf iGPUs vor dem Tiefen-Weichzeichner.
       + ' for (int i = 0; i < ' + aoN + '; i++) { float fi = float(i); float r = (fi + j) * ' + aoInv + '; float an = w + fi * 2.39996;'
       + '  vec3 v = ort(vuv + vec2(cos(an), sin(an)) * r * rpx * px) - P; float vv = dot(v, v);'
       + '  s += max(dot(v, N) * inversesqrt(vv + 1e-6) - 0.085, 0.0) * max(1.0 - vv / (rad * rad * 1.75), 0.0); }'
       + ' float ao = clamp(1.0 - s * ' + aoSk + ' * fe, 0.0, 1.0), cs = 1.0;'
       // v2.1.49 (Paket 4 SSCS): 4-Schritt-Tiefenraymarch zur Sonne fuer gestochen scharfe Mikro-Kontaktschatten (Leitplankenpfosten, Kerbs, Splitter).
-      + (igpu ? '' : ' if (sscsAn > 0.02 && -P.z < 92.0 && dot(N, sonV) > 0.04) {'
+      + (igpu ? '' : ' if (sscsAn > 0.02 && -P.z > 2.2 && -P.z < 92.0 && dot(N, sonV) > 0.04) {'
       + '  float distF = 1.0 - smoothstep(42.0, 92.0, -P.z), stepL = mix(0.28, 0.95, clamp(-P.z / 70.0, 0.0, 1.0)), hit = 0.0;'
       + '  for (int k = 0; k < 4; k++) { float fk = (float(k) + 0.35 + 0.65 * j) * 0.25; vec3 Q = P + sonV * (fk * stepL * 2.2);'
       + '   if (-Q.z <= nf.x) break; vec2 qu = projV(Q); if (qu.x <= 0.002 || qu.x >= 0.998 || qu.y <= 0.002 || qu.y >= 0.998) break;'

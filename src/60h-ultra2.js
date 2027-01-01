@@ -740,7 +740,8 @@
   function vfUltraUmwelt(gl, U) {
     // v1.7.32 / v1.8.220 / v2.1.50 (Leistung): erster Aufbau schnell (jedes 2. Bild eine Seite); danach jedes 8. Bild eine Seite,
     // und die 6 Prefilter-Seiten auf die dazwischenliegenden Leerbilder verteilt (1 Seite je Bild, 0 ms Hitch-Spitze).
-    const istHaube = typeof vfKameraId === 'function' && vfKameraId() === 'haube';
+    const kamIdU = typeof vfKameraId === 'function' ? vfKameraId() : '';
+    const istHaube = kamIdU === 'haube', istCockpitU = kamIdU === 'cockpit';
     if (U.warHaube !== istHaube) { U.warHaube = istHaube; U.vt = 0; U.vx = 1e9; }
     if (U.prefTodo >= 0 && U.prefTodo < 6 && U.prefTex && U.fertig) {
       vfUmweltPrefilter(gl, U, U.prefTodo);
@@ -749,14 +750,15 @@
       return true;
     }
     const istOwU = typeof vfOwAktiv === 'function' && vfOwAktiv();
-    const teiler = istHaube ? (U.fertig ? (istOwU ? 4 : 2) : (istOwU ? 2 : 1)) : (U.fertig ? (istOwU ? 12 : 8) : (istOwU ? 3 : 2));
+    const teiler = istHaube ? (U.fertig ? (istOwU ? 4 : 2) : (istOwU ? 2 : 1))
+      : (istCockpitU && U.fertig ? 24 : (U.fertig ? (istOwU ? 12 : 8) : (istOwU ? 3 : 2)));
     U.takt = ((U.takt || 0) + 1) % teiler;
     if (U.takt && U.fertig) return true;
-    // v1.8.12 / v1.8.220: die Karte ist fertig und das Auto hat sich kaum bewegt: hoechstens alle 3,5 s neu (Haube: 0,35 s / 0,05 Einheiten).
+    // v1.8.12 / v1.8.220 / v2.1.72: im Cockpit ist Aussenlack kaum sichtbar -> max. alle 8 s / 20 m neu.
     if (U.fertig && U.seite % 6 === 0) {
       const jetzt = performance.now(), dx = VF.x - (U.vx === undefined ? 1e9 : U.vx), dz = VF.y - (U.vz === undefined ? 1e9 : U.vz);
-      const schwelle2 = istHaube ? 0.05 : (istOwU ? 256 : (VF.gel ? 196 : 16));   // auf 1:1-Strecken reicht alle ~7,5-9 m ein neuer Umgebungszyklus
-      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < (istHaube ? 350 : 3500)) return true;
+      const schwelle2 = istHaube ? 0.05 : (istCockpitU ? 400 : (istOwU ? 256 : (VF.gel ? 196 : 16)));
+      if (dx * dx + dz * dz < schwelle2 && jetzt - (U.vt || 0) < (istHaube ? 350 : (istCockpitU ? 8000 : 3500))) return true;
       U.vx = VF.x; U.vz = VF.y; U.vt = jetzt;
     }
     if (!U.tiefe) {

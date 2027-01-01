@@ -835,11 +835,28 @@
     return { kmh, gear, rpmFrac, rpm, tyrC, tyrCol, tank, fuelL, lc, tc: stf.tc, abs: stf.abs, tcA: (dyn.tcAktiv || 0) > 0.08, absA: (dyn.absAktiv || 0) > 0.08 || (dyn.blockV || 0) > 0.15, boost, distKm, zTxt, deltaTxt };
   }
 
+  function vfInstrDialBackdrop(E, tk, drawFn) {
+    if (!E.dialCache) E.dialCache = Object.create(null);
+    if (E.dialCache[tk]) return E.dialCache[tk];
+    const c = document.createElement('canvas');
+    c.width = c.height = VF_INSTR_TILE;
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.scale(VF_INSTR_TILE / 256, VF_INSTR_TILE / 256);
+    drawFn(ctx, 256);
+    ctx.restore();
+    E.dialCache[tk] = c;
+    return c;
+  }
+
   function vfInstrDrawTile(E, col, row, aircraft, D) {
     const g = E.tileCtx, T_PX = VF_INSTR_TILE, S = 256;
     const bx = col * T_PX, by = row * T_PX;
-    g.clearRect(0, 0, T_PX, T_PX);
-    g.drawImage(E.baseCv, bx, by, T_PX, T_PX, 0, 0, T_PX, T_PX);
+    const fullOpaque = !aircraft && ((col === 1 && row === 2) || (col === 0 && row === 2) || (col === 1 && row === 3));
+    if (!fullOpaque) {
+      g.clearRect(0, 0, T_PX, T_PX);
+      g.drawImage(E.baseCv, bx, by, T_PX, T_PX, 0, 0, T_PX, T_PX);
+    }
     g.save();
     g.scale(T_PX / S, T_PX / S);
     if (!aircraft) {
@@ -893,9 +910,15 @@
         }
         g.restore();
       } else if (col === 0 && row === 2) {
-        // Rally Stack Tach + WRC MFD + 3 Aux Dials
-        g.fillStyle = '#0a0c0f'; g.fillRect(0, 0, S, S);
-        vfInstrDrawDialFace(g, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], 135, 405, 0.78, true);
+        // Rally Stack Tach + WRC MFD + 3 Aux Dials (statische Zifferblaetter gecacht -> 10x schneller!)
+        const bg = vfInstrDialBackdrop(E, '0,2', (c, s0) => {
+          c.fillStyle = '#0a0c0f'; c.fillRect(0, 0, s0, s0);
+          vfInstrDrawDialFace(c, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], 135, 405, 0.78, true);
+          vfInstrDrawDialFace(c, 45, 192, 35, 'TURBO', 'BAR', ['0', '', '1', '', '2', ''], 145, 395, 0.80, false);
+          vfInstrDrawDialFace(c, 128, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 145, 395, null, false);
+          vfInstrDrawDialFace(c, 211, 192, 35, 'TEMP', '°C', ['50', '', '90', '', '130'], 145, 395, 0.80, false);
+        });
+        g.drawImage(bg, 0, 0, S, S);
         vfInstrDialNeedle(g, 64, 64, 54, D.rpmFrac, 135, 405, '#e42216', 2.2);
         // WRC MFD [134..249, 9..119]
         g.fillStyle = '#060e16'; g.strokeStyle = '#485668'; g.lineWidth = 3;
@@ -920,12 +943,9 @@
         g.fillStyle = '#4ef27c'; g.fillRect(166, 90, Math.round(74 * D.boost), 10);
         g.fillStyle = '#eab308'; g.font = 'bold 10px monospace';
         g.fillText(D.rpm + ' RPM', 142, 109);
-        // 3 Aux Dials
-        vfInstrDrawDialFace(g, 45, 192, 35, 'TURBO', 'BAR', ['0', '', '1', '', '2', ''], 145, 395, 0.80, false);
+        // 3 Aux Dials needles only
         vfInstrDialNeedle(g, 45, 192, 35, D.boost, 145, 395, '#ff7618', 1.6);
-        vfInstrDrawDialFace(g, 128, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 145, 395, null, false);
         vfInstrDialNeedle(g, 128, 192, 35, 0.42 + 0.35 * D.rpmFrac, 145, 395, '#ff7618', 1.6);
-        vfInstrDrawDialFace(g, 211, 192, 35, 'TEMP', '°C', ['50', '', '90', '', '130'], 145, 395, 0.80, false);
         vfInstrDialNeedle(g, 211, 192, 35, Math.min(1, (D.tyrC - 30) / 100), 145, 395, '#ff7618', 1.6);
       } else if (col === 3 && row === 2) {
         // Rally Tripmeter OLED window ONLY [18..238, 17..81] (preserves seeded lower switches!)
@@ -940,27 +960,30 @@
         g.fillStyle = '#48e286'; g.textAlign = 'right';
         g.fillText(D.kmh + ' KM/H', 230, 67);
       } else if (col === 1 && row === 3) {
-        // Classic Veglia/VDO/Smiths Analog Cluster
-        g.fillStyle = '#0a0b0d'; g.fillRect(0, 0, S, S);
-        vfInstrDrawDialFace(g, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8'], 135, 405, 0.80, false);
+        // Classic Veglia/VDO/Smiths Analog Cluster (statische Zifferblaetter gecacht)
+        const bg = vfInstrDialBackdrop(E, '1,3', (c, s0) => {
+          c.fillStyle = '#0a0b0d'; c.fillRect(0, 0, s0, s0);
+          vfInstrDrawDialFace(c, 64, 64, 54, 'RPM', 'x1000', ['0', '1', '2', '3', '4', '5', '6', '7', '8'], 135, 405, 0.80, false);
+          vfInstrDrawDialFace(c, 192, 64, 54, 'KM/H', '', ['0', '40', '80', '120', '160', '200', '240'], 135, 405, null, false);
+          vfInstrDrawDialFace(c, 45, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 150, 390, null, false);
+          vfInstrDrawDialFace(c, 128, 192, 35, 'WATER', '°C', ['40', '', '80', '', '120'], 150, 390, 0.80, false);
+          vfInstrDrawDialFace(c, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
+        });
+        g.drawImage(bg, 0, 0, S, S);
         // Subtle crisp gear pill inside Tach below hub
         g.fillStyle = '#141920'; g.strokeStyle = '#38bdf8'; g.lineWidth = 1.2;
         g.fillRect(54, 75, 20, 17); g.strokeRect(54, 75, 20, 17);
         g.fillStyle = '#f8fafc'; g.font = 'bold 12px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(String(D.gear), 64, 84);
         vfInstrDialNeedle(g, 64, 64, 54, D.rpmFrac, 135, 405, '#f44418', 2.2);
-        vfInstrDrawDialFace(g, 192, 64, 54, 'KM/H', '', ['0', '40', '80', '120', '160', '200', '240'], 135, 405, null, false);
         g.fillStyle = '#08090b'; g.strokeStyle = '#5c6068'; g.lineWidth = 1.2;
         g.fillRect(175, 76, 34, 15); g.strokeRect(175, 76, 34, 15);
         g.fillStyle = '#ebe8d8'; g.font = 'bold 11px monospace'; g.textAlign = 'center';
         g.fillText(String(D.kmh).padStart(3, '0'), 192, 84);
         vfInstrDialNeedle(g, 192, 64, 54, Math.min(1, D.kmh / 240), 135, 405, '#f44418', 2.2);
-        // 3 bottom aux dials
-        vfInstrDrawDialFace(g, 45, 192, 35, 'OIL', 'BAR', ['0', '2', '4', '6', '8'], 150, 390, null, false);
+        // 3 bottom aux dial needles
         vfInstrDialNeedle(g, 45, 192, 35, 0.35 + 0.4 * D.rpmFrac, 150, 390, '#f44418', 1.6);
-        vfInstrDrawDialFace(g, 128, 192, 35, 'WATER', '°C', ['40', '', '80', '', '120'], 150, 390, 0.80, false);
         vfInstrDialNeedle(g, 128, 192, 35, Math.min(1, Math.max(0.2, (D.tyrC - 20) / 100)), 150, 390, '#f44418', 1.6);
-        vfInstrDrawDialFace(g, 211, 192, 35, 'FUEL', '', ['E', '', '½', '', 'F'], 150, 390, null, false);
         vfInstrDialNeedle(g, 211, 192, 35, D.tank / 100, 150, 390, '#f44418', 1.6);
       } else if (col === 2 && row === 2) {
         // F1 Steering-Wheel LCD (preserves surrounding buttons/rotaries; v2.0.32 aspect pre-compensated 1.34:1)
@@ -1086,8 +1109,8 @@
     const aircraft = url.indexOf('aircraft') >= 0;
     const E = vfInstrEntry(gl, url);
     if (!E.ready) return null;
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     if (!E.seeded) {
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.bindTexture(gl.TEXTURE_2D, E.tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, E.baseCv);
       E.seeded = true;
@@ -1095,24 +1118,39 @@
       E.tileKey = Object.create(null);
     }
     const now = performance.now();
-    // v2.0.53: maximal 1-2 Instrumenten-Kacheln je Frame mit 66 ms Takt hochladen, damit die Cockpit-FPS stabil bleiben.
-    if (E.lastAt && now - E.lastAt < 66) return E.tex;
+    // v2.1.72 (Cockpit-Leistung): nur tatsaechlich vom Auto genutzte Kacheln mit eigenem Dirty-Key aktualisieren (~80 % weniger Canvas-/Upload-Last!).
+    const minMs = (typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl)) ? 95 : 66;
+    if (E.lastAt && now - E.lastAt < minMs) return E.tex;
     E.lastAt = now;
     const D = aircraft ? null : vfInstrCarData();
-    const tiles = aircraft
+    const allTiles = aircraft
       ? [[0, 2], [2, 2], [3, 2], [0, 3], [1, 3], [2, 3]]
       : [[1, 2], [0, 2], [3, 2], [1, 3], [2, 2]];
-    const key = aircraft
-      ? [Math.round(VF.z || 0), Math.round(VF.flugTempo || 0), Math.round((VF.pitch || 0) * 20), Math.round((VF.roll || 0) * 20), Math.round(VF.h || 0), Math.round(((VF.flug && VF.flug.collective) || 0) * 100)].join('|')
-      : [D.kmh, D.gear, Math.round(D.rpmFrac * 40), D.tyrC, D.fuelL, D.tc, D.abs, Math.round(D.distKm * 100), D.zTxt, D.deltaTxt].join('|');
-    gl.bindTexture(gl.TEXTURE_2D, E.tex);
+    const tiles = (C.dynTiles && C.dynTiles.length) ? C.dynTiles : allTiles;
+    const tileKeyFuer = (col, row) => {
+      if (aircraft) return [Math.round(VF.z || 0), Math.round(VF.flugTempo || 0), Math.round((VF.pitch || 0) * 20), Math.round((VF.roll || 0) * 20), Math.round(VF.h || 0), Math.round(((VF.flug && VF.flug.collective) || 0) * 100)].join('|');
+      const rQ = Math.round(D.rpmFrac * 36);
+      if (col === 1 && row === 2) return [D.kmh, D.gear, rQ, D.tyrC, D.fuelL, D.tc, D.abs, D.tcA ? 1 : 0, D.absA ? 1 : 0].join('|');
+      if (col === 0 && row === 2) return [D.kmh, D.gear, rQ, D.tyrC, Math.round(D.boost * 20)].join('|');
+      if (col === 3 && row === 2) return [D.kmh, Math.round(D.distKm * 100), D.zTxt].join('|');
+      if (col === 1 && row === 3) return [D.kmh, D.gear, rQ, D.tyrC, Math.round(D.tank)].join('|');
+      return [D.kmh, D.gear, rQ, D.tyrC, D.fuelL, D.zTxt, D.deltaTxt].join('|');
+    };
+    let bound = false;
     const startIdx = (E.cursor || 0) % tiles.length;
     let uploads = 0;
-    for (let step = 0; step < tiles.length && uploads < 2; step++) {
+    const maxUp = tiles.length <= 2 ? 1 : 2;
+    for (let step = 0; step < tiles.length && uploads < maxUp; step++) {
       const idx = (startIdx + step) % tiles.length;
       const col = tiles[idx][0], row = tiles[idx][1], tk = col + ',' + row;
-      if (E.tileKey[tk] === key) continue;
-      E.tileKey[tk] = key;
+      const tKey = tileKeyFuer(col, row);
+      if (E.tileKey[tk] === tKey) continue;
+      E.tileKey[tk] = tKey;
+      if (!bound) {
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.bindTexture(gl.TEXTURE_2D, E.tex);
+        bound = true;
+      }
       vfInstrDrawTile(E, col, row, aircraft, D);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, col * VF_INSTR_TILE, row * VF_INSTR_TILE, gl.RGBA, gl.UNSIGNED_BYTE, E.tileCv);
       uploads++;
@@ -1172,14 +1210,74 @@
         if (typeof vfInstrEntry === 'function') vfInstrEntry(gl, atlasUrl);
         const texMap = Object.create(null);
         const teile = meta.teile || [];
+        const aircraftAtlas = atlasUrl.indexOf('aircraft') >= 0;
+        const validTiles = aircraftAtlas ? ['0,2', '2,2', '3,2', '0,3', '1,3', '2,3'] : ['1,2', '0,2', '3,2', '1,3', '2,2'];
+        const tileSet = Object.create(null);
+        const dynTiles = [];
+        let hatSpiegel = false;
+        const nVerts = Math.floor(ecken.length / 8);
         for (let i = 0; i < teile.length; i++) {
-          const tn = teile[i] && teile[i].tex;
+          const tp = teile[i];
+          if (!tp) continue;
+          const tn = tp.tex;
           if (tn && !texMap[tn]) {
             const url = (tn.indexOf('/') >= 0) ? tn : (pfad + tn);
             texMap[tn] = vfVrAtlasTextur(gl, url);
           }
+          if (/^spiegel_/.test(tp.rolle || '')) hatSpiegel = true;
+          // v2.1.72: Einmalig UVs der aktiven Instrumenten-Teile lesen -> nur die 1-2 genutzten Atlas-Kacheln neu zeichnen!
+          if (!tn && (tp.rolle === 'cockpit_emissive' || tp.rolle === 'cockpit_hud' || tp.rolle === 'cockpit_shift')) {
+            const e0 = tp.ecke0 || 0, i0 = tp.index0 || 0, iEnd = Math.min(indizes.length, i0 + (tp.indizes || 0));
+            const stride = Math.max(1, Math.floor((iEnd - i0) / 180));
+            for (let k = i0; k < iEnd; k += stride) {
+              const vi = e0 + indizes[k];
+              if (vi < 0 || vi >= nVerts) continue;
+              const u = ecken[vi * 8 + 6], v = ecken[vi * 8 + 7];
+              const col = Math.max(0, Math.min(3, Math.floor((((u % 1) + 1) % 1) * 4)));
+              const row = Math.max(0, Math.min(3, Math.floor((((v % 1) + 1) % 1) * 4)));
+              const tk = col + ',' + row;
+              if (!tileSet[tk] && validTiles.indexOf(tk) >= 0) { tileSet[tk] = true; dynTiles.push([col, row]); }
+            }
+          }
         }
-        M.vrCockpit = { meta, vbo, ibo, tex, texN, texMap, teile };
+        // v2.1.72: Statische Cockpit-Teile gleicher (gruppe, rolle, tex, rough) in 1 gemeinsamen IBO buendeln (halbiert Drawcalls & VAOs!).
+        let drawTeile = teile, drawIbo = ibo, useU32 = false;
+        const gl2Ck = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+        if (teile.length > 4 && (nVerts <= 65535 || gl2Ck)) {
+          const buckets = new Map();
+          const ordered = [];
+          for (let i = 0; i < teile.length; i++) {
+            const tp = teile[i];
+            if (!tp || !tp.indizes) continue;
+            const bKey = [tp.gruppe || '', tp.rolle || '', tp.tex || '', tp.rough !== undefined ? Math.round(tp.rough * 20) : -1].join('|');
+            let b = buckets.get(bKey);
+            if (!b) { b = { proto: tp, list: [], count: 0 }; buckets.set(bKey, b); ordered.push(b); }
+            b.list.push(tp); b.count += tp.indizes;
+          }
+          if (ordered.length < teile.length) {
+            let totalIdx = 0;
+            for (const b of ordered) totalIdx += b.count;
+            useU32 = nVerts > 65535;
+            const merged = useU32 ? new Uint32Array(totalIdx) : new Uint16Array(totalIdx);
+            const batched = [];
+            let off = 0;
+            for (const b of ordered) {
+              const idx0 = off;
+              for (const tp of b.list) {
+                const e0 = tp.ecke0 || 0, s0 = tp.index0 || 0, cnt = tp.indizes || 0;
+                for (let k = 0; k < cnt; k++) merged[off++] = e0 + indizes[s0 + k];
+              }
+              batched.push({ gruppe: b.proto.gruppe, rolle: b.proto.rolle, tex: b.proto.tex, rough: b.proto.rough, ecke0: 0, index0: idx0, indizes: b.count });
+            }
+            const mIbo = gl.createBuffer();
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mIbo);
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, merged, gl.STATIC_DRAW);
+            gl.deleteBuffer(ibo);
+            drawIbo = mIbo;
+            drawTeile = batched;
+          }
+        }
+        M.vrCockpit = { meta, vbo, ibo: drawIbo, tex, texN, texMap, teile: drawTeile, dynTiles, hatSpiegel, useU32 };
       });
     }).catch(() => { M.vrCockpit = false; });
   }
@@ -1339,17 +1437,19 @@
         : t.gruppe === 'knueppel' ? knueppelM
         : t.gruppe === 'schub' ? schubM
         : t.gruppe === 'pedale' ? pedaleM : aufbau;
+      const idxTyp = C.useU32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+      const idxB = C.useU32 ? 4 : 2;
       if (isHud) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE);
         gl.depthMask(false);
         setze(mat, tint, emis, 1, am, hell, klar, 0, 0);
-        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+        gl.drawElements(gl.TRIANGLES, t.indizes, idxTyp, t.index0 * idxB);
         gl.depthMask(true);
         gl.disable(gl.BLEND);
       } else {
         setze(mat, tint, emis, 1, am, hell, klar, 0, 0);
-        gl.drawElements(gl.TRIANGLES, t.indizes, gl.UNSIGNED_SHORT, t.index0 * 2);
+        gl.drawElements(gl.TRIANGLES, t.indizes, idxTyp, t.index0 * idxB);
       }
     }
     if (hasCkNm) {

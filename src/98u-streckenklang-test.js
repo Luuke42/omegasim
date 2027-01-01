@@ -89,7 +89,7 @@
     T.vor(5000); blitzen(1); const zwei = BK.blitz.zwei, bei = (s) => { T.uhr = BK.blitz.ab + s * 1000; return blitzHell(); }, K = [bei(0), bei(zwei - 0.01), bei(zwei + 0.005), bei(0.6)]; if (!(K[0] > 0.95 && K[1] < 0.12 && K[2] > 0.6 && K[3] < 0.05)) f.push('Verlauf ' + K.map((x) => x.toFixed(2)).join('/')); T.vor(2000); if (blitzHell() || BK.blitz) f.push('hört nicht auf');
     if (vfBlitzLicht() !== 1) f.push('Fotolook heller ohne Blitz'); blitzen(1); if (!(vfBlitzLicht() > 2.5)) f.push('Fotolook ' + vfBlitzLicht());
     const el = $('setting-blitz'); if (el) { BK.blitz = null; el.checked = false; if (blitzen(1) || BK.blitz) f.push('Blitz trotz Schalter'); el.checked = true; }
-    if (setWeather.toString().indexOf('blitzDonner(true)') < 0) f.push('Regenbeginn ohne Blitz'); if (!/bel, \(VF\.belKam \|\| 1\) \* vfBlitzLicht\(\)/.test(vfFotoNach.toString())) f.push('Fotolook ohne Blitzlicht');
+    if (setWeather.toString().indexOf('blitzDonner(true)') < 0) f.push('Regenbeginn ohne Blitz'); if (!/bel, (?:belAuto|\(VF\.belKam \|\| 1\)) \* vfBlitzLicht\(\)/.test(vfFotoNach.toString())) f.push('Fotolook ohne Blitzlicht');
     // Gemalt: ein mittelgraues Bild wird heller, im Fotolook (HDR-Ziel) nicht.
     let bild = 'kein WebGL'; const c = document.createElement('canvas'); c.width = c.height = 4; const gl = c.getContext('webgl');
     if (gl) {

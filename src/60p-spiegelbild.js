@@ -70,7 +70,8 @@
       const m = vfLage(a.x, a.y, a.h), n = [m[4], m[5], m[6]];
       a.ueber = ueber; a.n = n; a.d = n[0] * m[12] + n[1] * (m[13] + ueber) + n[2] * m[14]; a.D = D; a.m = m;
       a.hy = n[0] * auge[0] + n[1] * auge[1] + n[2] * auge[2] - a.d;
-      // Kamera im Auto (Motorhaube, Cockpit) oder unter der Fahrbahn: nichts zu sehen.
+      // Kamera im Auto (Motorhaube, Cockpit) oder unter der Fahrbahn: eigenes Auto unter der Kamera ist unsichtbar.
+      if (a.M === VF.modell && typeof vfKameraId === 'function' && (vfKameraId() === 'cockpit' || vfKameraId() === 'haube')) continue;
       if (a.hy < 0.35 || (D < VF_AUTO.L * 0.5 && a.hy < VF_AUTO.H * 1.15)) continue;
       a.g = vfSpbWeich(weit, nah, D) * vfSpbEben(a, auge);
       if (a.g < 0.02) continue;

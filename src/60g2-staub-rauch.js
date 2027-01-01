@@ -416,8 +416,8 @@
     + ' vec3 warmSun = sonneCol * vec3(1.12, 0.97, 0.76);'
     + ' lit += (vCol * 0.48 + vec3(0.52)) * warmSun * rimThin * (mieLobe * 0.96 + sunWrap * 0.16) * sunVis;'
     + ' lit += vCol * warmSun * (pow(sunCos, 2.0) * (0.14 + 0.20 * t.g)) * sunVis;'
-    // v2.1.49: Rubinrotes FIA-Regenlicht-/Bremslicht-Durchleuchten in dichter Regengischt & Rauchfahnen hinter Autos!
-    + ' for (int hi = 0; hi < 2; hi++) { float hw = uHeckL[hi].w; if (hw > 0.01) { vec3 hd = vWorld - uHeckL[hi].xyz; float hd2 = dot(hd, hd); float hAtt = hw / (1.0 + hd2 * 0.052) * smoothstep(220.0, 10.0, hd2); lit += vec3(1.48, 0.085, 0.022) * hAtt * (0.38 + 0.68 * t.g); } }'
+    // v2.1.72: Dezentes Rubinrot-Streulicht der Rueck-/Bremslichter nur unmittelbar am Heck (nie ganze Rauchfahne rot faerben!)
+    + ' for (int hi = 0; hi < 2; hi++) { float hw = uHeckL[hi].w; if (hw > 0.01) { vec3 hd = vWorld - uHeckL[hi].xyz; float hd2 = dot(hd, hd); float hAtt = hw / (1.0 + hd2 * 0.42) * smoothstep(26.0, 1.6, hd2); lit += vec3(0.65, 0.045, 0.014) * hAtt * (0.28 + 0.55 * t.g); } }'
     + ' float fogF = clamp((dist2 * invD) * 0.00072, 0.0, 0.28);'
     + ' lit = mix(lit, himmelCol * 0.95, fogF);'
     + ' gl_FragColor = vec4(clamp(lit, 0.0, uHdrOut > 0.5 ? 2.4 : 1.18), alpha);'
@@ -885,6 +885,8 @@
       if (typeof vfUltraAutos === 'function' && (nassVal > 0.15 || filterArt === 'gischt')) {
         const autos = vfUltraAutos();
         const L = (typeof VF_AUTO !== 'undefined' && VF_AUTO) ? VF_AUTO.L : 8.5;
+        const nlHeck = typeof vfNachtLicht === 'function' ? vfNachtLicht() : 0;
+        const nassClamp = Math.max(0, Math.min(1, nassVal));
         const cand = [];
         for (let ci = 0; ci < autos.length; ci++) {
           const c = autos[ci];
@@ -896,7 +898,8 @@
         for (let hi = 0; hi < 2 && hi < cand.length; hi++) {
           const c = cand[hi].c, w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w);
           const hz = (VF.hoehe && typeof vfHz === 'function') ? vfHz(c.x, c.y, c.h).z : (VF.gel && typeof vfGelH === 'function' ? vfGelH(c.x, c.y) : 0);
-          const intW = (c.bremst ? 1.85 : 0.95) * (0.45 + 0.85 * nassVal);
+          // v2.1.72: Tagsueber bleibt Gischt silbrig-kuehl; nur beim Bremsen oder nachts/Daemmerung zarter roter Schein direkt hinter den Ruecklichtern.
+          const intW = (c.bremst ? (0.22 + 0.42 * nlHeck) : (0.015 + 0.14 * nlHeck)) * nassClamp;
           hArr[hi * 4] = c.x - fx * L * 0.56;
           hArr[hi * 4 + 1] = hz + 1.15;
           hArr[hi * 4 + 2] = c.y - fz * L * 0.56;

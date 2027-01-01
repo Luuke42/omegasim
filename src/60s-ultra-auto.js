@@ -5,11 +5,12 @@
     // Boden neben dem Auto (linear), fuer das Licht von unten: Bahn plus Umgebung.
     boden: { rasen: [0.070, 0.078, 0.045], holz: [0.105, 0.080, 0.055], stein: [0.150, 0.145, 0.135], asphalt: [0.105, 0.105, 0.102], schnee: [0.62, 0.65, 0.70], kies: [0.20, 0.175, 0.14] },
     // Lampen (linear, 1 = weisses Papier in der Sonne): Scheinwerfer (mit tint fuer Halogen/Xenon/LED), Ruecklicht, Bremslicht (sattes Rubinrot).
-    front: [7.6, 7.6, 7.6], rueck: [2.8, 0.032, 0.008], brems: [8.4, 0.085, 0.015],
+    front: [8.6, 8.6, 8.6], rueck: [3.1, 0.026, 0.006], brems: [10.8, 0.095, 0.015],
   };
   function vfU3AutoProg(gl, mitRegen) {
-    if (vfU3Leicht()) return vfU3AutoProgL(gl);   // 60v-leichte-werkstoffe.js
+    if (vfU3Leicht()) return vfU3AutoProgL(gl, mitRegen);   // 60v-leichte-werkstoffe.js
     const mitR = mitRegen !== false;
+    const vollRegen = !vfU3IstIgpu(gl) && !(typeof vfHandy === 'function' && vfHandy());
     const NL = String.fromCharCode(10), lod = gl.getExtension('EXT_shader_texture_lod'), n3 = (v) => 'vec3(' + v.map((x) => x.toFixed(4)).join(', ') + ')';
     gl.getExtension('OES_standard_derivatives');
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; uniform mat4 m; uniform mat4 w; uniform mat3 nm; uniform mat4 schM; varying vec2 vuv; varying vec3 vn; varying vec3 vw; varying vec3 vsp; varying vec3 vlp; varying vec3 vln;'
@@ -25,7 +26,7 @@
       + (lod ? ' vec3 raw = textureCubeLodEXT(umw, r, lv).rgb;' : ' vec3 raw = textureCube(umw, r, ra < 0.04 ? -1.5 : max(0.0, lv - 1.0)).rgb;')
       + ' vec3 c = umwHdr > 0.5 ? raw : vonBild(raw); float satR = mix(umwHdr > 0.5 ? 0.96 : 0.88, 1.06, haubeNah * (1.0 - smoothstep(0.02, 0.12, ra))); return mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, satR); }'
       // v2.1.27 / v2.1.50: Fotorealistische 3D-Scheiben-Regentropfen nur im Regen-Shader kompilieren (halbe Registerlast bei Trockenheit/Opak/Spiegel/Fern).
-      + (mitR ? (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(true) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }') : '')
+      + (mitR ? (typeof vfRegenGlasGlsl === 'function' ? vfRegenGlasGlsl(vollRegen) : 'vec4 wischMaske(vec3 lp, vec3 ln, vec4 uW, vec4 g1, vec4 g2, vec4 uWB, vec4 g2B, float ns){ return vec4(1.0, 0.0, 0.0, 0.0); } vec4 regenGlasOptik(vec3 lp, vec3 ln, float t, vec2 rO, vec2 rV, float ww, float bw, float ar, float ns, vec4 g1){ return vec4(0.0); }') : '')
       + 'void main(){ if (uVrCut.w > 0.5 && vlp.y > uVrCut.y && vlp.z > uVrCut.x && vlp.z < uVrCut.z) discard; vec4 t = texture2D(tx, vuv, haubeNah > 0.5 ? -0.55 : 0.0); vec3 V = auge - vw; float w = length(V); V /= w; float opak = step(1.5, am), amK = clamp(am * (1.0 - opak), 0.0, 1.0), a = mix(alpha, alpha * t.a, amK);'
       // Lichtpunkte, Flecken, Cockpit-Instrumente und Spiegel (licht 0): eigenes Licht, ohne Beleuchtung; opake Autoteile behalten objId_ gegen TAA-/Motion-Blur-Schlieren.
       + ' if (licht < 0.5) { gl_FragColor = vec4(raus(pow(t.rgb, vec3(2.2)) * tint * 1.6), hdrAus_ > 0.5 && objId_ > 0.5 ? 1.0 + objId_ : a); return; }'
@@ -44,7 +45,7 @@
       + ' else if (ckPass < 0.5 && glas < 0.05 && opak < 0.5 && klar > 0.505 && klar < 0.535) { met = 0.72; ra = min(ra, 0.20); }'
       + ' float hPol = haubeNah * lk * (1.0 - opak) * (1.0 - gum); ra = mix(ra, min(ra, 0.11), hPol); f0 = mix(f0, max(f0, 0.065), hPol);'
       + ' if (gum > 0.0) { al = mix(al, min(al, vec3(0.022)) * (0.8 + 0.4 * r2.b) + vec3(0.0075, 0.0072, 0.0068) * r1.g, gum); ra = mix(ra, 0.74, gum); f0 = mix(f0, 0.028, gum); met *= (1.0 - gum); }'
-      + ' if (glas > 0.0 && opak < 0.5) { ra = mix(0.045, 0.024, nass); f0 = 0.048; met = 0.0; }'
+      + ' if (glas > 0.0 && opak < 0.5) { ra = mix(0.045, 0.024, nass); f0 = 0.048; met = 0.0; if (emis > 0.01) { ra = 0.022; f0 = 0.068; } }'
       // Staubfilm auf waagerechten Flaechen, Dreck unten, Naesse glatt + animierte Regentropfen.
       + ' float st = clamp(N.y, 0.0, 1.0) * smoothstep(0.48, 0.80, r1.r * 0.6 + r2.b * 0.4) * (1.0 - opak) * 0.045 * (1.0 - 0.90 * haubeNah) * (1.0 - nass); al = mix(al, vec3(0.40, 0.37, 0.32), st); ra += st * 0.55;'
       + ' float dz = dreck * (1.0 - smoothstep(0.12, 0.75, vlp.y)); al = mix(al, vec3(0.180, 0.143, 0.100), dz * 0.8); ra = mix(ra, 0.80, dz * 0.8); al *= 1.0 - 0.18 * nass; ra = mix(ra, min(ra, 0.11), nass * (1.0 - 0.6 * gum)); if (spbPass > 0.5) ra = max(ra, 0.30);'
@@ -60,6 +61,23 @@
           + '   float dSt = (istGl > 0.5 ? 0.44 : 0.14) * nass * flW * dFade; N = normalize(N + (dropTr * dr.x + dropBr * dr.y) * dSt);'
           + '   dropN = dr.xy * nass * flW * dFade; dropMask = dr.z * nass * flW * dFade; dropRim = dr.w * nass * flW * dFade;'
           + '   dropWet = clamp(wm.x * nass + wm.y * 0.7 + wm.z * 0.45, 0.0, 1.0) * istGl * (1.0 - klebeFolie) * dFade; ra = mix(ra, 0.015, dropMask * 0.90); } }'
+          // v2.1.72 (Cockpit-Regen-Leistung): Im Cockpit ueberspringt die Frontscheibe teure Lack-/CSM-/PCF-/BRDF-/Flake-Berechnungen auf ~50 % der Bildschirmflaeche!
+          + ' if (uInnenPass > 0.5 && glas > 0.05 && opak < 0.5) {'
+          + '  if (dropMask <= 0.01 && dropWet <= 0.08) { discard; }'
+          + '  vec3 skyB = horF * 0.85 + himF * 0.62;'
+          + '  vec3 refrD = normalize(-V + (dropTr * dropN.x + dropBr * dropN.y) * 1.12);'
+          + '  vec3 refrC = umgeb(refrD, 0.05);'
+          + '  float tirE = dropRim * (0.48 + 0.52 * smoothstep(-0.20, 0.55, dropN.y));'
+          + '  float caust = smoothstep(0.04, 0.70, -dropN.y) * dropMask;'
+          + '  float glitz = exp(-dot(dropN - vec2(-0.18, -0.36), dropN - vec2(-0.18, -0.36)) * 26.0) * dropMask;'
+          + '  vec3 dCol = mix(refrC * 1.25 + skyB * 0.36, skyB * 0.14, clamp(tirE * 1.15, 0.0, 0.88));'
+          + '  vec3 sDot = (himF * 1.05 + horF * 0.95 + sonF * 0.55) * (glitz * 2.15 + caust * 0.72);'
+          + '  vec3 mCol = skyB * 0.94 + vec3(0.035, 0.042, 0.052);'
+          + '  float mA = smoothstep(0.25, 0.95, dropWet) * 0.045;'
+          + '  float bA = clamp((dropRim * 0.52 + glitz * 0.65 + caust * 0.25 + dropMask * 0.11) * 1.18, 0.0, 0.68);'
+          + '  vec3 outC = mix(mCol, dCol + sDot, clamp(bA * 1.85, 0.0, 1.0));'
+          + '  float outA = clamp(0.03 + bA * 0.82 + mA * 0.96, 0.0, 0.78);'
+          + '  gl_FragColor = vec4(raus(outC), outA); return; }'
         : '')
       + ' float nv = max(dot(N, V), 0.02), nl = max(dot(N, SONNE), 0.0), h = max(vw.y - bodenY, 0.0); vec3 k = karte(vw, h); float so = 0.0;'
       + ' if (nl > 0.0 && k.r > 0.001) { so = k.r * wolkenSchatten(vw.xz) * (1.0 - autoSchatten(vsp)); if (so > 0.001) so *= (1.0 - fernSchatten(vw, N) * 0.88); }'
@@ -128,8 +146,10 @@
       // v2.1.12: Gluehende Bremsscheiben (Schwarzkoerper-Temperaturrampe 240..900 C, dunkle Kuehlschlitze bleiben sichtbar, HDR-Bloom).
       + ' if (uBremsGlut > 0.005) { float bg = clamp(uBremsGlut, 0.0, 1.35), rr = length(vlp.yz), rg = smoothstep(0.152, 0.185, rr) * (1.0 - smoothstep(0.266, 0.280, rr)) * (0.84 + 0.16 * sin(rr * 170.0)) * (0.35 + 0.85 * clamp(tb.r * 1.6, 0.0, 1.0));'
       + '  vec3 bc = mix(vec3(0.75, 0.015, 0.002), vec3(2.2, 0.16, 0.008), smoothstep(0.0, 0.45, bg)); bc = mix(bc, vec3(5.0, 0.92, 0.045), smoothstep(0.40, 0.85, bg)); bc = mix(bc, vec3(8.5, 2.75, 0.30), smoothstep(0.82, 1.25, bg)); c += bc * (bg * bg * 0.92 * rg); }'
-      // Lampen: das Bild der Lampe (Textur) moduliert das Licht; tint bestimmt Halogen/Xenon/LED-Farbtemperatur.
-      + ' if (emis > 0.0) { float hell = 0.30 + 0.95 * max(tb.r, max(tb.g, tb.b)); c += (tint.r > 0.7 && tint.g < 0.3 ? mix(' + n3(VF_U3_AUTO.rueck) + ', ' + n3(VF_U3_AUTO.brems) + ', smoothstep(2.45, 3.1, emis)) * min(emis * 0.45, 1.0) : ' + n3(VF_U3_AUTO.front) + ' * tint * min(emis * 0.42, 1.15)) * hell; }'
+      // v2.1.72: Fotorealistische Projektor-/LED- & Rubin-Optik: Blickwinkel-Kollimation, heller Glühkern (HDR), dunkler Reflektorrahmen.
+      + ' if (emis > 0.0) { float txMx = max(tb.r, max(tb.g, tb.b)), optK = smoothstep(0.06, 0.72, txMx), hell = 0.16 + 1.06 * optK, colli = 0.44 + 0.56 * pow(nv, 1.85), kern = pow(nv, 4.2) * (0.35 + 0.65 * optK);'
+      + '  if (tint.r > 0.7 && tint.g < 0.3) { float brK = smoothstep(2.45, 3.1, emis); vec3 bR = mix(' + n3(VF_U3_AUTO.rueck) + ', ' + n3(VF_U3_AUTO.brems) + ', brK), kR = mix(vec3(5.4, 0.20, 0.04), vec3(16.5, 1.15, 0.20), brK); c += mix(bR, kR, kern * (0.45 + 0.55 * brK)) * (min(emis * 0.46, 1.08) * hell * colli); }'
+      + '  else { vec3 bF = ' + n3(VF_U3_AUTO.front) + ' * tint, kF = mix(bF, vec3(14.8, 14.5, 14.0), 0.58); c += mix(bF, kF, kern * 0.72) * (min(emis * 0.44, 1.24) * hell * colli); } }'
       + ' gl_FragColor = vec4(raus(dunst(c, -V, w)), hdrAus_ > 0.5 && objId_ > 0.5 ? 1.0 + objId_ : a); }';
     return vfU3Prog(gl, vs, fs, '#extension GL_OES_standard_derivatives : enable' + NL + (lod ? '#extension GL_EXT_shader_texture_lod : enable' + NL : ''));
   }
@@ -142,9 +162,9 @@
       return { p: P.p, u: P.u, qual: vfU3Stufe() > 1, ultra: vfU3Stufe() > 2, u3: true, f16: new Float32Array(16), f9: new Float32Array(9), pv: new Float32Array(16), schM: new Float32Array(16), ap: P.a.p, an: P.a.n, auv: P.a.uv, _trocken: undefined };
     } catch (e) { VF.u3AutoAus = true; log('Virtuell: neuer Autoshader aus: ' + String(e && e.message || e).slice(0, 300), 'warn'); return null; }
   }
-  // v2.1.50 (Leistung): schlanker Ultra-Autoshader ohne Regentropfen-Code fuer trockenes Wetter, opake Cockpit-Teile, Spiegel & ferne NPCs (halbe GPU-Registerlast, 100 % identische Pixel).
+  // v2.1.50 / v2.1.72 (Leistung): schlanker Autoshader ohne Regentropfen-Code fuer trockenes Wetter, opake Cockpit-Teile, Spiegel & ferne NPCs (auch in Quality/Performance!).
   function vfU3AutoTrocken(gl, T) {
-    if (!T || !T.u3 || vfU3Leicht()) return T;
+    if (!T || !T.u3) return T;
     if (T._trocken !== undefined) return T._trocken || T;
     try {
       const P = vfU3AutoProg(gl, false);

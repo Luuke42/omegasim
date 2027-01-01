@@ -665,11 +665,14 @@
   }
   function vfLcEffektivStufen(id) {
     const S = typeof vfLcStufen === 'function' ? vfLcStufen() : { tc: 5, abs: 5 };
-    const alle = typeof vfLcHilfenModus === 'function' && vfLcHilfenModus() === 'alle';
+    const SH = typeof vfLcHilfeStufen === 'function' ? vfLcHilfeStufen() : S;
+    const alle = typeof vfLcHilfenModus === 'function' ? vfLcHilfenModus() === 'alle' : true;
     const H = vfLpAutoHilfen(id);
     const hatTc = alle || H.tc;
     const hatAbs = alle || H.abs;
-    return { tc: hatTc ? S.tc : 0, abs: hatAbs ? S.abs : 0, hatTc, hatAbs, werkTc: H.tc, werkAbs: H.abs };
+    const tcVal = H.tc ? S.tc : (alle ? SH.tc : 0);
+    const absVal = H.abs ? S.abs : (alle ? SH.abs : 0);
+    return { tc: tcVal, abs: absVal, hatTc, hatAbs, werkTc: H.tc, werkAbs: H.abs, hilfeTc: !H.tc && hatTc, hilfeAbs: !H.abs && hatAbs };
   }
 
   // Aus den Zahlen oben ein rechenfertiger Wagen (Achsabstaende, Uebersetzungen, Drehmomenttabelle). ab: Verschiebung des
@@ -803,6 +806,7 @@
     const schl = W.schlepp * (0.35 + 0.65 * z.n / VF_LP_NMAX) * Math.max(0, Math.min(1, (z.n - VF_LP_NLEER) / 900));
     let voll = vfLpMoment(W, z.n) * E.leistung * (z.begr ? 0 : 1) * z.nachS;
     // Traktionskontrolle: Zuendung nimmt Moment weg, bis der Schlupf der Antriebsraeder am Ziel liegt.
+    // v2.1.72: Praediktiver Haftkreis-Drehmoment-Deckel verhindert schlagartiges Durchdrehen bei Leistungsmonstern (z. B. 720-kW-F1 mit Fahrhilfe-TC).
     const vR = Math.max(3.0, Math.abs(vx)), rl = W.rA || W.R[2];
     if (E.tc > 0 && !E.leer) {
       let s = 0, ry = 0, kaRef = W.kaH;
@@ -825,9 +829,21 @@
       }
       const ziel = kaRef * VF_LP_TC[E.tc] * Math.sqrt(Math.max(0.05, 1 - Math.min(1.4, 0.40 + 0.17 * E.tc) * ry * ry));
       const e = s / ziel - 1;
-      z.tcI = Math.max(0, Math.min(0.92, z.tcI + (e > 0 ? Math.min(e, 1.5) * 7 : Math.max(e, -1) * 3.2) * dt));
-      const cut = gas > 0.02 ? Math.max(0, Math.min(0.97, z.tcI + Math.max(0, e + 0.12) * 0.9)) : 0;
-      z.tcC += (cut - z.tcC) * Math.min(1, dt / 0.014);
+      z.tcI = Math.max(0, Math.min(0.92, z.tcI + (e > 0 ? Math.min(e, 1.5) * 7.5 : Math.max(e, -1) * 3.2) * dt));
+      let cut = gas > 0.02 ? Math.max(0, Math.min(0.97, z.tcI + Math.max(0, e + 0.12) * 0.92)) : 0;
+      if (gas > 0.02 && !E.rueck) {
+        const fzAntr = istFwd ? (fz[0] + fz[1]) : (istAwd ? (fz[0] + fz[1] + fz[2] + fz[3]) : (fz[2] + fz[3]));
+        const muAntr = istFwd ? W.muLV : W.muLH;
+        const latRest = Math.sqrt(Math.max(0.07, 1 - Math.min(0.93, (0.50 + 0.044 * E.tc) * ry * ry)));
+        const fxCap = Math.max(600, fzAntr * muAntr * E.grip * latRest * (1.28 - 0.042 * E.tc));
+        const mCap = fxCap * rl / Math.max(0.5, Math.abs(i) * W.wirk);
+        const mSoll = voll * z.last;
+        if (mSoll > mCap) {
+          const ffCut = Math.max(0, Math.min(0.92, 1 - mCap / Math.max(1, mSoll)));
+          cut = Math.max(cut, ffCut * (!W.hatTc ? 0.90 : 0.78));
+        }
+      }
+      z.tcC += (cut - z.tcC) * Math.min(1, dt / (!W.hatTc ? 0.008 : 0.014));
     } else { z.tcI = 0; z.tcC = 0; }
     let mot = voll * z.last * (1 - z.tcC) - schl * (1 - z.last * (1 - z.tcC));   // Moment an der Kurbelwelle
     if (z.n < VF_LP_NLEER + 200) mot += (VF_LP_NLEER + 200 - z.n) * 0.35;           // Leerlaufregler
@@ -867,11 +883,14 @@
       else if (z.sPh === 2 && nRad < VF_LP_NLEER + 300) z.sPh = 0;
     }
     if (z.nachS < 1) z.nachS = Math.min(1, z.nachS + dt / 0.030);
-    // ---- 5. Bremse: Druck je Rad, das ABS senkt ihn nach dem Schlupf; ohne ABS progressive Druckpunkt-Kennlinie (v2.1.24) -
+    // ---- 5. Bremse: Druck je Rad, das ABS senkt ihn nach dem Schlupf; ohne ABS progressive Druckpunkt-Kennlinie (v2.1.24 / v2.1.72) -
     const pedRoh = E.bremse, bGes = W.bremsM * E.bremsK, regelt = E.abs > 0 && vx > 2.4;
-    // Ohne ABS: fühlbares Druckpunkt-Plateau bei 70–82 % Pedalweg (sauber modulierbar an Gamepad/Touch, ab >82 % echte Blockierkraft)
+    // Ohne ABS: fuehlbares Druckpunkt-Plateau bei 70-82 % Pedalweg; bei High-Downforce-Formelautos skaliert Brake-by-Wire sanft mit dem Abtrieb.
+    const aeroBbw = (E.abs === 0 && (W.art === 'formel' || W.ca >= 2.8) && pedRoh <= 0.85)
+      ? (0.58 + 0.42 * Math.min(1, (fz[0] + fz[1] + fz[2] + fz[3]) / Math.max(1, m * G * 2.15)))
+      : 1;
     const ped = (E.abs === 0 && pedRoh > 0.002)
-      ? (pedRoh <= 0.70 ? pedRoh * 0.88 : (pedRoh <= 0.82 ? 0.616 + (pedRoh - 0.70) * 0.80 : 0.712 + (pedRoh - 0.82) * 1.60))
+      ? (pedRoh <= 0.70 ? pedRoh * 0.88 : (pedRoh <= 0.82 ? 0.616 + (pedRoh - 0.70) * 0.80 : 0.712 + (pedRoh - 0.82) * 1.60)) * aeroBbw
       : pedRoh;
     // Ohne ABS in der Kurve ganz leicht nach vorn stabilisiert (+2,4 %), damit starkes Anbremsen eher schiebt als unkontrolliert auskeilt
     const bremsVEff = (E.abs === 0 && pedRoh > 0.25)
@@ -879,23 +898,29 @@
       : E.bremsV;
     let mB0 = 0, mB1 = 0, mB2 = 0, mB3 = 0, absHit = 0;
     if (ped > 0.002 || z.absP[0] < 1 || z.absP[1] < 1 || z.absP[2] < 1) {
+      const bVRad = Math.max(1, bGes * bremsVEff * 0.5), bHRad = Math.max(1, bGes * (1 - bremsVEff) * 0.5);
       for (let k = 0; k < 3; k++) {
         let p = z.absP[k];
         if (regelt && ped > 0.03) {
           const j = k, vk = Math.max(1.5, vx - r * W.y[j]);
           let s = (vk - w[j] * W.R[j]) / vk, ry = z.rhoY[j];
           if (k === 2) { const v3 = Math.max(1.5, vx - r * W.y[3]), s3 = (v3 - w[3] * W.R[3]) / v3; if (s3 > s) s = s3; ry = Math.max(ry, z.rhoY[3]); }   // hinten: das schlechtere Rad bestimmt beide
+          // v2.1.72: Dynamische Radlast-/Abtriebs-Druckdecke fuer ABS/Fahrhilfe-ABS -> Carbonbremsen (F1) blockieren bei wenig Abtrieb nicht schlagartig!
+          const fzK = k === 2 ? Math.min(fz[2], fz[3]) : fz[j];
+          const muK = (k === 2 ? W.muLH : W.muLV) * E.grip * Math.sqrt(Math.max(0.24, 1 - 0.55 * Math.min(1.1, ry * ry)));
+          const pMaxK = Math.max(0.14, Math.min(1, (fzK * muK * (1.06 + (10 - E.abs) * 0.024)) / (k === 2 ? bHRad : bVRad)));
+          if (p > pMaxK && ped > pMaxK * 0.96) { p = pMaxK; z.absAn[k] = Math.max(z.absAn[k], 0.55); }
           const ziel = (k === 2 ? W.kaH * 0.88 : W.kaV) * VF_LP_ABS[E.abs] * Math.sqrt(Math.max(0.22, 1 - (0.20 + 0.045 * E.abs) * Math.min(1.2, ry * ry)));
           const x = s / ziel;
-          if (x > 1.12) { p = Math.min(p, ped) - dt * (7 + 24 * Math.min(1.5, x - 1.12)); z.absAn[k] = 1; }
-          else if (x < 0.90 || !(z.absAn[k] > 0.05)) p += dt * (z.absAn[k] > 0.05 ? 3.2 : 8);
+          if (x > 1.12) { p = Math.min(p, ped, pMaxK) - dt * (9 + 30 * Math.min(1.6, x - 1.12)); z.absAn[k] = 1; }
+          else if (x < 0.90 || !(z.absAn[k] > 0.05)) p = Math.min(pMaxK, p + dt * (z.absAn[k] > 0.05 ? 3.5 : 8));
           p = Math.max(0.04, Math.min(1, p));
         } else p = Math.min(1, p + dt * 10);
         z.absP[k] = p;
         z.absAn[k] = Math.max(0, z.absAn[k] - dt / 0.22);
         if (z.absAn[k] > 0.05 && ped > p - 0.02) absHit = Math.max(absHit, k === 2 ? 0.6 * z.absAn[k] : z.absAn[k]);
       }
-      const bv = bGes * bremsVEff * 0.5 * W.rV, bh = bGes * (1 - bremsVEff) * 0.5 * W.rH;
+      const bv = bVRad * W.rV, bh = bHRad * W.rH;
       mB0 = Math.min(ped, z.absP[0]) * bv; mB1 = Math.min(ped, z.absP[1]) * bv; mB2 = mB3 = Math.min(ped, z.absP[2]) * bh;
     } else { z.absAn[0] = z.absAn[1] = z.absAn[2] = 0; }
     z.absZeit = absHit;
@@ -997,6 +1022,17 @@
       if (E.warm) vfLpWaerme(z, k, F, Math.abs(Fx * vs) + Math.abs(Fy * Vy), v, vorn ? (k === 0 ? mB0 : mB1) : mB2, E, dt);
     }
     // ---- 7. Wagen in der Ebene ---------------------------------------------------------------------------------------------
+    // v2.1.72: Dezente ESC-Gierstabilisierung fuer Autos ohne Werks-TC (z. B. F1 / Klassiker), sobald Fahrhilfe-TC aktiv ist.
+    if (E.tc > 0 && !W.hatTc && vx > 8 && !E.rueck) {
+      const beta = Math.atan2(vy, vx);
+      const rZiel = (vx / Math.max(1.5, W.l)) * Math.tan(de) / (1 + (vx * vx) / 900);
+      const rErr = r - rZiel;
+      const ueber = (beta * r < 0 ? Math.abs(beta) : 0) + Math.max(0, Math.abs(rErr) - 0.14) * 0.55;
+      if (ueber > 0.055) {
+        const escK = (E.tc / 10) * Math.min(1, (ueber - 0.055) * 4.2);
+        MZ -= Math.sign(rErr || r) * Math.min(Math.abs(rErr) * W.iz * 6.5, m * G * W.l * 0.48) * escK;
+      }
+    }
     const fl = v > 0.05 ? fw / v : 0;
     const aX = (FX - fl * vx) / m, aY = (FY - fl * vy) / m;
     z.fxS = FX; z.fyV = FyV; z.fyH = FyH;
@@ -1694,10 +1730,9 @@
     const u = typeof lenkKennlinie === 'function' ? lenkKennlinie(rohLenk, cfg.steerExpo) : rohLenk;
     const rawAbs = typeof lcAbsStufeLies === 'function' ? lcAbsStufeLies(cfg, st) : 5;
     const rawTc = typeof lcTcStufeLies === 'function' ? lcTcStufeLies(cfg, st) : 5;
-    const alleHilfen = typeof vfLcHilfenModus === 'function' && vfLcHilfenModus() === 'alle';
-    const werkHilfen = vfLpAutoHilfen(W.id);
-    const absLvl = (alleHilfen || werkHilfen.abs) ? rawAbs : 0;
-    const tcLvl = (alleHilfen || werkHilfen.tc) ? rawTc : 0;
+    const effHilfen = vfLcEffektivStufen(W.id);
+    const absLvl = effHilfen.werkAbs ? rawAbs : effHilfen.abs;
+    const tcLvl = effHilfen.werkTc ? rawTc : effHilfen.tc;
     E.abs = absLvl;
     E.tc = tcLvl;
     // v2.1.41: Identische Tankmassen-Formel wie virtuell (vfLpEingabe: max. +6,5 % statt 40-physics.js +30 %),

@@ -67,9 +67,9 @@
     let wndSk = 1;
     if (typeof vfUmgebungsWind === 'function' && !zi) {
       const wv = vfUmgebungsWind(tSek, nass);
-      wndSk = Math.max(0.6, Math.min(4.2, Math.hypot(wv[0], wv[1]) / 3.8 + nass * 1.45));
+      wndSk = Math.max(0.55, Math.min(1.65, Math.hypot(wv[0], wv[1]) / 5.4 + nass * 0.30));
     } else {
-      wndSk = 1 + nass * 1.6;
+      wndSk = 1 + nass * 0.35;
     }
     VF_U3_EXT.wind = zi ? 0.2 : wndSk;
     const bodY = (VF.gel || VF.rallye || VF.autobahn || (typeof vfOwAktiv === 'function' && vfOwAktiv())) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
@@ -195,7 +195,7 @@
   function vfU3FernSchattenBinden(gl, u, einheit) {
     if (!u || !u.sch2) return;
     const unit = einheit === undefined ? 8 : einheit;
-    const S2 = VF.schatte2, hat2 = !!(S2 && S2.fertig && VF.schM2 && !VF.umwPass);
+    const S2 = VF.schatte2, hat2 = !!(S2 && S2.fertig && VF.schM2 && !VF.umwPass && !VF.spiegelPass);
     if (u.schatt2) gl.uniform1f(u.schatt2, hat2 ? 1 : 0);
     if (u.schM2) gl.uniformMatrix4fv(u.schM2, false, hat2 ? VF.schM2 : VF_EINS);
     if (u.schK2) gl.uniform2f(u.schK2, hat2 ? (1.45 / S2.size) : 0.001, 0.0016);
@@ -458,9 +458,10 @@
     const nassL = (typeof vfSchneeAktiv === 'function' && vfSchneeAktiv()) ? 0 : (typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0);
     const nachtK = Math.max(0, Math.min(1, dunkel));
     const istOwA = typeof vfOwAktiv === 'function' && vfOwAktiv();
-    const kV = istOwA ? (0.045 + 0.44 * nachtK + 0.16 * nassL * (1 - nachtK)) : (0.10 + 0.50 * hell);
-    const kR = istOwA ? (0.022 + 0.24 * nachtK + 0.10 * nassL * (1 - nachtK)) : (0.055 + 0.25 * hell);
-    const strahl = Math.max(0, dunkel - 0.3) / 1.3 * 5.4;
+    const kV = istOwA ? (0.055 + 0.52 * nachtK + 0.22 * nassL * (1 - nachtK)) : (0.11 + 0.56 * hell + 0.22 * nassL);
+    const kR = istOwA ? (0.028 + 0.30 * nachtK + 0.16 * nassL * (1 - nachtK)) : (0.065 + 0.30 * hell + 0.18 * nassL);
+    const strahl = Math.max(0, dunkel - 0.22) / 1.28 * 5.8 + nassL * 1.15;
+    const strahlWeit = (VF.gel || VF.autobahn || istOwA) ? 145 : 105;
     const lampe = (x, y, z, w, f, r, dx, dy, dz, hoch) => { if (A.n >= n) return; const o = A.n++ * 4; A.lp.set([x, y + hoch, z, w], o); A.lf.set([f[0], f[1], f[2], r], o); A.lr.set([dx, dy, dz, hoch], o); };   // hoch: ueber dem Boden (60v3-lampenkarte.js)
     autos.forEach(({ c, d }, i) => {
       const w = c.h * Math.PI / 180, fx = Math.sin(w), fz = -Math.cos(w), rx = -fz, rz = fx;
@@ -469,10 +470,11 @@
         : (VF.hoehe ? vfHz(c.x, c.y, c.h).z : VF.gel ? vfGelH(c.x, c.y) : 0);
       A.au.set([c.x, c.y, fx, -fz], i * 4); A.auY[i] = y; A.m = i + 1;
       const an = c.licht === true ? 1 : (c.licht || 0), anVorn = c.keinFront ? 0 : an, zwei = i < 2 && d < 45 * 45, sig = zwei ? [-1, 1] : [0];
-      if (anVorn > 0) for (const s of sig) lampe(c.x + fx * L * 0.5 + rx * B * 0.34 * s, y, c.y + fz * L * 0.5 + rz * B * 0.34 * s, 9, [0.80 * kV * anVorn / sig.length, 0.93 * kV * anVorn / sig.length, 1.05 * kV * anVorn / sig.length], zwei ? 0.12 : 0.35, fx, -0.25, fz, 1.05);
-      if (anVorn > 0 && strahl > 0.02 && A.s < VF_U3_STRAHL) { const o = A.s++ * 4, k = strahl * anVorn; A.sp.set([c.x + fx * L * 0.35, y + 2.0, c.y + fz * L * 0.35, 105], o); A.sf.set([0.95 * k, 1.0 * k, 1.05 * k, 0], o); A.sr.set([fx * 0.9925, -0.122, fz * 0.9925, 2.0], o); }
-      const rot = (c.bremst ? 2.6 : 1) * (an > 0 ? 1 : c.bremst ? 0.9 : 0) * kR;
-      if (rot > 0) for (const s of sig) lampe(c.x - fx * L * 0.49 + rx * B * 0.30 * s, y, c.y - fz * L * 0.49 + rz * B * 0.30 * s, 9, [1.05 * rot / sig.length, 0.055 * rot / sig.length, 0.022 * rot / sig.length], zwei ? 0.30 : 0.5, -fx, -0.2, -fz, 1.5);
+      const swT = typeof vfSwTintFuer === 'function' ? vfSwTintFuer(c.modell || c.id || (i === 0 ? VF.modell : '')) : [0.88, 0.94, 1.0];
+      if (anVorn > 0) for (const s of sig) lampe(c.x + fx * L * 0.5 + rx * B * 0.34 * s, y, c.y + fz * L * 0.5 + rz * B * 0.34 * s, 10, [swT[0] * 1.04 * kV * anVorn / sig.length, swT[1] * 1.04 * kV * anVorn / sig.length, swT[2] * 1.08 * kV * anVorn / sig.length], zwei ? 0.11 : 0.32, fx, -0.24, fz, 1.05);
+      if (anVorn > 0 && strahl > 0.02 && A.s < VF_U3_STRAHL) { const o = A.s++ * 4, k = strahl * anVorn; A.sp.set([c.x + fx * L * 0.35, y + 2.0, c.y + fz * L * 0.35, strahlWeit], o); A.sf.set([swT[0] * 1.08 * k, swT[1] * 1.06 * k, swT[2] * 1.06 * k, 0], o); A.sr.set([fx * 0.9925, -0.122, fz * 0.9925, 2.0], o); }
+      const rot = (c.bremst ? 3.2 : 1.05) * (an > 0 ? 1 : c.bremst ? 0.95 : 0) * kR;
+      if (rot > 0) for (const s of sig) lampe(c.x - fx * L * 0.49 + rx * B * 0.30 * s, y, c.y - fz * L * 0.49 + rz * B * 0.30 * s, 10.5, [1.14 * rot / sig.length, 0.048 * rot / sig.length, 0.016 * rot / sig.length], zwei ? 0.28 : 0.48, -fx, -0.2, -fz, 1.5);
     });
     return A;
   }
@@ -854,7 +856,7 @@
   }
   // Gemeinsame Uniforms eines Flaechenprogramms. Einheiten: 0 Bild, 1 Schatten, 2 Rauschen, 3 Bodenkarte, 4 Korn, 5 Umgebung.
   function vfU3Beginn(gl, F, P, auge) {
-    const u = P.u, U = VF.u3P, S = VF.schatte, hat = !!(S && VF.schM && !VF.umwPass);
+    const u = P.u, U = VF.u3P, S = VF.schatte, leichtPass = !!(VF.umwPass || VF.spiegelPass), hat = !!(S && VF.schM && !leichtPass);
     gl.useProgram(P.p);
     gl.uniformMatrix4fv(u.m, false, U.pv);
     if (u.auge) gl.uniform3f(u.auge, auge[0], auge[1], auge[2]);
@@ -872,7 +874,7 @@
     vfU3FernSchattenBinden(gl, u);
     vfU3LampenKBinden(gl, u, 7);   // 60v3-lampenkarte.js
     vfU3KarteBinden(gl, u, 3);
-    const umw = VF.umw && VF.umw.fertig && !VF.umwPass ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
+    const umw = VF.umw && VF.umw.fertig && !leichtPass ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
     if (u.umwAn) gl.uniform1f(u.umwAn, umw ? 1 : 0);
     if (u.umwHdr) gl.uniform1f(u.umwHdr, (umw && VF.umw.hdr) ? 1 : 0);
     bind(5, umw, 'umwU', gl.TEXTURE_CUBE_MAP);
@@ -880,7 +882,7 @@
     if (u.gel) gl.uniform1f(u.gel, F.echt ? 1 : 0);
     if (u.geo) gl.uniform1f(u.geo, F.echt ? 1 : 0);
     if (u.auN) {
-      const A = VF.umwPass ? null : vfU3AutosSammeln(auge); vfU3NahUniform(gl, u, A);
+      const A = leichtPass ? null : vfU3AutosSammeln(auge); vfU3NahUniform(gl, u, A);
       const maxM = (!vfU3Leicht() && vfU3IstIgpu(gl)) ? 4 : VF_U3_AUTOS.autos;
       const maxN = (!vfU3Leicht() && vfU3IstIgpu(gl)) ? 6 : VF_U3_AUTOS.lampen;
       gl.uniform1f(u.auN, A ? Math.min(A.m, maxM) : 0);
@@ -919,7 +921,7 @@
     try { vfU3FlaechenZeichnen(gl, pv, auge, F); return true; } catch (e) { return vfU3Aus(e); }
   }
   function vfU3FlaechenZeichnen(gl, pv, auge, F) {
-    const U = VF.u3P, T = U.T, eb = vfFrustumEbenen(pv), maske = VF.zielFb && !VF.umwPass ? 1 : 0;
+    const U = VF.u3P, T = U.T, eb = vfFrustumEbenen(pv), maske = VF.zielFb && !VF.umwPass && !VF.spiegelPass ? 1 : 0;
     for (let i = 0; i < 16; i++) U.pv[i] = pv[i];
     if (F.terr && !F.garten) { F.garten = vfU3Garten(gl, F.terr); F.kante = vfU3TerrasseKante(gl, F.terr); F.deck = vfU3Deck(gl, F.terr); }
     const rasen = F.art.art === 'rasen', bahnArt = F.u3Bahn || (F.u3Bahn = F.echt ? 'asphalt' : vfBahnArt());

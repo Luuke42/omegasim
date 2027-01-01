@@ -58944,18 +58944,46 @@
         mass.push('mpErr=' + (maxErrM * 100).toFixed(1) + 'cm');
       }
 
-      // 7. Track-Selection Popup (P0-1) & FAHREN-Kachel (P1-6) fuer Infinite Autobahn ohne Crash
+      // 7. Track-Selection Popup (P0-1), Screenshot-Vorschau (v2.1.72) & FAHREN-Kachel (P1-6) fuer Infinite Autobahn ohne Crash
+      if (typeof vfStreckenBildUrl !== 'function' || vfStreckenBildUrl('autobahn') !== 'img/strecken/vorschau-autobahn.webp') {
+        f.push('Autobahn-Screenshot-Vorschau fehlt in vfStreckenBildUrl');
+      }
       if (typeof vfStreckePopupOeffnen === 'function' && typeof vfStreckePopupWaehlen === 'function') {
         const popOk = vfStreckePopupOeffnen();
         if (!popOk || !vfStreckePopupOffen()) f.push('vfStreckePopupOeffnen fehlgeschlagen');
         const abKachel = document.querySelector('#vf-strecke-popup [data-strecke="autobahn"]');
         if (!abKachel) f.push('Autobahn-Kachel fehlt im Strecken-Popup');
+        else if (!abKachel.querySelector('img[src*="vorschau-autobahn.webp"]')) f.push('Autobahn-Kachel zeigt kein Screenshot-Img');
         vfStreckePopupWaehlen('autobahn');
         if (vfStreckePopupOffen()) f.push('Strecken-Popup nach Wahl von autobahn noch offen');
         if (vfStreckeWahl() !== 'autobahn') f.push('vfStreckeWahl nach Popup-Wahl != autobahn: ' + vfStreckeWahl());
       }
 
-      // 8. i18n EN & ES Vollstaendigkeit
+      // 8. Live-Render-Regressionstest im Standard-/Quality-Shader (v2.1.72: tz.himmel-Crash verhindern!)
+      if (typeof virtuellStarten === 'function' && typeof virtuellBeenden === 'function' && typeof vfMalen === 'function') {
+        const altGrafik = (() => { try { return localStorage.getItem('omegasim-vf-grafik'); } catch (e) { return null; } })();
+        try {
+          VF.aktiv = false; VF.autobahn = null; VF.gl = null;
+          try { localStorage.setItem('omegasim-vf-grafik', 'quality'); } catch (e) { /* egal */ }
+          const okStd = virtuellStarten({ autobahn: true, studie: true });
+          if (!okStd || !VF.autobahn) {
+            f.push('Autobahn Live-Start (Quality) fehlgeschlagen');
+          } else {
+            VF.laedt = false;
+            vfMalen();
+            const glErrStd = VF.gl ? VF.gl.getError() : 0;
+            if (glErrStd !== 0) f.push('WebGL-Fehler im Quality-Autobahn-Render: ' + glErrStd);
+          }
+        } finally {
+          try { virtuellBeenden(); } catch (e) { /* egal */ }
+          try {
+            if (altGrafik === null) localStorage.removeItem('omegasim-vf-grafik');
+            else localStorage.setItem('omegasim-vf-grafik', altGrafik);
+          } catch (e) { /* egal */ }
+        }
+      }
+
+      // 9. i18n EN & ES Vollstaendigkeit
       for (const k of ['Infinite Autobahn', 'Infinite Autobahn (A7)', 'Baustelle', 'Ausfahrt', 'Autobahn abgefahren', 'Zurück auf dem Randstreifen', 'Sehr viel', 'Gegenfahrbahn', 'Rastplatz', 'Rechtsfahrgebot', 'Stau']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
       }
@@ -59336,6 +59364,93 @@
     } finally {
       try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
       if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.72: F1/Klassiker-Fahrhilfen (ABS/TCS), Regen-Gischt, Fotorealistische Lichter & Cockpit-Leistung ----
+  stAdd('v2.1.72: F1-Fahrhilfen (ABS/TCS + ESC), Regen-Gischt statt rotem Rauch, Lichter & Cockpit-Optimierungen', () => {
+    const f = [], mass = [];
+    const merkMod = typeof vfLcHilfenModus === 'function' ? vfLcHilfenModus() : 'alle';
+    const merkH = typeof vfLcHilfeStufen === 'function' ? Object.assign({}, vfLcHilfeStufen()) : { tc: 5, abs: 5 };
+    const merkS = typeof vfLcStufen === 'function' ? Object.assign({}, vfLcStufen()) : { tc: 5, abs: 5 };
+    try {
+      // 1. Fahrhilfen-Vorgabe & getrennte Stufen fuer Autos ohne Werks-ABS/TC (F1 / Klassiker)
+      vfLcHilfenModusSetzen('alle');
+      vfLcHilfeStufeSetzen('tc', 5);
+      vfLcHilfeStufeSetzen('abs', 5);
+      const hF1 = vfLcEffektivStufen('formel26');
+      if (!hF1.hatAbs || !hF1.hatTc || hF1.werkAbs || hF1.werkTc || !hF1.hilfeAbs || !hF1.hilfeTc || hF1.abs !== 5 || hF1.tc !== 5) {
+        f.push('F1 Fahrhilfe-Stufen falsch: ' + JSON.stringify(hF1));
+      }
+      vfLcStufeSetzen('tc', 2);
+      vfLcHilfeStufeSetzen('tc', 7);
+      const hGt3Sep = vfLcEffektivStufen('corvettec8r');
+      const hF1Sep = vfLcEffektivStufen('formel26');
+      if (hGt3Sep.tc !== 2 || hF1Sep.tc !== 7) {
+        f.push('Getrennte Werk-/Fahrhilfe-TC-Stufen gebrochen: GT3=' + hGt3Sep.tc + ' F1=' + hF1Sep.tc);
+      }
+      vfLcHilfeStufeSetzen('tc', 5);
+
+      // 2. F1 Bremsen aus 280 km/h mit 100 % Bremspedal & Fahrhilfe-ABS 5 -> kein Blockieren, starke Verzoegerung (>3g)
+      const Wf = vfLpWagen('formel26', 0), zB = vfLpNeu(Wf);
+      zB.T.fill(83); zB.Tk.fill(83); zB.vx = 280 / 3.6;
+      for (let k = 0; k < 4; k++) zB.w[k] = zB.vx / Wf.R[k];
+      const Eb = zB.E; Eb.abs = 5; Eb.tc = 5; Eb.grip = 1; Eb.bremse = 1.0; Eb.gas = 0;
+      let maxBlkF1 = 0;
+      for (let i = 0; i < 650; i++) { vfLpSchritt(zB, Eb, 0.002); if (zB.blockV > maxBlkF1) maxBlkF1 = zB.blockV; }
+      const vEndB = zB.vx * 3.6;
+      if (!(vEndB < 145 && maxBlkF1 < 0.35)) {
+        f.push('F1 Fahrhilfe-ABS versagt: vEnd=' + vEndB.toFixed(1) + ' block=' + maxBlkF1.toFixed(2));
+      }
+
+      // 3. F1 Kurvenausgang bei 90 km/h mit Vollgas + Lenkeinschlag & Fahrhilfe-TC 5 -> kein Kontrollverlust/Dreher
+      const zT = vfLpNeu(Wf);
+      zT.T.fill(83); zT.Tk.fill(83); zT.vx = 90 / 3.6; zT.gang = 1; zT.kup = 1; zT.n = 7200;
+      for (let k = 0; k < 4; k++) zT.w[k] = zT.vx / Wf.R[k];
+      const Et = zT.E; Et.abs = 5; Et.tc = 5; Et.grip = 1; Et.gas = 1.0; Et.bremse = 0;
+      zT.delta = 0.08;
+      let maxBeta = 0, maxYaw = 0;
+      for (let i = 0; i < 500; i++) {
+        vfLpSchritt(zT, Et, 0.002);
+        const beta = Math.abs(Math.atan2(zT.vy, Math.max(5, zT.vx)));
+        if (beta > maxBeta) maxBeta = beta;
+        if (Math.abs(zT.r) > maxYaw) maxYaw = Math.abs(zT.r);
+      }
+      const vEndT = zT.vx * 3.6;
+      if (!(vEndT > 118 && maxBeta < 0.25 && maxYaw < 2.2)) {
+        f.push('F1 Fahrhilfe-TC instabil: vEnd=' + vEndT.toFixed(1) + ' beta=' + (maxBeta * 57.3).toFixed(1) + 'deg r=' + maxYaw.toFixed(2));
+      }
+
+      // 4. Regen-Gischt statt trockenem Qualm & Kegel-Textur vorhanden
+      if (typeof vfKegelTextur !== 'function') f.push('vfKegelTextur fehlt');
+      const altWetter = typeof weather !== 'undefined' ? weather : 'sun';
+      const altWxF = typeof wxFront === 'number' ? wxFront : -1;
+      const altRauch = VF.rauch, altDyn = VF.dyn, altHand = typeof vfHandling === 'function' ? vfHandling() : 'librecorsa';
+      try {
+        if (typeof weather !== 'undefined') weather = 'rain';
+        if (typeof wxFront === 'number') wxFront = 0;
+        if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen('librecorsa');
+        VF.rauch = []; VF.rauchSoll = 0; VF.abseits = false; VF.rallye = false;
+        VF.dyn = { rad: [{ kap: 0, alL: 0 }, { kap: 0, alL: 0 }, { kap: 0.35, alL: 0.2 }, { kap: 0.35, alL: 0.2 }] };
+        for (let i = 0; i < 8; i++) vfRauchSchritt(0.05, 30, false);
+        if (!VF.rauch.length || !VF.rauch.every((p) => p.gischt && p.typ === 'gischt' && p.farbe && p.farbe[2] > p.farbe[0])) {
+          f.push('Regen-Reifenpartikel sind keine kuehle Gischt: n=' + VF.rauch.length);
+        }
+      } finally {
+        if (typeof weather !== 'undefined') weather = altWetter;
+        if (typeof wxFront === 'number') wxFront = altWxF;
+        if (typeof vfHandlingSetzen === 'function') vfHandlingSetzen(altHand);
+        VF.rauch = altRauch; VF.dyn = altDyn;
+      }
+
+      mass.push('F1-ABS(280->' + vEndB.toFixed(0) + 'kmh,blk=' + maxBlkF1.toFixed(2) + ')', 'F1-TC(90->' + vEndT.toFixed(0) + 'kmh,beta=' + (maxBeta * 57.3).toFixed(1) + 'deg)', 'regenGischt=ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen(merkMod);
+      if (typeof vfLcHilfeStufeSetzen === 'function') { vfLcHilfeStufeSetzen('tc', merkH.tc); vfLcHilfeStufeSetzen('abs', merkH.abs); }
+      if (typeof vfLcStufeSetzen === 'function') { vfLcStufeSetzen('tc', merkS.tc); vfLcStufeSetzen('abs', merkS.abs); }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

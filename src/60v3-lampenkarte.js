@@ -59,13 +59,13 @@
   }
   function vfU3LampenKBinden(gl, u, e) {
     if (!u.lkTx) return;
-    const K = VF.umwPass ? null : VF.u3Lk;
+    const K = (VF.umwPass || VF.spiegelPass) ? null : VF.u3Lk;
     gl.activeTexture(gl.TEXTURE0 + e); gl.bindTexture(gl.TEXTURE_2D, K && K.gl === gl ? K.t : null); gl.uniform1i(u.lkTx, e);
     if (K) gl.uniform4f(u.lkB, K.box[0], K.box[1], K.box[2], K.box[3]); else gl.uniform4f(u.lkB, 0, 0, 0, 0);
   }
   // Nur die Kegel, die ein Auto an diesem Ort ueberhaupt treffen (nicht der eigene, keiner von hinten oder weit daneben).
   function vfU3StrahlFuer(gl, u, x, z) {
-    const A = VF.umwPass ? null : VF.u3A;
+    const A = (VF.umwPass || VF.spiegelPass) ? null : VF.u3A;
     if (!A || !A.s) { gl.uniform1f(u.slN, 0); return; }
     const Z = A.eins || (A.eins = { p: new Float32Array(VF_U3_STRAHL * 4), f: new Float32Array(VF_U3_STRAHL * 4), r: new Float32Array(VF_U3_STRAHL * 4) }); let n = 0;
     for (let i = 0; i < A.s; i++) {

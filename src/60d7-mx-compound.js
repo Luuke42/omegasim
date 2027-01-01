@@ -1506,7 +1506,7 @@
     const L = vfU3LichtSetzen(gl, u);
     if (sbUnit >= 0 && typeof vfU3KarteBinden === 'function') vfU3KarteBinden(gl, u, sbUnit);
     if (withAutos) {
-      const S = VF.schatte, hat = !!(S && VF.schM && !VF.umwPass);
+      const S = VF.schatte, leichtPass = !!(VF.umwPass || VF.spiegelPass), hat = !!(S && VF.schM && !leichtPass);
       if (u.schM) {
         if (hat) { for (let i = 0; i < 16; i++) P.schM[i] = VF.schM[i]; gl.uniformMatrix4fv(u.schM, false, P.schM); }
         else gl.uniformMatrix4fv(u.schM, false, VF_EINS);
@@ -1526,7 +1526,7 @@
         gl.uniform1i(u.sch, 1);
       }
       if (u.auN && typeof vfU3AutosSammeln === 'function') {
-        const A = VF.umwPass ? null : vfU3AutosSammeln(auge);
+        const A = leichtPass ? null : vfU3AutosSammeln(auge);
         if (typeof vfU3NahUniform === 'function') vfU3NahUniform(gl, u, A);
         const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
         const igpu = typeof vfU3IstIgpu === 'function' && vfU3IstIgpu(gl);
@@ -3765,7 +3765,7 @@
     // -----------------------------------------------------------------------
     // 4. 3D Alpha-Tested Wind-Wildgras-Bueschel (8x8 Frustum- + 120-m-Distanz-Culling!)
     // -----------------------------------------------------------------------
-    if (M.grassProg && M.grassIbo && M.grassChunks && M.grassChunks.length > 0 && T && T.tuft && !VF.umwPass) {
+    if (M.grassProg && M.grassIbo && M.grassChunks && M.grassChunks.length > 0 && T && T.tuft && !VF.umwPass && !VF.spiegelPass) {
       const GP = M.grassProg, gu = GP.u;
       const ax = auge ? auge[0] : 0, az = auge ? auge[2] : 0;
       const maxDistW = (M.u3S === 1 ? 82 : 118) * VF_MX_MASSSTAB;

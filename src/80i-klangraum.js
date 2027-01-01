@@ -23,9 +23,23 @@
   // `var`: Dateien davor duerfen schon beim Start danach fragen.
   var KR = null;
   const KLANG_ARTEN = ['motor', 'reifen', 'chassis', 'fx', 'umgebung', 'ui'];
-  const KLANG_INNEN = {   // Daemmung der Karosserie (Hz), Fahrtwind, was an Obertoenen vom Motorraum kommt
-    renn: { hz: 3300, wind: 1, mech: 1 }, strasse: { hz: 1500, wind: 0.6, mech: 0.6 }, klassik: { hz: 3800, wind: 1.1, mech: 1 }, offen: { hz: 9000, wind: 1.7, mech: 0.8 }, haube: { hz: 7000, wind: 1.6, mech: 1.1 },
+  // v2.1.72 BESTELLT: "Sound auf motorhaube und in cockpit ist auch nicht gut". GEFUNDEN: innen lief der eigene Motor an der ganzen
+  // Klangkette von aussen vorbei (Klangregler, Bass, Glanz ueber 5 kHz) und danach durch einen steilen Tiefpass (3,3 kHz, Strasse 1,5 kHz),
+  // dazu drei schmale Droehnspitzen bei 62/107/158 Hz, ein Blechraum mit Rueckwuerfen ab 1,2 ms (Kammfilter) und der Auspuff als EIN Punkt
+  // hinter dem Kopf: dumpf, matschig, phasig und schmal. Die Haube war dasselbe mit etwas mehr Hoehen.
+  // Je Bauart: hz = was von draussen durchkommt (andere Autos, Reifen, Strecke). Der eigene Auspuff geht durch zwei flache Regale (d1 bei
+  // 900 Hz, d2 bei 3,5 kHz, zusammen das Masse-Gesetz einer Wand, rund 6 dB je Oktave) und erst ganz oben durch einen Tiefpass (deckel).
+  // praesenz: Biss um 2 kHz (dB), schott: Spritz-/Rueckwand um 170 Hz (dB), koerper: Koerperschall, nass: Kabinenraum, biss: Obertoene ueber
+  // 5 kHz, die die Auspuffantwort abschneidet, wind/rush/boe: Fahrtwind an den Seitenscheiben, an der A-Saeule, Boeen, heul: geradverzahntes
+  // Getriebe, saug: Tiefpass der Ansaugung von Schub bis Vollgas (Hz), mech: Obertoene aus dem Motorraum.
+  const KLANG_INNEN = {
+    renn:    { hz: 3300, d1: -2,   d2: -3.5, deckel: 9000,  praesenz: 2,   schott: 3.5, koerper: 0.55, nass: 0.15, biss: 0.08, wind: 1,   rush: 0.25, boe: 0.12, heul: 1,    saug: [1100, 4000], mech: 1 },
+    strasse: { hz: 1500, d1: -4.5, d2: -6,   deckel: 5000,  praesenz: 0.5, schott: 3,   koerper: 0.6,  nass: 0.2,  biss: 0.02, wind: 0.6, rush: 0.2,  boe: 0.08, heul: 0.2,  saug: [800, 2400],  mech: 0.6 },
+    klassik: { hz: 3800, d1: -2,   d2: -3,   deckel: 9000,  praesenz: 1.5, schott: 3.5, koerper: 0.58, nass: 0.17, biss: 0.06, wind: 1.1, rush: 0.4,  boe: 0.18, heul: 0.55, saug: [1000, 3600], mech: 1 },
+    offen:   { hz: 9000, d1: -0.5, d2: -1.5, deckel: 11000, praesenz: 2.5, schott: 1.5, koerper: 0.38, nass: 0.05, biss: 0.12, wind: 1.7, rush: 0.8,  boe: 0.6,  heul: 0.9,  saug: [1500, 6000], mech: 0.85 },
+    haube:   { hz: 7000, d1: 0,    d2: -1,   deckel: 14000, praesenz: 4,   schott: 1.5, koerper: 0.22, nass: 0.03, biss: 0.3,  wind: 1.6, rush: 0.8,  boe: 0.45, heul: 0.35, saug: [1600, 6500], mech: 1.1 },
   };
+  const KLANG_INNEN_AUS = 1.25;   // Pegel des ganzen Innenraums am gemeinsamen Ausgang (auf die Verfolgerkamera abgeglichen, 98t)
 
   // ---- Bausteine ----------------------------------------------------------------------------------------------------
   function klangIstOffline(c) { return typeof OfflineAudioContext !== 'undefined' && c instanceof OfflineAudioContext; }
@@ -47,7 +61,8 @@
     for (let k = 0; k < 2; k++) {
       const d = b.getChannelData(k), N = kabine ? 11 : 15;
       for (let i = 0; i < N; i++) {
-        const t = kabine ? 0.0012 + 0.022 * (i + zu()) / N : 0.011 + 0.084 * Math.pow((i + zu()) / N, 1.15), j = Math.round(t * sr), l = Math.round(sr * (kabine ? 0.0004 : 0.0005 + 0.013 * t)) + 2, g = (kabine ? 0.8 * Math.exp(-t / 0.009) : 0.62 * Math.exp(-t / 0.05)) * (zu() < 0.4 ? -1 : 1) * (0.6 + 0.4 * zu());
+        // v2.1.72: Kabine erst ab 2,5 ms und schwaecher - Rueckwuerfe unter 2 ms mit 0,8 waren ein Kammfilter ("Blechdose", phasig)
+        const t = kabine ? 0.0025 + 0.024 * (i + zu()) / N : 0.011 + 0.084 * Math.pow((i + zu()) / N, 1.15), j = Math.round(t * sr), l = Math.round(sr * (kabine ? 0.0004 : 0.0005 + 0.013 * t)) + 2, g = (kabine ? 0.55 * Math.exp(-t / 0.008) : 0.62 * Math.exp(-t / 0.05)) * (zu() < 0.4 ? -1 : 1) * (0.6 + 0.4 * zu());
         let e = 0; const w = Array.from({ length: l }, (_, q) => { const v = rausch() * (0.5 - 0.5 * Math.cos(2 * Math.PI * (q + 0.5) / l)); e += v * v; return v; });
         for (let q = 0; q < l && j + q < n; q++) d[j + q] += g * w[q] / Math.sqrt(e + 1e-9);
       }
@@ -57,7 +72,7 @@
         d[i] += an * (kabine ? 0.05 * Math.exp(-t / 0.02) * v : 0.016 * Math.exp(-t / 0.19) * (tief * 1.6 + v * Math.exp(-t / 0.06)));
       }
       // Tiefen heraus: ein Hall unter 170 Hz macht nur Matsch
-      const hp = 1 - Math.exp(-6.2832 * (kabine ? 110 : 170) / sr); for (let r = 0; r < 2; r++) { let x = 0; for (let i = 0; i < n; i++) { x += (d[i] - x) * hp; d[i] -= x; } }
+      const hp = 1 - Math.exp(-6.2832 * (kabine ? 150 : 170) / sr); for (let r = 0; r < 2; r++) { let x = 0; for (let i = 0; i < n; i++) { x += (d[i] - x) * hp; d[i] -= x; } }
       let e = 0; for (let i = 0; i < n; i++) { d[i] *= i > n - 400 ? (n - i) / 400 : 1; e += d[i] * d[i]; } e = 1 / Math.sqrt(e + 1e-12); for (let i = 0; i < n; i++) d[i] *= e;
     }
     return b;
@@ -112,7 +127,8 @@
     K.wand = filter('lowpass', 20000, -3); K.wandG = gain(1); K.motorAus.connect(K.wand).connect(K.wandG).connect(K.summe); K.wandG.connect(K.nassMotor);
     K.aussen = {};
     for (const a of ['reifen', 'fx', 'umgebung']) { const e = gain(1), f = filter('lowpass', 20000, -3), g = gain(1); e.connect(f).connect(g).connect(K.summe); if (a === 'fx') g.connect(K.nassFx); K.aussen[a] = { e, f, g }; }
-    K.chassis = gain(1); K.chassis.connect(K.summe);
+    // v2.1.72: Schlaege im Chassis (Schalten, Randstein, Steine) spuert man innen tiefer: ein Regal, aussen neutral (0 dB)
+    K.chassis = gain(1); K.chassisTief = filter('lowshelf', 130, undefined, 0); K.chassis.connect(K.chassisTief).connect(K.summe);
     // DAS EIGENE AUTO aussen: normalerweise ohne Wirkung; von der TV-Kamera aus mit Entfernung und Richtung.
     K.eLuft = filter('lowpass', 20000, -3); K.eLaut = gain(1); K.eSeite = c.createStereoPanner(); K.eLuft.connect(K.eLaut).connect(K.eSeite);
     return K;
@@ -129,7 +145,7 @@
   }
   function klangraumLeicht() {
     const R = KR; if (!R || !R.innen) return;
-    for (const p of [R.innen.auspuff, R.innen.motorraum, ...(R.innen.fenster || [])]) {
+    for (const p of [R.innen.auspuff, R.innen.motorraum, R.innen.getriebe, ...(R.innen.fenster || [])]) {
       if (p) try { p.panningModel = 'equalpower'; } catch (e) { /* egal */ }
     }
   }
@@ -141,28 +157,64 @@
     const c = R.ctx, K = klangraumKette(R), gain = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
     const filter = (type, f, q, g) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = klangHz(c, f); if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
     const mono = (v) => { const g = gain(v); g.channelCount = 1; g.channelCountMode = 'explicit'; return g; };
+    const form = (kurve) => { const w = c.createWaveShaper(); w.curve = kurve; return w; };
     const I = R.innen = {}, klemme = c.createWaveShaper(); klemme.curve = motorSynthKurveKlemme();
     I.ein = gain(0.25 * 1.35); I.ein.connect(klemme); I.mix = gain(1); I.aus = gain(0);
-    // Auspuff: hinter einem, die Karosserie nimmt die Hoehen
-    I.daemm = filter('lowpass', 2300, -4); I.auspuffG = mono(1.05); I.auspuff = klangPlatz(c, 0.3, -0.5, 2.2); klemme.connect(I.daemm).connect(filter('peaking', 330, 0.8, 2)).connect(I.auspuffG).connect(I.auspuff).connect(I.mix);
-    // Koerperschall: Boden, Sitz und Lenkrad schwingen mit; eine Kabine droehnt bei ihren eigenen Toenen. Ohne Richtung.
-    I.koerper = mono(0.62); klemme.connect(filter('lowpass', 210, 0)).connect(filter('peaking', 62, 2.2, 4)).connect(filter('peaking', 107, 2.8, 3.5)).connect(filter('peaking', 158, 3.2, 3)).connect(I.koerper).connect(I.mix);
+    // AUSPUFF durch die Karosserie (v2.1.72). Eine Wand daemmt nach dem Masse-Gesetz (~6 dB je Oktave): zwei flache Regale und erst ganz oben
+    // ein Tiefpass, statt des steilen Tiefpasses, der Bellen und Knallen wegnahm. Davor: Druckkammer (unter 120 Hz ist eine geschlossene
+    // Kabine lauter als draussen), das Pappkarton-Band um 420 Hz heraus, die Spritz-/Rueckwand als warmer Schub um 170 Hz, Biss um 2 kHz.
+    I.wandTief = filter('lowshelf', 120, undefined, 1.5); I.kiste = filter('peaking', 420, 1.1, -2); I.schott = filter('peaking', 170, 0.9, 2.5); I.praesenz = filter('peaking', 2000, 0.7, 2);
+    I.daemm = filter('highshelf', 900, undefined, -2); I.daemm2 = filter('highshelf', 3500, undefined, -3.5); I.deckel = filter('lowpass', 9000, -3); I.auspuffV = gain(1);
+    klemme.connect(I.wandTief).connect(I.kiste).connect(I.schott).connect(I.praesenz).connect(I.daemm).connect(I.daemm2).connect(I.deckel).connect(I.auspuffV);
+    // Breite: beide Endrohre bleiben links und rechts (I.breit); dazu derselbe Auspuff als Punkt hinter dem Kopf (HRTF), der beim Umsehen und
+    // in VR an seinem Platz bleibt. Bis v2.1.71 gab es nur den Punkt: ein Einzelrohr in Mono, hinten von der Ohrmuschel verfaerbt.
+    I.breit = gain(0.62); I.auspuffV.connect(I.breit).connect(I.mix);
+    I.auspuffG = mono(0.6); I.auspuff = klangPlatz(c, 0.3, -0.5, 2.2); I.auspuffV.connect(I.auspuffG).connect(I.auspuff).connect(I.mix);
+    // Glanz: ueber 5 kHz endet die Auspuffantwort hart (gemessen). Aussen ergaenzt das die Kette (K.glanz), innen fehlte es ganz.
+    I.biss = gain(0.08); klemme.connect(filter('highpass', 2400, 0)).connect(form(klangKurve((x) => Math.tanh(4 * Math.max(0, x)) - 0.25 * Math.tanh(2 * x)))).connect(filter('highpass', 4800, 0)).connect(filter('lowpass', 12500, -3)).connect(I.biss).connect(I.mix);
+    // Koerperschall: Boden, Sitz und Lenkrad schwingen mit, 90 bis 260 Hz, breit statt drei schmaler Droehnspitzen (62/107/158 Hz), die je
+    // nach Drehzahl aufbrummten und den Kompressor pumpen liessen. Ohne Richtung.
+    I.koerper = mono(0.4); klemme.connect(filter('highpass', 75, -3)).connect(filter('lowpass', 270, -3)).connect(filter('peaking', 140, 0.8, 2)).connect(I.koerper).connect(I.mix);
     // Motorraum: Ansaugung und Mechanik kommen als eigene Spuren aus dem Kern (80f). Spielt eine Schleife oder die Tafel, vertritt sie ein Ausschnitt.
     I.motorraum = klangPlatz(c, 0.3, -0.3, 0.8); I.motorraum.connect(I.mix); I.stamm = gain(1); const teil = c.createChannelSplitter(2); I.stamm.connect(teil);
-    I.saug = gain(0); I.mech = gain(0); teil.connect(I.saug, 0); teil.connect(I.mech, 1); I.saug.connect(filter('peaking', 330, 0.8, 4)).connect(filter('lowpass', 620, -3)).connect(I.motorraum);   // ohne den Tiefpass pfiffe die Rohrresonanz um 900 Hz
-    I.mech.connect(filter('peaking', 1900, 0.7, 3)).connect(filter('highshelf', 3000, undefined, 6)).connect(I.motorraum);
+    I.saug = gain(0); I.mech = gain(0); teil.connect(I.saug, 0); teil.connect(I.mech, 1);
+    // Ansaugung: Sammler um 180 Hz, Bellen um 650 Hz, die Rohrresonanz (900/1800 Hz) gekerbt statt alles ueber 620 Hz abzuschneiden, und ein
+    // Tiefpass, der mit dem Gas aufgeht (klangraumTakt): Lupfen klingt zu, Vollgas reisst auf.
+    I.saugLp = filter('lowpass', 2400, -3); I.saugAuf = gain(1);
+    I.saug.connect(filter('highpass', 60, -3)).connect(filter('peaking', 180, 0.8, 2)).connect(filter('peaking', 650, 1, 3.5)).connect(filter('peaking', 900, 3, -9)).connect(filter('peaking', 1800, 3, -5)).connect(I.saugLp).connect(I.saugAuf).connect(I.motorraum);
+    // Mechanik: Ventiltrieb und Block ab 0,3 kHz; oben begrenzt, sonst zischelt der mit 24 kHz gerechnete Kern (+6 dB Regal bis v2.1.71)
+    I.mech.connect(filter('highpass', 320, -3)).connect(filter('peaking', 1500, 0.8, 2.5)).connect(filter('highshelf', 3600, undefined, 3)).connect(filter('lowpass', 9500, -3)).connect(I.motorraum);
     // Stroemung und feines Rasseln im Takt der Zuendungen, sonst klaenge die Kabine wie unter einer Decke
     I.zisch = gain(0); const hk = c.createWaveShaper(); hk.curve = klangKurve(Math.abs); I.zischT = mono(0.26); klemme.connect(I.zischT).connect(hk).connect(filter('lowpass', 180, 0)).connect(I.zisch.gain); K.rauschen.connect(filter('bandpass', 2900, 0.35)).connect(filter('highpass', 700, 0)).connect(I.zisch); I.zisch.connect(I.motorraum); I.zisch.connect(I.auspuff);
     I.ersatz = mono(0); klemme.connect(filter('bandpass', 1300, 0.5)).connect(I.ersatz).connect(I.motorraum);
-    // Fahrtwind an beiden Seitenfenstern, Abrollen im Boden
+    // GETRIEBE (v2.1.72): ein geradverzahntes Renngetriebe singt mit der Raddrehzahl mal Zahnzahl. Sinus statt Saegezahn (der \"Saege auf
+    // Metall\" von v2.1.49), ein leiser zweiter Teilton, das Rad moduliert die Flanken leicht, ein Hauch Rauschen um denselben Ton. Nur innen.
+    I.heulF = [c.createOscillator(), c.createOscillator()]; const hSum = gain(1), h2 = gain(0.2); I.heulF.forEach((o, k) => { o.type = 'sine'; o.frequency.value = 400 * (k + 1); o.start(); });
+    I.heulF[0].connect(hSum); I.heulF[1].connect(h2).connect(hSum); I.heulAm = gain(1); hSum.connect(I.heulAm);
+    I.heulLfo = c.createOscillator(); I.heulLfo.frequency.value = 10; I.heulLfo.start(); I.heulLfo.connect(gain(0.18)).connect(I.heulAm.gain);
+    I.heulBp = filter('bandpass', 400, 14); K.rauschen.connect(I.heulBp).connect(gain(6)).connect(I.heulAm);
+    I.heulPegel = gain(0); I.getriebe = klangPlatz(c, 0.3, -0.6, 1.3); I.heulAm.connect(filter('lowpass', 2800, -3)).connect(I.heulPegel).connect(mono(1)).connect(I.getriebe).connect(I.mix);
+    // Fahrtwind an beiden Seitenfenstern, Zischen an der A-Saeule (breit), Boeen (offen, Haube), Abrollen im Boden
     I.windL = gain(0); I.windR = gain(0); I.windF = [filter('lowpass', 500, 0), filter('lowpass', 500, 0)]; const spur = c.createChannelSplitter(2); K.rauschen.connect(spur);
     spur.connect(I.windF[0], 0); spur.connect(I.windF[1], 1); I.fenster = [klangPlatz(c, -0.55, 0.05, -0.35), klangPlatz(c, 1.0, 0.05, -0.35)];
     I.windF[0].connect(filter('highpass', 190, 0)).connect(I.windL).connect(I.fenster[0]).connect(I.mix); I.windF[1].connect(filter('highpass', 190, 0)).connect(I.windR).connect(I.fenster[1]).connect(I.mix);
-    I.roll = mono(0); I.rollF = filter('lowpass', 150, 0); spur.connect(I.rollF, 0); I.rollF.connect(filter('highpass', 38, 0)).connect(filter('peaking', 85, 1.4, 5)).connect(I.roll).connect(I.mix);
-    // Der enge Raum
-    I.kabine = c.createConvolver(); I.kabine.normalize = false; I.kabine.buffer = klangRaumAntwort(c, 'kabine'); I.nass = gain(0.34); I.mix.connect(I.nass).connect(I.kabine).connect(I.aus); I.mix.connect(I.aus);
+    I.rushF = filter('bandpass', 3000, 0.7); I.rush = gain(0); K.rauschen.connect(filter('highpass', 900, -3)).connect(I.rushF).connect(I.rush).connect(I.mix);
+    I.boe = gain(0); K.rauschen.connect(filter('lowpass', 160, -3)).connect(filter('highpass', 32, -3)).connect(I.boe).connect(I.mix);
+    I.roll = mono(0); I.rollF = filter('lowpass', 150, 0); spur.connect(I.rollF, 0); I.rollF.connect(filter('highpass', 45, 0)).connect(filter('peaking', 85, 1.4, 3)).connect(I.roll).connect(I.mix);
+    // Der enge Raum: kurz, breit (links und rechts verschiedene Rueckwuerfe), ohne Echo
+    I.kabine = c.createConvolver(); I.kabine.normalize = false; I.kabine.buffer = klangRaumAntwort(c, 'kabine'); I.nass = gain(0.15); I.mix.connect(I.nass).connect(I.kabine).connect(I.aus); I.mix.connect(I.aus);
+    I.F = { saug: 1, mech: 1, aus: 1, koerper: 1 };
     return I;
   }
+  // Ein Lastwechselschlag im Antriebsstrang (Gas auf oder zu bei Fahrt): ein kurzer, tiefer Stoss durch den Boden, nur im Cockpit.
+  function klangLastSchlag(R, k) {
+    const c = R.ctx, I = R.innen; if (!I || !(k > 0.02)) return;
+    const t = c.currentTime + 0.004, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07 * k, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, t + 0.08); g.gain.linearRampToValueAtTime(0, t + 0.09);
+    o.connect(g).connect(I.mix); o.start(t); o.stop(t + 0.1); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (e) { /* schon weg */ } };
+  }
+  function klangVrDrin() { return typeof vfAktiv === 'function' && vfAktiv() && typeof vfVrLaeuft !== 'undefined' && !!(vfVrLaeuft && vfVrLaeuft.session); }
   // Wo sitzt der Motor, wie dicht ist das Auto? Aus der Fahrzeugtabelle (60d5); beim echten Fahren ueber den gewaehlten Motor.
   function klangAutoLage() {
     let id = '';
@@ -220,18 +272,27 @@
     const c = R.ctx, t = c.currentTime, K = R.kette, drin = R.art === 'innen', zieh = (p, v, tau) => { p.cancelScheduledValues(t); p.setTargetAtTime(v, t, tau || 0.04); };
     const L = R.lage = klangAutoLage(), W = KLANG_INNEN[drin && R.haube ? 'haube' : L.wand], offen = drin && (R.haube || L.wand === 'offen');
     if (drin) {
-      const I = klangraumInnen(R), z = L.sitz === 'vorn' ? -1.5 : L.sitz === 'mitte' ? 0.85 : 1.9, hz = R.haube && L.sitz === 'vorn' ? -0.6 : z;
+      const I = klangraumInnen(R), vorn = L.sitz === 'vorn', z = vorn ? -1.5 : L.sitz === 'mitte' ? 0.85 : 1.9, hz = R.haube && vorn ? -0.6 : z, vr = klangVrDrin(), hb = R.haube;
       if (!R.innenAn) { R.eigen.connect(I.ein); I.aus.connect(K.summe); R.innenAn = true; }
-      klangOrt(I.motorraum, 0.3, R.haube ? -0.7 : -0.3, R.haube ? hz : z, t); klangOrt(I.auspuff, 0.3, -0.5, R.haube ? 3.2 : 2.2, t);
-      zieh(I.daemm.frequency, klangHz(c, W.hz)); zieh(I.koerper.gain, R.haube ? 0.3 : L.wand === 'offen' ? 0.5 : 0.62); zieh(I.nass.gain, offen ? 0.06 : 0.34); I.W = W;
+      // Wo sitzt der Motor? Auf der Haube eines Frontmotors sitzt man direkt ueber Sammler und Ventiltrieb; beim Mittelmotor liegt er hinter
+      // dem Kopf (die Ansaugung oft im Dach) und ist mit der Rueckwand verschraubt; ein Frontmotor kommt im Cockpit durch die Spritzwand.
+      const F = I.F = hb ? (vorn ? { saug: 1.35, mech: 1.25, aus: 0.8, koerper: 1 } : { saug: 0.6, mech: 0.55, aus: 0.9, koerper: 0.8 })
+        : (vorn ? { saug: 0.85, mech: 1, aus: 0.9, koerper: 1 } : { saug: 1.3, mech: 1.1, aus: 1.1, koerper: 1.15 });
+      klangOrt(I.motorraum, 0.3, hb ? -0.7 : -0.3, hb ? hz : z, t); klangOrt(I.auspuff, 0.3, -0.5, hb ? 3.2 : 2.2, t); klangOrt(I.getriebe, 0.3, -0.6, vorn ? (hb ? 0.9 : 0.1) : (hb ? 3 : 1.3), t);
+      // Haube: offene Luft, kein Kasten, weniger Heckwummern als die Verfolgerkamera, dafuer Mechanik und Biss. Cockpit: Druckkammer und Wand.
+      zieh(I.wandTief.gain, hb ? -1 : offen ? 0 : 1.5); zieh(I.kiste.gain, hb ? 0 : -3); zieh(I.schott.gain, W.schott); zieh(I.praesenz.gain, W.praesenz);
+      zieh(I.daemm.gain, W.d1); zieh(I.daemm2.gain, W.d2); zieh(I.deckel.frequency, klangHz(c, W.deckel));
+      // In VR traegt der Punkt hinter dem Kopf (er bleibt beim Drehen stehen), am Bildschirm die Breite beider Endrohre
+      zieh(I.auspuffV.gain, F.aus); zieh(I.auspuffG.gain, vr ? 0.95 : hb ? 0.45 : 0.6); zieh(I.breit.gain, vr ? 0.3 : hb ? 0.7 : 0.62);
+      zieh(I.koerper.gain, W.koerper * F.koerper); zieh(I.nass.gain, W.nass); zieh(I.biss.gain, W.biss * (hb && !vorn ? 0.6 : 1)); I.W = W;
     }
-    if (R.innen) zieh(R.innen.aus.gain, drin && !R.pause ? 0.76 : 0, 0.05);
+    if (R.innen) zieh(R.innen.aus.gain, drin && !R.pause ? KLANG_INNEN_AUS : 0, 0.05);
     zieh(K.eLaut.gain, drin ? 0 : 1, 0.05); if (!drin) { zieh(K.eLuft.frequency, klangHz(c, 20000)); zieh(K.eSeite.pan, 0); }
     // Von drinnen klingt alles, was draussen ist, dumpfer und leiser.
     const hz = !drin ? 20000 : offen ? 12000 : W.hz * 1.15, g = !drin ? 1 : offen ? 0.9 : 0.62;
     zieh(K.wand.frequency, klangHz(c, hz)); zieh(K.wandG.gain, g); zieh(K.nassMotor.gain, drin ? (offen ? 0.14 : 0.08) : R.art === 'fern' ? 0.3 : 0.2);
     for (const [a, f, v] of [['reifen', offen ? 12000 : W.hz * 1.4, offen ? 0.9 : 0.75], ['fx', offen ? 12000 : W.hz * 1.6, offen ? 0.95 : 0.8], ['umgebung', offen ? 12000 : W.hz, offen ? 0.9 : 0.6]]) { zieh(K.aussen[a].f.frequency, klangHz(c, drin ? f : 20000)); zieh(K.aussen[a].g.gain, drin ? v : 1); }
-    zieh(K.chassis.gain, drin ? 1.2 : 1);
+    zieh(K.chassis.gain, drin ? (R.haube ? 0.95 : 1.2) : 1); zieh(K.chassisTief.gain, drin ? (R.haube ? 0.5 : 3) : 0);
     if (!drin && R.innenAn) setTimeout(() => { if (R.art === 'innen' || !R.innenAn) return; R.innenAn = false; try { R.eigen.disconnect(R.innen.ein); R.innen.aus.disconnect(); } catch (e) { /* schon weg */ } }, 500);
     klangraumStamm(sampleEngine.kern);
     klangraumHoerer(true);
@@ -263,8 +324,8 @@
     if (kern && kern.stamm && drin && kern.stammAn !== R.innen) { kern.stamm.connect(R.innen.stamm); kern.stammAn = R.innen; }
     if (kern && kern.stamm && kern.stammSagt !== drin) { kern.stammSagt = drin; kern.node.port.postMessage({ innen: drin }); }
     if (!R.innen) return;
-    const t = R.ctx.currentTime, m = R.innen.W ? R.innen.W.mech : 1, v = (p, x) => p.setTargetAtTime(x, t, 0.05), I = R.innen;
-    v(I.saug.gain, live ? 1.2 * m : 0); v(I.mech.gain, live ? 1.7 * m : 0); v(I.ersatz.gain, live ? 0 : 0.5 * m);
+    const t = R.ctx.currentTime, m = R.innen.W ? R.innen.W.mech : 1, v = (p, x) => p.setTargetAtTime(x, t, 0.05), I = R.innen, F = I.F || { saug: 1, mech: 1 };
+    v(I.saug.gain, live ? 1.2 * m * F.saug : 0); v(I.mech.gain, live ? 1.7 * m * F.mech : 0); v(I.ersatz.gain, live ? 0 : 0.5 * m * Math.sqrt(F.saug * F.mech));
   }
   // Rennpause: die Strecke verstummt, nur Ampel und Ansagen bleiben. Der Fahrtakt steht dann, und bisher liefen der Motor mit seiner letzten
   // Drehzahl und in der Box die Tankpumpe die ganze Pause weiter.
@@ -272,9 +333,17 @@
     const R = KR; if (!R || R.ctx !== audioCtx || !!R.pause === !!an) return;
     R.pause = !!an; const t = R.ctx.currentTime, wege = [...KLANG_ARTEN.filter((a) => a !== 'ui').map((a) => R.g[a]), R.eigen];
     for (const g of wege) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(an ? 0 : 1, t, an ? 0.05 : 0.09); }
-    if (R.innen) { const g = R.innen.aus.gain; g.cancelScheduledValues(t); g.setTargetAtTime(!an && R.art === 'innen' ? 0.76 : 0, t, 0.06); }
+    if (R.innen) { const g = R.innen.aus.gain; g.cancelScheduledValues(t); g.setTargetAtTime(!an && R.art === 'innen' ? KLANG_INNEN_AUS : 0, t, 0.06); }
   }
-  // Der Fahrtakt (extrasTick, 45 ms): Variante nachstellen, Wind und Abrollen. anteil = Tempo gegen Hoechsttempo.
+  // Was der Fahrtakt vom Auto braucht: Tempo (km/h), Last, Gang gegen Bezugsuebersetzung, Schalten. Ohne Physik stellt das Gas alles.
+  function klangFahrt(a) {
+    const P = typeof physEngine !== 'undefined' ? physEngine : null, st = P && P.state, an = typeof physicsEnabled === 'undefined' || !!physicsEnabled;
+    if (!st || !an) return { v: a * 200, last: a, uebs: 1, gang: 0, schalt: false };
+    const cfg = P.config || {}, G = cfg.gears || [], gang = Math.max(0, Math.min(G.length - 1, st.currentGear || 0));
+    return { v: Math.abs(st.speedKmh || 0), last: Math.max(0, Math.min(1, st.engineLoad || 0)), uebs: G[gang] && G[gang].ratio ? G[gang].ratio / Math.max(0.01, cfg.ratioRef || G[gang].ratio) : 1, gang, schalt: !!st.isShifting };
+  }
+  function klangWeich(x) { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); }
+  // Der Fahrtakt (extrasTick, 45 ms): Variante nachstellen, Wind, Abrollen, Ansaugung nach dem Gas, Getriebe. anteil = Tempo gegen Hoechsttempo.
   function klangraumTakt(anteil) {
     const R = klangraumDa(); if (!R || !R.kann) return;
     try {
@@ -282,9 +351,25 @@
       if (R.art !== 'innen' || !R.innen) return;
       if (R.lage && R.lage.id !== klangAutoLage().id) klangraumLageAnwenden(R);
       klangraumStamm(sampleEngine.kern);
-      const I = R.innen, W = I.W || KLANG_INNEN.renn, t = R.ctx.currentTime, a = Math.max(0, Math.min(1, anteil || 0)), laut = extrasOn ? Math.min(1, (typeof engineVolume === 'number' ? engineVolume : 1) * 1.2) : 0, w = 0.13 * W.wind * Math.pow(a, 1.8) * laut;
-      const B = klangBoe(); I.windL.gain.setTargetAtTime(w * B.l, t, 0.12); I.windR.gain.setTargetAtTime(w * 0.72 * B.r, t, 0.12); for (const f of I.windF) f.frequency.setTargetAtTime(320 + 2300 * a * Math.min(1.3, W.wind), t, 0.15);
-      I.roll.gain.setTargetAtTime(a > 0.02 ? 0.2 * Math.pow(a, 0.9) * laut : 0, t, 0.12); I.rollF.frequency.setTargetAtTime(110 + 130 * a, t, 0.15);
+      const I = R.innen, W = I.W || KLANG_INNEN.renn, t = R.ctx.currentTime, a = Math.max(0, Math.min(1, anteil || 0)), laut = extrasOn ? Math.min(1, (typeof engineVolume === 'number' ? engineVolume : 1) * 1.2) : 0;
+      const D = klangFahrt(a), v = D.v, s = (p, x, tau) => p.setTargetAtTime(x, t, tau);
+      // Fahrtwind: der Staudruck waechst mit v^2 (in km/h, nicht im Anteil am Hoechsttempo: 200 km/h sind in jedem Auto 200). Unter 40 km/h
+      // nichts, ab ~115 km/h voll eingesetzt, ueber ~250 km/h gedeckelt (sonst uebertoent er den Motor).
+      const q = Math.min(1.6, (v / 200) * (v / 200)), w = 0.085 * W.wind * q * klangWeich((v - 40) / 75) * laut, B = klangBoe();
+      s(I.windL.gain, w * B.l, 0.12); s(I.windR.gain, w * 0.72 * B.r, 0.12); for (const f of I.windF) s(f.frequency, klangHz(R.ctx, 380 + 11 * Math.min(320, v) * Math.min(1.3, W.wind)), 0.15);
+      s(I.rush.gain, w * W.rush, 0.12); s(I.rushF.frequency, klangHz(R.ctx, 1900 + 10 * Math.min(320, v)), 0.15); s(I.boe.gain, w * W.boe * (0.55 + 0.45 * B.l), 0.1);
+      s(I.roll.gain, v > 3 ? 0.17 * Math.min(1.4, Math.pow(v / 160, 0.9)) * laut * (R.haube ? 0.45 : 1) : 0, 0.12); s(I.rollF.frequency, 110 + 0.75 * Math.min(300, v), 0.15);
+      // Ansaugung: Lupfen macht sie zu, Vollgas reisst sie auf
+      const g = Math.pow(D.last, 0.7); s(I.saugLp.frequency, klangHz(R.ctx, W.saug[0] + (W.saug[1] - W.saug[0]) * g), 0.05); s(I.saugAuf.gain, 0.55 + 0.75 * D.last, 0.05);
+      // Getriebe: Raddrehzahl (Umfang ~2,07 m) mal 36 Zaehne, der Gang schiebt den Ton etwas. Am lautesten unter Zug und im Schub, beim
+      // Schalten entlastet (Antriebsstrang lose). Ueber 1,8 kHz leiser, damit es nie pfeift; ganz aus mit "Motorton-Zusaetze".
+      const rad = v * 0.134, f = Math.max(90, Math.min(2400, rad * 36 * (0.7 + 0.3 * Math.min(2.2, D.uebs)))), zug = Math.max(D.last, D.last < 0.08 && v > 40 ? 0.7 : 0);
+      const h = W.heul * 0.009 * klangWeich((v - 18) / 50) * (0.4 + 0.6 * zug) * (D.schalt ? 0.35 : 1) / (1 + (f / 1800) * (f / 1800)) * laut;
+      s(I.heulF[0].frequency, f, 0.05); s(I.heulF[1].frequency, 2 * f, 0.05); s(I.heulBp.frequency, klangHz(R.ctx, f), 0.05); s(I.heulLfo.frequency, Math.max(0.5, rad), 0.1); s(I.heulPegel.gain, h, D.schalt ? 0.03 : 0.08);
+      // Lastwechselschlag: Gas ruckartig auf oder zu bei Fahrt, nicht beim Schalten (dafuer gibt es den Schaltschlag)
+      const M = I.merk || (I.merk = { last: D.last, gang: D.gang, ab: 0, schlag: 0 }), jetzt = performance.now(), d = D.last - M.last;
+      if (D.gang !== M.gang || D.schalt) M.ab = jetzt; M.last = D.last; M.gang = D.gang;
+      if (!R.haube && Math.abs(d) > 0.45 && v > 8 && jetzt - M.ab > 300 && jetzt - M.schlag > 250 && laut > 0) { M.schlag = jetzt; klangLastSchlag(R, Math.min(1, Math.abs(d)) * (d > 0 ? 1 : 0.7) * laut); }
     } catch (e) { klangraumRueckfall(e); }
   }
   // Je Bild der virtuellen Fahrt: wohin schaut der Kopf, wie weit ist das Auto von der Kamera am Streckenrand weg?

@@ -1,7 +1,94 @@
 {
- "ecken": 13933,
- "indizes": 43359,
- "indexAb": 195062,
+ "vr_eye": [
+  0.335,
+  0.859,
+  -0.06
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 5.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_woking_650_0",
+  "INT_ExtInterior_woking_650_1"
+ ],
+ "wischer": {
+  "pivot": [
+   0.0,
+   0.7043,
+   1.1237
+  ],
+  "gelenk": [
+   0.0,
+   0.7728,
+   1.0413
+  ],
+  "unten": [
+   0.0,
+   0.6843,
+   1.1757
+  ],
+  "oben": [
+   0.0,
+   0.8322,
+   0.8918
+  ],
+  "achse": [
+   0.0,
+   0.8823,
+   0.4708
+  ],
+  "winkel": [
+   -38.0,
+   38.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0,
+    0.6843,
+    1.1757
+   ],
+   [
+    0.0,
+    0.7231,
+    1.1057
+   ],
+   [
+    0.0,
+    0.7607,
+    1.0349
+   ],
+   [
+    0.0,
+    0.797,
+    0.9637
+   ],
+   [
+    0.0,
+    0.8322,
+    0.8918
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.9627,
+  "glasY": [
+   0.795513,
+   -0.499393,
+   -0.151667,
+   -0.138713,
+   -0.010535,
+   -0.134551
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_woking_650_body.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ },
+ "ecken": 19599,
+ "indizes": 60717,
  "teile": [
   {
    "name": "Body_woking_650_Paint",
@@ -165,7 +252,7 @@
   },
   {
    "name": "Ext_woking_650_TaillightGlass_04",
-   "rolle": "ruecklicht",
+   "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_woking_650_glass.webp",
    "ecke0": 7433,
@@ -174,8 +261,8 @@
    "indizes": 594
   },
   {
-   "name": "Ext_woking_650_Taillight_00",
-   "rolle": "ruecklicht",
+   "name": "Ext_woking_650_RearGrille_Slats",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_woking_650_metal.webp",
    "ecke0": 7603,
@@ -189,18 +276,18 @@
    "gruppe": "auto",
    "tex": "tx_woking_650_metal.webp",
    "ecke0": 8222,
-   "ecken": 618,
+   "ecken": 495,
    "index0": 26307,
-   "indizes": 1278
+   "indizes": 981
   },
   {
-   "name": "Ext_woking_650_Headlight_02",
-   "rolle": "scheinwerfer",
+   "name": "Ext_woking_650_HeadlightCarbon_00",
+   "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_woking_650_metal.webp",
-   "ecke0": 8840,
+   "ecke0": 8717,
    "ecken": 472,
-   "index0": 27585,
+   "index0": 27288,
    "indizes": 1335
   },
   {
@@ -208,9 +295,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_woking_650_int1.webp",
-   "ecke0": 9312,
+   "ecke0": 9189,
    "ecken": 329,
-   "index0": 28920,
+   "index0": 28623,
    "indizes": 513
   },
   {
@@ -218,9 +305,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_woking_650_int2.webp",
-   "ecke0": 9641,
+   "ecke0": 9518,
    "ecken": 144,
-   "index0": 29433,
+   "index0": 29136,
    "indizes": 252
   },
   {
@@ -229,9 +316,9 @@
    "gruppe": "rad",
    "tex": "tx_woking_650_rim.webp",
    "achse": "vorn",
-   "ecke0": 9785,
+   "ecke0": 9662,
    "ecken": 640,
-   "index0": 29685,
+   "index0": 29388,
    "indizes": 1596
   },
   {
@@ -240,9 +327,9 @@
    "gruppe": "rad",
    "tex": "tx_woking_650_tire.webp",
    "achse": "vorn",
-   "ecke0": 10425,
+   "ecke0": 10302,
    "ecken": 300,
-   "index0": 31281,
+   "index0": 30984,
    "indizes": 1107
   },
   {
@@ -251,9 +338,9 @@
    "gruppe": "rad",
    "tex": "tx_woking_650_rotor.webp",
    "achse": "vorn",
-   "ecke0": 10725,
+   "ecke0": 10602,
    "ecken": 426,
-   "index0": 32388,
+   "index0": 32091,
    "indizes": 648
   },
   {
@@ -262,9 +349,9 @@
    "gruppe": "rad",
    "tex": "tx_woking_650_tire.webp",
    "achse": "hinten",
-   "ecke0": 11151,
+   "ecke0": 11028,
    "ecken": 300,
-   "index0": 33036,
+   "index0": 32739,
    "indizes": 1104
   },
   {
@@ -273,9 +360,9 @@
    "gruppe": "rad",
    "tex": "tx_woking_650_rim.webp",
    "achse": "hinten",
-   "ecke0": 11451,
+   "ecke0": 11328,
    "ecken": 644,
-   "index0": 34140,
+   "index0": 33843,
    "indizes": 1623
   },
   {
@@ -284,18 +371,18 @@
    "gruppe": "rad",
    "tex": "tx_woking_650_rotor.webp",
    "achse": "hinten",
-   "ecke0": 12095,
+   "ecke0": 11972,
    "ecken": 426,
-   "index0": 35763,
+   "index0": 35466,
    "indizes": 648
   },
   {
    "name": "WIPER_ARM_0",
    "tex": "wischer_aaa.webp",
    "gruppe": "auto",
-   "ecke0": 12521,
+   "ecke0": 12398,
    "ecken": 740,
-   "index0": 36411,
+   "index0": 36114,
    "indizes": 3312,
    "rolle": "anbau"
   },
@@ -303,22 +390,103 @@
    "name": "WIPER_BLATT_0",
    "tex": "wischer_aaa.webp",
    "gruppe": "auto",
-   "ecke0": 13261,
+   "ecke0": 13138,
    "ecken": 672,
-   "index0": 39723,
+   "index0": 39426,
    "indizes": 3636,
    "rolle": "anbau"
+  },
+  {
+   "name": "Ext_woking_650_Headlight_02",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 13810,
+   "ecken": 1083,
+   "index0": 43062,
+   "indizes": 4923
+  },
+  {
+   "name": "Ext_woking_650_HeadlightCarbon_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 14893,
+   "ecken": 359,
+   "index0": 47985,
+   "indizes": 1512
+  },
+  {
+   "name": "Ext_woking_650_Taillight_00",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 15252,
+   "ecken": 681,
+   "index0": 49497,
+   "indizes": 2337
+  },
+  {
+   "name": "Ext_woking_650_Exhaust_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 15933,
+   "ecken": 354,
+   "index0": 51834,
+   "indizes": 1611
+  },
+  {
+   "name": "Ext_woking_650_RearGrille_Mesh",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 16287,
+   "ecken": 375,
+   "index0": 53445,
+   "indizes": 780
+  },
+  {
+   "name": "Ext_woking_650_Carbon_Aero",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_carbon.webp",
+   "ecke0": 16662,
+   "ecken": 688,
+   "index0": 54225,
+   "indizes": 1626
+  },
+  {
+   "name": "Ext_woking_650_Chrome_Hardware",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 17350,
+   "ecken": 1769,
+   "index0": 55851,
+   "indizes": 3372
+  },
+  {
+   "name": "Ext_woking_650_Details_Race",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_woking_650_details.webp",
+   "ecke0": 19119,
+   "ecken": 480,
+   "index0": 59223,
+   "indizes": 1494
   }
  ],
  "format": "k16",
+ "indexAb": 274386,
  "quant": {
   "pos": [
    -0.0006912350654602051,
-   0.3174813240766525,
-   0.0025234222412109375,
+   0.38854335248470306,
+   -0.022523880004882812,
    3.188188182178748e-05,
-   2.492001538208713e-05,
-   7.070827684953418e-05
+   2.70887225694418e-05,
+   7.147268318047975e-05
   ],
   "uv": [
    0.5,
@@ -326,93 +494,5 @@
    1.5259254737998596e-05,
    1.5244290364993903e-05
   ]
- },
- "vr_eye": [
-  0.335,
-  0.859,
-  -0.06
- ],
- "cockpitFov": 68,
- "cockpitNeig": 5.2,
- "cockpitAusblenden": [
-  "INT_ExtInterior_woking_650_0",
-  "INT_ExtInterior_woking_650_1"
- ],
- "wischer": {
-  "pivot": [
-   0.0,
-   0.7043,
-   1.1237
-  ],
-  "gelenk": [
-   0.0,
-   0.7728,
-   1.0413
-  ],
-  "unten": [
-   0.0,
-   0.6843,
-   1.1757
-  ],
-  "oben": [
-   0.0,
-   0.8322,
-   0.8918
-  ],
-  "achse": [
-   0.0,
-   0.8823,
-   0.4708
-  ],
-  "winkel": [
-   -38.0,
-   38.0
-  ],
-  "park": 0.0,
-  "lippen": [
-   [
-    0.0,
-    0.6843,
-    1.1757
-   ],
-   [
-    0.0,
-    0.7231,
-    1.1057
-   ],
-   [
-    0.0,
-    0.7607,
-    1.0349
-   ],
-   [
-    0.0,
-    0.797,
-    0.9637
-   ],
-   [
-    0.0,
-    0.8322,
-    0.8918
-   ]
-  ],
-  "arm": "WIPER_ARM_0",
-  "blatt": "WIPER_BLATT_0",
-  "art": "mono",
-  "glasZ0": 0.9627,
-  "glasY": [
-   0.795513,
-   -0.499393,
-   -0.151667,
-   -0.138713,
-   -0.010535,
-   -0.134551
-  ],
-  "neuGebaut": true
- },
- "pbr": {
-  "tex": "tx_woking_650_body.webp",
-  "orm": "pbr_orm.webp",
-  "nrm": "pbr_nrm.webp"
  }
 }

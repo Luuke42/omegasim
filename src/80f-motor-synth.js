@@ -87,7 +87,7 @@
       const ZA = P.cRohr * MOL / P.qRohr, ZI = 345 * MOL / P.qSaug, eS = CV * P.tSaug * 1.4, kW = 100 * dt * P.flaeche, wS = 1 / Math.sqrt(R * P.tSaug), nu = P.rau * (0.35 + 0.65 * l), offen = P.klappe + (1 - P.klappe) * l, dA_ = P.dRohr, rV = P.steil / ATM, kF = P.fRohr, kFG = P.fAus, kM = P.fEnde, gE = P.gEnde, nR = P.zisch * l * (0.3 + 0.7 * x);
       const kN = 1 - Math.exp(-6.2832 * P.rauHz * (0.55 + 0.45 * Math.min(1, x)) / sr), ktk = Math.exp(-1 / (sr * 0.001)), innen = K.innen, kB0 = 1 - Math.exp(-6.2832 * 4500 / sr), kB1 = 1 - Math.exp(-6.2832 * 520 / sr), kD1 = 1 - Math.exp(-6.2832 * 220 / sr), kH = 1 - Math.exp(-6.2832 * 300 / sr);
       // Die beiden Spuren fuer den Platz im Auto folgen der Lautheit des Datenblatts; ihr eigener Pegel wird langsam ausgeglichen (0,5 s).
-      const xS = Math.max(0, Math.min(1, (K.rpm - P.min) / (P.max - P.min))), vS = P.laut - P.anstieg * (1 - xS), sS = Math.pow(1 - xS, 4), zS = innen ? Math.exp((vS + ((vS - P.schub) * (1 - sS) + (P.laut - P.leer) * sS - vS) * Math.pow(1 - l, 0.8)) * 0.1151293) : 0, gSa = zS * (P.lade > 0.05 ? 0.45 : 0.9) * Math.pow(offen, 0.7) / Math.sqrt(mA + 1e-9), gSm = zS * 0.5 / Math.sqrt(mM + 1e-9); let eA = 0, eM = 0;
+      const xS = Math.max(0, Math.min(1, (K.rpm - P.min) / (P.max - P.min))), vS = P.laut - P.anstieg * (1 - xS), sS = Math.pow(1 - xS, 4), zS = innen ? Math.exp((vS + ((vS - P.schub) * (1 - sS) + (P.laut - P.leer) * sS - vS) * Math.pow(1 - l, 0.8)) * 0.1151293) : 0, gSa = zS * (P.lade > 0.05 ? 0.45 : 0.9) * Math.pow(offen, 0.7), gSm = zS * 0.5; let eA = 0, eM = 0;
       const yC = P.qSammel / P.qRohr, yT = P.qEnde / P.qSammel, tL = P.turboT, tR = P.turboR, vereint = P.vereint;
       for (let i = 0; i < RASTER; i++) {
         phi += dphi; if (phi >= 1) phi -= 1; pSaug += dpS; p = (p + 1) & RM;
@@ -149,7 +149,7 @@
         tick *= ktk; tA += (zu() * 2 - 1 - tA) * 0.3; const mT = tick * tA * 1.4;
         O0[i] = o0 + an; O1[i] = o1 + an; TK[i] = mT;
         // Was der Fahrer aus dem Motorraum hoert: das offene Ansaugrohr und den Block, den jeder Druckstoss anschlaegt (ab 0,5 kHz)
-        if (innen) { SA[i] = dSa * gSa; eA += dSa * dSa; const q = pk / ATM, d = pk0 < 0 ? 0 : q - pk0; pk0 = q; kb0 += (d - kb0) * kB0; kb1 += (kb0 - kb1) * kB1; const h = kb0 - kb1; kb2 += (h - kb2) * kB1; const h2 = h - kb2; kb3 += (h2 - kb3) * kB1; const m = h2 - kb3; SM[i] = m * gSm + mT * 0.8; eM += m * m; }
+        if (innen) { SA[i] = dSa; eA += dSa * dSa; const q = pk / ATM, d = pk0 < 0 ? 0 : q - pk0; pk0 = q; kb0 += (d - kb0) * kB0; kb1 += (kb0 - kb1) * kB1; const h = kb0 - kb1; kb2 += (h - kb2) * kB1; const h2 = h - kb2; kb3 += (h2 - kb3) * kB1; const m = h2 - kb3; SM[i] = m; eM += m * m; }
       }
       // PEGEL aus einer festen Karte ueber Drehzahl und Last (motorSynthAntwort misst sie einmal je Motor). Bis v2.0.14 regelte hier eine
       // Aussteuerung nach: sie zog den Motor nach jedem Schalten 0,3 s herunter und machte alle Motoren gleich laut.
@@ -158,6 +158,9 @@
       gD = gD === null ? dB : zieh(gD, dB, dB > gD ? 0.07 : 0.015); const gNeu = Math.exp(gD * 0.1151293) * duck; if (!(gAlt > 0)) gAlt = gNeu; let g = gAlt; const gs = (gNeu - g) / RASTER;
       for (let i = 0; i < RASTER; i++) { g += gs; O0[i] = O0[i] * g + TK[i]; O1[i] = O1[i] * g + TK[i]; }
       gAlt = gNeu; if (innen) { tI += bt; const k = 1 - Math.exp(-bt / Math.min(0.5, 0.02 + tI)); mA = mA > 0 ? mA + (eA / RASTER - mA) * k : eA / RASTER; mM = mM > 0 ? mM + (eM / RASTER - mM) * k : eM / RASTER; }
+      // v2.1.72: erst messen, dann angleichen. Bis v2.1.71 teilte der erste Block nach dem Umschalten auf innen (und jede neue Stimme im
+      // Cockpit) durch einen Mittelwert von 0, also mal ~30000: ein Knacken. Ein Block, der 12 dB ueber dem Mittel liegt, zieht sofort mit.
+      if (innen) { const a = gSa / Math.sqrt(Math.max(mA, eA / RASTER / 16) + 1e-9), b = gSm / Math.sqrt(Math.max(mM, eM / RASTER / 16) + 1e-9); for (let i = 0; i < RASTER; i++) { SA[i] *= a; SM[i] = SM[i] * b + TK[i] * 0.8; } }
     };
     K.fuellen = (L, Re, m, A, B) => { for (let i = 0; i < m; i++) { if (pos >= RASTER * TEIL) { block(); pos = 0; } const j = (pos / TEIL) | 0, t = (pos - j * TEIL + 1) / TEIL, a = O0[j], b = O1[j]; L[i] = v0 + (a - v0) * t; Re[i] = v1 + (b - v1) * t; if (A) { A[i] = v2 + (SA[j] - v2) * t; B[i] = v3 + (SM[j] - v3) * t; if (t === 1) { v2 = SA[j]; v3 = SM[j]; } } if (t === 1) { v0 = a; v1 = b; } pos++; } };
     K.phase = () => phi;

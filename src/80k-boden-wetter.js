@@ -108,7 +108,7 @@
   }
   function bodenTakt(L, dt) {
     if (!bodenDa()) return;
-    const M = bodenMischung(L), vol = tyreVolume / 0.35, drin = KR && KR.art === 'innen', A = L.art;
+    const M = bodenMischung(L), vol = tyreVolume / 0.35, drin = KR && KR.art === 'innen' && !KR.haube, A = L.art;   // v2.1.72: auf der Haube droehnt kein Kabinenboden
     for (const n in M) {
       bett(n, n, M[n].laut * vol, M[n].tempo, { art: 'reifen' });
       if (drin && !BODEN_FEST[n]) bett(n + '*', n, M[n].laut * vol * 0.8, M[n].tempo * 0.9, { art: 'chassis', hz: 620 });   // unter dem Sitz: Blech und Boden dröhnen mit
@@ -252,8 +252,9 @@
   function naturTakt(L, dt, jetzt) {
     if (!L.virt || VF.laedt || rennPauseAktiv() || !bodenWiese() && !VF.rallye) return;
     bodenHolen('natur');
-    const v = L.flug ? (VF.flugTempo || VF.hubSpeed || 0) / VF_EINHEITEN_JE_M : L.v, nass = vfRegenRoh(), drin = KR && KR.art === 'innen';
-    if (skDa('wind_fahrt') && !L.flug) bett('wind_fahrt', 'wind_fahrt', drin ? 0 : 0.85 * Math.min(1.2, Math.pow(v / 68, 1.9)) * tyreVolume / 0.35, bkKlemme(0.75 + 0.45 * v / 68, 0.7, 1.35), { art: 'reifen', tau: 0.15 });
+    // v2.1.72: die Haube sitzt im offenen Fahrtwind (die Aufnahme, etwas leiser); nur die Kabine hat ihren eigenen Wind an den Scheiben (80i)
+    const v = L.flug ? (VF.flugTempo || VF.hubSpeed || 0) / VF_EINHEITEN_JE_M : L.v, nass = vfRegenRoh(), drin = KR && KR.art === 'innen' && !KR.haube, haube = KR && KR.art === 'innen' && KR.haube;
+    if (skDa('wind_fahrt') && !L.flug) bett('wind_fahrt', 'wind_fahrt', drin ? 0 : (haube ? 0.7 : 1) * 0.85 * Math.min(1.2, Math.pow(v / 68, 1.9)) * tyreVolume / 0.35, bkKlemme(0.75 + 0.45 * v / 68, 0.7, 1.35), { art: 'reifen', tau: 0.15 });
     if (!skDa('wind_baeume')) return;
     const boe = 0.8 + 0.3 * Math.sin(jetzt / 7100) * Math.sin(jetzt / 3300 + 0.7);
     bett('wind_baeume', 'wind_baeume', (0.2 + 0.55 * nass) * boe * (1 - 0.65 * Math.min(1, v / 35)) * rainVolume / 0.25, 1 + 0.06 * nass, { art: 'umgebung', tau: 0.4 });

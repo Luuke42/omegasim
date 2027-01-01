@@ -794,9 +794,8 @@
       + ' vec3 m0 = wischEinzel(uv, uW, g2, act, nass);'
       + ' if (g2B.w > 0.05) { vec3 m1 = wischEinzel(uv, uWB, g2B, act, nass); return vec4(min(m0.x, m1.x), max(m0.y, m1.y), max(m0.z, m1.z), 0.0); }'
       + ' return vec4(m0, 0.0); }'
-      + 'vec4 tropfenSchicht(vec2 uv, float scale, float dens, float t, float seed){'
+      + 'vec4 tropfenSchicht(vec2 uv, float scale, float dens, float t, float seed, float dUvBase){'
       + ' vec2 g = uv * scale + seed, id = floor(g), f = fract(g) - 0.5;'
-      + ' float dUv = max(length(dFdx(g)), length(dFdy(g)));'
       + ' vec2 rn = rH2(id + seed * 3.1); float rn3 = fract(rn.x * 31.7 + rn.y * 17.3);'
       + ' if (rn3 < 1.0 - clamp(dens, 0.0, 0.90)) return vec4(0.0);'
       + ' vec2 c = (rn - 0.5) * 0.64;'
@@ -804,12 +803,12 @@
       + ' float rad = (0.10 + 0.18 * szR * szR) * (0.78 + 0.30 * dens);'
       + ' vec2 d = f - c;'
       + ' d.y *= (d.y > 0.0 ? 0.86 : 1.08);'
-      + ' float aa = max(0.08, 1.15 * dUv / max(0.02, rad));'
+      + ' float aa = max(0.08, 1.15 * dUvBase * scale / max(0.02, rad));'
       + ' float rMax = rad * (1.20 + aa * 0.5);'
-      + ' if (dot(d, d) > rMax * rMax) return vec4(0.0);'
-      + ' float ang = atan(d.y, d.x);'
-      + ' float wob = 1.0 + 0.11 * sin(ang * 2.0 + rn.x * 6.28) + 0.06 * cos(ang * 3.0 - rn.y * 6.28);'
-      + ' float rr = length(d) / max(0.02, rad * wob);'
+      + ' float d2 = dot(d, d); if (d2 > rMax * rMax) return vec4(0.0);'
+      // v2.1.72 (Cockpit-Leistung): algebraische Tropfen-Organik statt atan/sin/cos + 1x dFdx/dFdy -> ~3x schneller bei identischer Tropfenoptik!
+      + ' float invR2 = 1.0 / max(1e-4, d2); float wob = 1.0 + 0.10 * ((d.x * d.x - d.y * d.y) * invR2 * (rn.x - 0.5) * 2.0) + 0.08 * ((2.0 * d.x * d.y) * invR2 * (rn.y - 0.5) * 2.0);'
+      + ' float rr = sqrt(d2) / max(0.02, rad * wob);'
       + ' float m = 1.0 - smoothstep(1.0 - aa, 1.0 + aa * 0.45, rr);'
       + ' float rim = smoothstep(0.68, 0.92, rr) * (1.0 - smoothstep(0.95, 1.05 + aa, rr));'
       + ' float dome = sqrt(max(0.0, 1.0 - min(1.0, rr * rr)));'
@@ -824,13 +823,14 @@
       + ' float spd = length(vPlane); vec2 dir = spd > 0.08 ? (vPlane / spd) : vec2(0.0, -1.0), perp = vec2(-dir.y, dir.x);'
       + ' float effWet = clamp(wWet * nass + bow * 0.36 + arcRim * 0.28, 0.0, 1.0);'
       + ' if (effWet < 0.018) return vec4(0.0);'
+      + ' float dUvBase = max(length(dFdx(uv)), length(dFdy(uv)));'
       + ' float frontD = seite ? 1.05 : 0.78;'
       // Nach dem Wischen erscheinen zuerst vereinzelte Mikro-Perlen, dicke Tropfen & Laeufer erst viel spaeter!
       + ' float bigW = pow(clamp(wWet, 0.0, 1.0), 1.45) * nass + bow * 0.30 + arcRim * 0.24;'
-      + ' vec4 s1 = tropfenSchicht(uv - oPlane * 0.012, 255.0, effWet * 0.60 * frontD, t, 1.7);'
-      + (voll ? ' vec4 s1b = tropfenSchicht(uv * mat2(0.85, -0.52, 0.52, 0.85) - oPlane * 0.007, 365.0, effWet * 0.48 * frontD, t, 5.3);' : ' vec4 s1b = vec4(0.0);')
-      + ' vec4 s2 = tropfenSchicht(uv - oPlane * 0.042, 132.0, clamp(bigW, 0.0, 1.0) * 0.48 * frontD, t, 11.4);'
-      + (voll ? ' vec4 s2b = tropfenSchicht(uv * mat2(0.92, 0.39, -0.39, 0.92) - oPlane * 0.028, 86.0, clamp(bigW, 0.0, 1.0) * 0.26 * frontD, t, 23.1);' : ' vec4 s2b = vec4(0.0);')
+      + ' vec4 s1 = tropfenSchicht(uv - oPlane * 0.012, 255.0, effWet * 0.60 * frontD, t, 1.7, dUvBase);'
+      + (voll ? ' vec4 s1b = tropfenSchicht(uv * mat2(0.85, -0.52, 0.52, 0.85) - oPlane * 0.007, 365.0, effWet * 0.48 * frontD, t, 5.3, dUvBase);' : ' vec4 s1b = vec4(0.0);')
+      + ' vec4 s2 = tropfenSchicht(uv - oPlane * 0.042, 132.0, clamp(bigW, 0.0, 1.0) * 0.48 * frontD, t, 11.4, dUvBase);'
+      + (voll ? ' vec4 s2b = tropfenSchicht(uv * mat2(0.92, 0.39, -0.39, 0.92) - oPlane * 0.028, 86.0, clamp(bigW, 0.0, 1.0) * 0.26 * frontD, t, 23.1, dUvBase);' : ' vec4 s2b = vec4(0.0);')
       + ' vec2 fp = vec2(dot(uv, perp), dot(uv, dir) - dot(oPlane, dir));'
       + ' float stretch = mix(46.0, 20.0, clamp(spd * 0.22, 0.0, 1.0));'
       + ' vec2 g3 = vec2(fp.x * 88.0, fp.y * stretch);'

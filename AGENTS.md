@@ -59,3 +59,9 @@ Diese Datei fasst die Wiki-Seite „Anleitung für KIs“ (https://omegasim.mira
 - Beschreiben, was getestet wurde und was nicht. Änderungen an `android-app/` brauchen eine neue APK und einen Test am Auto.
 - Keine Zugangsdaten eingeben oder auslesen; kein Force-Push; keine Historie umschreiben.
 - Inhalte Dritter (Modelle, Strecken, Klänge) nur mit Lizenz/Freigabe und Eintrag in den Credits.
+
+## Marken-, Sponsor- & Asset-Hygiene (verbindlich)
+- **Keine `vecarz`-, `heynic`-, `ddiaz-design`- oder Game-Rip-Modelle** (Forza, Assetto Corsa, CSR2, Gran Turismo, NFS, Real Racing). Nur Eigenbauten, verifizierte Open-Source-Modelle oder nachweislich originäre CC-BY-/CC-BY-SA-/CC0-Künstler.
+- **Keine echten Marken, Sponsorenlogos oder geschützten Modellkürzel** auf Texturen, 3D-Modellen, Streckenbanden, Wahrzeichen oder im UI. Stets durch fiktive OmegaSim-Namen ersetzen (z. B. `Vulture` statt `Corvette`, `Bavaria` statt `BMW`, `Cavallo` statt `Ferrari`, `Boxer` statt `Porsche`, `Mercora` statt `Mercedes`, `Woking` statt `McLaren`, `Vektor` statt `Audi`, `Valenti` statt `Maserati`, `Apex Tyres` / `Franelli` / `Omega Oils` / `ChronoWorks` / `NovaGrid` statt realer Sponsoren).
+- **Interne Ordnernamen und Fahrzeug-IDs** (`img/autos/...`, `img/strecken/...`) markenfrei anlegen.
+- **Rechts- und Marken-Disclaimer** in `README.md`, App-Info/Credits und Lizenzhinweisen beibehalten.

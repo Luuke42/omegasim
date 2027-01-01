@@ -81,3 +81,11 @@ The source code of OmegaSim is licensed under **GNU AGPL-3.0-or-later** (see [`L
   - `00amza` — *Tree low poly lowpoly* (Sketchfab, CC BY 4.0)
   - [William Prosser (`william.p7`)](https://sketchfab.com/william.p7) — *Race Track / Stadium Viewing Stand and Seating* (Sketchfab, CC BY 4.0)
   - Procedural Ultra nature, skies, rally scenery, RC aircraft & custom Blender assets built for OmegaSim (AGPL-3.0-or-later)
+
+## Legal & Trademark Disclaimer / Rechts- und Markenhinweis
+
+OmegaSim is an independent, non-commercial open-source community project (GNU AGPL-3.0-or-later). It is **not affiliated with, endorsed by, sponsored by, or connected to** any automotive manufacturer, motorsport championship, racetrack operator, or model/hybrid-vehicle manufacturer (including Stadlbauer / Carrera).
+
+- All vehicle, livery, sponsor, team, and circuit names used in virtual driving mode are fictional creations.
+- Any real-world brand names or trademarks mentioned in compatibility notes, hardware descriptions, or third-party license credits remain the sole property of their respective owners.
+- Bundled third-party 3D models, map data, and audio files remain subject to their respective open licenses (see `img/autos/*/LIZENZ.txt`, `img/strecken/LIZENZ.txt`, and `audio/CREDITS.md`). If you are a rights holder and believe any bundled asset infringes your rights, please open an issue on GitHub and it will be reviewed and removed promptly.

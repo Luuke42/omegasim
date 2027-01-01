@@ -107,6 +107,7 @@ def parse_args():
     ap.add_argument("--only-liveries", action="store_true")
     ap.add_argument("--only-proof", action="store_true")
     ap.add_argument("--skip-render", action="store_true")
+    ap.add_argument("--no-json", action="store_true")
     return ap.parse_args(argv)
 
 
@@ -316,8 +317,8 @@ def _generate_debranded_support_textures(out_dir):
         # Stamp flipped crisp "OMEGA" (left) and "GT3" (right) in matching warm gold-white telemetry font!
         f_tel = livutil._font(24, "bold")
         for txt, bx0, by0, bw, bh, col in (
-            ("OMEGA", int(W * 0.02), int(H * 0.725), int(W * 0.23), int(H * 0.055), (240, 242, 246)),
-            ("GT3", int(W * 0.83), int(H * 0.725), int(W * 0.15), int(H * 0.055), (248, 174, 34)),
+            ("WOKING", int(W * 0.02), int(H * 0.725), int(W * 0.23), int(H * 0.055), (240, 242, 246)),
+            ("GT-CUP", int(W * 0.81), int(H * 0.725), int(W * 0.17), int(H * 0.055), (248, 174, 34)),
         ):
             patch = Image.new("RGB", (bw, bh), (8, 6, 12))
             dp = ImageDraw.Draw(patch)
@@ -1282,7 +1283,7 @@ def _plate_gamer2_door_art(w=660, h=390):
         (px1 - int(20 * SS), py1), (px0 - int(20 * SS), py1 - int(10 * SS)),
     ], fill=(248, 250, 252, 252), outline=ink, width=int(8 * SS))
     livutil._text_centered(d, (px0, py0 - int(2 * SS), px1, py1 - int(38 * SS)), "2", livutil._font(int(196 * SS), "italic"), ink)
-    livutil._text_centered(d, (px0, py1 - int(50 * SS), px1, py1 - int(8 * SS)), "GT3 CUP", livutil._font(int(26 * SS), "bold"), (42, 48, 56, 255))
+    livutil._text_centered(d, (px0, py1 - int(50 * SS), px1, py1 - int(8 * SS)), "GT-CUP", livutil._font(int(26 * SS), "bold"), (42, 48, 56, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
@@ -1306,7 +1307,7 @@ def _plate_lmgt3_tag(w=190, h=220):
     f1 = livutil._font(int(64 * SS), "bold")
     f2 = livutil._font(int(66 * SS), "bold")
     livutil._text_centered(d, (p, p + int(10 * SS), W - p, H // 2), "LM", f1, (242, 110, 10, 255))
-    livutil._text_centered(d, (p, H // 2 - int(8 * SS), W - p, H - p - int(8 * SS)), "GT3", f2, (242, 110, 10, 255))
+    livutil._text_centered(d, (p, H // 2 - int(8 * SS), W - p, H - p - int(8 * SS)), "GT", f2, (242, 110, 10, 255))
     return np.asarray(im.resize((w, h), Image.LANCZOS))
 
 
@@ -1407,7 +1408,7 @@ def _wireframe_2d_surface_web(x, y, z, nx, ny, seed=112):
     return min_d, cell_lum
 
 
-def paint_all_4_liveries(work_dir, tex_size=2048):
+def paint_all_4_liveries(work_dir, tex_size=2048, update_json=True):
     cache_p = os.path.join(work_dir, f"uv_3d_cache_{tex_size}.npz")
     meta = json.load(open(os.path.join(OUT_DIR, "auto.json"), encoding="utf-8"))
     auto_mtime = os.path.getmtime(os.path.join(OUT_DIR, "auto.bin"))
@@ -1582,9 +1583,9 @@ def paint_all_4_liveries(work_dir, tex_size=2048):
     pl_mono_w = _plate_gamer2_monogram(440, 440, fg=(244, 246, 248, 255))
     pl_mono_b = _plate_gamer2_monogram(360, 360, fg=(16, 18, 22, 255))
     pl_door2 = _plate_gamer2_door_art(660, 390)
-    pl_wing_g2 = livutil._plate_text("OMEGA GT3", w=920, h=180, fg=(244, 246, 248, 255), kind="bold", size=112)
-    pl_gt3_w = livutil._plate_text("GT3", w=320, h=110, fg=(246, 248, 252, 255), kind="italic", size=78)
-    pl_gt3_lime = livutil._plate_text("GT3", w=260, h=110, fg=(198, 238, 0, 255), bg=(14, 16, 20, 240), kind="bold", size=72)
+    pl_wing_g2 = livutil._plate_text("WOKING GT", w=920, h=180, fg=(244, 246, 248, 255), kind="bold", size=112)
+    pl_gt3_w = livutil._plate_text("GT-CUP", w=320, h=110, fg=(246, 248, 252, 255), kind="italic", size=64)
+    pl_gt3_lime = livutil._plate_text("GT-CUP", w=260, h=110, fg=(198, 238, 0, 255), bg=(14, 16, 20, 240), kind="bold", size=56)
     pl_omega_blk = livutil._plate_text("OMEGA", w=460, h=120, fg=(16, 18, 22, 255), kind="bold", size=82)
 
     livutil._blend_top_from_front(c1, x, y, z, ny, pl_hood2, 0.16, 0.56, 1.44, 1.88, y_min=0.45)
@@ -1659,17 +1660,17 @@ def paint_all_4_liveries(work_dir, tex_size=2048):
 
     # 2d. Crisp #112 Number Plates & Unclipped Neutral Motorsport Graphics (100% Trademark-Free!)
     pl_112_door = _plate_num_box(
-        "112", top_txt="GT3 CUP", bot_txt="GOLD", bot_bg=(28, 142, 52, 255),
+        "112", top_txt="GT-CUP", bot_txt="GOLD", bot_bg=(28, 142, 52, 255),
         w=420, h=420, skew=-0.08,
     )
     pl_112_hood = _plate_num_box(
-        "112", top_txt="GT3", bot_txt="GOLD", bot_bg=(28, 142, 52, 255),
+        "112", top_txt="GT-CUP", bot_txt="GOLD", bot_bg=(28, 142, 52, 255),
         w=380, h=380,
     )
-    pl_g_wing = livutil._plate_text("OMEGA GT3", w=920, h=180, fg=(252, 218, 92, 255), kind="bold", size=112)
-    pl_g_side = livutil._plate_text("GT3 RACING", w=540, h=110, fg=(248, 250, 252, 255), kind="italic", size=68)
-    pl_g_ep = livutil._plate_text("GT3", w=260, h=120, fg=(250, 252, 255, 255), kind="bold", size=84)
-    pl_g_nose = livutil._plate_text("GT3", w=340, h=120, fg=(252, 206, 62, 255), bg=(16, 18, 22, 230), kind="bold", size=82)
+    pl_g_wing = livutil._plate_text("WOKING GT", w=920, h=180, fg=(252, 218, 92, 255), kind="bold", size=112)
+    pl_g_side = livutil._plate_text("WOKING GT", w=540, h=110, fg=(248, 250, 252, 255), kind="italic", size=68)
+    pl_g_ep = livutil._plate_text("GT-CUP", w=260, h=120, fg=(250, 252, 255, 255), kind="bold", size=62)
+    pl_g_nose = livutil._plate_text("WOKING", w=340, h=120, fg=(252, 206, 62, 255), bg=(16, 18, 22, 230), kind="bold", size=66)
 
     livutil._blend_both_sides(c2, x, y, z, nx, ny, nz, pl_112_door, -0.14, 0.44, 0.24, 0.60, nx_min=0.35)
     livutil._blend_both_sides(c2, x, y, z, nx, ny, nz, pl_g_side, -1.24, -0.56, 0.64, 0.74, nx_min=0.30)
@@ -1712,9 +1713,9 @@ def paint_all_4_liveries(work_dir, tex_size=2048):
     # Crisp #95 Racing Numbers & Neutral White Accents (100% Trademark-Free!)
     pl_95_big = _plate_outlined_num("95", w=460, h=300, fg=(252, 253, 255, 255), stroke=(14, 16, 20, 255), kind="italic", size=210)
     pl_lmgt3 = _plate_lmgt3_tag(180, 210)
-    pl_95_hood = _plate_num_box("95", top_txt="GT3", w=360, h=340, bg=(255, 96, 0, 255), fg=(252, 253, 255, 255), border=(250, 252, 255, 255))
-    pl_om95_side = livutil._plate_text("OMEGA GT3", w=620, h=110, fg=(248, 250, 252, 255), kind="bold", size=72)
-    pl_gt3_sill = livutil._plate_text("GT3", w=320, h=100, fg=(238, 242, 246, 255), kind="italic", size=70)
+    pl_95_hood = _plate_num_box("95", top_txt="GT-CUP", w=360, h=340, bg=(255, 96, 0, 255), fg=(252, 253, 255, 255), border=(250, 252, 255, 255))
+    pl_om95_side = livutil._plate_text("WOKING GT", w=620, h=110, fg=(248, 250, 252, 255), kind="bold", size=72)
+    pl_gt3_sill = livutil._plate_text("GT-CUP", w=320, h=100, fg=(238, 242, 246, 255), kind="italic", size=58)
 
     livutil._blend_both_sides(c3, x, y, z, nx, ny, nz, pl_95_big, -0.82, -0.32, 0.34, 0.66, nx_min=0.35)
     livutil._blend_both_sides(c3, x, y, z, nx, ny, nz, pl_lmgt3, -0.32, -0.12, 0.30, 0.50, nx_min=0.35)
@@ -1777,12 +1778,12 @@ def paint_all_4_liveries(work_dir, tex_size=2048):
     c4[rear_papaya_cheek] = papaya_pts[rear_papaya_cheek]
 
     # 4d. Crisp #4 Racing Numbers & Unclipped Neutral Graphics (100% Trademark-Free!)
-    pl_4_door = _plate_num_box("4", bot_txt="GT3", bot_bg=(220, 38, 22, 255), w=380, h=360, skew=-0.12)
+    pl_4_door = _plate_num_box("4", bot_txt="GT-CUP", bot_bg=(220, 38, 22, 255), w=380, h=360, skew=-0.12)
     pl_4_roof = _plate_outlined_num("4", w=420, h=420, fg=(14, 16, 20, 255), stroke=(255, 96, 0, 0), kind="bold", size=310)
     pl_4_hood = _plate_num_box("4", w=360, h=340, bg=(248, 250, 252, 255), fg=(14, 16, 20, 255))
-    pl_4_wing = livutil._plate_text("OMEGA GT3", w=920, h=180, fg=(248, 250, 252, 255), kind="bold", size=112)
-    pl_4_qtr = livutil._plate_text("GT3 RACING", w=540, h=110, fg=(248, 250, 252, 255), kind="bold", size=68)
-    pl_4_ep = livutil._plate_text("GT3", w=260, h=120, fg=(248, 250, 252, 255), kind="bold", size=84)
+    pl_4_wing = livutil._plate_text("WOKING GT", w=920, h=180, fg=(248, 250, 252, 255), kind="bold", size=112)
+    pl_4_qtr = livutil._plate_text("WOKING GT", w=540, h=110, fg=(248, 250, 252, 255), kind="bold", size=68)
+    pl_4_ep = livutil._plate_text("GT-CUP", w=260, h=120, fg=(248, 250, 252, 255), kind="bold", size=62)
 
     livutil._blend_both_sides(c4, x, y, z, nx, ny, nz, pl_4_door, 0.04, 0.50, 0.28, 0.60, nx_min=0.35)
     livutil._blend_both_sides(c4, x, y, z, nx, ny, nz, pl_4_qtr, -1.20, -0.52, 0.64, 0.74, nx_min=0.30)
@@ -1793,6 +1794,8 @@ def paint_all_4_liveries(work_dir, tex_size=2048):
 
     _finalize_and_save(c4, "mcl720gt3_livree_papaya4.webp", bg_rgb=(245, 96, 4))
 
+    if not update_json:
+        return
     # Sync livree block cleanly into BOTH auto.json and auto_perf.json & remove any orphan tx_*.webp!
     livutil._update_auto_livree(OUT_DIR, "tx_body.webp", LIVERY_SPECS)
     ref_tex = set()
@@ -2055,8 +2058,9 @@ def main():
     if not args.only_liveries and not args.only_proof:
         export_geometry_and_cockpit(args.work)
     if not args.only_proof:
-        paint_all_4_liveries(args.work, tex_size=2048)
-        run_pbr_bake()
+        paint_all_4_liveries(args.work, tex_size=2048, update_json=not args.no_json)
+        if not args.no_json:
+            run_pbr_bake()
     if not args.skip_render:
         render_all_previews_and_proofs(args.proof_dir, samples=args.samples)
     print("IMPORT_MCL720GT3_DONE", flush=True)

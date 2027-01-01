@@ -960,7 +960,7 @@ def build_road_definitions():
         (165.0, -295.0),
     ]
     add_road(
-        "valle_rally_main", "Valle Pini WRC Schotter-Etappe", "rally",
+        "valle_rally_main", "Valle Pini Rallye Schotter-Etappe", "rally",
         SURF_GRAVEL, 7.2, 2, True, "none", valle_rally_ctrl,
         tier=1, bridge=True, grade_max=0.16,
         bridge_spans=[
@@ -2558,7 +2558,7 @@ def build_hubs_zones_sectors(roads, H_quant):
         {"id": "m1", "code": "M1", "name": "Porto Corsa Marina", "x": m1_x, "y": m1_y, "z": m1_z, "h": m1_h, "desc": "Hafenpromenade, Altstadt-Kopfstein & Küsten-Boulevard"},
         {"id": "m2", "code": "M2", "name": "Aerodromo & Club Paddock", "x": m2_x, "y": m2_y, "z": m2_z, "h": m2_h, "desc": "1,15 km Beton-Startbahn, Taxiway & Club-Driftkurs"},
         {"id": "m3", "code": "M3", "name": "Passo Alto Gipfel (+290 m)", "x": m3_x, "y": m3_y, "z": m3_z, "h": m3_h, "desc": "Seealpen-Passhöhe, 7 Serpentinen & Steinschlag-Galerie"},
-        {"id": "m4", "code": "M4", "name": "Valle Pini Rallye-Start", "x": m4_x, "y": m4_y, "z": m4_z, "h": m4_h, "desc": "WRC-Schotteretappen, Steinbogenbrücke & Forst-Enduro"},
+        {"id": "m4", "code": "M4", "name": "Valle Pini Rallye-Start", "x": m4_x, "y": m4_y, "z": m4_z, "h": m4_h, "desc": "Rallye-Schotteretappen, Steinbogenbrücke & Forst-Enduro"},
         {"id": "m5", "code": "M5", "name": "Dune & Dirt MX-Park", "x": m5_x, "y": m5_y, "z": m5_z, "h": m5_h, "desc": "Red-Clay Tabletop-Jumps, Steilkurven & Küstendünen"},
         {"id": "m6", "code": "M6", "name": "Isola del Faro (Leuchtturm)", "x": m6_x, "y": m6_y, "z": m6_z, "h": m6_h, "desc": "Vorgelagerte Leuchtturm-Insel & Dammbrücke über die Bucht"},
     ]

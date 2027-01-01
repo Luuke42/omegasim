@@ -457,7 +457,7 @@ def loewe_dach():
     txt_im = Image.new('RGBA', (int(940 * SS), int(146 * SS)), (0, 0, 0, 0))
     td = ImageDraw.Draw(txt_im)
     ink = (14, 16, 20, 255)
-    p1 = 'LIFE  CAPIT'
+    p1 = 'APEX  CAPIT'
     p2 = 'L  GROUP'
     x0 = int(38 * SS)
     y_txt = int(42 * SS)
@@ -485,7 +485,7 @@ def loewe_dach():
     rd = ImageDraw.Draw(rem_im)
     rd.polygon([(18 * SS, 26 * SS), (96 * SS, 26 * SS), (112 * SS, 102 * SS), (26 * SS, 102 * SS)], fill=(*RED, 255))
     x_cur = int(128 * SS)
-    for ch, col in (('R', (20, 22, 26, 255)), ('E', (*RED, 255)), ('M', (20, 22, 26, 255)), ('U', (20, 22, 26, 255)), ('S', (20, 22, 26, 255))):
+    for ch, col in (('V', (20, 22, 26, 255)), ('E', (*RED, 255)), ('L', (20, 22, 26, 255)), ('O', (20, 22, 26, 255)), ('X', (20, 22, 26, 255))):
         rd.text((x_cur, int(14 * SS)), ch, font=f_rem, fill=col)
         bb = f_rem.getbbox(ch)
         x_cur += (bb[2] - bb[0]) + int(14 * SS)
@@ -506,9 +506,9 @@ def _build_number_plate(w_mm=340, h_mm=260):
     d.rounded_rectangle([0, 0, W - 1, H - 1], radius=12 * SS, fill=(248, 214, 18, 255), outline=(24, 24, 26, 255), width=2 * SS)
     # Top RAVENOL bright yellow header with crisp black lettering
     d.rectangle([10 * SS, 10 * SS, W - 10 * SS, int(68 * SS)], fill=(248, 214, 18, 255))
-    f_rav = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(40 * SS))
-    bb = f_rav.getbbox('RAVENOL')
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(38 * SS) - (bb[3] + bb[1]) // 2), 'RAVENOL', font=f_rav, fill=(14, 15, 18, 255))
+    f_rav = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(34 * SS))
+    bb = f_rav.getbbox('OMEGA OILS')
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(38 * SS) - (bb[3] + bb[1]) // 2), 'OMEGA OILS', font=f_rav, fill=(14, 15, 18, 255))
     # Thin horizontal separator bar
     d.rectangle([10 * SS, int(68 * SS), W - 10 * SS, int(73 * SS)], fill=(18, 20, 24, 255))
     # Middle white box with huge bold '24'
@@ -516,14 +516,14 @@ def _build_number_plate(w_mm=340, h_mm=260):
     f_num = _font(['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(112 * SS))
     bb2 = f_num.getbbox('24')
     d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(132 * SS) - (bb2[3] + bb2[1]) // 2), '24', font=f_num, fill=(14, 15, 18, 255))
-    # Bottom DEKRA green bar with '24h' badge on left + bold white 'DEKRA'
+    # Bottom GT-CUP green bar with '24h' badge on left + bold white 'GT-CUP'
     d.rectangle([10 * SS, int(192 * SS), W - 10 * SS, H - 10 * SS], fill=(16, 140, 58, 255))
     f_24h = _font(['C:/Windows/Fonts/arialbd.ttf'], int(24 * SS))
     d.rectangle([18 * SS, int(202 * SS), int(84 * SS), H - 18 * SS], outline=(244, 246, 248, 255), width=2 * SS)
     d.text((int(25 * SS), int(207 * SS)), '24h', font=f_24h, fill=(246, 248, 250, 255))
-    f_dek = _font(['C:/Windows/Fonts/arialbd.ttf'], int(42 * SS))
-    bb3 = f_dek.getbbox('DEKRA')
-    d.text((int(96 * SS) - bb3[0], int(221 * SS) - (bb3[3] + bb3[1]) // 2), 'DEKRA', font=f_dek, fill=(246, 248, 250, 255))
+    f_dek = _font(['C:/Windows/Fonts/arialbd.ttf'], int(40 * SS))
+    bb3 = f_dek.getbbox('GT-CUP')
+    d.text((int(96 * SS) - bb3[0], int(221 * SS) - (bb3[3] + bb3[1]) // 2), 'GT-CUP', font=f_dek, fill=(246, 248, 250, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -535,7 +535,7 @@ def _build_hr_plate(w_mm=440, h_mm=104):
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([0, 0, W - 1, H - 1], radius=7 * SS, fill=(238, 240, 244, 255), outline=(26, 28, 32, 255), width=4 * SS)
     f_hr = _font(['C:/Windows/Fonts/impact.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(h_mm * 0.72 * SS))
-    txt = 'H&R'
+    txt = 'R&T'
     bb = f_hr.getbbox(txt)
     tw = bb[2] - bb[0]
     gap = int(20 * SS)
@@ -568,10 +568,10 @@ def _build_carlisle(w_mm=540, h_mm=78):
     f1 = _font(['C:/Windows/Fonts/georgiab.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(56 * SS))
     f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(27 * SS))
     col = (14, 15, 18, 255)
-    d.text((int(12 * SS), int(5 * SS)), 'Carlisle', font=f1, fill=col)
-    bb1 = f1.getbbox('Carlisle')
-    x2 = int(12 * SS) + (bb1[2] - bb1[0]) + int(16 * SS)
-    d.text((x2, int(26 * SS)), 'MANAGEMENT', font=f2, fill=col)
+    d.text((int(12 * SS), int(5 * SS)), 'Corsatech', font=f1, fill=col)
+    bb1 = f1.getbbox('Corsatech')
+    x2 = int(12 * SS) + (bb1[2] - bb1[0]) + int(14 * SS)
+    d.text((x2, int(26 * SS)), 'RACING', font=f2, fill=col)
     d.rectangle([int(12 * SS), int(64 * SS), W - int(14 * SS), int(71 * SS)], fill=col)
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
@@ -589,7 +589,7 @@ def _build_air_asset(w_mm=380, h_mm=124):
     _ribbon(d, [(54, 54), (28, 44), (16, 30)], [9, 7, 4], col, ss=SS)
     d.rectangle([int(24 * SS), int(84 * SS), W - int(24 * SS), int(90 * SS)], fill=col)
     f = _font(['C:/Windows/Fonts/arialbd.ttf'], int(25 * SS))
-    txt = 'AIR ASSET MANAGEMENT'
+    txt = 'AEROFLUX MANAGEMENT'
     bb = f.getbbox(txt)
     d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(94 * SS)), txt, font=f, fill=col)
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
@@ -604,11 +604,11 @@ def _build_rocker_logos(w_mm=560, h_mm=52):
     f = _font(['C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
     f_sm = _font(['C:/Windows/Fonts/arialbd.ttf'], int(18 * SS))
     wh = (252, 252, 255, 255)
-    d.text((int(12 * SS), int(10 * SS)), 'RIEDEL', font=f, fill=wh)
-    d.text((int(156 * SS), int(10 * SS)), 'SONIC', font=f, fill=wh)
-    d.rectangle([int(284 * SS), int(12 * SS), int(374 * SS), int(39 * SS)], outline=wh, width=2 * SS)
-    d.text((int(293 * SS), int(16 * SS)), 'BILLING', font=f_sm, fill=wh)
-    d.text((int(398 * SS), int(10 * SS)), 'CASEX', font=f, fill=wh)
+    d.text((int(12 * SS), int(10 * SS)), 'NOVAGRID', font=f, fill=wh)
+    d.text((int(180 * SS), int(10 * SS)), 'SONIC', font=f, fill=wh)
+    d.rectangle([int(292 * SS), int(12 * SS), int(388 * SS), int(39 * SS)], outline=wh, width=2 * SS)
+    d.text((int(300 * SS), int(16 * SS)), 'CHRONO', font=f_sm, fill=wh)
+    d.text((int(406 * SS), int(10 * SS)), 'VELOX', font=f, fill=wh)
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -621,10 +621,10 @@ def _build_carlisle_hood(w_mm=320, h_mm=132):
     f1 = _font(['C:/Windows/Fonts/georgiab.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(70 * SS))
     f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(32 * SS))
     col = (14, 15, 18, 255)
-    bb1 = f1.getbbox('Carlisle')
-    d.text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], int(6 * SS)), 'Carlisle', font=f1, fill=col)
-    bb2 = f2.getbbox('MANAGEMENT')
-    d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(86 * SS)), 'MANAGEMENT', font=f2, fill=col)
+    bb1 = f1.getbbox('Corsatech')
+    d.text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], int(6 * SS)), 'Corsatech', font=f1, fill=col)
+    bb2 = f2.getbbox('RACING')
+    d.text(((W - (bb2[2] - bb2[0])) // 2 - bb2[0], int(86 * SS)), 'RACING', font=f2, fill=col)
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -638,7 +638,7 @@ def _build_lionspeed_hood(w_mm=490, h_mm=132):
     f2 = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(52 * SS))
     wh = (250, 251, 254, 255)
     og = (228, 39, 5, 255)
-    for txt, fnt, ty in (('LIONSPEED', f1, int(8 * SS)), ('GP', f2, int(68 * SS))):
+    for txt, fnt, ty in (('LOEWEN', f1, int(8 * SS)), ('GP', f2, int(68 * SS))):
         bb = fnt.getbbox(txt)
         tx = (W - (bb[2] - bb[0])) // 2 - bb[0]
         d.text((tx, ty), txt, font=fnt, fill=og, stroke_width=int(4.0 * SS), stroke_fill=wh)
@@ -651,8 +651,8 @@ def _build_falken(w_mm=360, h_mm=68, color=(12, 48, 168)):
     W, H = w_mm * SS, h_mm * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    f = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(54 * SS))
-    txt = 'FALKEN'
+    f = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/impact.ttf'], int(48 * SS))
+    txt = 'APEX TYRES'
     bb = f.getbbox(txt)
     tx = (W - (bb[2] - bb[0])) // 2 - bb[0]
     ty = (H - (bb[3] - bb[1])) // 2 - bb[1]
@@ -676,8 +676,8 @@ def _build_corner_badges(w_mm=200, h_mm=142, dark_text=False):
     d.text((64 * SS, 22 * SS), 'SCORPII', font=f_sc, fill=fg_s)
     d.rounded_rectangle([8 * SS, int(80 * SS), W - 8 * SS, H - 6 * SS], radius=6 * SS, fill=(14, 48, 156, 255), outline=(244, 246, 250, 255), width=3 * SS)
     f_mi = _font(['C:/Windows/Fonts/arialbi.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(30 * SS))
-    bb = f_mi.getbbox('MICHELIN')
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(108 * SS) - (bb[3] + bb[1]) // 2), 'MICHELIN', font=f_mi, fill=(248, 248, 252, 255))
+    bb = f_mi.getbbox('FRANELLI')
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(108 * SS) - (bb[3] + bb[1]) // 2), 'FRANELLI', font=f_mi, fill=(248, 248, 252, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -1266,7 +1266,7 @@ def _build_porsche_asia_nose(w_mm=340, h_mm=96):
     f1 = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(28 * SS))
     f2 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(19 * SS))
     f3 = _font(['C:/Windows/Fonts/arialbd.ttf'], int(16 * SS))
-    d.text((int(14 * SS), int(8 * SS)), 'b O R S C H 3', font=f1, fill=wh)
+    d.text((int(14 * SS), int(8 * SS)), 'B O X E R', font=f1, fill=wh)
     d.rectangle([int(14 * SS), int(41 * SS), W - int(18 * SS), int(45 * SS)], fill=wh)
     d.text((int(14 * SS), int(50 * SS)), 'MOTORSPORT', font=f2, fill=wh)
     d.text((int(14 * SS), int(72 * SS)), 'ASIA PACIFIC', font=f3, fill=wh)
@@ -1369,7 +1369,7 @@ def _build_porsche_wing(w_mm=1420, h_mm=220):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = _font(['C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'], int(148 * SS))
-    letters = list('bORSCH3')
+    letters = list('BOXER')
     step = (W - 140 * SS) / len(letters)
     for i, ch in enumerate(letters):
         bb = f.getbbox(ch)

@@ -60,7 +60,7 @@ public class OmegaUpdatePlugin extends Plugin {
     static final int APK_STUFE = 2;
 
     static final String QUELLE = "https://luuke42.github.io/omegasim/";
-    static final String QUELLE_ERSATZ = "https://lukasroeseler.github.io/btsr/";
+    static final String QUELLE_ERSATZ = "https://luuke42.github.io/omegasim/";
     static final int MAX_DATEI_VERSUCHE = 4;
     static final String PREFS = "OmegaUpdate";
     static final String K_OFFEN = "offen";            // umgeschaltet, noch nicht bestaetigt

@@ -1179,14 +1179,14 @@
     { id: 'vwkaefer', name: 'Hansa 1303' },
   ];
   const CAR_MODELL_BILD = {
-    bmw: 'img/autos/bmwm4gt3/vorschau.webp',
-    porsche911: 'img/autos/p992gt3r/vorschau.webp',
-    fordmustang: 'img/autos/mustanggt3/vorschau.webp',
-    ferrari: 'img/autos/ferrari296gt3/vorschau.webp',
-    audi: 'img/autos/audirs5/vorschau.webp',
-    mercedes: 'img/autos/amggt/vorschau.webp',
+    bmw: 'img/autos/bavaria_cup/vorschau.webp',
+    porsche911: 'img/autos/boxer_990/vorschau.webp',
+    fordmustang: 'img/autos/fmc_stallion/vorschau.webp',
+    ferrari: 'img/autos/cavallo_v6/vorschau.webp',
+    audi: 'img/autos/vektor_touring/vorschau.webp',
+    mercedes: 'img/autos/mercora_gn/vorschau.webp',
     redbull: 'img/autos/formel26/vorschau.webp',
-    vwkaefer: 'img/autos/kaefer/vorschau.webp',
+    vwkaefer: 'img/autos/hansa_klassik/vorschau.webp',
   };
   function carModellBild(id) {
     const w = carModellWert(id);

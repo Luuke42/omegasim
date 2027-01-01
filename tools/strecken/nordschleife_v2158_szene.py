@@ -51,42 +51,45 @@ FORBIDDEN_BRANDS = (
     'bmw', 'mercedes', 'amg', 'continental', 'dunlop', 'hankook', 'shell', 'castrol',
     'total', 'mobil', 'zurich', 'allianz', 'warsteiner', 'bitburger', 'dekra', 'tuv',
     'recaro', 'sparco', 'brembo', 'rolex', 'monster', 'red bull', 'gt3', 'r8', 'bbs',
+    'nürburgring', 'nuerburgring', 'antoniusbuche', 'sabine', 'schmitz', 'caracciola',
+    'touristenfahrten', 'aremberg', 'karussell', 'döttinger', 'hatzenbach', 'brünnchen',
+    'pflanzgarten', 'fuchsröhre', 'devils diner',
 )
 
 
 # =============================================================================
 # 1. SUPERSAMPLED 2048->1024 PBR + AO ATLAS LAYOUT & GENERATOR
 # =============================================================================
-# 28 crisp blue-white geographic Eifel sector signs (7 cols x 4 rows)
+# 28 crisp blue-white fictional Eifel motorsport sector signs (7 cols x 4 rows, 100% trademark-free!)
 SECTOR_SIGN_SPECS = [
-    ('sec_sabine',   'SABINE-SCHMITZ'),
-    ('sec_hatzen',   'HATZENBACH'),
-    ('sec_hocheich', 'HOCHEICHEN'),
-    ('sec_flugpl',   'FLUGPLATZ'),
-    ('sec_schweden', 'SCHWEDENKREUZ'),
-    ('sec_aremberg', 'AREMBERG'),
-    ('sec_fuchs',    'FUCHSRÖHRE'),
-    ('sec_adenauer', 'ADENAUER FORST'),
-    ('sec_metzges',  'METZGESFELD'),
-    ('sec_kallen',   'KALLENHARD'),
-    ('sec_wehrseif', 'WEHRSEIFEN'),
-    ('sec_breid',    'BREIDSCHEID'),
-    ('sec_exmuehle', 'EX-MÜHLE'),
-    ('sec_bergwerk', 'BERGWERK'),
-    ('sec_kessel',   'KESSELCHEN'),
-    ('sec_mutkurve', 'MUTKURVE'),
-    ('sec_kloster',  'KLOSTERTAL'),
-    ('sec_karuss',   'KARUSSELL'),
-    ('sec_hoheacht', 'HOHE ACHT'),
-    ('sec_hedwig',   'HEDWIGSHÖHE'),
-    ('sec_wipper',   'WIPPERMANN'),
-    ('sec_eschbach', 'ESCHBACH'),
-    ('sec_bruenn',   'BRÜNNCHEN'),
-    ('sec_pflanz',   'PFLANZGARTEN'),
-    ('sec_schwalb',  'SCHWALBENSCHWANZ'),
-    ('sec_galgen',   'GALGENKOPF'),
-    ('sec_doett',    'DÖTTINGER HÖHE'),
-    ('sec_tierg',    'TIERGARTEN'),
+    ('sec_sabine',   'STARTBOGEN'),
+    ('sec_hatzen',   'TALWEG'),
+    ('sec_hocheich', 'EICHENKUPPE'),
+    ('sec_flugpl',   'NORDKUPPE'),
+    ('sec_schweden', 'WEGKREUZ'),
+    ('sec_aremberg', 'WALDBOGEN'),
+    ('sec_fuchs',    'WALDSENKE'),
+    ('sec_adenauer', 'FORSTKEHRE'),
+    ('sec_metzges',  'FELDKURVE'),
+    ('sec_kallen',   'HANGKURVE'),
+    ('sec_wehrseif', 'BACHKEHRE'),
+    ('sec_breid',    'TALBRÜCKE'),
+    ('sec_exmuehle', 'MÜHLSTEIG'),
+    ('sec_bergwerk', 'STOLLECK'),
+    ('sec_kessel',   'KESSELBOGEN'),
+    ('sec_mutkurve', 'SCHNELLBOGEN'),
+    ('sec_kloster',  'TALSENKE'),
+    ('sec_karuss',   'STEILKEHRE'),
+    ('sec_hoheacht', 'HOCHPUNKT'),
+    ('sec_hedwig',   'WALDHÖHE'),
+    ('sec_wipper',   'S-BOGEN'),
+    ('sec_eschbach', 'BACHBOGEN'),
+    ('sec_bruenn',   'QUELLBOGEN'),
+    ('sec_pflanz',   'HEIDEKUPPE'),
+    ('sec_schwalb',  'DOPPELBOGEN'),
+    ('sec_galgen',   'KUPPENECK'),
+    ('sec_doett',    'LANGGERADE'),
+    ('sec_tierg',    'ZIELSENKE'),
 ]
 
 ATLAS_RECTS = {
@@ -455,25 +458,24 @@ def build_atlas():
     f, bb, tw, th = _fit_text(dr, txt, int(w * 0.62), int(h * 0.56), int(h * 0.52))
     dr.text((x0 + (w - tw) // 2 - bb[0], y0 + (h - th) // 2 - bb[1]), txt, fill=(246, 246, 242), font=f)
 
-    # 2. Antoniusbuche B258 Highway Bridge Fascia ('EIFEL RING · ANTONIUSBUCHE' — crisp white/blue/yellow + crimson bottom lip!)
+    # 2. Eifel Bogen Highway Bridge Fascia ('EIFELSCHLEIFE · EIFEL BOGEN' — OmegaSim navy/crimson/white, ZERO Bilstein livery!)
     x0, y0, x1, y1 = rect_px('bridge_antonius')
     w, h = x1 - x0, y1 - y0
-    dr.rectangle([x0, y0, x1, y1], fill=(238, 238, 232))
-    # Blue & golden-yellow vertical highway motorsport blocks at both ends (film-reference color silhouette, ZERO brands!)
-    dr.rectangle([x0, y0, x0 + int(w * 0.08), y1 - int(h * 0.12)], fill=(24, 96, 162))
-    dr.rectangle([x0 + int(w * 0.08), y0, x0 + int(w * 0.13), y1 - int(h * 0.12)], fill=(236, 194, 24))
-    dr.rectangle([x1 - int(w * 0.08), y0, x1, y1 - int(h * 0.12)], fill=(24, 96, 162))
-    dr.rectangle([x1 - int(w * 0.13), y0, x1 - int(w * 0.08), y1 - int(h * 0.12)], fill=(236, 194, 24))
-    # Top concrete lip + bottom crimson edge stripe (exact sec_0403 detail!)
+    dr.rectangle([x0, y0, x1, y1], fill=(240, 240, 236))
+    # Original OmegaSim deep navy & crimson motorsport end blocks (NO blue/yellow Bilstein trade dress!)
+    dr.rectangle([x0, y0, x0 + int(w * 0.08), y1 - int(h * 0.12)], fill=(18, 36, 76))
+    dr.rectangle([x0 + int(w * 0.08), y0, x0 + int(w * 0.12), y1 - int(h * 0.12)], fill=(198, 28, 30))
+    dr.rectangle([x1 - int(w * 0.08), y0, x1, y1 - int(h * 0.12)], fill=(18, 36, 76))
+    dr.rectangle([x1 - int(w * 0.12), y0, x1 - int(w * 0.08), y1 - int(h * 0.12)], fill=(198, 28, 30))
     dr.rectangle([x0, y0, x1, y0 + int(h * 0.09)], fill=(138, 138, 132))
-    dr.rectangle([x0, y1 - int(h * 0.12), x1, y1], fill=(182, 26, 28))
-    txt = 'EIFEL RING · ANTONIUSBUCHE'
+    dr.rectangle([x0, y1 - int(h * 0.12), x1, y1], fill=(18, 36, 76))
+    txt = 'EIFELSCHLEIFE · EIFEL BOGEN'
     rendered_texts.append(txt)
-    f, bb, tw, th = _fit_text(dr, txt, int(w * 0.68), int(h * 0.52), int(h * 0.46))
-    dr.text((x0 + (w - tw) // 2 - bb[0], y0 + int(h * 0.46) - th // 2 - bb[1]), txt, fill=(22, 82, 146), font=f)
+    f, bb, tw, th = _fit_text(dr, txt, int(w * 0.70), int(h * 0.52), int(h * 0.44))
+    dr.text((x0 + (w - tw) // 2 - bb[0], y0 + int(h * 0.46) - th // 2 - bb[1]), txt, fill=(18, 36, 76), font=f)
 
-    # ---- Row 3: HERO T13 CONCRETE BANNER WALL & KARUSSELL OUTER BANNER WALL ----
-    # 1. T13 Painted Concrete Banner Wall (matches sec_0423 & sec_0425 1:1, strictly brand-free!)
+    # ---- Row 3: HERO T13 CONCRETE BANNER WALL & STEILKEHRE OUTER BANNER WALL ----
+    # 1. T13 Painted Concrete Banner Wall (original OmegaSim navy/gold/crimson stripes, NO BMW M tri-color!)
     x0, y0, x1, y1 = rect_px('wall_t13')
     w, h = x1 - x0, y1 - y0
     t_im = Image.new('RGB', (w, h), (236, 236, 232))
@@ -481,7 +483,7 @@ def build_atlas():
     split = int(h * 0.58)
     tdr.rectangle([0, 0, w, split], fill=(238, 238, 234))
     tdr.rectangle([0, split, w, h], fill=(228, 228, 224))
-    stripe_cols = [(32, 134, 206), (22, 46, 108), (202, 26, 30), (236, 236, 232)]
+    stripe_cols = [(22, 34, 58), (236, 184, 24), (196, 28, 30), (236, 236, 232)]
     sw = int(w * 0.085)
     slant = int((h - split) * 0.44)
     for si in range(-2, int(w / sw) + 3):
@@ -491,54 +493,61 @@ def build_atlas():
     for frac in (0.25, 0.50, 0.75):
         jx = int(w * frac)
         tdr.line([(jx, 0), (jx, h)], fill=(140, 142, 144), width=3)
-    txt = 'OMEGASIM NORDLOOP · EIFEL FINALE'
+    txt = 'EIFELSCHLEIFE · OMEGASIM MOTORSPORT'
     rendered_texts.append(txt)
-    f, bb, tw, th = _fit_text(tdr, txt, int(w * 0.88), int(split * 0.68), int(split * 0.62))
+    f, bb, tw, th = _fit_text(tdr, txt, int(w * 0.88), int(split * 0.68), int(split * 0.60))
     tdr.text(((w - tw) // 2 - bb[0], (split - th) // 2 - bb[1]), txt, fill=(24, 28, 34), font=f)
     im.paste(t_im, (x0, y0))
 
-    # 2. Caracciola-Karussell Outer White Double Banner Wall ('OMEGASIM EIFEL MOTORSPORT', ZERO real brands!)
+    # 2. Steilkehre Outer White Double Banner Wall ('APEX TYRES' & 'OMEGA OILS', original chevron badges, ZERO real brands!)
     x0, y0, x1, y1 = rect_px('wall_karussell')
     w, h = x1 - x0, y1 - y0
     dr.rectangle([x0, y0, x1, y1], fill=(242, 242, 238))
     dr.rectangle([x0, y0, x1, y0 + 10], fill=(176, 180, 184))
     dr.rectangle([x0, y1 - 12, x1, y1], fill=(42, 46, 52))
-    # Subtle panel divider in middle (double-panel look from sec_0248!)
     dr.rectangle([x0 + w // 2 - 4, y0, x0 + w // 2 + 4, y1], fill=(186, 188, 190))
-    # Sleek slanted speed-bars on each half panel
     for half_i, hx0 in enumerate((x0, x0 + w // 2)):
         hw = w // 2
-        for bi in range(4):
-            bx = hx0 + int(hw * 0.06) + bi * 14
-            dr.polygon([(bx + 10, y0 + int(h * 0.28)), (bx + 19, y0 + int(h * 0.28)),
-                        (bx + 9, y0 + int(h * 0.68)), (bx, y0 + int(h * 0.68))],
-                       fill=(196, 28, 30) if bi == 0 else (34, 38, 44))
-        txt = 'OMEGASIM EIFEL' if half_i == 0 else 'NORDLOOP MOTORSPORT'
+        # Original geometric motorsport diamond/chevron badge (NOT Yokohama bars!)
+        bcx = hx0 + int(hw * 0.12)
+        bcy = y0 + h // 2
+        bs = int(h * 0.24)
+        if half_i == 0:
+            dr.polygon([(bcx, bcy - bs), (bcx + bs, bcy + bs), (bcx + int(bs * 0.45), bcy + bs),
+                        (bcx, bcy - int(bs * 0.15)), (bcx - int(bs * 0.45), bcy + bs), (bcx - bs, bcy + bs)],
+                       fill=(204, 26, 28))
+            dr.polygon([(bcx, bcy + int(bs * 0.10)), (bcx + int(bs * 0.35), bcy + bs), (bcx - int(bs * 0.35), bcy + bs)],
+                       fill=(242, 196, 24))
+            txt = 'APEX TYRES'
+        else:
+            dr.ellipse([bcx - bs, bcy - bs, bcx + bs, bcy + bs], fill=(22, 44, 92), outline=(236, 186, 24), width=5)
+            dr.ellipse([bcx - int(bs * 0.45), bcy - int(bs * 0.45), bcx + int(bs * 0.45), bcy + int(bs * 0.45)], fill=(242, 242, 238))
+            txt = 'OMEGA OILS'
         rendered_texts.append(txt)
-        f, bb, tw, th = _fit_text(dr, txt, int(hw * 0.72), int(h * 0.44), int(h * 0.40))
-        dr.text((hx0 + int(hw * 0.20) + (int(hw * 0.74) - tw) // 2 - bb[0],
+        f, bb, tw, th = _fit_text(dr, txt, int(hw * 0.70), int(h * 0.48), int(h * 0.44))
+        dr.text((hx0 + int(hw * 0.22) + (int(hw * 0.72) - tw) // 2 - bb[0],
                  y0 + (h - th) // 2 - bb[1]), txt, fill=(24, 28, 34), font=f)
 
-    # ---- Row 4: Aremberg Bridge, TF Pylon, Hohenrain Mesh, DigiFlag, Warning Triangle, Chevron ----
-    # Aremberg Bridge dark anthracite concrete fascia
+    # ---- Row 4: Waldbogen Bridge, Track Operations Pylon, Hohenrain Mesh, DigiFlag, Warning Triangle, Chevron ----
+    # Waldbogen Bridge dark anthracite concrete fascia
     x0, y0, x1, y1 = rect_px('bridge_aremberg')
     w, h = x1 - x0, y1 - y0
     dr.rectangle([x0, y0, x1, y1], fill=(32, 35, 40))
     dr.rectangle([x0, y0, x1, y0 + int(h * 0.12)], fill=(142, 142, 138))
     dr.rectangle([x0, y1 - int(h * 0.10), x1, y1], fill=(184, 30, 30))
-    txt = 'EIFELSCHLEIFE · AREMBERG'
+    txt = 'EIFELSCHLEIFE · WALDBOGEN'
     rendered_texts.append(txt)
     f, bb, tw, th = _fit_text(dr, txt, int(w * 0.88), int(h * 0.48), int(h * 0.42))
     dr.text((x0 + (w - tw) // 2 - bb[0], y0 + (h - th) // 2 - bb[1]), txt, fill=(238, 240, 238), font=f)
 
-    # Touristenfahrten Tall Red/White Arrival Pylon
+    # Track Operations Tall Red/White Arrival Pylon
     x0, y0, x1, y1 = rect_px('tf_pylon')
     w, h = x1 - x0, y1 - y0
     dr.rectangle([x0, y0, x1, y1], fill=(192, 28, 30))
     dr.rectangle([x0, y0, x1, y0 + int(h * 0.12)], fill=(238, 238, 234))
     dr.rectangle([x0, y1 - int(h * 0.34), x1, y1], fill=(238, 238, 234))
     dr.rectangle([x0 + 8, y0 + 8, x1 - 8, y1 - 8], outline=(244, 244, 240), width=5)
-    t1, t2 = 'EIFEL RING', 'TOURISTENFAHRTEN'
+    t1, t2 = 'EIFELSCHLEIFE', 'STRECKENBETRIEB'
     rendered_texts.extend([t1, t2])
     f1, bb1, tw1, th1 = _fit_text(dr, t1, int(w * 0.86), int(h * 0.44), int(h * 0.40))
     dr.text((x0 + (w - tw1) // 2 - bb1[0], y0 + int(h * 0.14) + (int(h * 0.50) - th1) // 2 - bb1[1]), t1, fill=(248, 248, 244), font=f1)
@@ -634,12 +643,12 @@ def build_atlas():
         dr.rounded_rectangle([x0 + int(w * wx), y0 + int(h * 0.18), x0 + int(w * (wx + 0.20)), y0 + int(h * 0.46)],
                              radius=8, fill=(28, 38, 50), outline=(48, 52, 58), width=4)
 
-    # Yellow Highway Exit Sign ('AUSFAHRT · TOURISTENFAHRTEN' for s394!)
+    # Yellow Highway Exit Sign ('AUSFAHRT · STRECKE')
     x0, y0, x1, y1 = rect_px('sign_exit_tf')
     w, h = x1 - x0, y1 - y0
     dr.rectangle([x0, y0, x1, y1], fill=(244, 198, 20))
     dr.rectangle([x0 + 8, y0 + 8, x1 - 8, y1 - 8], outline=(20, 22, 26), width=6)
-    t1, t2 = 'AUSFAHRT', 'TOURISTENFAHRTEN'
+    t1, t2 = 'AUSFAHRT', 'STRECKE'
     rendered_texts.extend([t1, t2])
     f1, bb1, tw1, th1 = _fit_text(dr, t1, int(w * 0.84), int(h * 0.36), int(h * 0.34))
     dr.text((x0 + (w - tw1) // 2 - bb1[0], y0 + int(h * 0.14) - bb1[1]), t1, fill=(18, 20, 24), font=f1)

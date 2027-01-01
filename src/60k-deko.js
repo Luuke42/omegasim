@@ -74,7 +74,7 @@
       { x: 0, z: 0, y0: 0, sx: 1.25, sy: 1.8, sz: 20, c: [0.7, 0.2, 0.2], kol: true, unsichtbar: true }] },
     // v1.8.13 BESTELLT: "Build in the Shell petrol pump (attached file)". Deko-GLB (img/deko/tanksaeule/, Lader in 60k2-deko-glb.js):
     // Masse in Metern, Stosskasten aus extras.kollision der Datei, Massstab DEKO_M wie alle Deko.
-    tanksaeule: { name: 'Tanksäule (Shell)', farbe: '#e8c53a', modell: { id: 'tanksaeule', gedreht: true, get hoch() { return dekoGlbHoch('tanksaeule'); } },
+    tanksaeule: { name: 'Tanksäule (Omega)', farbe: '#e8c53a', modell: { id: 'tanksaeule', gedreht: true, get hoch() { return dekoGlbHoch('tanksaeule'); } },
       kaesten: () => dekoGlbKaesten('tanksaeule') },
   };
   const DEKO_REIHE = ['ampel', 'mauer', 'flutlicht', 'tribuene', 'baum', 'stadion', 'reifen', 'tanksaeule'];

@@ -29,11 +29,9 @@
   }
   (function apkLinkZeigen() {
     const a = $('home-apk');
-    if (/(^|\.)luuke42\.github\.io$/i.test(location.hostname)) {
-      const info = $('app-apk-link');
-      if (a) a.href = 'https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk';
-      if (info) info.href = 'https://github.com/Luuke42/omegasim/releases/latest';
-    }
+    const info = $('app-apk-link');
+    if (a) a.href = 'https://github.com/Luuke42/omegasim/releases/latest/download/OmegaSim.apk';
+    if (info) info.href = 'https://github.com/Luuke42/omegasim/releases/latest';
     if (a) a.hidden = !homeApkSichtbar();
   })();
 
@@ -44,9 +42,10 @@
     const C = window.Capacitor;
     const upd = (m, o) => C.nativePromise('OmegaUpdate', m, o || {});
     const hst = (m, o) => C.nativePromise('OmegaHost', m, o || {});
-    // v2.1.46: Primaere Update-Quelle ist luuke42.github.io/omegasim/ mit automatischem Rueckfall auf btsr.
-    // OmegaUpdatePlugin.java nimmt { quelle } auch in aelteren APKs (ab v0.8) entgegen!
-    const APP_UPDATE_QUELLEN = ['https://luuke42.github.io/omegasim/', 'https://lukasroeseler.github.io/btsr/'];
+    // v2.1.62: Ausschliesslich luuke42.github.io/omegasim/ (kein btsr-Rueckfall mehr).
+    // OmegaUpdatePlugin.java nimmt { quelle } auch in aelteren btsr-APKs (ab v0.8) entgegen,
+    // sodass bestehende Installationen ohne Neuinstallation vollstaendig auf Luuke42/omegasim laufen.
+    const APP_UPDATE_QUELLEN = ['https://luuke42.github.io/omegasim/'];
     let aktiveQuelle = APP_UPDATE_QUELLEN[0];
     async function updMitQuelle(methode, opts) {
       const reihe = [aktiveQuelle].concat(APP_UPDATE_QUELLEN.filter((q) => q !== aktiveQuelle));

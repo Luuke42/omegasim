@@ -668,15 +668,15 @@
   // die Automatik hoch und sofort wieder herunter. Gemessen bleibt Reserve: GT3 1385,
   // F1 915 (enge Gaenge, also knapper), 412P 2324 Umdrehungen. Ein Selbsttest haelt das fest.
   const GEARBOXES = {
-    gt3: { label: 'GT3, 6-Gang sequenziell', gears: GT3_GEARS,
+    gt3: { label: 'GT-Cup, 6-Gang sequenziell', gears: GT3_GEARS,
            upshiftRpm: 8800, downshiftRpm: 4200, shiftMs: 120 },
     // 40 ms sind die Angabe eines nahtlosen Getriebes. Angekommen ist davon nichts: das
     // sind 0,89 Sendetakte, und eine Schaltpause unter einem Paket faellt zwischen zwei
     // Takte. applyGearbox() deckelt deshalb auf den Sendetakt - die Angabe bleibt hier
     // stehen, damit man sieht, dass die Grenze beim Programm liegt und nicht beim Getriebe.
-    f1: { label: 'Formel 1, 8-Gang', gears: F1_GEARS,
+    f1: { label: 'Formel, 8-Gang', gears: F1_GEARS,
           upshiftRpm: 8850, downshiftRpm: 5600, shiftMs: 40 },
-    p412: { label: 'Cavallo 412P, 5-Gang Transaxle', gears: P412_GEARS,
+    p412: { label: 'Cavallo 67 Proto, 5-Gang Transaxle', gears: P412_GEARS,
             upshiftRpm: 8600, downshiftRpm: 3400, shiftMs: 350 },
   };
   // Das Produkt, aus dem die Uebersetzungen kommen. Steht hier als Konstante, damit der

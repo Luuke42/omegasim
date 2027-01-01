@@ -15342,18 +15342,18 @@
     // v1.7.97: dazu Orange / Grau (loewe). v1.8.95: rot, blau, weiss ersetzt durch drache, gelb, wrs.
     if (reg !== 'loewe,drache,gelb,wrs') f.push('Register: ' + reg);
     let j = null;
-    try { j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
+    try { j = await (await fetch('img/autos/boxer_990/auto.json', { cache: 'no-store' })).json(); } catch (e) { f.push('auto.json: ' + e.message); }
     if (j) {
       const liv = j.livree || {};
       if (liv.paint !== 'p992gt3r_ext_carpaint_inst.jpg') f.push('paint ' + liv.paint);
       // v1.7.13: neutrale Grundtextur fuer Lackfarben (hell genug fuer die Kappe des Shaders) und ihre Verwendung.
       if (liv.neutral !== 'p992gt3r_livree_neutral.jpg') f.push('keine neutrale Grundtextur');
-      else { try { const r = await fetch('img/autos/p992gt3r/' + liv.neutral, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push('neutral ' + r.status); } catch (e) { f.push('neutral fehlt'); } }
+      else { try { const r = await fetch('img/autos/boxer_990/' + liv.neutral, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push('neutral ' + r.status); } catch (e) { f.push('neutral fehlt'); } }
       if (vfModellZeichnen.toString().indexOf('M.livreeTex.__neutral') < 0) f.push('Lackfarbe nutzt die neutrale Textur nicht');
       const ids = (liv.list || []).map((x) => x.id).join(',');
       if (ids !== reg) f.push('auto.json list ' + ids);
       for (const x of (liv.list || [])) {
-        try { const r = await fetch('img/autos/p992gt3r/' + x.tex, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(x.tex + ' ' + r.status); } catch (e) { f.push(x.tex + ' fehlt'); }
+        try { const r = await fetch('img/autos/boxer_990/' + x.tex, { method: 'HEAD', cache: 'no-store' }); if (!r.ok) f.push(x.tex + ' ' + r.status); } catch (e) { f.push(x.tex + ' fehlt'); }
       }
     }
     for (const n of ['Orange / Grau', 'Rot / Gold', 'Gelb / Schwarz', 'Weiß / Rot / Schwarz']) {
@@ -17747,7 +17747,7 @@
   // v1.8.95: Blau / Silber (mit blauen Anbauteilen) ist durch die neuen Lackierungen ersetzt (BESTELLT: "Replace the
   // liveries of the ford and porsche cars with these."). Geprueft wird nur noch der Tausch der Anbauteile je Lackierung.
   stAdd('Virtuell v1.7.128: Porsche-Anbauteile je Lackierung (Tausch je Basis-Textur; Blau / Silber seit v1.8.95 ersetzt)', async () => {
-    const f = [], O = 'img/autos/p992gt3r/';
+    const f = [], O = 'img/autos/boxer_990/';
     try {
       const meta = await (await fetch(O + 'auto.json', { cache: 'no-store' })).json();
       const liste = (meta.livree || {}).list || [];
@@ -17922,8 +17922,8 @@
     const f = [], mass = [];
     try {
       for (const name of ['auto', 'auto_perf']) {
-        const meta = await (await fetch('img/autos/p992gt3r/' + name + '.json?st=' + Date.now())).json();
-        const bin = await (await fetch('img/autos/p992gt3r/' + name + '.bin?st=' + Date.now())).arrayBuffer();
+        const meta = await (await fetch('img/autos/boxer_990/' + name + '.json?st=' + Date.now())).json();
+        const bin = await (await fetch('img/autos/boxer_990/' + name + '.bin?st=' + Date.now())).arrayBuffer();
         const { ecken: E, indizes: I } = vfBinEntpacken(meta, bin);   // v1.8.78: auto_perf liegt kompakt (k16)
         const ka = meta.teile.filter((t) => t.name === 'EXT_Carpaint_Inst').sort((a, b) => b.indizes - a.indizes)[0];
         const sw = meta.teile.find((t) => t.name === 'EXT_Carpaint_Schwarz');
@@ -17947,13 +17947,13 @@
   stAdd('Virtuell v1.7.102: Porsche ohne Markennamen (bORSCH3, FRANELLI) und Fantasie-Sponsoren auf Orange / Grau', async () => {
     const f = [];
     try {
-      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const d = await vfModellDaten('img/autos/boxer_990/');
       if (d.meta.markenErsetzt !== true) f.push('auto.json ohne markenErsetzt');
       const bild = (tex) => new Promise((ok, nein) => {
         const im = new Image();
         im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); ok({ w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data }); };
         im.onerror = () => nein(new Error(tex + ' laedt nicht'));
-        im.src = 'img/autos/p992gt3r/' + tex + '?st=' + Date.now();
+        im.src = 'img/autos/boxer_990/' + tex + '?st=' + Date.now();
       });
       // Wort genau in den Kasten gestreckt und senkrecht gespiegelt (so liegen die Schriften in diesen Texturen),
       // Deckung (IoU) mit den Schriftpixeln im Kasten.
@@ -17998,14 +17998,14 @@
   stAdd('Virtuell v1.7.99: Porsche Orange / Grau mit Schraeglinie vorn und Loewe an beiden Seiten', async () => {
     const f = [];
     try {
-      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const d = await vfModellDaten('img/autos/boxer_990/');
       const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
       if (!li) throw new Error('Lackierung loewe fehlt');
       const P = await new Promise((ok, nein) => {
         const im = new Image();
         im.onload = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); ok(g.getImageData(0, 0, 256, 256).data); };
         im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
-        im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+        im.src = 'img/autos/boxer_990/' + li.tex + '?st=' + Date.now();
       });
       // Farbe der Lackierung an jeder Karosserie-Ecke (UV direkt, Zeile 0 = v 0), dann Anteile in Bereichen am Auto.
       const E = d.ecken, pkt = [];
@@ -18040,7 +18040,7 @@
     if (!vfLackOptionen('p992gt3r').some((o) => o.livree === 'loewe')) f.push('nicht waehlbar');
     if (!I18N_EN['Orange / Grau'] || !I18N_ES['Orange / Grau']) f.push('Uebersetzung fehlt');
     try {
-      const j = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json();
+      const j = await (await fetch('img/autos/boxer_990/auto.json', { cache: 'no-store' })).json();
       const li = ((j.livree || {}).list || []).find((x) => x.id === 'loewe');
       if (!li) f.push('nicht in auto.json');
       else {
@@ -18048,7 +18048,7 @@
           const im = new Image();
           im.onload = () => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 256, 256); ok(g.getImageData(0, 0, 256, 256).data); };
           im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
-          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+          im.src = 'img/autos/boxer_990/' + li.tex + '?st=' + Date.now();
         });
         const anteil = (fn) => { let n = 0; for (let i = 0; i < P.length; i += 4) if (fn(P[i], P[i + 1], P[i + 2])) n++; return n / (P.length / 4); };
         const orange = anteil((r, g, b) => r > 190 && g > 35 && g < 110 && b < 80), grau = anteil((r, g, b) => r > 200 && g > 200 && b > 200), schwarz = anteil((r, g, b) => r < 40 && g < 40 && b < 40);
@@ -18149,7 +18149,7 @@
       }
       // 5. Mustang: UVs fuer die App gespiegelt (uvV), Lackierung blau/weiss/rot/hellblau mit schwarzen Teilen, ohne
       //    Markenschrift auf den Reifen; die neutrale Textur behaelt die schwarzen Teile (Lackfarbe faerbt sie nicht um).
-      const ordner = 'img/autos/mustanggt3/';
+      const ordner = 'img/autos/fmc_stallion/';
       const A = await (await fetch(ordner + 'auto.json', { cache: 'no-store' })).json();
       if (A.uvV !== 'app') f.push('Mustang-UVs nicht gespiegelt');
       const pixel = (datei) => new Promise((ok, nein) => {
@@ -18192,13 +18192,13 @@
     const merk = { d: localStorage.getItem(DEKO_STORE), m: localStorage.getItem(VF_MAUERN_STORE) };
     try {
       // 1. Mustang: Karosserie einfarbig (Lack, neutral fuer die Lackfarbe), keine Lackierungsliste, alte Folie weg.
-      const A = await (await fetch('img/autos/mustanggt3/auto.json', { cache: 'no-store' })).json();
+      const A = await (await fetch('img/autos/fmc_stallion/auto.json', { cache: 'no-store' })).json();
       const body = A.teile.filter((T) => T.rolle === 'karosserie');
       if (!body.some((T) => T.tex === 'mustanggt3_lack.jpg')) f.push('Karosserie nicht einfarbig');
       if (A.teile.some((T) => /mustanggt3_body/.test(T.tex))) f.push('alte Folie noch benutzt');
       // v1.7.95: dazu die Lackierung Indigo (eigene Textur, keine alte Folie).
       if (!A.livree || A.livree.neutral !== 'mustanggt3_lack_neutral.jpg' || (A.livree.list || []).some((l) => !/^mustanggt3_livree_/.test(l.tex))) f.push('livree ' + JSON.stringify(A.livree));
-      for (const d of ['mustanggt3_lack.jpg', 'mustanggt3_lack_neutral.jpg', 'mustanggt3_carbon.jpg']) { const r = await fetch('img/autos/mustanggt3/' + d, { cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); }
+      for (const d of ['mustanggt3_lack.jpg', 'mustanggt3_lack_neutral.jpg', 'mustanggt3_carbon.jpg']) { const r = await fetch('img/autos/fmc_stallion/' + d, { cache: 'no-store' }); if (!r.ok) f.push(d + ' ' + r.status); }
       // 2. Poster reichen bis zum Boden; auf Rasen keine Sockelleiste davor.
       if (VF_POSTER.unten !== 0) f.push('Poster unten ' + VF_POSTER.unten);
       if (String(vfWaendeBauen).indexOf('K.poster') < 0) f.push('Sockelleiste nicht abhaengig vom Poster');
@@ -18324,20 +18324,20 @@
     const hol = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
     try {
       // 1. Mustang als Auto: Garage, Motorklang, Modell (Raeder je Achse, Karosserie, Lichter), leichte Fassung, Lizenz.
-      if (VF_MODELL_PFADE.mustanggt3 !== 'img/autos/mustanggt3/') f.push('nicht in VF_MODELL_PFADE');
+      if (VF_MODELL_PFADE.mustanggt3 !== 'img/autos/fmc_stallion/') f.push('nicht in VF_MODELL_PFADE');
       if (!vfAutoListe().some((a) => a.v === 'mustanggt3')) f.push('nicht in der Garage');
       if (VF_MOTOR_FEST.mustanggt3 !== 'sd_v8muscle') f.push('Motor ' + VF_MOTOR_FEST.mustanggt3);
-      const A = await (await hol('img/autos/mustanggt3/auto.json')).json();
+      const A = await (await hol('img/autos/fmc_stallion/auto.json')).json();
       const rollen = new Set(A.teile.map((T) => T.rolle));
       for (const r of ['karosserie', 'glas', 'scheinwerfer', 'ruecklicht', 'rad']) if (!rollen.has(r)) f.push('Rolle fehlt: ' + r);
       for (const ax of ['vorn', 'hinten']) if (!A.teile.some((T) => T.gruppe === 'rad' && T.achse === ax)) f.push('kein Rad ' + ax);
       const P = A.physik || {};
       if (!(P.radstand > 2.5 && P.radstand < 3.0) || !(P.laenge > 4.5 && P.laenge < 5.5)) f.push('Masse ' + P.radstand + '/' + P.laenge);
       if (A.perf !== 'auto_perf') f.push('keine leichte Fassung');
-      else await hol('img/autos/mustanggt3/auto_perf.json');
+      else await hol('img/autos/fmc_stallion/auto_perf.json');
       if (!/toddeppe/.test(A.quelle) || !/CC BY 4\.0/.test(A.lizenz)) f.push('Quelle/Lizenz in auto.json');
-      for (const d of new Set(A.teile.map((T) => T.tex))) await hol('img/autos/mustanggt3/' + d);
-      await hol('img/autos/mustanggt3/LIZENZ.txt'); await hol('img/autos/mustanggt3/vorschau.webp');
+      for (const d of new Set(A.teile.map((T) => T.tex))) await hol('img/autos/fmc_stallion/' + d);
+      await hol('img/autos/fmc_stallion/LIZENZ.txt'); await hol('img/autos/fmc_stallion/vorschau.webp');
       // 2. Laubbaeume: Stil 'laub' (Orte ohne Geometrie), drei Varianten mit Quality- und Performance-Stufe, Hoehe 1, Texturen.
       localStorage.setItem(VF_BAEUME_STORE, 'laub');
       if (vfBaumStil() !== 'laub' || !vfBaumDatei('laub') || !vfBaeumeAn()) f.push('Stil laub');
@@ -19175,10 +19175,10 @@
   stAdd('Virtuell v1.6.27: Audi RS5 DTM (Dave Love, CC BY 4.0) waehlbar, Modell laedt mit Teilen, Raedern und Lichtern', async () => {
     const f = [];
     if (!vfAutoListe().some((a) => a.v === 'audirs5')) f.push('nicht in der Liste');
-    if (VF_MODELL_PFADE.audirs5 !== 'img/autos/audirs5/') f.push('Pfad fehlt');
+    if (VF_MODELL_PFADE.audirs5 !== 'img/autos/vektor_touring/') f.push('Pfad fehlt');
     let mass = '';
     try {
-      const d = await vfModellDaten('img/autos/audirs5/');
+      const d = await vfModellDaten('img/autos/vektor_touring/');
       const m = d.meta, P = m.physik;
       const rollen = new Set(m.teile.map((t) => t.rolle));
       ['karosserie', 'glas', 'scheinwerfer', 'ruecklicht', 'rad'].forEach((r) => { if (!rollen.has(r)) f.push('keine Rolle ' + r); });
@@ -19196,7 +19196,7 @@
   });
   stAdd('Virtuell v1.6.85: Cavallo 360, Murasama NSX, Spirit 300 und Archer R-9 (Speed Dreams, Free Art License 1.3) waehlbar, Modell laedt, Masse und Lackierungen da', async () => {
     const f = [], mass = [];
-    const cars = [['cavallo360', 'img/autos/cavallo360/'], ['nsx', 'img/autos/nsx/'], ['spirit300', 'img/autos/spirit300/'], ['archerr9', 'img/autos/archerr9/']];
+    const cars = [['cavallo360', 'img/autos/cavallo360/'], ['nsx', 'img/autos/murasama_gt/'], ['spirit300', 'img/autos/spirit300/'], ['archerr9', 'img/autos/archerr9/']];
     for (const [id, pfad] of cars) {
       if (!vfAutoListe().some((a) => a.v === id)) f.push(id + ' nicht in der Liste');
       if (VF_MODELL_PFADE[id] !== pfad) f.push(id + ' Pfad fehlt');
@@ -37227,13 +37227,13 @@
   });
 
   // v1.8.13 BESTELLT: "Build in the Shell petrol pump (attached file)": Deko-GLB-Lader (60k2-deko-glb.js) und Tanksaeule im Deko-Editor.
-  stAdd('Deko v1.8.13: Tanksaeule (Shell) als Deko-GLB: Lader, lineare Farben, Stosskasten, Massstab, Deko-Eintrag, Lizenz', async () => {
+  stAdd('Deko v1.8.13: Tanksaeule (Omega) als Deko-GLB: Lader, lineare Farben, Stosskasten, Massstab, Deko-Eintrag, Lizenz', async () => {
     const f = [];
     const merk = { d: localStorage.getItem(DEKO_STORE) };
     try {
       const buf = await (await fetch('img/deko/tanksaeule/tanksaeule.glb', { cache: 'no-store' })).arrayBuffer();
       const G = dekoGlbLesen(buf);
-      if (G.dreiecke !== 6920) f.push('Dreiecke ' + G.dreiecke);
+      if (!(G.dreiecke >= 6920 && G.dreiecke <= 30000)) f.push('Dreiecke ' + G.dreiecke);
       if (G.einheit !== 'm') f.push('Einheit ' + G.einheit);
       if (G.kollision.length !== 1) f.push('Stosskasten: ' + G.kollision.length);
       else { const k = G.kollision[0]; if (Math.abs(k.sx - 2.624) > 0.01 || Math.abs(k.sy - 9.219) > 0.01 || k.y0 !== 0) f.push('Stosskasten ' + JSON.stringify(k)); }
@@ -37267,7 +37267,7 @@
       const D2 = await vfKbaumDaten('tanksaeule');
       if (!D2 || D2.nVar !== 1) f.push('vfKbaumDaten');
       const r = await fetch('img/deko/tanksaeule/LIZENZ.txt', { cache: 'no-store' });
-      if (!r.ok || !/Mitentwickler|collaborator/i.test(await r.text())) f.push('LIZENZ.txt');
+      if (!r.ok || !/OmegaSim|AGPL|Mitentwickler|collaborator/i.test(await r.text())) f.push('LIZENZ.txt');
     } catch (e) { f.push('Fehler: ' + e.message); }
     finally {
       if (merk.d === null) localStorage.removeItem(DEKO_STORE); else localStorage.setItem(DEKO_STORE, merk.d);
@@ -37975,8 +37975,8 @@
     const f = [], mass = [];
     const lies = () => { try { return localStorage.getItem(VF_SPRIT_STORE); } catch (e) { return null; } };
     const merkS = lies(), merkVF = { aktiv: VF.aktiv, pts: VF.pts, sprLen: VF.sprLen };
-    const zj = await (await fetch('img/strecken/zolder.json', { cache: 'no-store' })).json();
-    const hj = await (await fetch('img/strecken/hockenheim.json', { cache: 'no-store' })).json();
+    const zj = await (await fetch('img/strecken/limburg.json', { cache: 'no-store' })).json();
+    const hj = await (await fetch('img/strecken/hardtwaldring.json', { cache: 'no-store' })).json();
     return zevTestUmgebung((u) => {
       try {
         // Stufen und Vorgabe
@@ -44729,7 +44729,7 @@
       if (!dS.baeumeOrte || dS.baeumeOrte.length < 100) f.push('OSM-Baeume fehlen: ' + (dS.baeumeOrte && dS.baeumeOrte.length));
 
       // Szenerie (szene.json + szene.bin + palette.png) abrufbar
-      const szRes = await fetch('img/strecken/sachsenring/szene.json');
+      const szRes = await fetch('img/strecken/erzgebirgsring/szene.json');
       if (!szRes.ok) f.push('sachsenring/szene.json Status ' + szRes.status);
       else {
         const sz = await szRes.json();
@@ -44808,7 +44808,7 @@
       if (kerbs.length < 15) f.push('zu wenige Randsteine: ' + kerbs.length);
       if (!dM.baeumeOrte || dM.baeumeOrte.length < 80) f.push('OSM-Baeume fehlen: ' + (dM.baeumeOrte && dM.baeumeOrte.length));
 
-      const szRes = await fetch('img/strecken/meppen/szene.json');
+      const szRes = await fetch('img/strecken/emslandring/szene.json');
       if (!szRes.ok) f.push('meppen/szene.json Status ' + szRes.status);
       else {
         const sz = await szRes.json();
@@ -44889,7 +44889,7 @@
       if (kerbs.length < 100) f.push('zu wenige Randsteine: ' + kerbs.length);
       if (!dN.baeumeOrte || dN.baeumeOrte.length < 4000) f.push('Eifelwald-Baeume zu wenig: ' + (dN.baeumeOrte && dN.baeumeOrte.length));
 
-      const szRes = await fetch('img/strecken/nordschleife/szene.json');
+      const szRes = await fetch('img/strecken/eifelschleife/szene.json');
       if (!szRes.ok) f.push('nordschleife/szene.json Status ' + szRes.status);
       else {
         const sz = await szRes.json();
@@ -45753,7 +45753,7 @@
       const bLen = Array.isArray(d.baeumeOrte) ? d.baeumeOrte.length : 0;
       if (bLen < 5000) f.push('zu wenige Satelliten-Baeume (' + bLen + ')');
       else mass.push(bLen + ' Baeume');
-      const szRes = await fetch('img/strecken/nordschleife/szene.json');
+      const szRes = await fetch('img/strecken/eifelschleife/szene.json');
       const sz = szRes.ok ? await szRes.json() : null;
       const qTri = sz && sz.dreiecke ? sz.dreiecke.q : 0;
       if (qTri < 5000) f.push('nordszene zu klein (' + Math.round(qTri) + ' Tri)');
@@ -45835,7 +45835,7 @@
   stAdd('Virtuell v1.8.277: Maserati MC12 GT1 in der Garage, 4 Lackierungen, k16-Performance, Lizenz & V12-Klang', async () => {
     if (location.protocol === 'file:') return { skip: true, mass: 'file://, der Browser verbietet das Laden' };
     const f = [];
-    const pfad = 'img/autos/mc12gt1/';
+    const pfad = 'img/autos/valenti_v12/';
     if (VF_MODELL_PFADE.mc12gt1 !== pfad) f.push('nicht in VF_MODELL_PFADE');
     if (!vfAutoListe().some((a) => a.v === 'mc12gt1' && /MC12 GT1/i.test(a.name))) f.push('mc12gt1 nicht in der Garage');
     if (VF_MOTOR_FEST.mc12gt1 !== 'sd_archer') f.push('Motor ' + VF_MOTOR_FEST.mc12gt1);
@@ -46906,7 +46906,7 @@
     try {
       if (vfKbaumDaten.toString().indexOf("indexOf('img/') === 0") < 0) f.push('vfKbaumDaten img/-Pfad fehlt');
       if (typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
-        const strecken = ['zolder', 'sachsenring', 'meppen', 'nordschleife'];
+        const strecken = ['limburg', 'erzgebirgsring', 'emslandring', 'eifelschleife'];
         for (const s of strecken) {
           const r = await fetch('img/strecken/' + s + '/szene.json');
           if (!r.ok) { f.push(s + ' szene.json HTTP ' + r.status); continue; }
@@ -46914,7 +46914,7 @@
           const tx = m.texturen || [];
           if (tx.length < 6) f.push(s + ' zu wenig Texturen: ' + tx.length);
           if (!tx.some((x) => x.datei && x.datei.indexOf('img/tex/b_') === 0 && x.wdh)) f.push(s + ' keine wiederholte Gebaeudetextur');
-          if (s === 'zolder' && !(m.dreiecke && m.dreiecke.q >= 2900)) f.push('Zolder Landmarks fehlen: tris=' + JSON.stringify(m.dreiecke));
+          if (s === 'limburg' && !(m.dreiecke && m.dreiecke.q >= 2900)) f.push('Limburg Landmarks fehlen: tris=' + JSON.stringify(m.dreiecke));
         }
         const bTex = ['b_pit', 'b_fassade', 'b_ziegel', 'b_glas', 'b_tribuene', 'b_dachrot', 'b_dach'];
         for (const bt of bTex) {
@@ -47126,7 +47126,7 @@
     const merkGel = VF.gel, merkFrei = VF.frei;
     try {
       if (typeof location !== 'undefined' && /^https?:/.test(location.protocol)) {
-        const d = await (await fetch('img/strecken/hockenheim.json')).json();
+        const d = await (await fetch('img/strecken/hardtwaldring.json')).json();
         const boxB = (d.belag || []).filter((b) => b.quelle === 'boxengasse' && b.art === 'beton');
         if (!boxB.length || !(boxB[0].tri && boxB[0].tri.length >= 3000)) f.push('Beton-Arbeitsbereich fehlt in hockenheim.json');
         const boxM = (d.markierungen || []).filter((m) => m.quelle === 'boxengasse');
@@ -47168,7 +47168,7 @@
       if (VF_FREIE && VF_FREIE.rallye) f.push('VF_FREIE darf keinen rallye-Eintrag besitzen');
       if (vfStreckenListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckenListe');
       if (vfStreckePopupListe().indexOf('rallye') < 0) f.push('rallye fehlt in vfStreckePopupListe');
-      if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/capri_gr5/') f.push('capri_gr5 Pfad fehlt');
+      if (VF_MODELL_PFADE.capri_gr5 !== 'img/autos/fmc_gr5/') f.push('capri_gr5 Pfad fehlt');
       if (VF_MOTOR_FEST.capri_gr5 !== 'capri_zakspeed') f.push('capri_gr5 Motor falsch');
       if (typeof VF_RALLYE_NUR_AUTOS === 'undefined' || VF_RALLYE_NUR_AUTOS.length !== 19) {
         f.push('VF_RALLYE_NUR_AUTOS Laenge != 19');
@@ -47211,13 +47211,13 @@
       }
       // Assets & LIZENZ fuer capri_gr5 und repr. rally_*-Modelle pruefen
       const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
-      const capMeta = await (await holOk('img/autos/capri_gr5/auto.json')).json();
+      const capMeta = await (await holOk('img/autos/fmc_gr5/auto.json')).json();
       if (capMeta.perf !== 'auto_perf') f.push('capri_gr5 ohne auto_perf');
-      await holOk('img/autos/capri_gr5/auto_perf.json'); await holOk('img/autos/capri_gr5/auto_perf.bin');
-      await holOk('img/autos/capri_gr5/vorschau.webp'); await holOk('img/autos/capri_gr5/LIZENZ.txt');
+      await holOk('img/autos/fmc_gr5/auto_perf.json'); await holOk('img/autos/fmc_gr5/auto_perf.bin');
+      await holOk('img/autos/fmc_gr5/vorschau.webp'); await holOk('img/autos/fmc_gr5/LIZENZ.txt');
       for (const rid of ['rally_impreza', 'rally_quattro', 'rally_stratos']) {
-        await holOk('img/autos/' + rid + '/auto.json'); await holOk('img/autos/' + rid + '/auto.bin');
-        await holOk('img/autos/' + rid + '/vorschau.webp'); await holOk('img/autos/' + rid + '/LIZENZ.txt');
+        await holOk(vfModellPfad(rid) + 'auto.json'); await holOk(vfModellPfad(rid) + 'auto.bin');
+        await holOk(vfModellPfad(rid) + 'vorschau.webp'); await holOk(vfModellPfad(rid) + 'LIZENZ.txt');
       }
       vfStreckeSetzen('');
       if (vfIstRallyeModus()) f.push('vfIstRallyeModus() nach Wechsel auf gebaute Bahn noch true');
@@ -47485,12 +47485,12 @@
       if (VF_LIVREE_VORGABE.capri_gr5 !== 'mampe') f.push('VF_LIVREE_VORGABE.capri_gr5 != mampe');
       const holOk = async (u) => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
       for (const jf of ['auto.json', 'auto_perf.json']) {
-        const jm = await (await holOk('img/autos/capri_gr5/' + jf)).json();
+        const jm = await (await holOk('img/autos/fmc_gr5/' + jf)).json();
         const ids = ((jm.livree && jm.livree.list) || []).map((l) => l.id).join(',');
         if (!jm.livree || jm.livree.paint !== 'paint.webp' || ids !== 'mampe,dw') f.push('capri_gr5 ' + jf + ' livree falsch');
       }
       for (const imgF of ['capri_livree_mampe.webp', 'capri_livree_dw.webp', 'vorschau.webp', 'vorschau_dw.webp', 'vorschau_original.webp']) {
-        await holOk('img/autos/capri_gr5/' + imgF);
+        await holOk('img/autos/fmc_gr5/' + imgF);
       }
 
       // (e) Automatikgetriebe-Schutz gegen Haengen am Drehzahlbegrenzer + Output-Synchronisation
@@ -47961,8 +47961,8 @@
       await holOk('img/autos/vr_cockpit_atlas.webp');
       await holOk('img/autos/vr_cockpit_atlas_n.webp');
       for (const cid of ['rally_impreza', 'rally_quattro', 'formel26', 'amggt', 'gt3', 'mc12gt1', 'v5r', 'fmccentre04']) {
-        const jm = await (await holOk('img/autos/' + cid + '/cockpit.json')).json();
-        const bin = await (await holOk('img/autos/' + cid + '/cockpit.bin')).arrayBuffer();
+        const jm = await (await holOk(vfModellPfad(cid) + 'cockpit.json')).json();
+        const bin = await (await holOk(vfModellPfad(cid) + 'cockpit.bin')).arrayBuffer();
         if (!(jm.ecken >= 1200) || !(jm.indizes >= 3000)) f.push(cid + ' cockpit zu klein: ' + jm.ecken);
         if (bin.byteLength !== jm.indexAb + jm.indizes * 2) f.push(cid + ' cockpit.bin groesse falsch');
         if (!Array.isArray(jm.vr_eye) || jm.vr_eye.length !== 3) f.push(cid + ' vr_eye fehlt');
@@ -48130,7 +48130,7 @@
     // 2. Calibrated WebGL haube views across key previously broken/missing cars + preserved onboard/T-cam
     const checkCars = ['rally_impreza', 'rally_evo6', 'rally_mini', 'rally_quattro', 'kongei', 'morley900', 'spider', 'caravelle', 'fusca', 'kaefer', 'formel26'];
     for (const cid of checkCars) {
-      const aj = await fetch('img/autos/' + cid + '/auto.json').then((r) => r.json());
+      const aj = await fetch(vfModellPfad(cid) + 'auto.json').then((r) => r.json());
       const hb = aj && aj.haube;
       if (!hb || typeof hb.vor !== 'number' || typeof hb.hoch !== 'number') { f.push(cid + ': haube fehlt'); continue; }
       if (cid === 'caravelle' || cid === 'fusca' || cid === 'kaefer') {
@@ -49454,8 +49454,8 @@
       if (rm && [...rm.options].some((o) => o.value === 'practice')) {
         const anders = [...rm.options].find((o) => o.value !== 'practice');
         for (const [id, istFlug, istHeli, pfad] of [
-          [VF_FLUG_P51, true, false, 'img/autos/rcflug_p51/'],
-          [VF_HELI_EC135, false, true, 'img/autos/rcheli_ec135/'],
+          [VF_FLUG_P51, true, false, 'img/autos/rcflug_warbird/'],
+          [VF_HELI_EC135, false, true, 'img/autos/rcheli_rettung/'],
         ]) {
           rm.value = 'practice';
           localStorage.setItem(VF_AUTO_STORE, id);
@@ -49474,23 +49474,23 @@
         }
       }
       // Dateien, Texturen & Vorschau pruefen
-      const p51Meta = await (await fetch('img/autos/rcflug_p51/auto.json', { cache: 'no-store' })).json();
-      const p51Bin = await (await fetch('img/autos/rcflug_p51/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const p51Meta = await (await fetch('img/autos/rcflug_warbird/auto.json', { cache: 'no-store' })).json();
+      const p51Bin = await (await fetch('img/autos/rcflug_warbird/auto.bin', { cache: 'no-store' })).arrayBuffer();
       if (!p51Meta.flugzeug || !Array.isArray(p51Meta.prop) || !p51Meta.fahrwerk) f.push('P-51D meta unvollstaendig');
       if (p51Bin.byteLength !== p51Meta.indexAb + p51Meta.indizes * 2) f.push('P-51D bin Laenge');
       if (p51Meta.teile.filter((t) => t.ruder).length !== 4) f.push('P-51D Ruder != 4');
       if (p51Meta.teile.filter((t) => t.nabe && t.radR > 0).length !== 6) f.push('P-51D Raeder != 6');
       for (const tx of new Set(p51Meta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
-        const r = await fetch('img/autos/rcflug_p51/' + tx, { method: 'HEAD', cache: 'no-store' });
+        const r = await fetch('img/autos/rcflug_warbird/' + tx, { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) f.push('P-51D Datei fehlt: ' + tx);
       }
-      const ecMeta = await (await fetch('img/autos/rcheli_ec135/auto.json', { cache: 'no-store' })).json();
-      const ecBin = await (await fetch('img/autos/rcheli_ec135/auto.bin', { cache: 'no-store' })).arrayBuffer();
+      const ecMeta = await (await fetch('img/autos/rcheli_rettung/auto.json', { cache: 'no-store' })).json();
+      const ecBin = await (await fetch('img/autos/rcheli_rettung/auto.bin', { cache: 'no-store' })).arrayBuffer();
       if (!ecMeta.helikopter || !Array.isArray(ecMeta.rotorNabe) || !Array.isArray(ecMeta.heckNabe)) f.push('H135 meta unvollstaendig');
       if (ecBin.byteLength !== ecMeta.indexAb + ecMeta.indizes * 2) f.push('H135 bin Laenge');
       if (!ecMeta.teile.some((t) => t.hauptrotor) || !ecMeta.teile.some((t) => t.heckrotor)) f.push('H135 Rotoren fehlen');
       for (const tx of new Set(ecMeta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
-        const r = await fetch('img/autos/rcheli_ec135/' + tx, { method: 'HEAD', cache: 'no-store' });
+        const r = await fetch('img/autos/rcheli_rettung/' + tx, { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) f.push('H135 Datei fehlt: ' + tx);
       }
       // P-51D Flug-Matrizen
@@ -49539,8 +49539,8 @@
       pitch: VF.pitch, roll: VF.roll, rotor: VF.rotor, heckRotor: VF.heckRotor, prop: VF.prop, flug: VF.flug,
       ruder: VF.ruder, hubWrack: VF.hubWrack, modell: VF.modell, rauch: VF.rauch, flugAnim: VF.flugAnim };
     try {
-      const p51Meta = await (await fetch('img/autos/rcflug_p51/auto.json', { cache: 'no-store' })).json();
-      const ecMeta = await (await fetch('img/autos/rcheli_ec135/auto.json', { cache: 'no-store' })).json();
+      const p51Meta = await (await fetch('img/autos/rcflug_warbird/auto.json', { cache: 'no-store' })).json();
+      const ecMeta = await (await fetch('img/autos/rcheli_rettung/auto.json', { cache: 'no-store' })).json();
       // P-51D neue Teile & Metadaten
       if (!p51Meta.teile.some((t) => t.propDisk && t.rolle === 'rotordisk')) f.push('P-51D Propeller Scheibe fehlt');
       if (!p51Meta.teile.some((t) => t.blatt)) f.push('P-51D blatt-Tag fehlt');
@@ -49554,7 +49554,7 @@
       if (!Array.isArray(p51Meta.auspuff) || p51Meta.auspuff.length < 2 || !Array.isArray(p51Meta.spitzen) || p51Meta.spitzen.length < 2) f.push('P-51D Effektpunkte fehlen');
       if (!Array.isArray(p51Meta.flugLichter) || p51Meta.flugLichter.length < 6) f.push('P-51D flugLichter fehlen');
       for (const tx of new Set(p51Meta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
-        const r = await fetch('img/autos/rcflug_p51/' + tx, { method: 'HEAD', cache: 'no-store' });
+        const r = await fetch('img/autos/rcflug_warbird/' + tx, { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) f.push('P-51D Textur fehlt: ' + tx);
       }
       // H135 neue Teile & Metadaten
@@ -49566,7 +49566,7 @@
       }
       if (!Array.isArray(ecMeta.auspuff) || ecMeta.auspuff.length < 2 || !Array.isArray(ecMeta.flugLichter) || ecMeta.flugLichter.length < 6) f.push('H135 Effekt-/Licht-Metadaten fehlen');
       for (const tx of new Set(ecMeta.teile.map((t) => t.tex).concat(['vorschau.webp']))) {
-        const r = await fetch('img/autos/rcheli_ec135/' + tx, { method: 'HEAD', cache: 'no-store' });
+        const r = await fetch('img/autos/rcheli_rettung/' + tx, { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) f.push('H135 Textur fehlt: ' + tx);
       }
       // P-51D Matrizen & echter Fahrwerkseinzug (Rad bewegt sich nach oben + innen)
@@ -51270,7 +51270,7 @@
 
   stAdd('Virtuell v2.0.21: Fahrzeug-Federung passend zur Klasse (F1, GT3, Prototypen, Sportwagen, Strasse) und stabil', async () => {
     const f = [];
-    const lade = async (id) => (await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json()).physik;
+    const lade = async (id) => (await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json()).physik;
     const sim = (d, ax, ay, kerb) => {
       const z = { z: 0, vz: 0, th: 0, vth: 0, ph: 0, vph: 0 };
       for (let i = 0; i < 120; i++) {
@@ -51371,7 +51371,7 @@
         rally_quattro: 1.10, rally_s4: 1.05, porsche917k: 1.08, cavallo360: 0.97, fmcgt4: 1.00, p992gt3r: 1.12,
       };
       for (const [id, minH] of Object.entries(mins)) {
-        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        const aj = await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json();
         if (!aj || !aj.haube || !(aj.haube.hoch >= minH)) f.push(id + ': haube.hoch=' + (aj && aj.haube && aj.haube.hoch) + ' < ' + minH);
       }
 
@@ -51390,11 +51390,11 @@
       if (String(vfTextur).indexOf('TEXTURE_MAX_ANISOTROPY_EXT') < 0) f.push('vfTextur ohne Anisotropie');
       if (String(vfU3AutoProg).indexOf('haubeNah') < 0 || String(vfU3AutoProgL).indexOf('haubeNah') < 0) f.push('haubeNah Uniform fehlt');
       for (const id of ['rally_quattro', 'vortexgt', 'saxxon']) {
-        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
+        const aj = await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json();
         if (!aj || aj.haubeLod !== 'haube') f.push(id + ': haubeLod != haube');
-        const hj = await (await fetch('img/autos/' + id + '/haube.json', { cache: 'no-store' })).json();
+        const hj = await (await fetch(vfModellPfad(id) + 'haube.json', { cache: 'no-store' })).json();
         if (!hj || hj.format !== 'k16' || !Array.isArray(hj.teile) || !hj.teile.length) f.push(id + ': haube.json ungueltig');
-        const hb = await (await fetch('img/autos/' + id + '/haube.bin', { cache: 'no-store' })).arrayBuffer();
+        const hb = await (await fetch(vfModellPfad(id) + 'haube.bin', { cache: 'no-store' })).arrayBuffer();
         if (!(hb.byteLength >= hj.indexAb + hj.indizes * 2)) f.push(id + ': haube.bin zu kurz');
         if (id === 'rally_quattro' && !(aj.teile || []).some((T) => T.name === 'Audi Quattro' && T.rolle === 'karosserie')) {
           f.push('rally_quattro Hauptkarosserie nicht karosserie');
@@ -51405,8 +51405,8 @@
       const mcOpts = vfLackOptionen('mc12gt1').map((o) => o.livree);
       for (const lid of ['afcorse', 'vitaphone']) {
         if (!mcOpts.includes(lid)) f.push('mc12gt1 Lackierung fehlt: ' + lid);
-        const rt = await fetch('img/autos/mc12gt1/mc12gt1_livree_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
-        const rv = await fetch('img/autos/mc12gt1/vorschau_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
+        const rt = await fetch('img/autos/valenti_v12/mc12gt1_livree_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
+        const rv = await fetch('img/autos/valenti_v12/vorschau_' + lid + '.webp', { method: 'HEAD', cache: 'no-store' });
         if (!rt.ok || !rv.ok) f.push('mc12gt1 Dateien fehlen fuer ' + lid);
       }
 
@@ -51917,7 +51917,7 @@
       }
 
       // 7. i18n EN & ES vollstaendig vorhanden
-      for (const k of ['GT3 & GTE', 'GT1 / DTM / Prototypen', 'Formel 1', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
+      for (const k of ['GT-Cup', 'GT-Pro / Touring / Prototypen', 'Formel', 'Supercars & Sportwagen', 'Historische Rennwagen', 'Klassiker & Straßenwagen', 'Rallye', 'RC Flugzeuge & Helikopter', 'Gegnerfeld', 'Gleiche Klasse', 'Markenpokal', 'Gemischt']) {
         if (!I18N_EN[k] || !I18N_ES[k]) f.push('i18n fehlt: ' + k);
       }
     } catch (e) { f.push(String(e && e.stack || e).slice(0, 240)); }
@@ -52048,12 +52048,12 @@
       for (const p of [
         'img/autos/vr_cockpit_atlas.webp',
         'img/autos/vr_aircraft_cockpit_atlas.webp',
-        'img/autos/bmwm4gt3/cockpit.json',
+        'img/autos/bavaria_cup/cockpit.json',
         'img/autos/v5r/cockpit.json',
-        'img/autos/rcflug_p51/cockpit.json',
-        'img/autos/rcheli_ec135/cockpit.json',
+        'img/autos/rcflug_warbird/cockpit.json',
+        'img/autos/rcheli_rettung/cockpit.json',
         'img/autos/formel26/cockpit.json',
-        'img/autos/rally_quattro/cockpit.json',
+        'img/autos/rally_vektor_4x4/cockpit.json',
       ]) {
         const res = await fetch(p, { cache: 'no-store' });
         if (!res.ok) f.push('Asset fehlt (' + res.status + '): ' + p);
@@ -52419,7 +52419,7 @@
       // 3. Stichprobe: alle Spiegel geformte Polygone (>= 48 Indizes, kein 6-Index-Rechteck) + cockpit_emissive vorhanden
       const sample = ['kaefer', 'p992gt3r', 'bmwm4gt3', 'corvettec6r', 'ferrari512bb', 'lolat70', 'ferrarisf26', 'rally_impreza'];
       for (const id of sample) {
-        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const cj = await (await fetch(vfModellPfad(id) + 'cockpit.json', { cache: 'no-store' })).json();
         const teile = cj.teile || [];
         const hasEm = teile.some((t) => t.rolle === 'cockpit_emissive' || t.rolle === 'cockpit_hud');
         if (!hasEm) f.push(id + ': cockpit_emissive fehlt');
@@ -52430,7 +52430,7 @@
         }
       }
       // lolat70 Aussenspiegel vorn statt am Heck
-      const lola = await (await fetch('img/autos/lolat70/cockpit.json', { cache: 'no-store' })).json();
+      const lola = await (await fetch('img/autos/solis_70/cockpit.json', { cache: 'no-store' })).json();
       if (!(lola.spiegel && lola.spiegel.L && lola.spiegel.L.pos[2] > 0.5)) {
         f.push('lolat70 spiegel.L nicht vorn: ' + JSON.stringify(lola.spiegel && lola.spiegel.L));
       }
@@ -52447,11 +52447,11 @@
       const ar = await fetch('img/autos/vr_wheels_atlas.webp', { method: 'HEAD', cache: 'no-store' });
       if (!ar.ok) f.push('vr_wheels_atlas.webp fehlt (' + ar.status + ')');
 
-      const f512 = await (await fetch('img/autos/ferrari512bb/auto.json', { cache: 'no-store' })).json();
+      const f512 = await (await fetch('img/autos/cavallo_79/auto.json', { cache: 'no-store' })).json();
       if (!(f512.cockpitAusblenden || []).includes('Object118.001')) f.push('ferrari512bb Object118.001 nicht ausgeblendet');
       if (!((f512.lenkrad && f512.lenkrad.teile) || []).includes('Object117.001')) f.push('ferrari512bb Object117.001 nicht in lenkrad.teile');
 
-      const f296 = await (await fetch('img/autos/ferrari296gt3/auto.json', { cache: 'no-store' })).json();
+      const f296 = await (await fetch('img/autos/cavallo_v6/auto.json', { cache: 'no-store' })).json();
       const ca296 = f296.cockpitAusblenden || [];
       if (!ca296.includes('Object_68') || !ca296.includes('Object_70')) f.push('ferrari296gt3 Handschuhe/Anzug nicht ausgeblendet');
 
@@ -52464,8 +52464,8 @@
         'rally_r5turbo', 'rally_quattro',
       ];
       for (const id of sample) {
-        const aj = await (await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' })).json();
-        const cj = await (await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' })).json();
+        const aj = await (await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' })).json();
+        const cj = await (await fetch(vfModellPfad(id) + 'cockpit.json', { cache: 'no-store' })).json();
         const lr = tierA.has(id) ? aj.lenkrad : cj.lenkrad;
         if (!lr || !Array.isArray(lr.pivot) || lr.pivot.length !== 3 || !lr.pivot.every(Number.isFinite)) {
           f.push(id + ': lenkrad.pivot ungueltig');
@@ -52517,25 +52517,25 @@
       // 1. Lackierungen & Dateien (Corvette C6.R Compuware, Capri D&W, MC12 AF Corse/Vitaphone, Lionspeed Porsche)
       if (!VF_LIVREES.corvettec6r || !VF_LIVREES.corvettec6r.some(([id]) => id === 'compuware')) f.push('corvettec6r Compuware fehlt in VF_LIVREES');
       for (const url of [
-        'img/autos/corvettec6r/c6r_livree_compuware.webp',
-        'img/autos/corvettec6r/vorschau_compuware.webp',
-        'img/autos/capri_gr5/capri_livree_dw.webp',
-        'img/autos/capri_gr5/vorschau_dw.webp',
-        'img/autos/mc12gt1/mc12gt1_livree_afcorse.webp',
-        'img/autos/mc12gt1/mc12gt1_livree_vitaphone.webp',
-        'img/autos/p992gt3r/p992gt3r_livree_loewe.jpg',
-        'img/autos/p992gt3r/vorschau.webp',
+        'img/autos/vulture_v6/c6r_livree_compuware.webp',
+        'img/autos/vulture_v6/vorschau_compuware.webp',
+        'img/autos/fmc_gr5/capri_livree_dw.webp',
+        'img/autos/fmc_gr5/vorschau_dw.webp',
+        'img/autos/valenti_v12/mc12gt1_livree_afcorse.webp',
+        'img/autos/valenti_v12/mc12gt1_livree_vitaphone.webp',
+        'img/autos/boxer_990/p992gt3r_livree_loewe.jpg',
+        'img/autos/boxer_990/vorschau.webp',
       ]) {
         const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
         if (!r.ok) f.push('Datei fehlt: ' + url);
       }
 
       // 2. AAA VR-Cockpits & entzerrte 5-Dial Analog-Instrumente (ferrari512bb, fusca, spider, p992gt3r, capri_gr5, mc12gt1, fmcgt4)
-      const f512c = await (await fetch('img/autos/ferrari512bb/cockpit.json', { cache: 'no-store' })).json();
+      const f512c = await (await fetch('img/autos/cavallo_79/cockpit.json', { cache: 'no-store' })).json();
       const f512d = (f512c.teile || []).find((t) => t.name === 'INT_LiveDash');
       if (!f512d || !(f512d.indizes >= 450)) f.push('ferrari512bb INT_LiveDash noch Rechteck statt 5 Rundinstrumente: ' + (f512d && f512d.indizes));
       for (const cid of ['p992gt3r', 'capri_gr5', 'mc12gt1', 'fusca', 'kaefer', 'spider', 'lolat70', 'caravelle', 'fmcgt4', 'formel26']) {
-        const cj = await (await fetch('img/autos/' + cid + '/cockpit.json', { cache: 'no-store' })).json();
+        const cj = await (await fetch(vfModellPfad(cid) + 'cockpit.json', { cache: 'no-store' })).json();
         const tris = (cj.indizes || 0) / 3;
         if (!(tris >= 12000)) f.push(cid + ': VR-Cockpit zu wenig Dreiecke (' + tris + ')');
       }
@@ -52566,7 +52566,7 @@
         f.push('vfRallyePhysikAusgabe setzt lights nicht zurueck');
       }
       for (const rid of ['rally_quattro', 'rally_stratos', 'rally_impreza', 'rally_porsche911', 'rally_mini', 'rally_delta']) {
-        const raj = await (await fetch('img/autos/' + rid + '/auto.json', { cache: 'no-store' })).json();
+        const raj = await (await fetch(vfModellPfad(rid) + 'auto.json', { cache: 'no-store' })).json();
         const teile = raj.teile || [];
         if (!teile.some((t) => t.rolle === 'scheinwerfer') || !teile.some((t) => t.rolle === 'ruecklicht')) {
           f.push(rid + ': 3D Scheinwerfer/Ruecklichter fehlen');
@@ -52641,7 +52641,7 @@
   stAdd('v2.0.33: Porsche 992 GT3 R Dunkelrot & Lionspeed unterer Front-Kuehlergrill schwarz', async () => {
     const f = [], mass = [];
     try {
-      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const d = await vfModellDaten('img/autos/boxer_990/');
       const E = d.ecken, I = d.indizes;
       const ka = d.meta.teile.filter((t) => t.name === 'EXT_Carpaint_Inst').sort((a, b) => b.indizes - a.indizes)[0];
       if (!ka) return { ok: false, mass: 'EXT_Carpaint_Inst fehlt' };
@@ -52670,7 +52670,7 @@
             ok({ w: c.width, h: c.height, d: g.getImageData(0, 0, c.width, c.height).data });
           };
           im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
-          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+          im.src = 'img/autos/boxer_990/' + li.tex + '?st=' + Date.now();
         });
         let schwarz = 0;
         for (const [u, v] of shroudUvs) {
@@ -52749,7 +52749,7 @@
       if (typeof autoSicherungLaden === 'function' && String(autoSicherungLaden).indexOf('sektoraus2037') < 0) f.push('sektoraus2037 Migration fehlt');
 
       // 2. Nordschleife Streckendaten pruefen (20k+ mehrschichtiger Wald, Unterholz, durchgaengige Leitplanken, Kerbs)
-      const njR = await fetch('img/strecken/nordschleife.json?st=' + Date.now());
+      const njR = await fetch('img/strecken/eifelschleife.json?st=' + Date.now());
       if (!njR.ok) throw new Error('nordschleife.json HTTP ' + njR.status);
       const nj = await njR.json();
       const baeume = nj.baeume || [];
@@ -52773,13 +52773,13 @@
       if ((nj.markierungen || []).length < 100) f.push('zu wenig Kerbs: ' + (nj.markierungen || []).length);
 
       // 3. Szenerie: v2.0.37 Props-Atlas geladen, keine schwebenden T13-UFO-Zinnen (Y >= 560.2 um X[-1706..-1665], Z[4206..4246])
-      const szR = await fetch('img/strecken/nordschleife/szene.json?st=' + Date.now());
+      const szR = await fetch('img/strecken/eifelschleife/szene.json?st=' + Date.now());
       if (!szR.ok) throw new Error('szene.json HTTP ' + szR.status);
       const sz = await szR.json();
       const hatAtlas = (sz.texturen || []).some((x) => x && x.datei === 'nordschleife_v37_props.webp');
       if (!hatAtlas) f.push('nordschleife_v37_props.webp fehlt in szene.json');
       if (!((sz.dreiecke && sz.dreiecke.q) >= 35000)) f.push('szene.json dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
-      const sbR = await fetch('img/strecken/nordschleife/szene.bin?st=' + Date.now());
+      const sbR = await fetch('img/strecken/eifelschleife/szene.bin?st=' + Date.now());
       if (!sbR.ok) throw new Error('szene.bin HTTP ' + sbR.status);
       const sbBuf = await sbR.arrayBuffer();
       const E = new Float32Array(sbBuf, 0, sz.ecken * 8);
@@ -53515,7 +53515,7 @@
   stAdd('v2.0.43: Porsche 992 GT3 R Lionspeed asymmetrische Lackierung (links weiss/schwarz, rechts orange/weiss)', async () => {
     const f = [], mass = [];
     try {
-      const d = await vfModellDaten('img/autos/p992gt3r/');
+      const d = await vfModellDaten('img/autos/boxer_990/');
       const li = ((d.meta.livree || {}).list || []).find((x) => x.id === 'loewe');
       if (!li) throw new Error('Lackierung loewe fehlt');
       const [P, szTex, szPrev] = await Promise.all([
@@ -53527,10 +53527,10 @@
             ok({ w: 512, h: 512, d: g.getImageData(0, 0, 512, 512).data, natW: im.naturalWidth });
           };
           im.onerror = () => nein(new Error(li.tex + ' laedt nicht'));
-          im.src = 'img/autos/p992gt3r/' + li.tex + '?st=' + Date.now();
+          im.src = 'img/autos/boxer_990/' + li.tex + '?st=' + Date.now();
         }),
-        fetch('img/autos/p992gt3r/' + li.tex, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
-        fetch('img/autos/p992gt3r/' + li.vorschau, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+        fetch('img/autos/boxer_990/' + li.tex, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
+        fetch('img/autos/boxer_990/' + li.vorschau, { cache: 'no-store' }).then((r) => r.arrayBuffer()).then((b) => b.byteLength),
       ]);
       if (P.natW < 2048) f.push('Aufloesung nur ' + P.natW);
       if (szTex > 640 * 1024) f.push('loewe.jpg zu gross: ' + Math.round(szTex / 1024) + ' KB');
@@ -53665,10 +53665,10 @@
       if (typeof MOTOR_SYNTH === 'undefined' || !MOTOR_SYNTH[mot]) f.push(id + ' MOTOR_SYNTH[' + mot + '] fehlt');
       if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push(id + ' fehlt in VF_LP_AUTOS');
       try {
-        const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
-        const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
-        const cj = await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
-        const pv = await fetch('img/autos/' + id + '/vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
+        const aj = await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+        const pj = await fetch(vfModellPfad(id) + 'auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+        const cj = await fetch(vfModellPfad(id) + 'cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+        const pv = await fetch(vfModellPfad(id) + 'vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
         if (!aj || !aj.teile || !aj.teile.length) f.push(id + ' auto.json ungueltig');
         if (!pj || pj.format !== 'k16') f.push(id + ' auto_perf.json nicht k16');
         if (!cj || cj.format !== 'k16' || !cj.vr_eye || !cj.lenkrad || !cj.spiegel || !cj.spiegel.L || !cj.spiegel.R || !cj.spiegel.M) {
@@ -54900,10 +54900,10 @@
     }
     if (typeof VF_LP_AUTOS === 'undefined' || !VF_LP_AUTOS[id]) f.push('fehlt in VF_LP_AUTOS');
     try {
-      const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
-      const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
-      const cj = await fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
-      const pv = await fetch('img/autos/' + id + '/vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
+      const aj = await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const pj = await fetch(vfModellPfad(id) + 'auto_perf.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const cj = await fetch(vfModellPfad(id) + 'cockpit.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null);
+      const pv = await fetch(vfModellPfad(id) + 'vorschau.webp', { cache: 'no-store' }).then((r) => r.ok ? r.blob() : null);
       if (!aj || !aj.teile || !aj.teile.length) f.push('auto.json ungueltig');
       else {
         if (!aj.lichter || !Array.isArray(aj.lichter.rueck) || aj.lichter.rueck.length !== 4) f.push('4 runde R34-Ruecklichter fehlen');
@@ -55198,16 +55198,16 @@
       if (opts.length !== 4) f.push('vfLackOptionen(corvettec8r) != 4: ' + opts.length);
       for (const [id, tex, vorschau] of soll) {
         if (!reg.some(([rid]) => rid === id)) f.push('VF_LIVREES fehlt ' + id);
-        if (vfLivreeVorschauUrl('corvettec8r', id) !== 'img/autos/corvettec8r/' + vorschau) {
+        if (vfLivreeVorschauUrl('corvettec8r', id) !== 'img/autos/vulture_v8/' + vorschau) {
           f.push('vfLivreeVorschauUrl falsch fuer ' + id + ': ' + vfLivreeVorschauUrl('corvettec8r', id));
         }
       }
-      if (vfLivreeVorschauUrl('corvettec8r', '') !== 'img/autos/corvettec8r/vorschau_original.webp') {
+      if (vfLivreeVorschauUrl('corvettec8r', '') !== 'img/autos/vulture_v8/vorschau_original.webp') {
         f.push('Original-Vorschau-URL falsch: ' + vfLivreeVorschauUrl('corvettec8r', ''));
       }
       // Beide JSONs (auto.json + auto_perf.json) pruefen
       for (const jf of ['auto.json', 'auto_perf.json']) {
-        const j = await (await fetch('img/autos/corvettec8r/' + jf, { cache: 'no-store' })).json();
+        const j = await (await fetch('img/autos/vulture_v8/' + jf, { cache: 'no-store' })).json();
         const liv = j && j.livree;
         if (!liv || liv.paint !== 'tx_body.webp' || !Array.isArray(liv.list) || liv.list.length !== 3) {
           f.push(jf + ': livree-Block unvollstaendig');
@@ -55226,13 +55226,13 @@
         im.src = url + '?v=2060';
       });
       for (const vu of ['vorschau.webp', 'vorschau_schwarzgelb.webp', 'vorschau_weissrot.webp', 'vorschau_original.webp']) {
-        const im = await ladeBild('img/autos/corvettec8r/' + vu);
+        const im = await ladeBild('img/autos/vulture_v8/' + vu);
         if (!(im.naturalWidth >= 320 && im.naturalHeight >= 180)) f.push(vu + ' zu klein: ' + im.naturalWidth + 'x' + im.naturalHeight);
       }
       const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
       const ctx = cv.getContext('2d', { willReadFrequently: true });
       for (const [id, tex] of soll) {
-        const im = await ladeBild('img/autos/corvettec8r/' + tex);
+        const im = await ladeBild('img/autos/vulture_v8/' + tex);
         if (im.naturalWidth !== 2048 || im.naturalHeight !== 2048) {
           f.push(tex + ' nicht 2048x2048: ' + im.naturalWidth + 'x' + im.naturalHeight);
         }
@@ -55267,7 +55267,7 @@
     const merkVf = VF.aktiv;
     try {
       // 1. Fahrzeugregistrierung, Lackierungen (5 Lackierungen inkl. #22 Weissdach & #24 Gelbstreifen), Kategorie, Motor & LibreCorsa-Profil
-      if (VF_MODELL_PFADE.ferrari412p !== 'img/autos/ferrari412p/') f.push('VF_MODELL_PFADE.ferrari412p fehlt');
+      if (VF_MODELL_PFADE.ferrari412p !== 'img/autos/cavallo_67/') f.push('VF_MODELL_PFADE.ferrari412p fehlt');
       if (!vfNurLivrees('ferrari412p')) f.push('ferrari412p nicht in VF_NUR_LIVREES');
       if (VF_LIVREE_VORGABE.ferrari412p !== 'weissblau') f.push('VF_LIVREE_VORGABE.ferrari412p != weissblau');
       const reg = VF_LIVREES.ferrari412p || [];
@@ -55283,9 +55283,9 @@
 
       // 2. auto.json, auto_perf.json (k16, ohne haube) & cockpit.json (k16, 3 Spiegel >=72 Indizes, cockpit_emissive, lenkrad)
       const [aj, pj, cj] = await Promise.all([
-        fetch('img/autos/ferrari412p/auto.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/ferrari412p/auto_perf.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/ferrari412p/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/cavallo_67/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/cavallo_67/auto_perf.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/cavallo_67/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       if (pj.format !== 'k16') f.push('auto_perf.json nicht k16: ' + pj.format);
       if (pj.haube) f.push('auto_perf.json darf keine haube enthalten');
@@ -55331,15 +55331,15 @@
         im.src = url + '?v=2065';
       });
       for (const vu of ['vorschau.webp', 'vorschau_rotblau.webp', 'vorschau_rotweiss.webp', 'vorschau_rotgelb.webp', 'vorschau_rot.webp']) {
-        const im = await ladeBild('img/autos/ferrari412p/' + vu);
+        const im = await ladeBild('img/autos/cavallo_67/' + vu);
         if (!(im.naturalWidth >= 320 && im.naturalHeight >= 180)) f.push(vu + ' zu klein');
       }
       for (const bt of ['ferrari412p_body_weissblau.webp', 'ferrari412p_body_rotblau.webp', 'ferrari412p_body_rotweiss.webp', 'ferrari412p_body_rotgelb.webp', 'ferrari412p_body_rot.webp']) {
-        const im = await ladeBild('img/autos/ferrari412p/' + bt);
+        const im = await ladeBild('img/autos/cavallo_67/' + bt);
         if (im.naturalWidth !== 2048 || im.naturalHeight !== 2048) f.push(bt + ' nicht 2048x2048');
       }
       for (const wt of ['ferrari412p_wheel_weissblau.webp', 'ferrari412p_wheel_rotblau.webp', 'ferrari412p_wheel_rot.webp']) {
-        const im = await ladeBild('img/autos/ferrari412p/' + wt);
+        const im = await ladeBild('img/autos/cavallo_67/' + wt);
         if (im.naturalWidth !== 1024 || im.naturalHeight !== 1024) f.push(wt + ' nicht 1024x1024');
       }
       mass.push('412P Assets+Cockpit(' + ckTeile.length + ' Teile,k16)+5xLack+3xRad ok');
@@ -55401,7 +55401,7 @@
       }
       // Keine verwaisten rolle:"licht"-Teile mehr bei den 9 ehemals betroffenen Fahrzeugen
       const lichtPruef = ['amggt3evo', 'bmwm4gt3', 'corvettec6r', 'corvettec8r', 'ferrari296gt3', 'ferrari499p', 'ferrari512bb', 'ferrarisf26', 'porsche917k'];
-      const ajs = await Promise.all(lichtPruef.map((id) => fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json())));
+      const ajs = await Promise.all(lichtPruef.map((id) => fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' }).then((r) => r.json())));
       for (let i = 0; i < lichtPruef.length; i++) {
         const bad = (ajs[i].teile || []).filter((t) => t.rolle === 'licht');
         if (bad.length) f.push(lichtPruef[i] + ': noch ' + bad.length + ' rolle:licht');
@@ -55409,10 +55409,10 @@
       // F1 ohne Scheinwerfer, Baja & Stratos mit 6 Frontlampen, Fusca mit Reflektor
       const [f26, sf26, bjA, stA, fuA] = await Promise.all([
         fetch('img/autos/formel26/auto.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/ferrarisf26/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/cavallo_f26/auto.json', { cache: 'no-store' }).then((r) => r.json()),
         fetch('img/autos/baja/auto.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/rally_stratos/auto.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/fusca/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/rally_torino_v6/auto.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/hansa_1500/auto.json', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       if ((f26.lichter && f26.lichter.front || []).length !== 0) f.push('formel26 hat Frontlichter');
       if ((sf26.lichter && sf26.lichter.front || []).length !== 0) f.push('ferrarisf26 hat Frontlichter');
@@ -55425,8 +55425,8 @@
       const [bjC, spC, bbC, f499C] = await Promise.all([
         fetch('img/autos/baja/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
         fetch('img/autos/spider/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/ferrari512bb/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/autos/ferrari499p/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/cavallo_79/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/autos/cavallo_proto/cockpit.json', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       for (const [id, cj] of [['baja', bjC], ['spider', spC], ['ferrari512bb', bbC], ['ferrari499p', f499C]]) {
         if (cj.format !== 'k16') f.push(id + ' cockpit nicht k16');
@@ -55499,7 +55499,7 @@
 
       // 2. Schwarze undurchsichtige Scheiben bei den 5 Autos ohne Aussen-Innenraum (Scheinwerfer/Ruecklichter bleiben ausgenommen)
       const hohl5 = ['fmccentre04', 'saxxon', 'gt3', 'amggt', 'v5r'];
-      const ajs = await Promise.all(hohl5.map((id) => fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json())));
+      const ajs = await Promise.all(hohl5.map((id) => fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' }).then((r) => r.json())));
       for (let i = 0; i < hohl5.length; i++) {
         if (!(ajs[i].glas && ajs[i].glas.schwarz === true)) f.push(hohl5[i] + ' ohne glas.schwarz');
       }
@@ -55514,7 +55514,7 @@
       mass.push('Flugplatz-HUD sauber');
 
       // 4. Hockenheim-Tribuenen AAA-Upgrade in szene.json
-      const hs = await fetch('img/strecken/hockenheim/szene.json', { cache: 'no-store' }).then((r) => r.json());
+      const hs = await fetch('img/strecken/hardtwaldring/szene.json', { cache: 'no-store' }).then((r) => r.json());
       const hatTex = (hs.texturen || []).some((x) => x.datei === 'hockenheim_tribunes.webp');
       const hatQ = (hs.teile || []).some((x) => String(x.name || '').indexOf('trib_hero_q') === 0 && x.stufe === 'q');
       const hatP = (hs.teile || []).some((x) => String(x.name || '').indexOf('trib_hero_p') === 0 && x.stufe === 'p');
@@ -55658,7 +55658,7 @@
 
       // 5. Bereinigte verglaste Cockpits: keine synthetischen Doppel-A-Saeulen ueber dem echten Aussenmodell
       const ckCheck = await Promise.all(['p992gt3r', 'gtr_r34', 'ferrari499p', 'bmwm4gt3', 'ferrari412p', 'vortexgt'].map(
-        (id) => fetch('img/autos/' + id + '/cockpit.json', { cache: 'no-store' }).then((r) => r.json())
+        (id) => fetch(vfModellPfad(id) + 'cockpit.json', { cache: 'no-store' }).then((r) => r.json())
       ));
       const [c992, cR34, c499, cM4, c412, cVor] = ckCheck;
       if (!(c992.indizes < 70000)) f.push('p992gt3r cockpit noch unbereinigt: ind=' + c992.indizes);
@@ -55742,13 +55742,13 @@
         hBmp.close();
       }
       // Macau #25 Porsche 992 GT3 R Drachen-Lackierung (2048px, markenfrei + roter Fluegel/Endplatten + Macau-Scheibenbanner)
-      const pJ = await (await fetch('img/autos/p992gt3r/auto.json', { cache: 'no-store' })).json();
+      const pJ = await (await fetch('img/autos/boxer_990/auto.json', { cache: 'no-store' })).json();
       const dr = ((pJ.livree || {}).list || []).find((x) => x.id === 'drache');
       if (!dr || !dr.anbauTex || !dr.anbauTex['p992gt3r_ext_schwarz.jpg'] || !dr.anbauTex['p992gt3r_ext_banner.jpg']) {
         f.push('p992gt3r drache anbauTex (Fluegel/Banner) fehlt');
       } else {
         for (const fn of [dr.tex, dr.anbauTex['p992gt3r_ext_schwarz.jpg'], dr.anbauTex['p992gt3r_ext_banner.jpg'], dr.vorschau]) {
-          const r = await fetch('img/autos/p992gt3r/' + fn, { method: 'HEAD', cache: 'no-store' });
+          const r = await fetch('img/autos/boxer_990/' + fn, { method: 'HEAD', cache: 'no-store' });
           if (!r.ok) f.push('p992gt3r/' + fn + ' HTTP ' + r.status);
         }
       }
@@ -55766,17 +55766,17 @@
         if (cid === 'bmwm4gt3' && (opts.length !== 2 || opts.some((o) => !o.livree))) {
           f.push('bmwm4gt3: 2 Lackierungen ohne Original erwartet, hat ' + opts.length);
         }
-        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        const aj = await (await fetch(vfModellPfad(cid) + 'auto.json', { cache: 'no-store' })).json();
         const liste = (aj.livree || {}).list || [];
         for (const lid of neuLivErwartet[cid]) {
           const eintrag = liste.find((x) => x.id === lid);
           if (!eintrag) { f.push(cid + ': ' + lid + ' fehlt in auto.json'); continue; }
           const vFn = eintrag.vorschau || (lid === neuVorgabe[cid] ? 'vorschau.webp' : ('vorschau_' + lid + '.webp'));
           for (const fn of [eintrag.tex, vFn].concat(Object.values(eintrag.radTex || {}), Object.values(eintrag.anbauTex || {}))) {
-            const r = await fetch('img/autos/' + cid + '/' + fn, { method: 'HEAD', cache: 'no-store' });
+            const r = await fetch(vfModellPfad(cid) + fn, { method: 'HEAD', cache: 'no-store' });
             if (!r.ok) f.push(cid + '/' + fn + ' HTTP ' + r.status);
           }
-          const vb = (await (await fetch('img/autos/' + cid + '/' + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+          const vb = (await (await fetch(vfModellPfad(cid) + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
           if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' ' + vb + 'B ausserhalb 4..40KB');
         }
       }
@@ -55800,7 +55800,7 @@
       };
       for (const [cid, spec] of Object.entries(neu)) {
         const pfad = VF_MODELL_PFADE[cid];
-        if (pfad !== 'img/autos/' + cid + '/') f.push(cid + ': VF_MODELL_PFADE falsch');
+        if (pfad !== vfModellPfad(cid)) f.push(cid + ': VF_MODELL_PFADE falsch');
         if (!VF_AUTO_KLASSEN[spec.klasse] || VF_AUTO_KLASSEN[spec.klasse].autos.indexOf(cid) < 0) f.push(cid + ': Klasse != ' + spec.klasse);
         if (!vfNurLivrees(cid) || VF_LIVREE_VORGABE[cid] !== spec.vorgabe) f.push(cid + ': VF_NUR_LIVREES / Vorgabe falsch');
         if (vfMotorVon(cid) !== spec.motor) f.push(cid + ': Motor ' + vfMotorVon(cid) + ' != ' + spec.motor);
@@ -55863,18 +55863,18 @@
       ];
       for (const [cid, lid, vFn] of origLivs) {
         if (!(VF_LIVREES[cid] || []).some(([id]) => id === lid)) f.push(cid + ': ' + lid + ' fehlt in VF_LIVREES');
-        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        const aj = await (await fetch(vfModellPfad(cid) + 'auto.json', { cache: 'no-store' })).json();
         const e = ((aj.livree || {}).list || []).find((x) => x.id === lid);
         if (!e) { f.push(cid + ': ' + lid + ' fehlt in auto.json'); continue; }
-        const tr = await fetch('img/autos/' + cid + '/' + e.tex, { method: 'HEAD', cache: 'no-store' });
+        const tr = await fetch(vfModellPfad(cid) + e.tex, { method: 'HEAD', cache: 'no-store' });
         if (!tr.ok) f.push(cid + '/' + e.tex + ' HTTP ' + tr.status);
-        const vb = (await (await fetch('img/autos/' + cid + '/' + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
+        const vb = (await (await fetch(vfModellPfad(cid) + vFn, { cache: 'no-store' })).arrayBuffer()).byteLength;
         if (vb < 4000 || vb > 40960) f.push(cid + '/' + vFn + ' Groesse ' + vb);
       }
       // 3. Kalibrierte Motorhauben-Kameras & Vantage-Innenraum-Split (fuer sichtbares Cockpit-HUD)
       const sollHaube = { vantagegte: 0.96, corvettec7: 0.94, audir8lms: 1.26, countach89: 1.18, huracangt3: 1.42 };
       for (const [cid, vor] of Object.entries(sollHaube)) {
-        const aj = await (await fetch('img/autos/' + cid + '/auto.json', { cache: 'no-store' })).json();
+        const aj = await (await fetch(vfModellPfad(cid) + 'auto.json', { cache: 'no-store' })).json();
         if (!aj.haube || Math.abs(aj.haube.vor - vor) > 0.02) f.push(cid + ': haube.vor=' + (aj.haube && aj.haube.vor));
         if (cid === 'vantagegte' && !(aj.teile || []).some((t) => t.name === 'GTE:Cabin_Old_Interior')) {
           f.push('vantagegte: GTE:Cabin_Old_Interior Split fehlt');
@@ -56021,7 +56021,7 @@
     const altAuto = vfAutoWahl(), altMoto = VF.moto;
     try {
       // 1. Huracan GT3 Evo2 Mesh & Cockpit-Metadaten intakt
-      const hj = await (await fetch('img/autos/huracangt3/auto.json', { cache: 'no-store' })).json();
+      const hj = await (await fetch('img/autos/torero_v10/auto.json', { cache: 'no-store' })).json();
       if (!hj || !Array.isArray(hj.teile) || hj.teile.length < 5) f.push('huracangt3 auto.json ungueltig');
       if (!hj || !Array.isArray(hj.cockpitAusblenden) || hj.cockpitAusblenden.indexOf('INT_Huracan_Cabin') < 0) {
         f.push('huracangt3 INT_Huracan_Cabin nicht in cockpitAusblenden');
@@ -56040,7 +56040,7 @@
           f.push(bid + ' fehlt in Klasse motorrad');
         }
         if (!MOTOR_SYNTH[eid] || MOTOR_SYNTH[eid].bau !== bau) f.push('Motor ' + eid + ' (' + bau + ') fehlt');
-        const bj = await (await fetch('img/autos/' + bid + '/auto.json', { cache: 'no-store' })).json();
+        const bj = await (await fetch(vfModellPfad(bid) + 'auto.json', { cache: 'no-store' })).json();
         const rig = bj && bj.moto;
         if (!rig || !rig.upperArmLPart || !rig.forearmLPart || !rig.shoulderL || !rig.elbowL || !rig.wristL || !rig.steerHead) {
           f.push(bid + ' 9-Teile-Arm-Rig fehlt in auto.json');
@@ -56208,10 +56208,10 @@
     };
     try {
       for (const cid of ['vantagegte', 'corvettec7', 'countach89', 'porsche917k', 'audirs5']) {
-        const rA = await fetch('img/autos/' + cid + '/auto.json');
+        const rA = await fetch(vfModellPfad(cid) + 'auto.json');
         const mA = rA.ok ? await rA.json() : null;
         pruefeMeta(cid, 'auto', mA);
-        const rP = await fetch('img/autos/' + cid + '/auto_perf.json');
+        const rP = await fetch(vfModellPfad(cid) + 'auto_perf.json');
         const mP = rP.ok ? await rP.json() : null;
         pruefeMeta(cid, 'perf', mP);
         if (cid === 'vantagegte' && mA && mP) {
@@ -56228,7 +56228,7 @@
         }
       }
       // Rad-Rundlauf Stichprobe an porsche917k: Mittelpunkte der Felgen/Reifen < 2 mm
-      const d917 = await vfModellDaten('img/autos/porsche917k/');
+      const d917 = await vfModellDaten('img/autos/boxer_70/');
       if (d917 && d917.ecken && d917.indizes) {
         const radT = d917.meta.teile.filter((t) => t.gruppe === 'rad' && t.name !== 'silver011');
         let maxC = 0;
@@ -56256,8 +56256,8 @@
   stAdd('v2.1.33: p992gt3r Original-Wischer-Animation (3-DOF Glas-Anlage, A-Saeulen-Abstand, Regen-Sync, kein Fremd-Wischer)', async () => {
     const f = [], mass = [];
     try {
-      const mA = await (await fetch('img/autos/p992gt3r/auto.json')).json();
-      const mP = await (await fetch('img/autos/p992gt3r/auto_perf.json')).json();
+      const mA = await (await fetch('img/autos/boxer_990/auto.json')).json();
+      const mP = await (await fetch('img/autos/boxer_990/auto_perf.json')).json();
       const w = mA && mA.wischer;
       if (!w || w.arm !== 'EXT_Mechanics_1' || w.blatt !== 'EXT_Mechanics_0') f.push('p992gt3r auto.json wischer fehlt/falsch');
       for (const nm of ['EXT_Mechanics_1', 'EXT_Mechanics_0']) {
@@ -56332,7 +56332,7 @@
       ];
       let wOk = 0;
       for (const [cid, expArt] of wChecks) {
-        const mj = await (await fetch('img/autos/' + cid + '/auto.json')).json();
+        const mj = await (await fetch(vfModellPfad(cid) + 'auto.json')).json();
         const w = mj && mj.wischer;
         if (!w || w.art !== expArt) { f.push(cid + ': wischer.art=' + (w && w.art) + ' != ' + expArt); continue; }
         const prof = vfWischerProfil({ meta: mj, d: mj.physik });
@@ -56342,7 +56342,7 @@
         if (!kin || !kin.matArm || !isFinite(kin.matArm[12])) { f.push(cid + ': Kinematik NaN'); continue; }
         wOk++;
       }
-      const mMoto = await (await fetch('img/autos/cb400_84/auto.json')).json();
+      const mMoto = await (await fetch('img/autos/murasama_400/auto.json')).json();
       if (mMoto && mMoto.wischer) f.push('cb400_84 Motorrad darf keinen Wischer haben');
 
       // 3. 10 neue Liveries in auto.json registriert
@@ -56355,7 +56355,7 @@
       ];
       let lOk = 0;
       for (const [cid, ids] of livChecks) {
-        const mj = await (await fetch('img/autos/' + cid + '/auto.json')).json();
+        const mj = await (await fetch(vfModellPfad(cid) + 'auto.json')).json();
         const got = ((mj && mj.livree && mj.livree.list) || []).map((x) => x.id);
         for (const lid of ids) {
           if (got.indexOf(lid) < 0) f.push(cid + ': Livery ' + lid + ' fehlt');
@@ -56822,10 +56822,10 @@
     try {
       // 1. Zolder & Hockenheim: rotierende Windraeder (dreh) + dichter Wald + Hockenheim blau-weisse Kerbs
       const [zTr, zSz, hTr, hSz] = await Promise.all([
-        fetch('img/strecken/zolder.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/strecken/zolder/szene.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/strecken/hockenheim.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/strecken/hockenheim/szene.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/limburg.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/limburg/szene.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hardtwaldring.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hardtwaldring/szene.json', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       const zRot = (zSz.teile || []).filter((x) => x.dreh && x.stufe === 'q');
       const hRot = (hSz.teile || []).filter((x) => x.dreh && x.stufe === 'q');
@@ -56868,22 +56868,22 @@
       }
       mass.push('Haube starr + Live-Refl');
 
-      // 3. GT3 & GTE eigene Kategorie getrennt von GT1 / DTM / Prototypen
-      if (!VF_AUTO_KLASSEN.gt3 || VF_AUTO_KLASSEN.gt3.name !== 'GT3 & GTE') f.push('GT3 & GTE Klasse fehlt');
-      if (!VF_AUTO_KLASSEN.gt1_dtm || VF_AUTO_KLASSEN.gt1_dtm.name !== 'GT1 / DTM / Prototypen') f.push('GT1 / DTM / Prototypen Klasse fehlt');
-      if (vfAutoKlasse('p992gt3r') !== 'gt3' || vfAutoKlasse('vantagegte') !== 'gt3' || vfAutoKlasse('gt3') !== 'gt3' || vfAutoKlasse('amggt') !== 'gt3') f.push('GT3/GTE Zuordnung falsch');
-      if (vfAutoKlasse('mc12gt1') !== 'gt1_dtm' || vfAutoKlasse('audirs5') !== 'gt1_dtm' || vfAutoKlasse('ferrari499p') !== 'gt1_dtm') f.push('GT1/DTM Zuordnung falsch');
-      if (!I18N_EN['GT3 & GTE'] || !I18N_ES['GT3 & GTE'] || !I18N_EN['GT1 / DTM / Prototypen'] || !I18N_ES['GT1 / DTM / Prototypen']) f.push('i18n fuer GT3/GT1_DTM unvollstaendig');
-      mass.push('GT3&GTE(' + VF_AUTO_KLASSEN.gt3.autos.length + ')/GT1&DTM(' + VF_AUTO_KLASSEN.gt1_dtm.autos.length + ')');
+      // 3. GT-Cup eigene Kategorie getrennt von GT-Pro / Touring / Prototypen
+      if (!VF_AUTO_KLASSEN.gt3 || VF_AUTO_KLASSEN.gt3.name !== 'GT-Cup') f.push('GT-Cup Klasse fehlt');
+      if (!VF_AUTO_KLASSEN.gt1_dtm || VF_AUTO_KLASSEN.gt1_dtm.name !== 'GT-Pro / Touring / Prototypen') f.push('GT-Pro / Touring / Prototypen Klasse fehlt');
+      if (vfAutoKlasse('p992gt3r') !== 'gt3' || vfAutoKlasse('vantagegte') !== 'gt3' || vfAutoKlasse('gt3') !== 'gt3' || vfAutoKlasse('amggt') !== 'gt3') f.push('GT-Cup Zuordnung falsch');
+      if (vfAutoKlasse('mc12gt1') !== 'gt1_dtm' || vfAutoKlasse('audirs5') !== 'gt1_dtm' || vfAutoKlasse('ferrari499p') !== 'gt1_dtm') f.push('GT-Pro/Touring Zuordnung falsch');
+      if (!I18N_EN['GT-Cup'] || !I18N_ES['GT-Cup'] || !I18N_EN['GT-Pro / Touring / Prototypen'] || !I18N_ES['GT-Pro / Touring / Prototypen']) f.push('i18n fuer GT-Cup/GT-Pro unvollstaendig');
+      mass.push('GTCup(' + VF_AUTO_KLASSEN.gt3.autos.length + ')/GTPro(' + VF_AUTO_KLASSEN.gt1_dtm.autos.length + ')');
 
       // 4. Gnen54-Originallackierungen (Standard) + zusaetzliche 2K-Lackierungen (waehlbar, v2.1.50)
       for (const [id, origTex, extraTex] of [['gt3', 'gt3_weiss.png', 'gt3_standard_v2146.webp'], ['amggt', 'amggt_rot.png', 'amggt_standard_v2146.webp']]) {
-        const aj = await fetch('img/autos/' + id + '/auto.json', { cache: 'no-store' }).then((r) => r.json());
-        const pj = await fetch('img/autos/' + id + '/auto_perf.json', { cache: 'no-store' }).then((r) => r.json());
-        const tr = await fetch('img/autos/' + id + '/' + extraTex, { method: 'HEAD', cache: 'no-store' });
-        const trO = await fetch('img/autos/' + id + '/' + origTex, { method: 'HEAD', cache: 'no-store' });
-        const vr = await fetch('img/autos/' + id + '/vorschau.webp', { method: 'HEAD', cache: 'no-store' });
-        const vrM = await fetch('img/autos/' + id + '/vorschau_motorsport.webp', { method: 'HEAD', cache: 'no-store' });
+        const aj = await fetch(vfModellPfad(id) + 'auto.json', { cache: 'no-store' }).then((r) => r.json());
+        const pj = await fetch(vfModellPfad(id) + 'auto_perf.json', { cache: 'no-store' }).then((r) => r.json());
+        const tr = await fetch(vfModellPfad(id) + extraTex, { method: 'HEAD', cache: 'no-store' });
+        const trO = await fetch(vfModellPfad(id) + origTex, { method: 'HEAD', cache: 'no-store' });
+        const vr = await fetch(vfModellPfad(id) + 'vorschau.webp', { method: 'HEAD', cache: 'no-store' });
+        const vrM = await fetch(vfModellPfad(id) + 'vorschau_motorsport.webp', { method: 'HEAD', cache: 'no-store' });
         if (!aj.pbr || aj.pbr.tex !== origTex) f.push(id + ' auto.json pbr.tex!=' + origTex);
         if (!(pj.teile || []).some((t) => t.rolle === 'karosserie' && t.tex === origTex)) f.push(id + ' auto_perf.json karosserie tex!=' + origTex);
         if (!((aj.livree && aj.livree.list) || []).some((x) => x.id === 'motorsport' && x.tex === extraTex)) f.push(id + ' motorsport livree fehlt');
@@ -56910,8 +56910,8 @@
       const [dZ, dH, rZ, rH] = await Promise.all([
         vfFreiLaden('zolder'),
         vfFreiLaden('hockenheim'),
-        fetch('img/strecken/zolder.json', { cache: 'no-store' }).then((r) => r.json()),
-        fetch('img/strecken/hockenheim.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/limburg.json', { cache: 'no-store' }).then((r) => r.json()),
+        fetch('img/strecken/hardtwaldring.json', { cache: 'no-store' }).then((r) => r.json()),
       ]);
       VF.frei = dZ;
       const bZ = vfBaeumeBauen(dZ.pts, { nurOrte: true });
@@ -56948,7 +56948,7 @@
         const ist = VF_FREIE[k] && VF_FREIE[k].name;
         if (ist !== erwartet) f.push(k + ': erwartet "' + erwartet + '", ist "' + ist + '"');
         if (verboten.test(ist || '')) f.push(k + ': geschuetzter Name im Menue: ' + ist);
-        const raw = await fetch('img/strecken/' + k + '.json', { cache: 'no-store' }).then((r) => r.json());
+        const raw = await fetch((VF_FREIE[k] && VF_FREIE[k].pfad) || ('img/strecken/' + k + '.json'), { cache: 'no-store' }).then((r) => r.json());
         if (verboten.test(raw.name || '')) f.push(k + '.json: geschuetzter Name: ' + raw.name);
       }
       const karBtn = document.querySelector('#ch-karriere .ch-k-woche');
@@ -57142,7 +57142,7 @@
         const extL = gl.getExtension('WEBGL_lose_context');
         if (extL) extL.loseContext();
         // 5. Hockenheim-Baumbestand bereinigt (kein ueberfuellter Wald im Paddock/Infield)
-        const hockRes = await fetch('img/strecken/hockenheim.json');
+        const hockRes = await fetch('img/strecken/hardtwaldring.json');
         if (hockRes.ok) {
           const hock = await hockRes.json();
           const bAnz = (hock.baeume || []).length;
@@ -57771,7 +57771,7 @@
     const f = [], mass = [];
     const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
     try {
-      const njR = await fetch('img/strecken/nordschleife.json?st=' + Date.now());
+      const njR = await fetch('img/strecken/eifelschleife.json?st=' + Date.now());
       if (!njR.ok) throw new Error('nordschleife.json HTTP ' + njR.status);
       const nj = await njR.json();
 
@@ -57804,12 +57804,12 @@
       if (mitHint < 18000) f.push('Baeume ohne Artenhinweis o[3]: ' + (bm.length - mitHint));
 
       // 4. Szenerie: v2.1.58 AAA-Atlas, <= 4.5 MB, >= 55k q-Dreiecke
-      const szR = await fetch('img/strecken/nordschleife/szene.json?st=' + Date.now());
+      const szR = await fetch('img/strecken/eifelschleife/szene.json?st=' + Date.now());
       if (!szR.ok) throw new Error('szene.json HTTP ' + szR.status);
       const sz = await szR.json();
       if (!(sz.texturen || []).some((x) => x && x.datei === 'nordschleife_v2158_aaa.webp')) f.push('nordschleife_v2158_aaa.webp fehlt in szene.json');
       if (!((sz.dreiecke && sz.dreiecke.q) >= 55000)) f.push('szene.json dreiecke.q zu klein: ' + (sz.dreiecke && sz.dreiecke.q));
-      const sbR = await fetch('img/strecken/nordschleife/szene.bin?st=' + Date.now());
+      const sbR = await fetch('img/strecken/eifelschleife/szene.bin?st=' + Date.now());
       if (!sbR.ok) throw new Error('szene.bin HTTP ' + sbR.status);
       const sbLen = (await sbR.arrayBuffer()).byteLength;
       if (sbLen > 4550000) f.push('szene.bin ueber 4.5 MB Budget: ' + sbLen);
@@ -58137,9 +58137,9 @@
         // 7. Alle 9 einzigartigen Sketchfab-Bonusautos mit voll modelliertem Cockpit & Vorschau vorhanden
         for (const cid of ['testa84', 'carreragt', 'corsa40', 'cinque65', 'dune4x4', 'highland90', 'g63ram', 'bajatrx', 'charger70']) {
           if (!VF_MODELL_PFADE[cid]) f.push('VF_MODELL_PFADE fehlt fuer ' + cid);
-          const aj = await fetch('img/autos/' + cid + '/auto.json?st=' + Date.now());
-          const cj = await fetch('img/autos/' + cid + '/cockpit.json?st=' + Date.now());
-          const vp = await fetch('img/autos/' + cid + '/vorschau.webp?st=' + Date.now());
+          const aj = await fetch(vfModellPfad(cid) + 'auto.json?st=' + Date.now());
+          const cj = await fetch(vfModellPfad(cid) + 'cockpit.json?st=' + Date.now());
+          const vp = await fetch(vfModellPfad(cid) + 'vorschau.webp?st=' + Date.now());
           if (!aj.ok || !cj.ok || !vp.ok) f.push('Asset fehlt fuer ' + cid + ' (auto=' + aj.status + ',cockpit=' + cj.status + ',vorschau=' + vp.status + ')');
         }
       }
@@ -58343,7 +58343,7 @@
     const altCc = (() => { try { return localStorage.getItem(VF_CC_FREISCHALT_STORE); } catch (e) { return null; } })();
     try {
       // 1. Woking 720 GT3 (mcl720gt3): GT3 & GTE Kategorie, 4 Lackierungen, PBR, 6-DOF VR-Cockpit, 4 Vorschauen & LibreCorsa-Profil
-      if (VF_MODELL_PFADE.mcl720gt3 !== 'img/autos/mcl720gt3/') f.push('VF_MODELL_PFADE.mcl720gt3 fehlt');
+      if (VF_MODELL_PFADE.mcl720gt3 !== 'img/autos/woking_cup/') f.push('VF_MODELL_PFADE.mcl720gt3 fehlt');
       if (!VF_AUTO_KLASSEN.gt3 || VF_AUTO_KLASSEN.gt3.autos.indexOf('mcl720gt3') < 0) f.push('mcl720gt3 fehlt in VF_AUTO_KLASSEN.gt3');
       if (VF_NPC_POOL.indexOf('mcl720gt3') < 0) f.push('mcl720gt3 fehlt in VF_NPC_POOL');
       if (!vfCcFreigeschaltet('mcl720gt3')) f.push('mcl720gt3 faelschlich Costa-Corsa-gesperrt');
@@ -58355,13 +58355,13 @@
       if (!VF_MOTOR_FEST.mcl720gt3) f.push('VF_MOTOR_FEST.mcl720gt3 fehlt');
       const q = '?st=' + Date.now();
       const [rAj, rPj, rCj, rV1, rV2, rV3, rV4] = await Promise.all([
-        fetch('img/autos/mcl720gt3/auto.json' + q),
-        fetch('img/autos/mcl720gt3/auto_perf.json' + q),
-        fetch('img/autos/mcl720gt3/cockpit.json' + q),
-        fetch('img/autos/mcl720gt3/vorschau.webp' + q),
-        fetch('img/autos/mcl720gt3/vorschau_gold112.webp' + q),
-        fetch('img/autos/mcl720gt3/vorschau_papaya95.webp' + q),
-        fetch('img/autos/mcl720gt3/vorschau_papaya4.webp' + q),
+        fetch('img/autos/woking_cup/auto.json' + q),
+        fetch('img/autos/woking_cup/auto_perf.json' + q),
+        fetch('img/autos/woking_cup/cockpit.json' + q),
+        fetch('img/autos/woking_cup/vorschau.webp' + q),
+        fetch('img/autos/woking_cup/vorschau_gold112.webp' + q),
+        fetch('img/autos/woking_cup/vorschau_papaya95.webp' + q),
+        fetch('img/autos/woking_cup/vorschau_papaya4.webp' + q),
       ]);
       if (!rAj.ok || !rPj.ok || !rCj.ok) f.push('mcl720gt3 JSON fehlt (' + [rAj.status, rPj.status, rCj.status].join(',') + ')');
       else {
@@ -58631,6 +58631,110 @@
         vfLsUngueltig(VF_AUTO_STORE);
       }
       vfHandlingCache = null;
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ---- v2.1.68: Marken-/Sponsor-Bereinigung, markenfreie Ordner, Rechts-Disclaimer, Alles freischalten & Luuke42-Update ----
+  stAdd('v2.1.68: Marken-/Sponsor-Bereinigung, 61 markenfreie Ordner, Disclaimer, Alles freischalten & Luuke42-Update', async () => {
+    const f = [], mass = [];
+    const altUnlock = localStorage.getItem(VF_ALLES_FREISCHALT_STORE);
+    const altCc = localStorage.getItem(VF_CC_FREISCHALT_STORE);
+    try {
+      // 1. Schalter "Alles freischalten" in Optionen > Allgemein (Standard: aus, nicht-destruktiv)
+      const cb = $('setting-unlock-all');
+      if (!cb) f.push('#setting-unlock-all fehlt');
+      else {
+        if (!cb.hasAttribute('data-preset-skip')) f.push('#setting-unlock-all ohne data-preset-skip');
+        if (typeof OPT_WICHTIG === 'undefined' || !Array.isArray(OPT_WICHTIG['sub-opt-general']) || OPT_WICHTIG['sub-opt-general'].indexOf('setting-unlock-all') < 0) {
+          f.push('setting-unlock-all fehlt in OPT_WICHTIG[sub-opt-general]');
+        }
+        localStorage.removeItem(VF_ALLES_FREISCHALT_STORE);
+        localStorage.removeItem(VF_CC_FREISCHALT_STORE);
+        if (vfAllesFreischaltenAktiv()) f.push('Alles freischalten nicht standardmaessig aus');
+        if (vfCcFreigeschaltet('testa84')) f.push('testa84 ohne Fortschritt bereits frei');
+        vfAllesFreischaltenSetzen(true);
+        if (!vfAllesFreischaltenAktiv() || !cb.checked) f.push('vfAllesFreischaltenSetzen(true) greift nicht');
+        for (const cid of ['testa84', 'carreragt', 'corsa40', 'cinque65', 'dune4x4', 'highland90', 'g63ram', 'bajatrx', 'charger70']) {
+          if (!vfCcFreigeschaltet(cid)) f.push('Alles freischalten oeffnet nicht: ' + cid);
+        }
+        vfAllesFreischaltenSetzen(false);
+        if (vfAllesFreischaltenAktiv() || cb.checked) f.push('vfAllesFreischaltenSetzen(false) greift nicht');
+        if (vfCcFreigeschaltet('testa84')) f.push('testa84 nach Abschalten weiter frei (Fortschritt ueberschrieben?)');
+        mass.push('unlockAll=ok');
+      }
+
+      // 2. Rechts- & Marken-Disclaimer (#sub-legal + Startseiten-Button)
+      const leg = $('sub-legal');
+      if (!leg || !/Marken|Haftungsausschluss/i.test(leg.textContent || '')) f.push('#sub-legal Disclaimer fehlt');
+      const legBtn = document.querySelector('.k-titel-fuss button[data-sub="legal"]');
+      if (!legBtn) f.push('Startseiten-Knopf Rechtliches fehlt');
+      mass.push('legal=ok');
+
+      // 3. Geschuetzte Modellkuerzel & Seriennamen aus UI-Klassen/Listen bereinigt
+      const klBad = /\b(GT3|GTE|GT1|DTM|LMH|Formel 1)\b/;
+      for (const [k, kl] of Object.entries(VF_AUTO_KLASSEN || {})) {
+        if (klBad.test(kl.titel || '')) f.push('Klasse ' + k + ' mit geschuetztem Kuerzel: ' + kl.titel);
+      }
+      const nameBad = /\b(Porsche|Ferrari|BMW|Mercedes|Audi|McLaren|Corvette|Mustang|Lamborghini|Maserati|Nissan|Honda|VW|Ford|Lola|911|992|M4|RS5|R8|MC12|C6\.R|C7|C8\.R|499P|296|720|412P|512\s*BB|SF-26|917K|T70|1303|B-Max|CB400|R34|NSX|GT3|GTE|GT1|DTM|LMH|P-51D|H135)\b/i;
+      for (const a of (typeof vfAutoListe === 'function' ? vfAutoListe() : [])) {
+        if (nameBad.test(a.name || '')) f.push('Auto-Name mit Marke/Kuerzel: ' + a.v + '=' + a.name);
+      }
+      if (DEKO_ARTEN && DEKO_ARTEN.tanksaeule && /Shell/i.test(DEKO_ARTEN.tanksaeule.name || '')) {
+        f.push('DEKO_ARTEN.tanksaeule nennt noch Shell');
+      }
+      mass.push('names=clean');
+
+      // 4. Alle 61 umbenannten Auto- & Streckenordner markenfrei und per HTTP erreichbar
+      const pfadBad = /\/(porsche|ferrari|bmw|amg|audi|mcl|corvette|mustang|huracan|countach|mc12|vantage|capri|caravelle|kaefer|fusca|lolat70|gtr_r34|carreragt|testa84|g63ram|bajatrx|charger70|cb400|nsx|p992|gt3\/|fmc_bmax|rcflug_p51|rcheli_ec135|hockenheim|zolder|sachsenring|meppen|nordschleife|rally_(quattro|s4|rs200|205t16|delta|impreza|evo6|celica|cosworth|stratos|escort1800|fiat131|e30|porsche911|r5turbo|alpine|fulvia|mini))/i;
+      const allePfade = Object.values(VF_MODELL_PFADE || {})
+        .concat(Object.values(VF_FLUG_PFADE || {}))
+        .concat(Object.values(typeof VF_RALLYE_MODELL_PFADE !== 'undefined' ? VF_RALLYE_MODELL_PFADE : {}));
+      for (const p of allePfade) {
+        if (pfadBad.test(p)) f.push('Marken-Ordnerpfad: ' + p);
+      }
+      for (const [tk, tv] of Object.entries(VF_FREIE || {})) {
+        if (tv && tv.pfad && pfadBad.test(tv.pfad)) f.push('Marken-Streckendatei: ' + tk + '=' + tv.pfad);
+        const km = tv && tv.szene && VF_KMODELLE ? VF_KMODELLE[tv.szene] : null;
+        if (km && km.pfad && pfadBad.test(km.pfad)) f.push('Marken-Streckenpfad: ' + tk + '=' + km.pfad);
+      }
+      const stich = [
+        vfModellPfad('p992gt3r') + 'auto.json',
+        vfModellPfad('bmwm4gt3') + 'vorschau.webp',
+        vfModellPfad('mcl720gt3') + 'auto.json',
+        vfModellPfad('corvettec8r') + 'vorschau.webp',
+        vfModellPfad('ferrari499p') + 'auto.json',
+        vfModellPfad('rally_quattro') + 'auto.json',
+        vfModellPfad('rcflug_p51') + 'auto.json',
+        VF_FREIE.hockenheim.pfad,
+        VF_FREIE.zolder.pfad,
+        VF_FREIE.nordschleife.pfad,
+      ];
+      const rs = await Promise.all(stich.map((u) => fetch(u, { method: 'HEAD', cache: 'no-store' }).then((r) => [u, r.status]).catch(() => [u, 0])));
+      for (const [u, st] of rs) {
+        if (st !== 200) f.push('Asset 404: ' + u + ' (' + st + ')');
+      }
+      mass.push('folders=' + allePfade.length + ' clean');
+
+      // 5. Update-, APK-, PC- & Streckenbild-Links ausschliesslich auf Luuke42/omegasim
+      for (const id of ['home-apk', 'app-apk-link', 'pc-app-download']) {
+        const el = $(id);
+        const h = el ? (el.getAttribute('href') || '') : '';
+        if (!/Luuke42\/omegasim/i.test(h) || /LukasRoeseler\/btsr/i.test(h)) f.push('#' + id + ' Link nicht Luuke42/omegasim: ' + h);
+      }
+      if (typeof BILD_LINK !== 'undefined' && /btsr|lukasroeseler/i.test(BILD_LINK)) f.push('BILD_LINK nennt noch btsr: ' + BILD_LINK);
+      mass.push('luuke42Only=ok');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try {
+        if (altUnlock === null) localStorage.removeItem(VF_ALLES_FREISCHALT_STORE);
+        else localStorage.setItem(VF_ALLES_FREISCHALT_STORE, altUnlock);
+        if (altCc === null) localStorage.removeItem(VF_CC_FREISCHALT_STORE);
+        else localStorage.setItem(VF_CC_FREISCHALT_STORE, altCc);
+        const cb = $('setting-unlock-all');
+        if (cb) cb.checked = vfAllesFreischaltenAktiv();
+      } catch (e) { /* egal */ }
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

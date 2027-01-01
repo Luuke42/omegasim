@@ -914,7 +914,7 @@ def generate_hockenheim_sign_atlas(out_path):
     dr.rectangle([8, 648, 376, 1016], outline=(46, 84, 152), width=4)
     dr.rectangle([12, 652, 372, 696], fill=(18, 48, 108))
     dr.text((28, 660), 'POS   HARDTWALD    LAP 18', font=_font(22), fill=(242, 246, 252))
-    codes = ['OMG', 'OMD', 'SIM', 'GTR', 'APX', 'VEC', 'PRO', 'REV', 'KRT', 'RCR', 'LMB', 'HTW']
+    codes = ['OMG', 'OMD', 'SIM', 'VLT', 'APX', 'VEC', 'PRO', 'REV', 'KRT', 'RCR', 'LMB', 'HTW']
     cols_team = [(28, 86, 196), (236, 118, 24), (206, 26, 28), (236, 118, 24), (30, 178, 162), (206, 26, 28),
                  (38, 116, 212), (24, 122, 86), (222, 84, 156), (48, 92, 180), (38, 116, 212), (38, 182, 72)]
     gaps = ['1:13.84', '+0.42', '+1.18', '+2.05', '+3.41', '+4.12', '+5.89', '+6.34', '+7.90', '+8.45', '+9.12', '+10.6']
@@ -965,7 +965,7 @@ def generate_hockenheim_sign_atlas(out_path):
             dr.rectangle([xA, yA, xB, yB], fill=col_sq, outline=(62, 66, 74), width=1)
     dr.rectangle([cx0 + 2, cy0 + 2, cx1 - 2, cy1 - 2], outline=(195, 202, 212), width=4)
 
-    # --- 9. PARABOLIKA OVERHEAD TRUSS BRIDGE SIGN PLATE (704..1024, 880..1024) ---
+    # --- 9. WESTBOGEN OVERHEAD TRUSS BRIDGE SIGN PLATE (704..1024, 880..1024) ---
     bx0, by0, bx1, by1 = 704, 880, 1024, 1024
     dr.rectangle([bx0, by0, bx1, by1], fill=(16, 34, 72))
     dr.rectangle([bx0, by0, bx1, by0 + 14], fill=(236, 240, 246))
@@ -973,7 +973,7 @@ def generate_hockenheim_sign_atlas(out_path):
     dr.rectangle([bx0, by1 - 24, bx1, by1 - 14], fill=(192, 24, 28))
     dr.rectangle([bx0, by1 - 14, bx1, by1], fill=(236, 240, 246))
     f_br1 = _font(34)
-    t1 = 'PARABOLIKA'
+    t1 = 'WESTBOGEN'
     b1 = dr.textbbox((0, 0), t1, font=f_br1)
     dr.text((bx0 + (bx1 - bx0 - (b1[2] - b1[0])) / 2 - b1[0], by0 + 34), t1, font=f_br1, fill=(248, 250, 254))
     f_br2 = _font(21)
@@ -1007,7 +1007,7 @@ def generate_hockenheim_sign_atlas(out_path):
 
     draw_wall_board(0,   204, (14, 32, 74),  (242, 244, 248), (192, 24, 28),  (246, 248, 252), 'HARDTWALDRING', (24, 82, 168), chk=True)
     draw_wall_board(204, 408, (168, 22, 26), (242, 244, 248), (242, 244, 248),(248, 250, 252), 'OMEGADROM',     (220, 52, 54), chk=False)
-    draw_wall_board(408, 612, (242, 244, 248),(20, 88, 182),  (192, 24, 28),  (16, 32, 68),    'GT SERIES',     (20, 88, 182), chk=False)
+    draw_wall_board(408, 612, (242, 244, 248),(20, 88, 182),  (192, 24, 28),  (16, 32, 68),    'GT-CUP',        (20, 88, 182), chk=False)
     draw_wall_board(612, 816, (22, 26, 34),  (24, 108, 206),  (24, 108, 206), (244, 248, 254), 'OMEGASIM',   (36, 134, 228), chk=True)
     draw_wall_board(816, 1024,(16, 36, 78),  (238, 242, 248), (192, 24, 28),  (246, 248, 252), 'GRAND PRIX', (28, 96, 190), chk=True)
 

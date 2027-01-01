@@ -18,7 +18,7 @@
   const OPT_STUFE_STORE = 'omegasim-opt-stufe';
   // Die wichtigen Zeilen je Seite (Id des Reglers in der Zeile). Seiten ohne Liste zeigen in Einfach alles ausser WIP.
   const OPT_WICHTIG = {
-    'sub-opt-general': ['setting-cockpit', 'setting-ampel', 'dash-head-toggle', 'setting-ontrack', 'setting-fuel-drain', 'pit-enable',
+    'sub-opt-general': ['setting-cockpit', 'setting-ampel', 'dash-head-toggle', 'setting-unlock-all', 'setting-ontrack', 'setting-fuel-drain', 'pit-enable',
       'setting-crash-schaden', 'setting-wx-radar'],
     'sub-opt-feel': ['driver-assist', 'setting-grip', 'setting-brakepower', 'setting-autoshift', 'setting-brake-reverse', 'setting-topspeed-kmh', 'setting-fuelweight',
       'setting-tyres', 'setting-steer-calib'],

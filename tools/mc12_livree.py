@@ -366,80 +366,36 @@ def _draw_poly_scaled(draw, pts, cx, cy, s, fill):
 
 
 def draw_maserati_trident(draw, cx, cy, size, color):
-    """Authentischer Maserati-Dreizack (gebogene Aeussenzinken mit Widerhaken,
-    hoehere Mittelspitze, geschwungener Querbalken, gestufter Sockel)."""
+    """Geometrisches Valenti-'V'-Fluegelwappen (markenfrei, kein Dreizack)."""
     s = float(size) / 200.0
-
-    # Mittelspitze (hoher Speer mit Rautenspitze & Widerhaken)
-    center_prong = [
-        (0.0, -104.0),
-        (11.0, -78.0),
-        (17.5, -62.0),
-        (8.0, -64.0),
-        (7.5, -48.0),
-        (6.8, 36.0),
-        (-6.8, 36.0),
-        (-7.5, -48.0),
-        (-8.0, -64.0),
-        (-17.5, -62.0),
-        (-11.0, -78.0),
+    # Markanter geschliffener Doppel-V-Bogen mit zentralem Diamant-Speer
+    v_outer = [
+        (-82.0, -76.0),
+        (-46.0, -76.0),
+        (0.0, 44.0),
+        (46.0, -76.0),
+        (82.0, -76.0),
+        (16.0, 88.0),
+        (-16.0, 88.0),
     ]
-    _draw_poly_scaled(draw, center_prong, cx, cy, s, color)
-
-    # Linker & rechter geschwungener Aussenzinken mit ausgepraegten Widerhaken
+    _draw_poly_scaled(draw, v_outer, cx, cy, s, color)
+    # Zentraler schlanker Diamant-Pfeil ueber dem V-Tal
+    spear = [
+        (0.0, -96.0),
+        (18.0, -44.0),
+        (0.0, -8.0),
+        (-18.0, -44.0),
+    ]
+    _draw_poly_scaled(draw, spear, cx, cy, s, color)
+    # Feine Querbalken-Akzente links & rechts
     for sign in (-1.0, 1.0):
-        outer_prong = [
-            (sign * 54.0, -86.0),
-            (sign * 66.0, -56.0),
-            (sign * 71.0, -40.0),
-            (sign * 61.0, -46.0),
-            (sign * 58.0, -24.0),
-            (sign * 52.0, 6.0),
-            (sign * 42.0, 26.0),
-            (sign * 27.0, 36.0),
-            (sign * 7.0, 38.0),
-            (sign * 7.0, 24.0),
-            (sign * 23.0, 22.0),
-            (sign * 34.0, 13.0),
-            (sign * 41.0, -4.0),
-            (sign * 45.0, -28.0),
-            (sign * 46.0, -47.0),
-            (sign * 36.0, -43.0),
-            (sign * 44.0, -62.0),
+        wing = [
+            (sign * 42.0, -88.0),
+            (sign * 88.0, -88.0),
+            (sign * 84.0, -78.0),
+            (sign * 45.0, -78.0),
         ]
-        _draw_poly_scaled(draw, outer_prong, cx, cy, s, color)
-
-    # Geschwungener Querbalken mit End-Verzierungen (unter den Zinken)
-    crossbar = [
-        (-48.0, 33.0),
-        (-44.0, 25.0),
-        (-36.0, 28.0),
-        (36.0, 28.0),
-        (44.0, 25.0),
-        (48.0, 33.0),
-        (44.0, 41.0),
-        (34.0, 39.0),
-        (-34.0, 39.0),
-        (-44.0, 41.0),
-    ]
-    _draw_poly_scaled(draw, crossbar, cx, cy, s, color)
-
-    # Verjuengter Doppel-Sockel & Fuss
-    pedestal = [
-        (-13.0, 38.0),
-        (13.0, 38.0),
-        (9.5, 58.0),
-        (16.0, 64.0),
-        (16.0, 72.0),
-        (24.0, 82.0),
-        (26.0, 92.0),
-        (-26.0, 92.0),
-        (-24.0, 82.0),
-        (-16.0, 72.0),
-        (-16.0, 64.0),
-        (-9.5, 58.0),
-    ]
-    _draw_poly_scaled(draw, pedestal, cx, cy, s, color)
+        _draw_poly_scaled(draw, wing, cx, cy, s, color)
 
 
 def draw_tracked_text(draw, cx, cy, text, font, fill, tracking=0.0, anchor='mm'):
@@ -473,44 +429,31 @@ def draw_tracked_text(draw, cx, cy, text, font, fill, tracking=0.0, anchor='mm')
 
 
 def make_pirelli_logo(fg=(255, 255, 255, 255), bg=None, pad=20):
-    """Authentischer PIRELLI-Schriftzug mit dem langgezogenen P-Balken ueber IRELLI."""
+    """Markenfreier FRANELLI-Schriftzug mit langgezogenem F-Balken ueber RANELLI."""
     W, H = 1200, 260
     im = Image.new('RGBA', (W, H), bg if bg is not None else (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
 
-    # P-Stamm links (kraeftig, sportlich leicht gestaucht)
     x0 = pad + 26
     y_top = pad + 18
     y_bot = H - pad - 18
-    stem_w = 62
-    bar_h = 46
+    stem_w = 58
+    bar_h = 44
 
-    # Linker vertikaler P-Stamm
+    # Linker vertikaler F-Stamm + mittlerer F-Arm
     d.rectangle([x0, y_top, x0 + stem_w, y_bot], fill=fg)
-    # Langer oberer P-Balken ueber das gesamte Wort (bis ganz rechts mit rundem Kopf)
+    d.rectangle([x0, y_top + 96, x0 + 148, y_top + 132], fill=fg)
+    # Langer oberer F-Balken ueber das gesamte Wort
     x_end = W - pad - 24
-    d.rounded_rectangle([x0, y_top, x_end, y_top + bar_h], radius=16, fill=fg)
-    # P-Schlaufe (Bogen rechts vom Stamm)
-    loop_x1 = x0 + 185
-    loop_y1 = y_top + 114
-    d.rounded_rectangle([x0, y_top, loop_x1, loop_y1], radius=32, fill=fg)
-    # Innerer Ausschnitt der P-Schlaufe (transparent oder bg)
-    cut = bg if bg is not None else (0, 0, 0, 0)
-    d.rounded_rectangle(
-        [x0 + stem_w, y_top + bar_h - 6, loop_x1 - 44, loop_y1 - 30],
-        radius=12,
-        fill=cut,
-    )
-    # Kleiner weisser Steg unter dem oberen Balken fuer echte PIRELLI-Optik
-    # IRELLI in fetter schwerer Blockschrift exakt unter dem langen P-Balken
+    d.rounded_rectangle([x0, y_top, x_end, y_top + bar_h], radius=14, fill=fg)
+
     f_ir = get_font('ariblk.ttf', 132)
-    letters = 'IRELLI'
-    x_start = loop_x1 + 14
+    letters = 'RANELLI'
+    x_start = x0 + 162
     x_span = (x_end - 8) - x_start
-    # Einzelne Buchstaben leicht breiter skalieren fuer satte PIRELLI-Proportionen
-    sub = Image.new('RGBA', (900, 170), (0, 0, 0, 0))
+    sub = Image.new('RGBA', (1050, 170), (0, 0, 0, 0))
     ds = ImageDraw.Draw(sub)
-    draw_tracked_text(ds, 450, 88, letters, f_ir, fg, tracking=18.0, anchor='mm')
+    draw_tracked_text(ds, 525, 88, letters, f_ir, fg, tracking=14.0, anchor='mm')
     bb = sub.getbbox()
     if bb:
         crop = sub.crop(bb)
@@ -559,9 +502,9 @@ def make_afcorse_hood_emblem():
     d = ImageDraw.Draw(im)
     draw_maserati_trident(d, cx, int(S * 0.375), size=480, color=red_mas)
 
-    # Gestochen scharfes weisses Serif-MASERATI im unteren dunkelblauen Segment
+    # Gestochen scharfes weisses Serif-VALENTI im unteren dunkelblauen Segment
     f_mas = get_font('georgiab.ttf', 96)
-    draw_tracked_text(d, cx, int(S * 0.765), 'MASERATI', f_mas, white, tracking=12.0, anchor='mm')
+    draw_tracked_text(d, cx, int(S * 0.765), 'VALENTI', f_mas, white, tracking=14.0, anchor='mm')
 
     return im
 
@@ -594,7 +537,7 @@ def make_afcorse_side_oval_emblem():
     d = ImageDraw.Draw(im)
     draw_maserati_trident(d, W // 2, int(H * 0.375), size=435, color=red_mas)
     f_mas = get_font('georgiab.ttf', 58)
-    draw_tracked_text(d, W // 2, int(H * 0.765), 'MASERATI', f_mas, white, tracking=5.0, anchor='mm')
+    draw_tracked_text(d, W // 2, int(H * 0.765), 'VALENTI', f_mas, white, tracking=6.0, anchor='mm')
     return im
 
 
@@ -648,9 +591,9 @@ def make_afcorse_plate_33(hood=False):
         d.rectangle([14, 14, 14 + w3, 14 + bar_h], fill=(0, 146, 70, 255))
         d.rectangle([14 + w3, 14, 14 + 2 * w3, 14 + bar_h], fill=(248, 248, 250, 255))
         d.rectangle([14 + 2 * w3, 14, W - 14, 14 + bar_h], fill=(208, 34, 46, 255))
-        # Kleines FIA GT im weissen Kopffeld
+        # Kleines GT-CUP im weissen Kopffeld
         f_sm = get_font('arialbd.ttf', 34)
-        draw_tracked_text(d, W // 2, 14 + bar_h // 2, 'FIA GT', f_sm, (26, 30, 38, 255), tracking=3.0)
+        draw_tracked_text(d, W // 2, 14 + bar_h // 2, 'GT-CUP', f_sm, (26, 30, 38, 255), tracking=3.0)
         # Breite, fette rote 33
         sub = Image.new('RGBA', (620, 420), (0, 0, 0, 0))
         ds = ImageDraw.Draw(sub)
@@ -696,17 +639,17 @@ def make_afcorse_90_badge():
     d.rounded_rectangle([14, 22, W - 14, H - 22], radius=60, outline=w, width=10)
     f1 = get_font('georgiab.ttf', 52)
     f2 = get_font('georgiab.ttf', 72)
-    draw_tracked_text(d, W // 2, 74, 'MASERATI', f1, w, tracking=6.0)
+    draw_tracked_text(d, W // 2, 74, 'VALENTI', f1, w, tracking=8.0)
     draw_tracked_text(d, W // 2, 148, '90', f2, w, tracking=8.0)
     return im
 
 
 def make_maserati_wordmark(color=(248, 250, 252, 255), with_tridents=False, W=1600, H=260, font_size=132, tracking=28.0):
-    """Klassischer Maserati-Serifenschriftzug (optional mit Dreizack links/rechts)."""
+    """Klassischer Valenti-Serifenschriftzug (optional mit Valenti-Wappen links/rechts)."""
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = get_font('georgiab.ttf', font_size)
-    draw_tracked_text(d, W // 2, H // 2, 'MASERATI', f, color, tracking=tracking, anchor='mm')
+    draw_tracked_text(d, W // 2, H // 2, 'VALENTI', f, color, tracking=tracking, anchor='mm')
     if with_tridents:
         draw_maserati_trident(d, int(W * 0.115), H // 2, size=int(H * 0.72), color=color)
         draw_maserati_trident(d, int(W * 0.885), H // 2, size=int(H * 0.72), color=color)
@@ -737,18 +680,18 @@ def make_vitaphone_logo(
     f_vita = get_font('ariblk.ttf', 220 if not compact else 240)
     s_vita = Image.new('RGBA', (800, 320), (0, 0, 0, 0))
     dv = ImageDraw.Draw(s_vita)
-    draw_tracked_text(dv, 400, 180, 'vita', f_vita, vc, tracking=-10.0)
+    draw_tracked_text(dv, 400, 180, 'nova', f_vita, vc, tracking=-10.0)
     bb_v = s_vita.getbbox()
     crop_v = s_vita.crop(bb_v)
-    vw_t = int(W * (0.37 if not compact else 0.40))
+    vw_t = int(W * (0.42 if not compact else 0.44))
     vh_t = int(H * (0.46 if subtitle else 0.54))
     crop_v = crop_v.resize((vw_t, vh_t), Image.LANCZOS)
 
-    # 'phone' schlank & hoch (Arial regular / Bahnschrift, schmaler Strich!)
+    # 'grid' schlank & hoch (Arial regular, schmaler Strich!)
     f_phone = get_font('arial.ttf', 235 if not compact else 255)
     s_phone = Image.new('RGBA', (1000, 360), (0, 0, 0, 0))
     dp = ImageDraw.Draw(s_phone)
-    draw_tracked_text(dp, 500, 180, 'phone', f_phone, pc, tracking=-8.0)
+    draw_tracked_text(dp, 500, 180, 'grid', f_phone, pc, tracking=-6.0)
     bb_p = s_phone.getbbox()
     crop_p = s_phone.crop(bb_p)
     pw_t = int(W * (0.52 if not compact else 0.53))
@@ -839,14 +782,14 @@ def make_ald_automotive_logo(dark_text=True, endplate=False):
         d.rectangle([sx, sy + sq // 2 + 4, sx + sq, sy + sq], fill=blk)
         tx = sx + sq + 42
         f_ald = get_font('arialbd.ttf', 150)
-        d.text((tx, sy - 14), 'ALD', font=f_ald, fill=txt)
-        # Kleiner roter Winkel + Automotive
+        d.text((tx, sy - 14), 'AVX', font=f_ald, fill=txt)
+        # Kleiner roter Winkel + Motorsport
         ay = sy + 148
         d.polygon([(tx, ay + 6), (tx + 34, ay + 6), (tx + 34, ay + 46), (tx + 24, ay + 46), (tx + 24, ay + 16), (tx, ay + 16)], fill=red)
         f_auto = get_font('arialbd.ttf', 72)
-        d.text((tx + 46, ay - 6), 'Automotive', font=f_auto, fill=txt)
+        d.text((tx + 46, ay - 6), 'Motorsport', font=f_auto, fill=txt)
     else:
-        # Fronthauben-Layout (Photos 4 & 5): Quadrat links, fettes ALD + Automotive rechts/darunter
+        # Fronthauben-Layout: Quadrat links, fettes AVX + Motorsport rechts/darunter
         sq = 240
         sx, sy = 36, 48
         # Leichter Rahmen um Quadrat
@@ -854,22 +797,22 @@ def make_ald_automotive_logo(dark_text=True, endplate=False):
         d.rectangle([sx, sy + sq // 2 + 6, sx + sq, sy + sq], fill=blk)
 
         tx = sx + sq + 56
-        # Breites markantes ALD
+        # Breites markantes AVX
         s_ald = Image.new('RGBA', (700, 240), (0, 0, 0, 0))
         da = ImageDraw.Draw(s_ald)
         f_ald = get_font('arialbd.ttf', 200)
-        draw_tracked_text(da, 350, 120, 'ALD', f_ald, txt, tracking=24.0)
+        draw_tracked_text(da, 350, 120, 'AVX', f_ald, txt, tracking=24.0)
         bb = s_ald.getbbox()
         if bb:
             ca = s_ald.crop(bb).resize((680, 195), Image.LANCZOS)
             im.alpha_composite(ca, (tx, sy + 20))
 
-        # Automotive mit rotem Winkel darunter
+        # Motorsport mit rotem Winkel darunter
         ay = sy + sq + 28
         ax0 = sx + 220
         d.polygon([(ax0, ay + 8), (ax0 + 54, ay + 8), (ax0 + 54, ay + 68), (ax0 + 38, ay + 68), (ax0 + 38, ay + 24), (ax0, ay + 24)], fill=red)
         f_auto = get_font('arialbd.ttf', 112)
-        draw_tracked_text(d, ax0 + 76, ay + 42, 'Automotive', f_auto, txt, tracking=6.0, anchor='lm')
+        draw_tracked_text(d, ax0 + 76, ay + 42, 'Motorsport', f_auto, txt, tracking=6.0, anchor='lm')
 
     return im
 
@@ -880,9 +823,9 @@ def make_vitaphone_plate_2(red_num=True):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle([12, 12, W - 12, H - 12], radius=16, fill=(246, 248, 250, 255), outline=(210, 214, 222, 255), width=6)
-    # Feiner FIA-GT / GT1 Header oben
+    # Feiner GT-CUP Header oben
     f_hdr = get_font('arialbd.ttf', 54)
-    draw_tracked_text(d, W // 2, 74, 'FIA GT', f_hdr, (36, 40, 48, 255), tracking=6.0)
+    draw_tracked_text(d, W // 2, 74, 'GT-CUP', f_hdr, (36, 40, 48, 255), tracking=6.0)
     d.line([48, 114, W - 48, 114], fill=(180, 186, 194, 255), width=4)
     # Grosse markante rote (oder schwarze) 2
     num_col = (214, 22, 34, 255) if red_num else (18, 20, 24, 255)
@@ -894,9 +837,9 @@ def make_vitaphone_plate_2(red_num=True):
     if bb:
         cr = sub.crop(bb).resize((W - 190, 455), Image.LANCZOS)
         im.alpha_composite(cr, (95, 138))
-    # Feine Fusszeile FIA GT CHAMPIONSHIP
+    # Feine Fusszeile GT-CUP CHAMPIONSHIP
     f_ft = get_font('arialbd.ttf', 34)
-    draw_tracked_text(d, W // 2, H - 56, 'FIA GT CHAMPIONSHIP', f_ft, (42, 46, 54, 255), tracking=2.0)
+    draw_tracked_text(d, W // 2, H - 56, 'GT-CUP CHAMPIONSHIP', f_ft, (42, 46, 54, 255), tracking=2.0)
     return im
 
 
@@ -927,7 +870,7 @@ def make_sangari_logo():
     d.ellipse([348, 16, 412, 80], outline=dark, width=10)
     d.ellipse([366, 34, 394, 62], fill=dark)
     f = get_font('georgiab.ttf', 124)
-    draw_tracked_text(d, W // 2, 168, 'Sangari', f, dark, tracking=4.0)
+    draw_tracked_text(d, W // 2, 168, 'Solari', f, dark, tracking=4.0)
     return im
 
 
@@ -967,15 +910,15 @@ def make_forno_dasolo_logo():
     w = (248, 250, 252, 255)
     f1 = get_font('georgiab.ttf', 112)
     f2 = get_font('georgiab.ttf', 92)
-    draw_tracked_text(d, W // 2, 100, 'FORNO', f1, w, tracking=10.0)
-    # Kleines Sonnen-/Weizen-Ornament ueber dem mittleren O
+    draw_tracked_text(d, W // 2, 100, 'CORSA', f1, w, tracking=10.0)
+    # Kleines Sonnen-Ornament ueber dem mittleren O
     d.ellipse([W // 2 - 44, 56, W // 2 + 44, 144], outline=w, width=7)
-    draw_tracked_text(d, W // 2, 224, "d'ASOLO", f2, w, tracking=8.0)
+    draw_tracked_text(d, W // 2, 224, "ITALIA", f2, w, tracking=8.0)
     return im
 
 
 def make_galp_logo():
-    """galp Logo mit warmem orange-weissem Flammenpunkt (Photo 3)."""
+    """solan Logo mit warmem orange-weissem Flammenpunkt."""
     W, H = 560, 220
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -983,38 +926,38 @@ def make_galp_logo():
     d.ellipse([26, 42, 158, 174], fill=(238, 104, 24, 255))
     d.ellipse([52, 66, 134, 148], fill=(252, 206, 52, 255))
     d.ellipse([76, 86, 114, 124], fill=(248, 250, 252, 255))
-    f = get_font('arialbd.ttf', 142)
-    draw_tracked_text(d, 355, 114, 'galp', f, (248, 250, 252, 255), tracking=2.0)
+    f = get_font('arialbd.ttf', 132)
+    draw_tracked_text(d, 355, 114, 'solan', f, (248, 250, 252, 255), tracking=2.0)
     return im
 
 
 def make_liqui_moly_logo():
-    """Kompaktes LIQUI MOLY Kasten-Logo fuer den unteren Schweller (Photo 5)."""
+    """Kompaktes OMEGA OILS Kasten-Logo fuer den unteren Schweller."""
     W, H = 360, 220
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     w = (248, 250, 252, 255)
     d.rectangle([10, 10, W - 10, H - 10], outline=w, width=10)
     d.line([14, H // 2, W - 14, H // 2], fill=w, width=6)
-    f = get_font('impact.ttf', 78)
-    draw_tracked_text(d, W // 2, H // 4 + 4, 'LIQUI', f, w, tracking=5.0)
-    draw_tracked_text(d, W // 2, 3 * H // 4 - 2, 'MOLY', f, w, tracking=5.0)
+    f = get_font('impact.ttf', 72)
+    draw_tracked_text(d, W // 2, H // 4 + 4, 'OMEGA', f, w, tracking=4.0)
+    draw_tracked_text(d, W // 2, 3 * H // 4 - 2, 'OILS', f, w, tracking=6.0)
     return im
 
 
 def make_vitaphone_rocker_strip():
-    """Saubere weisse Sponsoren-Zeile entlang des schwarzen Schwellers (Photo 5)."""
+    """Saubere weisse Sponsoren-Zeile entlang des schwarzen Schwellers."""
     W, H = 2200, 160
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     w = (240, 244, 248, 255)
-    f_b = get_font('arialbd.ttf', 62)
-    f_i = get_font('georgiai.ttf', 64)
+    f_b = get_font('arialbd.ttf', 58)
+    f_i = get_font('georgiai.ttf', 62)
     items = [
-        (210, 'EASYRENT', f_b),
-        (640, 'LAVAZZA', f_b),
-        (1080, 'Vetroresina', f_i),
-        (1520, 'MICHELIN', f_b),
+        (210, 'CORSATECH', f_b),
+        (640, 'VELOCE', f_b),
+        (1080, 'Aeroflux', f_i),
+        (1520, 'APEX TYRES', f_b),
     ]
     for cx, txt, fnt in items:
         draw_tracked_text(d, cx, H // 2, txt, fnt, w, tracking=3.0)
@@ -1024,39 +967,39 @@ def make_vitaphone_rocker_strip():
 
 
 def make_vitaphone_rear_stack():
-    """Gestapelte weisse Sponsoren hinter dem Hinterrad (Photos 3-5):
-    Agrimaster, VITARELLI GLASS, KESSEL, galp, MEDION."""
+    """Gestapelte weisse Sponsoren hinter dem Hinterrad:
+    Aeroflux, VALENTI GLASS, RHEINTECH, solan, NOVAGRID."""
     W, H = 680, 920
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     w = (244, 246, 250, 255)
 
-    # 1. Agrimaster
-    ag = make_text_badge('Agrimaster', 'arialbi.ttf', 92, w, tracking=1.0)
+    # 1. Aeroflux
+    ag = make_text_badge('Aeroflux', 'arialbi.ttf', 92, w, tracking=1.0)
     ag = ag.resize((520, 118), Image.LANCZOS)
     im.alpha_composite(ag, ((W - 520) // 2, 24))
 
-    # 2. VITARELLI GLASS (gerahmt)
+    # 2. VALENTI GLASS (gerahmt)
     vg_box = Image.new('RGBA', (540, 150), (0, 0, 0, 0))
     dv = ImageDraw.Draw(vg_box)
     dv.rectangle([8, 8, 532, 142], outline=w, width=8)
-    draw_tracked_text(dv, 270, 52, 'VITARELLI', get_font('impact.ttf', 64), w, tracking=6.0)
+    draw_tracked_text(dv, 270, 52, 'VALENTI', get_font('impact.ttf', 64), w, tracking=6.0)
     draw_tracked_text(dv, 270, 110, 'GLASS', get_font('arialbd.ttf', 46), w, tracking=14.0)
     im.alpha_composite(vg_box, ((W - 540) // 2, 184))
 
-    # 3. KESSEL
-    ks = make_text_badge('KESSEL', 'ariblk.ttf', 84, w, tracking=6.0)
+    # 3. RHEINTECH
+    ks = make_text_badge('RHEINTECH', 'ariblk.ttf', 74, w, tracking=4.0)
     ks = ks.resize((440, 108), Image.LANCZOS)
     im.alpha_composite(ks, ((W - 440) // 2 + 24, 382))
     d.rectangle([58, 396, 136, 474], outline=w, width=9)
     d.line([74, 412, 120, 458], fill=w, width=8)
 
-    # 4. galp
+    # 4. solan
     gp = make_galp_logo().resize((430, 168), Image.LANCZOS)
     im.alpha_composite(gp, ((W - 430) // 2, 534))
 
-    # 5. MEDION
-    md = make_text_badge('MEDION', 'ariblk.ttf', 88, w, tracking=10.0)
+    # 5. NOVAGRID
+    md = make_text_badge('NOVAGRID', 'ariblk.ttf', 82, w, tracking=8.0)
     md = md.resize((480, 106), Image.LANCZOS)
     im.alpha_composite(md, ((W - 480) // 2, 748))
 
@@ -1380,9 +1323,9 @@ def farbe_vitaphone(pos, nrm):
 
     # --- 2. Schwarze Frontkotfluegel (beide Seiten, Photos 4 & 5) ---
     forno = make_forno_dasolo_logo()
-    toora = make_text_badge('TOORA', 'ariblk.ttf', 100, tracking=2.0, italic_shear=-0.22)
-    rap = make_text_badge('RAP', 'ariblk.ttf', 106, tracking=4.0, italic_shear=-0.18)
-    ap_logo = make_text_badge('AUDEMARS PIGUET', 'georgiab.ttf', 74, tracking=4.0)
+    toora = make_text_badge('VELOCE', 'ariblk.ttf', 100, tracking=2.0, italic_shear=-0.22)
+    rap = make_text_badge('APEX', 'ariblk.ttf', 106, tracking=4.0, italic_shear=-0.18)
+    ap_logo = make_text_badge('CHRONOWORKS', 'georgiab.ttf', 74, tracking=4.0)
 
     for side in (-1, 1):
         fender_m = paint_ok & ~ist_tuerkis & (z > 1.42) & (z < 2.22)
@@ -1454,7 +1397,7 @@ def farbe_vitaphone(pos, nrm):
     vita_door = make_vitaphone_logo(
         vita_rgb=(32, 214, 212),
         phone_rgb=(248, 250, 252),
-        subtitle='Telemedizin · Notfallservice',
+        subtitle='Motorsport · Telemetrie',
         W=1800, H=620,
     )
     plate_2 = make_vitaphone_plate_2(red_num=True)
@@ -1871,7 +1814,9 @@ def aktualisiere_json(liste):
 
 def main():
     t0 = time.time()
-    nur = set(sys.argv[1:])
+    args = sys.argv[1:]
+    no_json = '--no-json' in args
+    nur = {a for a in args if not a.startswith('--')}
     meta, v, daten, ab = lade_modell()
 
     # body_2 zuerst, damit body bei ueberlappenden UV-Bereichen immer gewinnt!
@@ -1924,7 +1869,8 @@ def main():
         with open(default_pfad, 'rb') as fin, open(body_pfad, 'wb') as fout:
             fout.write(fin.read())
 
-    aktualisiere_json(liste)
+    if not no_json:
+        aktualisiere_json(liste)
     print(f'Fertig in {time.time() - t0:.1f}s.')
     return 0
 

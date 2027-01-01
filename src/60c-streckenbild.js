@@ -13,7 +13,7 @@
   // SPEICHERN: im Browser als Download; in der App ueber OmegaSicherung.bild (ab APK 1.0.15),
   // weil die WebView keine Blob-Downloads kennt. Das Bild landet dort unter Bilder/OmegaSim.
   const BILD_W = 1600, BILD_H = 1000;
-  const BILD_LINK = 'lukasroeseler.github.io/btsr';
+  const BILD_LINK = 'luuke42.github.io/omegasim';
   // v1.1.3: mehr Eigenschaften (Striche, Marker, Filter, Schrift), und ein schon gesetztes
   // style-Attribut bleibt erhalten (vorher ueberschrieben).
   const BILD_STILE = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity',

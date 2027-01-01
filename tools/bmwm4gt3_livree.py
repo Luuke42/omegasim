@@ -330,9 +330,9 @@ def _build_m4_rear_design(w_mm=760, h_mm=290):
     d.text((int(228 * SS), int(134 * SS)), "motorsport systems ltd", font=f2, fill=(56, 62, 74, 255))
     # Lower 'GT3' dark yellow-text badge + 'APEX Group'
     d.rectangle([int(52 * SS), int(188 * SS), int(220 * SS), int(256 * SS)], fill=(24, 28, 34, 255))
-    f_gt = _font(int(48 * SS))
-    bb = f_gt.getbbox("GT3")
-    d.text((int(52 * SS) + (int(168 * SS) - (bb[2] - bb[0])) // 2 - bb[0], int(188 * SS) + (int(68 * SS) - (bb[3] - bb[1])) // 2 - bb[1]), "GT3", font=f_gt, fill=(246, 234, 34, 255))
+    f_gt = _font(int(36 * SS))
+    bb = f_gt.getbbox("GT-CUP")
+    d.text((int(52 * SS) + (int(168 * SS) - (bb[2] - bb[0])) // 2 - bb[0], int(188 * SS) + (int(68 * SS) - (bb[3] - bb[1])) // 2 - bb[1]), "GT-CUP", font=f_gt, fill=(246, 234, 34, 255))
     d.text((int(275 * SS), int(196 * SS)), "APEX Group", font=f3, fill=(28, 34, 44, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
@@ -1106,6 +1106,8 @@ def build_bmwm4gt3_all():
             },
         ],
     }
+    if "--no-json" in sys.argv:
+        return
     for jname in ("auto.json", "auto_perf.json"):
         jp = os.path.join(M4_DIR, jname)
         if not os.path.isfile(jp):

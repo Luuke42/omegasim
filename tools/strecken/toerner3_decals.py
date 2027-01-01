@@ -1,11 +1,11 @@
-"""Decals des InDeQ-Rings (Gnen54, 18.12.2026): Bandenwerbung und Dunlop-Bruecke.
+"""Decals des InDeQ-Rings (Gnen54, 18.12.2026): Bandenwerbung und Apex-Tyres-Bruecke.
 
 Fusion exportiert Decals nicht ins OBJ. Gnen54 hat die Bilder und eine Seitenansicht der Bande mit Massen geliefert
 (Quelle tools/strecken/toerner3_decals/, Masse aus der Seitenansicht der Banden von Gnen54):
 - Bande: Ansicht von der Start-Ziel-Seite (+Y), Masse waagerecht = Fusion-X ab der Bandenkante X0 (X = X0 - e).
-  Mitten: By Ingo Toerner 187,435 mm, Omega Sim 362,5 mm, 3D Druck Ries 482,5 mm, GT Radial 672,5 mm (ersetzt Michelin).
+  Mitten: By Ingo Toerner 187,435 mm, Omega Sim 362,5 mm, 3D Druck Ries 482,5 mm, Apex Radial 672,5 mm (markenfrei).
   Hoehe Mitte 10,25 mm. Breiten aus der Ansicht abgemessen.
-- Dunlop-Bruecke: Frontansicht (Bild 1280x720, Bruecke px 55..1192 x 230..471 = 554,5 x 118,1 mm) auf beide Aussenseiten,
+- Reifenbruecke (Apex Tyres): Frontansicht (Bild 1280x720, Bruecke px 55..1192 x 230..471 = 554,5 x 118,1 mm) auf beide Aussenseiten,
   jeweils lesbar.
 Aufruf aus toerner3_fusion.py.
 """
@@ -20,11 +20,11 @@ BANDE_DECALS = [           # Datei, Mitte e (mm), Breite (mm), Hoehe Mitte (mm)
     ('byToerner.png', 187.435, 118.0, 10.25),
     ('OmegaSim.png', 362.5, 64.0, 10.25),
     ('3D-Ries.png', 482.5, 72.0, 10.25),
-    ('GT-Radial.png', 672.5, 65.0, 10.25),
+    ('Apex-Radial.png', 672.5, 65.0, 10.25),
 ]
 # Normale der Decals nach oben geneigt: senkrechte Flaechen auf der Schattenseite waren sonst fast schwarz (Westseite der Bruecke).
 NX, NH = 0.45, 0.89
-BRUECKE = {'datei': 'DunlopBruecke.png', 'px': (55, 1193, 230, 472), 'farbe': (161, 159, 165)}
+BRUECKE = {'datei': 'ApexBruecke.png', 'px': (55, 1193, 230, 472), 'farbe': (161, 159, 165)}
 
 
 def _textur(quelle, ziel, groesse, farbe, crop=None):
@@ -85,7 +85,7 @@ def bauen(V, gruppen, ziel, nach_json):
                 E.append([x_ / 100, h_ / 100, y_ / 100, nJ[0], nJ[1], nJ[2], u, v])
         teile.append((tex, np.array(E, '<f4')))
         print('Decal', datei, 'X', round(xc, 1), 'Breite', breite, 'Hoehe', round(hoehe, 1))
-    # --- Dunlop-Bruecke: Aussenseiten ---
+    # --- Reifenbruecke (Apex Tyres): Aussenseiten ---
     x0p, x1p, y0p, y1p = BRUECKE['px']
     _textur(os.path.join(QUELLE, BRUECKE['datei']), os.path.join(ziel, 'decal_bruecke.png'), (1024, 256), BRUECKE['farbe'], crop=(x0p, y0p, x1p, y1p))
     # Westseite: Gnen54 hat dort einen eigenen DecalTraeger (dunkel, 5 mm in Y versetzt) - das Decal kommt auf ihn, nach seinen

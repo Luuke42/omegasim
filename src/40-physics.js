@@ -66,10 +66,10 @@
   // ist damit rein additiv, und ein Selbsttest beweist es.
   const LAYOUTS = {
     neutral: { label: 'Neutral, kalibriert', vorn: 0.50, radstand: 2.60, iz: 2000 },
-    gt3front: { label: 'GT3, Frontmotor \u2013 Bavaria M4 GT3', vorn: 0.50, radstand: 2.85, iz: 2500 },
-    gt3mid: { label: 'GT3, Mittelmotor \u2013 Cavallo 296 GT3', vorn: 0.44, radstand: 2.60, iz: 1800 },
-    gt3rear: { label: 'GT3, Heckmotor \u2013 Boxer 911 GT3 R', vorn: 0.39, radstand: 2.50, iz: 2200 },
-    f1: { label: 'Formel-1-Monoposto', vorn: 0.45, radstand: 3.60, iz: 1000 },
+    gt3front: { label: 'GT-Cup, Frontmotor \u2013 Bavaria B4 Cup', vorn: 0.50, radstand: 2.85, iz: 2500 },
+    gt3mid: { label: 'GT-Cup, Mittelmotor \u2013 Cavallo V6 Cup', vorn: 0.44, radstand: 2.60, iz: 1800 },
+    gt3rear: { label: 'GT-Cup, Heckmotor \u2013 Boxer 990 Cup', vorn: 0.39, radstand: 2.50, iz: 2200 },
+    f1: { label: 'Formel-Monoposto', vorn: 0.45, radstand: 3.60, iz: 1000 },
   };
   // Der Bezug, an dem die Lenkgeschwindigkeit haengt: bei diesem Traegheitsmoment gilt genau
   // der kalibrierte Wert.

@@ -56,6 +56,53 @@
 
   // Costa Corsa 3x3 Open-World Freischalt-System (9 einzigartige Autos: 1 Auto je Meilenstein 1/3, 2/3, 3/3)
   const VF_CC_FREISCHALT_STORE = 'omegasim-cc-freischalt';
+  const VF_ALLES_FREISCHALT_STORE = 'omegasim-alles-freischalten';
+  var vfAllesFreischaltCache = null;
+
+  function vfAllesFreischaltenAktiv() {
+    if (vfAllesFreischaltCache !== null) return vfAllesFreischaltCache;
+    try {
+      const el = typeof document !== 'undefined' && document ? document.getElementById('setting-unlock-all') : null;
+      let raw = null;
+      if (typeof vfLsLesen === 'function') raw = vfLsLesen(VF_ALLES_FREISCHALT_STORE);
+      else if (typeof localStorage !== 'undefined' && localStorage) raw = localStorage.getItem(VF_ALLES_FREISCHALT_STORE);
+      vfAllesFreischaltCache = raw === '1' || raw === 'true';
+      if (el && el.checked !== vfAllesFreischaltCache) el.checked = vfAllesFreischaltCache;
+    } catch (e) { vfAllesFreischaltCache = false; }
+    return vfAllesFreischaltCache;
+  }
+
+  function vfAllesFreischaltenSetzen(an) {
+    const val = !!an;
+    vfAllesFreischaltCache = val;
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        if (val) localStorage.setItem(VF_ALLES_FREISCHALT_STORE, '1');
+        else localStorage.removeItem(VF_ALLES_FREISCHALT_STORE);
+      }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_ALLES_FREISCHALT_STORE);
+    } catch (e) { /* privat / Node-Test */ }
+    try {
+      const el = typeof document !== 'undefined' && document ? document.getElementById('setting-unlock-all') : null;
+      if (el && el.checked !== val) el.checked = val;
+    } catch (e) { /* egal */ }
+    if (typeof vfOwChalHudAktualisieren === 'function') vfOwChalHudAktualisieren();
+    if (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen() && typeof vfAutoPopupZeichnen === 'function') {
+      try { vfAutoPopupZeichnen('auto', ''); } catch (e) { /* egal */ }
+    }
+    if (typeof vfGarageZeichnen === 'function') {
+      try { vfGarageZeichnen(); } catch (e) { /* egal */ }
+    }
+    return val;
+  }
+
+  if (typeof document !== 'undefined' && document && document.getElementById) {
+    const _uaEl = document.getElementById('setting-unlock-all');
+    if (_uaEl) {
+      _uaEl.checked = vfAllesFreischaltenAktiv();
+      _uaEl.addEventListener('change', () => { vfAllesFreischaltenSetzen(_uaEl.checked); });
+    }
+  }
   const VF_CC_BELOHNUNGEN = {
     // Blitzer (> 100 km/h): 1/3, 2/3, 3/3
     testa84:    { id: 'testa84',    key: 'blitzer',  ziel: 1, titel: '1× Blitzer > 100 km/h',        name: 'Bellini Rossa V12 (1984)' },
@@ -293,6 +340,7 @@
 
   function vfCcFreigeschaltet(autoId) {
     if (!autoId || !Object.prototype.hasOwnProperty.call(VF_CC_BELOHNUNGEN, autoId)) return true;
+    if (vfAllesFreischaltenAktiv()) return true;
     const st = vfCcStateHolen();
     return !!(st.frei && st.frei[autoId]);
   }

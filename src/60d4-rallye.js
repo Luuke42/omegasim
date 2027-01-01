@@ -11,29 +11,29 @@
 
   // 18 importierte Rallye-Fahrzeuge (ausschliesslich in Infinite Rallye waehlbar) + 2 Speed-Dreams-Rallyeautos.
   const VF_RALLYE_NUR_AUTOS = [
-    { v: 'rally_quattro',    name: 'Vektor S1 Sport 4x4 (1985, supercarmodels)' },
-    { v: 'rally_s4',         name: 'Torino Delta S4 (1986, supercarmodels)' },
-    { v: 'rally_rs200',      name: 'FMC RS200 (1986, supercarmodels)' },
-    { v: 'rally_205t16',     name: 'Valois 205 Turbo 16 (1985, supercarmodels)' },
-    { v: 'rally_delta',      name: 'Torino Delta HF 4x4 (1992, supercarmodels)' },
-    { v: 'rally_impreza',    name: 'Hokuto 555 WRC (1998, supercarmodels)' },
-    { v: 'rally_evo6',       name: 'Shogun Evo VI (1999, supercarmodels)' },
-    { v: 'rally_celica',     name: 'Takeda GT-Four (1993, supercarmodels)' },
-    { v: 'rally_cosworth',   name: 'FMC Rallye RS 4x4 (1993, supercarmodels)' },
-    { v: 'rally_stratos',    name: 'Torino Stratos HF (1976, supercarmodels)' },
-    { v: 'rally_escort1800', name: 'FMC Mk2 RS1800 (1979, supercarmodels)' },
-    { v: 'rally_fiat131',    name: 'Piemonte 131 Rally (1978, supercarmodels)' },
-    { v: 'rally_e30',        name: 'Bavaria E30 Rally (1988, supercarmodels)' },
-    { v: 'rally_porsche911', name: 'Boxer 911 SC RS Rally (1984, supercarmodels)' },
-    { v: 'rally_r5turbo',    name: 'Garonne R5 Turbo (1982, supercarmodels)' },
-    { v: 'rally_alpine',     name: 'Garonne A110 1600S (1973, supercarmodels)' },
-    { v: 'rally_fulvia',     name: 'Torino Fulvia HF (1972, supercarmodels)' },
-    { v: 'rally_mini',       name: 'Albion 1275 S (1965, supercarmodels)' },
+    { v: 'rally_quattro',    ordner: 'rally_vektor_4x4',  name: 'Vektor S1 4x4 (1985)' },
+    { v: 'rally_s4',         ordner: 'rally_torino_b4',   name: 'Torino B4 Turbo (1986)' },
+    { v: 'rally_rs200',      ordner: 'rally_fmc_200',     name: 'FMC Group-B 200 (1986)' },
+    { v: 'rally_205t16',     ordner: 'rally_valois_16',   name: 'Valois T16 4x4 (1985)' },
+    { v: 'rally_delta',      ordner: 'rally_torino_hf',   name: 'Torino HF 4x4 (1992)' },
+    { v: 'rally_impreza',    ordner: 'rally_hokuto_4x4',  name: 'Hokuto Boxer 4x4 (1998)' },
+    { v: 'rally_evo6',       ordner: 'rally_shogun_6',    name: 'Shogun VI 4x4 (1999)' },
+    { v: 'rally_celica',     ordner: 'rally_takeda_4',    name: 'Takeda Turbo 4x4 (1993)' },
+    { v: 'rally_cosworth',   ordner: 'rally_fmc_4x4',     name: 'FMC Rallye 4x4 (1993)' },
+    { v: 'rally_stratos',    ordner: 'rally_torino_v6',   name: 'Torino V6 Wedge (1976)' },
+    { v: 'rally_escort1800', ordner: 'rally_fmc_1800',    name: 'FMC Klassik 1800 (1979)' },
+    { v: 'rally_fiat131',    ordner: 'rally_piemonte_78', name: 'Piemonte Rally 78 (1978)' },
+    { v: 'rally_e30',        ordner: 'rally_bavaria_88',  name: 'Bavaria Klassik Rally (1988)' },
+    { v: 'rally_porsche911', ordner: 'rally_boxer_84',    name: 'Boxer Rally 84 (1984)' },
+    { v: 'rally_r5turbo',    ordner: 'rally_garonne_82',  name: 'Garonne Mittel-Turbo (1982)' },
+    { v: 'rally_alpine',     ordner: 'rally_garonne_73',  name: 'Garonne Berlinette (1973)' },
+    { v: 'rally_fulvia',     ordner: 'rally_torino_72',   name: 'Torino Coupé 72 (1972)' },
+    { v: 'rally_mini',       ordner: 'rally_albion_65',   name: 'Albion Klassik 65 (1965)' },
     // PR Gnen54 (25.12.2026): Baja, siehe img/autos/baja/LIZENZ.txt
-    { v: 'baja',             name: 'Hansa Baja (Gnen54, WIP)' },
+    { v: 'baja',             ordner: 'baja',              name: 'Hansa Baja (Gnen54, WIP)' },
   ];
   const VF_RALLYE_MODELL_PFADE = {};
-  VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + a.v + '/'; });
+  VF_RALLYE_NUR_AUTOS.forEach((a) => { VF_RALLYE_MODELL_PFADE[a.v] = 'img/autos/' + (a.ordner || a.v) + '/'; });
   const VF_RALLYE_MOTOR = {
     rally_quattro: 'capri_zakspeed', rally_s4: 'capri_zakspeed',
     rally_rs200: 'capri_zakspeed', rally_205t16: 'capri_zakspeed', rally_delta: 'capri_zakspeed',

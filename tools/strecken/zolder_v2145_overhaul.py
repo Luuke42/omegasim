@@ -1088,7 +1088,7 @@ def generate_zolder_sign_atlas(out_path):
     bb1 = dr.textbbox((0, 0), t1, font=f_big)
     dr.text(((1024 - (bb1[2] - bb1[0])) / 2 - bb1[0], 42), t1, font=f_big, fill=(16, 20, 26))
     f_sub = _font(21)
-    t2 = 'BELGIUM  •  GT SERIES  •  OMEGASIM'
+    t2 = 'BELGIUM  •  GT-CUP  •  OMEGASIM'
     bb2 = dr.textbbox((0, 0), t2, font=f_sub)
     dr.text(((1024 - (bb2[2] - bb2[0])) / 2 - bb2[0], 112), t2, font=f_sub, fill=(176, 24, 22))
 
@@ -1187,7 +1187,7 @@ def generate_zolder_sign_atlas(out_path):
     dr.rectangle([8, 648, 376, 1016], outline=(176, 28, 26), width=4)
     dr.rectangle([12, 652, 372, 696], fill=(168, 24, 22))
     dr.text((24, 660), 'POS   LIMBURG 24H   L24', font=_font(22), fill=(246, 248, 252))
-    codes = ['LMB', 'OMG', 'BEL', 'GTR', 'SIM', 'APX', 'PRO', 'VEC', 'REV', 'KRT', 'OMD', 'RCR']
+    codes = ['LMB', 'OMG', 'BEL', 'VLT', 'SIM', 'APX', 'PRO', 'VEC', 'REV', 'KRT', 'OMD', 'RCR']
     cols_t = [(222, 32, 32), (242, 192, 24), (26, 98, 208), (44, 186, 96), (236, 120, 26), (190, 28, 36),
               (34, 152, 212), (235, 196, 42), (168, 44, 196), (48, 178, 156), (218, 42, 42), (42, 108, 204)]
     gaps = ['1:28.12', '+0.34', '+0.98', '+1.76', '+2.64', '+3.55', '+4.82', '+5.40', '+6.77', '+7.91', '+9.15', '+11.2']
@@ -1281,9 +1281,9 @@ def generate_zolder_sign_atlas(out_path):
                     txt, font=f_w, fill=(246, 247, 249))
 
     # --- 8. Bold Crimson-Red Pit Wall Signage (1024..2048, 0..160) ---
-    draw_crimson_wall_banner(0, 160, ['LIMBURG CIRCUIT', 'GT SERIES'])
+    draw_crimson_wall_banner(0, 160, ['LIMBURG CIRCUIT', 'GT-CUP'])
     # --- 9. Bold Crimson-Red Left Trackside Wall Signage (1024..2048, 160..320) ---
-    draw_crimson_wall_banner(160, 320, ['BELGIUM', 'OMEGASIM'])
+    draw_crimson_wall_banner(160, 320, ['APEX TYRES', 'OMEGASIM'])
 
     # --- 10. Pre-Kleine Dark Steel Arch Bridge Banner (1024..2048, 320..480) [sb_m1 row 2 col 5] ---
     dr.rectangle([1024, 320, 2048, 480], fill=(32, 36, 42))
@@ -1304,7 +1304,7 @@ def generate_zolder_sign_atlas(out_path):
     dr.rectangle([1024, 624, 2048, 640], fill=(240, 242, 245))
     dr.polygon([(1040, 620), (1120, 620), (1165, 500), (1085, 500)], fill=(238, 240, 244))
     dr.polygon([(1928, 620), (2008, 620), (1963, 500), (1883, 500)], fill=(238, 240, 244))
-    t_rb = 'LIMBURG CIRCUIT  •  GT SERIES'
+    t_rb = 'LIMBURG CIRCUIT  •  GT-CUP'
     f_rb = _font(42)
     bb_rb = dr.textbbox((0, 0), t_rb, font=f_rb)
     dr.text((1536 - (bb_rb[2] - bb_rb[0]) / 2 - bb_rb[0], 534), t_rb, font=f_rb, fill=(248, 249, 252))
@@ -1314,7 +1314,7 @@ def generate_zolder_sign_atlas(out_path):
     dr.rectangle([1024, 640, 2048, 656], fill=(240, 242, 245))
     dr.rectangle([1024, 784, 2048, 800], fill=(240, 242, 245))
     dr.rectangle([1024, 656, 2048, 666], fill=(238, 192, 32))
-    t_bb = 'OMEGASIM  •  BELGIAN GT SERIES'
+    t_bb = 'OMEGASIM  •  BELGIAN GT-CUP'
     f_bb = _font(42)
     bb_bb = dr.textbbox((0, 0), t_bb, font=f_bb)
     dr.text((1536 - (bb_bb[2] - bb_bb[0]) / 2 - bb_bb[0], 696), t_bb, font=f_bb, fill=(248, 250, 254))
@@ -1335,7 +1335,7 @@ def generate_zolder_sign_atlas(out_path):
                 dr.rectangle([jx + c_j * 8, 812 + r_j * 16, jx + (c_j + 1) * 8, 812 + (r_j + 1) * 16], fill=col_j)
     dr.text((1034, 830), 'LIMBURG', font=_font(31), fill=(176, 24, 22))
     dr.text((1036, 872), 'CIRCUIT', font=_font(32), fill=(18, 22, 28))
-    dr.text((1210, 830), 'GT SERIES', font=_font(27), fill=(248, 249, 252))
+    dr.text((1224, 830), 'GT-CUP', font=_font(29), fill=(248, 249, 252))
     dr.text((1224, 874), 'BELGIUM', font=_font(26), fill=(242, 198, 44))
     dr.text((1388, 832), 'ENDURANCE', font=_font(21), fill=(18, 22, 28))
     dr.text((1390, 874), 'OMEGASIM', font=_font(23), fill=(176, 24, 22))

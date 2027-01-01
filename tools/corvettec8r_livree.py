@@ -458,7 +458,7 @@ def make_wec_plate(num_str, w=540, h=760):
     d.rectangle([bx0, by0, bx1, by1], fill=C_WHITE, outline=(190, 195, 204, 255), width=4)
     f_lm = load_font(["arialbd.ttf", "segoeuib.ttf"], (by1 - by0) * 0.36)
     d.text((w * 0.50, by0 + (by1 - by0) * 0.30), "LM", font=f_lm, fill=C_ORANGE, anchor="mm")
-    d.text((w * 0.50, by0 + (by1 - by0) * 0.72), "GT3", font=f_lm, fill=C_ORANGE, anchor="mm")
+    d.text((w * 0.50, by0 + (by1 - by0) * 0.72), "GT", font=f_lm, fill=C_ORANGE, anchor="mm")
     return im
 
 
@@ -482,12 +482,12 @@ def make_hood_plate(num_str, w=560, h=520):
 
 
 def make_good_race(w=720, h=140, fg=C_BLACK, accent=C_YELLOW):
-    """De-branded 'GOOD RACE' (replaces GOODYEAR) with crisp winged-wheel motif."""
+    """De-branded 'APEX TYRES' with crisp winged-wheel motif."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    f = load_font(["arialbi.ttf", "segoeuib.ttf", "arialbd.ttf"], h * 0.62)
-    d.text((w * 0.23, h * 0.52), "GOOD", font=f, fill=fg, anchor="mm")
-    d.text((w * 0.77, h * 0.52), "RACE", font=f, fill=fg, anchor="mm")
+    f = load_font(["arialbi.ttf", "segoeuib.ttf", "arialbd.ttf"], h * 0.58)
+    d.text((w * 0.22, h * 0.52), "APEX", font=f, fill=fg, anchor="mm")
+    d.text((w * 0.78, h * 0.52), "TYRES", font=f, fill=fg, anchor="mm")
     # Stylized wing icon in center
     cx, cy = w * 0.50, h * 0.52
     d.polygon([
@@ -518,18 +518,19 @@ def make_ignition(w=1320, h=300, fg=C_BLACK):
 
 
 def make_o8_oils(w=1280, h=340):
-    """De-branded 'O8 [sail] Oils' (replaces Q8 Oils) for black rear quarter of #82."""
+    """De-branded 'OMEGA [sail] Oils' for black rear quarter of #82."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    f = load_font(["ariblk.ttf", "arialbi.ttf", "arialbd.ttf"], h * 0.72)
-    d.text((w * 0.19, h * 0.52), "O8", font=f, fill=C_WHITE, anchor="mm")
+    f_l = load_font(["ariblk.ttf", "arialbi.ttf", "arialbd.ttf"], h * 0.44)
+    f_r = load_font(["ariblk.ttf", "arialbi.ttf", "arialbd.ttf"], h * 0.64)
+    d.text((w * 0.22, h * 0.52), "OMEGA", font=f_l, fill=C_WHITE, anchor="mm")
     # Iconic geometric double-sail badge in center (yellow + red + white)
-    cx, cy = w * 0.46, h * 0.50
-    s = h * 0.38
+    cx, cy = w * 0.54, h * 0.50
+    s = h * 0.34
     d.polygon([(cx - s * 0.9, cy + s * 0.65), (cx - s * 0.1, cy - s * 0.85), (cx + s * 0.45, cy + s * 0.15)], fill=C_YELLOW)
     d.polygon([(cx - s * 0.2, cy + s * 0.80), (cx + s * 0.55, cy - s * 0.65), (cx + s * 1.0, cy + s * 0.55)], fill=C_RED)
     d.polygon([(cx - s * 0.35, cy + s * 0.30), (cx + s * 0.15, cy - s * 0.35), (cx + s * 0.52, cy + s * 0.42)], fill=C_WHITE)
-    d.text((w * 0.79, h * 0.52), "Oils", font=f, fill=C_WHITE, anchor="mm")
+    d.text((w * 0.83, h * 0.52), "Oils", font=f_r, fill=C_WHITE, anchor="mm")
     return im
 
 
@@ -560,11 +561,11 @@ def make_wing_stellar(w=2200, h=420):
 
 
 def make_corvara_script(w=1200, h=200, fg=C_BLACK):
-    """Wide-tracked sleek italic 'CORVARA' rear script (replaces CORVETTE)."""
+    """Wide-tracked sleek italic 'VULTURE' rear script."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = load_font(["arialbi.ttf", "segoeuib.ttf", "arialbd.ttf"], h * 0.54)
-    txt = "CORVARA"
+    txt = "VULTURE"
     xs = np.linspace(w * 0.08, w * 0.92, len(txt))
     for x, ch in zip(xs, txt):
         d.text((x, h * 0.52), ch, font=f, fill=fg, anchor="mm")
@@ -648,13 +649,13 @@ def make_text_badge(text, w=640, h=160, fg=C_WHITE, italic=False, subtext=None, 
 
 
 def make_z08_badge(w=500, h=180, fg=C_WHITE):
-    """De-branded 'Z08 / GT3' badge (replaces Z06 GT3.R)."""
+    """De-branded 'V8 / GT-CUP' badge."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f1 = load_font(["arialbi.ttf", "ariblk.ttf"], h * 0.54)
-    f2 = load_font(["arialbi.ttf", "arialbd.ttf"], h * 0.32)
-    d.text((w * 0.45, h * 0.36), "Z08", font=f1, fill=fg, anchor="mm")
-    d.text((w * 0.62, h * 0.76), "GT3", font=f2, fill=C_RED, anchor="mm")
+    f2 = load_font(["arialbi.ttf", "arialbd.ttf"], h * 0.30)
+    d.text((w * 0.45, h * 0.36), "V8", font=f1, fill=fg, anchor="mm")
+    d.text((w * 0.58, h * 0.76), "GT-CUP", font=f2, fill=C_RED, anchor="mm")
     return im
 
 
@@ -678,7 +679,7 @@ def make_hood_flag_badge(w=480, h=340):
     by0, by1 = int(h * 0.66), h - 16
     d.rectangle([int(w * 0.28), by0, int(w * 0.72), by1], fill=C_WHITE, outline=C_ORANGE, width=5)
     f = load_font(["arialbd.ttf", "segoeuib.ttf"], (by1 - by0) * 0.44)
-    d.text((w * 0.50, (by0 + by1) * 0.52), "LM GT3", font=f, fill=C_ORANGE, anchor="mm")
+    d.text((w * 0.50, (by0 + by1) * 0.52), "LM GT", font=f, fill=C_ORANGE, anchor="mm")
     return im
 
 
@@ -688,33 +689,31 @@ def make_mobix1(w=740, h=200, with_box=False):
     d = ImageDraw.Draw(im)
     if with_box:
         d.rounded_rectangle([8, 8, w - 8, h - 8], radius=16, fill=C_WHITE, outline=(210, 214, 222, 255), width=4)
-    f = load_font(["arialbd.ttf", "segoeuib.ttf"], h * 0.64)
-    # Draw letter-by-letter to color the 'o' crimson red!
-    parts = [("M", C_MOBIX_BLUE), ("o", C_RED), ("b", C_MOBIX_BLUE), ("i", C_MOBIX_BLUE), ("x", C_MOBIX_BLUE)]
-    cur_x = int(w * 0.08)
+    f = load_font(["arialbd.ttf", "segoeuib.ttf"], h * 0.56)
+    parts = [("O", C_MOBIX_BLUE), ("m", C_MOBIX_BLUE), ("e", C_RED), ("g", C_MOBIX_BLUE), ("a", C_MOBIX_BLUE)]
+    cur_x = int(w * 0.06)
     cy = int(h * 0.52)
     for ch, col in parts:
         d.text((cur_x, cy), ch, font=f, fill=col, anchor="lm")
         bb = d.textbbox((0, 0), ch, font=f)
-        cur_x += (bb[2] - bb[0]) + int(h * 0.025)
-    # Dark square box with crisp bold '1'
-    bx0 = cur_x + int(h * 0.14)
-    bx1 = min(w - 22, bx0 + int(h * 0.68))
+        cur_x += (bb[2] - bb[0]) + int(h * 0.020)
+    # Dark square box with crisp bold 'O' / '1'
+    bx0 = cur_x + int(h * 0.12)
+    bx1 = min(w - 20, bx0 + int(h * 0.66))
     d.rounded_rectangle([bx0, int(h * 0.16), bx1, int(h * 0.84)], radius=10, fill=C_BLACK)
-    f1 = load_font(["ariblk.ttf", "arialbd.ttf"], h * 0.58)
+    f1 = load_font(["ariblk.ttf", "arialbd.ttf"], h * 0.54)
     d.text(((bx0 + bx1) * 0.5, cy), "1", font=f1, fill=C_WHITE, anchor="mm")
     return im
 
 
 def make_pistelli(w=620, h=190):
-    """De-branded 'PISTELLI' (replaces PIRELLI): bold red uppercase inside bright yellow box."""
+    """De-branded 'FRANELLI': bold red uppercase inside bright yellow box."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     d.rectangle([10, 10, w - 10, h - 10], fill=C_YELLOW, outline=C_BLACK, width=4)
-    # Signature top horizontal bar extending from the P
     d.rectangle([int(w * 0.08), int(h * 0.22), int(w * 0.92), int(h * 0.34)], fill=C_RED)
-    f = load_font(["ariblk.ttf", "arialbd.ttf"], h * 0.48)
-    d.text((w * 0.51, h * 0.62), "PISTELLI", font=f, fill=C_RED, anchor="mm")
+    f = load_font(["ariblk.ttf", "arialbd.ttf"], h * 0.45)
+    d.text((w * 0.51, h * 0.62), "FRANELLI", font=f, fill=C_RED, anchor="mm")
     return im
 
 

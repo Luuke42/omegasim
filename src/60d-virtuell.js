@@ -1701,7 +1701,7 @@
     const F = typeof VF !== 'undefined' && VF && VF.frei;
     if (!F) return false;
     if (F.szene === 'nordszene') return true;
-    if (F.pfad && String(F.pfad).indexOf('nordschleife') >= 0) return true;
+    if (F.pfad && (String(F.pfad).indexOf('nordschleife') >= 0 || String(F.pfad).indexOf('eifelschleife') >= 0)) return true;
     const E = F.echt;
     if (!E) return false;
     return !!((E.info && E.info.belagStil === 'nordschleife') || E.belagStil === 'nordschleife');
@@ -3216,15 +3216,15 @@
     // v1.8.45: Szenerie des Hockenheimrings (SidewalkNZ, CC BY 4.0), tools/strecken/hockenheim_szene.py; Karteneinheiten / 100, Instanz mit Skalierung 100.
     // v2.1.24: ohne = Vieleck (Karte), in dem nichts gezeichnet wird. Das letzte Drittel der Boxenmauer des Modells lief schraeg ueber die Ausfahrt der
     // Boxengasse, und jeder fuhr hindurch; dort steht ohnehin die eigene Boxenmauer (steg in hockenheim.json).
-    hockszene: { pfad: 'img/strecken/hockenheim/', basis: 'szene', ohne: [[-1221.5, 183], [-1255, 112.7], [-1281.5, 58.8], [-1295.8, 26.2], [-1300.5, 11.8], [-1311.2, -28.4], [-1305.5, -31.2], [-1297.9, -11.2], [-1293, 7.6], [-1287.6, 21.6], [-1283.5, 37], [-1275.4, 55.5], [-1215.8, 180.2]] },
-    // v1.8.63: Szenerie von Circuit Zolder aus OpenStreetMap (ODbL), tools/strecken/zolder_szene.py; Gebaeude, Leitplanken, Zaeune; Palettentextur.
-    zoldszene: { pfad: 'img/strecken/zolder/', basis: 'szene' },
-    // v1.8.261: Szenerie des Sachsenrings aus OpenStreetMap (ODbL), tools/strecken/sachsenring_szene.py; Boxengebaeude, Start-Ziel-Turm, Tribuene, blaue Bruecke, Gantry.
-    sachsszene: { pfad: 'img/strecken/sachsenring/', basis: 'szene' },
-    // v1.8.263: Szenerie von Racepark Meppen (Circuit Meppen) aus OpenStreetMap (ODbL), tools/strecken/meppen_szene.py; 131-m-Kuehlturm, Kraftwerk, Boxen, Gantry.
-    meppszene: { pfad: 'img/strecken/meppen/', basis: 'szene' },
-    // v1.8.270: Szenerie der Nuerburgring Nordschleife aus OpenStreetMap (ODbL), tools/strecken/nordschleife_szene.py; Gebaeude, T13-Gantry, Bruecken, Posten.
-    nordszene: { pfad: 'img/strecken/nordschleife/', basis: 'szene' },
+    hockszene: { pfad: 'img/strecken/hardtwaldring/', basis: 'szene', ohne: [[-1221.5, 183], [-1255, 112.7], [-1281.5, 58.8], [-1295.8, 26.2], [-1300.5, 11.8], [-1311.2, -28.4], [-1305.5, -31.2], [-1297.9, -11.2], [-1293, 7.6], [-1287.6, 21.6], [-1283.5, 37], [-1275.4, 55.5], [-1215.8, 180.2]] },
+    // v1.8.63: Szenerie von Limburg Circuit aus OpenStreetMap (ODbL), tools/strecken/zolder_szene.py; Gebaeude, Leitplanken, Zaeune; Palettentextur.
+    zoldszene: { pfad: 'img/strecken/limburg/', basis: 'szene' },
+    // v1.8.261: Szenerie des Erzgebirgsrings aus OpenStreetMap (ODbL), tools/strecken/sachsenring_szene.py; Boxengebaeude, Start-Ziel-Turm, Tribuene, blaue Bruecke, Gantry.
+    sachsszene: { pfad: 'img/strecken/erzgebirgsring/', basis: 'szene' },
+    // v1.8.263: Szenerie des Emslandrings aus OpenStreetMap (ODbL), tools/strecken/meppen_szene.py; 131-m-Kuehlturm, Kraftwerk, Boxen, Gantry.
+    meppszene: { pfad: 'img/strecken/emslandring/', basis: 'szene' },
+    // v1.8.270: Szenerie der Eifelschleife aus OpenStreetMap (ODbL), tools/strecken/nordschleife_szene.py; Gebaeude, T13-Gantry, Bruecken, Posten.
+    nordszene: { pfad: 'img/strecken/eifelschleife/', basis: 'szene' },
     // v1.9.93 (PR 33 Gnen54): InDeQ-Ring by Ingo Toerner (Fusion-Bauten, Matte, Decals) sowie Druckbild-Matten der alten Toernerschleifen.
     toerner3szene: { pfad: 'img/strecken/toerner3steil/', basis: 'szene' },
     toerner3matte: { pfad: 'img/strecken/toerner3matte/', basis: 'szene' },
@@ -4494,32 +4494,32 @@
   // img/autos/v5r/: Modell ohne Innenraum, Rad, Lichtorte und die Fahrzeugdaten aus der .xml. Laengen in
   // Metern, im Auto +x links, +y oben, +z vorn; gezeichnet mal VF_AUTO.L / Laenge (so lang wie der Kasten).
   const VF_AUTO_STORE = 'omegasim-vf-auto';
-  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/kaefer/', spider: 'img/autos/spider/', caravelle: 'img/autos/caravelle/', fusca: 'img/autos/fusca/', audirs5: 'img/autos/audirs5/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/nsx/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/p992gt3r/', mustanggt3: 'img/autos/mustanggt3/', mc12gt1: 'img/autos/mc12gt1/', formel26: 'img/autos/formel26/',
+  const VF_MODELL_PFADE = { v5r: 'img/autos/v5r/', lynx220: 'img/autos/lynx220/', fmcgt4: 'img/autos/fmcgt4/', boxer96: 'img/autos/boxer96/', kaefer: 'img/autos/hansa_klassik/', spider: 'img/autos/spider/', caravelle: 'img/autos/hansa_bus/', fusca: 'img/autos/hansa_1500/', audirs5: 'img/autos/vektor_touring/', cavallo360: 'img/autos/cavallo360/', nsx: 'img/autos/murasama_gt/', spirit300: 'img/autos/spirit300/', archerr9: 'img/autos/archerr9/', morley900: 'img/autos/morley900/', vortexgt: 'img/autos/vortexgt/', kongei: 'img/autos/kongei/', carson96: 'img/autos/carson96/', fmccentre04: 'img/autos/fmccentre04/', saxxon: 'img/autos/saxxon/', p992gt3r: 'img/autos/boxer_990/', mustanggt3: 'img/autos/fmc_stallion/', mc12gt1: 'img/autos/valenti_v12/', formel26: 'img/autos/formel26/',
     // PR von gnen54 (07.12.2026): Porsche 911 GT3 und Mercedes-AMG GT, Karosserien von Vehicle World (Freigabe der
-    // Designerin am 07.12.2026), siehe img/autos/gt3/LIZENZ.txt und img/autos/amggt/LIZENZ.txt.
-    gt3: 'img/autos/gt3/', amggt: 'img/autos/amggt/',
-    // Ford Capri Zakspeed Gruppe 5 (Tiaan.Pretorius, CC BY 4.0), siehe img/autos/capri_gr5/LIZENZ.txt.
-    capri_gr5: 'img/autos/capri_gr5/',
+    // Designerin am 07.12.2026), siehe img/autos/boxer_gn/LIZENZ.txt und img/autos/mercora_gn/LIZENZ.txt.
+    gt3: 'img/autos/boxer_gn/', amggt: 'img/autos/mercora_gn/',
+    // Ford Capri Zakspeed Gruppe 5 (Tiaan.Pretorius, CC BY 4.0), siehe img/autos/fmc_gr5/LIZENZ.txt.
+    capri_gr5: 'img/autos/fmc_gr5/',
     // Downloads-Modelle & Eigenbau Lola T70 (siehe img/autos/<id>/LIZENZ.txt).
-    porsche917k: 'img/autos/porsche917k/', ferrari512bb: 'img/autos/ferrari512bb/',
-    ferrarisf26: 'img/autos/ferrarisf26/', lolat70: 'img/autos/lolat70/',
-    bmwm4gt3: 'img/autos/bmwm4gt3/', ferrari296gt3: 'img/autos/ferrari296gt3/', mcl720gt3: 'img/autos/mcl720gt3/', corvettec6r: 'img/autos/corvettec6r/',
-    ferrari499p: 'img/autos/ferrari499p/', amggt3evo: 'img/autos/amggt3evo/', corvettec8r: 'img/autos/corvettec8r/',
-    // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/gtr_r34/LIZENZ.txt.
-    gtr_r34: 'img/autos/gtr_r34/',
+    porsche917k: 'img/autos/boxer_70/', ferrari512bb: 'img/autos/cavallo_79/',
+    ferrarisf26: 'img/autos/cavallo_f26/', lolat70: 'img/autos/solis_70/',
+    bmwm4gt3: 'img/autos/bavaria_cup/', ferrari296gt3: 'img/autos/cavallo_v6/', mcl720gt3: 'img/autos/woking_cup/', corvettec6r: 'img/autos/vulture_v6/',
+    ferrari499p: 'img/autos/cavallo_proto/', amggt3evo: 'img/autos/mercora_evo/', corvettec8r: 'img/autos/vulture_v8/',
+    // v2.0.57: "Nissan GTR R34 Skyline | GT-R Skyline" von Pooya_dh (Sketchfab, CC BY 4.0), siehe img/autos/kurogane_34/LIZENZ.txt.
+    gtr_r34: 'img/autos/kurogane_34/',
     // v2.0.61: Eigenbau Ferrari 412P (1967) mit 3 Lackierungen, V12 & VR-Cockpit (tools/blender_ferrari412p.py).
-    ferrari412p: 'img/autos/ferrari412p/',
+    ferrari412p: 'img/autos/cavallo_67/',
     // v2.1.18: 5 neue Sketchfab-Fahrzeuge (CC BY / CC BY-NC-SA) mit markenfreien Rennlackierungen, PBR & 6-DOF VR-Cockpits.
-    vantagegte: 'img/autos/vantagegte/', corvettec7: 'img/autos/corvettec7/', audir8lms: 'img/autos/audir8lms/',
-    countach89: 'img/autos/countach89/', huracangt3: 'img/autos/huracangt3/',
+    vantagegte: 'img/autos/archer_v8/', corvettec7: 'img/autos/vulture_v7/', audir8lms: 'img/autos/vektor_v10/',
+    countach89: 'img/autos/torero_cuneo/', huracangt3: 'img/autos/torero_v10/',
     // v2.1.24-27 & v2.1.42: Eigenbau 2013 FMC B-Max + Motorraeder (Strasse & 3 Sketchfab-MX-Bikes mit VR-Cockpit).
-    fmc_bmax: 'img/autos/fmc_bmax/', cb400_84: 'img/autos/cb400_84/',
+    fmc_bmax: 'img/autos/fmc_kompakt/', cb400_84: 'img/autos/murasama_400/',
     cafe_racer: 'img/autos/cafe_racer/', superbike_v4: 'img/autos/superbike_v4/',
     mx450f: 'img/autos/mx450f/', mx450sx: 'img/autos/mx450sx/', mx125_2t: 'img/autos/mx125_2t/',
     // v2.1.60: 9 (3x3) einzigartige freischaltbare Costa-Corsa-Sketchfab-Fahrzeuge mit voll modelliertem 3D-Innenraum.
-    testa84: 'img/autos/testa84/', carreragt: 'img/autos/carreragt/', corsa40: 'img/autos/corsa40/',
+    testa84: 'img/autos/bellini_rossa/', carreragt: 'img/autos/schwaben_v10/', corsa40: 'img/autos/corsa40/',
     cinque65: 'img/autos/cinque65/', dune4x4: 'img/autos/dune4x4/', highland90: 'img/autos/highland90/',
-    g63ram: 'img/autos/g63ram/', bajatrx: 'img/autos/bajatrx/', charger70: 'img/autos/charger70/' };
+    g63ram: 'img/autos/alpenkraft_v8/', bajatrx: 'img/autos/baja_apex/', charger70: 'img/autos/ironblock_70/' };
   // v1.6.27 (Issue #15): der RC Stunt Copter in der Garage. Er ist KEIN Auto: er hat kein
   // auto.json/auto.bin (VF_MODELL_PFADE), sondern wird als eigener Hubschrauber gebaut und
   // mit zwei Sticks geflogen. Ueberall, wo ein Auto-Modell oder ein Fahrprofil gebraucht wird,
@@ -4536,7 +4536,7 @@
   var VF_FLUG_JET = 'rcflug_jet';
   var VF_FLUG_STUNT = 'rcflug_stunt';
   var VF_FLUGZEUG_LISTE = [VF_FLUGZEUG, VF_FLUG_P51, VF_FLUG_JET, VF_FLUG_STUNT];
-  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_p51/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_ec135/', rcdrohne: 'img/autos/rcdrohne/', rcdrohne_sigma: 'img/autos/rcdrohne_sigma/' };
+  var VF_FLUG_PFADE = { rcflug: 'img/autos/rcflug/', rcflug_p51: 'img/autos/rcflug_warbird/', rcflug_jet: 'img/autos/rcflug_jet/', rcflug_stunt: 'img/autos/rcflug_stunt/', rcheli_ec135: 'img/autos/rcheli_rettung/', rcdrohne: 'img/autos/rcdrohne/', rcdrohne_sigma: 'img/autos/rcdrohne_sigma/' };
   function vfIstHeliId(id) { return VF_HELIKOPTER_LISTE.indexOf(id) >= 0; }
   function vfIstFlugzeugId(id) { return VF_FLUGZEUG_LISTE.indexOf(id) >= 0; }
   function vfIstLuftId(id) { return vfIstHeliId(id) || vfIstFlugzeugId(id); }
@@ -4628,7 +4628,7 @@
     // v2.1.24: boxMass = Querlagen in der Boxengasse fuer die NPCs, an der Szenerie nachgemessen (Einheiten ab Bahnmitte): spur = Mitte der
     // Durchfahrtsspur (Hockenheim: neben dem Podest der 3D-Boxenmauer), platz = hoechstens so weit aussen halten (Zolder: der Turm steht in der Gasse),
     // davor = Laenge des Anpralldaempfers vor der Mauer (Nordschleife).
-    hockenheim: { name: 'Hardtwaldring (WIP)', pfad: 'img/strecken/hockenheim.json', szene: 'hockszene', baeume: 'osm', baumMax: 1200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
+    hockenheim: { name: 'Hardtwaldring (WIP)', pfad: 'img/strecken/hardtwaldring.json', szene: 'hockszene', baeume: 'osm', baumMax: 1200, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { spur: 22.3 } },
     // v1.8.45 BESTELLT: "Rebuild Zolder from openstreetmap." Mittellinie aus den OSM-Wegen highway=raceway
     // (c) OpenStreetMap contributors, ODbL (img/strecken/LIZENZ.txt; tools/strecken/zolder_build_json.py), nur Streckenverlauf.
     // Himmel mit Baumring, Sichtweite und Nebel wie Hockenheim (grosse Strecke).
@@ -4638,17 +4638,17 @@
     // v1.8.70 BESTELLT: "Hockenheim und Zolder über openmaps so machen, dass die Strecke wie die echte aussieht (Belag, Steigung,
     // Schräglage, Randstreifen, Mauern)." Beide JSON tragen seitdem echt-Daten (Hoehe, Querneigung, Belag, Mauern;
     // tools/strecken/echt_bau.py), gezeichnet und gefahren ueber 60d3-echt-strecke.js.
-    zolder: { name: 'Limburg Circuit (WIP)', pfad: 'img/strecken/zolder.json', szene: 'zoldszene', baeume: 'osm', baumMax: 2400, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
+    zolder: { name: 'Limburg Circuit (WIP)', pfad: 'img/strecken/limburg.json', szene: 'zoldszene', baeume: 'osm', baumMax: 2400, himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845, boxMass: { platz: 23.2 } },
     // v1.8.261 BESTELLT: "Add the sachsenring via openmaps satellite pictures. It should look and drive as good as possible"
     // Mittellinie, Kiesbetten, Barrieren, Gebaeude und Waldorte aus OpenStreetMap (ODbL), Hoehenprofil aus EU-DEM 25 m
     // (Copernicus / Open Topo Data), Asphalt-Auslaufzonen aus Luftbildern (Esri World Imagery, nur waehrend der Erzeugung ausgewertet).
-    sachsenring: { name: 'Erzgebirgsring (WIP)', pfad: 'img/strecken/sachsenring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    sachsenring: { name: 'Erzgebirgsring (WIP)', pfad: 'img/strecken/erzgebirgsring.json', szene: 'sachsszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.263 BESTELLT: "Afterwards, do the track near Muenster (Meppen or so?)"
     // Circuit Meppen / Racepark Meppen aus OpenStreetMap (ODbL, way 206291135), EU-DEM 25 m und Luftbild-Auslaufzonen, inkl. 131-m-Kuehlturm.
-    meppen: { name: 'Emslandring (WIP)', pfad: 'img/strecken/meppen.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
+    meppen: { name: 'Emslandring (WIP)', pfad: 'img/strecken/emslandring.json', szene: 'meppszene', baeume: 'osm', himmel: 'baeume', fern: 7500, nebel: 2.5, massstab: 1.845 },
     // v1.8.270 BESTELLT: "Dafuer jetzt nordschleife einbauen"
     // Nuerburgring Nordschleife (20,7 km, ~283 m Hoehenunterschied, Karussell & Mini-Karussell Steilkurven) aus OSM Relation 38566 & EU-DEM 25 m.
-    nordschleife: { name: 'Eifelschleife (WIP)', pfad: 'img/strecken/nordschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845, boxMass: { davor: 5.5 } },
+    nordschleife: { name: 'Eifelschleife (WIP)', pfad: 'img/strecken/eifelschleife.json', szene: 'nordszene', baeume: 'osm', baumMax: 24000, himmel: 'baeume', fern: 9500, nebel: 3.0, massstab: 1.845, boxMass: { davor: 5.5 } },
     // 22.12.2026 BESTELLT (Gnen54): InDeQ Gravel Park - Mischung aus Asphalt und festem Sand, Layout aus der DXF (unterschiedlich
     // breit: Raster statt fester Bahnbreite), Start an den Pollern mit Startampel auf dem mittleren Poller (60k4-gravelpark.js).
     // Eigene Matte aus OmegaSim-Texturen, Bau: tools/strecken/gravelpark_bau.py.
@@ -5103,24 +5103,24 @@
     // Reihenfolge: GT3/DTM-Modellautos, Formel, Gnen54-Eigenbauten, alle Speed-Dreams-Autos, ganz am Ende (nur im Training)
     // der RC Stunt Copter und das RC Flugzeug. Die Vorgabe vfAutoWahl() ist weiter 'v5r' (per Id, nicht per Index).
     const voll = [
-            // v2.1.19: Einheitliche Speed-Dreams-Marken (Boxer, Vulture, Cavallo, Archer, FMC, Torero, Vektor, Bavaria, Mercora, Valenti, Kurogane, Solis, Hansa).
+            // v2.1.19 / v2.1.62: Einheitliche marken- & modellkuerzelfreie Namen (Boxer, Vulture, Cavallo, Archer, FMC, Torero, Vektor, Bavaria, Mercora, Valenti, Kurogane, Solis, Hansa).
             // CC-Namensnennungen bleiben in img/autos/*/LIZENZ.txt unveraendert erhalten.
-            { v: 'p992gt3r', name: t('Boxer 992 GT3 R (vecarz, WIP)') },
-            { v: 'mustanggt3', name: t('FMC Stallion GT3 (toddeppe, WIP)') },
-            { v: 'audirs5', name: t('Vektor RS5 DTM 2019 (Dave Love, WIP)') },
-            { v: 'mc12gt1', name: t('Valenti MC12 GT1 (Dave Love, WIP)') },
-            { v: 'bmwm4gt3', name: t('Bavaria M4 GT3 (WIP)') },
-            { v: 'ferrari296gt3', name: t('Cavallo 296 GT3 (MattDoesBlender, WIP)') },
-            { v: 'mcl720gt3', name: t('Woking 720 GT3') },
-            { v: 'corvettec6r', name: t('Vulture C6.R GT1 (WIP)') },
-            { v: 'ferrari499p', name: t('Cavallo 499P LMH (vecarz, WIP)') },
-            { v: 'amggt3evo', name: t('Mercora GT3 Evo 2020 (vecarz, WIP)') },
-            { v: 'corvettec8r', name: t('Vulture C8.R GT3 (vecarz, WIP)') },
-            { v: 'vantagegte', name: t('Archer V8 GTE (2020)') },
-            { v: 'corvettec7', name: t('Vulture C7 GT3-R') },
-            { v: 'audir8lms', name: t('Vektor R8 GT3 (2015)') },
-            { v: 'huracangt3', name: t('Torero V10 GT3') },
-            { v: 'gtr_r34', name: t('Kurogane R34 Turbo (Pooya_dh, CC BY 4.0)') },
+            { v: 'p992gt3r', name: t('Boxer 990 Cup (WIP)') },
+            { v: 'mustanggt3', name: t('FMC Stallion Cup (toddeppe, WIP)') },
+            { v: 'audirs5', name: t('Vektor S5 Touring 2019 (WIP)') },
+            { v: 'mc12gt1', name: t('Valenti V12 Corsa (WIP)') },
+            { v: 'bmwm4gt3', name: t('Bavaria B4 Cup (WIP)') },
+            { v: 'ferrari296gt3', name: t('Cavallo V6 Cup (MattDoesBlender, WIP)') },
+            { v: 'mcl720gt3', name: t('Woking Aero V8 Cup') },
+            { v: 'corvettec6r', name: t('Vulture V6 Pro (WIP)') },
+            { v: 'ferrari499p', name: t('Cavallo Hyper Proto (WIP)') },
+            { v: 'amggt3evo', name: t('Mercora V8 Evo Cup (WIP)') },
+            { v: 'corvettec8r', name: t('Vulture V8 Cup (WIP)') },
+            { v: 'vantagegte', name: t('Archer V8 Endurance (2020)') },
+            { v: 'corvettec7', name: t('Vulture V7 Cup') },
+            { v: 'audir8lms', name: t('Vektor V10 Cup (2015)') },
+            { v: 'huracangt3', name: t('Torero V10 Cup') },
+            { v: 'gtr_r34', name: t('Kurogane K34 Turbo (Pooya_dh, CC BY 4.0)') },
             { v: 'countach89', name: t('Torero Cuneo V12 (1989)') },
             { v: 'testa84', name: t('Bellini Rossa V12 (1984)') },
             { v: 'carreragt', name: t('Schwaben V10 Spyder (2004)') },
@@ -5133,28 +5133,28 @@
             { v: 'charger70', name: t('Ironblock 70 Blower V8 (1970)') },
             { v: 'capri_gr5', name: 'FMC Gr. 5 Turbo (Tiaan.Pretorius, WIP)' },
             { v: 'formel26', name: t('Formel 2026 (Abu Saif, WIP)') },
-            { v: 'porsche917k', name: t('Boxer 917K (WIP)') },
-            { v: 'ferrari412p', name: t('Cavallo 412P (1967)') },
-            { v: 'ferrari512bb', name: t('Cavallo 512 BB LM (WIP)') },
-            { v: 'ferrarisf26', name: t('Cavallo SF-26 (WIP)') },
-            { v: 'lolat70', name: t('Solis T70 MkIII GT (WIP)') },
-            { v: 'gt3', name: t('Boxer 911 GT3 (Gnen54, WIP)') },
+            { v: 'porsche917k', name: t('Boxer 70 Proto (WIP)') },
+            { v: 'ferrari412p', name: t('Cavallo 67 Proto (1967)') },
+            { v: 'ferrari512bb', name: t('Cavallo 79 Boxer LM (WIP)') },
+            { v: 'ferrarisf26', name: t('Cavallo Formel 26 (WIP)') },
+            { v: 'lolat70', name: t('Solis Mk3 Proto (WIP)') },
+            { v: 'gt3', name: t('Boxer Cup (Gnen54, WIP)') },
             { v: 'amggt', name: t('Mercora GT (Gnen54, WIP)') },
-            { v: 'kaefer', name: t('Hansa 1303 RS mit Boxer-Motor (Gnen54, WIP)') },
+            { v: 'kaefer', name: t('Hansa Klassik Boxer (Gnen54, WIP)') },
             { v: 'spider', name: t('Spider NG1 (Gnen54, WIP)') },
-            { v: 'caravelle', name: t('Hansa T3 Bus (Gnen54, WIP)') },
+            { v: 'caravelle', name: t('Hansa Bus (Gnen54, WIP)') },
             { v: 'fusca', name: t('Hansa 1500 S (Gnen54, WIP)') },
-            { v: 'fmc_bmax', name: t('FMC B-Max (2013)') },
-            { v: 'cb400_84', name: t('Murasama CB400 (1984)') },
+            { v: 'fmc_bmax', name: t('FMC Kompakt (2013)') },
+            { v: 'cb400_84', name: t('Murasama Twin 400 (1984)') },
             { v: 'cafe_racer', name: t('Albion 900 Café Racer') },
-            { v: 'superbike_v4', name: t('Valenti Corse V4 RR') },
+            { v: 'superbike_v4', name: t('Valenti Corse V4') },
             { v: 'mx450f', name: t('TerraCross 450F') },
             { v: 'mx450sx', name: t('AlpenCross 450 SX') },
             { v: 'mx125_2t', name: t('KuroCross 125 2T') },
             { v: 'v5r', name: 'Vulture V5.R (Speed Dreams)' }, { v: 'lynx220', name: 'Lynx 220 (Speed Dreams)' },
             { v: 'fmcgt4', name: 'FMC GT4 (Speed Dreams)' }, { v: 'boxer96', name: 'Boxer 96 (Speed Dreams)' },
             { v: 'cavallo360', name: 'Cavallo 360 (Speed Dreams)' },
-            { v: 'nsx', name: 'Murasama NSX (Speed Dreams)' },
+            { v: 'nsx', name: 'Murasama N6 (Speed Dreams)' },
             { v: 'spirit300', name: 'Spirit 300 (Speed Dreams)' },
             { v: 'archerr9', name: 'Archer R-9 (Speed Dreams)' },
             { v: 'morley900', name: 'Morley R900 (Speed Dreams)' },
@@ -5165,10 +5165,10 @@
             { v: 'saxxon', name: 'Saxxon Hatcho RS2 (Speed Dreams)' }];
     if (vfIstFlugplatzModus()) {
       return [
-        { v: VF_FLUG_P51, name: t('Warbird P-51 RC') + ' (WIP)' },
+        { v: VF_FLUG_P51, name: t('Warbird RC') + ' (WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (WIP)' },
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (WIP)' },
-        { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (WIP)' },
+        { v: VF_HELI_EC135, name: t('Rettungsheli RC') + ' (WIP)' },
         { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (WIP)' },
         { v: VF_DROHNE_SIGMA, name: t('Sigma') + ' (WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (WIP)' },
@@ -5188,11 +5188,11 @@
     return basisListe
       // v1.6.27 (Issue #15) und v1.7.132: RC Stunt Copter und RC Flugzeug, nur im Training, jetzt ganz am Ende.
       .concat(vfHeliErlaubt() ? [{ v: 'hubschrauber', name: t('RC Stunt Copter') + ' (' + t('nur Training') + ', WIP)' },
-        { v: VF_HELI_EC135, name: t('H135 Rettungsheli') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_HELI_EC135, name: t('Rettungsheli RC') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_DROHNE, name: t('FPV Renndrohne') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_DROHNE_SIGMA, name: t('Sigma') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUGZEUG, name: t('RC Flugzeug') + ' (' + t('nur Training') + ', WIP)' },
-        { v: VF_FLUG_P51, name: t('P-51D Mustang RC') + ' (' + t('nur Training') + ', WIP)' },
+        { v: VF_FLUG_P51, name: t('Warbird RC') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_JET, name: t('RC Sport-Jet (EDF)') + ' (' + t('nur Training') + ', WIP)' },
         { v: VF_FLUG_STUNT, name: t('RC 3D-Kunstflugzeug') + ' (' + t('nur Training') + ', WIP)' }] : []);
   }
@@ -5332,15 +5332,15 @@
   // genutzt fuer klassengerechte NPC-Gegnerfelder (Gegnerfeld) und das kategorisierte Fahrzeugwahl-Popup.
   const VF_AUTO_KLASSEN = {
     gt3: {
-      id: 'gt3', name: 'GT3 & GTE', rang: 1,
+      id: 'gt3', name: 'GT-Cup', rang: 1,
       autos: ['p992gt3r', 'mustanggt3', 'bmwm4gt3', 'ferrari296gt3', 'mcl720gt3', 'amggt3evo', 'corvettec7', 'corvettec8r', 'vantagegte', 'audir8lms', 'huracangt3', 'gt3', 'amggt'],
     },
     gt1_dtm: {
-      id: 'gt1_dtm', name: 'GT1 / DTM / Prototypen', rang: 2,
+      id: 'gt1_dtm', name: 'GT-Pro / Touring / Prototypen', rang: 2,
       autos: ['ferrari499p', 'corvettec6r', 'mc12gt1', 'audirs5', 'v5r', 'archerr9', 'boxer96', 'carson96'],
     },
     f1: {
-      id: 'f1', name: 'Formel 1', rang: 3,
+      id: 'f1', name: 'Formel', rang: 3,
       autos: ['formel26', 'ferrarisf26'],
     },
     supercar: {

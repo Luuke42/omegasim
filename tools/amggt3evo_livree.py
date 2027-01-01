@@ -374,7 +374,7 @@ def _build_greenhell_badge(w_mm=420, h_mm=96):
     f2 = _font(int(17 * SS))
     d.text((int(104 * SS), int(16 * SS)), "GREEN HELL", font=f1, fill=(246, 248, 250, 255), stroke_width=int(2 * SS), stroke_fill=(10, 12, 14, 230))
     d.rectangle([int(104 * SS), int(58 * SS), W - int(18 * SS), int(63 * SS)], fill=(138, 252, 46, 255))
-    d.text((int(104 * SS), int(67 * SS)), "MERCORA GT3   •   EIFEL 24H EDITION", font=f2, fill=(195, 245, 160, 255))
+    d.text((int(104 * SS), int(67 * SS)), "MERCORA GT   •   EIFEL 24H EDITION", font=f2, fill=(195, 245, 160, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -478,7 +478,7 @@ def _build_apex_badge(w_mm=240, h_mm=104, fg=(16, 18, 22, 255), sub="MOTORSPORT"
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
-def _build_endplate_badge(w_px=360, h_px=220, line1="OMEGA", line2="GT3", col1=(248, 250, 252, 255), col2=(252, 224, 20, 255), bar_col=(22, 168, 62, 255)):
+def _build_endplate_badge(w_px=360, h_px=220, line1="OMEGA", line2="GT-CUP", col1=(248, 250, 252, 255), col2=(252, 224, 20, 255), bar_col=(22, 168, 62, 255)):
     SS = 2
     W, H = w_px * SS, h_px * SS
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -516,9 +516,9 @@ def _build_mamba_plate_22(w_mm=390, h_mm=330):
     bb = f_num.getbbox("22")
     d.text(((px0 + px1 - (bb[2] - bb[0])) // 2 - bb[0], py0 + top_h + ((py1 - bot_h - (py0 + top_h)) - (bb[3] - bb[1])) // 2 - bb[1]), "22", font=f_num, fill=(14, 16, 20, 255))
 
-    f_bot = _font(int(54 * SS))
-    bb = f_bot.getbbox("GT3")
-    d.text(((px0 + px1 - (bb[2] - bb[0])) // 2 - bb[0], py1 - bot_h + (bot_h - (bb[3] - bb[1])) // 2 - bb[1]), "GT3", font=f_bot, fill=(14, 16, 20, 255))
+    f_bot = _font(int(48 * SS))
+    bb = f_bot.getbbox("GT-CUP")
+    d.text(((px0 + px1 - (bb[2] - bb[0])) // 2 - bb[0], py1 - bot_h + (bot_h - (bb[3] - bb[1])) // 2 - bb[1]), "GT-CUP", font=f_bot, fill=(14, 16, 20, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
 
@@ -620,8 +620,8 @@ def _build_eifel_door_plate(w_mm=430, h_mm=330):
     d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], int(16 * SS) + top_h + ((H - int(32 * SS) - top_h - bot_h) - (bb[3] - bb[1])) // 2 - bb[1]), "4", font=f_num, fill=(18, 20, 24, 255))
 
     f_bot = _font(int(44 * SS))
-    bb = f_bot.getbbox("24H GT3")
-    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H - int(12 * SS) - bot_h + (bot_h - (bb[3] - bb[1])) // 2 - bb[1]), "24H GT3", font=f_bot, fill=(248, 250, 252, 255))
+    bb = f_bot.getbbox("24H GT")
+    d.text(((W - (bb[2] - bb[0])) // 2 - bb[0], H - int(12 * SS) - bot_h + (bot_h - (bb[3] - bb[1])) // 2 - bb[1]), "24H GT", font=f_bot, fill=(248, 250, 252, 255))
 
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
 
@@ -758,12 +758,12 @@ def _build_pink_plate_1(w_mm=430, h_mm=200):
     d.polygon(P([(44, 20), (274, 20), (260, 102), (30, 102)]), fill=(14, 128, 54, 255))
     d.polygon(P([(30, 102), (260, 102), (246, 180), (16, 180)]), fill=(20, 24, 32, 255))
     f1 = _font(int(56 * SS))
-    f2 = _font(int(54 * SS))
+    f2 = _font(int(44 * SS))
     f_num = _font_narrow(int(138 * SS))
     bb1 = f1.getbbox("ALDER")
     d.text((int(152 * SS) - (bb1[2] - bb1[0]) // 2 - bb1[0], int(60 * SS) - (bb1[3] - bb1[1]) // 2 - bb1[1]), "ALDER", font=f1, fill=(248, 250, 252, 255))
-    bb2 = f2.getbbox("GT3")
-    d.text((int(138 * SS) - (bb2[2] - bb2[0]) // 2 - bb2[0], int(141 * SS) - (bb2[3] - bb2[1]) // 2 - bb2[1]), "GT3", font=f2, fill=(250, 224, 22, 255))
+    bb2 = f2.getbbox("GT-CUP")
+    d.text((int(138 * SS) - (bb2[2] - bb2[0]) // 2 - bb2[0], int(141 * SS) - (bb2[3] - bb2[1]) // 2 - bb2[1]), "GT-CUP", font=f2, fill=(250, 224, 22, 255))
     bbn = f_num.getbbox("1")
     d.text((int(336 * SS) - (bbn[2] - bbn[0]) // 2 - bbn[0], int(100 * SS) - (bbn[3] - bbn[1]) // 2 - bbn[1]), "1", font=f_num, fill=(18, 22, 28, 255))
     return np.asarray(im.resize((w_mm, h_mm), Image.LANCZOS))
@@ -1091,7 +1091,7 @@ def build_amggt3evo_mamba(pos_map, nrm_map, valid):
         wing_top = wing_blade & (ny > 0.35) & (y > 1.14) & (z > -2.35) & (z < -1.96) & (ax < 0.88)
         _blend_plate(c, wing_top, wing_banner, lambda: x[wing_top] * (W_wb / 1.56) + W_wb * 0.5, lambda: (z[wing_top] + 2.16) * (H_wb / 0.31) + H_wb * 0.5)
 
-        ep_badge = _build_endplate_badge(360, 220, "MERCORA", "GT3", col1=(248, 250, 252, 255), col2=(252, 226, 22, 255), bar_col=(22, 168, 62, 255))
+        ep_badge = _build_endplate_badge(360, 220, "MERCORA", "GT-CUP", col1=(248, 250, 252, 255), col2=(252, 226, 22, 255), bar_col=(22, 168, 62, 255))
         H_ep, W_ep = ep_badge.shape[:2]
         wing_ep_out = wing_ep & (np.abs(nx) > 0.35) & (y > 1.03) & (y < 1.25) & (z > -2.34) & (z < -1.94)
         _blend_plate(c, wing_ep_out, ep_badge, lambda: np.where(x[wing_ep_out] > 0.0, -2.14 - z[wing_ep_out], z[wing_ep_out] + 2.14) * (W_ep / 0.36) + W_ep * 0.5, lambda: (1.14 - y[wing_ep_out]) * (H_ep / 0.21) + H_ep * 0.5)
@@ -1422,7 +1422,7 @@ def build_amggt3evo_nacht(pos_map, nrm_map, valid):
             ep_jag = 1.062 + np.sin(ep_z * 32.0) * 0.014
             c[np.flatnonzero(wing_ep)[ep_y < ep_jag]] = NAVY_YEL
 
-        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="OMG")
+        omg_wh = _build_omg_banner(1024, 220, text_col=(248, 250, 252, 255), bar_col=(248, 250, 252, 255), sub_label="MERCORA")
         H_ow, W_ow = omg_wh.shape[:2]
         wing_top = wing_blade & (ny > 0.35) & (y > 1.14) & (z > -2.35) & (z < -1.96) & (ax < 0.88)
         _blend_plate(c, wing_top, omg_wh, lambda: x[wing_top] * (W_ow / 1.56) + W_ow * 0.5, lambda: (z[wing_top] + 2.16) * (H_ow / 0.31) + H_ow * 0.5)
@@ -1718,7 +1718,8 @@ def build_amggt3evo_all():
             },
         ],
     }
-    _write_json_livree(EVO_DIR, livree_evo)
+    if "--no-json" not in sys.argv:
+        _write_json_livree(EVO_DIR, livree_evo)
 
 
 def build_amggt_greenhell():
@@ -1741,7 +1742,8 @@ def build_amggt_greenhell():
             }
         ],
     }
-    _write_json_livree(GT_DIR, livree_gt)
+    if "--no-json" not in sys.argv:
+        _write_json_livree(GT_DIR, livree_gt)
     print("[amggt] Green Hell Magno + satin-black rims synced to auto.json & auto_perf.json")
 
 

@@ -18,7 +18,7 @@ Fuer den InDeQ-Ring (toerner3steil) existiert zusaetzlich die abgeleitete Einzel
 (v1.9.94, tools/strecken/toerner3_matte_ring.py, matte.jpg bleibt fuer die drei aelteren Matten unveraendert) sowie die
 Blender-1:50-Streckenfuehrungs-Props img/deko/leitpfeil/ (tools/leitpfeil_blender.py, AGPL-3.0, OmegaSim).
 Skripte Streckenfuehrung & Szenenkorrektur: tools/strecken/toerner3_fuehrung.py, tools/strecken/toerner3_szene_fix.py.
-Marken und Logos auf den Banden und der Bruecke (tools/strecken/toerner3_decals/) gehoeren ihren jeweiligen Inhabern.
+Fremde Sponsoren, Marken-Decals und -Embleme auf Banden, Bruecke, Matte und Mittelpylon wurden durch markenfreie OmegaSim-Fantasiebezeichnungen (Apex Tyres, Apex Radial, OmegaSim, Mercora, Boxer, Bavaria, Kurogane) ersetzt; freigegebene Projekt-/Partnernamen (by Ingo Toerner, InDeQ Racing Team, 3D Druck Ries, OmegaSim, Driftstrecken.de) bleiben mit Erlaubnis bestehen.
 
 InDeQ Gravel Park (img/strecken/gravelpark.json, img/strecken/gravelparkmatte/) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
 

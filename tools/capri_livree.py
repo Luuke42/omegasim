@@ -748,9 +748,9 @@ def draw_mampo_sunstrip():
     # Mitte: blaues Oval TURBO
     oval = draw_turbo_blue_oval().resize((392, 180), Image.LANCZOS)
     im.alpha_composite(oval, (896, 90))
-    # Rechts: fettes kursives CAPRI weiss
+    # Rechts: fettes kursives CORSA weiss
     f_cap = _font('arialbi.ttf', 184)
-    d.text((1668, 182), 'CAPRI', font=f_cap, fill=MP_WEISS_T, anchor='mm',
+    d.text((1668, 182), 'CORSA', font=f_cap, fill=MP_WEISS_T, anchor='mm',
            stroke_width=5, stroke_fill=MP_WEISS_T)
     return im
 
@@ -1802,7 +1802,7 @@ def malen(pos, nrm, pid, m, fn, pfad, n_out, qual):
 
 
 def main():
-    nur = set(a.lower() for a in sys.argv[1:])
+    nur = set(a.lower() for a in sys.argv[1:] if not a.startswith('--'))
     targets = [x for x in LIVREEN if not nur or x[0] in nur]
     if not targets:
         print(f'Unbekannte Lackierung: {nur}')
@@ -1821,6 +1821,8 @@ def main():
         sz = malen(pos, nrm, pid, m, fn, pfad, n_out, qual)
         print(f'  {lid:8s} -> {tex_name} ({n_out}x{n_out}, {sz / 1024:.1f} KB)', flush=True)
 
+    if '--no-json' in sys.argv:
+        return 0
     # auto.json und auto_perf.json aktualisieren (idempotent)
     liste = [{'id': lid, 'name': name, 'tex': f'capri_livree_{lid}.webp', 'vorschau': vorschau}
              for lid, name, _, vorschau, _, _ in LIVREEN]

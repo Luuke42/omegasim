@@ -13,11 +13,11 @@ sys.path.insert(0, os.path.dirname(__file__))
 from toerner3_steilkurve import E_MM
 from echt_lib import gel_aus_strecke, gel_wert
 
-AUSLASSEN = ('StartAmpel', 'TörnSchleife')   # TörnSchleife = Grundplatte (18.12.2026): die Matte liegt schon dort
+AUSLASSEN = ('StartAmpel', 'TörnSchleife', 'SS-Muschel')   # TörnSchleife = Grundplatte, SS-Muschel = Fremdmarken-Emblem (markenfrei)
 FOLGT_BODEN = ('Curb', 'Bande', 'CH-BandenHalter', 'Körper')   # Körper5..9 = Gelaende 1..5 (Gnen54, 18.12.2026)
 # Fusion-Erscheinungsbilder (Holz, Beton) kommen nicht in die MTL: Farben je Bauteil nach Gnen54 (17.12.2026).
 FARBE_TEIL = {'Dach': 'schwarz', 'Boden': 'schwarz', 'WandHinten': 'beton',
-              'WandVorne': 'kiefer', 'WandLinks': 'kiefer', 'TrennwandLinks': 'kiefer', 'TrennwandRechts': 'kiefer', 'SS-Muschel': 'shellgelb',
+              'WandVorne': 'kiefer', 'WandLinks': 'kiefer', 'TrennwandLinks': 'kiefer', 'TrennwandRechts': 'kiefer',
               'Körper5': 'sandstein', 'Körper6': 'sandstein', 'Körper7': 'sandstein', 'Körper8': 'sandstein', 'Körper9': 'sandstein'}
 # 18.12.2026 (abends) Gnen54: "bis auf den Zipfel links unten ... die anderen Gelaendeteile flacher ausfuehren und als Schotterbett
 # uebernehmen" - Koerper5-7 nur noch als flaches Kiesbett der App (Belag 'kies', gezeichnet von Lukes Belag), kein Fusion-Koerper mehr.
@@ -50,7 +50,7 @@ def schotter_textur(pfad, W=512, seed=7):
         img[Ym[m], Xm[m]] = (f[None, :] * hl[m][:, None])
     img += rnd.normal(0, 0.025, img.shape).astype(np.float32)
     Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).save(pfad, quality=88)
-EIGENE = {'schwarz': [0.06, 0.06, 0.06], 'beton': [0.62, 0.62, 0.60], 'kiefer': [0.80, 0.63, 0.42], 'shellgelb': [1.0, 0.82, 0.0], 'sandstein': [0.80, 0.70, 0.52]}
+EIGENE = {'schwarz': [0.06, 0.06, 0.06], 'beton': [0.62, 0.62, 0.60], 'kiefer': [0.80, 0.63, 0.42], 'omegagelb': [1.0, 0.82, 0.0], 'sandstein': [0.80, 0.70, 0.52]}
 
 
 def lies_mtl(p):
@@ -156,7 +156,7 @@ def main(obj, mtl, ziel, strecke):
     d['mauern'] = curb_mauern(d, curbs)
     json.dump(d, open(strecke, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     schotter_textur(os.path.join(ziel, 'schotter.jpg'))
-    # 18.12.2026 (abends) Gnen54: Decals der Banden und der Dunlop-Bruecke (toerner3_decals.py)
+    # 18.12.2026 (abends) Gnen54: Decals der Banden und der Reifenbruecke (toerner3_decals.py)
     import toerner3_decals
     def nach_json(X, Y, Z, h0=None):
         x, y = X * E_MM - vx, -Y * E_MM - vy

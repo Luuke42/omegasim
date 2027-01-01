@@ -1356,7 +1356,7 @@
       if (dvHelmHtml('Anna', false, 'Community', true).indexOf('dv-helm-herkunft') < 0) f.push('Helm ohne Herkunft in der Startaufstellung');
       const quelle = [...document.scripts].map((q) => q.textContent).join('\n');
       for (const k of ["dvHelmFuerAuto(car, false, true)", "dvHelmFuerAuto(x.c, 'name')", 'const dvVor = vfDvVorDirText();']) if (quelle.indexOf(k) < 0) f.push('fehlt in der Anzeige: ' + k);
-      Object.assign(VF, { npcs: [{ auto: 'mustanggt3', weg: 140, dv: { x } }, { auto: 'mustanggt3', weg: 60, dv: { x: Object.assign({}, x, { fahrer: 'Bea', liste: 'oval|hotlap|propacejka' }) } }], weg: 50, npcRunde: 100, modus: 'laps' });
+      Object.assign(VF, { npcs: [{ auto: 'corvettec8r', weg: 140, dv: { x } }, { auto: 'corvettec8r', weg: 60, dv: { x: Object.assign({}, x, { fahrer: 'Bea', liste: 'oval|hotlap|propacejka' }) } }], weg: 50, npcRunde: 100, modus: 'laps' });
       const vor = vfDvVorDirText();
       if (vor.indexOf('Bea') < 0 || vor.indexOf(t('Challenge')) < 0) f.push('virtuelles HUD: "' + vor + '"');
       VF.weg = 150;

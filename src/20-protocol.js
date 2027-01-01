@@ -335,12 +335,15 @@
     // damit die beiden Zahlen vergleichbar sind und nicht nur gleich heissen.
     if (typeof playerCar !== 'undefined' && playerCar && playerCar.ghost) {
       const pg = playerCar.ghost;
-      const roh = Math.max(-1, Math.min(1, steer));
-      // NUR IN FAHRT nachfuehren. Die Ghosts regeln das ueber tempoAnteil in ghostTick
-      // (bei v = 0 friert g.querSoll ein); hier ist das Signal ein stehendes Auto, das
-      // 0x00 liest. Ohne das wandert der Kartenpunkt mit dem Lenkbefehl, obwohl das Auto
-      // auf der Schiene steht und sich nicht zur Seite bewegen kann.
-      if (playerCar.tileCode !== 0x00) {
+      // v2.1.69: Wenn OmegaSim Open Firmware echte optische Querlage meldet (< 350 ms frisch),
+      // diese direkte Messung uebernehmen statt der blinden Lenkbefehl-Schaetzung.
+      const hatMessQuer = typeof playerCar.querIst === 'number' && playerCar.querIstAt
+        && (rennZeitJetzt() - playerCar.querIstAt) < 350;
+      if (hatMessQuer) {
+        pg.querIst = playerCar.querIst;
+        pg.querSoll = playerCar.querIst;
+      } else if (playerCar.tileCode !== 0x00) {
+        const roh = Math.max(-1, Math.min(1, steer));
         pg.querSoll = (pg.querSoll || 0) + (roh - (pg.querSoll || 0)) * 0.25;
       }
     }
@@ -612,7 +615,10 @@
       // v2.0.47: Waehrend in der Garage ein weiteres Auto per BLE verbunden wird und alle Autos ruhen,
       // Leerlauf-Pakete kurz auf ~4 Hz drosseln, damit der Bluetooth-Adapter Luft fuer gatt.connect() hat.
       const bleVerbindet = typeof garVerbindetGerade !== 'undefined' && garVerbindetGerade.size > 0;
-      const imLeerlauf = bleVerbindet && Math.abs(steer) < 0.01 && Math.abs(throttle) < 0.01
+      const zusatzFahren = typeof zweiSpieler !== 'undefined' && zweiSpieler
+        && typeof zusatzAktiv === 'function'
+        && zusatzAktiv().some((z) => Math.abs(z.steer || 0) >= 0.01 || Math.abs(z.throttle || 0) >= 0.01 || Math.abs(z.outThrottle || 0) >= 0.01);
+      const imLeerlauf = bleVerbindet && !zusatzFahren && Math.abs(steer) < 0.01 && Math.abs(throttle) < 0.01
         && typeof raceState !== 'undefined' && raceState !== 'racing' && raceState !== 'countdown' && raceState !== 'finishing'
         && (typeof garage === 'undefined' || !garage.some((c) => c && c.ghost && c.ghost.running));
       const jetztFunk = performance.now();
@@ -674,7 +680,7 @@
     // v1.1.3 / v2.1.60: RC wie Auto 1 - Lenkung roh (ausser Selbstfahren 'voll'), Gas durch rcGas + Boxensperre.
     let steer = physJetzt ? z.outSteer
       : ((typeof fahrhilfeVollGilt === 'function' && fahrhilfeVollGilt(z.car)) ? 0 : z.steer);
-    if (!z.apLenkt && typeof boxMitlenkLenkVon === 'function') steer = boxMitlenkLenkVon(z, steer);   // 28.12.2026: in die Boxenbucht wie Auto 1
+    if (!(z.apTakt && z.apLenkt) && typeof boxMitlenkLenkVon === 'function') steer = boxMitlenkLenkVon(z, steer);   // 28.12.2026: in die Boxenbucht wie Auto 1
     if (!z.rcLage) z.rcLage = rcLageNeu();
     const boxGesp = typeof boxGesperrtVon === 'function' && boxGesperrtVon(z);
     let throttle = physJetzt ? z.outThrottle : rcGas(boxGesp && z.throttle > 0 ? 0 : z.throttle, undefined, z.rcLage);
@@ -736,10 +742,14 @@
     // Zahlen der beiden Autos vergleichbar sind und nicht nur gleich heissen.
     if (z.car.ghost) {
       const pg = z.car.ghost;
-      const roh = Math.max(-1, Math.min(1, steer));
-      // Dieselbe Fahrt-Bedingung wie bei Auto 1: ein stehendes Auto liest 0x00 und kann
-      // sich nicht zur Seite bewegen, sein Kartenpunkt soll dann auch nicht wandern.
-      if (z.car.tileCode !== 0x00) {
+      // v2.1.69: OmegaSim Open Firmware optische Querlage auch fuer P2..P4 direkt uebernehmen (wie bei P1).
+      const hatMessQuerZ = typeof z.car.querIst === 'number' && z.car.querIstAt
+        && (rennZeitJetzt() - z.car.querIstAt) < 350;
+      if (hatMessQuerZ) {
+        pg.querIst = z.car.querIst;
+        pg.querSoll = z.car.querIst;
+      } else if (z.car.tileCode !== 0x00) {
+        const roh = Math.max(-1, Math.min(1, steer));
         pg.querSoll = (pg.querSoll || 0) + (roh - (pg.querSoll || 0)) * 0.25;
       }
     }
@@ -753,7 +763,8 @@
     writeToCar(z.car, steer, throttle,
                trackModeBit() | (kopflicht2 ? LIGHT_HEAD : 0)
                  | (z.outBrake ? LIGHT_BRAKE : 0),
-               z.car.modeBytes || null);
+               z.car.modeBytes || null)
+      .catch(e => log('Senden P' + z.nr + ' fehlgeschlagen: ' + (e && e.message || e), 'err'));
   }
   setInterval(controlHeartbeat, CONTROL_SEND_INTERVAL_MS);
 

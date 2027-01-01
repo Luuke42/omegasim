@@ -1,0 +1,434 @@
+{
+ "name": "Archer 64 Klassik (1964)",
+ "kennung": "archer_64",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by oggphish3d (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.723,
+    0.71,
+    2.148,
+    0.13
+   ],
+   [
+    -0.723,
+    0.71,
+    2.148,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.609,
+    0.681,
+    -2.158,
+    0.12
+   ],
+   [
+    -0.609,
+    0.681,
+    -2.158,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.609,
+    0.681,
+    -2.158,
+    0.14
+   ],
+   [
+    -0.609,
+    0.681,
+    -2.158,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.72,
+  "hoch": 1.08
+ },
+ "physik": {
+  "masse": 1465.0,
+  "gefedert": 1350.0,
+  "schwerpunktHoehe": 0.42,
+  "a": 1.24,
+  "b": 1.25,
+  "massenVerteilung": 0.56,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.59,
+  "cw": 0.4,
+  "cx": 0.4,
+  "stirnflaeche": 1.92,
+  "abtrieb": 0.02,
+  "auftriebVorn": 0.01,
+  "auftriebHinten": 0.02,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leistungKw": 210.0,
+  "antrieb": "rwd",
+  "leerlauf": 800.0,
+  "begrenzer": 6000.0,
+  "feder": {
+   "vorn": {
+    "k": 76000,
+    "druck": 6800,
+    "zug": 10200,
+    "weg": 0.115,
+    "stab": 26000
+   },
+   "hinten": {
+    "k": 82000,
+    "druck": 7200,
+    "zug": 10800,
+    "weg": 0.115,
+    "stab": 22000
+   }
+  },
+  "radstand": 2.483,
+  "vorderachse": 1.5388,
+  "hinterachse": -0.9441,
+  "laenge": 4.5702,
+  "breite": 1.8123,
+  "hoehe": 1.3615,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3519,
+    "breite": 0.8899,
+    "spur": 0.8899,
+    "bodenfreiheit": 0.0,
+    "mu": 1.06
+   },
+   "hinten": {
+    "radius": 0.3519,
+    "breite": 0.8899,
+    "spur": 0.8899,
+    "bodenfreiheit": 0.0,
+    "mu": 1.06
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Britischer Silver-Birch-Grand-Tourer von 1964 mit handgeformter Alu-Karosserie, verchromten Speichenrädern und kultiviertem 4-Liter-Reihensechser.",
+   "en": "Iconic 1964 Silver Birch British grand tourer with hand-formed aluminum coachwork, gleaming chrome wire wheels and a silky 4.0 L DOHC inline-six.",
+   "es": "Gran turismo británico Silver Birch de 1964 con carrocería artesanal de aluminio, llantas de radios cromados y seis cilindros de 4,0 litros."
+  },
+  "motor": {
+   "de": "4,0 l DOHC Reihen-Sechszylinder (286 PS / 210 kW)",
+   "en": "4.0 L DOHC Inline-6 (286 hp / 210 kW)",
+   "es": "4,0 L DOHC 6 en línea (286 CV / 210 kW)"
+  },
+  "daten": {
+   "hubraum": 4.0,
+   "ps": 286
+  }
+ },
+ "ecken": 59700,
+ "indizes": 154422,
+ "indexAb": 1910400,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_archer_64_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_paint.webp",
+   "ecke0": 0,
+   "ecken": 24020,
+   "index0": 0,
+   "indizes": 71634
+  },
+  {
+   "name": "Ext_archer_64_glas_00",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_glass.webp",
+   "ecke0": 24020,
+   "ecken": 388,
+   "index0": 71634,
+   "indizes": 1758
+  },
+  {
+   "name": "Ext_archer_64_Chrome_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 24408,
+   "ecken": 2221,
+   "index0": 73392,
+   "indizes": 3573
+  },
+  {
+   "name": "Ext_archer_64_Chrome_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 26629,
+   "ecken": 799,
+   "index0": 76965,
+   "indizes": 2934
+  },
+  {
+   "name": "Ext_archer_64_scheinwerfer_03",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_headlight_refl.webp",
+   "ecke0": 27428,
+   "ecken": 350,
+   "index0": 79899,
+   "indizes": 1440
+  },
+  {
+   "name": "Ext_archer_64_ruecklicht_04",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_m00.webp",
+   "ecke0": 27778,
+   "ecken": 813,
+   "index0": 81339,
+   "indizes": 2934
+  },
+  {
+   "name": "Ext_archer_64_glas_05",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_glass.webp",
+   "ecke0": 28591,
+   "ecken": 407,
+   "index0": 84273,
+   "indizes": 2004
+  },
+  {
+   "name": "Ext_archer_64_Chrome_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 28998,
+   "ecken": 956,
+   "index0": 86277,
+   "indizes": 3132
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 29954,
+   "ecken": 1807,
+   "index0": 89409,
+   "indizes": 2661
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 31761,
+   "ecken": 3045,
+   "index0": 92070,
+   "indizes": 3915
+  },
+  {
+   "name": "Ext_archer_64_Chrome_09",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 34806,
+   "ecken": 415,
+   "index0": 95985,
+   "indizes": 1464
+  },
+  {
+   "name": "Ext_archer_64_Chrome_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 35221,
+   "ecken": 926,
+   "index0": 97449,
+   "indizes": 3009
+  },
+  {
+   "name": "Ext_archer_64_Chrome_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 36147,
+   "ecken": 913,
+   "index0": 100458,
+   "indizes": 3006
+  },
+  {
+   "name": "Ext_archer_64_glas_12",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_glass.webp",
+   "ecke0": 37060,
+   "ecken": 252,
+   "index0": 103464,
+   "indizes": 1296
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 37312,
+   "ecken": 1152,
+   "index0": 104760,
+   "indizes": 4557
+  },
+  {
+   "name": "Ext_archer_64_Chrome_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 38464,
+   "ecken": 2914,
+   "index0": 109317,
+   "indizes": 7014
+  },
+  {
+   "name": "Ext_archer_64_Chrome_15",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 41378,
+   "ecken": 427,
+   "index0": 116331,
+   "indizes": 1566
+  },
+  {
+   "name": "Ext_archer_64_Chrome_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 41805,
+   "ecken": 1104,
+   "index0": 117897,
+   "indizes": 3426
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_17",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 42909,
+   "ecken": 1146,
+   "index0": 121323,
+   "indizes": 4089
+  },
+  {
+   "name": "Ext_archer_64_scheinwerferglas_18",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_lightglass.webp",
+   "ecke0": 44055,
+   "ecken": 304,
+   "index0": 125412,
+   "indizes": 1440
+  },
+  {
+   "name": "Ext_archer_64_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_plate.webp",
+   "ecke0": 44359,
+   "ecken": 20,
+   "index0": 126852,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_archer_64_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_plate.webp",
+   "ecke0": 44379,
+   "ecken": 20,
+   "index0": 126882,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_archer_64_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_extint_dark.webp",
+   "ecke0": 44399,
+   "ecken": 600,
+   "index0": 126912,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_archer_64_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_extint_seat.webp",
+   "ecke0": 44999,
+   "ecken": 208,
+   "index0": 129996,
+   "indizes": 528
+  },
+  {
+   "name": "Wheel_archer_64_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_archer_64_rim_chrome.webp",
+   "ecke0": 45207,
+   "ecken": 656,
+   "index0": 130524,
+   "indizes": 1704
+  },
+  {
+   "name": "Wheel_archer_64_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_archer_64_rim_chrome.webp",
+   "ecke0": 45863,
+   "ecken": 10333,
+   "index0": 132228,
+   "indizes": 16659
+  },
+  {
+   "name": "Wheel_archer_64_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_archer_64_tire.webp",
+   "ecke0": 56196,
+   "ecken": 3504,
+   "index0": 148887,
+   "indizes": 5535
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.34,
+  1.085,
+  -0.24
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_archer_64_0",
+  "INT_ExtInterior_archer_64_1"
+ ],
+ "pbr": {
+  "tex": "tx_archer_64_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

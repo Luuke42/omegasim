@@ -50,7 +50,7 @@
   function mnpWert(el) { return el.type === 'checkbox' ? el.checked : el.type === 'range' || el.type === 'number' ? +el.value : el.value; }
   function mnpWerteLesen(b) {
     if (b.pad) return { b1: JSON.parse(JSON.stringify(bindings)), b2: JSON.parse(JSON.stringify(bindings2)),
-                        b3: JSON.parse(JSON.stringify(bindingsVon(3))) };
+                        b3: JSON.parse(JSON.stringify(bindingsVon(3))), b4: JSON.parse(JSON.stringify(bindingsVon(4))) };
     const o = {};
     for (const el of mnpRegler(b)) o[el.id] = mnpWert(el);
     return o;
@@ -61,6 +61,7 @@
       if (w.b1) { bindings = resolveBindingCollisions(migrateBindings({ ...DEFAULT_BINDINGS, ...w.b1 })); delete bindings.__kollisionen; saveBindings(); }
       if (w.b2) { bindings2 = resolveBindingCollisions({ ...DEFAULT_BINDINGS2, ...w.b2 }, DEFAULT_BINDINGS2); delete bindings2.__kollisionen; saveBindings2(); }
       if (w.b3) { const b3 = resolveBindingCollisions({ ...DEFAULT_BINDINGS2, ...w.b3 }, DEFAULT_BINDINGS2); delete b3.__kollisionen; zusatzPlatz(3).bindings = b3; saveBindingsVon(3); }
+      if (w.b4) { const b4 = resolveBindingCollisions({ ...DEFAULT_BINDINGS2, ...w.b4 }, DEFAULT_BINDINGS2); delete b4.__kollisionen; zusatzPlatz(4).bindings = b4; saveBindingsVon(4); }
       if (typeof renderBindTable === 'function') renderBindTable();
       return 1;
     }
@@ -70,7 +71,7 @@
   }
   // Werkseinstellung eines Menues: die Werte, mit denen das Markup ausgeliefert wird.
   function mnpWerksWerte(b) {
-    if (b.pad) return { b1: { ...DEFAULT_BINDINGS }, b2: { ...DEFAULT_BINDINGS2 }, b3: { ...DEFAULT_BINDINGS2 } };
+    if (b.pad) return { b1: { ...DEFAULT_BINDINGS }, b2: { ...DEFAULT_BINDINGS2 }, b3: { ...DEFAULT_BINDINGS2 }, b4: { ...DEFAULT_BINDINGS2 } };
     const o = {};
     for (const el of mnpRegler(b)) {
       if (el.type === 'checkbox') o[el.id] = el.defaultChecked;
@@ -108,10 +109,9 @@
     if (!w) return false;
     const jetzt = mnpWerteLesen(b);
     if (b.pad) {
-      // Je Spieler vergleichen; ein Preset von vor v0.9.17 kennt Spieler 3 nicht und gilt fuer
-      // ihn als "egal".
-      const werk = { b1: DEFAULT_BINDINGS, b2: DEFAULT_BINDINGS2, b3: DEFAULT_BINDINGS2 };
-      return ['b1', 'b2', 'b3'].every((k) => (k === 'b3' && !w[k])
+      // Je Spieler vergleichen; aeltere Presets ohne b3/b4 gelten fuer jene Plaetze als "egal".
+      const werk = { b1: DEFAULT_BINDINGS, b2: DEFAULT_BINDINGS2, b3: DEFAULT_BINDINGS2, b4: DEFAULT_BINDINGS2 };
+      return ['b1', 'b2', 'b3', 'b4'].every((k) => ((k === 'b3' || k === 'b4') && !w[k])
         || JSON.stringify(jetzt[k]) === JSON.stringify({ ...werk[k], ...w[k] })
         || JSON.stringify(jetzt[k]) === JSON.stringify(w[k]));
     }
@@ -271,12 +271,13 @@
     const aktivJe = {};
     for (const b of MNP_BEREICHE) aktivJe[b.id] = mnpBereich(mp, b.id).aktiv;
     return { regler: sicherungReglerLesen(), b1: JSON.parse(JSON.stringify(bindings)),
-             b2: JSON.parse(JSON.stringify(bindings2)), b3: JSON.parse(JSON.stringify(bindingsVon(3))), menue: aktivJe };
+             b2: JSON.parse(JSON.stringify(bindings2)), b3: JSON.parse(JSON.stringify(bindingsVon(3))),
+             b4: JSON.parse(JSON.stringify(bindingsVon(4))), menue: aktivJe };
   }
   function profilAnwenden(stand) {
     if (!stand) return;
     for (const [id, v] of Object.entries(stand.regler || {})) presetSet(id, v);
-    mnpWerteAnwenden(MNP_BEREICHE.find((b) => b.pad), { b1: stand.b1, b2: stand.b2, b3: stand.b3 });
+    mnpWerteAnwenden(MNP_BEREICHE.find((b) => b.pad), { b1: stand.b1, b2: stand.b2, b3: stand.b3, b4: stand.b4 });
     const mp = mnpLesenStore();
     for (const b of MNP_BEREICHE) mnpBereich(mp, b.id).aktiv = (stand.menue || {})[b.id] || null;
     mnpSchreibenStore(mp);

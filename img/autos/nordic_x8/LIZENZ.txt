@@ -1,0 +1,13 @@
+Nordic X8 Roadster (2007) (nordic_x8 / kennung: nordicx8)
+Original-Modell: 2007 Koenigsegg CCX (No Roof)
+Autor: s0h1o9b (_sho_10491) (https://sketchfab.com/s0h1o9b)
+Sketchfab-URL: https://sketchfab.com/3d-models/2007-koenigsegg-ccx-no-roof-423b64e085974b97b5cfd5a87d9dcce3
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Lizenz-URL: https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim (v2.1.69):
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Boden-Texte, Reifenmarken & Kennzeichen (OMEGA X8) entfernt/ersetzt).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0).
+  - Gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 3D-Scheibenwischer (mono_center, aero).
+  - Separate Radeinheiten (vorn/hinten, stationaere Bremssaettel), k16-Performance-LOD (auto_perf.bin) und
+    6-DOF-VR-Cockpit mit drehendem Lenkrad, 3 Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin)
+    erstellt mit tools/import_v2169_b4.py.

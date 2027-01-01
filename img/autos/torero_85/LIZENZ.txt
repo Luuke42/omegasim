@@ -1,0 +1,11 @@
+Torero 85 Keil (1985) (torero_85)
+Original-Modell: Lamborghini Countach 1985
+Autor: Denko45 (https://sketchfab.com/Denko45)
+Sketchfab-URL: https://sketchfab.com/3d-models/lamborghini-countach-1985-free-download-999a8229d4ef43db9003377be41732b9
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Reifenmarken & Kennzeichen entfernt/ersetzt durch CC-085).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0).
+  - Smart-UV-Lackmesh + gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp).
+  - Separate Radeinheiten, k16-Performance-LOD (auto_perf.bin) und 6-DOF-VR-Cockpit mit drehendem Lenkrad,
+    3 Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin) erstellt mit tools/import_barn_finds.py.

@@ -1,0 +1,364 @@
+{
+ "name": "Mercora 300 Flügeltürer (1955)",
+ "kennung": "mercora_300",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by Lexyc16 (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.661,
+    0.602,
+    2.138,
+    0.13
+   ],
+   [
+    -0.661,
+    0.602,
+    2.138,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.456,
+    0.341,
+    -2.053,
+    0.12
+   ],
+   [
+    -0.456,
+    0.341,
+    -2.053,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.456,
+    0.341,
+    -2.053,
+    0.14
+   ],
+   [
+    -0.456,
+    0.341,
+    -2.053,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.65,
+  "hoch": 1.05
+ },
+ "physik": {
+  "masse": 1295.0,
+  "gefedert": 1190.0,
+  "schwerpunktHoehe": 0.4,
+  "a": 1.18,
+  "b": 1.22,
+  "massenVerteilung": 0.56,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.6,
+  "cw": 0.38,
+  "cx": 0.38,
+  "stirnflaeche": 1.8,
+  "abtrieb": 0.02,
+  "auftriebVorn": 0.01,
+  "auftriebHinten": 0.02,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.0,
+  "leistungKw": 158.0,
+  "antrieb": "rwd",
+  "leerlauf": 850.0,
+  "begrenzer": 6200.0,
+  "feder": {
+   "vorn": {
+    "k": 72000,
+    "druck": 6400,
+    "zug": 9600,
+    "weg": 0.12,
+    "stab": 24000
+   },
+   "hinten": {
+    "k": 78000,
+    "druck": 6800,
+    "zug": 10200,
+    "weg": 0.12,
+    "stab": 18000
+   }
+  },
+  "radstand": 2.4208,
+  "vorderachse": 1.4849,
+  "hinterachse": -0.9358,
+  "laenge": 4.5203,
+  "breite": 1.786,
+  "hoehe": 1.2508,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3407,
+    "breite": 0.2189,
+    "spur": 1.4085,
+    "bodenfreiheit": 0.0,
+    "mu": 1.04
+   },
+   "hinten": {
+    "radius": 0.3406,
+    "breite": 0.2189,
+    "spur": 1.4085,
+    "bodenfreiheit": 0.0,
+    "mu": 1.04
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Silberne 1955er Flügeltürer-Legende mit leichtem Gitterrohrrahmen, mechanischer Direkteinspritzung und ikonischen Kotflügel-Kiemen.",
+   "en": "Iconic 1955 silver gullwing coupe featuring a lightweight tubular spaceframe, direct-injected inline-six and sculpted fender louvers.",
+   "es": "Icónico coupé plateado alas de gaviota de 1955 con chasis tubular ligero, seis cilindros de inyección directa y branquias laterales."
+  },
+  "motor": {
+   "de": "3,0 l Reihen-Sechszylinder (215 PS / 158 kW)",
+   "en": "3.0 L Direct-Injected Inline-6 (215 hp / 158 kW)",
+   "es": "3,0 L 6 en línea Inyección Directa (215 CV / 158 kW)"
+  },
+  "daten": {
+   "hubraum": 3.0,
+   "ps": 215
+  }
+ },
+ "ecken": 39484,
+ "indizes": 155241,
+ "indexAb": 1263488,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_mercora_300_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_paint.webp",
+   "ecke0": 0,
+   "ecken": 17603,
+   "index0": 0,
+   "indizes": 72552
+  },
+  {
+   "name": "Ext_mercora_300_glas_00",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_glass.webp",
+   "ecke0": 17603,
+   "ecken": 1346,
+   "index0": 72552,
+   "indizes": 6840
+  },
+  {
+   "name": "Ext_mercora_300_Schwarz_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_trim_dark.webp",
+   "ecke0": 18949,
+   "ecken": 2583,
+   "index0": 79392,
+   "indizes": 8193
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 21532,
+   "ecken": 3501,
+   "index0": 87585,
+   "indizes": 12627
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 25033,
+   "ecken": 4929,
+   "index0": 100212,
+   "indizes": 15249
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_04",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_headlight_refl.webp",
+   "ecke0": 29962,
+   "ecken": 1824,
+   "index0": 115461,
+   "indizes": 7104
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 31786,
+   "ecken": 521,
+   "index0": 122565,
+   "indizes": 1320
+  },
+  {
+   "name": "Ext_mercora_300_anbau_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_amber.webp",
+   "ecke0": 32307,
+   "ecken": 1486,
+   "index0": 123885,
+   "indizes": 4704
+  },
+  {
+   "name": "Ext_mercora_300_scheinwerferglas_07",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_lightglass.webp",
+   "ecke0": 33793,
+   "ecken": 834,
+   "index0": 128589,
+   "indizes": 4800
+  },
+  {
+   "name": "Ext_mercora_300_anbau_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_amber.webp",
+   "ecke0": 34627,
+   "ecken": 159,
+   "index0": 133389,
+   "indizes": 480
+  },
+  {
+   "name": "Ext_mercora_300_ruecklicht_09",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_m00.webp",
+   "ecke0": 34786,
+   "ecken": 798,
+   "index0": 133869,
+   "indizes": 4224
+  },
+  {
+   "name": "Ext_mercora_300_Exhaust_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_trim_dark.webp",
+   "ecke0": 35584,
+   "ecken": 876,
+   "index0": 138093,
+   "indizes": 2676
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_GrilleBar",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 36460,
+   "ecken": 192,
+   "index0": 140769,
+   "indizes": 648
+  },
+  {
+   "name": "Ext_mercora_300_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_plate.webp",
+   "ecke0": 36652,
+   "ecken": 20,
+   "index0": 141417,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_mercora_300_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_plate.webp",
+   "ecke0": 36672,
+   "ecken": 20,
+   "index0": 141447,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_mercora_300_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_extint_dark.webp",
+   "ecke0": 36692,
+   "ecken": 600,
+   "index0": 141477,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_mercora_300_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_extint_seat.webp",
+   "ecke0": 37292,
+   "ecken": 208,
+   "index0": 144561,
+   "indizes": 528
+  },
+  {
+   "name": "Wheel_mercora_300_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mercora_300_rim_chrome.webp",
+   "ecke0": 37500,
+   "ecken": 1182,
+   "index0": 145089,
+   "indizes": 5838
+  },
+  {
+   "name": "Wheel_mercora_300_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mercora_300_tire.webp",
+   "ecke0": 38682,
+   "ecken": 704,
+   "index0": 150927,
+   "indizes": 4026
+  },
+  {
+   "name": "Wheel_mercora_300_Rim_Cap",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mercora_300_rim_chrome.webp",
+   "ecke0": 39386,
+   "ecken": 98,
+   "index0": 154953,
+   "indizes": 288
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.295,
+  1.035,
+  -0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_mercora_300_0",
+  "INT_ExtInterior_mercora_300_1"
+ ],
+ "pbr": {
+  "tex": "tx_mercora_300_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

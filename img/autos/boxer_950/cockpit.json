@@ -1,0 +1,229 @@
+{
+ "version": 3,
+ "style": "barnfind_native_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.311,
+  1.005,
+  -0.145
+ ],
+ "sitz": [
+  0.311,
+  1.005,
+  -0.145
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "Ext_boxer_950_anbau_10",
+  "INT_ExtInterior_boxer_950_0",
+  "INT_ExtInterior_boxer_950_1",
+  "INT_ExtInterior_boxer_950_2",
+  "INT_ExtInterior_boxer_950_3",
+  "INT_ExtInterior_boxer_950_4",
+  "INT_ExtInterior_boxer_950_5"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 31550,
+ "indizes": 113304,
+ "teile": [
+  {
+   "name": "INT_Native_boxer_950_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 504,
+   "index0": 0,
+   "indizes": 996,
+   "rough": 0.72,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m07.webp"
+  },
+  {
+   "name": "INT_Native_boxer_950_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 504,
+   "ecken": 991,
+   "index0": 996,
+   "indizes": 4716,
+   "rough": 0.72,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m08.webp"
+  },
+  {
+   "name": "INT_Native_boxer_950_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 1495,
+   "ecken": 5185,
+   "index0": 5712,
+   "indizes": 17745,
+   "rough": 0.72,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m09.webp"
+  },
+  {
+   "name": "INT_Native_boxer_950_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 6680,
+   "ecken": 304,
+   "index0": 23457,
+   "indizes": 1455,
+   "rough": 0.72,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m10.webp"
+  },
+  {
+   "name": "INT_Native_boxer_950_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 6984,
+   "ecken": 11921,
+   "index0": 24912,
+   "indizes": 41289,
+   "rough": 0.72,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m11.webp"
+  },
+  {
+   "name": "INT_Native_boxer_950_5",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 18905,
+   "ecken": 8743,
+   "index0": 66201,
+   "indizes": 34863,
+   "rough": 0.72,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m12.webp"
+  },
+  {
+   "name": "INT_Wheel_boxer_950_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 27648,
+   "ecken": 3566,
+   "index0": 101064,
+   "indizes": 11220,
+   "rough": 0.46,
+   "tex": "img/autos/boxer_950/tx_boxer_950_m09.webp"
+  },
+  {
+   "name": "INT_Wheel_boxer_950_HornPad",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 31214,
+   "ecken": 96,
+   "index0": 112284,
+   "indizes": 324,
+   "rough": 0.68
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 31310,
+   "ecken": 165,
+   "index0": 112608,
+   "indizes": 480,
+   "rough": 0.08
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 31475,
+   "ecken": 25,
+   "index0": 113088,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 31500,
+   "ecken": 25,
+   "index0": 113160,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 31525,
+   "ecken": 25,
+   "index0": 113232,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3113,
+   0.7868,
+   0.2844
+  ],
+  "tilt_deg": 15.9,
+  "faktor": 2.9
+ },
+ "lenkradMitte": [
+  0.3113,
+  0.7868,
+  0.2844
+ ],
+ "lenkradAchse": [
+  -0.0006,
+  0.2739,
+  -0.9617
+ ],
+ "lenkradRadius": 0.1749,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.875,
+    0.958,
+    0.255
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -0.875,
+    0.958,
+    0.255
+   ],
+   "yaw": -16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.18,
+    -2.12
+   ],
+   "yaw": -5.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 441700,
+ "quant": {
+  "pos": [
+   0.0,
+   0.7383090555667877,
+   -0.2958560585975647,
+   2.592610684204288e-05,
+   1.567705206487287e-05,
+   3.240746574566006e-05
+  ],
+  "uv": [
+   0.4586148262023926,
+   0.5019166469573975,
+   0.00014559810139107182,
+   0.0001277708863922444
+  ]
+ }
+}

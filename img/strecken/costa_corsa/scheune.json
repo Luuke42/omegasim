@@ -1,0 +1,63 @@
+{
+  "name": "Costa Corsa Mediterranean Stone Barn",
+  "kennung": "costa_corsa_scheune",
+  "quelle": "OmegaSim Eigenbau (Blender 5.3 Cycles, tools/strecken/costa_corsa_barn_blender.py)",
+  "lizenz": "AGPL-3.0 (OmegaSim Original)",
+  "koordinaten": "m; +x links, +y oben, +z vorn (Eingang)",
+  "ecken": 23851,
+  "indizes": 46836,
+  "indexAb": 763232,
+  "schritt": 32,
+  "bounds": {
+    "min": [
+      -5.625,
+      -1.8,
+      -6.62
+    ],
+    "max": [
+      5.625,
+      6.092,
+      7.681
+    ]
+  },
+  "interiorFloorY": 0.0,
+  "plinthBottomY": -1.8,
+  "doorFacing": "+Z",
+  "carParkingLocal": [
+    0.0,
+    0.0,
+    -1.0
+  ],
+  "pbr": {
+    "tex": "tex/scheune_albedo.webp",
+    "orm": "tex/scheune_orm.webp",
+    "nrm": "tex/scheune_nrm.webp"
+  },
+  "teile": [
+    {
+      "name": "Barn_Structure",
+      "rolle": "anbau",
+      "gruppe": "auto",
+      "tex": "tex/scheune_albedo.webp",
+      "ecke0": 0,
+      "ecken": 23501,
+      "index0": 0,
+      "indizes": 45396
+    },
+    {
+      "name": "Barn_Lantern_Glow",
+      "rolle": "scheinwerfer",
+      "gruppe": "auto",
+      "tex": "tex/scheune_albedo.webp",
+      "ecke0": 23501,
+      "ecken": 350,
+      "index0": 45396,
+      "indizes": 1440,
+      "emissive": [
+        1.0,
+        0.68,
+        0.28
+      ]
+    }
+  ]
+}

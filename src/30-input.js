@@ -400,10 +400,12 @@
     if (k === 'p' && !e.repeat) requestPitStop();
     if (testTaste && k === 'c' && !e.repeat) { registerCrash(); showHudToast('Testcrash'); }
     if (testTaste && k === 'f' && !e.repeat) { fuel = 5; updateDamageFuelUI(); showHudToast(`Tank ${fuelLiters(5)} l`); }
-    // Die Taste nimmt Auto 2 mit, sonst setzt sie nur das halbe Feld zurueck.
+    // Die Taste nimmt alle Zusatzspieler (P2..P4) mit, sonst setzt sie nur das halbe Feld zurueck.
     if (testTaste && k === 'r' && !e.repeat) { fuel = 100; damage = 0;
-                                  schadenZweiZuruecksetzen();
-                                  tankZweiFuellen(100);
+                                  for (const z of zusatzPlaetze()) {
+                                    schadenZuruecksetzenVon(z);
+                                    tankFuellenVon(z, 100);
+                                  }
                                   updateDamageFuelUI();
                                   showHudToast('Tank und Zustand zurückgesetzt'); }
     // X wird jetzt GEHALTEN, siehe FLAG_HOLD_MS. Der Tastendruck startet nur den Balken;
@@ -546,8 +548,13 @@
     // v1.7.116: auch der RC-Zustand (Auslaufen, Rueckwaerts) wird genullt, wie in 15-pause.js.
     rcZuruecksetzen();
     for (const z of zusatzPlaetze()) {
-      z.throttle = 0; z.steer = 0; z.outThrottle = 0; z.outSteer = 0;
+      z.throttle = 0; z.steer = 0; z.outThrottle = 0; z.outSteer = 0; z.outBrake = 0;
+      if (z.motor && typeof z.motor.reset === 'function') z.motor.reset();
       if (z.rcLage) Object.assign(z.rcLage, rcLageNeu());
+      if (z.car && typeof writeToCar === 'function') {
+        const l2 = (typeof trackModeBit === 'function' ? trackModeBit() : 0) | (z.licht ? LIGHT_HEAD : 0);
+        writeToCar(z.car, 0, 0, l2, null).catch(e => log('Nothalt P' + z.nr + ' senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
+      }
     }
     sendControlValue(0, 0).catch(e => log('Nothalt senden fehlgeschlagen: ' + (e && e.message || e), 'err'));
   }

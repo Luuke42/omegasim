@@ -1,0 +1,168 @@
+{
+ "version": 3,
+ "style": "barnfind_native_v220",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.356,
+  0.875,
+  0.03
+ ],
+ "sitz": [
+  0.356,
+  0.875,
+  0.03
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_torero_85_0"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 24388,
+ "indizes": 66792,
+ "teile": [
+  {
+   "name": "INT_Native_torero_85_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 22738,
+   "index0": 0,
+   "indizes": 60516,
+   "rough": 0.72,
+   "tex": "img/autos/torero_85/tx_torero_85_m04.webp"
+  },
+  {
+   "name": "INT_Wheel_torero_85_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 22738,
+   "ecken": 1041,
+   "index0": 60516,
+   "indizes": 4476,
+   "rough": 0.46,
+   "tex": "img/autos/torero_85/tx_torero_85_m04.webp"
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 23779,
+   "ecken": 198,
+   "index0": 64992,
+   "indizes": 576,
+   "rough": 0.08
+  },
+  {
+   "name": "INT_torero_85_MirHousing",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 23977,
+   "ecken": 336,
+   "index0": 65568,
+   "indizes": 1008,
+   "rough": 0.45
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 24313,
+   "ecken": 25,
+   "index0": 66576,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 24338,
+   "ecken": 25,
+   "index0": 66648,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 24363,
+   "ecken": 25,
+   "index0": 66720,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.357,
+   0.6565,
+   0.4705
+  ],
+  "tilt_deg": 14.67,
+  "faktor": 2.9
+ },
+ "lenkradMitte": [
+  0.357,
+  0.6565,
+  0.4705
+ ],
+ "lenkradAchse": [
+  -0.0,
+  0.2533,
+  -0.9674
+ ],
+ "lenkradRadius": 0.1762,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.965,
+    0.84,
+    0.695
+   ],
+   "yaw": 18.0
+  },
+  "R": {
+   "pos": [
+    -0.965,
+    0.84,
+    0.695
+   ],
+   "yaw": -18.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.04,
+    -2.08
+   ],
+   "yaw": -6.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 341432,
+ "quant": {
+  "pos": [
+   0.0006586313247680664,
+   0.6476022526621819,
+   0.26681214570999146,
+   2.89060607669402e-05,
+   1.3226004776768526e-05,
+   2.559360362177573e-05
+  ],
+  "uv": [
+   0.4998878240585327,
+   0.4997183084487915,
+   1.5122025989506044e-05,
+   1.511516819017125e-05
+  ]
+ }
+}

@@ -1,0 +1,724 @@
+{
+ "ecken": 24261,
+ "indizes": 53007,
+ "indexAb": 339654,
+ "teile": [
+  {
+   "name": "Body_nordic_x8_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_paint.webp",
+   "ecke0": 0,
+   "ecken": 4911,
+   "index0": 0,
+   "indizes": 8118
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 4911,
+   "ecken": 151,
+   "index0": 8118,
+   "indizes": 249
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 5062,
+   "ecken": 76,
+   "index0": 8367,
+   "indizes": 180
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 5138,
+   "ecken": 106,
+   "index0": 8547,
+   "indizes": 264
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_03",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 5244,
+   "ecken": 44,
+   "index0": 8811,
+   "indizes": 180
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 5288,
+   "ecken": 136,
+   "index0": 8991,
+   "indizes": 324
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 5424,
+   "ecken": 336,
+   "index0": 9315,
+   "indizes": 696
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 5760,
+   "ecken": 90,
+   "index0": 10011,
+   "indizes": 252
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 5850,
+   "ecken": 98,
+   "index0": 10263,
+   "indizes": 213
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 5948,
+   "ecken": 112,
+   "index0": 10476,
+   "indizes": 204
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_09",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 6060,
+   "ecken": 196,
+   "index0": 10680,
+   "indizes": 372
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 6256,
+   "ecken": 14,
+   "index0": 11052,
+   "indizes": 24
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 6270,
+   "ecken": 40,
+   "index0": 11076,
+   "indizes": 108
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 6310,
+   "ecken": 208,
+   "index0": 11184,
+   "indizes": 558
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 6518,
+   "ecken": 189,
+   "index0": 11742,
+   "indizes": 549
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 6707,
+   "ecken": 146,
+   "index0": 12291,
+   "indizes": 282
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_15",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 6853,
+   "ecken": 134,
+   "index0": 12573,
+   "indizes": 345
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 6987,
+   "ecken": 140,
+   "index0": 12918,
+   "indizes": 306
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_17",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 7127,
+   "ecken": 1572,
+   "index0": 13224,
+   "indizes": 2994
+  },
+  {
+   "name": "Ext_nordic_x8_Exhaust_18",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m02.webp",
+   "ecke0": 8699,
+   "ecken": 125,
+   "index0": 16218,
+   "indizes": 345
+  },
+  {
+   "name": "Ext_nordic_x8_scheinwerfer_19",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 8824,
+   "ecken": 96,
+   "index0": 16563,
+   "indizes": 276
+  },
+  {
+   "name": "Ext_nordic_x8_scheinwerfer_20",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 8920,
+   "ecken": 72,
+   "index0": 16839,
+   "indizes": 225
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_21",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m03.webp",
+   "ecke0": 8992,
+   "ecken": 168,
+   "index0": 17064,
+   "indizes": 480
+  },
+  {
+   "name": "Ext_nordic_x8_scheinwerfer_22",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 9160,
+   "ecken": 202,
+   "index0": 17544,
+   "indizes": 453
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_23",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m03.webp",
+   "ecke0": 9362,
+   "ecken": 61,
+   "index0": 17997,
+   "indizes": 183
+  },
+  {
+   "name": "Ext_nordic_x8_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_lightglass.webp",
+   "ecke0": 9423,
+   "ecken": 138,
+   "index0": 18180,
+   "indizes": 648
+  },
+  {
+   "name": "Ext_nordic_x8_Glas_25",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 9561,
+   "ecken": 38,
+   "index0": 18828,
+   "indizes": 72
+  },
+  {
+   "name": "Ext_nordic_x8_Glas_26",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 9599,
+   "ecken": 58,
+   "index0": 18900,
+   "indizes": 210
+  },
+  {
+   "name": "Ext_nordic_x8_Glas_27",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 9657,
+   "ecken": 60,
+   "index0": 19110,
+   "indizes": 234
+  },
+  {
+   "name": "Ext_nordic_x8_Windshield_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 9717,
+   "ecken": 156,
+   "index0": 19344,
+   "indizes": 504
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_29",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 9873,
+   "ecken": 63,
+   "index0": 19848,
+   "indizes": 108
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_30",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 9936,
+   "ecken": 252,
+   "index0": 19956,
+   "indizes": 492
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_31",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 10188,
+   "ecken": 124,
+   "index0": 20448,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_32",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m04.webp",
+   "ecke0": 10312,
+   "ecken": 113,
+   "index0": 20796,
+   "indizes": 243
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_33",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_chrome.webp",
+   "ecke0": 10425,
+   "ecken": 105,
+   "index0": 21039,
+   "indizes": 498
+  },
+  {
+   "name": "Ext_nordic_x8_Exhaust_34",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m02.webp",
+   "ecke0": 10530,
+   "ecken": 80,
+   "index0": 21537,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_35",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 10610,
+   "ecken": 377,
+   "index0": 21765,
+   "indizes": 777
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_36",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 10987,
+   "ecken": 84,
+   "index0": 22542,
+   "indizes": 240
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_37",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 11071,
+   "ecken": 173,
+   "index0": 22782,
+   "indizes": 237
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_38",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 11244,
+   "ecken": 93,
+   "index0": 23019,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_39",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 11337,
+   "ecken": 120,
+   "index0": 23247,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_40",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_chrome.webp",
+   "ecke0": 11457,
+   "ecken": 44,
+   "index0": 23595,
+   "indizes": 120
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_41",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 11501,
+   "ecken": 163,
+   "index0": 23715,
+   "indizes": 384
+  },
+  {
+   "name": "Ext_nordic_x8_Caliper_Front",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 11664,
+   "ecken": 191,
+   "index0": 24099,
+   "indizes": 525
+  },
+  {
+   "name": "Ext_nordic_x8_Caliper_Rear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 11855,
+   "ecken": 241,
+   "index0": 24624,
+   "indizes": 741
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 12096,
+   "ecken": 125,
+   "index0": 25365,
+   "indizes": 336
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 12221,
+   "ecken": 1207,
+   "index0": 25701,
+   "indizes": 2316
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m05.webp",
+   "ecke0": 13428,
+   "ecken": 1784,
+   "index0": 28017,
+   "indizes": 3771
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m05.webp",
+   "ecke0": 15212,
+   "ecken": 3473,
+   "index0": 31788,
+   "indizes": 6708
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m06.webp",
+   "ecke0": 18685,
+   "ecken": 636,
+   "index0": 38496,
+   "indizes": 1182
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m03.webp",
+   "ecke0": 19321,
+   "ecken": 443,
+   "index0": 39678,
+   "indizes": 1113
+  },
+  {
+   "name": "Ext_nordic_x8_Plate_Rear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_plate.webp",
+   "ecke0": 19764,
+   "ecken": 20,
+   "index0": 40791,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_nordic_x8_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_rim_alloy.webp",
+   "achse": "vorn",
+   "ecke0": 19784,
+   "ecken": 1187,
+   "index0": 40821,
+   "indizes": 1881
+  },
+  {
+   "name": "Wheel_nordic_x8_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "vorn",
+   "ecke0": 20971,
+   "ecken": 146,
+   "index0": 42702,
+   "indizes": 267
+  },
+  {
+   "name": "Wheel_nordic_x8_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "vorn",
+   "ecke0": 21117,
+   "ecken": 233,
+   "index0": 42969,
+   "indizes": 471
+  },
+  {
+   "name": "Wheel_nordic_x8_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_rim_alloy.webp",
+   "achse": "hinten",
+   "ecke0": 21350,
+   "ecken": 1183,
+   "index0": 43440,
+   "indizes": 1881
+  },
+  {
+   "name": "Wheel_nordic_x8_rl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "hinten",
+   "ecke0": 22533,
+   "ecken": 95,
+   "index0": 45321,
+   "indizes": 267
+  },
+  {
+   "name": "Wheel_nordic_x8_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "hinten",
+   "ecke0": 22628,
+   "ecken": 221,
+   "index0": 45588,
+   "indizes": 471
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 22849,
+   "ecken": 740,
+   "index0": 46059,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 23589,
+   "ecken": 672,
+   "index0": 49371,
+   "indizes": 3636,
+   "rolle": "anbau"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.002982586622238159,
+   0.28854212164878845,
+   -0.011444449424743652,
+   3.0374030923990362e-05,
+   2.424814977793435e-05,
+   6.589516040064954e-05
+  ],
+  "uv": [
+   0.49999495507290703,
+   0.4998796582221985,
+   1.5259408701653887e-05,
+   1.5269308599251492e-05
+  ]
+ },
+ "vr_eye": [
+  0.3266,
+  0.9116,
+  -0.06
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_nordic_x8_Chrome_33",
+  "Ext_nordic_x8_Chrome_40",
+  "INT_ExtInterior_nordic_x8_0",
+  "INT_ExtInterior_nordic_x8_1",
+  "INT_ExtInterior_nordic_x8_2",
+  "INT_ExtInterior_nordic_x8_3",
+  "INT_ExtInterior_nordic_x8_4",
+  "INT_ExtInterior_nordic_x8_5"
+ ],
+ "wischer": {
+  "pivot": [
+   0.0,
+   0.7157,
+   1.2557
+  ],
+  "gelenk": [
+   0.0,
+   0.8964,
+   0.9593
+  ],
+  "unten": [
+   0.0,
+   0.7754,
+   1.1639
+  ],
+  "oben": [
+   0.0,
+   0.9837,
+   0.7385
+  ],
+  "achse": [
+   -0.0,
+   0.8861,
+   0.4636
+  ],
+  "winkel": [
+   -50.0,
+   50.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0,
+    0.7754,
+    1.1639
+   ],
+   [
+    0.0,
+    0.8308,
+    1.0592
+   ],
+   [
+    0.0,
+    0.8841,
+    0.9533
+   ],
+   [
+    0.0,
+    0.9351,
+    0.8464
+   ],
+   [
+    0.0,
+    0.9837,
+    0.7385
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.9574,
+  "glasY": [
+   0.880064,
+   -0.491318,
+   -0.121945,
+   -0.412291,
+   0.107177,
+   0.030016
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_nordic_x8_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

@@ -1,0 +1,315 @@
+{
+ "ecken": 20413,
+ "indizes": 47376,
+ "indexAb": 285782,
+ "teile": [
+  {
+   "name": "Body_fmc_40mk2_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_paint.webp",
+   "ecke0": 0,
+   "ecken": 8046,
+   "index0": 0,
+   "indizes": 17442
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_fl",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 8046,
+   "ecken": 85,
+   "index0": 17442,
+   "indizes": 276
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_fr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 8131,
+   "ecken": 85,
+   "index0": 17718,
+   "indizes": 276
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_rl",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 8216,
+   "ecken": 89,
+   "index0": 17994,
+   "indizes": 273
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_rr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 8305,
+   "ecken": 89,
+   "index0": 18267,
+   "indizes": 273
+  },
+  {
+   "name": "Ext_fmc_40mk2_Engine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m00.webp",
+   "ecke0": 8394,
+   "ecken": 2067,
+   "index0": 18540,
+   "indizes": 2664
+  },
+  {
+   "name": "Ext_fmc_40mk2_RearLens",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m01.webp",
+   "ecke0": 10461,
+   "ecken": 169,
+   "index0": 21204,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_fmc_40mk2_Windshield_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_glass.webp",
+   "ecke0": 10630,
+   "ecken": 1115,
+   "index0": 21552,
+   "indizes": 3360
+  },
+  {
+   "name": "Ext_fmc_40mk2_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_lightglass.webp",
+   "ecke0": 11745,
+   "ecken": 311,
+   "index0": 24912,
+   "indizes": 792
+  },
+  {
+   "name": "Ext_fmc_40mk2_Headlights",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m02.webp",
+   "ecke0": 12056,
+   "ecken": 2387,
+   "index0": 25704,
+   "indizes": 4185
+  },
+  {
+   "name": "Ext_fmc_40mk2_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m03.webp",
+   "ecke0": 14443,
+   "ecken": 334,
+   "index0": 29889,
+   "indizes": 585
+  },
+  {
+   "name": "Ext_fmc_40mk2_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m03.webp",
+   "ecke0": 14777,
+   "ecken": 213,
+   "index0": 30474,
+   "indizes": 450
+  },
+  {
+   "name": "Ext_fmc_40mk2_Taillights",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m04.webp",
+   "ecke0": 14990,
+   "ecken": 221,
+   "index0": 30924,
+   "indizes": 555
+  },
+  {
+   "name": "INT_ExtInterior_fmc_40mk2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 15211,
+   "ecken": 612,
+   "index0": 31479,
+   "indizes": 1167
+  },
+  {
+   "name": "Wheel_fmc_40mk2_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_rim_bronze.webp",
+   "achse": "vorn",
+   "ecke0": 15823,
+   "ecken": 1033,
+   "index0": 32646,
+   "indizes": 2142
+  },
+  {
+   "name": "Wheel_fmc_40mk2_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_tire.webp",
+   "achse": "vorn",
+   "ecke0": 16856,
+   "ecken": 431,
+   "index0": 34788,
+   "indizes": 1527
+  },
+  {
+   "name": "Wheel_fmc_40mk2_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_rim_bronze.webp",
+   "achse": "hinten",
+   "ecke0": 17287,
+   "ecken": 1038,
+   "index0": 36315,
+   "indizes": 2142
+  },
+  {
+   "name": "Wheel_fmc_40mk2_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_tire.webp",
+   "achse": "hinten",
+   "ecke0": 18325,
+   "ecken": 448,
+   "index0": 38457,
+   "indizes": 1527
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 18773,
+   "ecken": 740,
+   "index0": 39984,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 19513,
+   "ecken": 900,
+   "index0": 43296,
+   "indizes": 4080,
+   "rolle": "anbau"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0004614889621734619,
+   0.26560068130493164,
+   0.0020296573638916016,
+   2.7376153949531837e-05,
+   2.3431914309708497e-05,
+   6.32344179348153e-05
+  ],
+  "uv": [
+   0.5,
+   0.49992722272872925,
+   1.5259254737998596e-05,
+   1.5216445334936245e-05
+  ]
+ },
+ "vr_eye": [
+  -0.305,
+  0.815,
+  -0.1759
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_fmc_40mk2_0"
+ ],
+ "wischer": {
+  "pivot": [
+   0.02,
+   0.7354,
+   0.6424
+  ],
+  "gelenk": [
+   -0.234,
+   0.7876,
+   0.5659
+  ],
+  "unten": [
+   -0.0148,
+   0.7664,
+   0.5961
+  ],
+  "oben": [
+   -0.4511,
+   0.7627,
+   0.5242
+  ],
+  "achse": [
+   -0.036,
+   0.903,
+   0.4281
+  ],
+  "winkel": [
+   -108.0,
+   0.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.0148,
+    0.7664,
+    0.5961
+   ],
+   [
+    -0.1238,
+    0.7728,
+    0.5781
+   ],
+   [
+    -0.233,
+    0.7752,
+    0.5601
+   ],
+   [
+    -0.3422,
+    0.7725,
+    0.5422
+   ],
+   [
+    -0.4511,
+    0.7627,
+    0.5242
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.1454,
+  "glasY": [
+   0.981878,
+   -0.484573,
+   0.004433,
+   -0.235364,
+   0.21536,
+   -0.16834
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_fmc_40mk2_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

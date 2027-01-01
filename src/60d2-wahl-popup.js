@@ -127,6 +127,7 @@
   function vfStreckenBildSvg(k) {
     if (k === 'costa_corsa') return typeof vfOwVorschauSvg === 'function' ? vfOwVorschauSvg() : '';
     if (k === 'rallye') return typeof vfRallyeVorschauSvg === 'function' ? vfRallyeVorschauSvg() : '';
+    if (k === 'autobahn') return typeof vfAutobahnVorschauSvg === 'function' ? vfAutobahnVorschauSvg() : '';
     if (k === 'mx_compound') return typeof vfMxVorschauSvg === 'function' ? vfMxVorschauSvg() : '';
     if (k === 'flugplatz') return typeof vfFlugplatzVorschauSvg === 'function' ? vfFlugplatzVorschauSvg() : '';
     if (k === 'mp_tag') {
@@ -172,7 +173,7 @@
     if (!k || k === 'mp_tag') return 'ch';
     const def = typeof VF_FREIE !== 'undefined' && VF_FREIE[k];
     if (k === 'costa_corsa' || (def && def.openWorld)) return 'openworld';
-    if (k === 'rallye' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
+    if (k === 'rallye' || k === 'autobahn' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
     if (def && (def.flugplatz || def.mxCompound)) return 'sonstige';
     if (def && def.massstab > 0) return 'echt';
     return 'roll';

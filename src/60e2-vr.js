@@ -382,16 +382,16 @@
     vr.knopfAlt.b = btnB;
     vr.knopfAlt.x = btnX;
     vr.knopfAlt.y = btnY;
-    // v2.0.24: Bluetooth-Gamepad (Xbox/DualSense/8BitDo auf Quest 3S Standalone) Shortcuts: View=Recenter, Y=Kamera, R3=Horizont.
+    // v2.0.24 / v2.1.69: Bluetooth-Gamepad (Xbox/DualSense/8BitDo auf Quest 3S Standalone) Shortcuts:
+    // Nur Spieler-1-Pad (padsFuerSpieler().p1), damit P2..P4-Controller nie VR von P1 verstellen.
     let btView = false, btY = false, btR3 = false;
     try {
-      const pads = (navigator.getGamepads && navigator.getGamepads()) || [];
-      for (let pi = 0; pi < pads.length; pi++) {
-        const p = pads[pi];
-        if (!p || !p.connected || !p.buttons) continue;
-        if (p.buttons[8] && p.buttons[8].pressed) btView = true;
-        if (p.buttons[3] && p.buttons[3].pressed) btY = true;
-        if (p.buttons[11] && p.buttons[11].pressed) btR3 = true;
+      const p1 = typeof padsFuerSpieler === 'function' ? padsFuerSpieler().p1
+        : (navigator.getGamepads && Array.from(navigator.getGamepads()).find((p) => p && p.connected)) || null;
+      if (p1 && p1.connected && p1.buttons) {
+        if (p1.buttons[8] && p1.buttons[8].pressed) btView = true;
+        if (p1.buttons[3] && p1.buttons[3].pressed) btY = true;
+        if (p1.buttons[11] && p1.buttons[11].pressed) btR3 = true;
       }
     } catch (e) { /* egal */ }
     if (btView && !vr.knopfAlt.btView) vfVrRecenter(vr);

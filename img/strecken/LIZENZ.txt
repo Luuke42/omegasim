@@ -28,13 +28,14 @@ Bodenmatte: eigene Erzeugung aus den OmegaSim-Bodentexturen (img/tex/rallye, bet
 kein fremdes Druckbild. tools/strecken/gravelpark_druckdaten.npz enthaelt nur abgeleitete Geometrie (Sandflaechen, Lage des Trenn-Curbs).
 Skripte: tools/strecken/gravelpark_bau.py, toerner_baeume.py, steg_curb_enden.py; Quellen tools/strecken/gravelpark_*.dxf, senke/, nissen/.
 
-Hockenheimring (img/strecken/hockenheim.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
+Hardtwaldring (img/strecken/hardtwaldring.json und img/strecken/hardtwaldring/, v2.1.69) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
 
-This work is based on "Hockenheimring" (https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866)
-by SidewalkNZ (https://sketchfab.com/SidewalkNZ) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
-Changes: from the 3D model only the centre line, the road width and the pit lane position of the racing surface were
-extracted (tools/strecken/hockenheim_*.py), smoothed, resampled, scaled to slot-car size and stored as points in
-hockenheim.json. The model itself and its textures are not part of OmegaSim.
+Contains information from OpenStreetMap, (c) OpenStreetMap contributors, made available under the Open Database
+License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/); see https://www.openstreetmap.org/copyright.
+Elevation data: Copernicus EU-DEM v1.1 (25 m) and BKG DGM200 via Open Topo Data (https://www.opentopodata.org).
+3D scenery, grandstands, pit complex, bridges, gantries, acoustic wall, wind turbines and Cycles PBR textures:
+100% original Blender 5.3 models created for OmegaSim under GNU AGPL-3.0 (tools/strecken/hockenheim_osm_build.py).
+All sponsor names and real-world trademarks are replaced with fictional OmegaSim designations. See img/strecken/hardtwaldring/LIZENZ.txt.
 
 Circuit Zolder (img/strecken/zolder.json) - Strecke nur fuer die virtuelle Fahrt in OmegaSim
 

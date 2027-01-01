@@ -1,0 +1,171 @@
+{
+ "ecken": 31484,
+ "indizes": 83265,
+ "indexAb": 440776,
+ "teile": [
+  {
+   "name": "Body_torero_85_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_paint.webp",
+   "ecke0": 0,
+   "ecken": 9222,
+   "index0": 0,
+   "indizes": 23598
+  },
+  {
+   "name": "Ext_torero_85_anbau_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m00.webp",
+   "ecke0": 9222,
+   "ecken": 3624,
+   "index0": 23598,
+   "indizes": 6552
+  },
+  {
+   "name": "Ext_torero_85_anbau_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m01.webp",
+   "ecke0": 12846,
+   "ecken": 1184,
+   "index0": 30150,
+   "indizes": 2220
+  },
+  {
+   "name": "Ext_torero_85_scheinwerferglas_02",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_lightglass.webp",
+   "ecke0": 14030,
+   "ecken": 1904,
+   "index0": 32370,
+   "indizes": 8952
+  },
+  {
+   "name": "Ext_torero_85_glas_03",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_glass.webp",
+   "ecke0": 15934,
+   "ecken": 610,
+   "index0": 41322,
+   "indizes": 1578
+  },
+  {
+   "name": "Ext_torero_85_ruecklicht_04",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m02.webp",
+   "ecke0": 16544,
+   "ecken": 1578,
+   "index0": 42900,
+   "indizes": 5430
+  },
+  {
+   "name": "Ext_torero_85_anbau_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m03.webp",
+   "ecke0": 18122,
+   "ecken": 3860,
+   "index0": 48330,
+   "indizes": 6702
+  },
+  {
+   "name": "Ext_torero_85_scheinwerfer_06",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m03.webp",
+   "ecke0": 21982,
+   "ecken": 898,
+   "index0": 55032,
+   "indizes": 4194
+  },
+  {
+   "name": "Ext_torero_85_ruecklicht_07",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m03.webp",
+   "ecke0": 22880,
+   "ecken": 2955,
+   "index0": 59226,
+   "indizes": 7155
+  },
+  {
+   "name": "INT_ExtInterior_torero_85_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m04.webp",
+   "ecke0": 25835,
+   "ecken": 1438,
+   "index0": 66381,
+   "indizes": 2394
+  },
+  {
+   "name": "Ext_torero_85_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_plate.webp",
+   "ecke0": 27273,
+   "ecken": 20,
+   "index0": 68775,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_torero_85_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_torero_85_m01.webp",
+   "achse": "vorn",
+   "ecke0": 27293,
+   "ecken": 2129,
+   "index0": 68805,
+   "indizes": 7119
+  },
+  {
+   "name": "Wheel_torero_85_rl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_torero_85_m01.webp",
+   "achse": "hinten",
+   "ecke0": 29422,
+   "ecken": 2062,
+   "index0": 75924,
+   "indizes": 7341
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -5.960464477539063e-08,
+   0.31533484160900116,
+   9.107589721679688e-05,
+   3.233930249455305e-05,
+   2.4882801361187596e-05,
+   6.408830672328799e-05
+  ],
+  "uv": [
+   0.4999997951022692,
+   0.5000010132789612,
+   1.5259260991171936e-05,
+   1.5259285661762176e-05
+  ]
+ },
+ "vr_eye": [
+  0.356,
+  0.875,
+  0.03
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_torero_85_0"
+ ],
+ "pbr": {
+  "tex": "tx_torero_85_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

@@ -1,0 +1,248 @@
+/*
+ * OmegaSim Experimental Open-Source Firmware — Devicetree Overlay
+ * Target SoC: Nordic nRF52832 (QFAA / nRF52-DK bench base)
+ *
+ * ============================================================================
+ * IMPORTANT — TODO_PINOUT CHECKLIST:
+ * All GPIO assignments below are clean, conflict-free bench defaults for the
+ * nRF52-DK (avoiding P0.00/P0.01 32 kHz XTAL, P0.05-P0.08 UART0 console,
+ * P0.09/P0.10 NFC, and P0.21 nRESET).
+ *
+ * Before flashing onto a donor 1:50 car PCB, trace EVERY pin marked
+ * TODO_PINOUT with a multimeter in continuity mode and update the pin numbers
+ * below!
+ *
+ * Peripheral allocation avoids nRF52832 hardware conflicts:
+ *   - pwm0 (20 kHz): Motor H-bridge IN1 / IN2 (independent ultrasonic period)
+ *   - pwm1 (50 Hz) : Steering servo PWM (independent 20 ms servo period)
+ *   - pwm2 (1 kHz) : Front headlights + rear taillight/brake LED dimming
+ *   - i2c0         : 6-axis IMU (shared base 0x40003000 -> spi0 kept disabled)
+ *   - spi1         : Optical track sensor IC (base 0x40004000 -> no i2c0 clash)
+ *   - adc (SAADC)  : Battery voltage divider (AIN0) + optional analog IR (AIN1)
+ * ============================================================================
+ */
+
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+#include <zephyr/dt-bindings/pinctrl/nrf-pinctrl.h>
+
+/ {
+	aliases {
+		motor-in1 = &motor_in1_pwm;
+		motor-in2 = &motor_in2_pwm;
+		steering-servo = &servo_pwm_ch;
+		led-headlight = &headlight_pwm;
+		led-brake = &brakelight_pwm;
+		watchdog0 = &wdt0;
+	};
+
+	zephyr,user {
+		/* SAADC channels: 0 = battery voltage divider, 1 = optional analog IR sensor */
+		io-channels = <&adc 0>, <&adc 1>;
+		io-channel-names = "vbat", "opt_analog";
+
+		/* TODO_PINOUT: Motor H-bridge nSLEEP / enable GPIO (active high) */
+		motor-nsleep-gpios = <&gpio0 19 GPIO_ACTIVE_HIGH>;
+
+		/* TODO_PINOUT: Optical underbody IR illuminator LED enable GPIO */
+		opt-ir-led-gpios = <&gpio0 18 GPIO_ACTIVE_HIGH>;
+
+		/* TODO_PINOUT: Digital optical comparator / edge trigger input GPIO */
+		opt-digital-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>;
+
+		/* TODO_PINOUT: Status / BLE diagnostic LED (maps to LED1 on nRF52-DK) */
+		status-led-gpios = <&gpio0 17 GPIO_ACTIVE_LOW>;
+	};
+
+	/* Motor H-bridge PWM channels (20 kHz = 50 us period on pwm0) */
+	motor_pwm {
+		compatible = "pwm-leds";
+		motor_in1_pwm: motor_in1 {
+			pwms = <&pwm0 0 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+			label = "Motor H-Bridge IN1";
+		};
+		motor_in2_pwm: motor_in2 {
+			pwms = <&pwm0 1 PWM_USEC(50) PWM_POLARITY_NORMAL>;
+			label = "Motor H-Bridge IN2";
+		};
+	};
+
+	/* Steering servo PWM channel (50 Hz = 20 ms period on pwm1) */
+	servo_pwm {
+		compatible = "pwm-leds";
+		servo_pwm_ch: servo_ch0 {
+			pwms = <&pwm1 0 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
+			label = "Steering Servo PWM";
+		};
+	};
+
+	/* Front headlights & rear taillight/brake LEDs (1 kHz = 1 ms period on pwm2) */
+	car_lights_pwm {
+		compatible = "pwm-leds";
+		headlight_pwm: headlight {
+			pwms = <&pwm2 0 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+			label = "Front Headlights";
+		};
+		brakelight_pwm: brakelight {
+			pwms = <&pwm2 1 PWM_MSEC(1) PWM_POLARITY_NORMAL>;
+			label = "Rear Taillight / Brake LED";
+		};
+	};
+};
+
+&pinctrl {
+	/* TODO_PINOUT: Motor H-bridge IN1 (P0.11) & IN2 (P0.12) */
+	pwm0_motor_default: pwm0_motor_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 11)>,
+				<NRF_PSEL(PWM_OUT1, 0, 12)>;
+		};
+	};
+	pwm0_motor_sleep: pwm0_motor_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 11)>,
+				<NRF_PSEL(PWM_OUT1, 0, 12)>;
+			low-power-enable;
+		};
+	};
+
+	/* TODO_PINOUT: Steering Servo PWM (P0.13) */
+	pwm1_servo_default: pwm1_servo_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 13)>;
+		};
+	};
+	pwm1_servo_sleep: pwm1_servo_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 13)>;
+			low-power-enable;
+		};
+	};
+
+	/* TODO_PINOUT: Front Headlight (P0.14) & Rear/Brake LED (P0.15) */
+	pwm2_lights_default: pwm2_lights_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 14)>,
+				<NRF_PSEL(PWM_OUT1, 0, 15)>;
+		};
+	};
+	pwm2_lights_sleep: pwm2_lights_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 14)>,
+				<NRF_PSEL(PWM_OUT1, 0, 15)>;
+			low-power-enable;
+		};
+	};
+
+	/* TODO_PINOUT: IMU I2C Bus — SDA (P0.26), SCL (P0.27) */
+	i2c0_imu_default: i2c0_imu_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 26)>,
+				<NRF_PSEL(TWIM_SCL, 0, 27)>;
+			bias-pull-up;
+		};
+	};
+	i2c0_imu_sleep: i2c0_imu_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 26)>,
+				<NRF_PSEL(TWIM_SCL, 0, 27)>;
+			low-power-enable;
+		};
+	};
+
+	/* TODO_PINOUT: Optical Sensor SPI1 — SCK (P0.23), MOSI (P0.24), MISO (P0.25) */
+	spi1_opt_default: spi1_opt_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 23)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 24)>,
+				<NRF_PSEL(SPIM_MISO, 0, 25)>;
+		};
+	};
+	spi1_opt_sleep: spi1_opt_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 23)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 24)>,
+				<NRF_PSEL(SPIM_MISO, 0, 25)>;
+			low-power-enable;
+		};
+	};
+};
+
+&pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pwm0_motor_default>;
+	pinctrl-1 = <&pwm0_motor_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pwm1 {
+	status = "okay";
+	pinctrl-0 = <&pwm1_servo_default>;
+	pinctrl-1 = <&pwm1_servo_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&pwm2 {
+	status = "okay";
+	pinctrl-0 = <&pwm2_lights_default>;
+	pinctrl-1 = <&pwm2_lights_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&i2c0 {
+	compatible = "nordic,nrf-twim";
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c0_imu_default>;
+	pinctrl-1 = <&i2c0_imu_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* Explicitly disable spi0 because i2c0 owns peripheral instance 0 (0x40003000) */
+&spi0 {
+	status = "disabled";
+};
+
+&spi1 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	/* TODO_PINOUT: Optical sensor SPI CS (P0.22) */
+	cs-gpios = <&gpio0 22 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&spi1_opt_default>;
+	pinctrl-1 = <&spi1_opt_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&adc {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* Channel 0: Battery voltage divider (100k / 100k -> max ~2.1 V on 1S LiPo) */
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 20)>;
+		/* TODO_PINOUT: VBAT_SENSE on AIN0 (P0.02) */
+		zephyr,input-positive = <NRF_SAADC_AIN0>;
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <4>;
+	};
+
+	/* Channel 1: Optional analog optical IR photodiode reflectance output */
+	channel@1 {
+		reg = <1>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 10)>;
+		/* TODO_PINOUT: OPT_ANALOG on AIN1 (P0.03) */
+		zephyr,input-positive = <NRF_SAADC_AIN1>;
+		zephyr,resolution = <12>;
+	};
+};
+
+&wdt0 {
+	status = "okay";
+};

@@ -1,0 +1,11 @@
+Kurogane Z280 (1975) (kurogane_280)
+Original-Modell: [FREE] Datsun 280Z
+Autor: TinoD2 (Martin Trafas) (https://sketchfab.com/TinoD2)
+Sketchfab-URL: https://sketchfab.com/3d-models/free-datsun-280z-0789ab2ece9442de94b3c41595e0ecbd
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Reifenmarken & Kennzeichen entfernt/ersetzt durch CC-280).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0).
+  - Smart-UV-Lackmesh + gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp).
+  - Separate Radeinheiten, k16-Performance-LOD (auto_perf.bin) und 6-DOF-VR-Cockpit mit drehendem Lenkrad,
+    3 Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin) erstellt mit tools/import_barn_finds.py.

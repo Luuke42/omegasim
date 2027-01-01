@@ -1,0 +1,295 @@
+{
+ "name": "Torero 85 Keil (1985)",
+ "kennung": "torero_85",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by Denko45 (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.753,
+    0.504,
+    2.041,
+    0.13
+   ],
+   [
+    -0.753,
+    0.504,
+    2.041,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.7,
+    0.673,
+    -2.08,
+    0.12
+   ],
+   [
+    -0.7,
+    0.673,
+    -2.08,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.7,
+    0.673,
+    -2.08,
+    0.14
+   ],
+   [
+    -0.7,
+    0.673,
+    -2.08,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.78,
+  "hoch": 0.94
+ },
+ "physik": {
+  "masse": 1490.0,
+  "gefedert": 1380.0,
+  "schwerpunktHoehe": 0.3,
+  "a": 1.42,
+  "b": 1.03,
+  "massenVerteilung": 0.72,
+  "lenkGrad": 38.0,
+  "bremsVorn": 0.56,
+  "cw": 0.42,
+  "cx": 0.42,
+  "stirnflaeche": 1.92,
+  "abtrieb": 0.22,
+  "auftriebVorn": 0.08,
+  "auftriebHinten": 0.2,
+  "fluegelVorn": 0.02,
+  "fluegelHinten": 0.18,
+  "leistungKw": 335.0,
+  "antrieb": "rwd",
+  "leerlauf": 950.0,
+  "begrenzer": 7600.0,
+  "feder": {
+   "vorn": {
+    "k": 145000,
+    "druck": 10800,
+    "zug": 16500,
+    "weg": 0.08,
+    "stab": 54000
+   },
+   "hinten": {
+    "k": 165000,
+    "druck": 12200,
+    "zug": 18200,
+    "weg": 0.08,
+    "stab": 48000
+   }
+  },
+  "radstand": 2.4891,
+  "vorderachse": 1.1387,
+  "hinterachse": -1.3505,
+  "laenge": 4.1999,
+  "breite": 2.1193,
+  "hoehe": 1.1309,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3386,
+    "breite": 0.2674,
+    "spur": 1.5388,
+    "bodenfreiheit": 0.0,
+    "mu": 1.18
+   },
+   "hinten": {
+    "radius": 0.3386,
+    "breite": 0.3893,
+    "spur": 1.5016,
+    "bodenfreiheit": 0.0,
+    "mu": 1.18
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Tiefschwarzer 80er-Keil-Supersportwagen mit goldenen Telefonscheiben-Felgen, gewaltigem V12-Mittelmotor, Heckflügel und rotem Leder-Cockpit.",
+   "en": "Obsidian-black 1980s Italian wedge supercar on gold telephone-dial wheels, howling mid-mounted V12, dramatic rear wing and crimson leather cabin.",
+   "es": "Superdeportivo italiano en cuña negro obsidiana de los 80 con llantas doradas, V12 central, gran alerón trasero e interior en cuero rojo."
+  },
+  "motor": {
+   "de": "5,2 l V12 Vierventiler (455 PS / 335 kW)",
+   "en": "5.2 L Quad-Valve V12 (455 hp / 335 kW)",
+   "es": "5,2 L V12 4 válvulas (455 CV / 335 kW)"
+  },
+  "daten": {
+   "hubraum": 5.2,
+   "ps": 455
+  }
+ },
+ "ecken": 53314,
+ "indizes": 154317,
+ "indexAb": 1706048,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_torero_85_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_paint.webp",
+   "ecke0": 0,
+   "ecken": 18312,
+   "index0": 0,
+   "indizes": 64035
+  },
+  {
+   "name": "Ext_torero_85_anbau_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m00.webp",
+   "ecke0": 18312,
+   "ecken": 7915,
+   "index0": 64035,
+   "indizes": 17778
+  },
+  {
+   "name": "Ext_torero_85_anbau_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m01.webp",
+   "ecke0": 26227,
+   "ecken": 2497,
+   "index0": 81813,
+   "indizes": 6027
+  },
+  {
+   "name": "Ext_torero_85_scheinwerferglas_02",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_lightglass.webp",
+   "ecke0": 28724,
+   "ecken": 1904,
+   "index0": 87840,
+   "indizes": 8952
+  },
+  {
+   "name": "Ext_torero_85_glas_03",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_glass.webp",
+   "ecke0": 30628,
+   "ecken": 610,
+   "index0": 96792,
+   "indizes": 1578
+  },
+  {
+   "name": "Ext_torero_85_ruecklicht_04",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m02.webp",
+   "ecke0": 31238,
+   "ecken": 1578,
+   "index0": 98370,
+   "indizes": 5430
+  },
+  {
+   "name": "Ext_torero_85_anbau_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m03.webp",
+   "ecke0": 32816,
+   "ecken": 8797,
+   "index0": 103800,
+   "indizes": 18183
+  },
+  {
+   "name": "Ext_torero_85_scheinwerfer_06",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m03.webp",
+   "ecke0": 41613,
+   "ecken": 898,
+   "index0": 121983,
+   "indizes": 4194
+  },
+  {
+   "name": "Ext_torero_85_ruecklicht_07",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m03.webp",
+   "ecke0": 42511,
+   "ecken": 2955,
+   "index0": 126177,
+   "indizes": 7155
+  },
+  {
+   "name": "INT_ExtInterior_torero_85_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_m04.webp",
+   "ecke0": 45466,
+   "ecken": 3637,
+   "index0": 133332,
+   "indizes": 6495
+  },
+  {
+   "name": "Ext_torero_85_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_torero_85_plate.webp",
+   "ecke0": 49103,
+   "ecken": 20,
+   "index0": 139827,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_torero_85_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_torero_85_m01.webp",
+   "achse": "vorn",
+   "ecke0": 49123,
+   "ecken": 2129,
+   "index0": 139857,
+   "indizes": 7119
+  },
+  {
+   "name": "Wheel_torero_85_rl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_torero_85_m01.webp",
+   "achse": "hinten",
+   "ecke0": 51252,
+   "ecken": 2062,
+   "index0": 146976,
+   "indizes": 7341
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.356,
+  0.875,
+  0.03
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_torero_85_0"
+ ],
+ "pbr": {
+  "tex": "tx_torero_85_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

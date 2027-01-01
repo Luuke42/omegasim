@@ -1,0 +1,228 @@
+{
+ "version": 3,
+ "style": "batch5_native_fmc_500v8",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.366,
+  1.072,
+  -0.175
+ ],
+ "sitz": [
+  0.366,
+  1.072,
+  -0.175
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "Ext_fmc_500v8_Chrome_00",
+  "Ext_fmc_500v8_Chrome_01",
+  "INT_ExtInterior_fmc_500v8_0",
+  "INT_ExtInterior_fmc_500v8_1",
+  "INT_ExtInterior_fmc_500v8_2",
+  "INT_ExtInterior_fmc_500v8_3",
+  "INT_ExtInterior_fmc_500v8_4"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 32808,
+ "indizes": 86151,
+ "teile": [
+  {
+   "name": "INT_Native_fmc_500v8_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 291,
+   "index0": 0,
+   "indizes": 720,
+   "rough": 0.72,
+   "tex": "img/autos/fmc_500v8/tx_fmc_500v8_alu.webp"
+  },
+  {
+   "name": "INT_Native_fmc_500v8_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 291,
+   "ecken": 606,
+   "index0": 720,
+   "indizes": 3252,
+   "rough": 0.72,
+   "tex": "img/autos/fmc_500v8/tx_fmc_500v8_gunmetal.webp"
+  },
+  {
+   "name": "INT_Native_fmc_500v8_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 897,
+   "ecken": 13259,
+   "index0": 3972,
+   "indizes": 32805,
+   "rough": 0.72,
+   "tex": "img/autos/fmc_500v8/tx_fmc_500v8_int_leather.webp"
+  },
+  {
+   "name": "INT_Native_fmc_500v8_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 14156,
+   "ecken": 8162,
+   "index0": 36777,
+   "indizes": 19149,
+   "rough": 0.72,
+   "tex": "img/autos/fmc_500v8/tx_fmc_500v8_int_seat.webp"
+  },
+  {
+   "name": "INT_Native_fmc_500v8_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 22318,
+   "ecken": 3075,
+   "index0": 55926,
+   "indizes": 8514,
+   "rough": 0.72,
+   "tex": "img/autos/fmc_500v8/tx_fmc_500v8_trim_dark.webp"
+  },
+  {
+   "name": "INT_Wheel_fmc_500v8_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 25393,
+   "ecken": 6256,
+   "index0": 64440,
+   "indizes": 17187,
+   "rough": 0.48,
+   "tex": "img/autos/fmc_500v8/tx_fmc_500v8_int_leather.webp"
+  },
+  {
+   "name": "INT_Wheel_fmc_500v8_HornCap",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 31649,
+   "ecken": 386,
+   "index0": 81627,
+   "indizes": 1536,
+   "rough": 0.35
+  },
+  {
+   "name": "INT_fmc_500v8_GaugeBezels",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 32035,
+   "ecken": 624,
+   "index0": 83163,
+   "indizes": 2568,
+   "rough": 0.22
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 32659,
+   "ecken": 74,
+   "index0": 85731,
+   "indizes": 204,
+   "rough": 0.08
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 32733,
+   "ecken": 25,
+   "index0": 85935,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 32758,
+   "ecken": 25,
+   "index0": 86007,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 32783,
+   "ecken": 25,
+   "index0": 86079,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3656,
+   0.8716,
+   0.2648
+  ],
+  "tilt_deg": 21.8,
+  "faktor": 2.8
+ },
+ "lenkradMitte": [
+  0.3656,
+  0.8716,
+  0.2648
+ ],
+ "lenkradAchse": [
+  0.0002,
+  0.3714,
+  -0.9285
+ ],
+ "lenkradRadius": 0.1893,
+ "spiegel": {
+  "L": {
+   "pos": [
+    1.022,
+    1.008,
+    0.276
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -1.022,
+    1.008,
+    0.276
+   ],
+   "yaw": -16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.247,
+    -2.38
+   ],
+   "yaw": -6.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 459312,
+ "quant": {
+  "pos": [
+   0.0,
+   0.7816446349024773,
+   -0.4160830080509186,
+   3.073060283706874e-05,
+   1.721387511843397e-05,
+   4.113035457129226e-05
+  ],
+  "uv": [
+   1583.611572265625,
+   0.5,
+   0.11209145282649083,
+   0.09006533702925199
+  ]
+ }
+}

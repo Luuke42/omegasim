@@ -247,8 +247,7 @@
           const z = zusatzPlatz(p.nr);
           if (z.reifen !== mix) {
             z.reifen = mix;
-            if (p.nr === 2) surface = true;
-            else mischungAnwenden(z.motor, mix, wxRainLevel() * wxRainLevel());
+            surface = true;
           }
           z.mischungWunsch = null;
         }

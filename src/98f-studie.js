@@ -259,7 +259,13 @@
   // zuletzt aenderte) statt des Abfragezeitpunkts.
   let rt = null;
   function studiePadFinden() {
-    try { return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).find((p) => p && p.connected) || null; } catch (e) { return null; }
+    try {
+      if (typeof padsFuerSpieler === 'function') {
+        const p1 = padsFuerSpieler().p1;
+        if (p1) return p1;
+      }
+      return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).find((p) => p && p.connected) || null;
+    } catch (e) { return null; }
   }
   function studiePadGedrueckt(p) { return !!(p && p.buttons && p.buttons.some((b) => b && b.pressed)); }
   // Nur solange die Seite offen ist: wer mitten im Test zurueckgeht, bricht ihn ab (sonst

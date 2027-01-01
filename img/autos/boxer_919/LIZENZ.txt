@@ -1,0 +1,12 @@
+Boxer 919 Hybrid (boxer_919 / kennung: boxer919)
+Original-Modell: Porsche 919 Hybrid 2017
+Autor: mudkipz321 (https://sketchfab.com/mudkipz321)
+Sketchfab-URL: https://sketchfab.com/3d-models/porsche-919-hybrid-2017-b4ca76b4b83e4d84b1e1a994e79140f3
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig marken- und sponsorenfrei entbrandet (alle Markenembleme, Schriftzuege,
+    Sponsoren-Decals und Reifenmarken restlos entfernt; saubere weiss/rot/schwarze OmegaSim-Lackierung).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; 4,650 m; Raeder buendig auf Y=0.0).
+  - Hochwertige Decimation von 3,97 Mio. auf ~44k Dreiecke (auto.bin) und ~14k Dreiecke (auto_perf.bin k16).
+  - Separate Radeinheiten (Bremssaettel am Chassis), 3D-Aero-Monowischer, 3D-BVH-PBR-Karten
+    (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-VR-Cockpit (cockpit.bin k16) mit tools/import_v2169_b3.py.

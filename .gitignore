@@ -31,7 +31,8 @@ tools/ref/
 
 # Rohausgabe der Protokollanalyse, Zwischenstand wie audio-work/
 tools/parsed_full.txt
-tools/__pycache__/
+**/__pycache__/
+*.pyc
 
 # Bildschirmfotos der Original-App von Carrera. Fremdmaterial, ausdruecklich nicht auf
 # GitHub. Sie dienen als Vorlage fuer die fehlenden Kurvenkacheln im Streckeneditor.
@@ -63,3 +64,6 @@ mockup/omegalab-studien.html
 pc-app/godot/.godot/
 pc-app/dist/
 pc-app/build/
+
+# Lokale OSM-/EU-DEM-Rohcaches fuer Strecken-Buildskripte
+tools/strecken/cache/

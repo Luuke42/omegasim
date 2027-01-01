@@ -1,4 +1,7 @@
-Chevrolet Corvette C8.R GT3 TF Sport (vecarz, WIP) (corvettec8r)
-Quelle: Downloads-Archiv (vecarz.com: Chevrolet Corvette C8.R / Z06 GT3.R TF Sport)
-Lizenz: Quelle / Lizenz vor Veröffentlichung prüfen (siehe LIZENZ.txt)
-Konvertiert mit tools/import_downloads_v2044.py
+Vulture V8 (vulture_v8)
+100% prozeduraler Eigenbau fuer OmegaSim in Blender 5.3
+(tools/blender_vulture_v8.py & tools/vulture_v8/*).
+Alle Geometrien, UV-Layouts, Texturen, Lackierungen (#81 Gelb/Schwarz,
+#82 Schwarz/Gelb, #24 Weiss/Rot) und Sponsoren sind vollstaendig fiktive
+OmegaSim-Eigenentwicklungen ohne Bezug zu realen Herstellern, Teams oder Marken.
+Lizenz: AGPL-3.0 (wie OmegaSim).

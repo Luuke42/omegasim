@@ -1,0 +1,13 @@
+FMC 40 Mk II (1966) (fmc_40mk2 / kennung: fmc40mk2)
+Original-Modell: Ford GT40 MK II
+Autor: jeroldina (JEROLDINA) (https://sketchfab.com/jeroldina)
+Sketchfab-URL: https://sketchfab.com/3d-models/ford-gt40-mk-ii-0be4262997c24714b377ea7144d251e4
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Lizenz-URL: https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim (v2.1.69):
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Boden-Texte, Reifenmarken entfernt/ersetzt).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0).
+  - Gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 3D-Scheibenwischer (mono_low, classic_black).
+  - Separate Radeinheiten (vorn/hinten, stationaere Bremssaettel), k16-Performance-LOD (auto_perf.bin) und
+    6-DOF-VR-Cockpit mit drehendem Lenkrad, 3 Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin)
+    erstellt mit tools/import_v2169_b4.py.

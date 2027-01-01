@@ -1,0 +1,687 @@
+{
+ "name": "FMC Fastback 70",
+ "kennung": "fmcmach70",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by BaldGuyMartin (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "uvV": "app",
+ "markenErsetzt": true,
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.658,
+    0.63,
+    2.242,
+    0.13
+   ],
+   [
+    -0.658,
+    0.63,
+    2.242,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.714,
+    0.686,
+    -2.224,
+    0.12
+   ],
+   [
+    -0.714,
+    0.686,
+    -2.224,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.714,
+    0.686,
+    -2.224,
+    0.14
+   ],
+   [
+    -0.714,
+    0.686,
+    -2.224,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.72,
+  "hoch": 1.12,
+  "seite": 0.0
+ },
+ "physik": {
+  "masse": 1560.0,
+  "gefedert": 1440.0,
+  "schwerpunktHoehe": 0.42,
+  "a": 1.24,
+  "b": 1.5,
+  "massenVerteilung": 0.56,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.62,
+  "cw": 0.44,
+  "cx": 0.44,
+  "stirnflaeche": 2.04,
+  "abtrieb": 0.04,
+  "auftriebVorn": 0.02,
+  "auftriebHinten": 0.05,
+  "fluegelVorn": 0.0,
+  "fluegelHinten": 0.04,
+  "leistungKw": 250.0,
+  "antrieb": "rwd",
+  "leerlauf": 750.0,
+  "begrenzer": 6000.0,
+  "feder": {
+   "vorn": {
+    "k": 78000,
+    "druck": 7200,
+    "zug": 10800,
+    "weg": 0.12,
+    "stab": 28000
+   },
+   "hinten": {
+    "k": 82000,
+    "druck": 7400,
+    "zug": 11200,
+    "weg": 0.12,
+    "stab": 20000
+   }
+  },
+  "radstand": 2.7304,
+  "vorderachse": 1.4173,
+  "hinterachse": -1.3131,
+  "laenge": 4.7627,
+  "breite": 1.9561,
+  "hoehe": 1.3086,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3328,
+    "breite": 0.2434,
+    "spur": 1.5453,
+    "bodenfreiheit": 0.0,
+    "mu": 1.08
+   },
+   "hinten": {
+    "radius": 0.3326,
+    "breite": 0.2411,
+    "spur": 1.5661,
+    "bodenfreiheit": 0.0,
+    "mu": 1.08
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Klassisches 1970er V8-Fastback-Muscle-Car mit Shaker-Lufthutze, schwarzen Haubenstreifen, Heckjalousien und sattem Big-Block-Drehmoment.",
+   "en": "Classic 1970 V8 fastback muscle car featuring a shaker hood scoop, black hood stripe, rear window louvers and thunderous big-block torque.",
+   "es": "Clásico muscle car fastback V8 de 1970 con toma de aire shaker, franja negra en el capó, persianas traseras y enorme par motor."
+  },
+  "motor": {
+   "de": "7,0 l Big-Block V8 Sauger (340 PS / 250 kW)",
+   "en": "7.0 L Big-Block V8 NA (340 hp / 250 kW)",
+   "es": "7,0 L V8 Big-Block atmosférico (340 CV / 250 kW)"
+  },
+  "daten": {
+   "hubraum": 7.0,
+   "ps": 340
+  }
+ },
+ "ecken": 41707,
+ "indizes": 134874,
+ "indexAb": 1334624,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_fmc_mach70_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_paint.webp",
+   "ecke0": 0,
+   "ecken": 11947,
+   "index0": 0,
+   "indizes": 43497
+  },
+  {
+   "name": "Ext_fmc_mach70_Chrome_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_chrome.webp",
+   "ecke0": 11947,
+   "ecken": 22,
+   "index0": 43497,
+   "indizes": 48
+  },
+  {
+   "name": "Ext_fmc_mach70_Chrome_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_chrome.webp",
+   "ecke0": 11969,
+   "ecken": 15,
+   "index0": 43545,
+   "indizes": 48
+  },
+  {
+   "name": "Ext_fmc_mach70_anbau_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m00.webp",
+   "ecke0": 11984,
+   "ecken": 3489,
+   "index0": 43593,
+   "indizes": 6084
+  },
+  {
+   "name": "Ext_fmc_mach70_anbau_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m01.webp",
+   "ecke0": 15473,
+   "ecken": 1819,
+   "index0": 49677,
+   "indizes": 6084
+  },
+  {
+   "name": "Ext_fmc_mach70_anbau_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m02.webp",
+   "ecke0": 17292,
+   "ecken": 1159,
+   "index0": 55761,
+   "indizes": 6081
+  },
+  {
+   "name": "Ext_fmc_mach70_anbau_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m03.webp",
+   "ecke0": 18451,
+   "ecken": 2690,
+   "index0": 61842,
+   "indizes": 6084
+  },
+  {
+   "name": "Ext_fmc_mach70_anbau_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_amber.webp",
+   "ecke0": 21141,
+   "ecken": 42,
+   "index0": 67926,
+   "indizes": 168
+  },
+  {
+   "name": "Ext_fmc_mach70_Caliper_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_caliper.webp",
+   "ecke0": 21183,
+   "ecken": 2360,
+   "index0": 68094,
+   "indizes": 6084
+  },
+  {
+   "name": "Ext_fmc_mach70_Chrome_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_chrome.webp",
+   "ecke0": 23543,
+   "ecken": 2213,
+   "index0": 74178,
+   "indizes": 6081
+  },
+  {
+   "name": "Ext_fmc_mach70_glas_09",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_glass.webp",
+   "ecke0": 25756,
+   "ecken": 81,
+   "index0": 80259,
+   "indizes": 384
+  },
+  {
+   "name": "Ext_fmc_mach70_glas_10",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_glass.webp",
+   "ecke0": 25837,
+   "ecken": 147,
+   "index0": 80643,
+   "indizes": 720
+  },
+  {
+   "name": "Ext_fmc_mach70_glas_11",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_glass.webp",
+   "ecke0": 25984,
+   "ecken": 561,
+   "index0": 81363,
+   "indizes": 1299
+  },
+  {
+   "name": "Ext_fmc_mach70_ruecklicht_12",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_taillight_red.webp",
+   "ecke0": 26545,
+   "ecken": 530,
+   "index0": 82662,
+   "indizes": 1950
+  },
+  {
+   "name": "Ext_fmc_mach70_scheinwerfer_13",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_headlight_refl.webp",
+   "ecke0": 27075,
+   "ecken": 658,
+   "index0": 84612,
+   "indizes": 1950
+  },
+  {
+   "name": "Ext_fmc_mach70_scheinwerferglas_14",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_lightglass.webp",
+   "ecke0": 27733,
+   "ecken": 128,
+   "index0": 86562,
+   "indizes": 480
+  },
+  {
+   "name": "Ext_fmc_mach70_scheinwerferglas_15",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_lightglass.webp",
+   "ecke0": 27861,
+   "ecken": 872,
+   "index0": 87042,
+   "indizes": 1302
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m00.webp",
+   "ecke0": 28733,
+   "ecken": 911,
+   "index0": 88344,
+   "indizes": 1563
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m04.webp",
+   "ecke0": 29644,
+   "ecken": 489,
+   "index0": 89907,
+   "indizes": 1260
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m05.webp",
+   "ecke0": 30133,
+   "ecken": 119,
+   "index0": 91167,
+   "indizes": 588
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m06.webp",
+   "ecke0": 30252,
+   "ecken": 930,
+   "index0": 91755,
+   "indizes": 2472
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m07.webp",
+   "ecke0": 31182,
+   "ecken": 107,
+   "index0": 94227,
+   "indizes": 384
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_m08.webp",
+   "ecke0": 31289,
+   "ecken": 494,
+   "index0": 94611,
+   "indizes": 1257
+  },
+  {
+   "name": "INT_ExtInterior_fmc_mach70_6",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_chrome.webp",
+   "ecke0": 31783,
+   "ecken": 15,
+   "index0": 95868,
+   "indizes": 48
+  },
+  {
+   "name": "Ext_fmc_mach70_Chrome_FuelCap",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_chrome.webp",
+   "ecke0": 31798,
+   "ecken": 484,
+   "index0": 95916,
+   "indizes": 1920
+  },
+  {
+   "name": "Ext_fmc_mach70_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_plate.webp",
+   "ecke0": 32282,
+   "ecken": 20,
+   "index0": 97836,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_fmc_mach70_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_mach70_plate.webp",
+   "ecke0": 32302,
+   "ecken": 20,
+   "index0": 97866,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_fmc_mach70_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_mach70_rim_chrome.webp",
+   "achse": "vorn",
+   "ecke0": 32322,
+   "ecken": 1370,
+   "index0": 97896,
+   "indizes": 5397
+  },
+  {
+   "name": "Wheel_fmc_mach70_fl_Rotor_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_mach70_rotor.webp",
+   "achse": "vorn",
+   "ecke0": 33692,
+   "ecken": 621,
+   "index0": 103293,
+   "indizes": 1500
+  },
+  {
+   "name": "Wheel_fmc_mach70_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_mach70_tire.webp",
+   "achse": "vorn",
+   "ecke0": 34313,
+   "ecken": 1074,
+   "index0": 104793,
+   "indizes": 4197
+  },
+  {
+   "name": "Wheel_fmc_mach70_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_mach70_rim_chrome.webp",
+   "achse": "hinten",
+   "ecke0": 35387,
+   "ecken": 1369,
+   "index0": 108990,
+   "indizes": 5400
+  },
+  {
+   "name": "Wheel_fmc_mach70_rl_Rotor_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_mach70_rotor.webp",
+   "achse": "hinten",
+   "ecke0": 36756,
+   "ecken": 597,
+   "index0": 114390,
+   "indizes": 1500
+  },
+  {
+   "name": "Wheel_fmc_mach70_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_mach70_tire.webp",
+   "achse": "hinten",
+   "ecke0": 37353,
+   "ecken": 1074,
+   "index0": 115890,
+   "indizes": 4200
+  },
+  {
+   "name": "CHROME_WISCHER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 38427,
+   "ecken": 740,
+   "index0": 120090,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 39167,
+   "ecken": 900,
+   "index0": 123402,
+   "indizes": 4080,
+   "rolle": "anbau"
+  },
+  {
+   "name": "CHROME_WISCHER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 40067,
+   "ecken": 740,
+   "index0": 127482,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 40807,
+   "ecken": 900,
+   "index0": 130794,
+   "indizes": 4080,
+   "rolle": "anbau"
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.391,
+  1.072,
+  -0.22
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "Ext_fmc_mach70_Chrome_00",
+  "Ext_fmc_mach70_Chrome_01",
+  "INT_ExtInterior_fmc_mach70_0",
+  "INT_ExtInterior_fmc_mach70_1",
+  "INT_ExtInterior_fmc_mach70_2",
+  "INT_ExtInterior_fmc_mach70_3",
+  "INT_ExtInterior_fmc_mach70_4",
+  "INT_ExtInterior_fmc_mach70_5",
+  "INT_ExtInterior_fmc_mach70_6"
+ ],
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.4966,
+  "glasY": [
+   1.054291,
+   -0.794047,
+   0.003813,
+   -0.019991,
+   0.246152,
+   -0.143811
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3806,
+     0.9218,
+     0.6538
+    ],
+    "gelenk": [
+     0.1896,
+     0.9765,
+     0.6198
+    ],
+    "unten": [
+     0.3634,
+     0.9513,
+     0.6281
+    ],
+    "oben": [
+     0.0157,
+     0.979,
+     0.5945
+    ],
+    "achse": [
+     0.0064,
+     0.7915,
+     0.6111
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3634,
+      0.9513,
+      0.6281
+     ],
+     [
+      0.2765,
+      0.9588,
+      0.6197
+     ],
+     [
+      0.1896,
+      0.9657,
+      0.6113
+     ],
+     [
+      0.1026,
+      0.9723,
+      0.6029
+     ],
+     [
+      0.0157,
+      0.979,
+      0.5945
+     ]
+    ],
+    "arm": "CHROME_WISCHER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0146,
+     0.9189,
+     0.6577
+    ],
+    "gelenk": [
+     -0.1857,
+     0.9735,
+     0.6236
+    ],
+    "unten": [
+     -0.0302,
+     0.9465,
+     0.6354
+    ],
+    "oben": [
+     -0.3414,
+     0.9772,
+     0.5948
+    ],
+    "achse": [
+     0.0,
+     0.7853,
+     0.6191
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0302,
+      0.9465,
+      0.6354
+     ],
+     [
+      -0.1079,
+      0.9546,
+      0.6253
+     ],
+     [
+      -0.1857,
+      0.9627,
+      0.6151
+     ],
+     [
+      -0.2635,
+      0.9704,
+      0.605
+     ],
+     [
+      -0.3414,
+      0.9772,
+      0.5948
+     ]
+    ],
+    "arm": "CHROME_WISCHER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_fmc_mach70_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

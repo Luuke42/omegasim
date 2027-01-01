@@ -1,0 +1,418 @@
+{
+ "name": "Kurogane Z280 (1975)",
+ "kennung": "kurogane_280",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by TinoD2 / Martin Trafas (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.638,
+    0.529,
+    1.952,
+    0.13
+   ],
+   [
+    -0.638,
+    0.529,
+    1.952,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.52,
+    0.611,
+    -2.179,
+    0.12
+   ],
+   [
+    -0.52,
+    0.611,
+    -2.179,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.52,
+    0.611,
+    -2.179,
+    0.14
+   ],
+   [
+    -0.52,
+    0.611,
+    -2.179,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.48,
+  "hoch": 0.99
+ },
+ "physik": {
+  "masse": 1240.0,
+  "gefedert": 1140.0,
+  "schwerpunktHoehe": 0.37,
+  "a": 1.18,
+  "b": 1.13,
+  "massenVerteilung": 0.58,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.59,
+  "cw": 0.39,
+  "cx": 0.39,
+  "stirnflaeche": 1.78,
+  "abtrieb": 0.08,
+  "auftriebVorn": 0.04,
+  "auftriebHinten": 0.08,
+  "fluegelVorn": 0.02,
+  "fluegelHinten": 0.06,
+  "leistungKw": 148.0,
+  "antrieb": "rwd",
+  "leerlauf": 850.0,
+  "begrenzer": 7000.0,
+  "feder": {
+   "vorn": {
+    "k": 88000,
+    "druck": 7400,
+    "zug": 11200,
+    "weg": 0.105,
+    "stab": 32000
+   },
+   "hinten": {
+    "k": 96000,
+    "druck": 8000,
+    "zug": 12000,
+    "weg": 0.105,
+    "stab": 26000
+   }
+  },
+  "radstand": 2.3616,
+  "vorderachse": 1.0773,
+  "hinterachse": -1.2844,
+  "laenge": 4.3999,
+  "breite": 1.8693,
+  "hoehe": 1.2496,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3317,
+    "breite": 0.3397,
+    "spur": 1.5244,
+    "bodenfreiheit": 0.0,
+    "mu": 1.12
+   },
+   "hinten": {
+    "radius": 0.3317,
+    "breite": 0.3397,
+    "spur": 1.5292,
+    "bodenfreiheit": 0.0,
+    "mu": 1.12
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Goldgelber 70er-JDM-Klassiker mit endloser Motorhaube, verschraubten Breitbau-Kotflügeln, tiefen Mesh-Felgen und drehfreudigem Reihen-Sechser.",
+   "en": "Golden-ochre 1970s Japanese grand tourer with long-hood fastback silhouette, bolted overfenders, deep mesh wheels and a rev-happy inline-six.",
+   "es": "Clásico gran turismo japonés ocre de los 70 con capó largo, aletines atornillados, llantas multirradio y seis cilindros en línea."
+  },
+  "motor": {
+   "de": "2,8 l Reihen-Sechszylinder (201 PS / 148 kW)",
+   "en": "2.8 L Inline-6 Twin-Cam Tune (201 hp / 148 kW)",
+   "es": "2,8 L 6 en línea Preparado (201 CV / 148 kW)"
+  },
+  "daten": {
+   "hubraum": 2.8,
+   "ps": 201
+  }
+ },
+ "ecken": 48954,
+ "indizes": 176520,
+ "indexAb": 1566528,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_kurogane_280_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_paint.webp",
+   "ecke0": 0,
+   "ecken": 16211,
+   "index0": 0,
+   "indizes": 61119
+  },
+  {
+   "name": "Ext_kurogane_280_scheinwerfer_00",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m00.webp",
+   "ecke0": 16211,
+   "ecken": 1438,
+   "index0": 61119,
+   "indizes": 5976
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m01.webp",
+   "ecke0": 17649,
+   "ecken": 1540,
+   "index0": 67095,
+   "indizes": 6690
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_02",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m01.webp",
+   "ecke0": 19189,
+   "ecken": 520,
+   "index0": 73785,
+   "indizes": 1644
+  },
+  {
+   "name": "Ext_kurogane_280_Schwarz_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m02.webp",
+   "ecke0": 19709,
+   "ecken": 408,
+   "index0": 75429,
+   "indizes": 1653
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 20117,
+   "ecken": 1013,
+   "index0": 77082,
+   "indizes": 2688
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 21130,
+   "ecken": 1042,
+   "index0": 79770,
+   "indizes": 2688
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 22172,
+   "ecken": 1041,
+   "index0": 82458,
+   "indizes": 2688
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 23213,
+   "ecken": 1097,
+   "index0": 85146,
+   "indizes": 2688
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m04.webp",
+   "ecke0": 24310,
+   "ecken": 253,
+   "index0": 87834,
+   "indizes": 1176
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_09",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m05.webp",
+   "ecke0": 24563,
+   "ecken": 536,
+   "index0": 89010,
+   "indizes": 1668
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_10",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m06.webp",
+   "ecke0": 25099,
+   "ecken": 128,
+   "index0": 90678,
+   "indizes": 264
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m07.webp",
+   "ecke0": 25227,
+   "ecken": 2975,
+   "index0": 90942,
+   "indizes": 13383
+  },
+  {
+   "name": "Ext_kurogane_280_glas_12",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_glass.webp",
+   "ecke0": 28202,
+   "ecken": 753,
+   "index0": 104325,
+   "indizes": 3798
+  },
+  {
+   "name": "Ext_kurogane_280_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m08.webp",
+   "ecke0": 28955,
+   "ecken": 1979,
+   "index0": 108123,
+   "indizes": 8172
+  },
+  {
+   "name": "Ext_kurogane_280_scheinwerferglas_14",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_lightglass.webp",
+   "ecke0": 30934,
+   "ecken": 654,
+   "index0": 116295,
+   "indizes": 3528
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_15",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m09.webp",
+   "ecke0": 31588,
+   "ecken": 776,
+   "index0": 119823,
+   "indizes": 3510
+  },
+  {
+   "name": "Ext_kurogane_280_Chrome_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_chrome.webp",
+   "ecke0": 32364,
+   "ecken": 4893,
+   "index0": 123333,
+   "indizes": 17604
+  },
+  {
+   "name": "Ext_kurogane_280_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_plate.webp",
+   "ecke0": 37257,
+   "ecken": 20,
+   "index0": 140937,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_kurogane_280_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_extint_dark.webp",
+   "ecke0": 37277,
+   "ecken": 600,
+   "index0": 140967,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_kurogane_280_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_extint_seat.webp",
+   "ecke0": 37877,
+   "ecken": 208,
+   "index0": 144051,
+   "indizes": 528
+  },
+  {
+   "name": "Wheel_kurogane_280_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m10.webp",
+   "achse": "vorn",
+   "ecke0": 38085,
+   "ecken": 4098,
+   "index0": 144579,
+   "indizes": 9105
+  },
+  {
+   "name": "Wheel_kurogane_280_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m11.webp",
+   "achse": "vorn",
+   "ecke0": 42183,
+   "ecken": 1288,
+   "index0": 153684,
+   "indizes": 6864
+  },
+  {
+   "name": "Wheel_kurogane_280_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m10.webp",
+   "achse": "hinten",
+   "ecke0": 43471,
+   "ecken": 4195,
+   "index0": 160548,
+   "indizes": 9108
+  },
+  {
+   "name": "Wheel_kurogane_280_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m11.webp",
+   "achse": "hinten",
+   "ecke0": 47666,
+   "ecken": 1288,
+   "index0": 169656,
+   "indizes": 6864
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.335,
+  1.025,
+  -0.715
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_kurogane_280_0",
+  "INT_ExtInterior_kurogane_280_1"
+ ],
+ "pbr": {
+  "tex": "tx_kurogane_280_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

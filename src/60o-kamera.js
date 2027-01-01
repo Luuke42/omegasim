@@ -40,7 +40,7 @@
     if (vfU3IstIgpu(g)) return true;
     if (g && g.__u3Spar) return true;
     const A = typeof VF !== 'undefined' && VF ? VF.aufl : null;
-    if (A && A.stufe <= 1 && ((A.gpu > 28 && A.n >= 30) || (!(A.gpu > 0) && A.bild > 36 && A.n >= 40))) {
+    if (A && A.stufe <= 1 && (A.seit || 0) >= 2500 && ((A.gpu > 28 && A.n >= 50) || (!(A.gpu > 0) && A.bild > 36 && A.n >= 80))) {
       if (g) g.__u3Spar = true;
       return true;
     }
@@ -241,8 +241,8 @@
   }
 
   // ---- Zeitliche Kantenglaettung mit Hochskalieren ----
-  const VF_TAA_STUFEN = [0.5, 0.56, 0.62, 0.68, 0.75, 0.84, 1];
-  const VF_TAA_STUFEN_IGPU = [0.46, 0.52, 0.58, 0.64, 0.70, 0.78, 0.88];
+  const VF_TAA_STUFEN = [0.56, 0.62, 0.68, 0.75, 0.84, 0.92, 1];
+  const VF_TAA_STUFEN_IGPU = [0.48, 0.54, 0.60, 0.68, 0.76, 0.84, 0.94];
   const VF_TAA_START = 3;
   const VF_TAA_START_IGPU = 1;
   function vfTaaAn(F) { return !!(F && F.hdr && F.taaP && !VF.taaAus); }
@@ -280,23 +280,28 @@
   function vfTaaProg(gl) {
     const igpu = vfU3IstIgpu(gl);
     if (igpu) {
-      // v2.1.51 (iGPU-Leistung): 5-Tap-Kreuz-Varianzbox + Hardware-Bilinear-Verlauf (7 statt 15 RGBA16F-Zugriffe -> >2x schneller bei sauberer Kantenglaettung).
+      // v2.1.69 (iGPU-Schaerfe & Leistung): 5-Tap-Kreuz-Varianzbox + scharfer Gauss-Kern + 5-Tap-Catmull-Rom-Verlauf
+      // (verhindert rekursiven Bilinear-Matsch bei Bewegung, spart trotzdem 4 Nachbarzugriffe gegenueber 3x3).
       return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'
         + 'vec3 ycc(vec3 c){ return vec3(dot(c, vec3(0.25, 0.5, 0.25)), c.r - c.b, dot(c, vec3(-0.5, 1.0, -0.5))); }'
         + 'vec4 lies(vec2 u){ vec4 c = texture2D(jetzt, u); return vec4(ycc(c.rgb / (1.0 + max(max(c.r, c.g), c.b))), c.a); }'
         + 'vec3 rgb(vec3 y){ float t = y.x - y.z * 0.5; return vec3(t + y.y * 0.5, y.x + y.z * 0.5, t - y.y * 0.5); }'
         + 'void main(){ vec2 e = 1.0 / einG, p = vuv * einG + jit, m = floor(p) + 0.5, d = m - p; vec2 um = m * e; float ks = schaerfe;'
         + ' vec4 c0 = lies(um), c1 = lies(um + vec2(e.x, 0.0)), c2 = lies(um - vec2(e.x, 0.0)), c3 = lies(um + vec2(0.0, e.y)), c4 = lies(um - vec2(0.0, e.y));'
-        + ' float dd = dot(d, d); vec4 w = 1.0 / (vec4(1.0) + ks * (vec4(dd + 1.0) + 2.0 * vec4(d.x, -d.x, d.y, -d.y))); float w0 = 1.0 / (1.0 + ks * dd);'
+        + ' float dd = dot(d, d); vec4 w = exp(-ks * (vec4(dd + 1.0) + 2.0 * vec4(d.x, -d.x, d.y, -d.y))); float w0 = exp(-ks * dd);'
         + ' vec4 s = (c0 * w0 + c1 * w.x + c2 * w.y + c3 * w.z + c4 * w.w) / (w0 + w.x + w.y + w.z + w.w);'
         + ' vec4 W = texture2D(weg, um); vec2 hu = vuv + W.xy * 0.015625;'
         + ' if (neu > 0.5 || W.z > 0.5 || hu.x < 0.0 || hu.x > 1.0 || hu.y < 0.0 || hu.y > 1.0) { gl_FragColor = vec4(max(rgb(s.rgb), vec3(0.0)), s.a); return; }'
         + ' vec4 m1 = (c0 + c1 + c2 + c3 + c4) * 0.2, m2 = (c0 * c0 + c1 * c1 + c2 * c2 + c3 * c3 + c4 * c4) * 0.2;'
         + ' vec4 sg = sqrt(max(m2 - m1 * m1, vec4(0.0)));'
-        + ' vec4 a = texture2D(alt, hu);'
+        + ' vec2 hp = hu * ausG, tc = floor(hp - 0.5) + 0.5, f = hp - tc, f2 = f * f, f3 = f2 * f, ia = 1.0 / ausG;'
+        + ' vec2 a0 = f2 - 0.5 * (f3 + f), a1 = 1.5 * f3 - 2.5 * f2 + 1.0, a3 = 0.5 * (f3 - f2), a2 = 1.0 - a0 - a1 - a3, am = a1 + a2;'
+        + ' vec2 tm = (tc + a2 / am) * ia, t0 = (tc - 1.0) * ia, t3 = (tc + 2.0) * ia; float g0 = am.x * am.y, g1 = am.x * a0.y, g2 = a0.x * am.y, g3 = a3.x * am.y, g4 = am.x * a3.y;'
+        + ' vec4 a = (texture2D(alt, tm) * g0 + texture2D(alt, vec2(tm.x, t0.y)) * g1 + texture2D(alt, vec2(t0.x, tm.y)) * g2'
+        + '  + texture2D(alt, vec2(t3.x, tm.y)) * g3 + texture2D(alt, vec2(tm.x, t3.y)) * g4) / (g0 + g1 + g2 + g3 + g4);'
         + ' float mv = length(W.xy * ausG) * 0.015625, calm = 1.0 - smoothstep(0.12, 1.20, mv);'
-        + ' vec4 v = vec4(ycc(max(a.rgb, vec3(0.0))), a.a), hb = max(sg * mix(1.28, 2.20, calm), vec4(0.004)), r = v - m1, k = abs(r / hb); float mk = max(k.x, max(k.y, k.z)); if (mk > 1.0) v.rgb = m1.rgb + r.rgb / mk; if (k.a > 1.0) v.a = m1.a + r.a / k.a;'
-        + ' v = mix(v, s, mix(mix(0.075, 0.18, w0), mix(0.045, 0.105, w0), calm)); gl_FragColor = vec4(max(rgb(v.rgb), vec3(0.0)), clamp(v.a, 0.0, 1.0)); }');
+        + ' vec4 v = vec4(ycc(max(a.rgb, vec3(0.0))), a.a), hb = max(sg * mix(1.25, 2.15, calm), vec4(0.004)), r = v - m1, k = abs(r / hb); float mk = max(k.x, max(k.y, k.z)); if (mk > 1.0) v.rgb = m1.rgb + r.rgb / mk; if (k.a > 1.0) v.a = m1.a + r.a / k.a;'
+        + ' v = mix(v, s, mix(mix(0.11, 0.22, w0), mix(0.055, 0.12, w0), calm)); gl_FragColor = vec4(max(rgb(v.rgb), vec3(0.0)), clamp(v.a, 0.0, 1.0)); }');
     }
     return vfFotoProg(gl, 'uniform sampler2D jetzt; uniform sampler2D alt; uniform sampler2D weg; uniform vec2 einG; uniform vec2 ausG; uniform vec2 jit; uniform float neu; uniform float schaerfe;'
       + 'vec3 ycc(vec3 c){ return vec3(dot(c, vec3(0.25, 0.5, 0.25)), c.r - c.b, dot(c, vec3(-0.5, 1.0, -0.5))); }'
@@ -343,7 +348,7 @@
     });
     vfFotoZug(gl, F, F.taaP, F.T[zu], tw, th, [['jetzt', F.C.tex], ['weg', F.V.tex], ['alt', F.T[von].tex]], (u) => {
       gl.uniform2f(u.einG, F.W, F.H); gl.uniform2f(u.ausG, tw, th); gl.uniform2f(u.jit, T.jit[0], T.jit[1]);
-      gl.uniform1f(u.neu, neu ? 1 : 0); gl.uniform1f(u.schaerfe, 1.15 / Math.max(0.25, s * s));
+      gl.uniform1f(u.neu, neu ? 1 : 0); gl.uniform1f(u.schaerfe, (F.igpu ? 1.45 : 1.25) / Math.max(0.25, s * s));
     });
     T.pvAlt = K.pvOhne; T.neu = false; F.taaNeu = false;
   }
@@ -369,12 +374,12 @@
     const bildLuft = igpu ? 21.0 : 17.6;
     const stufen = igpu ? VF_TAA_STUFEN_IGPU : VF_TAA_STUFEN;
     const zuViel = A.gpu > 0 ? A.gpu > zielMs : A.bild > bildZiel;
-    const blind = !(A.gpu > 0) && !(A.runter > 0) && !!VF.foto && !vfTaaAn(VF.foto);
+    const blind = !(A.gpu > 0) && !!VF.foto && (vfTaaAn(VF.foto) ? A.runter < 3 : !(A.runter > 0));
     const luft = A.bild < bildLuft && (blind || (A.gpu > 0 && A.gpu < hochMs));
     A.langsam = zuViel ? A.langsam + roh : Math.max(0, A.langsam - roh * 2);
     A.schnell = luft ? A.schnell + roh : 0;
     if (A.langsam > 700 && A.stufe > 0) { A.stufe--; A.langsam = 0; A.schnell = 0; A.n = 0; A.seit = 0; A.runter++; A.gpu = 0; }
-    else if (A.schnell > (blind ? 6000 : 3000) && A.stufe < stufen.length - 1 && A.runter < 3) { A.stufe++; A.schnell = 0; A.n = 0; A.seit = 0; A.gpu = 0; }
+    else if (A.schnell > (blind ? 4500 : 3000) && A.stufe < stufen.length - 1 && A.runter < 3) { A.stufe++; A.schnell = 0; A.n = 0; A.seit = 0; A.gpu = 0; }
     return A;
   }
   function vfAuflStart(gl) { return vfU3IstIgpu(gl || VF.gl) ? VF_TAA_START_IGPU : VF_TAA_START; }

@@ -1,0 +1,495 @@
+{
+ "ecken": 12799,
+ "indizes": 42948,
+ "indexAb": 179186,
+ "teile": [
+  {
+   "name": "Body_bavaria_46_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_paint.webp",
+   "ecke0": 0,
+   "ecken": 3246,
+   "index0": 0,
+   "indizes": 8223
+  },
+  {
+   "name": "Ext_bavaria_46_anbau_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_amber.webp",
+   "ecke0": 3246,
+   "ecken": 149,
+   "index0": 8223,
+   "indizes": 717
+  },
+  {
+   "name": "Ext_bavaria_46_Caliper_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_caliper_red.webp",
+   "ecke0": 3395,
+   "ecken": 317,
+   "index0": 8940,
+   "indizes": 714
+  },
+  {
+   "name": "Ext_bavaria_46_Chrome_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_chrome.webp",
+   "ecke0": 3712,
+   "ecken": 148,
+   "index0": 9654,
+   "indizes": 717
+  },
+  {
+   "name": "Ext_bavaria_46_Schwarz_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_trim_dark.webp",
+   "ecke0": 3860,
+   "ecken": 96,
+   "index0": 10371,
+   "indizes": 144
+  },
+  {
+   "name": "Ext_bavaria_46_Schwarz_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_trim_dark.webp",
+   "ecke0": 3956,
+   "ecken": 875,
+   "index0": 10515,
+   "indizes": 2604
+  },
+  {
+   "name": "Ext_bavaria_46_Schwarz_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_gunmetal.webp",
+   "ecke0": 4831,
+   "ecken": 430,
+   "index0": 13119,
+   "indizes": 1260
+  },
+  {
+   "name": "Ext_bavaria_46_glas_06",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_glass.webp",
+   "ecke0": 5261,
+   "ecken": 73,
+   "index0": 14379,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_bavaria_46_glas_07",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_glass.webp",
+   "ecke0": 5334,
+   "ecken": 81,
+   "index0": 14607,
+   "indizes": 231
+  },
+  {
+   "name": "Ext_bavaria_46_ruecklicht_08",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_taillight_clear.webp",
+   "ecke0": 5415,
+   "ecken": 109,
+   "index0": 14838,
+   "indizes": 339
+  },
+  {
+   "name": "Ext_bavaria_46_ruecklicht_09",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_taillight_red.webp",
+   "ecke0": 5524,
+   "ecken": 107,
+   "index0": 15177,
+   "indizes": 336
+  },
+  {
+   "name": "Ext_bavaria_46_scheinwerfer_10",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_headlight_refl.webp",
+   "ecke0": 5631,
+   "ecken": 120,
+   "index0": 15513,
+   "indizes": 336
+  },
+  {
+   "name": "Ext_bavaria_46_scheinwerferglas_11",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_lightglass.webp",
+   "ecke0": 5751,
+   "ecken": 71,
+   "index0": 15849,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_bavaria_46_scheinwerferglas_12",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_lightglass.webp",
+   "ecke0": 5822,
+   "ecken": 55,
+   "index0": 16077,
+   "indizes": 231
+  },
+  {
+   "name": "Ext_bavaria_46_scheinwerferglas_13",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_lightglass.webp",
+   "ecke0": 5877,
+   "ecken": 58,
+   "index0": 16308,
+   "indizes": 231
+  },
+  {
+   "name": "Ext_bavaria_46_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_plate.webp",
+   "ecke0": 5935,
+   "ecken": 20,
+   "index0": 16539,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_bavaria_46_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_plate.webp",
+   "ecke0": 5955,
+   "ecken": 20,
+   "index0": 16569,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_bavaria_46_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_extint_dark.webp",
+   "ecke0": 5975,
+   "ecken": 600,
+   "index0": 16599,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_bavaria_46_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bavaria_46_extint_seat.webp",
+   "ecke0": 6575,
+   "ecken": 320,
+   "index0": 19683,
+   "indizes": 792
+  },
+  {
+   "name": "Wheel_bavaria_46_fl_Rotor_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_gunmetal.webp",
+   "achse": "vorn",
+   "ecke0": 6895,
+   "ecken": 149,
+   "index0": 20475,
+   "indizes": 336
+  },
+  {
+   "name": "Wheel_bavaria_46_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_rim_silver.webp",
+   "achse": "vorn",
+   "ecke0": 7044,
+   "ecken": 800,
+   "index0": 20811,
+   "indizes": 1950
+  },
+  {
+   "name": "Wheel_bavaria_46_fl_Rotor_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_rotor.webp",
+   "achse": "vorn",
+   "ecke0": 7844,
+   "ecken": 317,
+   "index0": 22761,
+   "indizes": 1038
+  },
+  {
+   "name": "Wheel_bavaria_46_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_tire.webp",
+   "achse": "vorn",
+   "ecke0": 8161,
+   "ecken": 274,
+   "index0": 23799,
+   "indizes": 972
+  },
+  {
+   "name": "Wheel_bavaria_46_rl_Rotor_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_gunmetal.webp",
+   "achse": "hinten",
+   "ecke0": 8435,
+   "ecken": 149,
+   "index0": 24771,
+   "indizes": 336
+  },
+  {
+   "name": "Wheel_bavaria_46_rl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_rim_silver.webp",
+   "achse": "hinten",
+   "ecke0": 8584,
+   "ecken": 800,
+   "index0": 25107,
+   "indizes": 1950
+  },
+  {
+   "name": "Wheel_bavaria_46_rl_Rotor_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_rotor.webp",
+   "achse": "hinten",
+   "ecke0": 9384,
+   "ecken": 314,
+   "index0": 27057,
+   "indizes": 1020
+  },
+  {
+   "name": "Wheel_bavaria_46_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bavaria_46_tire.webp",
+   "achse": "hinten",
+   "ecke0": 9698,
+   "ecken": 277,
+   "index0": 28077,
+   "indizes": 975
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 9975,
+   "ecken": 740,
+   "index0": 29052,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 10715,
+   "ecken": 672,
+   "index0": 32364,
+   "indizes": 3636,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 11387,
+   "ecken": 740,
+   "index0": 36000,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 12127,
+   "ecken": 672,
+   "index0": 39312,
+   "indizes": 3636,
+   "rolle": "anbau"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   -0.0036028027534484863,
+   0.43323203921318054,
+   -0.0001385211944580078,
+   2.9002055405267997e-05,
+   2.8501018583019662e-05,
+   6.860201929320414e-05
+  ],
+  "uv": [
+   5.0012827011996706,
+   -1.8526654243469238,
+   0.00015263274071434225,
+   0.0002013125803653462
+  ]
+ },
+ "vr_eye": [
+  0.34,
+  1.082,
+  -0.045
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_bavaria_46_0",
+  "INT_ExtInterior_bavaria_46_1"
+ ],
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.7692,
+  "glasY": [
+   1.066969,
+   -0.50219,
+   -0.115168,
+   -0.15829,
+   -0.191501,
+   -0.194709
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3428,
+     0.912,
+     0.999
+    ],
+    "gelenk": [
+     0.1528,
+     0.9527,
+     1.0092
+    ],
+    "unten": [
+     0.3266,
+     0.9378,
+     0.9745
+    ],
+    "oben": [
+     -0.0222,
+     0.9298,
+     1.0305
+    ],
+    "achse": [
+     0.0969,
+     0.8653,
+     0.4918
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3266,
+      0.9378,
+      0.9745
+     ],
+     [
+      0.2393,
+      0.9413,
+      0.9885
+     ],
+     [
+      0.152,
+      0.9408,
+      1.0025
+     ],
+     [
+      0.0648,
+      0.9369,
+      1.0165
+     ],
+     [
+      -0.0222,
+      0.9298,
+      1.0305
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0132,
+     0.9363,
+     1.0031
+    ],
+    "gelenk": [
+     -0.1869,
+     0.9785,
+     0.9585
+    ],
+    "unten": [
+     -0.0289,
+     0.9598,
+     0.9764
+    ],
+    "oben": [
+     -0.3432,
+     0.9618,
+     0.9275
+    ],
+    "achse": [
+     -0.039,
+     0.8743,
+     0.4839
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0289,
+      0.9598,
+      0.9764
+     ],
+     [
+      -0.1074,
+      0.9644,
+      0.9642
+     ],
+     [
+      -0.186,
+      0.9665,
+      0.9519
+     ],
+     [
+      -0.2646,
+      0.9657,
+      0.9397
+     ],
+     [
+      -0.3432,
+      0.9618,
+      0.9275
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_bavaria_46_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

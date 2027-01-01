@@ -1,0 +1,12 @@
+Bavaria 46 Coupé (bavaria_46 / kennung: bavaria46)
+Original-Modell: BMW M3 E46
+Autor: mmcworks (MMC Works) (https://sketchfab.com/mmcworks)
+Sketchfab-URL: https://sketchfab.com/3d-models/bmw-m3-e46-f1b00ff37d504629b10031da32bc7497
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Lizenz-URL: https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Reifenmarken & Kennzeichen entfernt/ersetzt durch OMEGA 46).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; alle 4 Raeder buendig auf Y=0.0).
+  - Saubere Dezimierung (High-LOD auto.bin + kompaktes k16 auto_perf.bin), separate drehende Radeinheiten mit feststehenden Bremssaetteln.
+  - Animierte 3D-Scheibenwischer, gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-VR-Cockpit mit drehendem Lenkrad,
+    3 geformten Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin) erstellt mit tools/import_v2169_b5.py.

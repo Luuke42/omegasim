@@ -1064,7 +1064,8 @@
     // und ohne diese Zeile waere die abgeschnittene Runde die von Auto 2.
     const fahrer = (c) => c.role === 'player'
                           || (zweiSpieler && /^player[2-9]$/.test(c.role));
-    if (warFinishing && !garage.some(fahrer)) finishRace();
+    // v2.1.69: Faehrt kein P1, beendet die Zieldurchfahrt eines aktiven P2..P4 das Rennen in 'finishing' sauber.
+    if (warFinishing && (!garage.some(fahrer) || (!garage.some((c) => c.role === 'player') && fahrer(car)))) finishRace();
     if (car !== playerCar && typeof imRundeGefahren === 'function') imRundeGefahren();
   }
 
@@ -1546,7 +1547,7 @@
       // Welche Spalte ist der Fahrer? Ueber die Rolle und nicht ueber den Namen - ein Auto
       // mit dem Namen "Fahrer" waere sonst genug, um die Zeiten der falschen Spalte
       // unterzuschieben.
-      const spielerIdx = cars.findIndex((c) => c.role !== 'ghost' && c.role !== 'online');
+      const spielerIdx = cars.findIndex((c) => c.role === 'player');
       const sektorZeile = (k) => {
         if (!mehrere || spielerIdx < 0) return '';
         const r = sectorHistory[k];
@@ -3420,11 +3421,11 @@
   // times or the race state — it is a "get me driving again" button, not a restart.
   function resetCarState() {
     damage = 0;
-    // Auto 2 mit. Es hat keine Boxenreparatur (siehe schadenZwei), also ist dieser Knopf
-    // der einzige Weg zurueck - und ein Knopf, der nur das halbe Feld zuruecksetzt, waere
-    // schlimmer als keiner.
-    schadenZweiZuruecksetzen();
-    tankZweiFuellen(100);
+    // Alle Zusatzspieler (P2..P4) mit, sonst setzt der Knopf nur einen Teil des Felds zurueck.
+    for (const z of zusatzPlaetze()) {
+      schadenZuruecksetzenVon(z);
+      tankFuellenVon(z, 100);
+    }
     fuel = 100;
     resetTyres();
     updateDamageFuelUI();
@@ -5100,10 +5101,14 @@
     // v1.3.88: ueber zevMischung(): steht das Auto in einem Zufallsevent (Verschmutzung/Oel), gilt dort
     // die volle Naesse bzw. das Oel (74-zufallsevents.js); sonst genau mischungAnwenden() wie vorher.
     zevMischung(physEngine, tyres, griff, 1);
-    // AUTO 2 MIT SEINER EIGENEN MISCHUNG. BESTELLT: "die Reifen von Spieler 2 werden nicht
-    // gewechselt, sollten sie aber." Vorher bekam physEngine2 hier gar nichts - weder
-    // Mischung noch Regen.
-    if (typeof physEngine2 !== 'undefined' && physEngine2) zevMischung(physEngine2, tyres2, griff, 2);
+    // ALLE ZUSATZSPIELER (P2..P4) MIT IHRER EIGENEN MISCHUNG & REGENGRIFF (v2.1.69).
+    if (typeof zusatzPlaetze === 'function') {
+      for (const z of zusatzPlaetze()) {
+        if (z && z.motor) zevMischung(z.motor, z.reifen, griff, z.nr);
+      }
+    } else if (typeof physEngine2 !== 'undefined' && physEngine2) {
+      zevMischung(physEngine2, tyres2, griff, 2);
+    }
     setAmbienceRainLevel(lvl);
     // Das Regenlicht und die Tropfen haengen an der SICHTBAREN Front und nicht am
     // quadratischen Griff: man sieht Regen, bevor man ihn faehrt.
@@ -5410,6 +5415,9 @@
     try {
       if (typeof VF !== 'undefined' && VF && VF.aktiv) return steerIn;
       if (pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv()) return steerIn;
+      // v2.1.69: Bei aktivem pitLimiterQuer auf echtem BLE-Auto erst lenken, wenn Spur-Bytes (modeBytes) anliegen.
+      if (typeof playerCar !== 'undefined' && playerCar && playerCar.rx && !playerCar.modeBytes
+          && typeof pitLimiterQuerAktivFuer === 'function' && pitLimiterQuerAktivFuer(playerCar)) return steerIn;
       const fh = typeof fahrhilfeModusVon === 'function'
         ? fahrhilfeModusVon(typeof playerCar !== 'undefined' ? playerCar : null)
         : (typeof fahrhilfeModus === 'string' ? fahrhilfeModus : 'aus');
@@ -6290,7 +6298,10 @@
 
   $('pit-enable').addEventListener('change', (e) => {
     pitLaneEnabled = e.target.checked;
-    if (!pitLaneEnabled) setPitState('off');
+    if (!pitLaneEnabled) {
+      setPitState('off');
+      for (const z of zusatzPlaetze()) boxEndeVon(z, 'abgebrochen');
+    }
   });
   $('sector-count').addEventListener('change', (e) => {
     sectorCount = Math.max(1, parseInt(e.target.value, 10) || 1);
@@ -6452,8 +6463,12 @@
     1: { avg1: null, avg3: null, letzter: 0, gnadeBis: 0 },
     2: { avg1: null, avg3: null, letzter: 0, gnadeBis: 0 },
     3: { avg1: null, avg3: null, letzter: 0, gnadeBis: 0 },
+    4: { avg1: null, avg3: null, letzter: 0, gnadeBis: 0 },
   };
-  function crashLageVon(wer) { return crashLage[wer] || crashLage[1]; }
+  function crashLageVon(wer) {
+    if (wer >= 1 && !crashLage[wer]) crashLage[wer] = { avg1: null, avg3: null, letzter: 0, gnadeBis: 0 };
+    return crashLage[wer] || crashLage[1];
+  }
   // Ereignisse JE RUNDE, fuer den Rundenzeit-Plot. raceLapEvents[i] gehoert zu
   // raceLapTimes[i] - die Rundennummer ist der Index, genau wie dort, und sie zweimal zu
   // fuehren waere die Gelegenheit, dass sie auseinanderlaufen.
@@ -6561,23 +6576,43 @@
   const boxZwei = { lage: 'aus', standS: 0, getankt: 0, repariert: 0,
                     fertig: false, tankFertig: false, reparaturFertig: false,
                     letzterTick: null, gemeldet: false,
-                    drin: false, buchtSeit: 0, stehtSeit: 0, fremd: 0, erledigt: false, sperreBis: 0, exitAb: 0, reifenS: 0, reifenFertig: false, leer: false, ortGemeldet: false };
+                    drin: false, buchtSeit: 0, buchtK: -1, code: 0, codeSeit: 0, pending: null, seen: 0, zaehler: null,
+                    stehtSeit: 0, fremd: 0, erledigt: false, sperreBis: 0, exitAb: 0, reifenS: 0, reifenFertig: false, leer: false, ortGemeldet: false };
 
   function boxZweiLage() { return boxZwei.lage; }
   function boxZweiFertig() { return boxZwei.fertig; }
 
   // Der Kachelcode DIESES Autos: 0x0e = Einfahrt (und Hauptspur daneben), 0x0f/0x07 = Bucht. 0x00 und 0xff heissen "Sensor dunkel" und
-  // zaehlen nicht; heraus ist es erst nach zwei Takten auf einer anderen Kachel.
+  // zaehlen nicht; heraus ist es erst nach zwei Takten auf einer anderen Kachel. 2-Paket-Entprellung wie bei Spieler 1 (dashBoxCodePruefen).
   function boxKachelTakt(z, now) {
     const B = z.box, c = z.car ? z.car.tileCode : undefined;
-    if (!z.car || pitTriggerWirksam() !== 'boxengasse') { B.drin = false; B.buchtSeit = 0; B.erledigt = false; return; }
+    if (!z.car || pitTriggerWirksam() !== 'boxengasse') {
+      B.drin = false; B.buchtSeit = 0; B.buchtK = -1; B.erledigt = false;
+      B.code = 0; B.codeSeit = 0; B.pending = null; B.seen = 0;
+      return;
+    }
     if (c === undefined || c === null || c === 0xff || c === TILE_OFFTRACK) return;
     if (isBoxCode(c)) {
-      B.fremd = 0; B.drin = true;
-      if (c === CODE_BOX_EIN) { B.buchtSeit = 0; if (B.buchtK < 0) B.buchtK = boxHier(z.car); }
+      B.fremd = 0;
+      if (c !== B.pending) { B.pending = c; B.seen = 1; return; }
+      if (++B.seen < 2) return;
+      if (typeof trackBoxLiveMelden === 'function' && typeof isCarreraBoxCode === 'function' && isCarreraBoxCode(c)) {
+        const idxLive = (z.car.ghost && z.car.ghost.tileIndex !== null && z.car.ghost.tileIndex !== undefined)
+          ? z.car.ghost.tileIndex : null;
+        if (idxLive !== null) trackBoxLiveMelden(idxLive);
+      }
+      const neu = !B.drin;
+      const cnt = z.car.tileCount;
+      if (neu || B.code !== c || (cnt !== undefined && cnt !== null && cnt !== B.zaehler)) B.codeSeit = now;
+      B.code = c; B.zaehler = cnt;
+      B.drin = true;
+      if (c === CODE_BOX_EIN) { B.buchtSeit = 0; if (!(B.buchtK >= 0)) B.buchtK = boxHier(z.car); }
       else if (!B.buchtSeit) { B.buchtSeit = now; B.buchtK = boxHier(z.car); }
       if (B.buchtSeit && !B.tempoGeprueft && now - B.buchtSeit >= 80) { B.tempoGeprueft = true; boxTempoPruefen(z.nr); }   // ein einzelner Fehlleser zaehlt nicht
-    } else if (++B.fremd >= 2) { B.drin = false; B.buchtSeit = 0; B.erledigt = false; B.tempoGeprueft = false; }
+    } else if (++B.fremd >= 2) {
+      B.drin = false; B.buchtSeit = 0; B.buchtK = -1; B.erledigt = false; B.tempoGeprueft = false;
+      B.code = 0; B.codeSeit = 0; B.pending = null; B.seen = 0;
+    }
   }
   // Geteilter Bildschirm in der virtuellen Fahrt: Spieler 2 hat dort kein echtes Auto.
   function boxSplit(z) { return z.nr === 2 && typeof VF !== 'undefined' && !!VF && VF.aktiv && !!VF.p2; }
@@ -6808,6 +6843,7 @@
   function boxMitlenkLenkVon(z, steer) {
     const B = z.box;
     if (!z.car || pitTriggerWirksam() !== 'boxengasse' || !mitlenkenAktiv(z.car)) return steer;
+    if (z.car.rx && !z.car.modeBytes && typeof pitLimiterQuerAktivFuer === 'function' && pitLimiterQuerAktivFuer(z.car)) return steer;
     const voll = fahrhilfeModusVon(z.car) === 'voll', rechts = z.steer || 0;
     const rohBucht = z.car.tileCode === CODE_BOX_BUCHT || z.car.tileCode === CODE_PIT;
     const rohBox = typeof isBoxCode === 'function' && isBoxCode(z.car.tileCode);
@@ -6926,7 +6962,11 @@
     // Im RC-Modus rechnet keine Physik mit, da heisst stehen: Finger weg vom Gas.
     const steht = (!(spielerPhysikAn(z) || z.apTakt) || Math.abs(z.motor.state.speedKmh) < PIT_STANDSTILL_KMH) && Math.abs(z.throttle) < 0.1;
     const inTeil = !!B.drin && !B.erledigt;
-    const inBucht = !!B.buchtSeit && !B.erledigt, haelt = inBucht && boxFirmwareVon(z) && (B.lage === 'angefordert' || now - B.buchtSeit >= PIT_BOX_STAND_MS);
+    const inBucht = !!B.buchtSeit && !B.erledigt;
+    const vollEinHalt = pitTriggerWirksam() === 'boxengasse' && inTeil && !inBucht && z.car && mitlenkenAktiv(z.car)
+      && fahrhilfeModusVon(z.car) === 'voll' && B.lage === 'angefordert' && B.code === CODE_BOX_EIN
+      && B.codeSeit && (now - B.codeSeit >= PIT_BOX_EIN_HALT_MS);
+    const haelt = (inBucht && boxFirmwareVon(z) && (B.lage === 'angefordert' || now - B.buchtSeit >= PIT_BOX_STAND_MS)) || vollEinHalt;
     if (!steht || !inTeil) B.stehtSeit = 0; else if (!B.stehtSeit) B.stehtSeit = now;
     if (B.lage === 'aus') {
       B.letzterTick = null;

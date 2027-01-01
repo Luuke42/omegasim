@@ -1,0 +1,12 @@
+FMC V8-500 Supercharged (fmc_500v8 / kennung: fmc500v8)
+Original-Modell: Ford Mustang Shelby GT500
+Autor: saitoyang (Jiaxing) (https://sketchfab.com/saitoyang)
+Sketchfab-URL: https://sketchfab.com/3d-models/ford-mustang-shelby-gt500-0eaa7a16796540f29461ddae05ecdeb3
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Lizenz-URL: https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Reifenmarken & Kennzeichen entfernt/ersetzt durch OMEGA 500).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; alle 4 Raeder buendig auf Y=0.0).
+  - Saubere Dezimierung (High-LOD auto.bin + kompaktes k16 auto_perf.bin), separate drehende Radeinheiten mit feststehenden Bremssaetteln.
+  - Animierte 3D-Scheibenwischer, gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-VR-Cockpit mit drehendem Lenkrad,
+    3 geformten Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin) erstellt mit tools/import_v2169_b5.py.

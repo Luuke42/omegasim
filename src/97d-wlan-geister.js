@@ -65,6 +65,9 @@
 
   // Teil und Anteil im Teil zu einem Rundenanteil v der virtuellen Fahrt (fuer den Kartenpunkt).
   function mgTeilOrt(v) {
+    if (typeof VF !== 'undefined' && VF && VF.autobahn) {
+      return { index: 0, phase: Math.max(0, Math.min(0.999, ((v % 1) + 1) % 1)) };
+    }
     if (typeof VF === 'undefined' || !VF.pts || !VF.pts.length) return null;
     const p = VF.pts[VF.idx || 0];
     const k = p ? p.tile : undefined;
@@ -92,6 +95,7 @@
     if (!letzte || tz > letzte[0]) mg.proben.push(imSampleEncode(imEigeneProbe(tz, ort.virt, ort.o, ort.virt ? 1 : Math.max(1, imStrecke().n), 'wlan')));
     while (mg.proben.length > MG_PROBEN) mg.proben.shift();
     const w = { m: modus, c, p: mg.proben.map((x) => x.slice()) };
+    if (ort.virt && typeof VF !== 'undefined' && VF && VF.autobahn && VF.autobahn.seed) w.s = VF.autobahn.seed >>> 0;
     if (ort.virt) {
       try {
         const wAkt = vfAutoWahl();

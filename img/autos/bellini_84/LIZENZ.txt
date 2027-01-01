@@ -1,0 +1,13 @@
+Bellini 84 (1984) (bellini_84 / kennung: bellini84)
+Original-Modell: Ferrari Testarossa 84 Low Poly
+Autor: kekomag (https://sketchfab.com/kekomag)
+Sketchfab-URL: https://sketchfab.com/3d-models/ferrari-testarossa-84-low-poly-1786b089bfbb40ea9ecd9dc4f4e73127
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Lizenz-URL: https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim (v2.1.69):
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Boden-Texte, Reifenmarken & Kennzeichen (OMEGA 84) entfernt/ersetzt).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0).
+  - Gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 3D-Scheibenwischer (dual_tandem, classic_black).
+  - Separate Radeinheiten (vorn/hinten, stationaere Bremssaettel), k16-Performance-LOD (auto_perf.bin) und
+    6-DOF-VR-Cockpit mit drehendem Lenkrad, 3 Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin)
+    erstellt mit tools/import_v2169_b4.py.

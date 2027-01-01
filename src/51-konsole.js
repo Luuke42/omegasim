@@ -65,9 +65,10 @@
   // MENUE statt FAHREN: ueberall ausser im Cockpit, und im Cockpit, solange dessen Menue
   // offen ist. Daran haengt, ob Kreuz/Kreis/Quadrat/L1/R1/Options Menue- oder Fahrtasten sind.
   function konsoleMenue() {
+    if (kFrageOffen) return true;
     // v1.1.3: in der virtuellen Fahrt faehrt das Pad, kein Menue (60d-virtuell.js).
     if (typeof vfAktiv === 'function' && vfAktiv()) return false;
-    return kAktiverTab() !== 'race' || kFrageOffen
+    return kAktiverTab() !== 'race'
       || (typeof konsoleTourOffen === 'function' && konsoleTourOffen());
   }
   function konsoleFrageOffen() { return kFrageOffen; }
@@ -667,8 +668,9 @@
     const jetzt = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : vfFreiWahl();
     const knoepfe = vfStreckenListe().map((k) => {
       const name = k === 'rallye' ? t('Infinite Rallye')
+        : k === 'autobahn' ? t('Infinite Autobahn')
         : k === 'mp_tag' ? (typeof vfStreckeName === 'function' ? vfStreckeName('mp_tag') : t('Multiplayer'))
-        : k ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
+        : (k && VF_FREIE[k]) ? t(VF_FREIE[k].name) : t('Gebaute Bahn');
       return [(k === jetzt ? '✓ ' : '') + name, () => { vfStreckeSetzen(k); konsoleFahrenZeichnen(); }];
     });
     knoepfe.push([t('Abbrechen'), null]);
@@ -1117,12 +1119,13 @@
     const bahn = ($('setting-ontrack') || {}).checked;
     const foto = konsoleFoto();
     // v1.6.23 / v2.0.44: im Modus Virtuell die gewaehlte Strecke (gebaute Bahn, aktuelle MP-Strecke oder freie Strecke).
-    const mpTagAn = vfM && !rallyeAn && !flugAn && typeof vfStreckeWahl === 'function' && vfStreckeWahl() === 'mp_tag';
+    const autobahnAn = vfM && !rallyeAn && !flugAn && typeof vfIstAutobahnModus === 'function' && vfIstAutobahnModus();
+    const mpTagAn = vfM && !rallyeAn && !flugAn && !autobahnAn && typeof vfStreckeWahl === 'function' && vfStreckeWahl() === 'mp_tag';
     const mpTagDaten = mpTagAn && typeof vfMpAktuelleTiles === 'function' ? vfMpAktuelleTiles() : null;
-    const vfK = !rallyeAn && !flugAn && !mpTagAn && vfM && typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+    const vfK = !rallyeAn && !flugAn && !autobahnAn && !mpTagAn && vfM && typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
     const vfFreiKarte = vfK && typeof vfFreiCache !== 'undefined' ? vfFreiCache[vfK] || null : null;
     if (vfK && !vfFreiKarte && typeof vfFreiLaden === 'function') vfFreiLaden(vfK).then(() => konsoleFahrenZeichnen(), () => {});
-    $('fa-strecke-titel').textContent = rallyeAn ? t('Infinite Rallye') : flugAn ? t('Modellflugplatz') : vfM ? vfStreckeName() : bahn ? t('Auf der Bahn') : t('Frei');
+    $('fa-strecke-titel').textContent = rallyeAn ? t('Infinite Rallye') : autobahnAn ? t('Infinite Autobahn') : flugAn ? t('Modellflugplatz') : vfM ? vfStreckeName() : bahn ? t('Auf der Bahn') : t('Frei');
     const bild = $('fa-strecke-bild');
     // BESTELLT v0.8.126: ist eine Strecke eingegeben und der Modus steht auf "auf der Bahn",
     // zeigt das Band die Streckenvorschau aus dem Editor statt des Beispielbilds.
@@ -1141,14 +1144,16 @@
         if (p && p.tiles && p.tiles.length >= 3) { vorschauTiles = p.tiles; ersatzVorschau = true; ersatzName = vfErsatzName(); }
       } catch (e) { /* ohne */ }
     }
-    const vorschauAn = !rallyeAn && !flugAn && (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
+    const vorschauAn = !rallyeAn && !autobahnAn && !flugAn && (vfM ? !vfK : bahn) && !!vorschauTiles && typeof renderTrackPreview === 'function';
     const faStrecke = $('fa-strecke');
-    if (faStrecke) faStrecke.classList.toggle('k-vorschau', rallyeAn || flugAn || vorschauAn || !!vfFreiKarte);
+    if (faStrecke) faStrecke.classList.toggle('k-vorschau', rallyeAn || autobahnAn || flugAn || vorschauAn || !!vfFreiKarte);
     // Im Ausdruck-Modus zeigt das Band das eigene Streckenfoto, sobald es eines gibt. Nur neu
     // setzen, wenn es sich geaendert hat: die Daten-URL ist einige hundert KB lang.
     let bildNeu;
     if (rallyeAn) {
       bildNeu = 'vfrallye';
+    } else if (autobahnAn) {
+      bildNeu = 'vfautobahn';
     } else if (flugAn) {
       bildNeu = 'vfflugplatz';
     } else if (vorschauAn) {
@@ -1162,7 +1167,7 @@
     if (vfK) bildNeu = 'vffrei:' + vfK + (vfFreiKarte ? ':da' : '');
     if (bild && bild.dataset.bild !== bildNeu) {
       let gezeichnet = false;
-      const sonstK = rallyeAn ? 'rallye' : flugAn ? 'flugplatz' : (vfK === 'mx_compound' ? 'mx_compound' : (vfK === 'costa_corsa' ? 'costa_corsa' : ''));
+      const sonstK = rallyeAn ? 'rallye' : autobahnAn ? 'autobahn' : flugAn ? 'flugplatz' : (vfK === 'mx_compound' ? 'mx_compound' : (vfK === 'costa_corsa' ? 'costa_corsa' : ''));
       const sonstUrl = sonstK && typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl(sonstK) : '';
       if (sonstUrl) {
         bild.style.backgroundImage = 'url("' + sonstUrl + '")';
@@ -1171,6 +1176,9 @@
       }
       if (!gezeichnet && rallyeAn && typeof vfRallyeVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfRallyeVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
+      }
+      if (!gezeichnet && autobahnAn && typeof vfAutobahnVorschauSvg === 'function') {
+        try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfAutobahnVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
       }
       if (!gezeichnet && flugAn && typeof vfFlugplatzVorschauSvg === 'function') {
         try { bild.style.backgroundImage = 'none'; bild.innerHTML = vfFlugplatzVorschauSvg(); gezeichnet = true; } catch (e) { /* weiter */ }
@@ -1202,6 +1210,8 @@
     const owAn = !!(vfM && vfK === 'costa_corsa');
     kZeilen($('fa-strecke-info'), rallyeAn
       ? [[t('Etappe'), t('Zufällig · Endlos')], [t('Handling'), t('Rallye (DiRT)')]]
+      : autobahnAn
+      ? [[t('Strecke'), t('Infinite Autobahn (A7)')], [t('Verkehr'), t('Rechtsfahrgebot')]]
       : flugAn
       ? [[t('Fahrzeuge'), t('Flugzeuge & Helis')], [t('Modus'), t('Nur Training')]]
       : owAn

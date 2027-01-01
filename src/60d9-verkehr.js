@@ -2987,8 +2987,9 @@
     return b;
   }
 
-  function vfVerkehrMalen(gl, pv, auge, nachtF) {
-    if (!gl || !pv || !vfVerkehrSt.activeList.length) return;
+  function vfVerkehrMalen(gl, pv, auge, nachtF, customList, customScale) {
+    const activeList = Array.isArray(customList) ? customList : vfVerkehrSt.activeList;
+    if (!gl || !pv || !activeList.length) return;
     if (typeof VF !== 'undefined' && VF && VF.umwPass) return;
     if (gl.isContextLost && gl.isContextLost()) return;
 
@@ -3004,8 +3005,7 @@
     }
 
     const G = vfVerkehrSt.gpu;
-    const activeList = vfVerkehrSt.activeList;
-    const sc = vfVkScale();
+    const sc = (typeof customScale === 'number' && customScale > 0) ? customScale : vfVkScale();
     const eb = vfVkFrustum(pv, vfVerkehrSt.eb);
     const night = Number.isFinite(nachtF)
       ? vfVkClamp(nachtF, 0, 1)

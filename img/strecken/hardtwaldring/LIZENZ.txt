@@ -1,5 +1,16 @@
-Hockenheimring (Szenerie und Streckenverlauf)
-Modell "Hockenheimring" von SidewalkNZ (Sketchfab), Lizenz Creative Commons Namensnennung 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
-Veraendert: Tribuenen, Boxengebaeude, Leitplanken und weitere Objekte ausgewaehlt, stark vereinfacht (Dreiecke reduziert), Texturen verkleinert,
-in Karteneinheiten umgerechnet. Mittellinie, Fahrbahnbreite, Randsteine und Boxengasse aus dem Modell abgeleitet (../hockenheim.json).
-Werkzeuge: tools/strecken/hockenheim_*.py.
+Hardtwaldring (Streckenverlauf, Hoehenprofil & 3D-Szenerie)
+
+1. Streckenverlauf, Boxengasse, Auslaufzonen, Barrieren, Gebaeudegrundrisse & Waldflaechen:
+   OpenStreetMap contributors, Lizenz Open Database License (ODbL 1.0),
+   https://www.openstreetmap.org/copyright
+
+2. Hoehenmodell (DEM):
+   Copernicus EU-DEM v1.1 (25 m, European Union) & BKG DGM200 (dl-de/by-2-0),
+   abgerufen ueber Open Topo Data (https://www.opentopodata.org/).
+
+3. 3D-Architektur (Tribuenen, Boxenanlage, Start-/Ziel-Gantry, Bruecken, Laermschutzwand,
+   Gebaeude, Funkmast, Flutlichttuerme, rotierende Windraeder) & Cycles PBR+AO Texturatlanten:
+   100 % OmegaSim Eigenbau in Blender 5.3, Lizenz GNU AGPL-3.0.
+
+Werkzeug: tools/strecken/hockenheim_osm_build.py
+Alle Streckenbanden, Schilder und Gebaeude sind vollstaendig marken- und sponsorenfrei.

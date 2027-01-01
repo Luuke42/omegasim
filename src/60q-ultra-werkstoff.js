@@ -72,7 +72,7 @@
       wndSk = 1 + nass * 1.6;
     }
     VF_U3_EXT.wind = zi ? 0.2 : wndSk;
-    const bodY = (VF.gel || VF.rallye || (typeof vfOwAktiv === 'function' && vfOwAktiv())) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
+    const bodY = (VF.gel || VF.rallye || VF.autobahn || (typeof vfOwAktiv === 'function' && vfOwAktiv())) && typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0;
     VF_U3_EXT.bodenH = Math.max(0.2, augY - bodY);
     VF_U3_EXT.cine = typeof vfLookIndex === 'function' ? vfLookIndex() : 0;
     VF_U3_EXT._fid = fid; VF_U3_EXT._key = lKey; VF_U3_EXT._umw = umw; VF_U3_EXT._ay = augY;
@@ -234,8 +234,8 @@
     V.an = true;
     try {
       if (!stufe) { tu(() => vfU3TexturenBacken(gl)); if (!vfU3Leicht()) tu(() => vfFotoBauen(gl)); return; }
-      const F = VF.flaeche, R = VF.rallye, W = new Set(), fertig = VF.u3P ? VF.u3P.hart : {};
-      if (!F && !R) return;
+      const F = VF.flaeche, R = VF.rallye, A = VF.autobahn, W = new Set(), fertig = VF.u3P ? VF.u3P.hart : {};
+      if (!F && !R && !A) return;
       const rasen = !!(F && F.art && F.art.art === 'rasen'), ba = F ? (F.echt ? 'asphalt' : vfBahnArt()) : '';
       const kuppelAn = typeof vfU3KuppelAktiv === 'function' ? vfU3KuppelAktiv(gl) : vfU3Leicht();
       const nassJetzt = !vfSchneeAktiv() && vfRegenStaerke() > 0.005;
@@ -252,7 +252,7 @@
         if (rasen || F.terr) tu(() => vfU3GrasProg(gl));
         if (vfU3Raum()) { if (vfU3Leicht()) { tu(() => vfU3WandProg(gl, true)); tu(() => vfU3WandBildProg(gl)); } else tu(() => vfU3WandProg(gl)); }
       }
-      if (F && !vfU3Raum() || R) { tu(() => vfU3BaumProg(gl)); tu(() => vfU3KarteProg(gl)); }
+      if (F && !vfU3Raum() || R || A) { tu(() => vfU3BaumProg(gl)); tu(() => vfU3KarteProg(gl)); }
       if (vfU3HalmeAn()) tu(() => vfU3HalmeProg(gl));
       if (R && !R.res) tu(() => (vfU3Leicht() ? vfU3RallyeProgL(gl) : vfU3RallyeProg(gl)));
     } finally { V.an = false; try { gl.flush(); } catch (e) { /* egal */ } }

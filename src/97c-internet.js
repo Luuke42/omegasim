@@ -416,9 +416,11 @@
   // Das Apps Script (raumStand) laesst 4 Zahlen je Probe durch und rundet auf 3 Nachkommastellen; ganze Zahlen bis ~8,8e12
   // (k * 1000 < Number.MAX_SAFE_INTEGER) bleiben ohne Rundungsverlust heil, es braucht KEIN neues Skript.
   const IM_FLUG_Z_SCHRITT = 0.35;   // v1.8.265: 9-Bit-Hoehe (0..511 -> 0..178,85 Einheiten) fuer Hubschrauber & Flugzeug
-  const IM_FLUG_Z_SCHRITT_OW = 1.85; // Costa Corsa Open World: 511 * 1,85 ~ 945 Einheiten (~512 m ASL, ueber Passo Alto +290 m)
+  const IM_FLUG_Z_SCHRITT_OW = 1.85; // Costa Corsa Open World & Infinite Autobahn: 511 * 1,85 ~ 945 Einheiten (~512 m AGL/ASL)
+  const IM_AB_SPAN_M = 1000;         // Infinite Autobahn (A7): 1 km je v-Einheit (1e-5 => 1 cm Aufloesung, linear unbegrenzt)
+  const IM_AB_STD_SEED = 7007007;    // Deterministischer Standard-A7-Seed fuer Mehrspieler-Raeume
   function imFlugZSchritt() {
-    return (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.openWorld) ? IM_FLUG_Z_SCHRITT_OW : IM_FLUG_Z_SCHRITT;
+    return (typeof VF !== 'undefined' && VF && ((VF.frei && VF.frei.openWorld) || VF.autobahn)) ? IM_FLUG_Z_SCHRITT_OW : IM_FLUG_Z_SCHRITT;
   }
   function imGeistIstFlug(g) {
     return !!(g && ((typeof vfIstLuftId === 'function' && vfIstLuftId(g.auto))
@@ -517,6 +519,22 @@
   // Weltgeschwindigkeit VF.vxW/VF.vyW aus vfSpielerSchritt (stimmt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).
   function imVfTempoRate(ort) {
     if (typeof VF === 'undefined' || !VF.aktiv) return null;
+    if (VF.autobahn && typeof vfAbWeltZuSpline === 'function') {
+      const sp = vfAbWeltZuSpline(VF.x, VF.y);
+      if (!sp) return null;
+      const hSp = sp.hDeg !== undefined ? sp.hDeg : (sp.roadH !== undefined ? sp.roadH : (sp.h || 0));
+      const hr = hSp * Math.PI / 180;
+      const tx = Math.sin(hr), ty = -Math.cos(hr);
+      let vxW = 0, vyW = 0;
+      if (Number.isFinite(VF.vxW) && Number.isFinite(VF.vyW) && VF.vWAt && (Date.now() - VF.vWAt) < 500) {
+        vxW = VF.vxW; vyW = VF.vyW;
+      } else if (VF.hubschrauber) {
+        if (VF.flieger && VF.flug && Array.isArray(VF.flug.v)) { vxW = VF.flug.v[0] || 0; vyW = VF.flug.v[2] || 0; }
+        else if (VF.flug) { vxW = VF.flug.vx || 0; vyW = VF.flug.vy || 0; }
+      }
+      const sc = (typeof VF_AB_MASSSTAB === 'number' && VF_AB_MASSSTAB > 0) ? VF_AB_MASSSTAB : 1.845;
+      return ((vxW * tx + vyW * ty) / sc) / IM_AB_SPAN_M;
+    }
     if (VF.frei && VF.frei.openWorld) {
       return (VF.vxW || 0) / (4400 * (VF.frei.massstab || 1.845));
     }
@@ -594,7 +612,7 @@
       const vor = vorSlot ? (im.ortVorMap && im.ortVorMap[vorSlot]) : im.ortVor;
       if (vor && vor.virt === virt && vor.P === P && tz > vor.t && tz - vor.t < 3000) {
         let d = o.v - vor.v;
-        d -= Math.round(d / P) * P;
+        if (!(typeof VF !== 'undefined' && VF && VF.autobahn)) d -= Math.round(d / P) * P;
         const r = d / P / ((tz - vor.t) / 1000);
         s.rate = Number.isFinite(vor.rate) ? vor.rate * 0.35 + r * 0.65 : r;
       }
@@ -646,11 +664,16 @@
     if (periode > 0 && periode !== g.periode) { g.periode = periode; g.proben.length = 0; g.anz = null; g.hatTempo = false; }
     const P = g.periode, l = g.proben[g.proben.length - 1];
     if (l && tz <= l.t) return false;   // doppelt oder veraltet
-    let wert = ((v % P) + P) % P;
-    if (l) {
-      let d = wert - (((l.v % P) + P) % P);
-      d -= Math.round(d / P) * P;          // kuerzester Weg ueber die Ziellinie
-      wert = l.v + d;
+    let wert;
+    if (typeof VF !== 'undefined' && VF && VF.autobahn) {
+      wert = v;
+    } else {
+      wert = ((v % P) + P) % P;
+      if (l) {
+        let d = wert - (((l.v % P) + P) % P);
+        d -= Math.round(d / P) * P;          // kuerzester Weg ueber die Ziellinie
+        wert = l.v + d;
+      }
     }
     g.proben.push({ t: tz, v: wert, q: Number.isFinite(q) ? q : 0, z: 0 });
     if (g.proben.length > 16) g.proben.shift();
@@ -832,9 +855,13 @@
   // Virtuelle Strecke jetzt: { f: freie Strecke oder '', g: Gegenrichtung, tiles: Bahn (ohne freie Strecke) }.
   function imVirtWahl() {
     if (typeof vfAktiv === 'function' && vfAktiv()) {
+      if (VF.autobahn) return { f: 'autobahn', g: false, tiles: null };
       if (VF.freiId) return { f: VF.freiId, g: !!VF.gegen, tiles: null };
       const tl = typeof currentTrackTiles !== 'undefined' && currentTrackTiles && currentTrackTiles.length >= 3 ? currentTrackTiles : VF.tiles;
       return { f: '', g: !!VF.gegen, tiles: tl || null };
+    }
+    if (typeof vfStreckeWahl === 'function' && vfStreckeWahl() === 'autobahn') {
+      return { f: 'autobahn', g: false, tiles: null };
     }
     const f = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
     const g = typeof vfGegenAn === 'function' && vfGegenAn();
@@ -887,6 +914,12 @@
     };
     if (imVirtuell()) {
       const w = imVirtWahl();
+      if (w.f === 'autobahn') {
+        const curSt = (im && im.raum && im.raum.plan) ? imPlanSt(im.raum.plan) : null;
+        const seed = (typeof VF !== 'undefined' && VF && VF.autobahn && VF.autobahn.seed)
+          || (curSt && curSt.f === 'autobahn' && Number(curSt.s) > 0 ? (Number(curSt.s) >>> 0) : IM_AB_STD_SEED);
+        return { m: 'v', f: 'autobahn', g: 0, c: '', n: 'Infinite Autobahn (A7)', s: seed };
+      }
       if (w.f) return { m: 'v', f: w.f, g: w.g ? 1 : 0, c: '', n: (typeof VF_FREIE !== 'undefined' && VF_FREIE[w.f] ? VF_FREIE[w.f].name : w.f) };
       let c = '';
       try { c = w.tiles ? trackToCode(w.tiles) : ''; } catch (e) { c = ''; }
@@ -932,19 +965,25 @@
   function imStName(st) {
     if (!st) return '';
     if (st.d) return imDruckNameNorm(st.n) || t('Ausgedruckte Strecke');   // v1.9.31
+    if (st.f === 'autobahn') return t(st.n || 'Infinite Autobahn (A7)');
     const name = st.f ? t((typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? VF_FREIE[st.f].name : st.n) || st.f)
       : (st.n ? String(st.n).slice(0, 32) : (st.m === 'r' ? t('Echte Bahn des Hosts') : t('Gebaute Bahn des Hosts')));
     return name + (st.g ? ' (' + t('Gegenrichtung') + ')' : '');
   }
-  // Was ein virtueller Fahrer fuer das gemeinsame Rennen laedt: { frei, gegen } oder { tiles, gegen } oder { fehler }.
+  // Was ein virtueller Fahrer fuer das gemeinsame Rennen laedt: { frei, gegen } oder { autobahn, seed } oder { tiles, gegen } oder { fehler }.
   // Ohne Strecke im Plan (Host mit alter Fassung): die eigene Wahl im Menue.
   function imPlanStreckeAufloesen(st) {
     // v1.9.31: eine ausgedruckte Strecke hat kein virtuelles Modell. Nie still auf einer anderen Strecke starten.
     if (st && st.d) return { fehler: t('Dieser Raum fährt auf einer ausgedruckten Strecke. Virtuell gibt es sie nicht, du kannst nur mit echtem Auto und derselben ausgedruckten Strecke mitfahren.') };
     if (!st || (!st.f && !st.c)) {
       const w = imVirtWahl();
+      if (w.f === 'autobahn') return { autobahn: true, seed: IM_AB_STD_SEED, gegen: false };
       if (w.f) return { frei: w.f, gegen: !!w.g };
       return w.tiles && w.tiles.length >= 3 ? { tiles: w.tiles, gegen: !!w.g } : { fehler: t('Diese Runde braucht eine Strecke: erst scannen, laden oder bauen.') };
+    }
+    if (st.f === 'autobahn') {
+      const seed = Number(st.s) > 0 ? (Number(st.s) >>> 0) : IM_AB_STD_SEED;
+      return { autobahn: true, seed, gegen: false };
     }
     if (st.f) {
       return typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f] ? { frei: st.f, gegen: !!st.g }
@@ -986,6 +1025,24 @@
   // beim Empfaenger millimetergenau uebereinstimmen.
   function imVfOrt() {
     if (typeof VF === 'undefined' || !VF.aktiv) return null;
+    // Infinite Autobahn (A7): lineare Spline-Koordinaten (v = sM / 1000 km -> 1 cm Aufloesung, q = qM, dh relativ, z = AGL fuer Luftfahrzeuge)
+    if (VF.autobahn && typeof vfAbWeltZuSpline === 'function') {
+      const sp = vfAbWeltZuSpline(VF.x, VF.y);
+      if (!sp) return null;
+      const sRaw = sp.sM !== undefined ? sp.sM : sp.s;
+      const qRaw = sp.qM !== undefined ? sp.qM : sp.q;
+      const hSp = sp.hDeg !== undefined ? sp.hDeg : (sp.roadH !== undefined ? sp.roadH : (sp.h || 0));
+      const v = (Number(sRaw) || 0) / IM_AB_SPAN_M;
+      const q = Number(qRaw) || 0;
+      const dh = Number.isFinite(VF.h) ? ((((VF.h - hSp) % 360) + 540) % 360 - 180) : 0;
+      const out = { v, q, dh };
+      if (VF.hubschrauber) {
+        const bodenZ = typeof vfAbBodenHoehe === 'function' ? vfAbBodenHoehe(VF.x, VF.y) : 0;
+        out.flug = true;
+        out.z = Math.max(0, (Number(VF.z) || 0) - bodenZ);
+      }
+      return out;
+    }
     // v2.2.0 Costa Corsa Open World: exakte Weltkoordinaten (x, y, h, z) im gesamten 4x4-km-Raum ohne Cloudflare-Worker-Umbau!
     if (VF.frei && VF.frei.openWorld) {
       const span = 4400 * (VF.frei.massstab || 1.845);
@@ -1121,6 +1178,29 @@
   }
   function imGeistLage(g, anz) {
     if (typeof VF === 'undefined' || !anz) return null;
+    if (VF.autobahn && typeof vfAbSplineZuWelt === 'function') {
+      const sM = (Number(anz.v) || 0) * IM_AB_SPAN_M;
+      if (!Number.isFinite(sM) || sM < -500 || sM > 1500000) return null;
+      const ownS = VF.autobahn.s || 0;
+      if (!VF.zuschauer && Math.abs(sM - ownS) > 3500) return null;
+      if (VF.zuschauer && sM > (VF.autobahn.sNext || 0) + 4000) return null;
+      const qM = Number(anz.q) || 0;
+      const w = vfAbSplineZuWelt(sM, qM);
+      if (!w) return null;
+      const roadH = w.hDeg !== undefined ? w.hDeg : (w.roadH !== undefined ? w.roadH : (w.h || 0));
+      const h = roadH + (!g.echt && g.hatDh && Number.isFinite(g.dh) ? g.dh : 0);
+      const istFlug = imGeistIstFlug(g);
+      const sc = (typeof VF_AB_MASSSTAB === 'number' && VF_AB_MASSSTAB > 0) ? VF_AB_MASSSTAB : 1.845;
+      let z;
+      if (istFlug) {
+        const boden = typeof vfAbBodenHoehe === 'function' ? vfAbBodenHoehe(w.x, w.y) : (w.z || 0);
+        z = boden + Math.max(0, anz.z || 0);
+      } else {
+        const hz = typeof vfAbHz === 'function' ? vfAbHz(w.x, w.y, h) : null;
+        z = hz ? hz.z : (w.z || 0);
+      }
+      return { x: w.x, y: w.y, h, s: sM * sc, z };
+    }
     if (VF.frei && VF.frei.openWorld) {
       const span = 4400 * (VF.frei.massstab || 1.845);
       const x = (anz.v - 0.5) * span, y = anz.q;
@@ -1241,7 +1321,10 @@
     const st = imStrecke();
     const o = { m: virt ? 'v' : 'r', sk: st.sk, c: st.c, a: '', l: '', lv: '', sn: '' };
     // v1.8.155: Name der Strecke (freie Strecke) fuer die Lobby; das Skript kennt das Feld sn schon seit 1.8.105.
-    try { if (st.f && typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) o.sn = String(VF_FREIE[st.f].name).slice(0, 32); } catch (e) { o.sn = ''; }
+    try {
+      if (st.f === 'autobahn') o.sn = 'Infinite Autobahn (A7)';
+      else if (st.f && typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) o.sn = String(VF_FREIE[st.f].name).slice(0, 32);
+    } catch (e) { o.sn = ''; }
     if (st.druck) o.sn = st.druck.slice(0, 32);   // v1.9.31: aeltere Apps kennen st.d nicht und zeigen diesen Namen
     try {
       if (virt && typeof vfAutoWahl === 'function') {
@@ -1667,7 +1750,7 @@
     if (xs.length > 1500) { delete x.rg; xs = JSON.stringify(x); }
     if (st) im.stGesendet = JSON.stringify(st);
     im.planGesendet = imPlanFingerabdruck();
-    const istFlug = !!(st && st.f === 'flugplatz');
+    const istFlug = !!(st && (st.f === 'flugplatz' || st.f === 'autobahn'));
     return { modus: istFlug ? 'practice' : p.modus, limit: (istFlug || p.modus === 'practice') ? 0 : p.limit, wx: p.wx, wxChange: !!p.wxChange, fliegend: !!p.fliegend, pit: p.pit || 0,
              tank: p.tank || 0, autoGelb: p.autoGelb || 'aus', preset: p.preset || '', ampelVerzog: p.ampelVerzog || 0, x: xs };
   }
@@ -1977,30 +2060,32 @@
     const sig = JSON.stringify([st.m || '', st.d ? 1 : 0, st.f || '', st.g ? 1 : 0, st.c || '', st.n || '']);
     const hatEigeneStrecke = !!(meins.sk || meins.c || gastAusdruck);
     let weichtAb = false;
+    const aktWahl = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
+    const aktFreiEff = aktWahl === 'autobahn' ? 'autobahn' : (typeof vfFreiWahl === 'function' ? vfFreiWahl() : '');
     if (st.d) {
       weichtAb = !gastAusdruck || meins.sk !== hostSk;
     } else if (st.f) {
-      const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
       const aktGegen = typeof vfGegenAn === 'function' && vfGegenAn();
-      weichtAb = !gastVirt || aktFrei !== st.f || !!aktGegen !== !!st.g;
+      weichtAb = !gastVirt || aktFreiEff !== st.f || (st.f !== 'autobahn' && !!aktGegen !== !!st.g);
     } else if (st.c) {
       const cHost = String(st.c).replace(/\|g$/, '');
       const cMein = String(meins.c || '').replace(/\|g$/, '');
-      const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
       const aktGegen = typeof vfGegenAn === 'function' && vfGegenAn();
       const onTrackOk = !!($('setting-ontrack') && $('setting-ontrack').checked);
       weichtAb = (st.m === 'v' && !gastVirt)
         || (st.m === 'r' && !gastVirt && !onTrackOk)
         || (hostSk && meins.sk !== hostSk)
         || (cHost && cMein !== cHost)
-        || (gastVirt && (!!aktFrei || !!aktGegen !== !!st.g));
+        || (gastVirt && (!!aktFreiEff || !!aktGegen !== !!st.g));
     }
     if (!weichtAb) return null;
     const meinName = gastAusdruck
       ? (imDruckRaumName() || t('Ausdruck'))
-      : (gastVirt && typeof vfFreiWahl === 'function' && vfFreiWahl() && typeof VF_FREIE !== 'undefined' && VF_FREIE[vfFreiWahl()]
-          ? t(VF_FREIE[vfFreiWahl()].name)
-          : (meins.c ? ((typeof skStreckenName === 'function' && meins.sk && skStreckenName(meins.sk)) || t('Eigene Strecke')) : '–'));
+      : (gastVirt && aktWahl === 'autobahn'
+          ? t('Infinite Autobahn')
+          : (gastVirt && typeof vfFreiWahl === 'function' && vfFreiWahl() && typeof VF_FREIE !== 'undefined' && VF_FREIE[vfFreiWahl()]
+              ? t(VF_FREIE[vfFreiWahl()].name)
+              : (meins.c ? ((typeof skStreckenName === 'function' && meins.sk && skStreckenName(meins.sk)) || t('Eigene Strecke')) : '–')));
     return { st, hostSk, hostName, meinName, sig, hatEigeneStrecke };
   }
   function imStreckeBildHtmlFuerPopup(st, raum) {
@@ -2079,21 +2164,24 @@
     if (st && (st.f || st.c)) {
       if (gastVirt) {
         if (st.f) {
-          if (typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f]) {
-            const aktFrei = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
+          if (st.f === 'autobahn' || (typeof VF_FREIE !== 'undefined' && VF_FREIE[st.f])) {
+            const aktWahlU = typeof vfStreckeWahl === 'function' ? vfStreckeWahl() : '';
+            const aktFrei = aktWahlU === 'autobahn' ? 'autobahn' : (typeof vfFreiWahl === 'function' ? vfFreiWahl() : '');
             if (aktFrei !== st.f) {
               imEigenMerken();
               if (typeof vfStreckeSetzen === 'function') vfStreckeSetzen(st.f);
               else { try { localStorage.setItem(VF_STRECKE_STORE, st.f); } catch (e) {} }
               geaendert = true;
-            } else if (typeof vfFreiLaden === 'function' && typeof vfFreiCache !== 'undefined' && !vfFreiCache[st.f]) {
+            } else if (st.f !== 'autobahn' && typeof vfFreiLaden === 'function' && typeof vfFreiCache !== 'undefined' && !vfFreiCache[st.f]) {
               vfFreiLaden(st.f).catch(() => {});
             }
-            const aktGegen = typeof vfGegenAn === 'function' ? vfGegenAn() : false;
-            if (aktGegen !== !!st.g) {
-              imEigenMerken();
-              try { localStorage.setItem(VF_RICHTUNG_STORE, st.g ? 'gegen' : 'normal'); } catch (e) {}
-              geaendert = true;
+            if (st.f !== 'autobahn') {
+              const aktGegen = typeof vfGegenAn === 'function' ? vfGegenAn() : false;
+              if (aktGegen !== !!st.g) {
+                imEigenMerken();
+                try { localStorage.setItem(VF_RICHTUNG_STORE, st.g ? 'gegen' : 'normal'); } catch (e) {}
+                geaendert = true;
+              }
             }
           }
         } else if (st.c) {
@@ -2102,7 +2190,8 @@
           if (parsed && parsed.tiles && parsed.tiles.length >= 3) {
             const aktCode = imStrecke().c.replace(/\|g$/, '');
             const zielCode = trackToCode(parsed.tiles);
-            if (aktCode !== zielCode || (typeof vfFreiWahl === 'function' && vfFreiWahl())) {
+            const warSpezial = (typeof vfFreiWahl === 'function' && vfFreiWahl()) || (typeof vfStreckeWahl === 'function' && vfStreckeWahl() === 'autobahn');
+            if (aktCode !== zielCode || warSpezial) {
               imEigenMerken();
               if (typeof editorStreckeMerkenAbbrechen === 'function') editorStreckeMerkenAbbrechen();
               currentTrackTiles = parsed.tiles;
@@ -2464,7 +2553,7 @@
       const istNichtAuto = !hatAutoZwang && typeof vfIstLuftId === 'function' && vfIstLuftId(meinAuto);
       if (im.rennen) im.rennen.ohneWertung = istNichtAuto;
       const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: mpOpt, umg: umgPlan, zwang, mpZeiten: !istNichtAuto, ohneWertung: istNichtAuto };
-      if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+      if (ziel.autobahn) { opts.autobahn = true; opts.seed = ziel.seed; } else if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) return fehlschlag(t('Die virtuelle Fahrt startet nicht.'));
       imInfoLokalNachziehen();
       const okAmpel = ampel();
@@ -2512,7 +2601,7 @@
       im.rennenNr = nr;
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
       const opts = { extern: 'zuschauer', zuschauer: true, gegen: !!ziel.gegen, umg: umgPlan };
-      if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+      if (ziel.autobahn) { opts.autobahn = true; opts.seed = ziel.seed; } else if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) { im.rennen = null; showHudToast(t('Zuschauen konnte nicht gestartet werden.')); return false; }
       if (imCfIstOffen()) imCfPingBurst();
       else if (imP2pHatOffene() && !imIstHost()) {
@@ -2564,7 +2653,7 @@
       im.rennenNr = nr;
       if (typeof vfAktiv === 'function' && vfAktiv() && typeof virtuellBeenden === 'function') virtuellBeenden();
       const opts = { extern: 'zuschauer', zuschauer: false, drohneZuschauer: true, ohneWertung: true, gegen: !!ziel.gegen, umg: umgPlan, zwang: { auto: drohneId }, mpZeiten: false };
-      if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+      if (ziel.autobahn) { opts.autobahn = true; opts.seed = ziel.seed; } else if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
       if (!virtuellStarten(opts)) { im.rennen = null; showHudToast(t('Zuschauen konnte nicht gestartet werden.')); return false; }
       imInfoLokalNachziehen();
       imPosTakt();
@@ -2606,7 +2695,9 @@
       const autoId = (g.auto || (p && p.info && p.info.a) || '');
       const autoName = autoId && typeof vfAutoName === 'function' ? vfAutoName(autoId) : (autoId || '');
       const rate = Number.isFinite(g.rate) ? Math.abs(g.rate) : 0;
-      const len = (typeof VF !== 'undefined' && VF.bahnLaenge > 0) ? VF.bahnLaenge : 1000;
+      const len = (typeof VF !== 'undefined' && VF.autobahn)
+        ? IM_AB_SPAN_M * (typeof VF_AB_MASSSTAB === 'number' ? VF_AB_MASSSTAB : 1.845)
+        : ((typeof VF !== 'undefined' && VF.bahnLaenge > 0) ? VF.bahnLaenge : 1000);
       const kmh = Number.isFinite(rate) && !g.echt ? Math.round(rate * len * 3.6 / (typeof VF_EINHEITEN_JE_M === 'number' ? VF_EINHEITEN_JE_M : 1.845)) : 0;
       aus.push({
         pid, name: g.name || (p && p.name) || pid.slice(0, 6),
@@ -2629,7 +2720,7 @@
     const gp = imGitterPlatz(plan.ord);
     const mpOpt = gp ? Object.assign({}, gp, { hostNpc }) : { platz: 0, menschen: 1, hostNpc };
     const opts = { extern: 'rennen', gegen: !!ziel.gegen, mp: mpOpt, umg: umgPlan, zwang: imPlanZwang(plan), mpZeiten: true };
-    if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
+    if (ziel.autobahn) { opts.autobahn = true; opts.seed = ziel.seed; } else if (ziel.frei) opts.frei = ziel.frei; else opts.tiles = ziel.tiles;
     return !!virtuellStarten(opts);
   }
   // Feinabgleich im Vorlauf: jede Antwort schaerft den Uhrversatz; die Ampel rueckt nach, solange keine Lampe brennt.
@@ -2809,7 +2900,7 @@
       if (!o) continue;
       if (imGeistIstFlug(g)) {
         const dFlug = Math.max(0, Math.min(0.25, dt));
-        const inLuft = (o.z || 0) > 0.35;
+        const inLuft = ((typeof VF !== 'undefined' && VF && VF.autobahn && anz) ? (anz.z || 0) : (o.z || 0)) > 0.35;
         let speed = 0, vz = 0, dhRate = 0;
         if (dFlug > 0.0005 && Number.isFinite(g.xAlt) && Number.isFinite(g.yAlt)) {
           const dx = o.x - g.xAlt, dy = o.y - g.yAlt;
@@ -2840,9 +2931,10 @@
   function imFlugGeistSetzen(M, o, g) {
     const s = VF_EINHEITEN_JE_M;
     M.wrackW = null; M.stellW = null; M.radW = null; M.animW = null; M.diskW = null; M.diskAlpha = null; M.blattAlpha = 1; M.flugLichtZustand = null;
-    M.flugW = vfMal(vfHubLage(o.x, o.y, o.h, Math.max(0, o.z || 0), g.roll || 0, g.pitch || 0), vfS(s, s, s));
+    const zW = (typeof VF !== 'undefined' && VF && VF.autobahn) ? (o.z || 0) : Math.max(0, o.z || 0);
+    M.flugW = vfMal(vfHubLage(o.x, o.y, o.h, zW, g.roll || 0, g.pitch || 0), vfS(s, s, s));
     const zt = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;
-    const luft = (o.z || 0) > 4.5;
+    const luft = ((typeof VF !== 'undefined' && VF && VF.autobahn && g && g.anz) ? (g.anz.z || 0) : (o.z || 0)) > 4.5;
     if (M.meta && M.meta.helikopter) {
       const rN = M.meta.rotorNabe || [0, 1.32, 0.06], hN = M.meta.heckNabe || [0, 0.72, -2.12];
       M.stellW = new Map();
@@ -3107,7 +3199,9 @@
     const istFlug = imGeistIstFlug(g);
     const dach = istFlug ? (((typeof vfIstHeliId === 'function' && vfIstHeliId(g.auto)) || (typeof VF_HELIKOPTER !== 'undefined' && g.auto === VF_HELIKOPTER)) ? 2.4 : 1.8)
       : (g.M && g.M.d && g.M.d.hoehe > 0 ? g.M.d.hoehe * s : VF_AUTO.H);
-    const boden = istFlug ? Math.max(0, o.z || 0) : (VF.hoehe ? vfHz(o.x, o.y, o.h).z : 0);
+    const boden = istFlug
+      ? (VF.autobahn ? (o.z || 0) : Math.max(0, o.z || 0))
+      : ((VF.hoehe || VF.autobahn) ? vfHz(o.x, o.y, o.h).z : 0);
     const ay = boden + dach + IM_SCHILD.ueberDach * VF_AUTO.H;
     const entf = Math.hypot(auge[0] - o.x, auge[1] - ay, auge[2] - o.y);
     const W = VF.malW || gl.drawingBufferWidth, H = VF.malH || gl.drawingBufferHeight;
@@ -4318,6 +4412,7 @@
       if (frei) {
         if (frei === 'costa_corsa' && typeof vfOwVorschauSvg === 'function') return vfOwVorschauSvg() || '';
         if (frei === 'flugplatz' && typeof vfFlugplatzVorschauSvg === 'function') return vfFlugplatzVorschauSvg() || '';
+        if (frei === 'autobahn' && typeof vfAutobahnVorschauSvg === 'function') return vfAutobahnVorschauSvg() || '';
         if (typeof vfFreiCache !== 'undefined' && vfFreiCache[frei] && vfFreiCache[frei].pts && typeof vfLadeKarteSvg === 'function') {
           return vfLadeKarteSvg(null, vfFreiCache[frei].pts) || '';
         }
@@ -6138,7 +6233,7 @@
     const pubVal = imQuickZweck === 'raum' && im.raum ? (im.raum.pub !== false) : !($('im-pub') && !$('im-pub').checked);
 
     const istOwMp = !!(st && st.f === 'costa_corsa');
-    const istFlug = !!(st && st.f === 'flugplatz') || istOwMp;
+    const istFlug = !!(st && (st.f === 'flugplatz' || st.f === 'autobahn')) || istOwMp;
     const modi = istFlug ? [['practice', t('Training')]] : [
       ['practice', t('Training')],
       ['qualifying', t('Qualifying')],

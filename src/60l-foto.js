@@ -29,7 +29,7 @@
   const VF_FOTO_HOF = 0.52;
   // v1.7.124 / v1.8.197: Bildschirm-Spiegelung satiniert wie Foto 21657.jpg (Auto- und Ruecklichtspiegelung auf schwarzem ABS lesbar, weich verwischt).
   const VF_FOTO_SSR_STAERKE = 0.88, VF_FOTO_SSR_WEICH = [1.8, 3.6, 6.2], VF_FOTO_SSR_WEICH_IGPU = [2.6];
-  const VF_TAA_IGPU_PIXEL = 0.72e6;
+  const VF_TAA_IGPU_PIXEL = 1.00e6;
   // Glanzkegel der Spiegelung in Bildkoordinaten: Grundbreite, Zuwachs je Abstand zum Treffer, hoechstens.
   const VF_FOTO_SSR_KEGEL = [0.004, 0.07, 0.035];
   function vfFotoAn() { return !!(vfUltraAn() && !VF.p2 && !VF.fotoKaputt && VF.gl); }
@@ -134,16 +134,9 @@
         : ' for (int k = -2; k <= 2; k++) { if (k == 0) continue; vec2 su = clamp(vuv + mv * (float(k) * 0.34), vec2(0.002), vec2(0.998));'
           + ' vec4 Ws = texture2D(weg, su); float sv = length(Ws.xy * 0.015625 / max(px, vec2(1e-5))); float wt = (Ws.z < 0.5 && Ws.w < 0.5 ? smoothstep(0.30, 1.4, sv) : 0.0) * (abs(k) == 1 ? 0.72 : 0.42);'
           + ' acc += L(su) * wt; wSum += wt; }';
-      const scharfCode = igpu
-        // v2.1.51: FSR-1.0-artiges RCAS-Schaerfen (1:1 auf TAA-Texeln in F.U, knackige Kanten ohne Halos).
-        ? ' if (scharf > 0.0) { vec3 a = L(vuv + vec2(px.x, 0.0)), b = L(vuv - vec2(px.x, 0.0)), e = L(vuv + vec2(0.0, px.y)), f = L(vuv - vec2(0.0, px.y));'
-          + '  vec3 lo = min(c, min(min(a, b), min(e, f))), hi = max(c, max(max(a, b), max(e, f)));'
-          + '  float mn = min(lo.r, min(lo.g, lo.b)), mx = max(hi.r, max(hi.g, hi.b));'
-          + '  float amp = clamp(min(mn, 1.0 - mx) / max(mx, 1e-4), 0.0, 1.0); float wR = -sqrt(amp) * min(0.19, 0.15 * scharf);'
-          + '  c = clamp((c + (a + b + e + f) * wR) / max(1.0 + 4.0 * wR, 0.2), lo, hi); }'
-        : ' if (scharf > 0.0) { vec3 a = L(vuv + vec2(px.x, 0.0)), b = L(vuv - vec2(px.x, 0.0)), e = L(vuv + vec2(0.0, px.y)), f = L(vuv - vec2(0.0, px.y));'
-          + '  vec3 lo = min(c, min(min(a, b), min(e, f))), hi = max(c, max(max(a, b), max(e, f)));'
-          + '  c = clamp(c + (c - 0.25 * (a + b + e + f)) * scharf, lo, hi); }';
+      const scharfCode = ' if (scharf > 0.0) { vec3 a = L(vuv + vec2(px.x, 0.0)), b = L(vuv - vec2(px.x, 0.0)), e = L(vuv + vec2(0.0, px.y)), f = L(vuv - vec2(0.0, px.y));'
+        + '  vec3 lo = min(c, min(min(a, b), min(e, f))), hi = max(c, max(max(a, b), max(e, f)));'
+        + '  c = clamp(c + (c - 0.25 * (a + b + e + f)) * scharf, lo, hi); }';
       F.ausL = vfFotoProg(gl, 'uniform sampler2D bild; uniform sampler2D hof; uniform sampler2D weg; uniform sampler2D god; uniform float hofK; uniform float godK; uniform float mblurK; uniform float nassG; uniform vec2 px; uniform float gestaucht; uniform float scharf;'
         + 'uniform float asp; uniform float zeit; uniform float korn; uniform float vign; uniform float bel; uniform float saum; uniform vec3 grade;' + (igpu ? vfKameraGlslFast() : vfKameraGlsl()) + vfSpbGlsl('0.72')
         + 'float h12(vec2 q){ vec3 p = fract(vec3(q.xyx) * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }'
@@ -182,9 +175,14 @@
     return F;
   }
   function vfFotoBlitProg(gl) {
-    return vfFotoProg(gl, 'uniform sampler2D tx; uniform float zeit; uniform float korn;'
+    // v2.1.69: Natives CAS-Nachschaerfen beim Hochskalieren von F.U auf w x h (schaerft erst NACH der Skalierung statt davor).
+    return vfFotoProg(gl, 'uniform sampler2D tx; uniform vec2 px; uniform float scharf; uniform float zeit; uniform float korn;'
       + 'float h12(vec2 q){ vec3 p = fract(vec3(q.xyx) * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }'
       + 'void main(){ vec3 c = texture2D(tx, vuv).rgb;'
+      + ' if (scharf > 0.0) { vec3 a = texture2D(tx, vuv + vec2(px.x, 0.0)).rgb, b = texture2D(tx, vuv - vec2(px.x, 0.0)).rgb,'
+      + '  e = texture2D(tx, vuv + vec2(0.0, px.y)).rgb, f = texture2D(tx, vuv - vec2(0.0, px.y)).rgb;'
+      + '  vec3 lo = min(c, min(min(a, b), min(e, f))), hi = max(c, max(max(a, b), max(e, f)));'
+      + '  c = clamp(c + (c - 0.25 * (a + b + e + f)) * scharf, lo, hi); }'
       + ' if (korn > 1e-5) { float g = h12(gl_FragCoord.xy + vec2(zeit * 37.0, zeit * 91.0)) * 1.6 - 0.8; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c += g * korn * (0.35 + 2.4 * l * (1.0 - l)); }'
       + ' gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }');
   }
@@ -397,7 +395,7 @@
       const k = kT, max = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
       const kH = spar ? Math.min(1, Math.sqrt(VF_TAA_IGPU_PIXEL / Math.max(1, w * h))) : 1;
       const tw = Math.min(max, Math.max(1, Math.round(w * kH))), th = Math.min(max, Math.max(1, Math.round(h * kH)));
-      const kMin = (spar && taa && h >= 540) ? Math.min(kH, 432 / h) : 0;
+      const kMin = (spar && taa && h >= 540) ? Math.min(kH, 512 / h) : 0;
       const kEff = Math.max(k, kMin);
       const W = Math.min(max, spar && taa ? Math.min(tw, Math.round(w * kEff)) : Math.round(w * k));
       const H = Math.min(max, spar && taa ? Math.min(th, Math.round(h * kEff)) : Math.round(h * k));
@@ -652,7 +650,7 @@
         vfSpbSetzen(gl, u, K, w, h, false);
         gl.uniform1f(u.hofK, look.hof); if (u.godK) gl.uniform1f(u.godK, godVis);
         if (u.mblurK) gl.uniform1f(u.mblurK, mbStufe); if (u.nassG) gl.uniform1f(u.nassG, nassLens);
-        gl.uniform2f(u.px, 1 / Math.max(1, bw), 1 / Math.max(1, bh)); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, taa ? look.scharf : look.scharf * 0.45);
+        gl.uniform2f(u.px, 1 / Math.max(1, bw), 1 / Math.max(1, bh)); gl.uniform1f(u.gestaucht, taa ? 1 : 0); gl.uniform1f(u.scharf, zweiSt ? 0 : (taa ? look.scharf : look.scharf * 0.45));
         gl.uniform1f(u.asp, w / Math.max(1, h)); gl.uniform1f(u.zeit, zeitS); gl.uniform1f(u.korn, zweiSt ? 0 : look.korn);
         gl.uniform1f(u.vign, look.vign); gl.uniform1f(u.bel, belAuto * vfBlitzLicht());   // v2.1.9 / v2.1.49: Auto-Exposure + Blitz
         if (u.saum) gl.uniform1f(u.saum, look.saum);
@@ -661,6 +659,8 @@
       if (zweiSt) {
         if (!F.blit) F.blit = vfFotoBlitProg(gl);
         vfFotoZug(gl, F, F.blit, null, w, h, [['tx', F.U.tex]], (u) => {
+          if (u.px) gl.uniform2f(u.px, 1 / Math.max(1, F.tw || w), 1 / Math.max(1, F.th || h));
+          if (u.scharf) gl.uniform1f(u.scharf, taa ? Math.min(1.15, look.scharf * 1.12) : look.scharf * 0.55);
           gl.uniform1f(u.zeit, zeitS); gl.uniform1f(u.korn, look.korn);
         });
       }

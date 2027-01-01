@@ -1,0 +1,11 @@
+Voltara #61 F1 (voltara_61 / kennung: voltara61)
+Original-Modell: Voltara #61 - Game Ready Formula 1 Race Car
+Autor: Sahl Ahmed / sahl-ahmed (https://sketchfab.com/sahl-ahmed)
+Sketchfab-URL: https://sketchfab.com/3d-models/voltara-61-game-ready-formula-1-race-car-391cbb063436400383f4d6f9b90dc90d
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - 100% fiktive Lackierung & Reifenmarken geprueft (Voltara #61, Toro Medium, Nordhavn, Helix, Kite).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; 5,550 m; Raeder buendig auf Y=0.0).
+  - Separate Radeinheiten (Bremssaettel & Bremskanaele am Chassis), k16-Performance-LOD (auto_perf.bin),
+    3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-F1-VR-Cockpit mit drehendem Lenkrad &
+    Lockstep-LiveDash (cockpit.bin k16) erstellt mit tools/import_v2169_b3.py.

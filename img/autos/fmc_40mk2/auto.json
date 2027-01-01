@@ -1,0 +1,442 @@
+{
+ "name": "FMC 40 Mk II (1966)",
+ "kennung": "fmc40mk2",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by jeroldina (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "markenErsetzt": true,
+ "uvV": "app",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.649,
+    0.408,
+    1.943,
+    0.13
+   ],
+   [
+    -0.649,
+    0.408,
+    1.943,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.651,
+    0.55,
+    -1.956,
+    0.12
+   ],
+   [
+    -0.651,
+    0.55,
+    -1.956,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.651,
+    0.55,
+    -1.956,
+    0.14
+   ],
+   [
+    -0.651,
+    0.55,
+    -1.956,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.598,
+  "hoch": 0.878,
+  "seite": 0.0
+ },
+ "physik": {
+  "masse": 1180.0,
+  "gefedert": 1090.0,
+  "schwerpunktHoehe": 0.25,
+  "a": 1.38,
+  "b": 1.04,
+  "massenVerteilung": 0.68,
+  "lenkGrad": 38.0,
+  "bremsVorn": 0.56,
+  "cw": 0.39,
+  "cx": 0.39,
+  "stirnflaeche": 1.54,
+  "abtrieb": 0.22,
+  "auftriebVorn": 0.14,
+  "auftriebHinten": 0.24,
+  "fluegelVorn": 0.08,
+  "fluegelHinten": 0.18,
+  "leistungKw": 362.0,
+  "antrieb": "rwd",
+  "leerlauf": 1050.0,
+  "begrenzer": 6500.0,
+  "feder": {
+   "vorn": {
+    "k": 185000,
+    "druck": 12800,
+    "zug": 19200,
+    "weg": 0.065,
+    "stab": 72000
+   },
+   "hinten": {
+    "k": 205000,
+    "druck": 13800,
+    "zug": 20600,
+    "weg": 0.065,
+    "stab": 62000
+   }
+  },
+  "radstand": 2.3652,
+  "vorderachse": 0.9896,
+  "hinterachse": -1.3756,
+  "laenge": 4.1401,
+  "breite": 1.7926,
+  "hoehe": 1.0371,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3199,
+    "breite": 0.2997,
+    "spur": 1.4142,
+    "bodenfreiheit": 0.0,
+    "mu": 1.24
+   },
+   "hinten": {
+    "radius": 0.3484,
+    "breite": 0.3158,
+    "spur": 1.4239,
+    "bodenfreiheit": 0.0,
+    "mu": 1.24
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Flacher 1966er Langstrecken-Prototyp mit brutalem 7,0-Liter-V8-Big-Block, Rechtslenkung, breiten Halibrand-Rädern und ikonischer #1-Rennlackierung.",
+   "en": "Ultra-low 1966 endurance prototype packing a thunderous 7.0-litre big-block V8, right-hand drive cockpit, wide Halibrand knock-offs and heritage #1 racing livery.",
+   "es": "Prototipo de resistencia ultrabajo de 1966 con brutal V8 de 7,0 litros, puesto de conducción a la derecha, llantas anchas y librea histórica #1."
+  },
+  "motor": {
+   "de": "7,0 l V8 Sauger (492 PS / 362 kW)",
+   "en": "7.0 L Big-Block V8 NA (492 hp / 362 kW)",
+   "es": "7,0 L V8 atmosférico (492 CV / 362 kW)"
+  },
+  "daten": {
+   "hubraum": 7.0,
+   "ps": 492
+  }
+ },
+ "ecken": 52509,
+ "indizes": 150609,
+ "indexAb": 1680288,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_fmc_40mk2_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_paint.webp",
+   "ecke0": 0,
+   "ecken": 26506,
+   "index0": 0,
+   "indizes": 84666
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_fl",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 26506,
+   "ecken": 311,
+   "index0": 84666,
+   "indizes": 1350
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_fr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 26817,
+   "ecken": 311,
+   "index0": 86016,
+   "indizes": 1350
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_rl",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 27128,
+   "ecken": 316,
+   "index0": 87366,
+   "indizes": 1344
+  },
+  {
+   "name": "Ext_fmc_40mk2_Caliper_rr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 27444,
+   "ecken": 316,
+   "index0": 88710,
+   "indizes": 1344
+  },
+  {
+   "name": "Ext_fmc_40mk2_Engine",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m00.webp",
+   "ecke0": 27760,
+   "ecken": 6470,
+   "index0": 90054,
+   "indizes": 12942
+  },
+  {
+   "name": "Ext_fmc_40mk2_RearLens",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m01.webp",
+   "ecke0": 34230,
+   "ecken": 169,
+   "index0": 102996,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_fmc_40mk2_Windshield_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_glass.webp",
+   "ecke0": 34399,
+   "ecken": 1115,
+   "index0": 103344,
+   "indizes": 3360
+  },
+  {
+   "name": "Ext_fmc_40mk2_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_lightglass.webp",
+   "ecke0": 35514,
+   "ecken": 311,
+   "index0": 106704,
+   "indizes": 792
+  },
+  {
+   "name": "Ext_fmc_40mk2_Headlights",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m02.webp",
+   "ecke0": 35825,
+   "ecken": 2617,
+   "index0": 107496,
+   "indizes": 4527
+  },
+  {
+   "name": "Ext_fmc_40mk2_ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m03.webp",
+   "ecke0": 38442,
+   "ecken": 1576,
+   "index0": 112023,
+   "indizes": 2850
+  },
+  {
+   "name": "Ext_fmc_40mk2_scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m03.webp",
+   "ecke0": 40018,
+   "ecken": 213,
+   "index0": 114873,
+   "indizes": 450
+  },
+  {
+   "name": "Ext_fmc_40mk2_Taillights",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_m04.webp",
+   "ecke0": 40231,
+   "ecken": 822,
+   "index0": 115323,
+   "indizes": 2697
+  },
+  {
+   "name": "INT_ExtInterior_fmc_40mk2_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_fmc_40mk2_trim_dark.webp",
+   "ecke0": 41053,
+   "ecken": 1482,
+   "index0": 118020,
+   "indizes": 3597
+  },
+  {
+   "name": "Wheel_fmc_40mk2_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_rim_bronze.webp",
+   "achse": "vorn",
+   "ecke0": 42535,
+   "ecken": 2981,
+   "index0": 121617,
+   "indizes": 6300
+  },
+  {
+   "name": "Wheel_fmc_40mk2_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_tire.webp",
+   "achse": "vorn",
+   "ecke0": 45516,
+   "ecken": 1153,
+   "index0": 127917,
+   "indizes": 4500
+  },
+  {
+   "name": "Wheel_fmc_40mk2_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_rim_bronze.webp",
+   "achse": "hinten",
+   "ecke0": 46669,
+   "ecken": 2984,
+   "index0": 132417,
+   "indizes": 6300
+  },
+  {
+   "name": "Wheel_fmc_40mk2_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_fmc_40mk2_tire.webp",
+   "achse": "hinten",
+   "ecke0": 49653,
+   "ecken": 1216,
+   "index0": 138717,
+   "indizes": 4500
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 50869,
+   "ecken": 740,
+   "index0": 143217,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 51609,
+   "ecken": 900,
+   "index0": 146529,
+   "indizes": 4080,
+   "rolle": "anbau"
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  -0.305,
+  0.815,
+  -0.1759
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_fmc_40mk2_0"
+ ],
+ "wischer": {
+  "pivot": [
+   0.02,
+   0.7354,
+   0.6424
+  ],
+  "gelenk": [
+   -0.234,
+   0.7876,
+   0.5659
+  ],
+  "unten": [
+   -0.0148,
+   0.7664,
+   0.5961
+  ],
+  "oben": [
+   -0.4511,
+   0.7627,
+   0.5242
+  ],
+  "achse": [
+   -0.036,
+   0.903,
+   0.4281
+  ],
+  "winkel": [
+   -108.0,
+   0.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    -0.0148,
+    0.7664,
+    0.5961
+   ],
+   [
+    -0.1238,
+    0.7728,
+    0.5781
+   ],
+   [
+    -0.233,
+    0.7752,
+    0.5601
+   ],
+   [
+    -0.3422,
+    0.7725,
+    0.5422
+   ],
+   [
+    -0.4511,
+    0.7627,
+    0.5242
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.1454,
+  "glasY": [
+   0.981878,
+   -0.484573,
+   0.004433,
+   -0.235364,
+   0.21536,
+   -0.16834
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_fmc_40mk2_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

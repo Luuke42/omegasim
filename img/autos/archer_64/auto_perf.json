@@ -1,0 +1,310 @@
+{
+ "ecken": 34133,
+ "indizes": 75216,
+ "indexAb": 477862,
+ "teile": [
+  {
+   "name": "Body_archer_64_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_paint.webp",
+   "ecke0": 0,
+   "ecken": 10138,
+   "index0": 0,
+   "indizes": 23775
+  },
+  {
+   "name": "Ext_archer_64_glas_00",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_glass.webp",
+   "ecke0": 10138,
+   "ecken": 388,
+   "index0": 23775,
+   "indizes": 1758
+  },
+  {
+   "name": "Ext_archer_64_Chrome_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 10526,
+   "ecken": 677,
+   "index0": 25533,
+   "indizes": 1185
+  },
+  {
+   "name": "Ext_archer_64_Chrome_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 11203,
+   "ecken": 333,
+   "index0": 26718,
+   "indizes": 972
+  },
+  {
+   "name": "Ext_archer_64_scheinwerfer_03",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_headlight_refl.webp",
+   "ecke0": 11536,
+   "ecken": 350,
+   "index0": 27690,
+   "indizes": 1440
+  },
+  {
+   "name": "Ext_archer_64_ruecklicht_04",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_m00.webp",
+   "ecke0": 11886,
+   "ecken": 813,
+   "index0": 29130,
+   "indizes": 2934
+  },
+  {
+   "name": "Ext_archer_64_glas_05",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_glass.webp",
+   "ecke0": 12699,
+   "ecken": 407,
+   "index0": 32064,
+   "indizes": 2004
+  },
+  {
+   "name": "Ext_archer_64_Chrome_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 13106,
+   "ecken": 380,
+   "index0": 34068,
+   "indizes": 1038
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 13486,
+   "ecken": 604,
+   "index0": 35106,
+   "indizes": 882
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 14090,
+   "ecken": 1065,
+   "index0": 35988,
+   "indizes": 1299
+  },
+  {
+   "name": "Ext_archer_64_Chrome_09",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 15155,
+   "ecken": 186,
+   "index0": 37287,
+   "indizes": 483
+  },
+  {
+   "name": "Ext_archer_64_Chrome_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 15341,
+   "ecken": 377,
+   "index0": 37770,
+   "indizes": 996
+  },
+  {
+   "name": "Ext_archer_64_Chrome_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 15718,
+   "ecken": 378,
+   "index0": 38766,
+   "indizes": 996
+  },
+  {
+   "name": "Ext_archer_64_glas_12",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_glass.webp",
+   "ecke0": 16096,
+   "ecken": 252,
+   "index0": 39762,
+   "indizes": 1296
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 16348,
+   "ecken": 469,
+   "index0": 41058,
+   "indizes": 1512
+  },
+  {
+   "name": "Ext_archer_64_Chrome_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 16817,
+   "ecken": 1051,
+   "index0": 42570,
+   "indizes": 2325
+  },
+  {
+   "name": "Ext_archer_64_Chrome_15",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 17868,
+   "ecken": 185,
+   "index0": 44895,
+   "indizes": 519
+  },
+  {
+   "name": "Ext_archer_64_Chrome_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_chrome.webp",
+   "ecke0": 18053,
+   "ecken": 474,
+   "index0": 45414,
+   "indizes": 1137
+  },
+  {
+   "name": "Ext_archer_64_Schwarz_17",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_trim_dark.webp",
+   "ecke0": 18527,
+   "ecken": 510,
+   "index0": 46551,
+   "indizes": 1356
+  },
+  {
+   "name": "Ext_archer_64_scheinwerferglas_18",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_lightglass.webp",
+   "ecke0": 19037,
+   "ecken": 304,
+   "index0": 47907,
+   "indizes": 1440
+  },
+  {
+   "name": "Ext_archer_64_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_plate.webp",
+   "ecke0": 19341,
+   "ecken": 20,
+   "index0": 49347,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_archer_64_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_plate.webp",
+   "ecke0": 19361,
+   "ecken": 20,
+   "index0": 49377,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_archer_64_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_extint_dark.webp",
+   "ecke0": 19381,
+   "ecken": 600,
+   "index0": 49407,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_archer_64_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_archer_64_extint_seat.webp",
+   "ecke0": 19981,
+   "ecken": 208,
+   "index0": 52491,
+   "indizes": 528
+  },
+  {
+   "name": "Wheel_archer_64_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_archer_64_rim_chrome.webp",
+   "ecke0": 20189,
+   "ecken": 656,
+   "index0": 53019,
+   "indizes": 1704
+  },
+  {
+   "name": "Wheel_archer_64_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_archer_64_rim_chrome.webp",
+   "ecke0": 20845,
+   "ecken": 9784,
+   "index0": 54723,
+   "indizes": 14958
+  },
+  {
+   "name": "Wheel_archer_64_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_archer_64_tire.webp",
+   "ecke0": 30629,
+   "ecken": 3504,
+   "index0": 69681,
+   "indizes": 5535
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0001551806926727295,
+   0.4314403682947159,
+   -0.0020159482955932617,
+   2.7674044383129892e-05,
+   2.8425530492795572e-05,
+   6.976020882956025e-05
+  ],
+  "uv": [
+   0.4999999935543471,
+   0.5000460743904114,
+   1.5259254934710316e-05,
+   1.5260660859718968e-05
+  ]
+ },
+ "vr_eye": [
+  0.34,
+  1.085,
+  -0.24
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_archer_64_0",
+  "INT_ExtInterior_archer_64_1"
+ ],
+ "pbr": {
+  "tex": "tx_archer_64_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

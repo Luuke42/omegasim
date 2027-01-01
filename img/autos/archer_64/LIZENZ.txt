@@ -1,0 +1,11 @@
+Archer DB Klassik (1964) (archer_64)
+Original-Modell: Aston Martin DB5 (007)
+Autor: oggphish3d (https://sketchfab.com/oggphish3d)
+Sketchfab-URL: https://sketchfab.com/3d-models/aston-martin-db5-007-ddaf22acac9a43e7831166609af26058
+Lizenz: CC Attribution 4.0 International (CC BY 4.0)
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Reifenmarken & Kennzeichen entfernt/ersetzt durch CC-064).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0).
+  - Smart-UV-Lackmesh + gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp).
+  - Separate Radeinheiten, k16-Performance-LOD (auto_perf.bin) und 6-DOF-VR-Cockpit mit drehendem Lenkrad,
+    3 Live-Spiegeln und beleuchteten Instrumenten (cockpit.bin) erstellt mit tools/import_barn_finds.py.

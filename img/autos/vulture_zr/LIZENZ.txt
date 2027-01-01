@@ -1,0 +1,10 @@
+Vulture ZR Supercar (vulture_zr)
+Original-Modell: Chevrolet Corvette C6 ZR1
+Autor: andersonfo (@andersonfo, https://sketchfab.com/andersonfo)
+Sketchfab-URL: https://sketchfab.com/3d-models/chevrolet-corvette-c6-zr1-c227660c6ae14c65b257c3d0150d0f36
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0) — http://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig markenfrei entbrandet (alle Markenembleme, Schriftzuege, Nabendeckel, LS9-Aufdrucke & Kennzeichen entfernt/ersetzt durch OMEGA ZR).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0, bodenfreiheit=0).
+  - 4 separate rotierende Radeinheiten (Bremssaettel stationaer), k16-Performance-LOD (auto_perf.bin), 3D-Scheibenwischer (dual_tandem aero),
+    gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-VR-Cockpit (cockpit.bin) erstellt mit tools/import_v2169_b2.py.

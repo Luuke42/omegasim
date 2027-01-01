@@ -1,0 +1,10 @@
+Furai Eclipse W16 (furai_eclipse)
+Original-Modell: Furai Eclipse GT-W16
+Autor: Glas'kavin (@fiendishfarlander76, https://sketchfab.com/fiendishfarlander76)
+Sketchfab-URL: https://sketchfab.com/3d-models/furai-eclipse-gt-w16-c4c7c8381b6244af8ba221ec843c1758
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0) — http://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - 100% markenfreies fiktives GT-Cup-Design (Emblem-Meshes entfernt, markenfreie Texturen & IDs).
+  - Armature-Rig in statische Weltkoordinaten gebacken und auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Raeder buendig auf Y=0.0, bodenfreiheit=0) normalisiert.
+  - 4 separate rotierende Radeinheiten (Bremssaettel stationaer), k16-Performance-LOD (auto_perf.bin), 3D-Scheibenwischer (mono_center aero),
+    gebackene 3D-BVH-PBR-Karten (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-VR-Cockpit (cockpit.bin) erstellt mit tools/import_v2169_b2.py.

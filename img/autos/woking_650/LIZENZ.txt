@@ -1,0 +1,14 @@
+Woking 650 GT-Cup (woking_650 / kennung: woking650)
+Original-Modell: Mclaren 650sGT3 LowPoly Debaged
+Autor: solid3DDD (solid3ddd) — https://sketchfab.com/solid3ddd
+Sketchfab-URL: https://sketchfab.com/3d-models/mclaren-650sgt3-lowpoly-debaged-3dd9c9ce757b44a988c37741aaae9437
+Lizenz: Creative Commons Attribution 4.0 International (CC BY 4.0)
+Lizenz-URL: http://creativecommons.org/licenses/by/4.0/
+Bearbeitung fuer OmegaSim:
+  - Vollstaendig marken- und sponsorfrei entbrandet (alle Embleme, Schriftzuege & Bremssattel-Texte entfernt).
+  - Normalisiert auf OmegaSim-Koordinaten (+X links, +Y oben, +Z vorn; Laenge 4,630 m; Raeder buendig auf Y=0.0).
+  - Separate drehende Radeinheiten mit Rundlaufkorrektur (< 1 mm), stationaere Bremssaettel.
+  - Trennung von Kabinenglas (glas), klaren Scheinwerferglaesern (scheinwerferglas), Scheinwerfern & Ruecklichtern.
+  - k16-Performance-LOD (auto_perf.bin), 3D-Scheibenwischer (mono_center aero), gebackene 3D-BVH-PBR-Karten
+    (pbr_orm.webp, pbr_nrm.webp) und 6-DOF-VR-Cockpit mit Eigenbau-GT-Lenkrad, LiveDash & 3 Live-Spiegeln
+    erstellt mit tools/import_v2169_b1.py.

@@ -461,7 +461,7 @@
     try {
       VF.aktiv = false;
       const ids = (a, s) => vfHandlingModiFuer(a, s).map((m) => m.id).join(',');
-      if (ids('p992gt3r', '') !== 'librecorsa,schnell') f.push('GT3 auf Bahn: ' + ids('p992gt3r', ''));
+      if (ids('corvettec8r', '') !== 'librecorsa,schnell') f.push('GT-Cup auf Bahn: ' + ids('corvettec8r', ''));
       if (ids('formel26', 'hockenheim') !== 'librecorsa,schnell') f.push('F1 auf Hockenheim: ' + ids('formel26', 'hockenheim'));
       if (ids('p917k', 'nordschleife') !== 'librecorsa,schnell') f.push('Classic Race auf Nordschleife: ' + ids('p917k', 'nordschleife'));
       if (ids('gtr_r34', '') !== 'librecorsa,schnell,drift') f.push('Sportwagen auf Bahn: ' + ids('gtr_r34', ''));
@@ -472,13 +472,13 @@
       setz(VF_STRECKE_STORE, '');
       setz(VF_AUTO_STORE, 'gtr_r34'); vfHandlingSetzen('drift');
       if (vfHandling() !== 'drift') f.push('Sportwagen + drift -> ' + vfHandling());
-      setz(VF_AUTO_STORE, 'p992gt3r'); vfHandlingCache = null;
-      if (vfHandling() !== 'schnell') f.push('GT3 + gespeichertes drift fiel nicht auf schnell: ' + vfHandling());
+      setz(VF_AUTO_STORE, 'corvettec8r'); vfHandlingCache = null;
+      if (vfHandling() !== 'schnell') f.push('GT-Cup + gespeichertes drift fiel nicht auf schnell: ' + vfHandling());
       setz(VF_STRECKE_STORE, 'gravelpark'); vfHandlingSetzen('rallye');
       if (vfHandling() !== 'rallye') f.push('Gravel Park + rallye -> ' + vfHandling());
       setz(VF_STRECKE_STORE, 'hockenheim'); vfHandlingCache = null;
       if (vfHandling() !== 'schnell') f.push('Hockenheim + gespeichertes rallye fiel nicht auf schnell: ' + vfHandling());
-      mass.push('GT3=' + ids('p992gt3r', '') + ', Supercar=' + ids('gtr_r34', '') + ', Gravel=' + ids('rally_quattro', 'gravelpark') + ', Rallye=' + ids('rally_quattro', 'rallye'));
+      mass.push('GT=' + ids('corvettec8r', '') + ', Supercar=' + ids('gtr_r34', '') + ', Gravel=' + ids('rally_quattro', 'gravelpark') + ', Rallye=' + ids('rally_quattro', 'rallye'));
     } finally {
       VF.aktiv = merkAkt;
       setz(VF_HANDLING_STORE, merkH); setz(VF_AUTO_STORE, merkA); setz(VF_STRECKE_STORE, merkS);
@@ -495,7 +495,7 @@
     const merkH = lies(VF_HANDLING_STORE), merkA = lies(VF_AUTO_STORE), merkS = lies(VF_STRECKE_STORE), merkAkt = VF.aktiv;
     try {
       VF.aktiv = false;
-      setz(VF_AUTO_STORE, 'p992gt3r');
+      setz(VF_AUTO_STORE, 'corvettec8r');
       setz(VF_STRECKE_STORE, '');
       setz(VF_HANDLING_STORE, null);
       vfHandlingCache = null;

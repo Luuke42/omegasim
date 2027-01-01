@@ -1,0 +1,543 @@
+{
+ "name": "Boxer 950 Gruppe-B (1986)",
+ "kennung": "boxer_950",
+ "quelle": "Sketchfab: CC BY-SA 4.0 Community Asset by Alexios_Apokaukos (siehe LIZENZ.txt)",
+ "lizenz": "CC BY-SA 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.62,
+    0.617,
+    1.941,
+    0.13
+   ],
+   [
+    -0.62,
+    0.617,
+    1.941,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.704,
+    0.614,
+    -2.1,
+    0.12
+   ],
+   [
+    -0.704,
+    0.614,
+    -2.1,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.704,
+    0.614,
+    -2.1,
+    0.14
+   ],
+   [
+    -0.704,
+    0.614,
+    -2.1,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 0.72,
+  "hoch": 0.99
+ },
+ "physik": {
+  "masse": 1450.0,
+  "gefedert": 1340.0,
+  "schwerpunktHoehe": 0.36,
+  "a": 1.32,
+  "b": 0.95,
+  "massenVerteilung": 0.68,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.58,
+  "cw": 0.31,
+  "cx": 0.31,
+  "stirnflaeche": 1.88,
+  "abtrieb": 0.18,
+  "auftriebVorn": 0.08,
+  "auftriebHinten": 0.16,
+  "fluegelVorn": 0.04,
+  "fluegelHinten": 0.14,
+  "leistungKw": 331.0,
+  "antrieb": "awd",
+  "leerlauf": 950.0,
+  "begrenzer": 7600.0,
+  "feder": {
+   "vorn": {
+    "k": 135000,
+    "druck": 10200,
+    "zug": 15600,
+    "weg": 0.095,
+    "stab": 48000
+   },
+   "hinten": {
+    "k": 155000,
+    "druck": 11500,
+    "zug": 17400,
+    "weg": 0.095,
+    "stab": 42000
+   }
+  },
+  "radstand": 2.2752,
+  "vorderachse": 1.2112,
+  "hinterachse": -1.064,
+  "laenge": 4.26,
+  "breite": 1.8563,
+  "hoehe": 1.2815,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3204,
+    "breite": 0.2561,
+    "spur": 1.5207,
+    "bodenfreiheit": 0.0,
+    "mu": 1.2
+   },
+   "hinten": {
+    "radius": 0.3204,
+    "breite": 0.2874,
+    "spur": 1.5465,
+    "bodenfreiheit": 0.0,
+    "mu": 1.2
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Hightech-Gruppe-B-Supersportwagen der 80er: Register-Biturbo-Boxer, variabler Allradantrieb und windkanalerprobte Leichtbau-Karosserie.",
+   "en": "High-tech 1980s Group-B supercar icon: sequential twin-turbo flat-six, active all-wheel drive and wind-tunnel sculpted composite bodywork.",
+   "es": "Superdeportivo Grupo-B de los 80: bóxer biturbo secuencial, tracción total activa y carrocería aerodinámica ligera."
+  },
+  "motor": {
+   "de": "2,85 l Sechszylinder-Boxer Biturbo (450 PS / 331 kW)",
+   "en": "2.85 L Twin-Turbo Flat-6 (450 hp / 331 kW)",
+   "es": "2,85 L Bóxer 6 Biturbo (450 CV / 331 kW)"
+  },
+  "daten": {
+   "hubraum": 2.85,
+   "ps": 450
+  }
+ },
+ "ecken": 59243,
+ "indizes": 171945,
+ "indexAb": 1895776,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_boxer_950_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_paint.webp",
+   "ecke0": 0,
+   "ecken": 21948,
+   "index0": 0,
+   "indizes": 78039
+  },
+  {
+   "name": "Ext_boxer_950_Caliper_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m00.webp",
+   "ecke0": 21948,
+   "ecken": 1497,
+   "index0": 78039,
+   "indizes": 3270
+  },
+  {
+   "name": "Ext_boxer_950_Caliper_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m00.webp",
+   "ecke0": 23445,
+   "ecken": 1283,
+   "index0": 81309,
+   "indizes": 2358
+  },
+  {
+   "name": "Ext_boxer_950_Schwarz_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m01.webp",
+   "ecke0": 24728,
+   "ecken": 9571,
+   "index0": 83667,
+   "indizes": 19422
+  },
+  {
+   "name": "Ext_boxer_950_Caliper_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m00.webp",
+   "ecke0": 34299,
+   "ecken": 1064,
+   "index0": 103089,
+   "indizes": 2358
+  },
+  {
+   "name": "Ext_boxer_950_Chrome_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m02.webp",
+   "ecke0": 35363,
+   "ecken": 1681,
+   "index0": 105447,
+   "indizes": 4329
+  },
+  {
+   "name": "Ext_boxer_950_Caliper_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m00.webp",
+   "ecke0": 37044,
+   "ecken": 1503,
+   "index0": 109776,
+   "indizes": 3270
+  },
+  {
+   "name": "Ext_boxer_950_anbau_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m03.webp",
+   "ecke0": 38547,
+   "ecken": 1628,
+   "index0": 113046,
+   "indizes": 5268
+  },
+  {
+   "name": "Ext_boxer_950_scheinwerferglas_07",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_lightglass.webp",
+   "ecke0": 40175,
+   "ecken": 584,
+   "index0": 118314,
+   "indizes": 2352
+  },
+  {
+   "name": "Ext_boxer_950_ruecklicht_08",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m03.webp",
+   "ecke0": 40759,
+   "ecken": 1570,
+   "index0": 120666,
+   "indizes": 5697
+  },
+  {
+   "name": "Ext_boxer_950_scheinwerfer_09",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m04.webp",
+   "ecke0": 42329,
+   "ecken": 450,
+   "index0": 126363,
+   "indizes": 2352
+  },
+  {
+   "name": "Ext_boxer_950_anbau_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m05.webp",
+   "ecke0": 42779,
+   "ecken": 293,
+   "index0": 128715,
+   "indizes": 414
+  },
+  {
+   "name": "Ext_boxer_950_glas_11",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_glass.webp",
+   "ecke0": 43072,
+   "ecken": 597,
+   "index0": 129129,
+   "indizes": 2718
+  },
+  {
+   "name": "Ext_boxer_950_anbau_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m06.webp",
+   "ecke0": 43669,
+   "ecken": 942,
+   "index0": 131847,
+   "indizes": 2346
+  },
+  {
+   "name": "INT_ExtInterior_boxer_950_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m07.webp",
+   "ecke0": 44611,
+   "ecken": 225,
+   "index0": 134193,
+   "indizes": 348
+  },
+  {
+   "name": "INT_ExtInterior_boxer_950_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m08.webp",
+   "ecke0": 44836,
+   "ecken": 416,
+   "index0": 134541,
+   "indizes": 1647
+  },
+  {
+   "name": "INT_ExtInterior_boxer_950_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m09.webp",
+   "ecke0": 45252,
+   "ecken": 1374,
+   "index0": 136188,
+   "indizes": 2895
+  },
+  {
+   "name": "INT_ExtInterior_boxer_950_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m10.webp",
+   "ecke0": 46626,
+   "ecken": 125,
+   "index0": 139083,
+   "indizes": 507
+  },
+  {
+   "name": "INT_ExtInterior_boxer_950_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m11.webp",
+   "ecke0": 46751,
+   "ecken": 1910,
+   "index0": 139590,
+   "indizes": 4125
+  },
+  {
+   "name": "INT_ExtInterior_boxer_950_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_m12.webp",
+   "ecke0": 48661,
+   "ecken": 1529,
+   "index0": 143715,
+   "indizes": 3486
+  },
+  {
+   "name": "Ext_boxer_950_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_plate.webp",
+   "ecke0": 50190,
+   "ecken": 20,
+   "index0": 147201,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_boxer_950_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_950_plate.webp",
+   "ecke0": 50210,
+   "ecken": 20,
+   "index0": 147231,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_boxer_950_fl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_hubcap.webp",
+   "achse": "vorn",
+   "ecke0": 50230,
+   "ecken": 97,
+   "index0": 147261,
+   "indizes": 288
+  },
+  {
+   "name": "Wheel_boxer_950_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m13.webp",
+   "achse": "vorn",
+   "ecke0": 50327,
+   "ecken": 916,
+   "index0": 147549,
+   "indizes": 2034
+  },
+  {
+   "name": "Wheel_boxer_950_fl_Rim_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m14.webp",
+   "achse": "vorn",
+   "ecke0": 51243,
+   "ecken": 1809,
+   "index0": 149583,
+   "indizes": 4674
+  },
+  {
+   "name": "Wheel_boxer_950_fl_Rim_3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m15.webp",
+   "achse": "vorn",
+   "ecke0": 53052,
+   "ecken": 551,
+   "index0": 154257,
+   "indizes": 1440
+  },
+  {
+   "name": "Wheel_boxer_950_fl_4",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m16.webp",
+   "achse": "vorn",
+   "ecke0": 53603,
+   "ecken": 172,
+   "index0": 155697,
+   "indizes": 474
+  },
+  {
+   "name": "Wheel_boxer_950_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m17.webp",
+   "achse": "vorn",
+   "ecke0": 53775,
+   "ecken": 603,
+   "index0": 156171,
+   "indizes": 2430
+  },
+  {
+   "name": "Wheel_boxer_950_fl_6",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m18.webp",
+   "achse": "vorn",
+   "ecke0": 54378,
+   "ecken": 363,
+   "index0": 158601,
+   "indizes": 1002
+  },
+  {
+   "name": "Wheel_boxer_950_rl_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_hubcap.webp",
+   "achse": "hinten",
+   "ecke0": 54741,
+   "ecken": 97,
+   "index0": 159603,
+   "indizes": 288
+  },
+  {
+   "name": "Wheel_boxer_950_rl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m13.webp",
+   "achse": "hinten",
+   "ecke0": 54838,
+   "ecken": 908,
+   "index0": 159891,
+   "indizes": 2034
+  },
+  {
+   "name": "Wheel_boxer_950_rl_Rim_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m14.webp",
+   "achse": "hinten",
+   "ecke0": 55746,
+   "ecken": 1799,
+   "index0": 161925,
+   "indizes": 4674
+  },
+  {
+   "name": "Wheel_boxer_950_rl_Rim_3",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m15.webp",
+   "achse": "hinten",
+   "ecke0": 57545,
+   "ecken": 553,
+   "index0": 166599,
+   "indizes": 1440
+  },
+  {
+   "name": "Wheel_boxer_950_rl_4",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m16.webp",
+   "achse": "hinten",
+   "ecke0": 58098,
+   "ecken": 172,
+   "index0": 168039,
+   "indizes": 474
+  },
+  {
+   "name": "Wheel_boxer_950_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m17.webp",
+   "achse": "hinten",
+   "ecke0": 58270,
+   "ecken": 603,
+   "index0": 168513,
+   "indizes": 2430
+  },
+  {
+   "name": "Wheel_boxer_950_rl_6",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_950_m18.webp",
+   "achse": "hinten",
+   "ecke0": 58873,
+   "ecken": 370,
+   "index0": 170943,
+   "indizes": 1002
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.311,
+  1.005,
+  -0.145
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "Ext_boxer_950_anbau_10",
+  "INT_ExtInterior_boxer_950_0",
+  "INT_ExtInterior_boxer_950_1",
+  "INT_ExtInterior_boxer_950_2",
+  "INT_ExtInterior_boxer_950_3",
+  "INT_ExtInterior_boxer_950_4",
+  "INT_ExtInterior_boxer_950_5"
+ ],
+ "pbr": {
+  "tex": "tx_boxer_950_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

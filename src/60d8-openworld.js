@@ -104,18 +104,12 @@
     }
   }
   const VF_CC_BELOHNUNGEN = {
-    // Blitzer (> 100 km/h): 1/3, 2/3, 3/3
-    testa84:    { id: 'testa84',    key: 'blitzer',  ziel: 1, titel: '1× Blitzer > 100 km/h',        name: 'Bellini Rossa V12 (1984)' },
-    carreragt:  { id: 'carreragt',  key: 'blitzer',  ziel: 2, titel: '2× Blitzer > 100 km/h',        name: 'Schwaben V10 Spyder (2004)' },
-    corsa40:    { id: 'corsa40',    key: 'blitzer',  ziel: 3, titel: '3× Blitzer > 100 km/h',        name: 'Bellini Quaranta V8 (1987)' },
-    // Holzkisten zerstoeren: 1/3, 2/3, 3/3
-    cinque65:   { id: 'cinque65',   key: 'kisten',   ziel: 1, titel: '1× Holzkiste zerstören',       name: 'Piccolo Riviera (1965)' },
-    dune4x4:    { id: 'dune4x4',    key: 'kisten',   ziel: 2, titel: '2× Holzkisten zerstören',      name: 'Canyon 4x4 Open-Top' },
-    highland90: { id: 'highland90', key: 'kisten',   ziel: 3, titel: '3× Holzkisten zerstören',      name: 'Caledonia 90 Expedition (1997)' },
-    // NPCs von der Strasse draengen: 1/3, 2/3, 3/3
-    g63ram:     { id: 'g63ram',     key: 'takedown', ziel: 1, titel: '1× NPC von der Straße drängen',  name: 'Alpenkraft V8 Bullbar (2020)' },
-    bajatrx:    { id: 'bajatrx',    key: 'takedown', ziel: 2, titel: '2× NPCs von der Straße drängen', name: 'Baja Apex V8 Pickup (2021)' },
-    charger70:  { id: 'charger70',  key: 'takedown', ziel: 3, titel: '3× NPCs von der Straße drängen', name: 'Ironblock 70 Blower V8 (1970)' },
+    // Scheunenfunde: 5 Mittelmeer-Steinscheunen auf Costa Corsa entdecken (verifizierte CC-BY / CC-BY-SA-Originale)
+    boxer950:    { id: 'boxer950',    key: 'scheune', barnId: 'barn_boxer950',    ziel: 1, titel: 'Scheunenfund: Passo Alto',  name: 'Boxer 950 Gruppe-B (1986)' },
+    mercora300:  { id: 'mercora300',  key: 'scheune', barnId: 'barn_mercora300',  ziel: 1, titel: 'Scheunenfund: Faro Corsa',  name: 'Mercora 300 Flügeltürer (1955)' },
+    kurogane280: { id: 'kurogane280', key: 'scheune', barnId: 'barn_kurogane280', ziel: 1, titel: 'Scheunenfund: Valle Pini',  name: 'Kurogane Z280 (1975)' },
+    archer64:    { id: 'archer64',    key: 'scheune', barnId: 'barn_archer64',    ziel: 1, titel: 'Scheunenfund: Porto Corsa', name: 'Archer 64 Klassik (1964)' },
+    torero85:    { id: 'torero85',    key: 'scheune', barnId: 'barn_torero85',    ziel: 1, titel: 'Scheunenfund: Costa Sud',   name: 'Torero 85 Keil (1985)' },
   };
   const VF_CC_ALLE_IDS = Object.keys(VF_CC_BELOHNUNGEN);
 
@@ -137,6 +131,7 @@
     vfOwLadePromise = null;
     vfOwChalSt.blitzer = []; vfOwChalSt.kisten = []; vfOwChalSt.splinters = []; vfOwChalSt.dataRef = null;
     vfOwHeroes.list = []; vfOwHeroes.out = []; vfOwHeroes.dataRef = null;
+    vfOwScheunenSt.list = []; vfOwScheunenSt.carsOut = []; vfOwScheunenSt.dataRef = null;
   }
   var vfCcState = null;
   var vfCcTakedownLog = {};
@@ -150,6 +145,11 @@
   var vfOwHeroes = {
     list: [],
     out: [],
+    dataRef: null,
+  };
+  var vfOwScheunenSt = {
+    list: [],
+    carsOut: [],
     dataRef: null,
   };
   var vfOwFallbackAudio = null;
@@ -244,6 +244,7 @@
     return {
       blitzer: [],
       kisten: [],
+      scheunen: [],
       takedown: 0,
       frei,
     };
@@ -253,6 +254,7 @@
     if (!st) return 0;
     if (key === 'blitzer') return Array.isArray(st.blitzer) ? st.blitzer.length : 0;
     if (key === 'kisten') return Array.isArray(st.kisten) ? st.kisten.length : 0;
+    if (key === 'scheune') return Array.isArray(st.scheunen) ? st.scheunen.length : 0;
     return st.takedown | 0;
   }
 
@@ -262,7 +264,12 @@
       const id = VF_CC_ALLE_IDS[i];
       const b = VF_CC_BELOHNUNGEN[id];
       if (!b || (keyOpt && b.key !== keyOpt)) continue;
-      if (!st.frei[id] && vfCcZaehler(st, b.key) >= b.ziel) {
+      if (b.key === 'scheune') {
+        if (!st.frei[id] && Array.isArray(st.scheunen) && st.scheunen.indexOf(b.barnId) >= 0) {
+          st.frei[id] = true;
+          neu.push(b);
+        }
+      } else if (!st.frei[id] && vfCcZaehler(st, b.key) >= b.ziel) {
         st.frei[id] = true;
         neu.push(b);
       }
@@ -292,6 +299,13 @@
             for (let i = 0; i < p.kisten.length; i++) {
               const id = String(p.kisten[i] || '');
               if (id && !seen[id]) { seen[id] = true; def.kisten.push(id); }
+            }
+          }
+          if (Array.isArray(p.scheunen)) {
+            const seen = {};
+            for (let i = 0; i < p.scheunen.length; i++) {
+              const id = String(p.scheunen[i] || '');
+              if (id && !seen[id]) { seen[id] = true; def.scheunen.push(id); }
             }
           }
           if (Number.isFinite(p.takedown) && p.takedown > 0) {
@@ -331,9 +345,11 @@
     return {
       blitzer: st.blitzer.length,
       kisten: st.kisten.length,
+      scheunen: Array.isArray(st.scheunen) ? st.scheunen.length : 0,
       takedown: st.takedown,
       blitzerIds: st.blitzer.slice(),
       kistenIds: st.kisten.slice(),
+      scheunenIds: Array.isArray(st.scheunen) ? st.scheunen.slice() : [],
       frei,
     };
   }
@@ -350,6 +366,7 @@
     if (vfCcFreigeschaltet(autoId)) return '';
     const st = vfCcStateHolen();
     const b = VF_CC_BELOHNUNGEN[autoId];
+    if (b.key === 'scheune') return 'Costa Corsa: ' + vfOwT(b.titel);
     const cur = b.key === 'blitzer' ? st.blitzer.length : (b.key === 'kisten' ? st.kisten.length : st.takedown);
     return 'Costa Corsa: ' + Math.min(cur, b.ziel) + '/' + b.ziel + ' · ' + vfOwT(b.titel);
   }
@@ -543,6 +560,9 @@
     }
     for (let i = 0; i < vfOwChalSt.kisten.length; i++) {
       vfOwChalSt.kisten[i].smashed = false;
+    }
+    for (let i = 0; i < vfOwScheunenSt.list.length; i++) {
+      vfOwScheunenSt.list[i].discovered = false;
     }
     vfOwChalSt.splinters.length = 0;
     vfOwChalSt.blitzerDynDirty = true;
@@ -856,7 +876,7 @@
     return { count: n, mx, yM, mz, kind, scale };
   }
 
-  function vfOwDatenAufbereiten(terrainBuf, surfaceBuf, roadsJson, treesBuf, szeneIndex) {
+  function vfOwDatenAufbereiten(terrainBuf, surfaceBuf, roadsJson, treesBuf, szeneIndex, barnManifest, barnMeta, barnBin) {
     const G = VF_OW_GRID;
     const total = G * G;
     const u16 = vfOwReadU16LE(terrainBuf);
@@ -893,6 +913,9 @@
       trafficLanes: Array.isArray(rj.trafficLanes) ? rj.trafficLanes : [],
       trees: vfOwBaeumeParsen(treesBuf),
       szeneTiles: vfOwSzeneKachelnParsen(szeneIndex),
+      barnManifest: barnManifest && typeof barnManifest === 'object' ? barnManifest : null,
+      barnMeta: barnMeta && typeof barnMeta === 'object' ? barnMeta : null,
+      barnBin: barnBin || null,
       bridgeSegs: [],
       bridgeGrid: null,
       tunnelSegs: [],
@@ -908,6 +931,7 @@
     vfOwRettungsPunkteBauen(D);
     vfOwChallengesBauen(D);
     vfOwHeroInit(D);
+    vfOwScheunenInit(D);
     return D;
   }
 
@@ -919,6 +943,7 @@
     if (D) {
       vfOwChallengesBauen(D);
       vfOwHeroInit(D);
+      vfOwScheunenInit(D);
     }
     return vfOwDaten;
   }
@@ -1055,8 +1080,11 @@
       fetchJson(VF_OW_PFAD + 'roads.json', true),
       fetchBin(VF_OW_PFAD + 'trees.bin', false),
       fetchJson(VF_OW_PFAD + 'szene_index.json', false),
+      fetchJson(VF_OW_PFAD + 'scheunen.json', false),
+      fetchJson(VF_OW_PFAD + 'scheune.json', false),
+      fetchBin(VF_OW_PFAD + 'scheune.bin', false),
     ]).then((res) => {
-      vfOwDaten = vfOwDatenAufbereiten(res[0], res[1], res[2], res[3], res[4]);
+      vfOwDaten = vfOwDatenAufbereiten(res[0], res[1], res[2], res[3], res[4], res[5], res[6], res[7]);
       if (typeof vfVerkehrInit === 'function' && vfOwDaten.trafficLanes) {
         try { vfVerkehrInit(vfOwDaten, vfOwBoden); } catch (e) { /* Verkehr optional */ }
       }
@@ -1798,6 +1826,7 @@
       asphalt: vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'asphalt.webp', [66, 68, 72, 186], 14, aniso),
       cobble:  vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'cobble.webp',  [158, 148, 132, 204], 28, aniso),
       atlas:   vfOwWebpTexLaden(gl, VF_OW_PFAD + 'costa_corsa_atlas.webp', [216, 204, 184, 255], 14, aniso, gl.CLAMP_TO_EDGE),
+      barnAlbedo: vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'scheune_albedo.webp', [196, 178, 152, 255], 16, aniso, gl.CLAMP_TO_EDGE),
       depth:   vfOwOceanDepthTexBauen(gl, D),
     };
     gl.bindTexture(gl.TEXTURE_2D, null);
@@ -3971,18 +4000,18 @@
   ];
 
   var VF_OW_HERO_SPECS = [
-    // Blitzer-Trio (Riviera Supercars)
-    { id: 'testa84',    name: 'Bellini Rossa V12',       speedMs: 25.0, wheelR: 0.33, halfL: 2.24, halfW: 0.99, heightM: 1.13, phaseFrac: 0.08, laneIds: ['tl_bay_scenic_1', 'tl_auto_cw_slow'],  roadIds: ['bay_shore_road', 'autostrada_ring'] },
-    { id: 'carreragt',  name: 'Schwaben V10 Spyder',     speedMs: 28.5, wheelR: 0.34, halfL: 2.31, halfW: 0.96, heightM: 1.16, phaseFrac: 0.31, laneIds: ['tl_faro_1', 'tl_grand_coast_2'],       roadIds: ['faro_island_loop', 'coastal_corniche'] },
-    { id: 'corsa40',    name: 'Bellini Quaranta V8',     speedMs: 27.5, wheelR: 0.33, halfL: 2.18, halfW: 0.99, heightM: 1.12, phaseFrac: 0.14, laneIds: ['tl_grand_coast_1', 'tl_auto_cw_fast'], roadIds: ['coastal_corniche', 'autostrada_ring'] },
-    // Holzkisten-Trio (Riviera Classics & Offroad)
-    { id: 'cinque65',   name: 'Piccolo Riviera',         speedMs: 13.5, wheelR: 0.27, halfL: 1.50, halfW: 0.66, heightM: 1.32, phaseFrac: 0.22, laneIds: ['tl_oldtown_cobble', 'tl_porto_ring_ccw'], roadIds: ['porto_oldtown_cobble', 'porto_corso_w'] },
-    { id: 'dune4x4',    name: 'Canyon 4x4 Open-Top',     speedMs: 18.0, wheelR: 0.40, halfL: 2.20, halfW: 0.98, heightM: 1.78, phaseFrac: 0.55, laneIds: ['tl_canyon_1', 'tl_bay_scenic_2'],      roadIds: ['valle_rally_main', 'bay_shore_road'] },
-    { id: 'highland90', name: 'Caledonia 90 Expedition', speedMs: 17.0, wheelR: 0.38, halfL: 2.02, halfW: 0.90, heightM: 1.98, phaseFrac: 0.42, laneIds: ['tl_alpine_grand_1', 'tl_vineyard_1'],  roadIds: ['passo_west_touge', 'vineyard_south'] },
-    // Takedown-Trio (Heavy Bullbar, Baja & Muscle)
-    { id: 'g63ram',     name: 'Alpenkraft V8 Bullbar',   speedMs: 21.0, wheelR: 0.39, halfL: 2.41, halfW: 0.99, heightM: 1.97, phaseFrac: 0.77, laneIds: ['tl_porto_ring_cw', 'tl_vineyard_2'],   roadIds: ['porto_via_porto_n', 'vineyard_ridge'] },
-    { id: 'bajatrx',    name: 'Baja Apex V8 Pickup',     speedMs: 22.0, wheelR: 0.44, halfL: 2.96, halfW: 1.12, heightM: 2.05, phaseFrac: 0.86, laneIds: ['tl_canyon_2', 'tl_west_comm_2'],       roadIds: ['via_centrale', 'valle_rally_main'] },
-    { id: 'charger70',  name: 'Ironblock 70 Blower V8',  speedMs: 23.5, wheelR: 0.35, halfL: 2.64, halfW: 0.97, heightM: 1.35, phaseFrac: 0.68, laneIds: ['tl_west_comm_1', 'tl_auto_ccw_fast'],  roadIds: ['via_centrale', 'autostrada_ring'] },
+    // Riviera Supercars & GT-Cup (100 % lizenzsaubere Modelle)
+    { id: 'gtr_r34',     name: 'Kurogane K34 Turbo',   speedMs: 25.0, wheelR: 0.33, halfL: 2.30, halfW: 0.90, heightM: 1.36, phaseFrac: 0.08, laneIds: ['tl_bay_scenic_1', 'tl_auto_cw_slow'],  roadIds: ['bay_shore_road', 'autostrada_ring'] },
+    { id: 'countach89',  name: 'Torero Cuneo V12',     speedMs: 28.5, wheelR: 0.33, halfL: 2.10, halfW: 1.00, heightM: 1.07, phaseFrac: 0.31, laneIds: ['tl_faro_1', 'tl_grand_coast_2'],       roadIds: ['faro_island_loop', 'coastal_corniche'] },
+    { id: 'corvettec8r', name: 'Vulture V8 Cup',       speedMs: 27.5, wheelR: 0.35, halfL: 2.32, halfW: 1.02, heightM: 1.15, phaseFrac: 0.14, laneIds: ['tl_grand_coast_1', 'tl_auto_cw_fast'], roadIds: ['coastal_corniche', 'autostrada_ring'] },
+    // Riviera Classics & Offroad
+    { id: 'kaefer',      name: 'Hansa Klassik Boxer',  speedMs: 14.5, wheelR: 0.30, halfL: 2.04, halfW: 0.79, heightM: 1.48, phaseFrac: 0.22, laneIds: ['tl_oldtown_cobble', 'tl_porto_ring_ccw'], roadIds: ['porto_oldtown_cobble', 'porto_corso_w'] },
+    { id: 'baja',        name: 'Baja-Klassiker',       speedMs: 18.0, wheelR: 0.36, halfL: 2.00, halfW: 0.88, heightM: 1.54, phaseFrac: 0.55, laneIds: ['tl_canyon_1', 'tl_bay_scenic_2'],      roadIds: ['valle_rally_main', 'bay_shore_road'] },
+    { id: 'caravelle',   name: 'Hansa Bus',            speedMs: 16.5, wheelR: 0.34, halfL: 2.30, halfW: 0.93, heightM: 1.94, phaseFrac: 0.42, laneIds: ['tl_alpine_grand_1', 'tl_vineyard_1'],  roadIds: ['passo_west_touge', 'vineyard_south'] },
+    // Tourenwagen, Proto & Klassik
+    { id: 'fmc_bmax',    name: 'FMC Kompakt',          speedMs: 19.5, wheelR: 0.31, halfL: 2.04, halfW: 0.88, heightM: 1.60, phaseFrac: 0.77, laneIds: ['tl_porto_ring_cw', 'tl_vineyard_2'],   roadIds: ['porto_via_porto_n', 'vineyard_ridge'] },
+    { id: 'ferrari412p', name: 'Cavallo 67 Proto',     speedMs: 24.5, wheelR: 0.32, halfL: 2.10, halfW: 0.91, heightM: 0.98, phaseFrac: 0.86, laneIds: ['tl_canyon_2', 'tl_west_comm_2'],       roadIds: ['via_centrale', 'valle_rally_main'] },
+    { id: 'capri_gr5',   name: 'FMC Gr. 5 Turbo',      speedMs: 23.5, wheelR: 0.33, halfL: 2.28, halfW: 0.98, heightM: 1.24, phaseFrac: 0.68, laneIds: ['tl_west_comm_1', 'tl_auto_ccw_fast'],  roadIds: ['via_centrale', 'autostrada_ring'] },
   ];
 
   function vfOwFindeStrasse(D, roadId, fallbackIdx) {
@@ -5582,6 +5611,214 @@
     return vfOwHeroes.out;
   }
 
+  // ---- 6B. COSTA CORSA MITTELMEER-STEINSCHEUNEN & 5 SCHEUNENFUND-KLASSIKER ----
+  function vfOwScheunenInit(D) {
+    const list = [];
+    const barns = (D && D.barnManifest && Array.isArray(D.barnManifest.barns)) ? D.barnManifest.barns : [];
+    const s = VF_OW_MASSSTAB;
+    const st = vfCcStateHolen();
+    const parkLoc = (D && D.barnManifest && Array.isArray(D.barnManifest.carParkingLocal) && D.barnManifest.carParkingLocal.length === 3)
+      ? D.barnManifest.carParkingLocal : [0.0, 0.0, -1.0];
+    for (let i = 0; i < barns.length; i++) {
+      const b = barns[i];
+      if (!b || !b.id || !b.autoId) continue;
+      const mx = +b.x || 0, mz = +b.z || 0;
+      const yM = (D && D.heightM) ? vfOwTerrainHeightM(D, mx, mz) : (+b.yM || 0);
+      const hDeg = Number.isFinite(+b.hDeg) ? +b.hDeg : 0;
+      const rad = hDeg * Math.PI / 180;
+      const sinR = Math.sin(rad), cosR = Math.cos(rad);
+      // vfLage Konvention: lokal +X = (-cosR, 0, -sinR), lokal +Z = (sinR, 0, -cosR)
+      const carMx = mx + parkLoc[0] * (-cosR) + parkLoc[2] * sinR;
+      const carMz = mz + parkLoc[0] * (-sinR) + parkLoc[2] * (-cosR);
+      const carYM = yM + (parkLoc[1] || 0);
+      const th = Math.PI - rad;
+      const ct = Math.cos(th), stH = Math.sin(th);
+      const xW = mx * s, yW = yM * s, zW = mz * s;
+      const model = new Float32Array([
+        ct,  0, -stH, 0,
+        0,   1,  0,   0,
+        stH, 0,  ct,  0,
+        xW,  yW, zW,  1,
+      ]);
+      const padXZ = 9.5 * s;
+      list.push({
+        id: b.id,
+        autoId: b.autoId,
+        autoName: b.autoName || b.autoId,
+        region: b.region || '',
+        hint: b.hint || '',
+        mx, yM, mz, hDeg, sinR, cosR,
+        xW, yW, zW,
+        carMx, carYM, carMz,
+        carXW: carMx * s, carYW: carYM * s, carZW: carMz * s,
+        model,
+        box: [xW - padXZ, yW - 2.5 * s, zW - padXZ, xW + padXZ, yW + 7.2 * s, zW + padXZ],
+        discovered: Array.isArray(st.scheunen) && st.scheunen.indexOf(b.id) >= 0,
+      });
+    }
+    vfOwScheunenSt.list = list;
+    vfOwScheunenSt.carsOut = [];
+    vfOwScheunenSt.dataRef = D || null;
+  }
+
+  function vfOwScheunenDaten() {
+    if (vfOwDaten && vfOwScheunenSt.dataRef !== vfOwDaten) vfOwScheunenInit(vfOwDaten);
+    return vfOwScheunenSt.list;
+  }
+
+  function vfOwScheunenAutosListe() {
+    if (vfOwDaten && vfOwScheunenSt.dataRef !== vfOwDaten) {
+      vfOwScheunenInit(vfOwDaten);
+      vfOwScheunenSt.cacheKey = '';
+    }
+    const list = vfOwScheunenSt.list;
+    const out = vfOwScheunenSt.carsOut;
+    const st = vfCcStateHolen();
+    const key = Array.isArray(st.scheunen) ? st.scheunen.join(',') : '';
+    if (vfOwScheunenSt.cacheKey === key && out._builtFor === vfOwScheunenSt.dataRef) return out;
+    out.length = 0;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const disc = Array.isArray(st.scheunen) && st.scheunen.indexOf(b.id) >= 0;
+      b.discovered = disc;
+      if (disc) continue;
+      out.push({
+        id: b.autoId,
+        barnId: b.id,
+        x: b.carXW,
+        y: b.carZW,
+        z: b.carYW,
+        yM: b.carYM,
+        h: b.hDeg,
+        kmh: 0,
+        rad: 0,
+        lenk: 0,
+        bremse: false,
+      });
+    }
+    vfOwScheunenSt.cacheKey = key;
+    out._builtFor = vfOwScheunenSt.dataRef;
+    return out;
+  }
+
+  function vfOwScheunenBauen(gl, D) {
+    if (D && vfOwScheunenSt.dataRef !== D) vfOwScheunenInit(D);
+    const items = vfOwScheunenSt.list;
+    if (!D || !D.barnMeta || !D.barnBin || !items.length) return { barnShared: null, barnItems: items };
+    const meta = D.barnMeta;
+    const buf = D.barnBin;
+    const s = VF_OW_MASSSTAB;
+    const indexAb = meta.indexAb | 0;
+    const teile = Array.isArray(meta.teile) ? meta.teile : [];
+    const totalIdx = meta.indizes | 0;
+    if (!totalIdx || indexAb <= 0 || buf.byteLength < indexAb + totalIdx * 2) {
+      return { barnShared: null, barnItems: items };
+    }
+    const f32 = vfOwReadF32LE(buf.slice(0, indexAb));
+    const u16 = vfOwReadU16LE(buf.slice(indexAb));
+    const verts = new Float32Array(totalIdx * 11);
+    let wp = 0;
+    for (let ti = 0; ti < teile.length; ti++) {
+      const tp = teile[ti];
+      const e0 = tp.ecke0 | 0;
+      const i0 = tp.index0 | 0;
+      const iN = tp.indizes | 0;
+      const isLamp = tp.rolle === 'scheinwerfer' || Array.isArray(tp.emissive);
+      const em = Array.isArray(tp.emissive) ? tp.emissive : [1.0, 0.72, 0.30];
+      for (let k = 0; k < iN; k++) {
+        const vi = e0 + u16[i0 + k];
+        const o = vi * 8;
+        verts[wp++] = f32[o] * s;
+        verts[wp++] = f32[o + 1] * s;
+        verts[wp++] = f32[o + 2] * s;
+        verts[wp++] = f32[o + 3];
+        verts[wp++] = f32[o + 4];
+        verts[wp++] = f32[o + 5];
+        if (isLamp) {
+          verts[wp++] = -0.85;
+          verts[wp++] = 2.75;
+          verts[wp++] = em[0];
+          verts[wp++] = em[1];
+          verts[wp++] = em[2];
+        } else {
+          verts[wp++] = f32[o + 6];
+          verts[wp++] = f32[o + 7];
+          verts[wp++] = 1.0;
+          verts[wp++] = 1.0;
+          verts[wp++] = 1.0;
+        }
+      }
+    }
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    return {
+      barnShared: { vbo, count: (wp / 11) | 0, vaoOwner: {} },
+      barnItems: items,
+    };
+  }
+
+  function vfOwScheunenSchritt(dt) {
+    const D = vfOwDaten;
+    if (!D || typeof VF === 'undefined' || !VF || !VF.aktiv) return;
+    if (vfOwScheunenSt.dataRef !== D) vfOwScheunenInit(D);
+    const list = vfOwScheunenSt.list;
+    if (!list.length) return;
+    const s = VF_OW_MASSSTAB;
+    const pmx = (VF.x || 0) * VF_OW_INV_MASSSTAB;
+    const pmz = (VF.y || 0) * VF_OW_INV_MASSSTAB;
+    const isGround = !VF.hubschrauber && !VF.flieger;
+    const pYM = isGround
+      ? vfOwTerrainHeightM(D, pmx, pmz)
+      : (Number.isFinite(VF.z) ? (VF.z * VF_OW_INV_MASSSTAB) : vfOwTerrainHeightM(D, pmx, pmz));
+    const st = vfCcStateHolen();
+
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const dx = pmx - b.mx, dz = pmz - b.mz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > 36 * 36) continue;
+
+      // 1. Scheunenfund-Entdeckung (< 16.5 m um die Scheune & < 8 m Hoehendifferenz)
+      if (!b.discovered && d2 <= 16.5 * 16.5 && Math.abs(pYM - b.yM) < 8.5) {
+        if (!Array.isArray(st.scheunen)) st.scheunen = [];
+        if (st.scheunen.indexOf(b.id) < 0) st.scheunen.push(b.id);
+        b.discovered = true;
+        const neu = vfCcPruefeFreischaltungen(st, 'scheune');
+        vfCcSpeichern();
+        vfOwFanfareTon();
+        vfOwRumble(0.55, 0.45, 220);
+        vfOwToast(vfOwT('Scheunenfund entdeckt!') + ' ' + b.autoName + (neu.length ? ' (' + st.scheunen.length + '/' + list.length + ')' : ''));
+        vfOwChalHudAktualisieren();
+      }
+
+      // 2. Sanfte Kollision nur an den 3 massiven Steinwaenden (3.8 m breites Fronttor bleibt frei befahrbar!)
+      if (isGround && d2 < 12 * 12 && Math.abs(pYM - b.yM) < 4.5) {
+        const lx = dx * (-b.cosR) + dz * (-b.sinR);
+        const lz = dx * b.sinR + dz * (-b.cosR);
+        const pad = 1.05;
+        let pushLx = 0, pushLz = 0;
+        // Linke & rechte Aussenwand (|lx| in [4.1, 5.2], lz in [-6.1, +5.9])
+        if (lz > -6.1 - pad && lz < 5.9 + pad) {
+          if (lx < -4.1 + pad && lx > -5.3 - pad) pushLx = lx > -4.65 ? (-4.1 + pad - lx) : (-5.3 - pad - lx);
+          else if (lx > 4.1 - pad && lx < 5.3 + pad) pushLx = lx < 4.65 ? (4.1 - pad - lx) : (5.3 + pad - lx);
+        }
+        // Rueckwand (lz in [-6.3, -5.2], |lx| < 5.3)
+        if (Math.abs(lx) < 5.3 + pad && lz < -5.2 + pad && lz > -6.4 - pad) {
+          pushLz = lz > -5.8 ? (-5.2 + pad - lz) : (-6.4 - pad - lz);
+        }
+        if (pushLx !== 0 || pushLz !== 0) {
+          const wx = pushLx * (-b.cosR) + pushLz * b.sinR;
+          const wz = pushLx * (-b.sinR) + pushLz * (-b.cosR);
+          VF.x += wx * s;
+          VF.y += wz * s;
+          if (typeof VF.vxW === 'number') VF.vxW *= 0.45;
+          if (typeof VF.vyW === 'number') VF.vyW *= 0.45;
+        }
+      }
+    }
+  }
+
   // =========================================================================
   // 7. HAUPT-RENDERER: vfOwBauen, vfOwMalen, vfOwWeg
   // =========================================================================
@@ -5715,6 +5952,7 @@
     }
     const blitzerGpu = vfOwBlitzerBauen(gl);
     const crateGpu = vfOwKistenBauen(gl);
+    const barnGpu = vfOwScheunenBauen(gl, D);
     const splinterDyn = vfOwSplitterGpuInit(gl);
     const useU3Trees = !!(typeof vfU3NaturDa === 'function' && vfU3NaturDa());
     const treeCells = useU3Trees ? [] : vfOwWaldBauen(gl, D);
@@ -5760,6 +5998,9 @@
       blitzerDyn: blitzerGpu.blitzerDyn,
       crateShared: crateGpu.crateShared,
       crateItems: crateGpu.crateItems,
+      barnShared: barnGpu.barnShared,
+      barnItems: barnGpu.barnItems,
+      barnMatTmp: new Float32Array(16),
       splinterDyn,
       szeneTiles,
       szeneInFlight: 0,
@@ -5800,6 +6041,32 @@
     };
     drawList(O.infraChunks, false);
     drawList(O.szeneTiles, true);
+    // 5 Mittelmeer-Steinscheunen werfen reale 2-Kaskaden-CSM-Sonnenschatten!
+    if (O.barnShared && O.barnShared.vbo && O.barnShared.count > 0 && O.barnItems && O.barnItems.length) {
+      let boundBarn = false;
+      const tmp = O.barnMatTmp || (O.barnMatTmp = new Float32Array(16));
+      for (let i = 0; i < O.barnItems.length; i++) {
+        const item = O.barnItems[i];
+        if (!item || vfOwBoxDist2(item.box, cx, cz) > rMax2) continue;
+        if (eb2 && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb2, item.box)) continue;
+        if (!boundBarn) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, O.barnShared.vbo);
+          gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 44, 0);
+          boundBarn = true;
+        }
+        const A = mat2, B = item.model;
+        for (let col = 0; col < 4; col++) {
+          const b0 = B[col * 4], b1 = B[col * 4 + 1], b2 = B[col * 4 + 2], b3 = B[col * 4 + 3];
+          tmp[col * 4]     = A[0] * b0 + A[4] * b1 + A[8]  * b2 + A[12] * b3;
+          tmp[col * 4 + 1] = A[1] * b0 + A[5] * b1 + A[9]  * b2 + A[13] * b3;
+          tmp[col * 4 + 2] = A[2] * b0 + A[6] * b1 + A[10] * b2 + A[14] * b3;
+          tmp[col * 4 + 3] = A[3] * b0 + A[7] * b1 + A[11] * b2 + A[15] * b3;
+        }
+        gl.uniformMatrix4fv(SP.m, false, tmp);
+        gl.drawArrays(gl.TRIANGLES, 0, O.barnShared.count);
+      }
+      if (boundBarn) gl.uniformMatrix4fv(SP.m, false, mat2);
+    }
     gl.disableVertexAttribArray(SP.ap);
     return true;
   }
@@ -6087,6 +6354,28 @@
       if (O.infraChunks && O.infraChunks.length) vfOwDrawBatch11(gl, gl2, SP, pidS, eb, O.infraChunks, false);
       if (O.szeneTiles && O.szeneTiles.length) vfOwDrawBatch11(gl, gl2, SP, pidS, eb, O.szeneTiles, true);
 
+      // 5 Filmreferenz-Mittelmeer-Steinscheunen (1 gemeinsamer VBO + 1024px PBR-Atlas + Laternen-Emissive, auch in Spiegelung!)
+      if (O.barnShared && O.barnShared.count > 0 && O.barnItems && O.barnItems.length && T && T.barnAlbedo) {
+        const maxBarnD2 = ((isRefl ? 420 : 880) * VF_OW_MASSSTAB) * ((isRefl ? 420 : 880) * VF_OW_MASSSTAB);
+        let boundBarn = false;
+        for (let bi = 0; bi < O.barnItems.length; bi++) {
+          const item = O.barnItems[bi];
+          if (!item || vfOwBoxDist2(item.box, ax, az) > maxBarnD2) continue;
+          if (eb && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb, item.box)) continue;
+          if (!boundBarn) {
+            vfOwBindTex(gl, 0, T.barnAlbedo, su.uAtlas);
+            vfOwBindShared11(gl, gl2, SP, pidS, O.barnShared);
+            boundBarn = true;
+          }
+          if (su.uModel) gl.uniformMatrix4fv(su.uModel, false, item.model);
+          gl.drawArrays(gl.TRIANGLES, 0, O.barnShared.count);
+        }
+        if (boundBarn) {
+          if (su.uModel) gl.uniformMatrix4fv(su.uModel, false, VF_OW_ID4);
+          if (T && T.atlas) vfOwBindTex(gl, 0, T.atlas, su.uAtlas);
+        }
+      }
+
       // Blitzer, Holzkisten & Splitter im Umwelt- & Spiegel-Pass ueberspringen!
       if (!isRefl) {
         // 6 Filmreferenz-3D-Blitzer: einzeln Distanz- (> 260 m) & Frustum-gecullt ueber 1 gemeinsamen VBO!
@@ -6348,6 +6637,7 @@
         if (O.blitzerShared) freeList([O.blitzerShared]);
         if (O.blitzerDyn) freeList([O.blitzerDyn]);
         if (O.crateShared) freeList([O.crateShared]);
+        if (O.barnShared) freeList([O.barnShared]);
         if (O.splinterDyn) {
           if (typeof vfGl2VaoWeg === 'function' && O.splinterDyn.vaoOwner) vfGl2VaoWeg(ctx, O.splinterDyn.vaoOwner);
           if (O.splinterDyn.vbo) ctx.deleteBuffer(O.splinterDyn.vbo);
@@ -6364,7 +6654,7 @@
           if (O.ocean.ibo) ctx.deleteBuffer(O.ocean.ibo);
         }
         if (O.tex) {
-          ['grass', 'rock', 'sand', 'clay', 'gravel', 'asphalt', 'cobble', 'atlas', 'depth'].forEach((k) => {
+          ['grass', 'rock', 'sand', 'clay', 'gravel', 'asphalt', 'cobble', 'atlas', 'barnAlbedo', 'depth'].forEach((k) => {
             if (O.tex[k]) ctx.deleteTexture(O.tex[k]);
           });
         }
@@ -6584,6 +6874,7 @@
     }
     vfOwBlitzerSchritt(dts);
     vfOwKistenSchritt(dts);
+    vfOwScheunenSchritt(dts);
     vfOwHeroSchritt(dts);
     vfOwSektorSchritt(dts);
     vfOwWasserGrenze(dts);
@@ -6769,7 +7060,7 @@
     const chalToggle = document.createElement('button');
     chalToggle.type = 'button';
     chalToggle.className = 'vf-ow-btn vf-ow-btn-star';
-    chalToggle.textContent = '★ 0/9';
+    chalToggle.textContent = '★ 0/' + VF_CC_ALLE_IDS.length;
 
     actRow.appendChild(hubsToggle);
     actRow.appendChild(trafBtn);
@@ -6806,20 +7097,15 @@
     const chalCard = document.createElement('div');
     chalCard.className = 'vf-ow-chal';
     const chalDefs = [
-      { key: 'blitzer',  label: 'Blitzer (> 100 km/h)', steps: [
-        { id: 'testa84',    name: 'Bellini Rossa V12' },
-        { id: 'carreragt',  name: 'Schwaben V10 Spyder' },
-        { id: 'corsa40',    name: 'Bellini Quaranta V8' },
-      ] },
-      { key: 'kisten',   label: 'Holzkisten',           steps: [
-        { id: 'cinque65',   name: 'Piccolo Riviera' },
-        { id: 'dune4x4',    name: 'Canyon 4x4 Open-Top' },
-        { id: 'highland90', name: 'Caledonia 90 Expedition' },
-      ] },
-      { key: 'takedown', label: 'NPCs abdrängen',       steps: [
-        { id: 'g63ram',     name: 'Alpenkraft V8 Bullbar' },
-        { id: 'bajatrx',    name: 'Baja Apex V8 Pickup' },
-        { id: 'charger70',  name: 'Ironblock 70 Blower V8' },
+      { key: 'blitzer',  label: 'Blitzer (> 100 km/h)', steps: [] },
+      { key: 'kisten',   label: 'Holzkisten',           steps: [] },
+      { key: 'takedown', label: 'NPCs abdrängen',       steps: [] },
+      { key: 'scheune',  label: 'Scheunenfunde',        steps: [
+        { id: 'boxer950',    name: 'Boxer 950 Gruppe-B' },
+        { id: 'mercora300',  name: 'Mercora 300 Flügeltürer' },
+        { id: 'kurogane280', name: 'Kurogane Z280' },
+        { id: 'archer64',    name: 'Archer 64 Klassik' },
+        { id: 'torero85',    name: 'Torero 85 Keil' },
       ] },
     ];
     const chalRows = [];
@@ -6944,8 +7230,9 @@
     for (let i = 0; i < vfOwHud.chalRows.length; i++) {
       const r = vfOwHud.chalRows[i];
       const d = r.def;
-      const cur = d.key === 'blitzer' ? p.blitzer : (d.key === 'kisten' ? p.kisten : p.takedown);
-      let alleDone = true;
+      const cur = d.key === 'blitzer' ? p.blitzer : (d.key === 'kisten' ? p.kisten : (d.key === 'scheune' ? (p.scheunen || 0) : p.takedown));
+      const zielN = d.steps.length || 3;
+      let alleDone = r.stepEls.length > 0 ? true : (cur >= zielN);
       for (let j = 0; j < r.stepEls.length; j++) {
         const sEl = r.stepEls[j];
         const ok = !!p.frei[sEl.id];
@@ -6957,9 +7244,9 @@
       if (alleDone) {
         if (d.key === 'blitzer') r.cnt.textContent = '✓ ' + cur + '/' + Math.max(6, VF_OW_BLITZER_SPECS.length);
         else if (d.key === 'kisten') r.cnt.textContent = '✓ ' + cur + '/' + Math.max(12, VF_OW_KISTEN_SPECS.length);
-        else r.cnt.textContent = '✓ 3/3';
+        else r.cnt.textContent = '✓ ' + zielN + '/' + zielN;
       } else {
-        r.cnt.textContent = Math.min(cur, 3) + '/3';
+        r.cnt.textContent = Math.min(cur, zielN) + '/' + zielN;
       }
     }
   }

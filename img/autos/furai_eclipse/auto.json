@@ -1,0 +1,517 @@
+{
+ "name": "Furai Eclipse W16",
+ "kennung": "furaieclipse",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by fiendishfarlander76 (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "uvV": "app",
+ "markenErsetzt": true,
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.57,
+    0.189,
+    1.978,
+    0.13
+   ],
+   [
+    -0.57,
+    0.189,
+    1.978,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.607,
+    0.721,
+    -2.31,
+    0.12
+   ],
+   [
+    -0.607,
+    0.721,
+    -2.31,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.607,
+    0.721,
+    -2.31,
+    0.14
+   ],
+   [
+    -0.607,
+    0.721,
+    -2.31,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.085,
+  "hoch": 0.809,
+  "seite": 0.0
+ },
+ "physik": {
+  "masse": 1210.0,
+  "gefedert": 1115.0,
+  "schwerpunktHoehe": 0.25,
+  "a": 1.226,
+  "b": 1.19,
+  "massenVerteilung": 0.72,
+  "lenkGrad": 42.0,
+  "bremsVorn": 0.54,
+  "cw": 0.44,
+  "cx": 0.44,
+  "stirnflaeche": 1.88,
+  "abtrieb": 0.92,
+  "auftriebVorn": 0.48,
+  "auftriebHinten": 0.58,
+  "fluegelVorn": 0.32,
+  "fluegelHinten": 0.62,
+  "leistungKw": 699.0,
+  "antrieb": "rwd",
+  "leerlauf": 1400.0,
+  "begrenzer": 8800.0,
+  "feder": {
+   "vorn": {
+    "k": 285000,
+    "druck": 18200,
+    "zug": 27200,
+    "weg": 0.055,
+    "stab": 118000
+   },
+   "hinten": {
+    "k": 305000,
+    "druck": 19200,
+    "zug": 28800,
+    "weg": 0.055,
+    "stab": 92000
+   }
+  },
+  "radstand": 2.4165,
+  "vorderachse": 1.2265,
+  "hinterachse": -1.19,
+  "laenge": 4.684,
+  "breite": 1.8019,
+  "hoehe": 1.0745,
+  "reifen": {
+   "vorn": {
+    "radius": 0.2938,
+    "breite": 0.2777,
+    "spur": 1.4275,
+    "bodenfreiheit": 0.0,
+    "mu": 1.36
+   },
+   "hinten": {
+    "radius": 0.3296,
+    "breite": 0.361,
+    "spur": 1.3927,
+    "bodenfreiheit": 0.0,
+    "mu": 1.36
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Kompromissloser fiktiver GT-Cup-Rennwagen mit Carbon-Monocoque, extremem Heckflügel, freiliegendem W16-Kompressor-Triebwerk und maximalem Abtrieb.",
+   "en": "Uncompromising fictional GT-Cup track weapon with carbon monocoque, aggressive rear wing aero, exposed supercharged W16 powertrain and ferocious downforce.",
+   "es": "Deportivo ficticio de circuito GT-Cup con monocasco de carbono, alerón trasero extremo, motor W16 sobrealimentado a la vista y máxima carga aerodinámica."
+  },
+  "motor": {
+   "de": "W16 Kompressor (950 PS / 699 kW)",
+   "en": "Supercharged W16 (950 hp / 699 kW)",
+   "es": "W16 Sobrealimentado (950 CV / 699 kW)"
+  },
+  "daten": {
+   "hubraum": 8.0,
+   "ps": 950
+  }
+ },
+ "ecken": 42882,
+ "indizes": 129906,
+ "indexAb": 1372224,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_furai_eclipse_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_paint.webp",
+   "ecke0": 0,
+   "ecken": 8876,
+   "index0": 0,
+   "indizes": 29400
+  },
+  {
+   "name": "Ext_furai_eclipse_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_glass.webp",
+   "ecke0": 8876,
+   "ecken": 1685,
+   "index0": 29400,
+   "indizes": 6954
+  },
+  {
+   "name": "Ext_furai_eclipse_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_lightglass.webp",
+   "ecke0": 10561,
+   "ecken": 228,
+   "index0": 36354,
+   "indizes": 720
+  },
+  {
+   "name": "Ext_furai_eclipse_Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_headlight.webp",
+   "ecke0": 10789,
+   "ecken": 80,
+   "index0": 37074,
+   "indizes": 396
+  },
+  {
+   "name": "Ext_furai_eclipse_Ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_taillight.webp",
+   "ecke0": 10869,
+   "ecken": 1847,
+   "index0": 37470,
+   "indizes": 4800
+  },
+  {
+   "name": "Ext_furai_eclipse_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_caliper.webp",
+   "ecke0": 12716,
+   "ecken": 950,
+   "index0": 42270,
+   "indizes": 4680
+  },
+  {
+   "name": "Ext_furai_eclipse_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_carbon.webp",
+   "ecke0": 13666,
+   "ecken": 7922,
+   "index0": 46950,
+   "indizes": 20400
+  },
+  {
+   "name": "Ext_furai_eclipse_Chrome_ChassisAluminium",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_chrome.webp",
+   "ecke0": 21588,
+   "ecken": 1453,
+   "index0": 67350,
+   "indizes": 3750
+  },
+  {
+   "name": "Ext_furai_eclipse_Chrome_Chrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_chrome.webp",
+   "ecke0": 23041,
+   "ecken": 1094,
+   "index0": 71100,
+   "indizes": 3750
+  },
+  {
+   "name": "Ext_furai_eclipse_Chrome_EngineAluminum",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_chrome.webp",
+   "ecke0": 24135,
+   "ecken": 1363,
+   "index0": 74850,
+   "indizes": 3747
+  },
+  {
+   "name": "Ext_furai_eclipse_Chrome_EngineMetal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_chrome.webp",
+   "ecke0": 25498,
+   "ecken": 2102,
+   "index0": 78597,
+   "indizes": 4797
+  },
+  {
+   "name": "Ext_furai_eclipse_Chrome_SuspensionSpring",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_chrome.webp",
+   "ecke0": 27600,
+   "ecken": 104,
+   "index0": 83394,
+   "indizes": 288
+  },
+  {
+   "name": "Ext_furai_eclipse_EngineAccent",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_m00.webp",
+   "ecke0": 27704,
+   "ecken": 1745,
+   "index0": 83682,
+   "indizes": 5136
+  },
+  {
+   "name": "Ext_furai_eclipse_Exhaust",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_exhaust.webp",
+   "ecke0": 29449,
+   "ecken": 1008,
+   "index0": 88818,
+   "indizes": 3450
+  },
+  {
+   "name": "Ext_furai_eclipse_Mirror",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_chrome.webp",
+   "ecke0": 30457,
+   "ecken": 67,
+   "index0": 92268,
+   "indizes": 96
+  },
+  {
+   "name": "Ext_furai_eclipse_Schwarz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_schwarz.webp",
+   "ecke0": 30524,
+   "ecken": 2679,
+   "index0": 92364,
+   "indizes": 6297
+  },
+  {
+   "name": "INT_ExtInterior_furai_eclipse",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_furai_eclipse_extcabin.webp",
+   "ecke0": 33203,
+   "ecken": 1550,
+   "index0": 98661,
+   "indizes": 4200
+  },
+  {
+   "name": "Wheel_furai_eclipse_fl_Rim_Accent",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_rim_dark.webp",
+   "achse": "vorn",
+   "ecke0": 34753,
+   "ecken": 1156,
+   "index0": 102861,
+   "indizes": 2097
+  },
+  {
+   "name": "Wheel_furai_eclipse_fl_Rim_Disc",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_disc.webp",
+   "achse": "vorn",
+   "ecke0": 35909,
+   "ecken": 466,
+   "index0": 104958,
+   "indizes": 1350
+  },
+  {
+   "name": "Wheel_furai_eclipse_fl_Rim_Main",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_rim_main.webp",
+   "achse": "vorn",
+   "ecke0": 36375,
+   "ecken": 1040,
+   "index0": 106308,
+   "indizes": 3300
+  },
+  {
+   "name": "Wheel_furai_eclipse_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_tire.webp",
+   "achse": "vorn",
+   "ecke0": 37415,
+   "ecken": 725,
+   "index0": 109608,
+   "indizes": 3300
+  },
+  {
+   "name": "Wheel_furai_eclipse_rl_Rim_Accent",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_rim_dark.webp",
+   "achse": "hinten",
+   "ecke0": 38140,
+   "ecken": 1110,
+   "index0": 112908,
+   "indizes": 2100
+  },
+  {
+   "name": "Wheel_furai_eclipse_rl_Rim_Disc",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_disc.webp",
+   "achse": "hinten",
+   "ecke0": 39250,
+   "ecken": 454,
+   "index0": 115008,
+   "indizes": 1350
+  },
+  {
+   "name": "Wheel_furai_eclipse_rl_Rim_Main",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_rim_main.webp",
+   "achse": "hinten",
+   "ecke0": 39704,
+   "ecken": 1045,
+   "index0": 116358,
+   "indizes": 3300
+  },
+  {
+   "name": "Wheel_furai_eclipse_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_furai_eclipse_tire.webp",
+   "achse": "hinten",
+   "ecke0": 40749,
+   "ecken": 721,
+   "index0": 119658,
+   "indizes": 3300
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 41470,
+   "ecken": 740,
+   "index0": 122958,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 42210,
+   "ecken": 672,
+   "index0": 126270,
+   "indizes": 3636,
+   "rolle": "anbau"
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.3294,
+  0.763,
+  0.4073
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.6,
+ "cockpitAusblenden": [
+  "Ext_furai_eclipse_Mirror",
+  "INT_ExtInterior_furai_eclipse"
+ ],
+ "wischer": {
+  "pivot": [
+   0.0,
+   0.6653,
+   1.2254
+  ],
+  "gelenk": [
+   0.0,
+   0.7882,
+   0.9524
+  ],
+  "unten": [
+   0.0,
+   0.7073,
+   1.1383
+  ],
+  "oben": [
+   0.0,
+   0.8364,
+   0.7555
+  ],
+  "achse": [
+   0.0,
+   0.9399,
+   0.3413
+  ],
+  "winkel": [
+   -50.0,
+   50.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0,
+    0.7073,
+    1.1383
+   ],
+   [
+    0.0,
+    0.7421,
+    1.0434
+   ],
+   [
+    0.0,
+    0.7752,
+    0.948
+   ],
+   [
+    0.0,
+    0.8067,
+    0.852
+   ],
+   [
+    0.0,
+    0.8364,
+    0.7555
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.9573,
+  "glasY": [
+   0.770189,
+   -0.339405,
+   -0.103265,
+   -0.080719,
+   0.035208,
+   -0.075682
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_furai_eclipse_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

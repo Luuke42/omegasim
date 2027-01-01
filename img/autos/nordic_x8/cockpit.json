@@ -1,0 +1,240 @@
+{
+ "version": 3,
+ "style": "v2169_roadster_nordicx8",
+ "atlas": "img/autos/vr_cockpit_atlas.webp",
+ "atlas_n": "img/autos/vr_cockpit_atlas_n.webp",
+ "vr_eye": [
+  0.3266,
+  0.9116,
+  -0.06
+ ],
+ "sitz": [
+  0.3266,
+  0.9116,
+  -0.06
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_nordic_x8_Chrome_33",
+  "Ext_nordic_x8_Chrome_40",
+  "INT_ExtInterior_nordic_x8_0",
+  "INT_ExtInterior_nordic_x8_1",
+  "INT_ExtInterior_nordic_x8_2",
+  "INT_ExtInterior_nordic_x8_3",
+  "INT_ExtInterior_nordic_x8_4",
+  "INT_ExtInterior_nordic_x8_5"
+ ],
+ "vr_cut": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "hide_old_interior": true,
+ "ecken": 21840,
+ "indizes": 61602,
+ "teile": [
+  {
+   "name": "INT_Native_nordic_x8_0",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 0,
+   "ecken": 125,
+   "index0": 0,
+   "indizes": 336,
+   "rough": 0.68,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m00.webp"
+  },
+  {
+   "name": "INT_Native_nordic_x8_1",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 125,
+   "ecken": 2593,
+   "index0": 336,
+   "indizes": 7452,
+   "rough": 0.68,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m01.webp"
+  },
+  {
+   "name": "INT_Native_nordic_x8_2",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 2718,
+   "ecken": 1327,
+   "index0": 7788,
+   "indizes": 4032,
+   "rough": 0.68,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m03.webp"
+  },
+  {
+   "name": "INT_Native_nordic_x8_3",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 4045,
+   "ecken": 12446,
+   "index0": 11820,
+   "indizes": 34668,
+   "rough": 0.68,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m05.webp"
+  },
+  {
+   "name": "INT_Native_nordic_x8_4",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 16491,
+   "ecken": 1932,
+   "index0": 46488,
+   "indizes": 4290,
+   "rough": 0.68,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m06.webp"
+  },
+  {
+   "name": "INT_Wheel_nordic_x8_0",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 18423,
+   "ecken": 391,
+   "index0": 50778,
+   "indizes": 942,
+   "rough": 0.44,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m01.webp"
+  },
+  {
+   "name": "INT_Wheel_nordic_x8_1",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 18814,
+   "ecken": 1258,
+   "index0": 51720,
+   "indizes": 3318,
+   "rough": 0.44,
+   "tex": "img/autos/nordic_x8/tx_nordic_x8_m05.webp"
+  },
+  {
+   "name": "INT_Wheel_nordic_x8_Cap",
+   "rolle": "cockpit",
+   "gruppe": "lenkrad",
+   "ecke0": 20072,
+   "ecken": 338,
+   "index0": 55038,
+   "indizes": 1344,
+   "rough": 0.28
+  },
+  {
+   "name": "INT_NordicX8_GaugePod",
+   "rolle": "cockpit",
+   "gruppe": "cockpit",
+   "ecke0": 20410,
+   "ecken": 1230,
+   "index0": 56382,
+   "indizes": 4716,
+   "rough": 0.24
+  },
+  {
+   "name": "INT_LiveDash",
+   "rolle": "cockpit_emissive",
+   "gruppe": "cockpit",
+   "ecke0": 21640,
+   "ecken": 125,
+   "index0": 61098,
+   "indizes": 288,
+   "rough": 0.08
+  },
+  {
+   "name": "INT_Spiegel_L",
+   "rolle": "spiegel_l",
+   "gruppe": "fest",
+   "ecke0": 21765,
+   "ecken": 25,
+   "index0": 61386,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_R",
+   "rolle": "spiegel_r",
+   "gruppe": "fest",
+   "ecke0": 21790,
+   "ecken": 25,
+   "index0": 61458,
+   "indizes": 72,
+   "rough": 0.04
+  },
+  {
+   "name": "INT_Spiegel_M",
+   "rolle": "spiegel_m",
+   "gruppe": "fest",
+   "ecke0": 21815,
+   "ecken": 25,
+   "index0": 61530,
+   "indizes": 72,
+   "rough": 0.04
+  }
+ ],
+ "lenkrad": {
+  "pivot": [
+   0.3266,
+   0.6366,
+   0.36
+  ],
+  "tilt_deg": 13.26,
+  "faktor": 2.6
+ },
+ "lenkradMitte": [
+  0.3266,
+  0.6366,
+  0.36
+ ],
+ "lenkradAchse": [
+  0.0004,
+  0.2294,
+  -0.9733
+ ],
+ "lenkradRadius": 0.1796,
+ "spiegel": {
+  "L": {
+   "pos": [
+    0.959,
+    0.863,
+    0.271
+   ],
+   "yaw": 16.0
+  },
+  "R": {
+   "pos": [
+    -0.955,
+    0.863,
+    0.271
+   ],
+   "yaw": -16.0
+  },
+  "M": {
+   "pos": [
+    0.0,
+    1.014,
+    -2.08
+   ],
+   "yaw": -4.0
+  }
+ },
+ "format": "k16",
+ "indexAb": 305760,
+ "quant": {
+  "pos": [
+   0.0019963979721069336,
+   0.5880741328001022,
+   0.38852018117904663,
+   2.876478464350868e-05,
+   1.4950281318486197e-05,
+   2.7531923313334705e-05
+  ],
+  "uv": [
+   0.4965307414531708,
+   0.5,
+   1.5153378138162505e-05,
+   1.5259254737998596e-05
+  ]
+ }
+}

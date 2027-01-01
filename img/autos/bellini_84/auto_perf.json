@@ -1,0 +1,718 @@
+{
+ "ecken": 21543,
+ "indizes": 54453,
+ "indexAb": 301602,
+ "teile": [
+  {
+   "name": "Body_bellini_84_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_paint.webp",
+   "ecke0": 0,
+   "ecken": 3641,
+   "index0": 0,
+   "indizes": 8253
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 3641,
+   "ecken": 14,
+   "index0": 8253,
+   "indizes": 36
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 3655,
+   "ecken": 244,
+   "index0": 8289,
+   "indizes": 666
+  },
+  {
+   "name": "Ext_bellini_84_Windshield_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_glass.webp",
+   "ecke0": 3899,
+   "ecken": 47,
+   "index0": 8955,
+   "indizes": 174
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 3946,
+   "ecken": 978,
+   "index0": 9129,
+   "indizes": 1950
+  },
+  {
+   "name": "Ext_bellini_84_anbau_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_amber.webp",
+   "ecke0": 4924,
+   "ecken": 74,
+   "index0": 11079,
+   "indizes": 240
+  },
+  {
+   "name": "Ext_bellini_84_scheinwerfer_05",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_headlight_refl.webp",
+   "ecke0": 4998,
+   "ecken": 118,
+   "index0": 11319,
+   "indizes": 426
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 5116,
+   "ecken": 243,
+   "index0": 11745,
+   "indizes": 549
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 5359,
+   "ecken": 266,
+   "index0": 12294,
+   "indizes": 768
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 5625,
+   "ecken": 12,
+   "index0": 13062,
+   "indizes": 36
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_09",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 5637,
+   "ecken": 52,
+   "index0": 13098,
+   "indizes": 84
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 5689,
+   "ecken": 52,
+   "index0": 13182,
+   "indizes": 84
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 5741,
+   "ecken": 899,
+   "index0": 13266,
+   "indizes": 1224
+  },
+  {
+   "name": "Ext_bellini_84_Chrome_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_chrome.webp",
+   "ecke0": 6640,
+   "ecken": 12,
+   "index0": 14490,
+   "indizes": 18
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 6652,
+   "ecken": 272,
+   "index0": 14508,
+   "indizes": 543
+  },
+  {
+   "name": "Ext_bellini_84_Chrome_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_chrome.webp",
+   "ecke0": 6924,
+   "ecken": 14,
+   "index0": 15051,
+   "indizes": 36
+  },
+  {
+   "name": "Ext_bellini_84_Chrome_15",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_chrome.webp",
+   "ecke0": 6938,
+   "ecken": 133,
+   "index0": 15087,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 7071,
+   "ecken": 2021,
+   "index0": 15315,
+   "indizes": 4275
+  },
+  {
+   "name": "Ext_bellini_84_Glas_17",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_glass.webp",
+   "ecke0": 9092,
+   "ecken": 16,
+   "index0": 19590,
+   "indizes": 36
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_18",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 9108,
+   "ecken": 149,
+   "index0": 19626,
+   "indizes": 456
+  },
+  {
+   "name": "Ext_bellini_84_scheinwerfer_19",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_headlight_refl.webp",
+   "ecke0": 9257,
+   "ecken": 354,
+   "index0": 20082,
+   "indizes": 1356
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_20",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 9611,
+   "ecken": 369,
+   "index0": 21438,
+   "indizes": 657
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_21",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 9980,
+   "ecken": 315,
+   "index0": 22095,
+   "indizes": 780
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_22",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 10295,
+   "ecken": 42,
+   "index0": 22875,
+   "indizes": 156
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_23",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 10337,
+   "ecken": 1206,
+   "index0": 23031,
+   "indizes": 2088
+  },
+  {
+   "name": "Ext_bellini_84_Glas_24",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_glass.webp",
+   "ecke0": 11543,
+   "ecken": 34,
+   "index0": 25119,
+   "indizes": 96
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_25",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 11577,
+   "ecken": 1578,
+   "index0": 25215,
+   "indizes": 2541
+  },
+  {
+   "name": "Ext_bellini_84_ruecklicht_26",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_red_lamp.webp",
+   "ecke0": 13155,
+   "ecken": 24,
+   "index0": 27756,
+   "indizes": 54
+  },
+  {
+   "name": "Ext_bellini_84_Chrome_27",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_chrome.webp",
+   "ecke0": 13179,
+   "ecken": 1376,
+   "index0": 27810,
+   "indizes": 2355
+  },
+  {
+   "name": "Ext_bellini_84_ruecklicht_28",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_amber.webp",
+   "ecke0": 14555,
+   "ecken": 145,
+   "index0": 30165,
+   "indizes": 366
+  },
+  {
+   "name": "Ext_bellini_84_ruecklicht_29",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_red_lamp.webp",
+   "ecke0": 14700,
+   "ecken": 91,
+   "index0": 30531,
+   "indizes": 210
+  },
+  {
+   "name": "Ext_bellini_84_ruecklicht_30",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_headlight_refl.webp",
+   "ecke0": 14791,
+   "ecken": 8,
+   "index0": 30741,
+   "indizes": 12
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_31",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 14799,
+   "ecken": 88,
+   "index0": 30753,
+   "indizes": 168
+  },
+  {
+   "name": "Ext_bellini_84_Schwarz_32",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 14887,
+   "ecken": 252,
+   "index0": 30921,
+   "indizes": 516
+  },
+  {
+   "name": "Ext_bellini_84_Chrome_33",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_chrome.webp",
+   "ecke0": 15139,
+   "ecken": 14,
+   "index0": 31437,
+   "indizes": 36
+  },
+  {
+   "name": "Ext_bellini_84_Chrome_34",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_chrome.webp",
+   "ecke0": 15153,
+   "ecken": 135,
+   "index0": 31473,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_bellini_84_anbau_35",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_amber.webp",
+   "ecke0": 15288,
+   "ecken": 120,
+   "index0": 31701,
+   "indizes": 588
+  },
+  {
+   "name": "Ext_bellini_84_Glas_36",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_glass.webp",
+   "ecke0": 15408,
+   "ecken": 30,
+   "index0": 32289,
+   "indizes": 96
+  },
+  {
+   "name": "INT_ExtInterior_bellini_84_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_trim_dark.webp",
+   "ecke0": 15438,
+   "ecken": 613,
+   "index0": 32385,
+   "indizes": 1233
+  },
+  {
+   "name": "INT_ExtInterior_bellini_84_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_tan_leather.webp",
+   "ecke0": 16051,
+   "ecken": 597,
+   "index0": 33618,
+   "indizes": 2067
+  },
+  {
+   "name": "Ext_bellini_84_Plate_Rear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_bellini_84_plate.webp",
+   "ecke0": 16648,
+   "ecken": 20,
+   "index0": 35685,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_bellini_84_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_rim_alloy.webp",
+   "achse": "vorn",
+   "ecke0": 16668,
+   "ecken": 377,
+   "index0": 35715,
+   "indizes": 819
+  },
+  {
+   "name": "Wheel_bellini_84_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_rim_chrome.webp",
+   "achse": "vorn",
+   "ecke0": 17045,
+   "ecken": 223,
+   "index0": 36534,
+   "indizes": 537
+  },
+  {
+   "name": "Wheel_bellini_84_fl_Rim_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_rim_dark.webp",
+   "achse": "vorn",
+   "ecke0": 17268,
+   "ecken": 35,
+   "index0": 37071,
+   "indizes": 99
+  },
+  {
+   "name": "Wheel_bellini_84_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_tire.webp",
+   "achse": "vorn",
+   "ecke0": 17303,
+   "ecken": 164,
+   "index0": 37170,
+   "indizes": 522
+  },
+  {
+   "name": "Wheel_bellini_84_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_rim_alloy.webp",
+   "achse": "hinten",
+   "ecke0": 17467,
+   "ecken": 375,
+   "index0": 37692,
+   "indizes": 819
+  },
+  {
+   "name": "Wheel_bellini_84_rl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_rim_chrome.webp",
+   "achse": "hinten",
+   "ecke0": 17842,
+   "ecken": 221,
+   "index0": 38511,
+   "indizes": 537
+  },
+  {
+   "name": "Wheel_bellini_84_rl_Rim_2",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_rim_dark.webp",
+   "achse": "hinten",
+   "ecke0": 18063,
+   "ecken": 35,
+   "index0": 39048,
+   "indizes": 99
+  },
+  {
+   "name": "Wheel_bellini_84_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_bellini_84_tire.webp",
+   "achse": "hinten",
+   "ecke0": 18098,
+   "ecken": 165,
+   "index0": 39147,
+   "indizes": 522
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 18263,
+   "ecken": 740,
+   "index0": 39669,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 19003,
+   "ecken": 900,
+   "index0": 42981,
+   "indizes": 4080,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 19903,
+   "ecken": 740,
+   "index0": 47061,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 20643,
+   "ecken": 900,
+   "index0": 50373,
+   "indizes": 4080,
+   "rolle": "anbau"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.00475803017616272,
+   0.3139142692089081,
+   -0.012651205062866211,
+   2.971060523348841e-05,
+   2.487467978039714e-05,
+   6.882384090648854e-05
+  ],
+  "uv": [
+   0.49897621758282185,
+   0.5000874996185303,
+   1.53218157286792e-05,
+   1.526192509593586e-05
+  ]
+ },
+ "vr_eye": [
+  0.4453,
+  0.9289,
+  -0.0589
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_bellini_84_Chrome_12",
+  "Ext_bellini_84_Chrome_14",
+  "Ext_bellini_84_Chrome_33",
+  "INT_ExtInterior_bellini_84_0",
+  "INT_ExtInterior_bellini_84_1"
+ ],
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.6298,
+  "glasY": [
+   0.926711,
+   -0.474138,
+   0.004611,
+   -0.207568,
+   0.064652,
+   -0.198384
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3358,
+     0.7864,
+     0.861
+    ],
+    "gelenk": [
+     0.1599,
+     0.8238,
+     0.8731
+    ],
+    "unten": [
+     0.3208,
+     0.8096,
+     0.8349
+    ],
+    "oben": [
+     -0.0023,
+     0.8011,
+     0.8997
+    ],
+    "achse": [
+     0.0966,
+     0.9016,
+     0.4217
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.3208,
+      0.8096,
+      0.8349
+     ],
+     [
+      0.2399,
+      0.8122,
+      0.8511
+     ],
+     [
+      0.1591,
+      0.8114,
+      0.8673
+     ],
+     [
+      0.0783,
+      0.8075,
+      0.8835
+     ],
+     [
+      -0.0023,
+      0.8011,
+      0.8997
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0129,
+     0.8088,
+     0.865
+    ],
+    "gelenk": [
+     -0.1749,
+     0.8481,
+     0.8191
+    ],
+    "unten": [
+     -0.0275,
+     0.8305,
+     0.837
+    ],
+    "oben": [
+     -0.3204,
+     0.8307,
+     0.7896
+    ],
+    "achse": [
+     -0.0379,
+     0.904,
+     0.4259
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0275,
+      0.8305,
+      0.837
+     ],
+     [
+      -0.1007,
+      0.8343,
+      0.8252
+     ],
+     [
+      -0.174,
+      0.8358,
+      0.8133
+     ],
+     [
+      -0.2472,
+      0.8347,
+      0.8014
+     ],
+     [
+      -0.3204,
+      0.8307,
+      0.7896
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_bellini_84_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

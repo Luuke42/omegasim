@@ -1,0 +1,240 @@
+{
+ "ecken": 23802,
+ "indizes": 84696,
+ "indexAb": 333228,
+ "teile": [
+  {
+   "name": "Body_mercora_300_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_paint.webp",
+   "ecke0": 0,
+   "ecken": 8768,
+   "index0": 0,
+   "indizes": 28929
+  },
+  {
+   "name": "Ext_mercora_300_glas_00",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_glass.webp",
+   "ecke0": 8768,
+   "ecken": 1346,
+   "index0": 28929,
+   "indizes": 6840
+  },
+  {
+   "name": "Ext_mercora_300_Schwarz_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_trim_dark.webp",
+   "ecke0": 10114,
+   "ecken": 1304,
+   "index0": 35769,
+   "indizes": 3267
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 11418,
+   "ecken": 1786,
+   "index0": 39036,
+   "indizes": 5034
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 13204,
+   "ecken": 2462,
+   "index0": 44070,
+   "indizes": 6081
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_04",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_headlight_refl.webp",
+   "ecke0": 15666,
+   "ecken": 1824,
+   "index0": 50151,
+   "indizes": 7104
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 17490,
+   "ecken": 222,
+   "index0": 57255,
+   "indizes": 525
+  },
+  {
+   "name": "Ext_mercora_300_anbau_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_amber.webp",
+   "ecke0": 17712,
+   "ecken": 845,
+   "index0": 57780,
+   "indizes": 1875
+  },
+  {
+   "name": "Ext_mercora_300_scheinwerferglas_07",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_lightglass.webp",
+   "ecke0": 18557,
+   "ecken": 834,
+   "index0": 59655,
+   "indizes": 4800
+  },
+  {
+   "name": "Ext_mercora_300_anbau_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_amber.webp",
+   "ecke0": 19391,
+   "ecken": 159,
+   "index0": 64455,
+   "indizes": 480
+  },
+  {
+   "name": "Ext_mercora_300_ruecklicht_09",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_m00.webp",
+   "ecke0": 19550,
+   "ecken": 798,
+   "index0": 64935,
+   "indizes": 4224
+  },
+  {
+   "name": "Ext_mercora_300_Exhaust_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_trim_dark.webp",
+   "ecke0": 20348,
+   "ecken": 430,
+   "index0": 69159,
+   "indizes": 1065
+  },
+  {
+   "name": "Ext_mercora_300_Chrome_GrilleBar",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_chrome.webp",
+   "ecke0": 20778,
+   "ecken": 192,
+   "index0": 70224,
+   "indizes": 648
+  },
+  {
+   "name": "Ext_mercora_300_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_plate.webp",
+   "ecke0": 20970,
+   "ecken": 20,
+   "index0": 70872,
+   "indizes": 30
+  },
+  {
+   "name": "Ext_mercora_300_Plate_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_plate.webp",
+   "ecke0": 20990,
+   "ecken": 20,
+   "index0": 70902,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_mercora_300_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_extint_dark.webp",
+   "ecke0": 21010,
+   "ecken": 600,
+   "index0": 70932,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_mercora_300_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_mercora_300_extint_seat.webp",
+   "ecke0": 21610,
+   "ecken": 208,
+   "index0": 74016,
+   "indizes": 528
+  },
+  {
+   "name": "Wheel_mercora_300_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mercora_300_rim_chrome.webp",
+   "ecke0": 21818,
+   "ecken": 1182,
+   "index0": 74544,
+   "indizes": 5838
+  },
+  {
+   "name": "Wheel_mercora_300_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mercora_300_tire.webp",
+   "ecke0": 23000,
+   "ecken": 704,
+   "index0": 80382,
+   "indizes": 4026
+  },
+  {
+   "name": "Wheel_mercora_300_Rim_Cap",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_mercora_300_rim_chrome.webp",
+   "ecke0": 23704,
+   "ecken": 98,
+   "index0": 84408,
+   "indizes": 288
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0,
+   0.37535734474658966,
+   0.000720977783203125,
+   2.725333840343431e-05,
+   2.6714596872920245e-05,
+   6.899576247962651e-05
+  ],
+  "uv": [
+   0.5005519762635231,
+   0.5018190145492554,
+   1.8410534271443152e-05,
+   1.8415112125355864e-05
+  ]
+ },
+ "vr_eye": [
+  0.295,
+  1.035,
+  -0.34
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_mercora_300_0",
+  "INT_ExtInterior_mercora_300_1"
+ ],
+ "pbr": {
+  "tex": "tx_mercora_300_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

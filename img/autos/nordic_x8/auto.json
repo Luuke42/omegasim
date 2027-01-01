@@ -1,0 +1,851 @@
+{
+ "name": "Nordic X8 Roadster (2007)",
+ "kennung": "nordicx8",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by s0h1o9b (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "markenErsetzt": true,
+ "uvV": "app",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.94
+ },
+ "lichter": {
+  "front": [
+   [
+    0.848,
+    0.448,
+    2.013,
+    0.13
+   ],
+   [
+    -0.848,
+    0.448,
+    2.013,
+    0.13
+   ]
+  ],
+  "rueck": [
+   [
+    0.86,
+    0.557,
+    -2.067,
+    0.12
+   ],
+   [
+    -0.86,
+    0.557,
+    -2.067,
+    0.12
+   ]
+  ],
+  "brems": [
+   [
+    0.86,
+    0.557,
+    -2.067,
+    0.14
+   ],
+   [
+    -0.86,
+    0.557,
+    -2.067,
+    0.14
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.05,
+  "hoch": 0.843,
+  "seite": 0.0
+ },
+ "physik": {
+  "masse": 1280.0,
+  "gefedert": 1180.0,
+  "schwerpunktHoehe": 0.28,
+  "a": 1.48,
+  "b": 1.18,
+  "massenVerteilung": 0.68,
+  "lenkGrad": 40.0,
+  "bremsVorn": 0.55,
+  "cw": 0.3,
+  "cx": 0.3,
+  "stirnflaeche": 1.84,
+  "abtrieb": 0.34,
+  "auftriebVorn": 0.18,
+  "auftriebHinten": 0.3,
+  "fluegelVorn": 0.1,
+  "fluegelHinten": 0.28,
+  "leistungKw": 593.0,
+  "antrieb": "rwd",
+  "leerlauf": 1000.0,
+  "begrenzer": 7600.0,
+  "feder": {
+   "vorn": {
+    "k": 195000,
+    "druck": 14000,
+    "zug": 21000,
+    "weg": 0.07,
+    "stab": 76000
+   },
+   "hinten": {
+    "k": 220000,
+    "druck": 15500,
+    "zug": 23200,
+    "weg": 0.07,
+    "stab": 66000
+   }
+  },
+  "radstand": 2.6394,
+  "vorderachse": 1.2528,
+  "hinterachse": -1.3865,
+  "laenge": 4.293,
+  "breite": 2.0088,
+  "hoehe": 1.0801,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3142,
+    "breite": 0.3342,
+    "spur": 1.616,
+    "bodenfreiheit": 0.0,
+    "mu": 1.28
+   },
+   "hinten": {
+    "radius": 0.3299,
+    "breite": 0.3515,
+    "spur": 1.6573,
+    "bodenfreiheit": 0.0,
+    "mu": 1.28
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Offener skandinavischer Carbon-Hypercar-Roadster mit 4,7-Liter-Doppelkompressor-V8, Panoramawindschutzscheibe und atemberaubender Höchstgeschwindigkeit.",
+   "en": "Open-top Scandinavian carbon-chassis hypercar roadster driven by a twin-supercharged 4.7-litre V8 with wraparound canopy windshield and blistering top speed.",
+   "es": "Hiperdeportivo roadster escandinavo descapotable con chasis de carbono y V8 de 4,7 litros con doble compresor y velocidad punta descomunal."
+  },
+  "motor": {
+   "de": "4,7 l V8 Doppelkompressor (806 PS / 593 kW)",
+   "en": "4.7 L Twin-Supercharged V8 (806 hp / 593 kW)",
+   "es": "4,7 L V8 doble compresor (806 CV / 593 kW)"
+  },
+  "daten": {
+   "hubraum": 4.7,
+   "ps": 806
+  }
+ },
+ "ecken": 55886,
+ "indizes": 150108,
+ "indexAb": 1788352,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Body_nordic_x8_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_paint.webp",
+   "ecke0": 0,
+   "ecken": 13129,
+   "index0": 0,
+   "indizes": 29406
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_00",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 13129,
+   "ecken": 423,
+   "index0": 29406,
+   "indizes": 906
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 13552,
+   "ecken": 76,
+   "index0": 30312,
+   "indizes": 180
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_02",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 13628,
+   "ecken": 106,
+   "index0": 30492,
+   "indizes": 264
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_03",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 13734,
+   "ecken": 44,
+   "index0": 30756,
+   "indizes": 180
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 13778,
+   "ecken": 404,
+   "index0": 30936,
+   "indizes": 1176
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 14182,
+   "ecken": 901,
+   "index0": 32112,
+   "indizes": 2526
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 15083,
+   "ecken": 90,
+   "index0": 34638,
+   "indizes": 252
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 15173,
+   "ecken": 271,
+   "index0": 34890,
+   "indizes": 780
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 15444,
+   "ecken": 307,
+   "index0": 35670,
+   "indizes": 744
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_09",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 15751,
+   "ecken": 474,
+   "index0": 36414,
+   "indizes": 1356
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_10",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 16225,
+   "ecken": 14,
+   "index0": 37770,
+   "indizes": 24
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 16239,
+   "ecken": 40,
+   "index0": 37794,
+   "indizes": 108
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_12",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 16279,
+   "ecken": 208,
+   "index0": 37902,
+   "indizes": 558
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 16487,
+   "ecken": 576,
+   "index0": 38460,
+   "indizes": 1995
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_14",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 17063,
+   "ecken": 313,
+   "index0": 40455,
+   "indizes": 1023
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_15",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 17376,
+   "ecken": 134,
+   "index0": 41478,
+   "indizes": 345
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 17510,
+   "ecken": 140,
+   "index0": 41823,
+   "indizes": 306
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_17",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 17650,
+   "ecken": 3156,
+   "index0": 42129,
+   "indizes": 10848
+  },
+  {
+   "name": "Ext_nordic_x8_Exhaust_18",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m02.webp",
+   "ecke0": 20806,
+   "ecken": 125,
+   "index0": 52977,
+   "indizes": 345
+  },
+  {
+   "name": "Ext_nordic_x8_scheinwerfer_19",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 20931,
+   "ecken": 96,
+   "index0": 53322,
+   "indizes": 276
+  },
+  {
+   "name": "Ext_nordic_x8_scheinwerfer_20",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 21027,
+   "ecken": 204,
+   "index0": 53598,
+   "indizes": 828
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_21",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m03.webp",
+   "ecke0": 21231,
+   "ecken": 168,
+   "index0": 54426,
+   "indizes": 480
+  },
+  {
+   "name": "Ext_nordic_x8_scheinwerfer_22",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 21399,
+   "ecken": 599,
+   "index0": 54906,
+   "indizes": 1644
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_23",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m03.webp",
+   "ecke0": 21998,
+   "ecken": 224,
+   "index0": 56550,
+   "indizes": 672
+  },
+  {
+   "name": "Ext_nordic_x8_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_lightglass.webp",
+   "ecke0": 22222,
+   "ecken": 138,
+   "index0": 57222,
+   "indizes": 648
+  },
+  {
+   "name": "Ext_nordic_x8_Glas_25",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 22360,
+   "ecken": 38,
+   "index0": 57870,
+   "indizes": 72
+  },
+  {
+   "name": "Ext_nordic_x8_Glas_26",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 22398,
+   "ecken": 58,
+   "index0": 57942,
+   "indizes": 210
+  },
+  {
+   "name": "Ext_nordic_x8_Glas_27",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 22456,
+   "ecken": 60,
+   "index0": 58152,
+   "indizes": 234
+  },
+  {
+   "name": "Ext_nordic_x8_Windshield_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_glass.webp",
+   "ecke0": 22516,
+   "ecken": 156,
+   "index0": 58386,
+   "indizes": 504
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_29",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 22672,
+   "ecken": 63,
+   "index0": 58890,
+   "indizes": 108
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_30",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 22735,
+   "ecken": 252,
+   "index0": 58998,
+   "indizes": 492
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_31",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 22987,
+   "ecken": 124,
+   "index0": 59490,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_32",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m04.webp",
+   "ecke0": 23111,
+   "ecken": 342,
+   "index0": 59838,
+   "indizes": 882
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_33",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_chrome.webp",
+   "ecke0": 23453,
+   "ecken": 105,
+   "index0": 60720,
+   "indizes": 498
+  },
+  {
+   "name": "Ext_nordic_x8_Exhaust_34",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m02.webp",
+   "ecke0": 23558,
+   "ecken": 80,
+   "index0": 61218,
+   "indizes": 228
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_35",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 23638,
+   "ecken": 1016,
+   "index0": 61446,
+   "indizes": 2826
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_36",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 24654,
+   "ecken": 84,
+   "index0": 64272,
+   "indizes": 240
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_37",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 24738,
+   "ecken": 460,
+   "index0": 64512,
+   "indizes": 864
+  },
+  {
+   "name": "Ext_nordic_x8_ruecklicht_38",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 25198,
+   "ecken": 288,
+   "index0": 65376,
+   "indizes": 828
+  },
+  {
+   "name": "Ext_nordic_x8_anbau_39",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 25486,
+   "ecken": 120,
+   "index0": 66204,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_nordic_x8_Chrome_40",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_chrome.webp",
+   "ecke0": 25606,
+   "ecken": 44,
+   "index0": 66552,
+   "indizes": 120
+  },
+  {
+   "name": "Ext_nordic_x8_Schwarz_41",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 25650,
+   "ecken": 396,
+   "index0": 66672,
+   "indizes": 1392
+  },
+  {
+   "name": "Ext_nordic_x8_Caliper_Front",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 26046,
+   "ecken": 522,
+   "index0": 68064,
+   "indizes": 1902
+  },
+  {
+   "name": "Ext_nordic_x8_Caliper_Rear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 26568,
+   "ecken": 682,
+   "index0": 69966,
+   "indizes": 2694
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m00.webp",
+   "ecke0": 27250,
+   "ecken": 125,
+   "index0": 72660,
+   "indizes": 336
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m01.webp",
+   "ecke0": 27375,
+   "ecken": 2989,
+   "index0": 72996,
+   "indizes": 8394
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m05.webp",
+   "ecke0": 30364,
+   "ecken": 5078,
+   "index0": 81390,
+   "indizes": 13668
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m05.webp",
+   "ecke0": 35442,
+   "ecken": 8626,
+   "index0": 95058,
+   "indizes": 24318
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m06.webp",
+   "ecke0": 44068,
+   "ecken": 1932,
+   "index0": 119376,
+   "indizes": 4290
+  },
+  {
+   "name": "INT_ExtInterior_nordic_x8_5",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_m03.webp",
+   "ecke0": 46000,
+   "ecken": 1327,
+   "index0": 123666,
+   "indizes": 4032
+  },
+  {
+   "name": "Ext_nordic_x8_Plate_Rear",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_nordic_x8_plate.webp",
+   "ecke0": 47327,
+   "ecken": 20,
+   "index0": 127698,
+   "indizes": 30
+  },
+  {
+   "name": "Wheel_nordic_x8_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_rim_alloy.webp",
+   "achse": "vorn",
+   "ecke0": 47347,
+   "ecken": 2786,
+   "index0": 127728,
+   "indizes": 5535
+  },
+  {
+   "name": "Wheel_nordic_x8_fl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "vorn",
+   "ecke0": 50133,
+   "ecken": 346,
+   "index0": 133263,
+   "indizes": 792
+  },
+  {
+   "name": "Wheel_nordic_x8_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "vorn",
+   "ecke0": 50479,
+   "ecken": 491,
+   "index0": 134055,
+   "indizes": 1389
+  },
+  {
+   "name": "Wheel_nordic_x8_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_rim_alloy.webp",
+   "achse": "hinten",
+   "ecke0": 50970,
+   "ecken": 2782,
+   "index0": 135444,
+   "indizes": 5535
+  },
+  {
+   "name": "Wheel_nordic_x8_rl_Rim_1",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "hinten",
+   "ecke0": 53752,
+   "ecken": 254,
+   "index0": 140979,
+   "indizes": 792
+  },
+  {
+   "name": "Wheel_nordic_x8_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_nordic_x8_m01.webp",
+   "achse": "hinten",
+   "ecke0": 54006,
+   "ecken": 468,
+   "index0": 141771,
+   "indizes": 1389
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 54474,
+   "ecken": 740,
+   "index0": 143160,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 55214,
+   "ecken": 672,
+   "index0": 146472,
+   "indizes": 3636,
+   "rolle": "anbau"
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.3266,
+  0.9116,
+  -0.06
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "Ext_nordic_x8_Chrome_33",
+  "Ext_nordic_x8_Chrome_40",
+  "INT_ExtInterior_nordic_x8_0",
+  "INT_ExtInterior_nordic_x8_1",
+  "INT_ExtInterior_nordic_x8_2",
+  "INT_ExtInterior_nordic_x8_3",
+  "INT_ExtInterior_nordic_x8_4",
+  "INT_ExtInterior_nordic_x8_5"
+ ],
+ "wischer": {
+  "pivot": [
+   0.0,
+   0.7157,
+   1.2557
+  ],
+  "gelenk": [
+   0.0,
+   0.8964,
+   0.9593
+  ],
+  "unten": [
+   0.0,
+   0.7754,
+   1.1639
+  ],
+  "oben": [
+   0.0,
+   0.9837,
+   0.7385
+  ],
+  "achse": [
+   -0.0,
+   0.8861,
+   0.4636
+  ],
+  "winkel": [
+   -50.0,
+   50.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0,
+    0.7754,
+    1.1639
+   ],
+   [
+    0.0,
+    0.8308,
+    1.0592
+   ],
+   [
+    0.0,
+    0.8841,
+    0.9533
+   ],
+   [
+    0.0,
+    0.9351,
+    0.8464
+   ],
+   [
+    0.0,
+    0.9837,
+    0.7385
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 0.9574,
+  "glasY": [
+   0.880064,
+   -0.491318,
+   -0.121945,
+   -0.412291,
+   0.107177,
+   0.030016
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_nordic_x8_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

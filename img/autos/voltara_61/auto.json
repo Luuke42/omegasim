@@ -1,0 +1,634 @@
+{
+ "name": "Voltara #61 F1",
+ "kennung": "voltara61",
+ "quelle": "Sketchfab: Voltara #61 - Game Ready Formula 1 Race Car by sahl-ahmed, CC BY 4.0 (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "uvV": "app",
+ "markenErsetzt": true,
+ "schatten": "shadow.png",
+ "lichter": {
+  "front": [],
+  "rueck": [
+   [
+    0.0,
+    0.324,
+    -2.776,
+    0.06
+   ]
+  ],
+  "brems": [
+   [
+    0.0,
+    0.324,
+    -2.776,
+    0.08
+   ]
+  ]
+ },
+ "haube": {
+  "vor": -0.32,
+  "hoch": 1.18,
+  "seite": 0.0
+ },
+ "physik": {
+  "masse": 798.0,
+  "gefedert": 698.0,
+  "schwerpunktHoehe": 0.25,
+  "radstand": 3.6752,
+  "a": 2.0213,
+  "b": 1.6538,
+  "vorderachse": 1.5964,
+  "hinterachse": -2.0788,
+  "laenge": 5.55,
+  "breite": 2.0823,
+  "hoehe": 1.0637,
+  "massenVerteilung": 0.74,
+  "lenkGrad": 24.0,
+  "bremsVorn": 0.56,
+  "cw": 0.82,
+  "cx": 0.82,
+  "stirnflaeche": 1.46,
+  "abtrieb": 1.85,
+  "auftriebVorn": 0.92,
+  "auftriebHinten": 1.08,
+  "fluegelVorn": 0.66,
+  "fluegelHinten": 0.92,
+  "leistungKw": 735.0,
+  "antrieb": "rwd",
+  "leerlauf": 4500.0,
+  "begrenzer": 15000.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3675,
+    "breite": 0.3323,
+    "spur": 1.7304,
+    "bodenfreiheit": 0.0,
+    "mu": 1.44
+   },
+   "hinten": {
+    "radius": 0.3675,
+    "breite": 0.4187,
+    "spur": 1.6382,
+    "bodenfreiheit": 0.0,
+    "mu": 1.46
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 540000,
+    "druck": 22000,
+    "zug": 32000,
+    "weg": 0.025,
+    "stab": 210000
+   },
+   "hinten": {
+    "k": 500000,
+    "druck": 21000,
+    "zug": 30000,
+    "weg": 0.025,
+    "stab": 180000
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Moderner Formel-1-Monoposto im Voltara-#61-Design mit mehrstufigem Frontflügel, Halo-Schutzbügel, Bodeneffekt-Diffusor und messerscharfer Kurvendynamik.",
+   "en": "Modern open-wheel Formula 1 racer in Voltara #61 livery with multi-element front wing, Halo safety cell, ground-effect diffuser and blistering cornering.",
+   "es": "Monoplaza moderno de Fórmula 1 con librea Voltara #61, alerón delantero multielemento, Halo, difusor de efecto suelo y paso por curva fulgurante."
+  },
+  "motor": {
+   "de": "1,6 l V6 Turbo-Hybrid (ca. 1000 PS / 735 kW)",
+   "en": "1.6 L V6 Turbo-Hybrid (~1000 hp / 735 kW)",
+   "es": "1,6 L V6 Turbo Híbrido (~1000 CV / 735 kW)"
+  },
+  "daten": {
+   "hubraum": 1.6,
+   "ps": 1000
+  }
+ },
+ "ecken": 42911,
+ "indizes": 174777,
+ "indexAb": 1373152,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Ext_voltara_61_BrakeDisc",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_00.webp",
+   "ecke0": 0,
+   "ecken": 1367,
+   "index0": 0,
+   "indizes": 6912
+  },
+  {
+   "name": "Ext_voltara_61_CarbonFloor",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_floor_01.webp",
+   "ecke0": 1367,
+   "ecken": 3650,
+   "index0": 6912,
+   "indizes": 12912
+  },
+  {
+   "name": "Ext_voltara_61_CarbonGloss",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_gloss_02.webp",
+   "ecke0": 5017,
+   "ecken": 3498,
+   "index0": 19824,
+   "indizes": 14088
+  },
+  {
+   "name": "Ext_voltara_61_CarbonSatin",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_satin_03.webp",
+   "ecke0": 8515,
+   "ecken": 1920,
+   "index0": 33912,
+   "indizes": 6768
+  },
+  {
+   "name": "Ext_voltara_61_SchwarzDuct",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_duct_black.webp",
+   "ecke0": 10435,
+   "ecken": 3129,
+   "index0": 40680,
+   "indizes": 7038
+  },
+  {
+   "name": "Ext_voltara_61_CamLens",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_lens_glass.webp",
+   "ecke0": 13564,
+   "ecken": 102,
+   "index0": 47718,
+   "indizes": 348
+  },
+  {
+   "name": "Ext_voltara_61_ChromeSusp",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "ecke0": 13666,
+   "ecken": 6146,
+   "index0": 48066,
+   "indizes": 23484
+  },
+  {
+   "name": "Ext_voltara_61_Exhaust",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_exhaust_05.webp",
+   "ecke0": 19812,
+   "ecken": 306,
+   "index0": 71550,
+   "indizes": 1392
+  },
+  {
+   "name": "Ext_voltara_61_CaliperGold",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_06.webp",
+   "ecke0": 20118,
+   "ecken": 1569,
+   "index0": 72942,
+   "indizes": 4896
+  },
+  {
+   "name": "Ext_voltara_61_AeroPaint",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_paint_aero_07.webp",
+   "ecke0": 21687,
+   "ecken": 986,
+   "index0": 77838,
+   "indizes": 3444
+  },
+  {
+   "name": "Ext_voltara_61_Body",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_paint.webp",
+   "ecke0": 22673,
+   "ecken": 6691,
+   "index0": 81282,
+   "indizes": 35664
+  },
+  {
+   "name": "Ext_voltara_61_Radiator",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_08.webp",
+   "ecke0": 29364,
+   "ecken": 120,
+   "index0": 116946,
+   "indizes": 342
+  },
+  {
+   "name": "Ext_voltara_61_RainLight",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_rain_light.webp",
+   "ecke0": 29484,
+   "ecken": 78,
+   "index0": 117288,
+   "indizes": 276
+  },
+  {
+   "name": "Ext_voltara_61_SchwarzSeal",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_09.webp",
+   "ecke0": 29562,
+   "ecken": 752,
+   "index0": 117564,
+   "indizes": 3660
+  },
+  {
+   "name": "INT_Ext_voltara_61_Carbon_Gloss_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_gloss_02.webp",
+   "ecke0": 30314,
+   "ecken": 273,
+   "index0": 121224,
+   "indizes": 1368
+  },
+  {
+   "name": "INT_Ext_voltara_61_Carbon_Gloss_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_gloss_02.webp",
+   "ecke0": 30587,
+   "ecken": 180,
+   "index0": 122592,
+   "indizes": 708
+  },
+  {
+   "name": "INT_Ext_voltara_61_Carbon_Gloss_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_gloss_02.webp",
+   "ecke0": 30767,
+   "ecken": 84,
+   "index0": 123300,
+   "indizes": 168
+  },
+  {
+   "name": "INT_Ext_voltara_61_Carbon_Satin_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_carbon_satin_03.webp",
+   "ecke0": 30851,
+   "ecken": 410,
+   "index0": 123468,
+   "indizes": 2052
+  },
+  {
+   "name": "INT_Ext_voltara_61_Cockpit_Trim_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_10.webp",
+   "ecke0": 31261,
+   "ecken": 203,
+   "index0": 125520,
+   "indizes": 834
+  },
+  {
+   "name": "INT_Ext_voltara_61_Cockpit_Trim_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_11.webp",
+   "ecke0": 31464,
+   "ecken": 221,
+   "index0": 126354,
+   "indizes": 1152
+  },
+  {
+   "name": "INT_Ext_voltara_61_Cockpit_Trim_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_12.webp",
+   "ecke0": 31685,
+   "ecken": 208,
+   "index0": 127506,
+   "indizes": 1056
+  },
+  {
+   "name": "INT_Ext_voltara_61_Cockpit_Trim_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_13.webp",
+   "ecke0": 31893,
+   "ecken": 522,
+   "index0": 128562,
+   "indizes": 1908
+  },
+  {
+   "name": "INT_Ext_voltara_61_Controls_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_14.webp",
+   "ecke0": 32415,
+   "ecken": 1568,
+   "index0": 130470,
+   "indizes": 5370
+  },
+  {
+   "name": "INT_Ext_voltara_61_Controls_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_15.webp",
+   "ecke0": 33983,
+   "ecken": 936,
+   "index0": 135840,
+   "indizes": 3276
+  },
+  {
+   "name": "INT_Ext_voltara_61_Controls_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_16.webp",
+   "ecke0": 34919,
+   "ecken": 415,
+   "index0": 139116,
+   "indizes": 2016
+  },
+  {
+   "name": "INT_Ext_voltara_61_Dash_Display",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_dash.webp",
+   "ecke0": 35334,
+   "ecken": 123,
+   "index0": 141132,
+   "indizes": 264
+  },
+  {
+   "name": "INT_Ext_voltara_61_Harness_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_17.webp",
+   "ecke0": 35457,
+   "ecken": 216,
+   "index0": 141396,
+   "indizes": 1224
+  },
+  {
+   "name": "INT_Ext_voltara_61_Harness_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_vc_18.webp",
+   "ecke0": 35673,
+   "ecken": 272,
+   "index0": 142620,
+   "indizes": 672
+  },
+  {
+   "name": "INT_Ext_voltara_61_Metal_Brushed_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "ecke0": 35945,
+   "ecken": 77,
+   "index0": 143292,
+   "indizes": 318
+  },
+  {
+   "name": "INT_Ext_voltara_61_Metal_Brushed_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "ecke0": 36022,
+   "ecken": 18,
+   "index0": 143610,
+   "indizes": 48
+  },
+  {
+   "name": "INT_Ext_voltara_61_Metal_Brushed_2",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "ecke0": 36040,
+   "ecken": 72,
+   "index0": 143658,
+   "indizes": 192
+  },
+  {
+   "name": "INT_Ext_voltara_61_Metal_Brushed_3",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "ecke0": 36112,
+   "ecken": 66,
+   "index0": 143850,
+   "indizes": 120
+  },
+  {
+   "name": "INT_Ext_voltara_61_Metal_Brushed_4",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "ecke0": 36178,
+   "ecken": 51,
+   "index0": 143970,
+   "indizes": 174
+  },
+  {
+   "name": "INT_Ext_voltara_61_Mirror_Glass_L",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_mirror_glass_l.webp",
+   "ecke0": 36229,
+   "ecken": 20,
+   "index0": 144144,
+   "indizes": 54
+  },
+  {
+   "name": "INT_Ext_voltara_61_Mirror_Glass_R",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_voltara_61_mirror_glass_r.webp",
+   "ecke0": 36249,
+   "ecken": 20,
+   "index0": 144198,
+   "indizes": 54
+  },
+  {
+   "name": "Wheel_voltara_61_vorn_Carbon_Gloss",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_carbon_gloss_02.webp",
+   "achse": "vorn",
+   "ecke0": 36269,
+   "ecken": 441,
+   "index0": 144252,
+   "indizes": 2304
+  },
+  {
+   "name": "Wheel_voltara_61_vorn_Metal_Brushed",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "achse": "vorn",
+   "ecke0": 36710,
+   "ecken": 245,
+   "index0": 146556,
+   "indizes": 1152
+  },
+  {
+   "name": "Wheel_voltara_61_vorn_Metal_Gold",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_vc_19.webp",
+   "achse": "vorn",
+   "ecke0": 36955,
+   "ecken": 152,
+   "index0": 147708,
+   "indizes": 600
+  },
+  {
+   "name": "Wheel_voltara_61_vorn_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_vc_20.webp",
+   "achse": "vorn",
+   "ecke0": 37107,
+   "ecken": 1430,
+   "index0": 148308,
+   "indizes": 5550
+  },
+  {
+   "name": "Wheel_voltara_61_vorn_Paint_Aero",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_paint_aero_07.webp",
+   "achse": "vorn",
+   "ecke0": 38537,
+   "ecken": 193,
+   "index0": 153858,
+   "indizes": 864
+  },
+  {
+   "name": "Wheel_voltara_61_vorn_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_tire_rubber_21.webp",
+   "achse": "vorn",
+   "ecke0": 38730,
+   "ecken": 844,
+   "index0": 154722,
+   "indizes": 4650
+  },
+  {
+   "name": "Wheel_voltara_61_hinten_Carbon_Gloss",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_carbon_gloss_02.webp",
+   "achse": "hinten",
+   "ecke0": 39574,
+   "ecken": 441,
+   "index0": 159372,
+   "indizes": 2304
+  },
+  {
+   "name": "Wheel_voltara_61_hinten_Metal_Brushed",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_metal_brushed_04.webp",
+   "achse": "hinten",
+   "ecke0": 40015,
+   "ecken": 245,
+   "index0": 161676,
+   "indizes": 1152
+  },
+  {
+   "name": "Wheel_voltara_61_hinten_Metal_Gold",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_vc_22.webp",
+   "achse": "hinten",
+   "ecke0": 40260,
+   "ecken": 151,
+   "index0": 162828,
+   "indizes": 600
+  },
+  {
+   "name": "Wheel_voltara_61_hinten_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_vc_23.webp",
+   "achse": "hinten",
+   "ecke0": 40411,
+   "ecken": 1420,
+   "index0": 163428,
+   "indizes": 5547
+  },
+  {
+   "name": "Wheel_voltara_61_hinten_Paint_Aero",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_paint_aero_07.webp",
+   "achse": "hinten",
+   "ecke0": 41831,
+   "ecken": 241,
+   "index0": 168975,
+   "indizes": 1152
+  },
+  {
+   "name": "Wheel_voltara_61_hinten_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_voltara_61_tire_rubber_21.webp",
+   "achse": "hinten",
+   "ecke0": 42072,
+   "ecken": 839,
+   "index0": 170127,
+   "indizes": 4650
+  }
+ ],
+ "perf": "auto_perf",
+ "vr_eye": [
+  0.0,
+  0.835,
+  -0.3255
+ ],
+ "cockpitFov": 70,
+ "cockpitNeig": 3.2,
+ "cockpitAusblenden": [
+  "INT_Ext_voltara_61_Carbon_Gloss_0",
+  "INT_Ext_voltara_61_Carbon_Gloss_1",
+  "INT_Ext_voltara_61_Carbon_Gloss_2",
+  "INT_Ext_voltara_61_Carbon_Satin_0",
+  "INT_Ext_voltara_61_Cockpit_Trim_0",
+  "INT_Ext_voltara_61_Cockpit_Trim_1",
+  "INT_Ext_voltara_61_Cockpit_Trim_2",
+  "INT_Ext_voltara_61_Cockpit_Trim_3",
+  "INT_Ext_voltara_61_Controls_0",
+  "INT_Ext_voltara_61_Controls_1",
+  "INT_Ext_voltara_61_Controls_2",
+  "INT_Ext_voltara_61_Dash_Display",
+  "INT_Ext_voltara_61_Harness_0",
+  "INT_Ext_voltara_61_Harness_1",
+  "INT_Ext_voltara_61_Metal_Brushed_0",
+  "INT_Ext_voltara_61_Metal_Brushed_1",
+  "INT_Ext_voltara_61_Metal_Brushed_2",
+  "INT_Ext_voltara_61_Metal_Brushed_3",
+  "INT_Ext_voltara_61_Metal_Brushed_4",
+  "INT_Ext_voltara_61_Mirror_Glass_L",
+  "INT_Ext_voltara_61_Mirror_Glass_R"
+ ],
+ "pbr": {
+  "tex": "tx_voltara_61_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

@@ -171,6 +171,8 @@
     corvettec7:    { art: 'front', m: 1290, l: 2.710, vorn: 0.492, kW: 412, motor: 'v8', gaenge: [108, 146, 184, 220, 256, 292], sUp: 0.032, sDown: 0.050 },
     vantagegte:    { art: 'front', m: 1295, l: 2.754, vorn: 0.490, kW: 404, motor: 'v8', gaenge: [106, 144, 182, 218, 254, 290], sUp: 0.030, sDown: 0.048 },
     corvettec8r:   { art: 'mitte', m: 1295, l: 2.618, vorn: 0.435, kW: 412, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 289], sUp: 0.028, sDown: 0.045 },
+    woking650:     { art: 'mitte', m: 1240, l: 2.667, vorn: 0.435, kW: 405, motor: 'v8',  spurV: 1.736, spurH: 1.670, rV: 0.342, rH: 0.342, gaenge: [106, 144, 182, 218, 254, 290], sUp: 0.026, sDown: 0.042 },
+    furaieclipse:  { art: 'mitte', m: 1210, l: 2.416, vorn: 0.432, kW: 430, motor: 'v10', spurV: 1.540, spurH: 1.580, rV: 0.294, rH: 0.330, ca: 2.48, cwA: 1.24, gaenge: [108, 146, 184, 222, 258, 296], sUp: 0.024, sDown: 0.040 },
     audir8lms:     { art: 'mitte', m: 1275, l: 2.698, vorn: 0.435, kW: 416, motor: 'v10', gaenge: [106, 144, 181, 218, 254, 290], sUp: 0.028, sDown: 0.045 },
     huracangt3:    { art: 'mitte', m: 1280, l: 2.588, vorn: 0.432, kW: 416, motor: 'v10', gaenge: [106, 143, 180, 217, 253, 289], sUp: 0.028, sDown: 0.045 },
     ferrari296gt3: { art: 'mitte', m: 1285, l: 2.660, vorn: 0.435, kW: 415, motor: 'v10', gaenge: [106, 143, 180, 216, 253, 288], sUp: 0.026, sDown: 0.042 },
@@ -217,10 +219,60 @@
       kV: 148e3, kH: 164e3, dV: 7600, dH: 8400, sV: 50e3, sH: 40e3,
       muV: 1.64, muH: 1.94, bremsG: 2.02, bremsV: 0.630, lenkTempo: 1.04, gQuer: 1.52, gQuerV: 8.5e-5,
     },
+    // Boxer 919 Hybrid (875 kg, 662 kW Allrad-Hybrid-Prototyp, 7-Gang sequentiell)
+    boxer919: {
+      art: 'mitte', m: 875, iz: 1380, ix: 310, iy: 1340, l: 2.955, vorn: 0.460, h: 0.32, spurV: 1.560, spurH: 1.563, rV: 0.349, rH: 0.349,
+      antrieb: 'awd', splitV: 0.32,
+      fzV: 2250, fzH: 2650, ca: 3.45, caH0: 0.048, cwA: 1.12, kW: 662, motor: 'turbo', tauAuf: 0.044,
+      gaenge: [116, 154, 192, 230, 268, 306, 344], sUp: 0.020, sDown: 0.032,
+      kV: 265e3, kH: 285e3, dV: 10500, dH: 11200, sV: 98e3, sH: 72e3,
+      muV: 2.02, muH: 2.34, bremsG: 3.10, bremsV: 0.640, lenkTempo: 1.15, gQuer: 1.98, gQuerV: 3.4e-4,
+    },
     // ---- Formel 1 (8-Gang nahtlos) ----
     formel26:    { art: 'formel', l: 3.40, vorn: 0.455, kW: 720, gaenge: [124, 160, 194, 228, 262, 294, 326, 354] },
+    voltara61:   { art: 'formel', l: 3.675, vorn: 0.452, kW: 735, spurV: 1.730, spurH: 1.638, rV: 0.368, rH: 0.368, gaenge: [126, 162, 196, 230, 264, 298, 330, 358] },
     ferrarisf26: { art: 'formel', l: 3.40, vorn: 0.452, kW: 725, gaenge: [124, 160, 194, 228, 262, 294, 326, 356] },
     // ---- Supercars & Sportwagen ----
+    // Vulture ZR Kompressor (6,2 l V8 Kompressor Strassen-Supercar, 6-Gang Schaltgetriebe)
+    vulturezr: {
+      art: 'supercar', m: 1515, iz: 2240, ix: 495, iy: 2180, l: 2.686, vorn: 0.515, h: 0.43, spurV: 1.540, spurH: 1.540, rV: 0.327, rH: 0.327,
+      fzV: 3980, fzH: 3750, ca: 0.68, caH0: 0.042, cwA: 0.72, kW: 476, motor: 'v8', tauAuf: 0.056,
+      gaenge: [92, 140, 188, 236, 284, 330], sUp: 0.105, sDown: 0.125,
+      kV: 145e3, kH: 162e3, dV: 7500, dH: 8300, sV: 50e3, sH: 34e3,
+      muV: 1.62, muH: 1.92, bremsG: 2.02, bremsV: 0.640, lenkTempo: 1.02, gQuer: 1.50, gQuerV: 7.5e-5,
+    },
+    // Cavallo Bellini 84 (1984, 4,9 l Flat-12 Sauger, offenes 5-Gang-Getriebe, ohne ABS/TC)
+    bellini84: {
+      art: 'supercar', m: 1506, iz: 2260, ix: 500, iy: 2200, l: 2.513, vorn: 0.405, h: 0.41, spurV: 1.520, spurH: 1.660, rV: 0.297, rH: 0.297,
+      fzV: 3120, fzH: 4580, ca: 0.46, caH0: 0.040, cwA: 0.79, kW: 287, motor: 'flat12', tauAuf: 0.072,
+      gaenge: [86, 134, 184, 236, 290], sUp: 0.145, sDown: 0.165,
+      kV: 128e3, kH: 144e3, dV: 6800, dH: 7600, sV: 42e3, sH: 28e3,
+      muV: 1.50, muH: 1.80, bremsG: 1.62, bremsV: 0.630, hatAbs: false, hatTc: false, abH: 0.14, wH: 6.4, lenk: 23, lenkTempo: 0.99, gQuer: 1.42, gQuerV: 5.5e-5,
+    },
+    // Nordic X8 Roadster (2007, 4,7 l Twin-Kompressor V8, 1280 kg, 6-Gang)
+    nordicx8: {
+      art: 'supercar', m: 1280, iz: 1850, ix: 415, iy: 1800, l: 2.639, vorn: 0.445, h: 0.39, spurV: 1.630, spurH: 1.650, rV: 0.314, rH: 0.330,
+      fzV: 3020, fzH: 3820, ca: 1.28, caH0: 0.046, cwA: 0.76, kW: 593, motor: 'v8', tauAuf: 0.062,
+      gaenge: [114, 166, 218, 270, 324, 378], sUp: 0.082, sDown: 0.102,
+      kV: 168e3, kH: 182e3, dV: 8100, dH: 8900, sV: 56e3, sH: 38e3,
+      muV: 1.70, muH: 2.02, bremsG: 2.12, bremsV: 0.640, lenkTempo: 1.05, gQuer: 1.56, gQuerV: 1.05e-4,
+    },
+    // FMC V8-500 Kompressor (5,2 l V8 Kompressor, 567 kW, 1890 kg, 7-Gang Doppelkupplung)
+    fmc500v8: {
+      art: 'supercar', m: 1890, iz: 2820, ix: 620, iy: 2740, l: 2.739, vorn: 0.555, h: 0.48, spurV: 1.671, spurH: 1.614, rV: 0.347, rH: 0.348,
+      fzV: 5350, fzH: 4290, ca: 0.85, caH0: 0.042, cwA: 0.82, kW: 567, motor: 'v8', tauAuf: 0.058,
+      gaenge: [86, 130, 174, 216, 258, 294, 324], sUp: 0.058, sDown: 0.078,
+      kV: 152e3, kH: 168e3, dV: 8000, dH: 8800, sV: 54e3, sH: 36e3,
+      muV: 1.62, muH: 1.90, bremsG: 2.00, bremsV: 0.660, lenkTempo: 0.98, gQuer: 1.48, gQuerV: 7.0e-5,
+    },
+    // Bavaria 46 Coupé (3,2 l Reihen-6 Sauger 8000 rpm, 1545 kg, 6-Gang)
+    bavaria46: {
+      art: 'supercar', m: 1545, iz: 2320, ix: 520, iy: 2260, l: 2.727, vorn: 0.505, h: 0.46, spurV: 1.456, spurH: 1.478, rV: 0.321, rH: 0.320,
+      fzV: 3980, fzH: 3900, ca: 0.38, caH0: 0.038, cwA: 0.72, kW: 252, motor: 'boxer', tauAuf: 0.064,
+      gaenge: [70, 112, 154, 198, 240, 276], sUp: 0.110, sDown: 0.130,
+      kV: 132e3, kH: 146e3, dV: 7000, dH: 7800, sV: 44e3, sH: 30e3,
+      muV: 1.56, muH: 1.84, bremsG: 1.90, bremsV: 0.635, lenkTempo: 1.04, gQuer: 1.44, gQuerV: 6.2e-5,
+    },
     // Nissan Skyline GT-R R34 V-Spec II (RB26DETT 2,6 l R6 Biturbo, ATTESA-E-TS-Allrad, 6-Gang Getrag)
     gtr_r34: {
       art: 'supercar', m: 1540, iz: 2420, ix: 540, iy: 2360, l: 2.676, vorn: 0.535, h: 0.44, spurV: 1.546, spurH: 1.544, rV: 0.351, rH: 0.351,
@@ -318,6 +370,14 @@
       kV: 138e3, kH: 156e3, dV: 6900, dH: 7800, sV: 46e3, sH: 30e3,
       muV: 1.54, muH: 1.82, bremsG: 1.88, lenkTempo: 1.02, gQuer: 1.48, gQuerV: 9.0e-5,
     },
+    // FMC Mk II Proto (1966, 7,0 l Big-Block V8, 1180 kg, 4-Gang Kar-Kraft Langstreckengetriebe, ohne ABS/TC)
+    fmc40mk2: {
+      art: 'klassik_renn', m: 1180, iz: 1620, ix: 400, iy: 1580, l: 2.365, vorn: 0.425, h: 0.37, spurV: 1.48, spurH: 1.54, rV: 0.320, rH: 0.348,
+      mRad: 31, kR: 248e3, jV: 1.02, jH: 1.34, fzV: 2560, fzH: 3460, ca: 0.75, caH0: 0.056, cwA: 0.86, kW: 362, motor: 'v8', tauAuf: 0.064,
+      gaenge: [122, 186, 252, 326], sUp: 0.148, sDown: 0.172,
+      kV: 128e3, kH: 144e3, dV: 6400, dH: 7200, sV: 42e3, sH: 28e3,
+      muV: 1.50, muH: 1.78, bremsG: 1.74, bremsV: 0.630, lenkTempo: 1.02, gQuer: 1.44, gQuerV: 7.4e-5,
+    },
     lolat70: {
       art: 'klassik_renn', m: 880, iz: 1220, ix: 320, iy: 1220, l: 2.410, vorn: 0.440, h: 0.36, spurV: 1.54, spurH: 1.50, rV: 0.302, rH: 0.327,
       mRad: 30, kR: 245e3, jV: 1.00, jH: 1.32, fzV: 2060, fzH: 2620, ca: 0.90, caH0: 0.060, cwA: 0.90, kW: 350, motor: 'v8', tauAuf: 0.062,
@@ -338,6 +398,14 @@
       gaenge: [98, 142, 188, 234, 282, 330], sUp: 0.115, sDown: 0.135,
       kV: 152e3, kH: 168e3, dV: 7600, dH: 8400, sV: 52e3, sH: 34e3,
       muV: 1.64, muH: 1.92, bremsG: 2.02, lenkTempo: 1.04, gQuer: 1.50, gQuerV: 9.0e-5,
+    },
+    // FMC Fastback 70 (1970, 7,0 l V8 Classic Muscle, 1560 kg, 4-Gang H-Schaltung, ohne ABS/TC)
+    fmcmach70: {
+      art: 'klassik_strasse', m: 1560, iz: 2480, ix: 580, iy: 2420, l: 2.730, vorn: 0.560, h: 0.48, spurV: 1.545, spurH: 1.566, rV: 0.333, rH: 0.333,
+      fzV: 4460, fzH: 3500, ca: 0.24, cwA: 0.90, kW: 294, motor: 'v8', tauAuf: 0.070,
+      gaenge: [86, 134, 184, 232], sUp: 0.165, sDown: 0.185,
+      kV: 94e3, kH: 104e3, dV: 5600, dH: 6200, sV: 38e3, sH: 20e3,
+      muV: 1.38, muH: 1.66, alV: 8.8, alH: 6.4, bremsG: 1.48, bremsV: 0.640, hatAbs: false, hatTc: false, lenk: 25, lenkTempo: 0.94, gQuer: 1.28, gQuerV: 3.0e-5,
     },
     // ---- Klassiker & Strassenwagen ----
     kaefer: {
@@ -535,6 +603,42 @@
       gaenge: [88, 140, 194, 252], sUp: 0.165, sDown: 0.185,
       kV: 84e3, kH: 92e3, dV: 5800, dH: 6400, sV: 30e3, sH: 16e3,
       muV: 1.32, muH: 1.54, bremsG: 1.34, bremsV: 0.640, hatAbs: false, hatTc: false, lenk: 26, lenkTempo: 0.88, gQuer: 1.22, gQuerV: 2.0e-5,
+    },
+    // v2.1.69: 5 Costa-Corsa-Scheunenfund-Klassiker (LibreCorsa-Profile)
+    boxer950: {
+      art: 'klassik_strasse', m: 1450, iz: 2240, ix: 510, iy: 2320, l: 2.272, vorn: 0.420, h: 0.45, spurV: 1.504, spurH: 1.549, rV: 0.318, rH: 0.324,
+      antrieb: 'awd', splitV: 0.40, fzV: 2980, fzH: 4120, ca: 0.24, cwA: 0.61, kW: 331, motor: 'turbo', tauAuf: 0.072,
+      gaenge: [74, 122, 174, 224, 274, 315], sUp: 0.145, sDown: 0.165,
+      kV: 105e3, kH: 122e3, dV: 6800, dH: 7600, sV: 38e3, sH: 26e3,
+      muV: 1.44, muH: 1.62, bremsG: 1.52, bremsV: 0.615, hatAbs: true, hatTc: false, lenk: 28, lenkTempo: 0.94, gQuer: 1.34, gQuerV: 3.0e-5,
+    },
+    mercora300: {
+      art: 'klassik_strasse', m: 1295, iz: 2180, ix: 490, iy: 2240, l: 2.400, vorn: 0.510, h: 0.47, spurV: 1.398, spurH: 1.448, rV: 0.326, rH: 0.326,
+      fzV: 3240, fzH: 3110, ca: 0.06, cwA: 0.72, kW: 160, motor: 'classic', tauAuf: 0.088,
+      gaenge: [68, 118, 176, 235], sUp: 0.195, sDown: 0.215,
+      kV: 64e3, kH: 70e3, dV: 4600, dH: 5000, sV: 22e3, sH: 14e3,
+      muV: 1.18, muH: 1.34, bremsG: 1.16, bremsV: 0.620, hatAbs: false, hatTc: false, lenk: 29, lenkTempo: 0.92, gQuer: 1.08, gQuerV: 1.2e-5,
+    },
+    kurogane280: {
+      art: 'klassik_strasse', m: 1225, iz: 1980, ix: 460, iy: 2040, l: 2.305, vorn: 0.515, h: 0.45, spurV: 1.355, spurH: 1.345, rV: 0.312, rH: 0.312,
+      fzV: 3090, fzH: 2910, ca: 0.10, cwA: 0.76, kW: 125, motor: 'classic', tauAuf: 0.082,
+      gaenge: [58, 98, 144, 186, 212], sUp: 0.175, sDown: 0.195,
+      kV: 72e3, kH: 78e3, dV: 5000, dH: 5400, sV: 26e3, sH: 16e3,
+      muV: 1.26, muH: 1.42, bremsG: 1.24, bremsV: 0.630, hatAbs: false, hatTc: false, lenk: 29, lenkTempo: 0.96, gQuer: 1.14, gQuerV: 1.6e-5,
+    },
+    archer64: {
+      art: 'klassik_strasse', m: 1465, iz: 2490, ix: 540, iy: 2560, l: 2.490, vorn: 0.510, h: 0.48, spurV: 1.372, spurH: 1.359, rV: 0.335, rH: 0.335,
+      fzV: 3660, fzH: 3520, ca: 0.08, cwA: 0.78, kW: 210, motor: 'classic', tauAuf: 0.084,
+      gaenge: [68, 116, 168, 216, 238], sUp: 0.185, sDown: 0.205,
+      kV: 70e3, kH: 76e3, dV: 5100, dH: 5500, sV: 24e3, sH: 15e3,
+      muV: 1.22, muH: 1.38, bremsG: 1.22, bremsV: 0.625, hatAbs: false, hatTc: false, lenk: 28, lenkTempo: 0.90, gQuer: 1.12, gQuerV: 1.5e-5,
+    },
+    torero85: {
+      art: 'klassik_strasse', m: 1490, iz: 2440, ix: 480, iy: 2520, l: 2.500, vorn: 0.420, h: 0.40, spurV: 1.492, spurH: 1.606, rV: 0.316, rH: 0.332,
+      fzV: 3060, fzH: 4240, ca: 0.28, cwA: 0.76, kW: 335, motor: 'v12', tauAuf: 0.068,
+      gaenge: [92, 146, 200, 250, 295], sUp: 0.160, sDown: 0.180,
+      kV: 112e3, kH: 132e3, dV: 7000, dH: 8000, sV: 40e3, sH: 28e3,
+      muV: 1.40, muH: 1.62, bremsG: 1.42, bremsV: 0.605, hatAbs: false, hatTc: false, lenk: 26, lenkTempo: 0.92, gQuer: 1.32, gQuerV: 2.8e-5,
     },
   };
   function vfLpArt(id) { return VF_LP_AUTOS[id] ? VF_LP_AUTOS[id].art : 'grund'; }

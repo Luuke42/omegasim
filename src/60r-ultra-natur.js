@@ -533,6 +533,7 @@
   // Liste und Puffer der Fahrt (nach dem Umschalten der Baeume neu).
   function vfU3BaeumeBereit(gl, N) {
     if (VF.rallye) return vfU3RallyeBaeume(gl, N, VF.rallye);   // 60t-ultra-rallye.js
+    if (VF.autobahn) return vfU3RallyeBaeume(gl, N, VF.autobahn);
     if (N.baeume) return N.baeume;
     const L = vfU3BaumListe(); vfU3BaumLicht(L);
     const D = new Float32Array(Math.max(1, L.length) * 12);
@@ -642,7 +643,7 @@
   }
   function vfU3BaeumeMalen(gl, pv, auge) {
     const N = VF.u3N, ext = gl.getExtension('ANGLE_instanced_arrays');
-    if (!N || !N.atlas || !ext || N.stand !== 'fertig' || (!VF.flaeche && !vfU3RallyeFoto(VF.rallye))) return;
+    if (!N || !N.atlas || !ext || N.stand !== 'fertig' || (!VF.flaeche && !vfU3RallyeFoto(VF.rallye) && !VF.autobahn)) return;
     const istEifelTon = vfIstNordschleife(), tonMode = istEifelTon ? 'eifel' : 'std';
     const tonDaten = () => new Float32Array([].concat(...(istEifelTon ? VF_U3_NATUR.tonEifel : VF_U3_NATUR.ton)));
     if (!N.P.baum) {
@@ -700,8 +701,8 @@
   }
   function vfU3KarteTakt(gl, auge, f) {
     const N = VF.u3N;
-    if (!N || N.stand !== 'fertig' || !N.sch || !(VF.rallye ? vfU3RallyeFoto(VF.rallye) : VF.flaeche && VF.pts)) return;
-    if (VF.rallye) vfU3BaeumeBereit(gl, N);   // neue Abschnitte: Schatten neu
+    if (!N || N.stand !== 'fertig' || !N.sch || !(VF.rallye ? vfU3RallyeFoto(VF.rallye) : VF.autobahn ? true : VF.flaeche && VF.pts)) return;
+    if (VF.rallye || VF.autobahn) vfU3BaeumeBereit(gl, N);   // neue Abschnitte: Schatten neu
     let K = VF.u3Karte;
     if (!K) {
       const n = vfU3Klein(gl) ? VF_U3_KARTE.n / 2 : VF_U3_KARTE.n, tex = vfU3Kachel(gl, n * 2, n, false), fb = gl.createFramebuffer();

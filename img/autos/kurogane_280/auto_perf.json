@@ -1,0 +1,294 @@
+{
+ "ecken": 24864,
+ "indizes": 79827,
+ "indexAb": 348096,
+ "teile": [
+  {
+   "name": "Body_kurogane_280_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_paint.webp",
+   "ecke0": 0,
+   "ecken": 6220,
+   "index0": 0,
+   "indizes": 16911
+  },
+  {
+   "name": "Ext_kurogane_280_scheinwerfer_00",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m00.webp",
+   "ecke0": 6220,
+   "ecken": 1438,
+   "index0": 16911,
+   "indizes": 5976
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_01",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m01.webp",
+   "ecke0": 7658,
+   "ecken": 470,
+   "index0": 22887,
+   "indizes": 1848
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_02",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m01.webp",
+   "ecke0": 8128,
+   "ecken": 520,
+   "index0": 24735,
+   "indizes": 1644
+  },
+  {
+   "name": "Ext_kurogane_280_Schwarz_03",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m02.webp",
+   "ecke0": 8648,
+   "ecken": 134,
+   "index0": 26379,
+   "indizes": 456
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_04",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 8782,
+   "ecken": 358,
+   "index0": 26835,
+   "indizes": 741
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_05",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 9140,
+   "ecken": 363,
+   "index0": 27576,
+   "indizes": 741
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_06",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 9503,
+   "ecken": 358,
+   "index0": 28317,
+   "indizes": 741
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_07",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m03.webp",
+   "ecke0": 9861,
+   "ecken": 386,
+   "index0": 29058,
+   "indizes": 741
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_08",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m04.webp",
+   "ecke0": 10247,
+   "ecken": 90,
+   "index0": 29799,
+   "indizes": 324
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_09",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m05.webp",
+   "ecke0": 10337,
+   "ecken": 536,
+   "index0": 30123,
+   "indizes": 1668
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_10",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m06.webp",
+   "ecke0": 10873,
+   "ecken": 128,
+   "index0": 31791,
+   "indizes": 264
+  },
+  {
+   "name": "Ext_kurogane_280_anbau_11",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m07.webp",
+   "ecke0": 11001,
+   "ecken": 1078,
+   "index0": 32055,
+   "indizes": 3699
+  },
+  {
+   "name": "Ext_kurogane_280_glas_12",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_glass.webp",
+   "ecke0": 12079,
+   "ecken": 753,
+   "index0": 35754,
+   "indizes": 3798
+  },
+  {
+   "name": "Ext_kurogane_280_Schwarz_13",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m08.webp",
+   "ecke0": 12832,
+   "ecken": 745,
+   "index0": 39552,
+   "indizes": 2259
+  },
+  {
+   "name": "Ext_kurogane_280_scheinwerferglas_14",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_lightglass.webp",
+   "ecke0": 13577,
+   "ecken": 654,
+   "index0": 41811,
+   "indizes": 3528
+  },
+  {
+   "name": "Ext_kurogane_280_ruecklicht_15",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_m09.webp",
+   "ecke0": 14231,
+   "ecken": 776,
+   "index0": 45339,
+   "indizes": 3510
+  },
+  {
+   "name": "Ext_kurogane_280_Chrome_16",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_chrome.webp",
+   "ecke0": 15007,
+   "ecken": 1867,
+   "index0": 48849,
+   "indizes": 4869
+  },
+  {
+   "name": "Ext_kurogane_280_Plate_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_plate.webp",
+   "ecke0": 16874,
+   "ecken": 20,
+   "index0": 53718,
+   "indizes": 30
+  },
+  {
+   "name": "INT_ExtInterior_kurogane_280_0",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_extint_dark.webp",
+   "ecke0": 16894,
+   "ecken": 600,
+   "index0": 53748,
+   "indizes": 3084
+  },
+  {
+   "name": "INT_ExtInterior_kurogane_280_1",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_kurogane_280_extint_seat.webp",
+   "ecke0": 17494,
+   "ecken": 208,
+   "index0": 56832,
+   "indizes": 528
+  },
+  {
+   "name": "Wheel_kurogane_280_fl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m10.webp",
+   "achse": "vorn",
+   "ecke0": 17702,
+   "ecken": 2261,
+   "index0": 57360,
+   "indizes": 4368
+  },
+  {
+   "name": "Wheel_kurogane_280_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m11.webp",
+   "achse": "vorn",
+   "ecke0": 19963,
+   "ecken": 1288,
+   "index0": 61728,
+   "indizes": 6864
+  },
+  {
+   "name": "Wheel_kurogane_280_rl_Rim_0",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m10.webp",
+   "achse": "hinten",
+   "ecke0": 21251,
+   "ecken": 2325,
+   "index0": 68592,
+   "indizes": 4371
+  },
+  {
+   "name": "Wheel_kurogane_280_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_kurogane_280_m11.webp",
+   "achse": "hinten",
+   "ecke0": 23576,
+   "ecken": 1288,
+   "index0": 72963,
+   "indizes": 6864
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   3.039836883544922e-06,
+   0.37507277727127075,
+   0.000240325927734375,
+   2.794879383682408e-05,
+   2.670591684534046e-05,
+   6.715659165028036e-05
+  ],
+  "uv": [
+   0.499999435724078,
+   0.5,
+   1.525927195885867e-05,
+   1.5259254737998596e-05
+  ]
+ },
+ "vr_eye": [
+  0.335,
+  1.025,
+  -0.715
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.4,
+ "cockpitAusblenden": [
+  "INT_ExtInterior_kurogane_280_0",
+  "INT_ExtInterior_kurogane_280_1"
+ ],
+ "pbr": {
+  "tex": "tx_kurogane_280_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

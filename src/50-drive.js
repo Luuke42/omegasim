@@ -543,6 +543,14 @@
     cfg.gran = !!art;
     if (art) cfg.pacejka = true;
   }
+  function alleZusatzMotorenSetzen(fn) {
+    if (typeof physEngine2 !== 'undefined' && physEngine2) fn(physEngine2);
+    if (typeof zusatzCache !== 'undefined' && zusatzCache) {
+      for (let n = 3; n <= SPIELER_MAX; n++) {
+        if (zusatzCache[n] && zusatzCache[n].motor) fn(zusatzCache[n].motor);
+      }
+    }
+  }
   function physModusAnwenden(melden) {
     let v = $('phys-mode') ? $('phys-mode').value : 'physik';
     // Ein alter Name im Auswahlfeld (Sicherung, Profil) wird auf den Wert umgestellt.
@@ -550,9 +558,10 @@
     if (PHYS_MODUS_ENTFERNT[v] && $('phys-mode')) { v = PHYS_MODUS_ENTFERNT[v]; $('phys-mode').value = v; }
     driftModus = (v === 'drift');
     physicsEnabled = physModusIstPhysik(v);
-    physEngine.config.pacejka = physEngine2.config.pacejka = (v === 'pacejka' || GRAN_MODI.includes(v));
+    const pac = (v === 'pacejka' || GRAN_MODI.includes(v));
+    physEngine.config.pacejka = pac;
     granWerteSetzen(physEngine.config, v);
-    granWerteSetzen(physEngine2.config, v);
+    alleZusatzMotorenSetzen((m) => { m.config.pacejka = pac; granWerteSetzen(m.config, v); });
     physLastTime = null;
     if (melden) {
       log('Steuerungsmodus: ' + (v === 'physik' ? 'Physik'
@@ -597,11 +606,12 @@
     });
   }
 
-  // Die zwei Stellschrauben des Pacejka-Modus, fuer beide Autos gleich.
+  // Die zwei Stellschrauben des Pacejka-Modus, fuer alle Spieler gleich.
   if ($('setting-pac-ueber')) {
     const ueber = () => {
-      physEngine.config.pacejkaUebersteuern = physEngine2.config.pacejkaUebersteuern
-        = $('setting-pac-ueber').checked;
+      const val = $('setting-pac-ueber').checked;
+      physEngine.config.pacejkaUebersteuern = val;
+      alleZusatzMotorenSetzen((m) => { m.config.pacejkaUebersteuern = val; });
     };
     $('setting-pac-ueber').addEventListener('change', ueber);
     ueber();
@@ -609,7 +619,8 @@
   if ($('setting-lc-echt-tempo')) {
     const lcTempo = () => {
       const v = Math.max(0.8, Math.min(1.2, parseFloat($('setting-lc-echt-tempo').value) || 1));
-      physEngine.config.lcEchtTempo = physEngine2.config.lcEchtTempo = v;
+      physEngine.config.lcEchtTempo = v;
+      alleZusatzMotorenSetzen((m) => { m.config.lcEchtTempo = v; });
       if ($('setting-lc-echt-tempo-val')) $('setting-lc-echt-tempo-val').textContent = Math.round(v * 100) + '%';
     };
     $('setting-lc-echt-tempo').addEventListener('input', lcTempo);
@@ -620,7 +631,8 @@
     const lcMass = () => {
       const raw = parseInt($('setting-lc-echt-massstab').value, 10);
       const v = raw === 43 || raw === 36 ? raw : 50;
-      physEngine.config.lcEchtMassstab = physEngine2.config.lcEchtMassstab = v;
+      physEngine.config.lcEchtMassstab = v;
+      alleZusatzMotorenSetzen((m) => { m.config.lcEchtMassstab = v; });
     };
     $('setting-lc-echt-massstab').addEventListener('input', lcMass);
     $('setting-lc-echt-massstab').addEventListener('change', lcMass);
@@ -742,8 +754,9 @@
       return null;
     }
     const jetzt = rennZeitJetzt();
+    const physZ = z && typeof spielerPhysikAn === 'function' ? spielerPhysikAn(z) : physicsEnabled;
     // Das gilt fuer BEIDE Richtungen: RC unberuehrt, nicht unter Autopilot, nur Automatik.
-    const frei = physicsEnabled && !driftModus && cfg.autoShift
+    const frei = physZ && !driftModus && cfg.autoShift
                  && !(typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(nr));
     const schwelle = gasBremseDruck();
     const beide = gasRoh >= schwelle && bremsRoh >= schwelle;
@@ -789,7 +802,7 @@
     // waehrend eines Autopiloten (Gelb, Scan) oder bei zu hohem Tempo mit, und beim Ende des Autopiloten
     // haette das Auto bei noch gehaltenen Pedalen sofort eingelegt.
     let grund = null;
-    if (!physicsEnabled || driftModus) grund = 'Fahrgefühl RC';
+    if (!physZ || driftModus) grund = 'Fahrgefühl RC';
     else if (typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(nr)) grund = 'Autopilot fährt';
     else if (!cfg.autoShift) grund = 'Automatikgetriebe aus';
     else if (st.driveMode === 'reverse') grund = 'Rückwärtsgang liegt schon an';
@@ -819,7 +832,8 @@
 
   if ($('setting-pac-grenze')) {
     const grenze = (v) => {
-      physEngine.config.pacejkaGrenze = physEngine2.config.pacejkaGrenze = v;
+      physEngine.config.pacejkaGrenze = v;
+      alleZusatzMotorenSetzen((m) => { m.config.pacejkaGrenze = v; });
       $('setting-pac-grenze-val').textContent = Math.round(v * 100) + '%';
     };
     $('setting-pac-grenze').addEventListener('input', (e) => grenze(parseFloat(e.target.value)));
@@ -836,7 +850,7 @@
   // v1.5.150: RICHTUNG und SCHWAECHER (wie LibreCorsa). Beim Gripverlust schiebt das Auto zur
   // AUSSENSEITE der Kurve, also vibriert genau die Seite aussen: Rechtskurve -> linke Seite,
   // Linkskurve -> rechte Seite. padRumbleRichtung (40-physics.js) verteilt das auf die Motoren.
-  const pacRumbleZuletzt = { 1: 0, 2: 0, 3: 0 };
+  const pacRumbleZuletzt = { 1: 0, 2: 0, 3: 0, 4: 0 };
   function pacejkaRueckmeldung(motor, wer) {
     if (!motor.config.pacejka) return false;
     const st = motor.state;
@@ -849,7 +863,7 @@
     if (wer === 1 && typeof dsGripAktiv === 'function' && dsGripAktiv()) return false;
     const jetzt = performance.now();
     const takt = st.pacZustand === 'ueber' || lcTc ? 150 : 250;
-    if (jetzt - pacRumbleZuletzt[wer] < takt) return false;
+    if (jetzt - (pacRumbleZuletzt[wer] || 0) < takt) return false;
     pacRumbleZuletzt[wer] = jetzt;
     if (st.pacZustand === 'ueber') {
       // v1.5.150: Richtungs-Rumble und deutlich schwaechere Staerke (wie LibreCorsa). Beim
@@ -1389,11 +1403,13 @@
   const KEIN_GAMEPAD_ID_RE = /gpio|fingerprint|\bfpc\d*|uinput-fpc|touchscreen|\btouchpad\b|stylus|\bs-?pen\b|headset|earphone|avrcp|volume|power\s*key|motion\s*sensor|sensor|accel|gyro|keyboard|mouse|trackpad/i;
   function istEchtesGamepad(p) {
     if (!p || p.connected === false) return false;
-    const id = String(p.id || '');
-    if (id && KEIN_GAMEPAD_ID_RE.test(id)) return false;
     const ax = p.axes ? p.axes.length : 0;
     const bt = p.buttons ? p.buttons.length : 0;
+    // v2.1.69: Standard-gemappte Gamepads (z.B. DualSense/Switch mit "Motion"/"Touchpad" im Namen)
+    // nie durch den Phantom-HID-Namensfilter blockieren.
     if (p.mapping === 'standard') return ax >= 2 || bt >= 4;
+    const id = String(p.id || '');
+    if (id && KEIN_GAMEPAD_ID_RE.test(id)) return false;
     return (ax >= 2 && bt >= 2) || ax >= 3 || bt >= 6;
   }
   window.istEchtesGamepad = istEchtesGamepad;
@@ -1560,10 +1576,12 @@
   // nur verbundene Autos, also ist `garage.indexOf(...)` die Verbindungsprobe.
   function zweiSpielerAktiv() {
     if (typeof zweiSpieler === 'undefined' || !zweiSpieler) return false;
-    if (typeof playerCar === 'undefined' || !playerCar) return false;
-    if (typeof playerCar2 === 'undefined' || !playerCar2) return false;
     if (typeof garage === 'undefined') return false;
-    return garage.indexOf(playerCar) >= 0 && garage.indexOf(playerCar2) >= 0;
+    const p1Da = typeof playerCar !== 'undefined' && !!playerCar && garage.indexOf(playerCar) >= 0;
+    const zusN = typeof zusatzAktiv === 'function'
+      ? zusatzAktiv().filter((z) => z && z.car && garage.indexOf(z.car) >= 0).length
+      : ((typeof playerCar2 !== 'undefined' && !!playerCar2 && garage.indexOf(playerCar2) >= 0) ? 1 : 0);
+    return (p1Da && zusN > 0) || zusN >= 2;
   }
 
   function cockpitScreenSet(i) {
@@ -2727,8 +2745,8 @@
       }
       if (zweiSpieler && car2 && lage !== 'aus') {
         if (lage === 'angefordert') {
-          const kmh = Math.abs(physEngine2.state.speedKmh) * REAL_SCALE;
-          const schwelle = PIT_STANDSTILL_KMH * REAL_SCALE;
+          const kmh = Math.abs(physEngine2.state.speedKmh) * TACHO_SCALE;
+          const schwelle = PIT_STANDSTILL_KMH * TACHO_SCALE;
           meldungen.push(t('P2 Boxenstopp: bremsen und anhalten – {a} km/h, nötig unter {b}, dann Finger vom Gas.')
             .replace('{a}', Math.round(kmh))
             .replace('{b}', Math.round(schwelle)) + (boxKurz(2) ? ' \u00b7 ' + boxKurz(2) : ''));
@@ -3253,7 +3271,7 @@
       pit.classList.add('on');
       const p1Txt = pitState === 'off' ? '' : (pitState === 'limited'
         ? (extraPit.length ? 'P1 ' : '') + 'PIT LIMITER ENGAGED \u00b7 '
-          + Math.round(PIT_SPEED_FACTOR * physEngine.config.topSpeedKmh * TACHO_SCALE) + ' KM/H'
+          + Math.round((typeof limitPit === 'number' && limitPit < 1 ? limitPit : PIT_SPEED_FACTOR) * physEngine.config.topSpeedKmh * TACHO_SCALE) + ' KM/H'
           + (boxKurz(1) ? ' \u00b7 ' + boxKurz(1) : '')
         : (pitSpielAktiv()
           ? 'PIT GAME \u00b7 ' + pitSpielRest().toFixed(1) + 's \u00b7 \u2713 ' + pitSpiel.treffer
@@ -4595,8 +4613,14 @@
     // Funktion da, zur Ladezeit waere ein Zugriff die temporale Todeszone.
     if (z.nr === 2) { if (typeof updateEngineSound2 === 'function') updateEngineSound2(); }
     else if (typeof updateEngineSoundVon === 'function') updateEngineSoundVon(z);
-    z.outSteer = out.servoAngle;
-    z.outThrottle = out.motorPWM;
+    z.outSteer = (ap2 && typeof ap2.radLenk === 'number') ? ap2.radLenk : out.servoAngle;
+    if (ap2 && typeof ap2.radGas === 'number') {
+      z.outThrottle = ap2.radGas;
+      z.motor.state.speedKmh = ap2.radGas * z.motor.config.topSpeedKmh;
+      z.motor.state.virtualSpeed = ap2.radGas;
+    } else {
+      z.outThrottle = out.motorPWM;
+    }
     z.outBrake = out.lights.brake;
   }
   function physicsStep2() { physicsStepVon(zusatzPlatz(2)); }
@@ -4660,7 +4684,7 @@
       if (typeof window.__presetSchnappLeeren === 'function') window.__presetSchnappLeeren();
       clearTimeout(abgleichUhr);
       abgleichUhr = setTimeout(physEngine2Abgleichen, 250);
-    }, true);
+    }, false);
   }
 
   function zweiSpielerSetzen(an) {

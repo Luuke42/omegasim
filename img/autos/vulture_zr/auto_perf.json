@@ -1,0 +1,392 @@
+{
+ "ecken": 15109,
+ "indizes": 45960,
+ "indexAb": 211526,
+ "teile": [
+  {
+   "name": "Body_vulture_zr_Paint",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_paint.webp",
+   "ecke0": 0,
+   "ecken": 3041,
+   "index0": 0,
+   "indizes": 6930
+  },
+  {
+   "name": "Ext_vulture_zr_Carbon",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_carbon.webp",
+   "ecke0": 3041,
+   "ecken": 2208,
+   "index0": 6930,
+   "indizes": 5382
+  },
+  {
+   "name": "Ext_vulture_zr_Plate",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_details.webp",
+   "ecke0": 5249,
+   "ecken": 20,
+   "index0": 12312,
+   "indizes": 30
+  },
+  {
+   "name": "INT_NativeCabin_vulture_zr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_carbon.webp",
+   "ecke0": 5269,
+   "ecken": 71,
+   "index0": 12342,
+   "indizes": 237
+  },
+  {
+   "name": "Ext_vulture_zr_Glas",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_glass.webp",
+   "ecke0": 5340,
+   "ecken": 302,
+   "index0": 12579,
+   "indizes": 1356
+  },
+  {
+   "name": "Ext_vulture_zr_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_lightglass.webp",
+   "ecke0": 5642,
+   "ecken": 569,
+   "index0": 13935,
+   "indizes": 2880
+  },
+  {
+   "name": "Ext_vulture_zr_Scheinwerfer",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_details.webp",
+   "ecke0": 6211,
+   "ecken": 134,
+   "index0": 16815,
+   "indizes": 453
+  },
+  {
+   "name": "Ext_vulture_zr_Ruecklicht",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_details.webp",
+   "ecke0": 6345,
+   "ecken": 398,
+   "index0": 17268,
+   "indizes": 1179
+  },
+  {
+   "name": "Ext_vulture_zr_Mirror",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_mirror.webp",
+   "ecke0": 6743,
+   "ecken": 131,
+   "index0": 18447,
+   "indizes": 171
+  },
+  {
+   "name": "Ext_vulture_zr_Details",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_details.webp",
+   "ecke0": 6874,
+   "ecken": 691,
+   "index0": 18618,
+   "indizes": 1374
+  },
+  {
+   "name": "Ext_vulture_zr_Exhaust",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_details.webp",
+   "ecke0": 7565,
+   "ecken": 224,
+   "index0": 19992,
+   "indizes": 468
+  },
+  {
+   "name": "Ext_vulture_zr_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_wheel.webp",
+   "ecke0": 7789,
+   "ecken": 549,
+   "index0": 20460,
+   "indizes": 795
+  },
+  {
+   "name": "INT_EXT_Cabin_vulture_zr",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_vulture_zr_extcabin.webp",
+   "ecke0": 8338,
+   "ecken": 960,
+   "index0": 21255,
+   "indizes": 3252
+  },
+  {
+   "name": "Wheel_vulture_zr_fl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_vulture_zr_wheel.webp",
+   "achse": "vorn",
+   "ecke0": 9298,
+   "ecken": 372,
+   "index0": 24507,
+   "indizes": 1404
+  },
+  {
+   "name": "Wheel_vulture_zr_fl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_vulture_zr_wheel.webp",
+   "achse": "vorn",
+   "ecke0": 9670,
+   "ecken": 1117,
+   "index0": 25911,
+   "indizes": 2376
+  },
+  {
+   "name": "Wheel_vulture_zr_rl_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_vulture_zr_wheel.webp",
+   "achse": "hinten",
+   "ecke0": 10787,
+   "ecken": 375,
+   "index0": 28287,
+   "indizes": 1404
+  },
+  {
+   "name": "Wheel_vulture_zr_rl_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_vulture_zr_wheel.webp",
+   "achse": "hinten",
+   "ecke0": 11162,
+   "ecken": 1123,
+   "index0": 29691,
+   "indizes": 2373
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 12285,
+   "ecken": 740,
+   "index0": 32064,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 13025,
+   "ecken": 672,
+   "index0": 35376,
+   "indizes": 3636,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_ARM_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 13697,
+   "ecken": 740,
+   "index0": 39012,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_1",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 14437,
+   "ecken": 672,
+   "index0": 42324,
+   "indizes": 3636,
+   "rolle": "anbau"
+  }
+ ],
+ "format": "k16",
+ "quant": {
+  "pos": [
+   0.0006507039070129395,
+   0.3462003916501999,
+   -0.0015673637390136719,
+   3.165162347818085e-05,
+   2.579758085919157e-05,
+   6.831308947486423e-05
+  ],
+  "uv": [
+   0.4995339745073579,
+   0.503214418888092,
+   1.5273477141411848e-05,
+   1.5162348758167687e-05
+  ]
+ },
+ "vr_eye": [
+  0.365,
+  0.9385,
+  -0.2808
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 3.5,
+ "cockpitAusblenden": [
+  "Ext_vulture_zr_Mirror",
+  "INT_EXT_Cabin_vulture_zr",
+  "INT_NativeCabin_vulture_zr"
+ ],
+ "wischer": {
+  "art": "dual",
+  "glasZ0": 0.3231,
+  "glasY": [
+   0.969302,
+   -0.516899,
+   -0.045956,
+   -0.231036,
+   0.143971,
+   -0.043083
+  ],
+  "paare": [
+   {
+    "pivot": [
+     0.3687,
+     0.7617,
+     0.6521
+    ],
+    "gelenk": [
+     0.0977,
+     0.8018,
+     0.6675
+    ],
+    "unten": [
+     0.345,
+     0.787,
+     0.6272
+    ],
+    "oben": [
+     -0.1497,
+     0.769,
+     0.6945
+    ],
+    "achse": [
+     0.0742,
+     0.8782,
+     0.4725
+    ],
+    "winkel": [
+     -80.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      0.345,
+      0.787,
+      0.6272
+     ],
+     [
+      0.2211,
+      0.7916,
+      0.6441
+     ],
+     [
+      0.0972,
+      0.7898,
+      0.661
+     ],
+     [
+      -0.0265,
+      0.7821,
+      0.6778
+     ],
+     [
+      -0.1497,
+      0.769,
+      0.6945
+     ]
+    ],
+    "arm": "WIPER_ARM_0",
+    "blatt": "WIPER_BLATT_0"
+   },
+   {
+    "pivot": [
+     -0.0142,
+     0.7853,
+     0.656
+    ],
+    "gelenk": [
+     -0.2599,
+     0.8272,
+     0.5999
+    ],
+    "unten": [
+     -0.0364,
+     0.8091,
+     0.6282
+    ],
+    "oben": [
+     -0.4805,
+     0.7992,
+     0.5588
+    ],
+    "achse": [
+     -0.0516,
+     0.8791,
+     0.4739
+    ],
+    "winkel": [
+     -76.0,
+     0.0
+    ],
+    "park": 0.0,
+    "lippen": [
+     [
+      -0.0364,
+      0.8091,
+      0.6282
+     ],
+     [
+      -0.1475,
+      0.8147,
+      0.6109
+     ],
+     [
+      -0.2587,
+      0.8152,
+      0.5935
+     ],
+     [
+      -0.3698,
+      0.8102,
+      0.5761
+     ],
+     [
+      -0.4805,
+      0.7992,
+      0.5588
+     ]
+    ],
+    "arm": "WIPER_ARM_1",
+    "blatt": "WIPER_BLATT_1"
+   }
+  ],
+  "neuGebaut": true
+ },
+ "pbr": {
+  "tex": "tx_vulture_zr_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

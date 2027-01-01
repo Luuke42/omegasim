@@ -1937,7 +1937,8 @@
                   && Math.abs(st.speedKmh || 0) < 0.05;
     updateSampleEngineIn(z.stimme, motorDrehzahl(st, z.stimme.car), load, leise, z.motor, 1);
     if (!z.knallMerk) z.knallMerk = {};
-    if (physicsEnabled && !z.stimme.kern) fremdKnallTick(z.knallMerk, st, load, z.stimme.pan || tonZiel('fx'), 0.8);   // der live gerechnete Motor knallt selbst
+    const physZ = typeof spielerPhysikAn === 'function' ? spielerPhysikAn(z) : physicsEnabled;
+    if (physZ && !z.stimme.kern) fremdKnallTick(z.knallMerk, st, load, z.stimme.pan || tonZiel('fx'), 0.8);   // der live gerechnete Motor knallt selbst
   }
 
   // ---- GHOST-MOTORSOUND (v0.9.61, D8) ---------------------------------------------

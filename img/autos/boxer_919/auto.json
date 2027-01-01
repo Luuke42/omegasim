@@ -1,0 +1,682 @@
+{
+ "name": "Boxer 919 Hybrid",
+ "kennung": "boxer919",
+ "quelle": "Sketchfab: CC BY 4.0 Community Asset by mudkipz321 (siehe LIZENZ.txt)",
+ "lizenz": "CC BY 4.0 (siehe LIZENZ.txt)",
+ "koordinaten": "m; +x links, +y oben, +z vorn",
+ "uvV": "app",
+ "markenErsetzt": true,
+ "schatten": "shadow.png",
+ "glas": {
+  "alpha": 0.24,
+  "tint": [
+   0.76,
+   0.84,
+   0.9
+  ],
+  "glanz": 0.95
+ },
+ "lichter": {
+  "front": [
+   [
+    0.764,
+    0.527,
+    2.073,
+    0.14
+   ],
+   [
+    -0.764,
+    0.527,
+    2.073,
+    0.14
+   ]
+  ],
+  "rueck": [
+   [
+    0.902,
+    1.009,
+    -2.306,
+    0.11
+   ],
+   [
+    -0.902,
+    1.009,
+    -2.306,
+    0.11
+   ],
+   [
+    0.0,
+    0.295,
+    -2.23,
+    0.07
+   ]
+  ],
+  "brems": [
+   [
+    0.902,
+    1.009,
+    -2.306,
+    0.13
+   ],
+   [
+    -0.902,
+    1.009,
+    -2.306,
+    0.13
+   ],
+   [
+    0.0,
+    0.295,
+    -2.23,
+    0.09
+   ]
+  ]
+ },
+ "haube": {
+  "vor": 1.05,
+  "hoch": 0.92,
+  "seite": 0.0
+ },
+ "physik": {
+  "masse": 875.0,
+  "gefedert": 785.0,
+  "schwerpunktHoehe": 0.24,
+  "radstand": 2.9554,
+  "a": 1.5664,
+  "b": 1.3891,
+  "vorderachse": 1.3667,
+  "hinterachse": -1.5888,
+  "laenge": 4.65,
+  "breite": 1.9275,
+  "hoehe": 1.2247,
+  "massenVerteilung": 0.72,
+  "lenkGrad": 34.0,
+  "bremsVorn": 0.56,
+  "cw": 0.36,
+  "cx": 0.36,
+  "stirnflaeche": 1.62,
+  "abtrieb": 1.45,
+  "auftriebVorn": 0.88,
+  "auftriebHinten": 1.12,
+  "fluegelVorn": 0.58,
+  "fluegelHinten": 0.96,
+  "leistungKw": 662.0,
+  "antrieb": "awd",
+  "leerlauf": 2200.0,
+  "begrenzer": 9000.0,
+  "reifen": {
+   "vorn": {
+    "radius": 0.3486,
+    "breite": 0.3776,
+    "spur": 1.5605,
+    "bodenfreiheit": 0.0,
+    "mu": 1.42
+   },
+   "hinten": {
+    "radius": 0.3486,
+    "breite": 0.3534,
+    "spur": 1.5629,
+    "bodenfreiheit": 0.0,
+    "mu": 1.44
+   }
+  },
+  "feder": {
+   "vorn": {
+    "k": 420000,
+    "druck": 21000,
+    "zug": 30000,
+    "weg": 0.035,
+    "stab": 165000
+   },
+   "hinten": {
+    "k": 440000,
+    "druck": 22000,
+    "zug": 31000,
+    "weg": 0.035,
+    "stab": 145000
+   }
+  }
+ },
+ "steckbrief": {
+  "charakter": {
+   "de": "Le-Mans-Prototyp der LMP1-Hybrid-Ära mit extremem Abtrieb, Allrad-Elektroboost aus der Kurve und rasiermesserscharfer Langstrecken-Aerodynamik.",
+   "en": "LMP1-Hybrid endurance prototype combining ferocious corner-exit AWD electric boost, colossal downforce and razor-sharp Le Mans aero.",
+   "es": "Prototipo LMP1 híbrido de resistencia con empuje eléctrico total a la salida de curvas, enorme carga aerodinámica y precisión extrema."
+  },
+  "motor": {
+   "de": "2,0 l V4 Turbo + Hybrid-E-Antrieb (ca. 900 PS / 662 kW)",
+   "en": "2.0 L V4 Turbo + Hybrid E-Drive (~900 hp / 662 kW)",
+   "es": "2,0 L V4 Turbo + Híbrido eléctrico (~900 CV / 662 kW)"
+  },
+  "daten": {
+   "hubraum": 2.0,
+   "ps": 900
+  }
+ },
+ "ecken": 38264,
+ "indizes": 137382,
+ "indexAb": 1224448,
+ "schritt": 32,
+ "teile": [
+  {
+   "name": "Ext_boxer_919_RearGrilleSchwarz.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_matte_black.webp",
+   "ecke0": 0,
+   "ecken": 694,
+   "index0": 0,
+   "indizes": 2100
+  },
+  {
+   "name": "Ext_boxer_919_SplitterSchwarz.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_matte_black.webp",
+   "ecke0": 694,
+   "ecken": 925,
+   "index0": 2100,
+   "indizes": 3588
+  },
+  {
+   "name": "INT_Deck_SplitterSchwarz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_matte_black.webp",
+   "ecke0": 1619,
+   "ecken": 8,
+   "index0": 5688,
+   "indizes": 12
+  },
+  {
+   "name": "Ext_boxer_919_Body.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 1627,
+   "ecken": 4340,
+   "index0": 5700,
+   "indizes": 21333
+  },
+  {
+   "name": "INT_Deck_Body",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 5967,
+   "ecken": 68,
+   "index0": 27033,
+   "indizes": 267
+  },
+  {
+   "name": "Ext_boxer_919_BrakeDisc",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_brakedisc.webp",
+   "ecke0": 6035,
+   "ecken": 704,
+   "index0": 27300,
+   "indizes": 1500
+  },
+  {
+   "name": "Ext_boxer_919_Canopy.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 6739,
+   "ecken": 1399,
+   "index0": 28800,
+   "indizes": 5793
+  },
+  {
+   "name": "INT_Deck_Canopy",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 8138,
+   "ecken": 104,
+   "index0": 34593,
+   "indizes": 204
+  },
+  {
+   "name": "Ext_boxer_919_RedAccent",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_red.webp",
+   "ecke0": 8242,
+   "ecken": 321,
+   "index0": 34797,
+   "indizes": 1197
+  },
+  {
+   "name": "Ext_boxer_919_Front.001",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 8563,
+   "ecken": 3118,
+   "index0": 35994,
+   "indizes": 12597
+  },
+  {
+   "name": "Ext_boxer_919_RoofTop",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 11681,
+   "ecken": 343,
+   "index0": 48591,
+   "indizes": 1650
+  },
+  {
+   "name": "Ext_boxer_919_RoofScoop",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 12024,
+   "ecken": 560,
+   "index0": 50241,
+   "indizes": 2250
+  },
+  {
+   "name": "Ext_boxer_919_HeadlightHousing",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_hl_housing.webp",
+   "ecke0": 12584,
+   "ecken": 2009,
+   "index0": 52491,
+   "indizes": 4197
+  },
+  {
+   "name": "Ext_boxer_919_Caliper",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_caliper.webp",
+   "ecke0": 14593,
+   "ecken": 533,
+   "index0": 56688,
+   "indizes": 1650
+  },
+  {
+   "name": "Ext_boxer_919_Headlights",
+   "rolle": "scheinwerfer",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_led_white.webp",
+   "ecke0": 15126,
+   "ecken": 400,
+   "index0": 58338,
+   "indizes": 1560
+  },
+  {
+   "name": "Ext_boxer_919_Rear",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 15526,
+   "ecken": 3490,
+   "index0": 59898,
+   "indizes": 13797
+  },
+  {
+   "name": "Ext_boxer_919_Taillights",
+   "rolle": "ruecklicht",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_led_red.webp",
+   "ecke0": 19016,
+   "ecken": 48,
+   "index0": 73695,
+   "indizes": 72
+  },
+  {
+   "name": "Ext_boxer_919_ReflectorChrome",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_chrome.webp",
+   "ecke0": 19064,
+   "ecken": 425,
+   "index0": 73767,
+   "indizes": 1500
+  },
+  {
+   "name": "Ext_boxer_919_AeroWhite",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 19489,
+   "ecken": 724,
+   "index0": 75267,
+   "indizes": 2550
+  },
+  {
+   "name": "Ext_boxer_919_AntennaSchwarz",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_dark_grey.webp",
+   "ecke0": 20213,
+   "ecken": 108,
+   "index0": 77817,
+   "indizes": 420
+  },
+  {
+   "name": "Ext_boxer_919_RoofCamSchwarz.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_matte_black.webp",
+   "ecke0": 20321,
+   "ecken": 821,
+   "index0": 78237,
+   "indizes": 1497
+  },
+  {
+   "name": "Ext_boxer_919_CarbonAero.001",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_carbon.webp",
+   "ecke0": 21142,
+   "ecken": 2468,
+   "index0": 79734,
+   "indizes": 8391
+  },
+  {
+   "name": "INT_Deck_CarbonAero",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_carbon.webp",
+   "ecke0": 23610,
+   "ecken": 6,
+   "index0": 88125,
+   "indizes": 6
+  },
+  {
+   "name": "Ext_boxer_919_Exhaust",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_exhaust.webp",
+   "ecke0": 23616,
+   "ecken": 340,
+   "index0": 88131,
+   "indizes": 1200
+  },
+  {
+   "name": "Ext_boxer_919_FrontGrille",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_grille.webp",
+   "ecke0": 23956,
+   "ecken": 834,
+   "index0": 89331,
+   "indizes": 1389
+  },
+  {
+   "name": "Ext_boxer_919_HeadlightGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_lightglass.webp",
+   "ecke0": 24790,
+   "ecken": 544,
+   "index0": 90720,
+   "indizes": 1950
+  },
+  {
+   "name": "Ext_boxer_919_SideTrim",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_white.webp",
+   "ecke0": 25334,
+   "ecken": 228,
+   "index0": 92670,
+   "indizes": 900
+  },
+  {
+   "name": "Ext_boxer_919_SharkFin",
+   "rolle": "karosserie",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_paint.webp",
+   "ecke0": 25562,
+   "ecken": 920,
+   "index0": 93570,
+   "indizes": 2700
+  },
+  {
+   "name": "Ext_boxer_919_FenderGlass",
+   "rolle": "scheinwerferglas",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_lightglass.webp",
+   "ecke0": 26482,
+   "ecken": 416,
+   "index0": 96270,
+   "indizes": 1050
+  },
+  {
+   "name": "Ext_boxer_919_SideGlass",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_glass.webp",
+   "ecke0": 26898,
+   "ecken": 364,
+   "index0": 97320,
+   "indizes": 1650
+  },
+  {
+   "name": "Ext_boxer_919_Windshield",
+   "rolle": "glas",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_glass.webp",
+   "ecke0": 27262,
+   "ecken": 434,
+   "index0": 98970,
+   "indizes": 2250
+  },
+  {
+   "name": "INT_ExtInterior_boxer_919",
+   "rolle": "anbau",
+   "gruppe": "auto",
+   "tex": "tx_boxer_919_extint.webp",
+   "ecke0": 27696,
+   "ecken": 740,
+   "index0": 101220,
+   "indizes": 3012
+  },
+  {
+   "name": "Wheel_boxer_919_vorn_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_tire.webp",
+   "achse": "vorn",
+   "ecke0": 28436,
+   "ecken": 771,
+   "index0": 104232,
+   "indizes": 3750
+  },
+  {
+   "name": "Wheel_boxer_919_vorn_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_rim.webp",
+   "achse": "vorn",
+   "ecke0": 29207,
+   "ecken": 2392,
+   "index0": 107982,
+   "indizes": 7497
+  },
+  {
+   "name": "Wheel_boxer_919_vorn_Rim_CenterLock",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_lug.webp",
+   "achse": "vorn",
+   "ecke0": 31599,
+   "ecken": 896,
+   "index0": 115479,
+   "indizes": 1311
+  },
+  {
+   "name": "Wheel_boxer_919_vorn_Rim_LockRing",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_red.webp",
+   "achse": "vorn",
+   "ecke0": 32495,
+   "ecken": 180,
+   "index0": 116790,
+   "indizes": 540
+  },
+  {
+   "name": "Wheel_boxer_919_hinten_Tire",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_tire.webp",
+   "achse": "hinten",
+   "ecke0": 32675,
+   "ecken": 753,
+   "index0": 117330,
+   "indizes": 3750
+  },
+  {
+   "name": "Wheel_boxer_919_hinten_Rim",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_rim.webp",
+   "achse": "hinten",
+   "ecke0": 33428,
+   "ecken": 2316,
+   "index0": 121080,
+   "indizes": 7497
+  },
+  {
+   "name": "Wheel_boxer_919_hinten_Rim_CenterLock",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_lug.webp",
+   "achse": "hinten",
+   "ecke0": 35744,
+   "ecken": 928,
+   "index0": 128577,
+   "indizes": 1317
+  },
+  {
+   "name": "Wheel_boxer_919_hinten_Rim_LockRing",
+   "rolle": "rad",
+   "gruppe": "rad",
+   "tex": "tx_boxer_919_red.webp",
+   "achse": "hinten",
+   "ecke0": 36672,
+   "ecken": 180,
+   "index0": 129894,
+   "indizes": 540
+  },
+  {
+   "name": "WIPER_ARM_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 36852,
+   "ecken": 740,
+   "index0": 130434,
+   "indizes": 3312,
+   "rolle": "anbau"
+  },
+  {
+   "name": "WIPER_BLATT_0",
+   "tex": "wischer_aaa.webp",
+   "gruppe": "auto",
+   "ecke0": 37592,
+   "ecken": 672,
+   "index0": 133746,
+   "indizes": 3636,
+   "rolle": "anbau"
+  }
+ ],
+ "perf": "auto_perf",
+ "wischer": {
+  "pivot": [
+   0.0,
+   0.6506,
+   1.3408
+  ],
+  "gelenk": [
+   0.0,
+   0.8314,
+   1.1188
+  ],
+  "unten": [
+   0.0,
+   0.718,
+   1.2698
+  ],
+  "oben": [
+   0.0,
+   0.8898,
+   0.9402
+  ],
+  "achse": [
+   0.0,
+   0.8315,
+   0.5555
+  ],
+  "winkel": [
+   -50.0,
+   50.0
+  ],
+  "park": 0.0,
+  "lippen": [
+   [
+    0.0,
+    0.718,
+    1.2698
+   ],
+   [
+    0.0,
+    0.7718,
+    1.1931
+   ],
+   [
+    0.0,
+    0.8193,
+    1.1124
+   ],
+   [
+    0.0,
+    0.859,
+    1.0282
+   ],
+   [
+    0.0,
+    0.8898,
+    0.9402
+   ]
+  ],
+  "arm": "WIPER_ARM_0",
+  "blatt": "WIPER_BLATT_0",
+  "art": "mono",
+  "glasZ0": 1.0837,
+  "glasY": [
+   0.831961,
+   -0.491944,
+   -0.710294,
+   -0.447789,
+   -2.588015,
+   -6.907777
+  ],
+  "neuGebaut": true
+ },
+ "vr_eye": [
+  0.155,
+  0.78,
+  0.135
+ ],
+ "cockpitFov": 68,
+ "cockpitNeig": 5.4,
+ "cockpitAusblenden": [
+  "INT_Deck_Body",
+  "INT_Deck_Canopy",
+  "INT_Deck_CarbonAero",
+  "INT_Deck_SplitterSchwarz",
+  "INT_ExtInterior_boxer_919"
+ ],
+ "pbr": {
+  "tex": "tx_boxer_919_paint.webp",
+  "orm": "pbr_orm.webp",
+  "nrm": "pbr_nrm.webp"
+ }
+}

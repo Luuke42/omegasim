@@ -6828,6 +6828,185 @@
   .stat-clean-note { font-size:14px; line-height:1.55; }
   .stat-clean button { min-height:40px; margin-top:6px; }
   .stat-clean .stat-clean-danger { border-color:var(--bad,#df4f4f); }
+  /* Omega-Firmware (Optionen > Omega-Firmware, 98y-omega-firmware.js) */
+  .ofw-warn {
+    border: 1px solid var(--bad);
+    border-left: 4px solid var(--bad);
+    background: linear-gradient(135deg, rgba(255,92,92,.14), rgba(255,176,46,.08));
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0 14px;
+  }
+  .ofw-warn-titel {
+    font-weight: 700;
+    color: var(--bad);
+    font-size: 14px;
+    margin: 0 0 6px;
+    letter-spacing: .02em;
+  }
+  .ofw-warn ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .ofw-warn li { margin: 4px 0; }
+  .ofw-ota { margin: 10px 0 16px; }
+  .ofw-btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ofw-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .ofw-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ofw-badge.verbunden { color: var(--good); }
+  .ofw-badge.fehler { color: var(--bad); }
+  .ofw-slots, .ofw-datei-info, .ofw-release-box {
+    font-size: 12px;
+    line-height: 1.5;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 6px 0 10px;
+    color: var(--ink-2);
+  }
+  .ofw-slot-zeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ofw-slot-zeile:last-child { border-bottom: 0; }
+  .ofw-slot-tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--panel-3);
+    color: var(--ink);
+  }
+  .ofw-slot-tag.aktiv { background: rgba(61,220,132,.2); color: var(--good); }
+  .ofw-slot-tag.pending { background: rgba(255,176,46,.2); color: var(--warn); }
+  .ofw-datei-info.ok { border-color: var(--good); color: var(--ink); }
+  .ofw-datei-info.fehler { border-color: var(--bad); color: var(--bad); }
+  .ofw-aktionen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .ofw-prog-wrap { margin: 8px 0 10px; }
+  .ofw-balken-spur {
+    height: 10px;
+    background: var(--panel-3);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .ofw-balken {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--info), var(--good));
+    transition: width .12s linear;
+  }
+  .ofw-fortschritt {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ofw-log {
+    background: var(--brand-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    max-height: 180px;
+    overflow-y: auto;
+    color: var(--ink-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ofw-log:empty { display: none; }
+  .ofw-log .ofw-l-err { color: var(--bad); }
+  .ofw-log .ofw-l-ok { color: var(--good); }
+  .ofw-log .ofw-l-warn { color: var(--warn); }
+  .ofw-anleitung { margin-top: 14px; }
+  .ofw-details {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin: 8px 0;
+  }
+  .ofw-details summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .ofw-details p, .ofw-details ul {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin: 8px 0 4px;
+  }
+  .ofw-details ul { padding-left: 18px; }
+  .ofw-details li { margin: 4px 0; }
+  .ofw-code {
+    background: var(--brand-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    overflow-x: auto;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ofw-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .ofw-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel-2);
+    color: var(--info);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .ofw-link-btn:hover { background: var(--panel-3); border-color: var(--info); }
 </style>
 </head>
 <body>
@@ -7001,7 +7180,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.68</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.69</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8480,35 +8659,26 @@
       <p class="muted">Porsche 911 GT3: Aufbau von Gnen54 (OmegaSim CAD) auf der Karosserie Porsche 911 GT3R 2019 (1/24) von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/boxer_gn/LIZENZ.txt.</p>
       <p class="muted">Mercedes-AMG GT: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Freigabe von Vehicle World am 07.12.2026 (Cults-Nachricht). Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/mercora_gn/LIZENZ.txt.</p>
       <p class="muted">Baja-K&#228;fer: Aufbau von Gnen54 (OmegaSim CAD) auf einer Karosserie von Vehicle World (Designerin Revantika). Die Freigabe von Vehicle World vom 07.12.2026 (Cults-Nachricht) gilt f&#252;r ihre Karosserien. Eigene Teile, Farben und Fahrzeugdaten: Gnen54, CC BY 4.0. Siehe img/autos/baja/LIZENZ.txt.</p>
-      <p class="muted">Audi RS5 DTM 2019: Modell „2019 Audi RS5 DTM“ von Dave Love (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuFP" target="_blank" rel="noopener noreferrer">skfb.ly/pMuFP</a> &middot; img/autos/vektor_touring/LIZENZ.txt</p>
-      <p class="muted">Maserati MC12 GT1: Modell &#8222;2005 Maserati MC12 GT1 Redbull&#8220; von Dave Love SketchFab, Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, verkleinert und mit vier eigenen markenfreien Lackierungen versehen, Fahrdaten gesch&auml;tzt.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pMuzJ" target="_blank" rel="noopener noreferrer">skfb.ly/pMuzJ</a> &middot; img/autos/valenti_v12/LIZENZ.txt</p>
-      <p class="muted">Ford Capri Zakspeed Gr. 5: Modell &#8222;Ford Capri Group B&#8220; von Tiaan.Pretorius (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt. Marken und Logos auf der Lackierung geh&ouml;ren ihren Inhabern.</p>
+      <p class="muted">FMC Gr. 5 Turbo: Modell &#8222;Ford Capri Group B&#8220; von Tiaan.Pretorius (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim markenfrei umgewandelt und verkleinert, Fahrdaten gesch&auml;tzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ford-capri-group-b-a8821371a98a4ccbad0beee12fd4f3e9" target="_blank" rel="noopener noreferrer">Tiaan.Pretorius</a> &middot; img/autos/fmc_gr5/LIZENZ.txt</p>
       <p class="muted">18 historische Rallye-Fahrzeuge (1965&ndash;2002): Modelle &#8222;1965-2002 Rally Cars&#8220; von supercarmodels (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim aufgetrennt und normiert, nur f&uuml;r Infinite Rallye, Fahrdaten gesch&auml;tzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/1965-2002-rally-cars-2146acc1e3de409baf46d03a070d0526" target="_blank" rel="noopener noreferrer">supercarmodels</a> &middot; img/autos/rally_*/LIZENZ.txt</p>
-      <p class="muted">Porsche 992 GT3 R: Modell &#8222;Porsche 992 GT3 R&#8220; von vecarz (Sketchfab), Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 (CC BY-NC-SA 4.0). F&#252;r OmegaSim umgewandelt und verkleinert, Fahrdaten gesch&#228;tzt. Marken und Logos auf der Lackierung geh&#246;ren ihren Inhabern.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://skfb.ly/pIJOp" target="_blank" rel="noopener noreferrer">skfb.ly/pIJOp</a> &middot; img/autos/boxer_990/LIZENZ.txt</p>
-      <p class="muted">Mustang GT3: Modell „Mustang GT3-77“ von toddeppe (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt und verkleinert, Fahrdaten geschätzt. Marken und Logos auf der Lackierung gehören ihren Inhabern.</p>
-      <p class="muted">Formel 2026: Modell „NEW F1 CAR 2026 NEW CAR“ von Abu Saif (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Für OmegaSim umgewandelt, verkleinert und neu lackiert, Fahrdaten geschätzt.</p>
-      <p class="muted">Porsche 917K, Ferrari 512 BB LM &amp; Ferrari SF-26 (WIP): Importierte 3D-Modelle (vecarz / Sketchfab-Archiv, Lizenz vor Veröffentlichung prüfen, siehe img/autos/&lt;id&gt;/LIZENZ.txt). Lola T70 MkIII GT, RC Sport-Jet (EDF) &amp; RC 3D-Kunstflugzeug (WIP): eigene Blender-5.3-Modelle mit neutraler Lackierung (AGPL-3.0, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
-      <p class="muted">Ferrari 296 GT3: Modell &#8222;Ferrari 296 GT3&#8220; von MattDoesBlender (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, ausgerichtet und verkleinert, Fahrdaten gesch&auml;tzt.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/ferrari-296-gt3-e6760847bb2d4b579d43cf916f348526" target="_blank" rel="noopener noreferrer">MattDoesBlender (Sketchfab)</a> &middot; img/autos/cavallo_v6/LIZENZ.txt</p>
-      <p class="muted">Woking 720 GT3: Modell &#8222;2020 McLaren 720S GT3&#8220; von Dave Love SketchFab (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim markenfrei bereinigt, normiert, mit vier eigenen Rennlackierungen, PBR-Karten und 6-DOF-VR-Cockpit ausgestattet, Fahrdaten gesch&auml;tzt.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/2020-mclaren-720s-gt3-c368cc22dcb8480e9e942e57fb63c635" target="_blank" rel="noopener noreferrer">Dave Love SketchFab (Sketchfab)</a> &middot; img/autos/woking_cup/LIZENZ.txt</p>
-      <p class="muted">Costa Corsa Bonusfahrzeuge (9 freischaltbare 3x3-Modelle: Bellini Rossa V12, Schwaben V10 Spyder, Bellini Quaranta V8, Piccolo Riviera, Canyon 4x4 Open-Top, Caledonia 90 Expedition, Alpenkraft V8 Bullbar, Baja Apex V8 Pickup &amp; Ironblock 70 Blower V8): Basismodelle &#8222;1984 Ferrari Testarossa&#8220; (CC BY 4.0), &#8222;2004 Porsche Carrera GT&#8220; (CC BY-NC-SA 4.0), &#8222;1987 Ferrari F40&#8220; (CC BY 4.0), &#8222;1965 Fiat 500F&#8220; (CC BY-NC-SA 4.0), &#8222;2007 Jeep Wrangler Rubicon&#8220; (CC BY-NC-SA 4.0), &#8222;1997 Land Rover Defender 90&#8220; (CC BY-NC-SA 4.0), &#8222;2020 Mercedes-Benz G-Class AMG G 63&#8220; (CC BY-NC-SA 4.0), &#8222;2021 Ram 1500 TRX&#8220; (CC BY-NC-SA 4.0) und &#8222;1970 Dodge Charger R/T Fast &amp; Furious&#8220; (CC BY-NC-SA 4.0) von Ddiaz Design (Sketchfab), f&uuml;r OmegaSim markenfrei bereinigt, normiert und mit 6-DOF-Innenraum-Cockpit ausgestattet.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/ddiaz-design" target="_blank" rel="noopener noreferrer">Ddiaz Design (Sketchfab)</a> &middot; <a href="https://sketchfab.com/3d-models/1984-ferrari-testarossa-f110-16b3c7c010b742acb3f18d0e1be64ac7" target="_blank" rel="noopener noreferrer">testa84</a> &middot; <a href="https://sketchfab.com/3d-models/2004-porsche-carrera-gt-a43be10ac0174dc0a35984c2d41d4058" target="_blank" rel="noopener noreferrer">carreragt</a> &middot; <a href="https://sketchfab.com/3d-models/none-80b0cdeb364b4223a006f3be12f16dc4" target="_blank" rel="noopener noreferrer">corsa40</a> &middot; <a href="https://sketchfab.com/3d-models/1965-fiat-500f-91c9a625d0c24026b266fbe68352e6fa" target="_blank" rel="noopener noreferrer">cinque65</a> &middot; <a href="https://sketchfab.com/3d-models/2007-jeep-wrangler-rubicon-a50b83c3f6554230818a9a7a93587c37" target="_blank" rel="noopener noreferrer">dune4x4</a> &middot; <a href="https://sketchfab.com/3d-models/none-8896fdfcb98542d290c04f198766e61c" target="_blank" rel="noopener noreferrer">highland90</a> &middot; <a href="https://sketchfab.com/3d-models/2020-mercedes-benz-g-class-amg-g-63-64db1862be754722bbf4f23695bf06a5" target="_blank" rel="noopener noreferrer">g63ram</a> &middot; <a href="https://sketchfab.com/3d-models/2021-ram-1500-trx-372fbf37230c46eca1997841bfaf0758" target="_blank" rel="noopener noreferrer">bajatrx</a> &middot; <a href="https://sketchfab.com/3d-models/none-cb4c12fc416f456188f3048b9a3bc08d" target="_blank" rel="noopener noreferrer">charger70</a> &middot; img/autos/*/LIZENZ.txt</p>
-      <p class="muted">BMW M4 GT3 &amp; Chevrolet Corvette C6.R (2010, WIP): Importierte 3D-Modelle (Downloads-Archiv, Lizenz vor Ver&ouml;ffentlichung pr&uuml;fen, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/mustang-gt3-77-00d3930b7f384859bef0ec32eacd74fe" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/mustang-gt3-77</a> &middot; img/autos/fmc_stallion/LIZENZ.txt</p>
+      <p class="muted">Formel 2026: Modell &#8222;NEW F1 CAR 2026 NEW CAR&#8220; von Abu Saif (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). F&uuml;r OmegaSim umgewandelt, verkleinert und neu lackiert, Fahrdaten gesch&auml;tzt.</p>
+      <p class="muted">Eigenbauten in Blender 5.3 (AGPL-3.0): Vulture V8 Cup, Cavallo 67 Proto, Solis Mk3 Proto, FMC Kompakt sowie RC-Flugzeuge, Rettungsheli und FPV-Drohnen (inkl. VR-Cockpits, siehe img/autos/&lt;id&gt;/LIZENZ.txt).</p>
+      <p class="muted">Kurogane K34 Turbo &amp; Torero Cuneo V12: Originalmodelle von Pooya_dh und sinnik (Sketchfab, CC BY 4.0), markenfrei bereinigt und f&uuml;r OmegaSim normiert.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/Pooya_dh" target="_blank" rel="noopener noreferrer">Pooya_dh</a> &middot; <a href="https://sketchfab.com/sinnik" target="_blank" rel="noopener noreferrer">sinnik</a> &middot; img/autos/kurogane_34/LIZENZ.txt &middot; img/autos/torero_cuneo/LIZENZ.txt</p>
+      <p class="muted">Costa Corsa Scheunenfunde (5 freischaltbare Klassiker: Boxer 950 Gruppe-B, Mercora 300 Fl&uuml;gelt&uuml;rer, Kurogane Z280, Archer 64 Klassik &amp; Torero 85 Keil): Originalmodelle von Alexios_Apokaukos (CC BY-SA 4.0), Lexyc16, TinoD2, oggphish3d und Denko45 (alle Sketchfab, CC BY 4.0), f&uuml;r OmegaSim markenfrei bereinigt und mit 6-DOF-VR-Cockpit ausgestattet.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/Alexios_Apokaukos" target="_blank" rel="noopener noreferrer">Alexios_Apokaukos</a> &middot; <a href="https://sketchfab.com/Lexyc16" target="_blank" rel="noopener noreferrer">Lexyc16</a> &middot; <a href="https://sketchfab.com/TinoD2" target="_blank" rel="noopener noreferrer">TinoD2</a> &middot; <a href="https://sketchfab.com/oggphish3d" target="_blank" rel="noopener noreferrer">oggphish3d</a> &middot; <a href="https://sketchfab.com/Denko45" target="_blank" rel="noopener noreferrer">Denko45</a> &middot; img/autos/*/LIZENZ.txt</p>
+      <p class="muted">Weitere verifizierte CC-BY-4.0-Originalmodelle (Woking 650 Cup, Furai Eclipse W16, Boxer 919 Hybrid, Voltara #61 Formel, FMC Mk II Proto, Vulture ZR Kompressor, Cavallo Bellini 84, Nordic X8 Roadster, FMC V8-500 Kompressor, Bavaria 46 Coup&eacute; &amp; FMC Fastback 70): Originalmodelle von solid3DDD, fiendishfarlander76, mudkipz321, sahl-ahmed, jeroldina, andersonfo, kekomag, s0h1o9b, saitoyang, mmcworks und BaldGuyMartin (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), f&uuml;r OmegaSim markenfrei bereinigt, normiert und mit PBR sowie 6-DOF-VR-Cockpits ausgestattet.</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/solid3DDD" target="_blank" rel="noopener noreferrer">solid3DDD</a> &middot; <a href="https://sketchfab.com/fiendishfarlander76" target="_blank" rel="noopener noreferrer">fiendishfarlander76</a> &middot; <a href="https://sketchfab.com/mudkipz321" target="_blank" rel="noopener noreferrer">mudkipz321</a> &middot; <a href="https://sketchfab.com/sahl-ahmed" target="_blank" rel="noopener noreferrer">sahl-ahmed</a> &middot; <a href="https://sketchfab.com/jeroldina" target="_blank" rel="noopener noreferrer">jeroldina</a> &middot; <a href="https://sketchfab.com/andersonfo" target="_blank" rel="noopener noreferrer">andersonfo</a> &middot; <a href="https://sketchfab.com/kekomag" target="_blank" rel="noopener noreferrer">kekomag</a> &middot; <a href="https://sketchfab.com/s0h1o9b" target="_blank" rel="noopener noreferrer">s0h1o9b</a> &middot; <a href="https://sketchfab.com/saitoyang" target="_blank" rel="noopener noreferrer">saitoyang</a> &middot; <a href="https://sketchfab.com/mmcworks" target="_blank" rel="noopener noreferrer">mmcworks</a> &middot; <a href="https://sketchfab.com/BaldGuyMartin" target="_blank" rel="noopener noreferrer">BaldGuyMartin</a> &middot; img/autos/*/LIZENZ.txt</p>
       <p class="muted">Bäume und Deko der virtuellen Fahrt: „Tree low poly lowpoly“ von 00amza, „Tree Animate“ von RandyGF und „Race Track/ Stadium Viewing Stand and Seating“ von William Prosser (alle Sketchfab, Creative Commons Namensnennung 4.0, CC BY 4.0), für OmegaSim umgewandelt und verkleinert. Der Reifenstapel ist selbst gebaut nach dem Vorbild von „Race track tire wall“ von Jack Kelly (Sketchfab); vom Vorbild ist nichts übernommen.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/tree-low-poly-lowpoly-73201f05280d48dcb10ed4ca362d69f8" target="_blank" rel="noopener noreferrer">00amza</a> &middot; <a href="https://sketchfab.com/3d-models/tree-animate-f0f9eb5e6c104bbb8e1f41c97019e6f2" target="_blank" rel="noopener noreferrer">RandyGF</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-stadium-viewing-stand-and-seating-f47b51bcda6e449495795c66eb7089a9" target="_blank" rel="noopener noreferrer">William Prosser</a> &middot; <a href="https://sketchfab.com/3d-models/race-track-tire-wall-32391f2710b846e58f7b998dee618acb" target="_blank" rel="noopener noreferrer">Jack Kelly</a> &middot; img/baeume/*/LIZENZ.txt, img/deko/*/LIZENZ.txt</p>
       <p class="muted">Tanksäule (Omega) im Deko-Editor: Eigenbau in Blender 5.3 für OmegaSim (AGPL-3.0, img/deko/tanksaeule/LIZENZ.txt); wird als GLB direkt geladen.</p>
       <p class="muted">Strecke T&ouml;rnerschleife 2.0: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Umsetzung Gnen54.</p>
       <p class="muted">Strecken T&ouml;rnerschleife V3 und InDeQ-Ring by Ingo T&ouml;rner: Streckenlayout von Driftstrecken.de (driftstrecken.de), schriftlich freigegeben am 18.11.2026 f&uuml;r OmegaSim unter Nennung der Urheberrechte; Druckbild-Matte, Fusion-Bauten, Curbs, Decals und Umsetzung Gnen54. Marken und Logos auf den Banden und der Br&uuml;cke geh&ouml;ren ihren jeweiligen Inhabern.</p>
       <p class="muted">Strecke InDeQ Gravel Park: Layout, Poller, Senke, Nissenh&uuml;tten, Beachflag und Picknickbank von Gnen54 (DXF und Fusion); die Bodenmatte ist aus den OmegaSim-Bodentexturen erzeugt (tools/strecken/gravelpark_bau.py), ohne fremdes Druckbild. Siehe img/strecken/LIZENZ.txt.</p>
-      <p class="muted">Strecke Hardtwaldring (WIP): 3D-Basismodell von SidewalkNZ (Sketchfab), Creative Commons Namensnennung 4.0 (CC BY 4.0). Aus dem Modell wurden Mittellinie, Fahrbahnbreite, Randsteine und Szenerie (Tribünen, Boxengebäude, Leitplanken) entnommen, für OmegaSim verkleinert, vereinfacht und verändert.</p>
-      <p class="dank-quelle" data-i18n-skip><a href="https://sketchfab.com/3d-models/hockenheimring-baaf504a7b8b4a2aa04e0fde5d6f9866" target="_blank" rel="noopener noreferrer">sketchfab.com/3d-models/hockenheimring</a> &middot; img/strecken/LIZENZ.txt</p>
+      <p class="muted">Strecke Hardtwaldring (WIP): Streckenverlauf, Kiesbetten, Barrieren, Gebäude und Hardtwald-Baumorte aus OpenStreetMap-Daten (© OpenStreetMap contributors, ODbL 1.0), Höhenprofil aus Copernicus EU-DEM 25 m / BKG DGM200 (Open Topo Data); Tribünen, Boxenkomplex, Brücken, Startbrücke und Windräder sind 100 % eigene Blender-5.3-Modelle (GNU AGPL-3.0, siehe img/strecken/hardtwaldring/LIZENZ.txt).</p>
+      <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/hardtwaldring/LIZENZ.txt</p>
       <p class="muted">Strecke Limburg Circuit (WIP): Streckenverlauf aus OpenStreetMap-Daten (© OpenStreetMap contributors, Open Database License, ODbL). Aus den Rennstrecken-Wegen wurde die Mittellinie abgeleitet, geglättet, verkleinert und verändert; aus den Gebäudeumrissen, Wäldern und Zäunen kamen Gebäude und Baumorte dazu; Randsteine, Leitplanken und Boxenmauer sind geschätzt.</p>
       <p class="dank-quelle" data-i18n-skip><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">openstreetmap.org/copyright</a> &middot; img/strecken/LIZENZ.txt</p>
       <p class="muted">Strecke Erzgebirgsring (WIP): Streckenverlauf, Kiesbetten, Barrieren, Gebäude und Baumorte aus OpenStreetMap-Daten (© OpenStreetMap contributors, ODbL), Höhenprofil aus Copernicus EU-DEM 25 m (Open Topo Data), Asphalt-Auslaufzonen anhand von Luftbildern abgeleitet; Randsteine, Querneigung und Startbrücke sind ergänzt.</p>
@@ -8546,6 +8716,7 @@
       <h2>Patchnotes</h2>
       <p class="muted"><b><span data-i18n-skip>2.1</span></b></p>
       <ul class="muted" id="patchnotes-21" style="padding-left:20px; line-height:1.7">
+        <li>100 % Null-Rip-Flotte mit 11 neuen verifizierten CC-BY-4.0-Autos, neuem Hardtwaldring-Eigenbau (OSM/EU-DEM/Blender 5.3) &amp; Komplett-Fix f&uuml;r Spieler 1-4: Alle Fremd-Rip-Modelle wurden aus dem Repository entfernt (inkl. forensischer Ablehnung von 4 versteckten Game-Rips) und durch 11 neue, markenfreie CC-BY-4.0-Originalmodelle mit PBR-Karten, k16-Perf-LOD, 3D-Wischern, 6-DOF-VR-Cockpits und eigenen LibreCorsa-Physikprofilen ersetzt (Woking 650 Cup, Furai Eclipse W16, Boxer 919 Hybrid, Voltara #61 Formel, FMC Mk II Proto 1966, Vulture ZR Kompressor, Cavallo Bellini 84, Nordic X8 Roadster, FMC V8-500 Kompressor, Bavaria 46 Coup&eacute; &amp; FMC Fastback 70). Der Hardtwaldring wurde komplett neu und lizenzsauber aus OpenStreetMap-Daten, Copernicus EU-DEM / BKG DGM200 und eigenen Blender-5.3-Trib&uuml;nen, Boxengeb&auml;uden, Br&uuml;cken und Windr&auml;dern aufgebaut. F&uuml;r Spieler 1-4 wurden alle gefundenen Multi-Gamepad-, Pitstop- und BLE-Probleme behoben: sofortiges Gas-Freigeben beim Controller-Trennen, Nothalt mit BLE-Stopp f&uuml;r P2-P4, aktive P2-P4-Fahrten drosseln BLE nicht mehr auf 4 Hz, getrennte Crash-/Wetter-/Reifen- und Profil-Unterst&uuml;tzung (inkl. b4) f&uuml;r P3 und P4, Windows-Raw-HID-Duplikat-Erkennung, strikte Men&uuml;- und Rennpausen-Sperre f&uuml;r P2-P4 sowie volle 1.-Pit-Teil-Parit&auml;t beim echten Boxenstopp.</li>
         <li>Marken- &amp; Sponsor-Bereinigung, markenfreie Ordner, Rechts-Disclaimer, &bdquo;Alles freischalten&ldquo; &amp; Update-Umstellung auf Luuke42/omegasim: Alle 125 betroffenen Autotexturen (24 Fahrzeuge) und 70 Studio-Vorschaubilder sowie Streckenbanden, Br&uuml;cken, Matten und Schilder wurden von realen Marken- und Sponsorenlogos bereinigt und auf fiktive OmegaSim-Marken umgestellt (inkl. neuer Blender-5.3-Omega-Tanks&auml;ule im Deko-Editor). Gesch&uuml;tzte Modellk&uuml;rzel und Seriennamen wurden im gesamten UI und in Fahrzeug-/Motorenlisten durch markenfreie Bezeichnungen ersetzt, 61 interne Fahrzeug- und Streckenordner unter img/autos/ und img/strecken/ markenfrei umbenannt (bei voller Kompatibilit&auml;t mit bestehenden Bestzeiten und Speicherst&auml;nden), und ein ausf&uuml;hrlicher Rechts- und Marken-Disclaimer wurde in App-Info (#sub-legal, Startseite &bdquo;Rechtliches&ldquo;) und README erg&auml;nzt. Unter Optionen &gt; Allgemein gibt es nun den Schalter &bdquo;Alles freischalten&ldquo; (Vorgabe: aus), der alle freischaltbaren Bonus-Fahrzeuge sofort zug&auml;nglich macht, ohne den echten Spielfortschritt zu l&ouml;schen. Zudem wurde der Pr&uuml;fsummenfehler beim Android-Selbstupdate behoben und alle Update-, APK- und PC-Release-Quellen ausschlie&szlig;lich auf Luuke42/omegasim umgestellt (bestehende APKs aktualisieren ohne Neuinstallation weiter).</li>
         <li>Neuer Woking 720 GT3 (4 Lackierungen), Costa-Corsa-Garage auf Simulation ohne Verbrauch &amp; Fotorealismus-Komplett&uuml;berarbeitung: Neuer markenfreier GT3-Rennwagen Woking 720 GT3 (Kategorie GT3 &amp; GTE) mit voll modelliertem 6-DOF-VR-Cockpit, PBR-Karten und vier w&auml;hlbaren Rennlackierungen (Wei&szlig; / Neongelb #2 als Vorgabe, Gold / Carbon #112, Carbon / Papaya #95 und Papaya / Schwarz #4). Auf Costa Corsa f&auml;hrt man nun ausschlie&szlig;lich im Fahrgef&uuml;hl Simulation (ohne die gespeicherte Wahl f&uuml;r andere Strecken zu &auml;ndern), ohne Reifenwahl, Reifenverschlei&szlig;, Tankverbrauch, Boxen- oder Gegner-Zeilen in Garage und HUD. In zwei spezialisierten Review- und Grafik-Runden wurde Costa Corsa umfassend fehlerbereinigt und visuell auf AAA-Fotorealismus-Niveau angehoben: alle 11.950 Mittelmeer-B&auml;ume rendern im Ultra-Modus mit 16x16-Raumgitter, echte 2-Kaskaden-Architektur- und Br&uuml;ckenschatten (CSM), organisches Regenwasser mit Pf&uuml;tzen, Tropfenringen und planaren Fahrzeug-Spiegelungen, Beer-Lambert-Mittelmeer-Ozean mit K&uuml;stensurf und Kapillarwellen, ge&ouml;ffnete 24-Segment-Felstunnel ohne Mittelplanke oder Dach-Kamera-Sprung, durchgehende Br&uuml;cken-Hohlk&auml;sten, Br&uuml;stungen und Pfeiler, sauber verankerte Marina-Stege und Piazza-Brunnen, gestochen scharfe 1:1-Wahrzeichen-Banner, glatt schattierter KI-Verkehr mit HDR-Lackspiegelungen sowie sp&uuml;rbar h&ouml;here Bildrate durch U3-Gitter, Kaskaden-Caching und Cubemap-Drosselung. Alle neun Bonus-Autos und der Woking 720 GT3 besitzen eigene LibreCorsa-Fahrphysikprofile; Untergrund-Grip, Tunnel-Trockenheit, Hubschrauber-/Flugzeug-AGL-H&ouml;henanzeige in Metern, Quest-3S-VR-Stereo und 3-Auto-Hero-Streaming laufen stabil.</li>
         <li>Costa Corsa (Open World) mit 9 (3x3) freischaltbaren Bonus-Autos &amp; Mehrspieler-Controller-Update: Neue frei befahrbare 4x4-km-Mittelmeer-Alpen-Insel (16 km&sup2;) in der eigenen Streckenkategorie &bdquo;Open World&ldquo; ohne Minimap und ohne Rundenzeiten-Box oben links, mit &uuml;ber 61 km vernetztem Stra&szlig;ennetz (47 Stra&szlig;en, 2x2-spurige Autostrada, K&uuml;sten-Corniche, 7-Kehren-Seealpenpass Passo Alto bis +290 m mit Steinschlag-Galerie, 2 Felstunnel, 9 Br&uuml;cken inkl. Bucht-Bogenviadukt und Steinbogenbr&uuml;cke, Altstadt-Kopfsteinpflaster in Porto Corsa, WRC-Schotteretappen im Valle Pini, Forst-Enduro, K&uuml;stend&uuml;nen, Red-Clay-MX-Kurs, 1,15-km-Startbahn Aerodromo Corsa und Club-Circuit), 7 physikalischen Untergr&uuml;nden, 11.528 Foto-B&auml;umen, gestreamten 3D-Wahrzeichen, Schnellreise (M1-M6) sowie deterministischem KI-Stra&szlig;enverkehr im Einzel- und Internet-Multiplayer. Neun einzigartige, markenfreie Bonus-Autos mit voll modelliertem 3D-Innenraum und 6-DOF-VR-Cockpit fahren live &uuml;ber die Insel und schalten sich schrittweise bei jedem Meilenstein (1/3, 2/3, 3/3) dauerhaft f&uuml;r die Garage frei: je ein Supercar pro Blitzer &gt; 100 km/h (Bellini Rossa V12, Schwaben V10 Spyder, Bellini Quaranta V8), je ein Klassiker/Offroader pro zerst&ouml;rter Holzkiste (Piccolo Riviera, Canyon 4x4 Open-Top, Caledonia 90 Expedition) und je ein Schwergewicht pro abgedr&auml;ngtem NPC (Alpenkraft V8 Bullbar, Baja Apex V8 Pickup, Ironblock 70 Blower V8). Im Mehrspieler-Modus mit mehreren Gamepads bedient jetzt strikt nur Spieler 1 die Men&uuml;s; USB- und DirectInput-Gamepads werden neben Bluetooth zuverl&auml;ssig erkannt (inkl. 500-ms-Erkennung), jedes verbundene echte Spieler-Auto l&auml;sst sich in der Garage einzeln einem bestimmten Controller zuweisen, alle vier Spieler (Spieler 1-4) k&ouml;nnen eigene Tastenbelegungen auch bei identischen Controllern getrennt speichern, jeder Spieler erh&auml;lt seinen eigenen Pit-Limiter-Hinweis samt Spaltenbanner und Haptik, und die Bluetooth-Funkpriorisierung staffelt Mehrspieler-Verbindungen und Priorit&auml;tswechsel schonend ohne Verbindungsabbr&uuml;che.</li>
@@ -13215,6 +13386,21 @@
           <span>Das OmegaSim-Wiki: Idee von Gnen54, offene Artikel von Luuke42 unter CC BY-SA.</span>
         </a>
       </div>
+      <div class="opt-gruppe" id="opt-gruppe-firmware">
+      <div class="k-zwischen">Omega-Firmware</div>
+      <div class="misc-grid">
+        <button class="misc-tile subpage-open" data-sub="opt-firmware" id="opt-firmware-kachel">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="14" y="14" width="20" height="20" rx="3"/>
+            <rect x="20" y="20" width="8" height="8" rx="1" stroke="var(--bad)"/>
+            <path d="M18 8v6M24 8v6M30 8v6M18 34v6M24 34v6M30 34v6M8 18h6M8 24h6M8 30h6M34 18h6M34 24h6M34 30h6"/>
+          </svg>
+          <b>Omega-Firmware <span class="wip-tag">experimentell</span></b>
+          <span>Anleitung, Warnhinweis und kabellose Bluetooth-Updates f&uuml;r offene Auto-Firmware.</span>
+        </button>
+      </div>
+      </div>
     </div>
     <div class="card subpage" id="sub-opt-general">
       <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
@@ -16215,6 +16401,129 @@
       <div class="opt-row tut-zeile"><button class="tut-knopf" data-tour="meister"><b>Meisterschaft</b><span>Mehrere Rennen, Punkte, Startaufstellung.</span></button></div>
       <div class="opt-row tut-zeile"><button class="tut-knopf" data-tour="time"><b>Time Attack &amp; Telemetrie</b><span>Gegen die Uhr, und die Runde Teil f&uuml;r Teil lesen.</span></button></div>
       <div class="opt-row tut-zeile"><button class="tut-knopf" data-tour="challenges"><b>Challenges</b><span>Feste Aufgaben: Runde, Zeit, Gegner.</span></button></div>
+    </div>
+
+    <div class="card subpage" id="sub-opt-firmware">
+      <button class="misc-back subpage-back" data-sub="">&larr; Optionen</button>
+      <h2>Omega-Firmware <span class="wip-tag">experimentell</span></h2>
+
+      <div class="ofw-warn" role="alert">
+        <div class="ofw-warn-titel">Wichtiger Warnhinweis vor der Nutzung</div>
+        <ul>
+          <li>Experimentelle Open-Source-Firmware (AGPL-3.0) f&uuml;r nRF52832-Rennfahrzeuge. Nutzung vollst&auml;ndig auf eigene Gefahr, ohne Gew&auml;hrleistung.</li>
+          <li>Die Original-Firmware ist in der Regel durch Ausleseschutz (APPROTECT) gesperrt. Ein Zur&uuml;cksetzen &uuml;ber ERASEALL oder --recover l&ouml;scht die Original-Firmware unwiderruflich; es gibt kein &ouml;ffentliches Werks-Image.</li>
+          <li>Vor jedem L&ouml;schen unbedingt zuerst ein Flash-Backup versuchen und die Firmware ausschlie&szlig;lich an einem Ersatz- oder Zweitfahrzeug testen.</li>
+          <li>Spannungsversorgung am SWD-Anschluss strikt auf 3,3 V begrenzen. Niemals 5 V anlegen, sonst wird der nRF52832 sofort zerst&ouml;rt.</li>
+        </ul>
+      </div>
+
+      <div class="ofw-ota">
+        <div class="opt-head">Kabelloses Bluetooth-Update (MCUboot BLE SMP)</div>
+        <p class="muted">F&uuml;r Fahrzeuge, auf denen bereits Omega-Firmware mit MCUboot (prj_ota.conf) l&auml;uft. Funktioniert direkt im Browser (Chrome oder Edge) und in der Android-App.</p>
+
+        <div class="opt-row">
+          <div class="opt-label">Auto per Bluetooth verbinden
+            <small>Verbindet ein nRF52832-Fahrzeug mit Omega-Firmware und MCUboot-SMP-Dienst (BLE OTA) zum kabellosen Auslesen, Flashen und Best&auml;tigen der Firmware.</small>
+          </div>
+          <div class="ofw-btn-row">
+            <button type="button" class="primary" id="ofw-verbinden">Auto verbinden</button>
+            <button type="button" id="ofw-trennen" disabled>Trennen</button>
+          </div>
+        </div>
+
+        <div class="ofw-status-bar">
+          <span class="ofw-badge" id="ofw-geraet-status" data-i18n-skip>Nicht verbunden</span>
+          <button type="button" id="ofw-status-lesen" disabled>Status auslesen</button>
+        </div>
+        <div class="ofw-slots" id="ofw-slot-info" data-i18n-skip>Noch kein Fahrzeug verbunden.</div>
+
+        <div class="opt-row">
+          <div class="opt-label">Ver&ouml;ffentlichte Firmware pr&uuml;fen
+            <small>Pr&uuml;ft GitHub Releases (Luuke42/omegasim) auf fertige, signierte Firmware-Pakete (.signed.bin) f&uuml;r das kabellose Bluetooth-Update.</small>
+          </div>
+          <div class="ofw-btn-row">
+            <button type="button" id="ofw-release-pruefen">Auf Release pr&uuml;fen</button>
+          </div>
+        </div>
+        <div class="ofw-release-box" id="ofw-release-info" data-i18n-skip hidden></div>
+
+        <div class="opt-row">
+          <div class="opt-label">Firmware-Datei w&auml;hlen (.bin)
+            <small>Lokales, signiertes MCUboot-Image (z. B. zephyr.signed.bin) laden. Magic-Header, Version, Gr&ouml;&szlig;e und SHA-256 werden sofort gepr&uuml;ft.</small>
+          </div>
+          <div class="ofw-btn-row">
+            <input type="file" id="ofw-datei" accept=".bin" data-preset-skip hidden>
+            <button type="button" id="ofw-datei-btn">Datei w&auml;hlen (.bin)</button>
+          </div>
+        </div>
+        <div class="ofw-datei-info" id="ofw-datei-info" data-i18n-skip>Keine Firmware-Datei gew&auml;hlt.</div>
+
+        <div class="ofw-aktionen">
+          <button type="button" class="primary" id="ofw-flashen" disabled>Firmware per Bluetooth flashen</button>
+          <button type="button" class="warn" id="ofw-abbrechen" disabled>Abbrechen</button>
+          <button type="button" id="ofw-bestaetigen" disabled>Aktive Firmware dauerhaft best&auml;tigen</button>
+        </div>
+
+        <div class="ofw-prog-wrap" id="ofw-prog-wrap" hidden>
+          <div class="ofw-balken-spur"><div class="ofw-balken" id="ofw-balken"></div></div>
+          <div class="ofw-fortschritt" id="ofw-fortschritt" data-i18n-skip>0 %</div>
+        </div>
+        <div class="ofw-log" id="ofw-log" data-i18n-skip aria-live="polite"></div>
+      </div>
+
+      <div class="ofw-anleitung">
+        <div class="opt-head">Installationsanleitung (Erstinstallation per SWD)</div>
+
+        <details class="ofw-details" open>
+          <summary>Warum ist einmalig SWD-Hardware n&ouml;tig?</summary>
+          <p>Der originale Werks-Bootloader akzeptiert ausschlie&szlig;lich signierte Updates mit dem geheimen Herstellerschl&uuml;ssel (ECDSA-P256 Secure DFU). OmegaSim umgeht keine Signaturpr&uuml;fungen und keinen Ausleseschutz.</p>
+          <p>Zus&auml;tzlich dient die USB-C-Buchse am Auto nur zum Laden, und der nRF52832 besitzt kein USB-Modul. Deshalb wird MCUboot einmalig &uuml;ber einen SWD-Adapter (ca. 5 bis 20 EUR) geflasht. Danach laufen alle k&uuml;nftigen Updates zu 100 % kabellos per Bluetooth direkt hier in OmegaSim.</p>
+        </details>
+
+        <details class="ofw-details">
+          <summary>Schritt 1: Hardware und 3,3-V-Schutz</summary>
+          <ul>
+            <li>SWD-Debugger: Nordic nRF52-DK, SEGGER J-Link EDU Mini oder ST-Link V2 (mit OpenOCD).</li>
+            <li>Kontaktierung: 4-Pin-Pogo-Pin-Klemme (1,27 mm) oder feine 30-AWG-Litze an die vier SWD-Pads neben dem nRF52832 (VDD, GND, SWDIO, SWCLK).</li>
+            <li>Akku vor dem Anschlie&szlig;en ausschalten oder abstecken und mit einem Multimeter pr&uuml;fen: kein Kurzschluss, Spannung strikt maximal 3,3 V (niemals 5 V).</li>
+          </ul>
+        </details>
+
+        <details class="ofw-details">
+          <summary>Schritt 2: Pflicht-Backup vor dem L&ouml;schen</summary>
+          <p>Vor dem ersten Schreibvorgang immer zuerst versuchen, den vorhandenen Flash-Inhalt zu sichern:</p>
+          <pre class="ofw-code" data-i18n-skip><code>nrfjprog --family nRF52 --readcode original_backup.hex</code></pre>
+          <p>Alternativ mit ST-Link V2 und OpenOCD:</p>
+          <pre class="ofw-code" data-i18n-skip><code>openocd -f interface/stlink.cfg -f target/nrf52.cfg -c "init; halt; dump_image original_backup.bin 0x00000000 0x80000; exit"</code></pre>
+          <p>Enth&auml;lt die Sicherung echte Daten, gut aufbewahren. Meldet der Chip Readback-Protection (APPROTECT), ist kein Backup m&ouml;glich und der n&auml;chste Schritt l&ouml;scht die Original-Firmware dauerhaft.</p>
+        </details>
+
+        <details class="ofw-details">
+          <summary>Schritt 3: Pinout pr&uuml;fen und mit BLE-OTA bauen</summary>
+          <p>Im nRF Connect SDK (v2.7 oder neuer) zuerst die mit TODO_PINOUT markierten GPIO-Pins in firmware/src/board_pins.h und firmware/boards/omega_ch_nrf52832.overlay an die eigene Platine anpassen.</p>
+          <p>Danach direkt mit MCUboot und Bluetooth-OTA (prj_ota.conf, Stand v0.2.0) bauen:</p>
+          <pre class="ofw-code" data-i18n-skip><code>west build -b nrf52dk/nrf52832 --sysbuild -- -DDTC_OVERLAY_FILE=boards/omega_ch_nrf52832.overlay -DOVERLAY_CONFIG=prj_ota.conf</code></pre>
+        </details>
+
+        <details class="ofw-details">
+          <summary>Schritt 4: Einmalig per SWD flashen</summary>
+          <p>Falls APPROTECT aktiv war, den Chip entsperren (l&ouml;scht den gesamten Flash unwiderruflich) und anschlie&szlig;end flashen:</p>
+          <pre class="ofw-code" data-i18n-skip><code>nrfjprog --family nRF52 --recover
+west flash</code></pre>
+          <p>Nach dem Neustart meldet sich das Auto per Bluetooth als HYBRID-OMEGA01 (Standardname aus prj.conf) und ist direkt in der Garage fahrbar.</p>
+        </details>
+
+        <details class="ofw-details">
+          <summary>Schritt 5: Zuk&uuml;nftige Updates kabellos per Bluetooth</summary>
+          <p>Jeder weitere Build erzeugt die signierte Datei build/firmware/zephyr/zephyr.signed.bin. Oben auf dieser Seite Auto verbinden, die Datei w&auml;hlen und per Bluetooth flashen.</p>
+          <p>MCUboot startet die neue Firmware zun&auml;chst im sicheren Testmodus mit automatischem Rollback bei Fehler. Nach erfolgreichem Funktionstest einfach auf &bdquo;Aktive Firmware dauerhaft best&auml;tigen&ldquo; tippen.</p>
+        </details>
+
+        <div class="ofw-links">
+          <a class="ofw-link-btn" href="https://github.com/Luuke42/omegasim/blob/main/firmware/INSTALLATION.md" target="_blank" rel="noopener noreferrer">Vollst&auml;ndige Anleitung auf GitHub (INSTALLATION.md)</a>
+          <a class="ofw-link-btn" href="https://github.com/Luuke42/omegasim/tree/main/firmware" target="_blank" rel="noopener noreferrer">Firmware-Quellcode auf GitHub (firmware/)</a>
+        </div>
+      </div>
     </div>
 
   </section>

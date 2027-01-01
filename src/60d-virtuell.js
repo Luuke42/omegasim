@@ -4670,7 +4670,7 @@
     gravelpark: { name: 'InDeQ Gravel Park', pfad: 'img/strecken/gravelpark.json', szene: 'gravelparkmatte', baeume: 'osm', baumMax: 260, keineBoxMauer: true, ohneLinien: true,
       stegCurb: true, npcDruck: { druck: [0, 0], tiefer: 0 }, npcFelder: [1, 0] },   // 23.12.: Fahrer in der Box vor der Nissenhalle
     // v2.2.0: Costa Corsa - 4x4 km Mittelmeer-Alpen Open World (61.8 km Strassennetz, 7 Untergruende, KI-Verkehr & Multiplayer).
-    costa_corsa: { name: 'Costa Corsa (Open World)', pfad: 'img/strecken/costa_corsa/roads.json', himmel: 'baeume', fern: 11000, nebel: 3.4, baeume: 'osm', baumMax: 12000, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, openWorld: true },
+    costa_corsa: { name: 'Costa Corsa (Open World)', pfad: 'img/strecken/costa_corsa/roads.json', himmel: 'baeume', fern: 11000, nebel: 3.4, baeume: 'osm', baumMax: 32000, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, openWorld: true },
     // v2.1.42: Offenes 650x650 m Motocross- & FMX-Freestyle-Gelaende (60d7-mx-compound.js) mit Outdoor-MX, SX-Infield, FMX-Rampen, Duenen & Hillclimb.
     mx_compound: { name: 'MX Freestyle Compound', pfad: '', himmel: 'baeume', fern: 7800, nebel: 2.8, baeume: 'osm', baumMax: 2200, keineBoxMauer: true, ohneLinien: true, massstab: 1.845, offen: true, mxCompound: true },
     // Modellflugplatz: Blender-Szenerie mit Asphaltbahn 09/27, Helipad, Windsack, Vereinshaus, Hangar; nur Flugzeuge & Helis, nur Training.
@@ -10995,6 +10995,10 @@
       const rHit = istDr ? 1.4 : (VF.heliModell ? 2.8 : 2.0);
       const hit = vfFlugplatzKollision(VF.x, VF.y, VF.z || 0, rHit);
       if (hit) { if (hit === 'Baum') laubKlang(1); vfHubCrash(t('Kollision') + ': ' + t(hit)); return; }
+    } else if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwLuftKollision === 'function') {
+      const rHit = istDr ? 1.4 : (VF.heliModell ? 2.6 : 2.0);
+      const hit = vfOwLuftKollision(VF.x, VF.y, VF.z || 0, rHit);
+      if (hit) { if (hit === 'Baum') laubKlang(1); vfHubCrash(t('Kollision') + ': ' + t(hit)); return; }
     }
 
     // --- Rotor-Optik & Werte fuer den Ton.
@@ -12467,6 +12471,9 @@
     if (VF.frei && VF.frei.flugplatz) {
       const hit = vfFlugplatzKollision(VF.x, VF.y, VF.z || 0, 2.6);
       if (hit) { if (hit === 'Baum') laubKlang(1); vfFlugCrash(t('Kollision') + ': ' + t(hit)); return; }
+    } else if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwLuftKollision === 'function') {
+      const hit = vfOwLuftKollision(VF.x, VF.y, VF.z || 0, 2.6);
+      if (hit) { if (hit === 'Baum') laubKlang(1); vfFlugCrash(t('Kollision') + ': ' + t(hit)); return; }
     }
     // Fuer Kamera, Tore, Anzeige: Kurs aus der Nase (bleibt bei senkrechter Nase stehen), Werte fuer den Ton
     const fh = Math.hypot(S.F[0], S.F[2]);
@@ -12991,16 +12998,24 @@
         VF.x += kh.nx * (kh.pen + 0.06) * sOw;
         VF.y += kh.nz * (kh.pen + 0.06) * sOw;
         const dmp = Math.max(0.38, 1 - Math.min(0.55, (kh.speedRel || 0) / 36));
-        st.speedKmh *= dmp;
-        if (VF.lp) { VF.lp.vx *= dmp; VF.lp.vy += (kh.nx * Math.cos(VF.h * Math.PI / 180) + kh.nz * Math.sin(VF.h * Math.PI / 180)) * Math.min(6, (kh.speedRel || 4) * 0.35); }
-        if (VF.moto) VF.moto.vx *= dmp;
-        if (VF.dp) vfDriftExtern(dmp, 0, 0);
+        if (VF.lp && hand === 'librecorsa' && typeof vfLpStossAnwenden === 'function') {
+          const dvxT = (VF.lp.vx || 0) * (dmp - 1);
+          const dvyT = (kh.nx * Math.cos(VF.h * Math.PI / 180) + kh.nz * Math.sin(VF.h * Math.PI / 180)) * Math.min(6, (kh.speedRel || 4) * 0.35);
+          vfLpStossAnwenden(dvxT, dvyT, 0);
+        } else {
+          st.speedKmh *= dmp;
+          if (VF.moto) VF.moto.vx *= dmp;
+          if (VF.dp) vfDriftExtern(dmp, 0, 0);
+        }
         if (kh.speedRel > 3.5 && (VF.verkStossSeit === undefined || rennZeitJetzt() - VF.verkStossSeit > 260)) {
           VF.verkStossSeit = rennZeitJetzt();
           padRumble(Math.min(0.9, kh.speedRel / 22), Math.min(0.75, kh.speedRel / 26), 130, 'stoss', nr);
           vfUltraFunken(VF.x, VF.y, 12, Math.min(1, kh.speedRel / 18));
         }
       }
+    }
+    if (p1 && !VF.hubschrauber && !VF.flieger && typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwKollisionSchritt === 'function') {
+      vfOwKollisionSchritt(dt, st, nr);
     }
     if (VF.gpBand && p1 && typeof vfGpBandSchritt === 'function') vfGpBandSchritt(dt, nr);   // 22.12.2026 Gravel Park
     // v1.8.175: Exakte Weltgeschwindigkeit aus dem realen Schritt (gilt in allen Physikmodi, Rueckwaertsgang, Massstab, Stoessen).

@@ -35,7 +35,7 @@ HALF_M = 2000.0
 SCALE = 1.845
 TILE_GRID = 4
 TILE_SIZE_M = 1000.0
-MAX_TOTAL_BYTES = 6_400_000  # <= 6.1 MiB across all lazy-streamed tiles (only nearby tiles loaded in VRAM)
+MAX_TOTAL_BYTES = 7_200_000  # <= 6.86 MiB across all 16 lazy-streamed tiles (only nearby tiles loaded in VRAM)
 
 # Surface IDs matching costa_corsa_build.py verbatim
 SURF_WATER = 0
@@ -960,6 +960,40 @@ class TileMeshBuilder:
         self.buckets = {(tx, tz): [] for tz in range(TILE_GRID) for tx in range(TILE_GRID)}
         self.counts_by_tag = {}
         self._cur_tag = "misc"
+        # Static solid colliders in METERS for runtime spatial hash physics (60d8-openworld.js)
+        # OBB: [cx, cz, ux, uz, hu, hv, y0, y1, mat]  (mat: 0=stone/bldg, 1=concrete, 2=metal, 3=wood, 4=tree, 5=tire)
+        # CYL: [cx, cz, r, y0, y1, mat]
+        self.col_obbs = []
+        self.col_cyls = []
+        self._col_audit = []  # (kind, cx, cz, r_bound, y0, y1, label, exclude_roads)
+
+    def add_col_obb(self, cx, cz, ux, uz, len_u, thick_v, y0, y1, mat=0, label="", exclude_roads=None):
+        """Register an oriented solid box collider in meters."""
+        ul = math.hypot(ux, uz)
+        if ul < 1e-6 or len_u <= 0.05 or thick_v <= 0.05 or y1 <= y0:
+            return
+        uxn, uzn = ux / ul, uz / ul
+        hu, hv = len_u * 0.5, thick_v * 0.5
+        self.col_obbs.append([
+            round(float(cx), 2), round(float(cz), 2),
+            round(float(uxn), 4), round(float(uzn), 4),
+            round(float(hu), 2), round(float(hv), 2),
+            round(float(y0), 2), round(float(y1), 2),
+            int(mat),
+        ])
+        self._col_audit.append(("obb", float(cx), float(cz), math.hypot(hu, hv), float(y0), float(y1), label or self._cur_tag, exclude_roads))
+
+    def add_col_cyl(self, cx, cz, radius, y0, y1, mat=0, label="", exclude_roads=None):
+        """Register an upright solid cylinder collider in meters."""
+        if radius <= 0.05 or y1 <= y0:
+            return
+        self.col_cyls.append([
+            round(float(cx), 2), round(float(cz), 2),
+            round(float(radius), 2),
+            round(float(y0), 2), round(float(y1), 2),
+            int(mat),
+        ])
+        self._col_audit.append(("cyl", float(cx), float(cz), float(radius), float(y0), float(y1), label or self._cur_tag, exclude_roads))
 
     def set_tag(self, tag):
         self._cur_tag = tag
@@ -1323,6 +1357,8 @@ def _add_riviera_townhouse(mb, cx, cz, ux, uz, w_u, d_v, stories, base_y, min_co
     # 1. Stepped grounded stone foundation plinth (zero floating foundations on slopes!)
     mb.box_tex(cx, plinth_bot, cz, ux, uz, w_u + 0.34, d_v + 0.34, max(1.2, plinth_top - plinth_bot),
                "stone_masonry", cell_top=False, tint=(0.94, 0.92, 0.88))
+    # Solid architectural building collider (plinth to roof ridge)
+    mb.add_col_obb(cx, cz, ux, uz, w_u + 0.30, d_v + 0.30, plinth_bot, eave_y + min(d_v, w_u) * 0.35, mat=0, label="townhouse")
 
     # 2. Main multi-story facade walls
     uv_v_rep = min(1.0, 0.55 + 0.15 * stories)
@@ -1540,6 +1576,8 @@ def build_roundabout_monuments(ctx, mb):
 
     # 24-segment stepped travertine plaza terrace anchored strictly below min terrain and proud of max terrain!
     mb.cylinder((cx, y_min_p - 2.0, cz), (cx, y0 + 0.50, cz), 12.4, 12.2, 24, cell="stone_masonry", col=(0.94, 0.91, 0.85), cap1=True)
+    mb.add_col_cyl(cx, cz, 12.3, y_min_p - 2.0, y0 + 1.0, mat=0, label="piazza_terrace")
+    mb.add_col_cyl(cx, cz, 8.05, y0 + 0.9, y0 + 10.6, mat=0, label="piazza_fountain")
     mb.cylinder((cx, y0 + 0.50, cz), (cx, y0 + 0.94, cz), 10.6, 10.4, 24, cell="stone_masonry", col=(0.96, 0.94, 0.88), cap1=True)
     # 24-segment sculpted travertine fountain basin (outer rim meets coping at y_top = y0 + 2.38, zero gap!)
     y_top, y_wat = y0 + 2.38, y0 + 2.08
@@ -1582,6 +1620,8 @@ def build_roundabout_monuments(ctx, mb):
     ctx.register_footprint("rotonda_monument", rx, rz, 11.5, check_surface=False)
 
     mb.cylinder((rx, ry0 - 2.0, rz), (rx, ry0 + 0.85, rz), 11.2, 10.8, 24, cell="stone_masonry", col=(0.90, 0.87, 0.80), cap1=True)
+    mb.add_col_cyl(rx, rz, 11.0, ry0 - 2.0, ry0 + 1.6, mat=0, label="rotonda_terrace")
+    mb.add_col_cyl(rx, rz, 2.2, ry0 + 1.5, ry0 + 14.3, mat=0, label="rotonda_obelisk")
     mb.cylinder((rx, ry0 + 0.85, rz), (rx, ry0 + 1.55, rz), 6.4, 5.9, 24, cell="stone_masonry", col=(0.94, 0.91, 0.85), cap1=True)
     # Tapered chamfered travertine Mediterranean obelisk
     mb.chamfer_prism(rx, ry0 + 1.55, rz, 1, 0, 3.2, 3.2, 1.8, 0.45, cell="stone_masonry", col=(0.92, 0.89, 0.82))
@@ -1819,6 +1859,7 @@ def build_marina_harbor(ctx, mb):
             # Low travertine promenade parapet curb + cast-iron mooring bollard every 2nd bay
             mb.box_tex(qcx + rx * s_dir * 0.45, top_y, qcz + rz * s_dir * 0.45, ux, uz, L + 0.20, 0.52, 0.72,
                        "stone_masonry", tint=(0.96, 0.94, 0.88))
+            mb.add_col_obb(qcx + rx * s_dir * 0.45, qcz + rz * s_dir * 0.45, ux, uz, L + 0.15, 0.56, top_y - 0.5, top_y + 0.85, mat=0, label="harbor_parapet")
             if i % 2 == 0:
                 mb.cylinder((qcx, top_y + 0.72, qcz), (qcx, top_y + 1.18, qcz), 0.18, 0.22, 6,
                             col=(0.20, 0.22, 0.25), gloss=0.58, ao=0.90, cap1=True)
@@ -1920,8 +1961,10 @@ def build_marina_harbor(ctx, mb):
             continue
         if is_sail:
             _add_sailboat(mb, yx, yz, yaw, L_m, B_m, rng)
+            mb.add_col_obb(yx, yz, math.cos(yaw), math.sin(yaw), L_m * 0.92, B_m * 0.88, -0.8, 2.2 + L_m * 1.1, mat=2, label="yacht_sail")
         else:
             _add_motor_yacht(mb, yx, yz, yaw, L_m, B_m)
+            mb.add_col_obb(yx, yz, math.cos(yaw), math.sin(yaw), L_m * 0.92, B_m * 0.90, -0.8, 6.4, mat=2, label="yacht_motor")
         ctx.placed_yachts.append((f"yacht_{yachts_built:02d}", yx, yz, rad))
         yachts_built += 1
 
@@ -1946,6 +1989,8 @@ def build_isola_del_faro(ctx, mb):
     # 1. Stepped circular 24-segment stone terrace sunk deep into headland peak
     mb.cylinder((lx, y0 - 4.5, lz), (lx, y0 + 0.65, lz), 8.2, 7.8, 24,
                 cell="stone_masonry", col=(0.94, 0.91, 0.85), cap1=True)
+    mb.add_col_cyl(lx, lz, 8.0, y0 - 4.5, y0 + 0.85, mat=0, label="faro_terrace")
+    mb.add_col_cyl(lx, lz, 4.8, y0 + 0.6, y0 + 28.5, mat=0, label="faro_lighthouse")
     # 2. Tapered octagonal base plinth (stone masonry, 4.8 m tall) + arched doorway hood
     mb.cylinder((lx, y0 + 0.65, lz), (lx, y0 + 5.45, lz), 5.0, 4.25, 8,
                 cell="stone_masonry", col=(0.96, 0.93, 0.88), smooth=False, cap1=True)
@@ -2014,6 +2059,7 @@ def build_isola_del_faro(ctx, mb):
     # Stone garden terrace wall linking villa & lighthouse
     mb.box_tex(-466.5, min_kh - 2.0, 1587.5, k_ux, k_uz, 11.0, 0.85, (ky0 - min_kh) + 3.1,
                "stone_masonry", tint=(0.94, 0.91, 0.85))
+    mb.add_col_obb(-466.5, 1587.5, k_ux, k_uz, 11.0, 0.90, min_kh - 2.0, ky0 + 1.2, mat=0, label="faro_garden_wall")
 
 
 def build_bridges_and_viaducts(ctx, mb):
@@ -2128,6 +2174,7 @@ def build_bridges_and_viaducts(ctx, mb):
                 if cl > 2.0:
                     mb.chamfer_prism(p[0], g_y - 4.0, p[2], ux, uz, 4.4, arch_hw * 2.34, (p[1] - 1.15) - (g_y - 4.0),
                                      1.15, cell="stone_masonry", col=(0.90, 0.87, 0.81))
+                    mb.add_col_obb(p[0], p[2], ux, uz, 4.2, arch_hw * 2.25, g_y - 2.0, p[1] - 1.2, mat=0, label="bridge_stone_pier", exclude_roads=excl)
             continue
 
         # ---- ARCHITECTURAL VIADUCTS, OVERPASSES & CAUSEWAY ----
@@ -2232,6 +2279,7 @@ def build_bridges_and_viaducts(ctx, mb):
                     # Single robust central pier shaft cleanly clearing tight flanking roads!
                     mb.chamfer_prism(px, bot_y, pz, ux, uz, 2.85, 2.85, cap_bot - bot_y + 0.10, 0.58,
                                      cell=pier_cell, col=(0.86, 0.85, 0.82), cap_top=False)
+                    mb.add_col_obb(px, pz, ux, uz, 2.85, 2.85, bot_y, cap_top, mat=1, label=f"pier_{bid}", exclude_roads=excl)
                 else:
                     # Twin beveled octagonal columns + stepped marine plinths where emerging from ocean bay!
                     col_off = hw * 0.54
@@ -2240,6 +2288,7 @@ def build_bridges_and_viaducts(ctx, mb):
                         cz_p = pz + rz * sgn * col_off
                         mb.chamfer_prism(cx_p, bot_y, cz_p, ux, uz, 2.35, 2.05, cap_bot - bot_y + 0.10, 0.45,
                                          cell=pier_cell, col=(0.86, 0.85, 0.82), cap_top=False)
+                        mb.add_col_obb(cx_p, cz_p, ux, uz, 2.35, 2.05, bot_y, cap_top, mat=1, label=f"pier_{bid}", exclude_roads=excl)
                         if gnd_y < -0.5 and (cap_bot - 1.5) > 2.2:
                             mb.chamfer_prism(cx_p, bot_y, cz_p, ux, uz, 3.25, 2.95, 2.2 - bot_y, 0.58,
                                              cell="harbor_quay", col=(0.82, 0.81, 0.78))
@@ -2263,6 +2312,7 @@ def build_bridges_and_viaducts(ctx, mb):
                 if cl_ab > 1.2:
                     mb.chamfer_prism(ax, eg - 3.6, az, eux, euz, 4.2, 1.85, (ep[1] + 1.15) - (eg - 3.6), 0.32,
                                      cell=abut_cell, col=(0.88, 0.87, 0.84))
+                    mb.add_col_obb(ax, az, eux, euz, 4.1, 1.80, eg - 2.0, ep[1] + 1.15, mat=1, label=f"abut_{bid}", exclude_roads=excl)
 
 
 def build_tunnel_portals(ctx, mb):
@@ -2309,6 +2359,7 @@ def build_tunnel_portals(ctx, mb):
                 pcz = hcz + rz * side * (hw + pier_w * 0.48)
                 mb.chamfer_prism(pcx, my - 3.5, pcz, ux, uz, p_len, pier_w, pier_h + 3.5, 0.42,
                                  cell="ribbed_concrete", col=(0.86, 0.85, 0.82))
+                mb.add_col_obb(pcx, pcz, ux, uz, p_len, pier_w, my - 3.0, my + pier_h, mat=1, label="tunnel_portal_pier")
                 # Flared angled concrete wing wall sweeping 13 m outward along hillside
                 wx0 = mx + ux * 2.8 + rx * side * (hw + 1.4)
                 wz0 = mz + uz * 2.8 + rz * side * (hw + 1.4)
@@ -2318,6 +2369,7 @@ def build_tunnel_portals(ctx, mb):
                 wL = math.hypot(wdx, wdz)
                 wux, wuz = wdx / wL, wdz / wL
                 wrx, wrz = -wuz, wux
+                mb.add_col_obb(0.5 * (wx0 + wx1), 0.5 * (wz0 + wz1), wux, wuz, wL, 1.15, my - 2.5, my + hh + 0.5, mat=1, label="tunnel_wing_wall")
                 # Sloped wing wall quad (tall near portal, tapers down to 2.2 m at far tip)
                 h0, h1 = hh + 1.2, 2.2
                 for thick_s in (-0.55, 0.55):
@@ -2338,6 +2390,7 @@ def build_tunnel_portals(ctx, mb):
             span_tot = (hw + pier_w) * 2.0
             mb.chamfer_prism(hcx, my + hh + 0.10, hcz, ux, uz, p_len + 0.5, span_tot, 3.4, 0.45,
                              cell="ribbed_concrete", col=(0.88, 0.87, 0.84), cap_bot=True)
+            mb.add_col_obb(hcx, hcz, ux, uz, p_len + 0.5, span_tot, my + hh + 0.10, my + hh + 4.0, mat=1, label="tunnel_lintel", exclude_roads={"autostrada_ring"})
             # Rugged dark Alpine limestone rock-collar blocks hugging hillside above & beside portal
             for roff, r_h, r_w in ((-hw - 2.6, 5.5, 4.5), (0.0, 4.4, span_tot * 0.72), (hw + 2.6, 5.5, 4.5)):
                 rcx = mx - ux * 1.4 + rx * roff
@@ -2454,19 +2507,27 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
 
             # Buttressed uphill retaining wall (+R) cleanly wrapping outside infraChunks wall + vertical pilaster
             w_o = wall_side * (hw + 0.36)
-            mb.box_tex(mx + rx * w_o, my - 1.2, mz + rz * w_o, ux, uz, segL + 0.15, 0.72, r_high_bot + 1.35,
+            gw_x, gw_z = mx + rx * w_o, mz + rz * w_o
+            mb.box_tex(gw_x, my - 1.2, gw_z, ux, uz, segL + 0.15, 0.72, r_high_bot + 1.35,
                        "ribbed_concrete", cell_top=False, tint=(0.82, 0.81, 0.78))
+            if ctx.min_road_margin(gw_x, gw_z, radius=1.2, exclude_ids={"passo_west_touge"}, width_factor=0.60)[0] >= 0.8:
+                mb.add_col_obb(gw_x, gw_z, ux, uz, segL + 0.15, 0.72, my - 1.2, my + r_high_bot + 0.2, mat=1, label="gallery_wall", exclude_roads={"passo_west_touge"})
 
             # Continuous low concrete crash-barrier parapet along open valley (-R) edge (h = 0.95 m)
             c_o = open_side * (hw + 0.25)
-            mb.box_tex(mx + rx * c_o, my - 1.8, mz + rz * c_o, ux, uz, segL + 0.12, 0.56, 2.75,
+            gp_x, gp_z = mx + rx * c_o, mz + rz * c_o
+            mb.box_tex(gp_x, my - 1.8, gp_z, ux, uz, segL + 0.12, 0.56, 2.75,
                        "ribbed_concrete", cell_top="stone_masonry", tint=(0.90, 0.89, 0.86))
+            if ctx.min_road_margin(gp_x, gp_z, radius=1.2, exclude_ids={"passo_west_touge"}, width_factor=0.60)[0] >= 0.8:
+                mb.add_col_obb(gp_x, gp_z, ux, uz, segL + 0.12, 0.60, my - 1.2, my + 1.1, mat=1, label="gallery_parapet", exclude_roads={"passo_west_touge"})
 
             # Sculpted chamfered octagonal concrete pillar every 10 m on valley (-R) side + flared capital & roof rib!
             pcx = a[0] + rx * open_side * (hw + 0.24)
             pcz = a[2] + rz * open_side * (hw + 0.24)
             mb.chamfer_prism(pcx, a[1] - 1.5, pcz, ux, uz, 1.15, 1.05, r_low_bot + 1.65, 0.24,
                              cell="ribbed_concrete", col=(0.92, 0.91, 0.88), cap_top=False)
+            if ctx.min_road_margin(pcx, pcz, radius=1.2, exclude_ids={"passo_west_touge"}, width_factor=0.60)[0] >= 0.8:
+                mb.add_col_obb(pcx, pcz, ux, uz, 1.15, 1.05, a[1] - 1.2, a[1] + r_low_bot + 0.2, mat=1, label="gallery_pillar", exclude_roads={"passo_west_touge"})
             # Flared concrete pillar capital supporting roof rib
             mb.box_tex(pcx, a[1] + r_low_bot - 0.52, pcz, ux, uz, 1.52, 1.42, 0.56,
                        "ribbed_concrete", cell_top=False, cell_bot="ribbed_concrete", tint=(0.96, 0.95, 0.92))
@@ -2501,6 +2562,7 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
         # 24-segment circular cantilevered stone viewing terrace overlooking the entire island
         mb.cylinder((bx, by0 - 6.0, bz), (bx, by0 + 0.75, bz), 9.6, 10.0, 24,
                     cell="stone_masonry", col=(0.90, 0.88, 0.83), cap1=True)
+        mb.add_col_cyl(bx, bz, 10.0, by0 - 6.0, by0 + 2.0, mat=0, label="passo_belvedere")
         # Stone coping ring + panoramic stainless viewing guardrail around terrace rim
         r_g = 9.65
         for k in range(16):
@@ -2533,6 +2595,7 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
         # Grounded Alpine stone cellar base + timber chalet upper story + steep overhanging Alpine roof
         mb.box_tex(rx, min_rh - 3.5, rz, r_ux, r_uz, 15.2, 10.8, (ry0 + 1.8) - (min_rh - 3.5),
                    "stone_masonry", tint=(0.90, 0.88, 0.84))
+        mb.add_col_obb(rx, rz, r_ux, r_uz, 15.2, 10.8, min_rh - 3.5, ry0 + 11.5, mat=0, label="passo_refuge")
         mb.box_tex(rx, ry0 + 1.75, rz, r_ux, r_uz, 14.6, 10.2, 5.2,
                    "alpine_timber", cell_top=False, tint=(0.98, 0.96, 0.92))
         mb.gable_roof(rx, ry0 + 6.95, rz, r_ux, r_uz, 14.8, 10.4, 4.6, 1.35, 1.45,
@@ -2576,6 +2639,7 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
         sy_p = ctx.height(sx_p, sz_p)
         p_ux, p_uz = 0.85, 0.53
         mb.chamfer_prism(sx_p, sy_p - 1.5, sz_p, p_ux, p_uz, 4.2, 1.2, 2.2, 0.22, cell="stone_masonry", col=(0.90, 0.88, 0.84))
+        mb.add_col_obb(sx_p, sz_p, p_ux, p_uz, 4.2, 1.2, sy_p - 1.5, sy_p + 4.4, mat=0, label="passo_summit_sign")
         for su in (-1.55, 1.55):
             mb.cylinder((sx_p + p_ux * su, sy_p + 0.65, sz_p + p_uz * su),
                         (sx_p + p_ux * su, sy_p + 4.05, sz_p + p_uz * su), 0.14, 0.12, 8,
@@ -2591,6 +2655,8 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
         my0 = ctx.height(mx_c, mz_c)
         # Concrete anchor plinth + tapered 4-leg galvanized lattice tower (22 m tall!) with REAL 3D X-bracing!
         mb.chamfer_prism(mx_c, my0 - 2.5, mz_c, 1, 0, 4.6, 4.6, 3.3, 0.6, cell="ribbed_concrete", col=(0.86, 0.85, 0.82))
+        mb.add_col_obb(mx_c, mz_c, 1.0, 0.0, 4.6, 4.6, my0 - 2.5, my0 + 1.0, mat=1, label="passo_mast_plinth")
+        mb.add_col_cyl(mx_c, mz_c, 1.65, my0 + 0.8, my0 + 27.5, mat=2, label="passo_mast_tower")
         mh = 22.0
         for sx in (-1, 1):
             for sz in (-1, 1):
@@ -2666,6 +2732,7 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
                     top_p = p_cur[1] + 0.86
                     mb.box_tex(wx, gy - 1.4, wz, ux, uz, min(l2, 13.5), 0.58, (top_p) - (gy - 1.4),
                                "vineyard_wall", cell_top="stone_masonry", tint=(0.94, 0.91, 0.85))
+                    mb.add_col_obb(wx, wz, ux, uz, min(l2, 13.5), 0.62, gy - 1.4, top_p + 0.2, mat=0, label="passo_parapet")
             # Alpine yellow-black Hairpin Chevron Sign (Leitpfeil) on tight outer corners (> 14 deg turn!)
             cross_y = u1x * u2z - u1z * u2x
             dot_u = clamp(u1x * u2x + u1z * u2z, -1.0, 1.0)
@@ -2683,6 +2750,7 @@ def build_passo_alto_gallery_and_summit(ctx, mb):
                                     (cx_s + ux * po, sy_s + 2.15, cz_s + uz * po),
                                     0.055, 0.05, 6, col=(0.74, 0.77, 0.80), gloss=0.68, ao=0.92)
                     mb.box_pbr(cx_s, sy_s + 1.35, cz_s, ux, uz, 1.75, 0.10, 0.72, (0.10, 0.11, 0.13), gloss=0.35, ao=0.94)
+                    mb.add_col_obb(cx_s, cz_s, ux, uz, 1.75, 0.30, sy_s - 0.3, sy_s + 2.2, mat=2, label="passo_chevron")
                     # 3 bright reflective yellow chevron bars on face
                     for ci in (-0.52, 0.0, 0.52):
                         mb.box_pbr(cx_s + ux * ci - rx * out_side * 0.06, sy_s + 1.44, cz_s + uz * ci - rz * out_side * 0.06,
@@ -2721,6 +2789,7 @@ def build_valle_pini_camp(ctx, mb):
         # Stone plinth + weathered Alpine timber cabin walls + overhanging dark-shingle gable roof
         mb.box_tex(cx, min_h - 2.8, cz, ux, uz, wu + 0.4, dv + 0.4, (y0 + 1.2) - (min_h - 2.8),
                    "stone_masonry", tint=(0.88, 0.86, 0.81))
+        mb.add_col_obb(cx, cz, ux, uz, wu + 0.4, dv + 0.4, min_h - 2.8, y0 + 9.0, mat=3, label="valle_chalet")
         mb.box_tex(cx, y0 + 1.15, cz, ux, uz, wu, dv, 4.4, "alpine_timber", cell_top=False, tint=(0.98, 0.96, 0.92))
         mb.gable_roof(cx, y0 + 5.55, cz, ux, uz, wu, dv, 3.4, 1.15, 1.20,
                       "terracotta_roof", "alpine_timber", tint=(0.64, 0.54, 0.48))
@@ -2756,6 +2825,7 @@ def build_valle_pini_camp(ctx, mb):
         y0 = ctx.height(lx, lz)
         log_len = 7.4
         # 3-2-1 pyramid stack of 6 beveled pine logs (8-seg cylinders with warm bark & pale cut ends!)
+        mb.add_col_obb(lx, lz, ux, uz, log_len, 2.5, y0 - 0.5, y0 + 2.1, mat=3, label="valle_log_pile")
         rows = [(3, 0.38), (2, 1.02), (1, 1.64)]
         for cnt, ry in rows:
             for k in range(cnt):
@@ -2786,6 +2856,8 @@ def build_valle_pini_camp(ctx, mb):
             for sv in (-cd * 0.45, cd * 0.45):
                 px, pz = cx + ux * su + vx * sv, cz + uz * su + vz * sv
                 mb.box_pbr(px, y0, pz, ux, uz, 0.18, 0.18, ch, (0.76, 0.79, 0.82), gloss=0.68, ao=0.92, draw_top=False)
+                mb.add_col_cyl(px, pz, 0.22, y0 - 0.2, y0 + ch, mat=2, label="canopy_post")
+        mb.add_col_obb(cx, cz, ux, uz, cw + 0.6, cd + 0.6, y0 + ch, y0 + ch + 1.4, mat=2, label="canopy_roof")
         # Clean striped racing-paddock canvas roof (zero stretched text!) + undistorted motorsport banner valance!
         canopy_tint = (0.76, 0.84, 0.96) if ci % 2 == 0 else (0.96, 0.94, 0.90)
         mb.hipped_roof(cx, y0 + ch, cz, ux, uz, cw, cd, 1.35, 0.45, "awning_stripes", tint=canopy_tint)
@@ -2795,9 +2867,11 @@ def build_valle_pini_camp(ctx, mb):
         # Red rally service tool-chest & stacked spare gravel tires inside service bay
         tx_c, tz_c = cx - ux * (cw * 0.32) - vx * (cd * 0.24), cz - uz * (cw * 0.32) - vz * (cd * 0.24)
         mb.box_pbr(tx_c, y0 + 0.12, tz_c, ux, uz, 1.45, 0.75, 1.05, (0.78, 0.16, 0.14), gloss=0.58, ao=0.92)
+        mb.add_col_obb(tx_c, tz_c, ux, uz, 1.45, 0.75, y0, y0 + 1.2, mat=2, label="canopy_toolchest")
         sx_t, sz_t = cx + ux * (cw * 0.34) - vx * (cd * 0.26), cz + uz * (cw * 0.34) - vz * (cd * 0.26)
         mb.cylinder((sx_t, y0 + 0.12, sz_t), (sx_t, y0 + 1.08, sz_t), 0.38, 0.38, 12,
                     col=(0.14, 0.15, 0.17), gloss=0.26, ao=0.86, cap1=True)
+        mb.add_col_cyl(sx_t, sz_t, 0.42, y0, y0 + 1.15, mat=5, label="canopy_tires")
         canopies_built += 1
 
     # 4. Grounded Rustic Split-Rail Wooden Trail Fences (shared posts + terrain-following sloped rails!)
@@ -2832,6 +2906,7 @@ def build_valle_pini_camp(ctx, mb):
             for rh in (0.52, 0.96):
                 mb.cylinder((px0, py0 + rh, pz0), (px1, py1 + rh, pz1), 0.055, 0.055, 3,
                             col=(0.54, 0.40, 0.26), gloss=0.12, ao=0.92)
+            mb.add_col_obb(0.5 * (px0 + px1), 0.5 * (pz0 + pz1), ux, uz, L, 0.30, min(py0, py1) - 0.5, max(py0, py1) + 1.25, mat=3, label="valle_fence")
 
     return chalets_built, canopies_built
 
@@ -2867,6 +2942,8 @@ def build_aerodromo_and_club(ctx, mb):
         ctx.register_footprint("aero_control_tower", tx, tz, 10.5, check_surface=False)
         # Stepped architectural concrete operations base wing
         mb.chamfer_prism(tx, y_apron - 1.5, tz, ux, uz, 17.5, 13.0, 5.2, 1.1, cell="ribbed_concrete", col=(0.92, 0.91, 0.88))
+        mb.add_col_obb(tx, tz, ux, uz, 17.5, 13.0, y_apron - 1.5, y_apron + 4.0, mat=1, label="aero_atc_base")
+        mb.add_col_cyl(tx, tz, 5.2, y_apron + 3.5, y_apron + 24.8, mat=1, label="aero_atc_tower")
         mb.box_tex(tx - rx * 6.55, y_apron + 1.0, tz - rz * 6.55, ux, uz, 11.5, 0.22, 2.2, "curtain_glass", tint=(0.96, 1.0, 0.98))
         # Tapered chamfered architectural concrete control shaft (y + 3.7 .. y + 16.5 m)
         mb.cylinder((tx, y_apron + 3.7, tz), (tx, y_apron + 16.5, tz), 4.6, 3.3, 12,
@@ -2918,9 +2995,13 @@ def build_aerodromo_and_club(ctx, mb):
         for su in (-1, 1):
             wx, wz = hx + ux * su * (hw_u * 0.5 - 0.45), hz + uz * su * (hw_u * 0.5 - 0.45)
             mb.box_tex(wx, y_apron - 0.5, wz, ux, uz, 0.95, hd_v, wall_h + 0.5, "ribbed_concrete", tint=(0.88, 0.87, 0.85))
+            mb.add_col_obb(wx, wz, ux, uz, 1.0, hd_v, y_apron - 0.5, y_apron + wall_h + 0.5, mat=1, label=f"hangar_{hi}_side")
         # Back corrugated wall (+r)
         mb.box_tex(hx + rx * (hd_v * 0.5 - 0.35), y_apron - 0.5, hz + rz * (hd_v * 0.5 - 0.35),
                    ux, uz, hw_u, 0.72, wall_h + arch_rise * 0.88 + 0.5, "hangar_metal", tint=(0.86, 0.88, 0.92))
+        mb.add_col_obb(hx + rx * (hd_v * 0.5 - 0.35), hz + rz * (hd_v * 0.5 - 0.35), ux, uz, hw_u, 0.85, y_apron - 0.5, y_apron + wall_h + arch_rise, mat=2, label=f"hangar_{hi}_back")
+        # Roof collider (keeps center hangar interior height 6.2 m drivable while blocking flying aircraft!)
+        mb.add_col_obb(hx, hz, ux, uz, hw_u + 1.0, hd_v + 1.4, y_apron + wall_h + 0.1, y_apron + wall_h + arch_rise + 0.3, mat=2, label=f"hangar_{hi}_roof")
         # Recessed shaded hangar interior back-panel + glowing overhead industrial hangar lights (v = 2.45!)
         mb.box_pbr(hx + rx * (hd_v * 0.34), y_apron + 0.1, hz + rz * (hd_v * 0.34),
                    ux, uz, hw_u - 2.2, 0.35, wall_h + 1.5, (0.14, 0.16, 0.18), gloss=0.14, ao=0.45)
@@ -2932,6 +3013,7 @@ def build_aerodromo_and_club(ctx, mb):
             dx_d = hx + ux * su * (hw_u * 0.36) - rx * (hd_v * 0.5 - 0.25)
             dz_d = hz + uz * su * (hw_u * 0.36) - rz * (hd_v * 0.5 - 0.25)
             mb.box_tex(dx_d, y_apron, dz_d, ux, uz, hw_u * 0.26, 0.45, wall_h + 0.2, "hangar_metal", tint=(0.76, 0.80, 0.85))
+            mb.add_col_obb(dx_d, dz_d, ux, uz, hw_u * 0.26, 0.55, y_apron - 0.5, y_apron + wall_h + 0.2, mat=2, label=f"hangar_{hi}_door")
         # 16-segment true curved corrugated-steel barrel-vault roof + front/back gable arch fascia!
         n_arc = 16
         P = lambda su, sv, y: (hx + ux * su + rx * sv, y, hz + uz * su + rz * sv)
@@ -2961,6 +3043,7 @@ def build_aerodromo_and_club(ctx, mb):
         if ctx.can_place_building(fx, fz, 2.2, min_h=16.0, max_slope=3.0, allow_concrete=True):
             ctx.register_footprint(f"aero_flood_{frac:.2f}", fx, fz, 2.0, check_surface=False)
             mb.chamfer_prism(fx, y_apron - 0.8, fz, ux, uz, 1.6, 1.6, 1.5, 0.3, cell="ribbed_concrete", col=(0.86, 0.85, 0.82))
+            mb.add_col_cyl(fx, fz, 0.85, y_apron - 0.8, y_apron + 18.2, mat=2, label="aero_floodlight")
             mb.cylinder((fx, y_apron + 0.7, fz), (fx, y_apron + 17.5, fz), 0.36, 0.18, 10,
                         col=(0.74, 0.77, 0.80), gloss=0.65, ao=0.92, cap1=True)
             # Angled LED floodlight bank facing West toward runway (-r)
@@ -2975,6 +3058,7 @@ def build_aerodromo_and_club(ctx, mb):
         ctx.register_footprint("aero_windsock", wsx, wsz, 1.8, check_surface=False)
         mb.cylinder((wsx, y_apron - 0.5, wsz), (wsx, y_apron + 8.6, wsz), 0.14, 0.09, 10,
                     col=(0.88, 0.88, 0.86), gloss=0.55, ao=0.96, cap1=True)
+        mb.add_col_cyl(wsx, wsz, 0.35, y_apron - 0.5, y_apron + 8.8, mat=2, label="aero_windsock")
         # Tapered red-white striped windsock cone streaming gently in sea breeze
         mb.cylinder((wsx + 0.15, y_apron + 8.2, wsz), (wsx + 3.4, y_apron + 7.55, wsz - 1.2),
                     0.56, 0.24, 16, cell="lighthouse_band", col=(1.0, 0.98, 0.95), smooth=True)
@@ -3005,6 +3089,7 @@ def build_aerodromo_and_club(ctx, mb):
         # Main 2-story pit garage block (ground floor recessed bays + upper glass Race Control / VIP lounge)
         mb.box_tex(px_p, y_apron - 0.5, pz_p, cux, cuz, pit_len, pit_dep, 4.6,
                    "ribbed_concrete", cell_top=False, tint=(0.90, 0.90, 0.88))
+        mb.add_col_obb(px_p, pz_p, cux, cuz, pit_len, pit_dep, y_apron - 0.5, y_apron + 10.6, mat=1, label="club_pit_garages")
         # Cantilevered pit-lane overhang canopy facing Club Straight (-cr)
         mb.box_tex(px_p - crx * (pit_dep * 0.5 + 1.8), y_apron + 4.35, pz_p - crz * (pit_dep * 0.5 + 1.8),
                    cux, cuz, pit_len + 1.2, 4.2, 0.55, "steel_truss", tint=(0.92, 0.94, 0.96))
@@ -3048,6 +3133,7 @@ def build_aerodromo_and_club(ctx, mb):
             break
     if gs_ok:
         ctx.register_footprint("club_grandstand", gx_s, gz_s, 8.0, check_surface=False)
+        mb.add_col_obb(gx_s, gz_s, cux, cuz, gs_len, gs_dep + 1.0, y_apron - 0.5, y_apron + 11.6, mat=1, label="club_grandstand")
         # 6 stepped spectator seating tiers climbing away from track (-cr direction)
         for ti in range(6):
             sv = (2.5 - ti) * (gs_dep / 6.2)
@@ -3115,6 +3201,8 @@ def build_aerodromo_and_club(ctx, mb):
         # Tapered low wings (10.6 m wingspan) with racing accent tips
         mb.box_pbr(ax + fx * 0.45, y_fus - 0.18, az + fz * 0.45, sx_a, sz_a, 10.4, 1.55, 0.18,
                    p_body, gloss=0.86, ao=0.98)
+        mb.add_col_obb(ax - fx * 0.4, az - fz * 0.4, fx, fz, 7.8, 1.55, y_apron, y_fus + 1.6, mat=2, label="aero_plane_fuselage")
+        mb.add_col_obb(ax + fx * 0.45, az + fz * 0.45, sx_a, sz_a, 10.8, 1.65, y_apron, y_fus + 0.8, mat=2, label="aero_plane_wings")
         for ws in (-5.2, 5.2):
             mb.box_pbr(ax + fx * 0.45 + sx_a * ws, y_fus - 0.14, az + fz * 0.45 + sz_a * ws, sx_a, sz_a, 0.45, 1.25, 0.32,
                        p_trim, gloss=0.82, ao=0.98)
@@ -3173,6 +3261,7 @@ def build_aerodromo_and_club(ctx, mb):
                 col_t = (0.86, 0.16, 0.14) if int(round(bi_t)) % 2 == 0 else (0.95, 0.95, 0.93)
                 mb.chamfer_prism(tx_b + ux_c * bi_t, y_apron - 0.1, tz_b + uz_c * bi_t, ux_c, uz_c,
                                  2.05, 0.95, 1.05, 0.18, col=col_t, gloss=0.38, ao=0.95)
+            mb.add_col_obb(tx_b, tz_b, ux_c, uz_c, 6.5, 1.0, y_apron - 0.1, y_apron + 1.15, mat=5, label="club_tire_barrier")
 
 
 def _add_steel_truss_arch(mb, cx, cz, base_y, ux, uz, clear_span, clear_h,
@@ -3195,6 +3284,7 @@ def _add_steel_truss_arch(mb, cx, cz, base_y, ux, uz, clear_span, clear_h,
         tx, tz = cx + rx * side * tower_off, cz + rz * side * tower_off
         mb.chamfer_prism(tx, base_y - 2.6, tz, ux, uz, 1.95, 1.85, 3.4, 0.32,
                          cell="ribbed_concrete", col=(0.88, 0.87, 0.84))
+        mb.add_col_obb(tx, tz, ux, uz, 1.95, 1.85, base_y - 2.0, base_y + 0.8 + tw_h, mat=2, label="arch_tower")
         hw_t = 0.52
         y_t0, y_t1 = base_y + 0.8, base_y + 0.8 + tw_h
         c_pts = [(-hw_t, -hw_t), (hw_t, -hw_t), (hw_t, hw_t), (-hw_t, hw_t)]
@@ -3228,6 +3318,7 @@ def _add_steel_truss_arch(mb, cx, cz, base_y, ux, uz, clear_span, clear_h,
             mb.cylinder(pL, pR, 0.085, 0.085, 4, col=st_col, gloss=0.72, ao=0.96)
     mb.banner_fascia(cx, y_b0 + 0.06, cz, rx, rz, tot_w - 0.8, 1.18, 2.02,
                      tint=(1.0, 1.0, 1.0), double_sided=True, side_cell="steel_truss")
+    mb.add_col_obb(cx, cz, rx, rz, tot_w - 0.4, 1.35, y_b0, y_b1 + 0.2, mat=2, label="arch_overhead")
     # Glowing LED timing light strip on BOTH front & back lower edges (v = 2.65!)
     led_col = (0.18, 1.0, 0.38) if is_start else (1.0, 0.93, 0.66)
     for face_s in (-1, 1):
@@ -3267,6 +3358,7 @@ def build_dune_mx_park(ctx, mb):
         ctx.register_footprint("mx_viewing_deck", vx_d, vz_d, 8.8, check_surface=False)
         vy0 = ctx.height(vx_d, vz_d)
         dw, dd, dh = 14.5, 6.8, 3.6
+        mb.add_col_obb(vx_d, vz_d, 1.0, 0.0, dw, dd, vy0 - 1.5, vy0 + dh + 3.4, mat=3, label="mx_viewing_deck")
         # 8 cylindrical timber support pilings sunk into dune crest
         for sx in (-6.5, -2.2, 2.2, 6.5):
             for sz in (-2.8, 2.8):
@@ -3316,6 +3408,7 @@ def build_dune_mx_park(ctx, mb):
             for rh in (0.54, 0.96):
                 mb.cylinder((px0, py0 + rh, pz0), (px1, py1 + rh, pz1), 0.055, 0.055, 3,
                             col=(0.60, 0.46, 0.30), gloss=0.10, ao=0.92)
+            mb.add_col_obb(0.5 * (px0 + px1), 0.5 * (pz0 + pz1), ux, uz, L, 0.32, min(py0, py1) - 0.5, max(py0, py1) + 1.25, mat=3, label="mx_fence")
             break
 
     # 4. Vibrant Chamfered MX Tuff Blocks & Fluttering Feather Flags framing MX track edges!
@@ -3335,6 +3428,7 @@ def build_dune_mx_park(ctx, mb):
             by = ctx.height(bx, bz)
             tc = tuff_cols[(i // 3) % len(tuff_cols)]
             mb.chamfer_prism(bx, by - 0.15, bz, ux, uz, 1.95, 0.72, 0.92, 0.16, col=tc, gloss=0.34, ao=0.94)
+            mb.add_col_obb(bx, bz, ux, uz, 1.95, 0.74, by - 0.2, by + 0.95, mat=5, label="mx_tuff_block")
             # Tall colorful MX feather flag every 9th sample
             if i % 9 == 0:
                 fx_p, fz_p = bx + rx * side * 0.85, bz + rz * side * 0.85
@@ -3392,6 +3486,7 @@ def build_promenade_lamps_and_vineyard_walls(ctx, mb):
             return
         # Tapered dark cast-iron pole + gooseneck arm + glowing warm Mediterranean lantern bulb (26 tris/lamp!)
         mb.cylinder((lx, ly - 0.4, lz), (lx, ly + 5.50, lz), 0.17, 0.08, 4, col=(0.20, 0.22, 0.25), gloss=0.55, ao=0.90, smooth=False)
+        mb.add_col_cyl(lx, lz, 0.22, ly - 0.4, ly + 5.6, mat=2, label="streetlamp")
         arm_mid_x, arm_mid_z = lx + inward_x * 0.58, lz + inward_z * 0.58
         arm_x, arm_z = lx + inward_x * 1.15, lz + inward_z * 1.15
         mb.box_pbr(arm_mid_x, ly + 5.45, arm_mid_z, inward_x, inward_z, 1.22, 0.11, 0.11, (0.22, 0.24, 0.27), gloss=0.58, ao=0.94, draw_top=False)
@@ -3469,6 +3564,7 @@ def build_promenade_lamps_and_vineyard_walls(ctx, mb):
             y0 = ctx.height(cx, cz)
             mb.box_tex(cx, min_wh - 1.6, cz, ux, uz, w_len, 1.05, (y0 + 1.35) - (min_wh - 1.6),
                        "vineyard_wall", cell_top="stone_masonry", tint=(0.96, 0.94, 0.89))
+            mb.add_col_obb(cx, cz, ux, uz, w_len, 1.05, min_wh - 1.6, y0 + 1.35, mat=0, label="vineyard_wall")
             walls_built += 1
 
     return lamps, walls_built
@@ -3565,40 +3661,47 @@ def build_mediterranean_hero_flora(ctx, mb):
                 return False
         return True
 
-    # 1. Riviera Coastal Palms along Porto Corsa coastal_corniche & sandy beaches
-    corn = ctx.roads_by_id.get("coastal_corniche")
-    if corn:
-        cpts = resample_pts_3d(corn["pts"], 28.0)
+    # 1. Riviera Coastal Palms along Porto Corsa coastal_corniche, Baia di Corsa & sandy beaches
+    for r_palm_id, step_p, xlim, zlim, cap_p in (
+        ("coastal_corniche", 20.0, (-340.0, 980.0), (1020.0, 1340.0), 54),
+        ("bay_shore_road",   24.0, (-960.0, 260.0), (880.0, 1360.0),  68),
+    ):
+        corn = ctx.roads_by_id.get(r_palm_id)
+        if not corn:
+            continue
+        cpts = resample_pts_3d(corn["pts"], step_p)
         cw = float(corn["width"])
         for i in range(len(cpts) - 1):
-            if palms >= 44:
+            if palms >= cap_p:
                 break
             a, b = cpts[i], cpts[i + 1]
             mx, mz = 0.5 * (a[0] + b[0]), 0.5 * (a[2] + b[2])
-            if not (-260.0 <= mx <= 960.0 and 1040.0 <= mz <= 1320.0):
+            if not (xlim[0] <= mx <= xlim[1] and zlim[0] <= mz <= zlim[1]):
                 continue
             dx, dz = b[0] - a[0], b[2] - a[2]
             L = math.hypot(dx, dz) or 1.0
             rx, rz = -dz / L, dx / L
             for side in (-1, 1):
-                if palms >= 44:
+                if palms >= cap_p:
                     break
-                off = cw * 0.62 + float(rng.uniform(3.2, 6.4))
+                off = cw * 0.62 + float(rng.uniform(3.0, 6.4))
                 px, pz = mx + rx * side * off, mz + rz * side * off
                 if flora_ok(px, pz, rad=2.0, min_h=1.4):
-                    _add_coastal_palm(mb, px, pz, ctx.height(px, pz),
-                                      float(rng.uniform(7.2, 10.6)),
+                    py0 = ctx.height(px, pz)
+                    ph_m = float(rng.uniform(7.2, 10.8))
+                    _add_coastal_palm(mb, px, pz, py0, ph_m,
                                       float(rng.uniform(0.0, math.tau)),
                                       float(rng.uniform(0.7, 1.8)), rng)
+                    mb.add_col_cyl(px, pz, 0.38, py0 - 0.5, py0 + ph_m, mat=4, label="hero_palm")
                     placed_flora.append((px, pz))
                     palms += 1
 
     # 2. Slender Italian Cypresses framing Vigneti di Corsa, Borgo Antico & Isola del Faro
     cyp_zones = [
         # (x_min, x_max, z_min, z_max, count_target)
-        (120.0, 780.0, 180.0, 620.0, 26),    # Vigneti di Corsa hillsides
-        (220.0, 820.0, 760.0, 1050.0, 14),   # Borgo Antico villa terraces
-        (-560.0, -390.0, 1480.0, 1660.0, 8), # Isola del Faro headland
+        (110.0, 790.0, 160.0, 640.0, 42),     # Vigneti di Corsa hillsides
+        (200.0, 840.0, 750.0, 1060.0, 24),    # Borgo Antico villa terraces
+        (-570.0, -380.0, 1470.0, 1670.0, 12), # Isola del Faro headland
     ]
     for x0, x1, z0, z1, target_c in cyp_zones:
         made = 0
@@ -3608,7 +3711,10 @@ def build_mediterranean_hero_flora(ctx, mb):
             cx = float(rng.uniform(x0, x1))
             cz = float(rng.uniform(z0, z1))
             if flora_ok(cx, cz, rad=2.4, min_h=5.0):
-                _add_italian_cypress(mb, cx, cz, ctx.height(cx, cz), float(rng.uniform(9.5, 14.8)), rng)
+                cy0 = ctx.height(cx, cz)
+                ch_m = float(rng.uniform(9.5, 15.0))
+                _add_italian_cypress(mb, cx, cz, cy0, ch_m, rng)
+                mb.add_col_cyl(cx, cz, 0.42, cy0 - 0.5, cy0 + ch_m, mat=4, label="hero_cypress")
                 placed_flora.append((cx, cz))
                 made += 1
                 cypresses += 1
@@ -3680,27 +3786,31 @@ def export_tiles_and_index(mb):
         "totalTris": int(total_tris),
         "totalBytes": int(total_bytes),
         "tiles": tiles_meta,
+        "colliders": {
+            "obbs": mb.col_obbs,
+            "cyls": mb.col_cyls,
+        },
     }
     idx_path = BASE_DIR / "szene_index.json"
     with open(idx_path, "w", encoding="utf-8") as f:
-        json.dump(index_obj, f, indent=2)
+        json.dump(index_obj, f, separators=(",", ":"))
 
     return index_obj, nan_count
 
 
-def run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_count):
+def run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_count, mb=None):
     errors = []
 
     # 1. NaN/Inf check
     if nan_count > 0:
         errors.append(f"Found {nan_count} NaN/Inf floats in scenery binary tiles!")
 
-    # 2. Total binary budget check <= 4.2 MB
+    # 2. Total binary budget check
     tot_b = index_obj["totalBytes"]
     if tot_b > MAX_TOTAL_BYTES:
         errors.append(f"Total scenery binary size {tot_b:,} B exceeds {MAX_TOTAL_BYTES:,} B ({MAX_TOTAL_BYTES / (1024*1024):.2f} MiB) budget!")
 
-    # 3. Building-vs-Road & Surface intrusion check across ALL 47 roads!
+    # 3. Building-vs-Road & Surface intrusion check across ALL roads!
     road_violations = []
     surf_violations = []
     for label, cx, cz, rad, check_surf in ctx.placed_footprints:
@@ -3715,6 +3825,20 @@ def run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_cou
         errors.append(f"{len(road_violations)} building-vs-road intrusions! First 5: {road_violations[:5]}")
     if surf_violations:
         errors.append(f"{len(surf_violations)} building-on-forbidden-surface violations! First 5: {surf_violations[:5]}")
+
+    # 3B. Static collider hub-spawn clearance check (M1..M6 must NEVER overlap any ground-level collider!)
+    if mb is not None:
+        hub_col_viols = []
+        for hb in ctx.data.get("hubs", []):
+            hx, hz = float(hb["x"]), float(hb["z"])
+            hy = ctx.height(hx, hz)
+            for ckind, ccx, ccz, r_bnd, cy0, cy1, clbl, _excl in mb._col_audit:
+                if cy0 > hy + 2.8 or cy1 < hy - 0.5:
+                    continue
+                if math.hypot(hx - ccx, hz - ccz) < (r_bnd + 2.5):
+                    hub_col_viols.append((hb["id"], clbl, round(ccx, 1), round(ccz, 1)))
+        if hub_col_viols:
+            errors.append(f"{len(hub_col_viols)} collider-vs-hub spawn overlaps: {hub_col_viols[:5]}")
 
     # 4. Yacht water & clearance check
     yacht_violations = []
@@ -3795,8 +3919,10 @@ def main():
     print(f"      GRAND TOTAL: {index_obj['totalTris']:,} tris | {index_obj['totalBytes']:,} B "
           f"({index_obj['totalBytes'] / (1024 * 1024):.3f} MiB / {MAX_TOTAL_BYTES / (1024 * 1024):.2f} MiB budget)")
 
+    print(f"      COLLIDERS  : {len(mb.col_obbs)} static OBBs + {len(mb.col_cyls)} static cylinders exported in szene_index.json")
+
     # 5. Run strict automated audit
-    errors, rv, sv, yv = run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_count)
+    errors, rv, sv, yv = run_strict_audit(ctx, tex_stats, atlas_path, atlas_bytes, index_obj, nan_count, mb=mb)
     print(f"\n=== AUDIT RESULT (total runtime {time.time() - t0:.1f}s) ===")
     print(f"  NaN/Inf floats         : {nan_count}")
     print(f"  Building-vs-Road viols : {rv} (checked {len(ctx.placed_footprints)} footprints against ALL {len(ctx.data['roads'])} roads)")

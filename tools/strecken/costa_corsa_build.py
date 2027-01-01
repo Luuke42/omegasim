@@ -2626,22 +2626,22 @@ def build_hubs_zones_sectors(roads, H_quant):
 # 9. Strictly-Excluded Multi-Species Tree Placement (Bilinear Grounded!)
 # ---------------------------------------------------------------------------
 def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
-    """Place ~11,800 trees with EXACT bilinear grounding (|dy|<=0.02m) and ZERO landmark/road/water violations."""
+    """Place ~29,000-31,500 dense multi-species trees with EXACT bilinear grounding (|dy|<=0.018m) and ZERO road/landmark/barn/water violations."""
     gy, gx = np.gradient(H, STEP_M)
     slope = np.hypot(gx, gy)
 
-    no_tree = np.zeros((GRID, GRID), dtype=bool)
-    no_tree |= (H <= 1.6)
-    no_tree |= np.isin(S, [
+    no_tree_strict = np.zeros((GRID, GRID), dtype=bool)
+    no_tree_strict |= (H <= 1.6)
+    no_tree_strict |= np.isin(S, [
         SURF_WATER, SURF_MX_CLAY, SURF_CONCRETE,
         SURF_ASPHALT_SMOOTH, SURF_ASPHALT_WORN,
         SURF_GRAVEL, SURF_ENDURO_DIRT, SURF_COBBLE,
     ])
-    no_tree |= (slope > 0.66)
-    no_tree |= (H > 266.0)
+    no_tree_strict |= (slope > 0.68)
+    no_tree_strict |= (H > 266.0)
 
     # Exclude entire MX Bowl
-    no_tree |= (np.hypot((xx + 1165.0) / 255.0, (zz - 755.0) / 235.0) < 1.0)
+    no_tree_strict |= (np.hypot((xx + 1165.0) / 255.0, (zz - 755.0) / 235.0) < 1.0)
 
     # Exclude entire Aerodromo Runway + Hangars/ATC + Taxiway + Club Circuit complex
     rx0, rz0 = 1190.0, -105.0
@@ -2651,15 +2651,18 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
     px, pz = -uz, ux
     along = (xx - rx0) * ux + (zz - rz0) * uz
     across = (xx - rx0) * px + (zz - rz0) * pz
-    no_tree |= (np.abs(along) < 640.0) & (across > -170.0) & (across < 118.0)
-    no_tree |= (np.abs(along + 45.0) < 340.0) & (across > -470.0) & (across < -120.0)
+    no_tree_strict |= (np.abs(along) < 640.0) & (across > -170.0) & (across < 118.0)
+    no_tree_strict |= (np.abs(along + 45.0) < 340.0) & (across > -470.0) & (across < -120.0)
 
     # Exclude Porto Corsa Downtown Core & entire Harbor Mole / Marina Quay!
-    no_tree |= (xx > 110.0) & (xx < 935.0) & (zz > 740.0) & (zz < 1265.0)
-    no_tree |= (mole_dist < 24.0)
-    no_tree |= (xx > 390.0) & (xx < 780.0) & (zz > 1185.0) & (zz < 1385.0)
+    no_tree_strict |= (xx > 110.0) & (xx < 935.0) & (zz > 740.0) & (zz < 1265.0)
+    no_tree_strict |= (mole_dist < 24.0)
+    no_tree_strict |= (xx > 390.0) & (xx < 780.0) & (zz > 1185.0) & (zz < 1385.0)
 
-    # Explicit landmark, camp, building & hub footprint exclusion zones (>= 14 m radius!)
+    # Separate coastal/water margin mask (checked on 3x3 neighborhood so no tree ever stands in water/shoreline)
+    water_or_core = (H <= 1.6) | (S == SURF_WATER) | (mole_dist < 24.0) | ((xx > 110.0) & (xx < 935.0) & (zz > 740.0) & (zz < 1265.0))
+
+    # Explicit landmark, camp, building, barn & hub footprint exclusion zones
     excl_circles = [
         # WRC Service Park & Valle Pini Camp (canopies, chalets, log piles)
         (-87.5, -341.5, 26.0),
@@ -2677,6 +2680,7 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
         (-86.0, -398.0, 15.0),
         # Passo Alto Summit Refuge, Belvedere Terrace, Comm Mast & M3 Turnout
         (-1140.0, -1120.0, 34.0),
+        (-1138.0, -1086.0, 20.0),
         (-1170.0, -1094.0, 24.0),
         (-1132.0, -1158.0, 18.0),
         (-1118.0, -1104.0, 20.0),
@@ -2700,17 +2704,31 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
     # Add ALL 6 Fast-Travel Hubs
     for hb in hubs:
         excl_circles.append((float(hb["x"]), float(hb["z"]), 20.0))
+    # Add ALL 5 Barn Finds (scheunen.json) + open front driveway apron (+Z = (sin h, -cos h))!
+    barns_path = OUT_DIR / "scheunen.json"
+    if barns_path.exists():
+        try:
+            bdata = json.loads(barns_path.read_text(encoding="utf-8"))
+            for bn in bdata.get("barns", []):
+                bx, bz = float(bn["x"]), float(bn["z"])
+                hrad = math.radians(float(bn.get("hDeg", 0.0)))
+                fx, fz = math.sin(hrad), -math.cos(hrad)
+                excl_circles.append((bx, bz, 20.0))
+                excl_circles.append((bx + fx * 15.0, bz + fz * 15.0, 13.5))
+                excl_circles.append((bx + fx * 27.0, bz + fz * 27.0, 10.5))
+        except Exception as exc:
+            print(f"[WARN] Could not parse scheunen.json for tree exclusions: {exc}")
 
     for ecx, ecz, erad in excl_circles:
-        no_tree |= ((xx - ecx) ** 2 + (zz - ecz) ** 2) < (erad * erad)
+        no_tree_strict |= ((xx - ecx) ** 2 + (zz - ecz) ** 2) < (erad * erad)
 
-    # Exclude generous corridor around EVERY road (width*0.5 + 8.0 m)
+    # Tight grid corridor around roads (exact sub-meter segment clearance happens in vectorized pass below!)
     road_clear = np.zeros((GRID, GRID), dtype=bool)
     for r in roads:
         pts = r["pts_xz"]
         n = len(pts)
         seg_n = n if r["closed"] else n - 1
-        rad = r["width"] * 0.5 + 8.0
+        rad = r["width"] * 0.5 + (4.2 if r["kind"] in ("highway", "runway", "club", "mx") else 2.8)
         for i in range(seg_n):
             p0 = pts[i]
             p1 = pts[(i + 1) % n]
@@ -2729,13 +2747,14 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
             d = np.hypot(gx_s - (p0[0] + proj * vx), gz_s - (p0[1] + proj * vz))
             road_clear[sminz:smaxz + 1, sminx:smaxx + 1] |= (d <= rad)
 
-    no_tree |= road_clear
+    no_tree = no_tree_strict | road_clear
 
     rng = np.random.default_rng(20260420)
     trees = []
     n_grove = fbm_2d(xx, zz, base_period=280.0, octaves=3, seed=5555)
+    n_clump = fbm_2d(xx, zz, base_period=85.0, octaves=2, seed=7731)
 
-    cell = 12.6  # Slightly richer candidate density -> reliably ~11,800 trees after strict bilinear filter
+    cell = 8.4  # Lush Mediterranean-Alpine forest grid (~2.25x denser candidates -> ~30,000 grounded trees!)
     nx = int(SIZE_M / cell)
     nz = int(SIZE_M / cell)
 
@@ -2743,8 +2762,8 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
         base_z = -HALF_M + (iz_c + 0.5) * cell
         for ix_c in range(nx):
             base_x = -HALF_M + (ix_c + 0.5) * cell
-            tx = base_x + rng.uniform(-0.42 * cell, 0.42 * cell)
-            tz = base_z + rng.uniform(-0.42 * cell, 0.42 * cell)
+            tx = base_x + rng.uniform(-0.44 * cell, 0.44 * cell)
+            tz = base_z + rng.uniform(-0.44 * cell, 0.44 * cell)
             if abs(tx) > HALF_M - 15.0 or abs(tz) > HALF_M - 15.0:
                 continue
 
@@ -2752,7 +2771,7 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
             giz = int(round((tz + HALF_M) / STEP_M))
             if gix < 2 or gix >= GRID - 2 or giz < 2 or giz >= GRID - 2:
                 continue
-            if np.any(no_tree[giz - 1:giz + 2, gix - 1:gix + 2]):
+            if no_tree[giz, gix] or np.any(water_or_core[giz - 1:giz + 2, gix - 1:gix + 2]):
                 continue
 
             h_val = float(sample_grid(H, tx, tz))
@@ -2761,90 +2780,107 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
             s_val = int(S[giz, gix])
             sl_val = float(slope[giz, gix])
             grove = float(n_grove[giz, gix])
+            clump = float(n_clump[giz, gix])
 
             prob = 0.0
             kind = TREE_MED_PINE
             scale = 1.0
 
             if s_val == SURF_PINE_FLOOR:
-                prob = 0.36 + 0.18 * grove
-                if h_val > 112.0:
+                prob = 0.56 + 0.24 * grove + 0.12 * clump
+                if h_val > 110.0:
                     kind = TREE_SPRUCE if rng.random() < 0.78 else TREE_MED_PINE
-                    scale = rng.uniform(0.84, 1.48)
+                    scale = rng.uniform(0.82, 1.52)
                 else:
                     kind = TREE_MED_PINE if rng.random() < 0.74 else TREE_SPRUCE
-                    scale = rng.uniform(0.82, 1.45)
+                    scale = rng.uniform(0.80, 1.48)
             elif s_val == SURF_GRASS:
                 if (tx > -160.0) and (tx < 960.0) and (tz > 80.0) and (tz < 740.0):
-                    prob = 0.26 + 0.14 * grove
+                    prob = 0.42 + 0.20 * grove + 0.10 * clump
                     r_sp = rng.random()
-                    if r_sp < 0.46:
+                    if r_sp < 0.45:
                         kind = TREE_OLIVE
-                        scale = rng.uniform(0.72, 1.18)
-                    elif r_sp < 0.80:
+                        scale = rng.uniform(0.72, 1.22)
+                    elif r_sp < 0.79:
                         kind = TREE_CYPRESS
-                        scale = rng.uniform(0.88, 1.44)
+                        scale = rng.uniform(0.88, 1.48)
                     else:
                         kind = TREE_MED_PINE
-                        scale = rng.uniform(0.84, 1.32)
+                        scale = rng.uniform(0.84, 1.36)
                 elif (tz > 1360.0) and (tx > -730.0) and (tx < -230.0):
-                    prob = 0.34
-                    kind = TREE_PALM if rng.random() < 0.45 else TREE_MED_PINE
-                    scale = rng.uniform(0.78, 1.28)
-                elif land_dist[giz, gix] < 140.0 and tz > 700.0:
-                    prob = 0.25 + 0.10 * grove
-                    kind = TREE_PALM if rng.random() < 0.52 else TREE_MED_PINE
-                    scale = rng.uniform(0.82, 1.30)
+                    prob = 0.54
+                    kind = TREE_PALM if rng.random() < 0.48 else TREE_MED_PINE
+                    scale = rng.uniform(0.78, 1.32)
+                elif land_dist[giz, gix] < 150.0 and tz > 660.0:
+                    prob = 0.42 + 0.16 * grove
+                    kind = TREE_PALM if rng.random() < 0.54 else TREE_MED_PINE
+                    scale = rng.uniform(0.82, 1.34)
                 else:
-                    prob = 0.22 + 0.14 * grove
+                    prob = 0.38 + 0.20 * grove + 0.10 * clump
                     r_sp = rng.random()
-                    if h_val > 115.0:
+                    if h_val > 112.0:
                         kind = TREE_SPRUCE
-                        scale = rng.uniform(0.80, 1.35)
+                        scale = rng.uniform(0.80, 1.40)
                     elif r_sp < 0.46:
                         kind = TREE_MED_PINE
-                        scale = rng.uniform(0.80, 1.36)
+                        scale = rng.uniform(0.80, 1.42)
                     elif r_sp < 0.78:
                         kind = TREE_OLIVE
-                        scale = rng.uniform(0.70, 1.16)
+                        scale = rng.uniform(0.70, 1.20)
                     else:
                         kind = TREE_CYPRESS
-                        scale = rng.uniform(0.85, 1.38)
+                        scale = rng.uniform(0.85, 1.44)
             elif s_val == SURF_SAND:
-                if h_val > 2.2 and land_dist[giz, gix] > 18.0:
-                    prob = 0.11 + 0.06 * grove
-                    kind = TREE_PALM if rng.random() < 0.68 else TREE_MED_PINE
-                    scale = rng.uniform(0.75, 1.24)
+                if h_val > 2.2 and land_dist[giz, gix] > 14.0:
+                    prob = 0.22 + 0.12 * grove
+                    kind = TREE_PALM if rng.random() < 0.70 else TREE_MED_PINE
+                    scale = rng.uniform(0.75, 1.28)
             elif s_val == SURF_ROCK:
-                if 85.0 < h_val < 245.0 and sl_val < 0.58:
-                    prob = 0.13 + 0.08 * grove
+                if 72.0 < h_val < 252.0 and sl_val < 0.62:
+                    prob = 0.25 + 0.16 * grove
                     kind = TREE_SPRUCE
-                    scale = rng.uniform(0.68, 1.15)
+                    scale = rng.uniform(0.68, 1.20)
 
             if rng.random() < prob:
                 trees.append((tx, tz, kind, scale))
 
-    # Curated Cypress Rows along Vineyard Lanes & Coastal Palm Boulevards
-    for rid, sp_kind, spacing, lat_off, sc_lo, sc_hi in [
-        ("vineyard_south", TREE_CYPRESS, 24.0, 10.5, 0.95, 1.40),
-        ("vineyard_east", TREE_CYPRESS, 26.0, 10.8, 0.92, 1.35),
-        ("vineyard_ridge", TREE_CYPRESS, 24.0, 10.2, 0.92, 1.38),
-        ("bay_shore_road", TREE_PALM, 22.0, 10.5, 0.88, 1.30),
-    ]:
-        r = next(x for x in roads if x["id"] == rid)
+    # Curated Tuscan Cypress Avenues, Coastal Palm Boulevards & Roadside Pine/Spruce Corridors
+    roadside_specs = [
+        ("vineyard_south",       TREE_CYPRESS,  16.0,  9.2, 0.96, 1.46),
+        ("vineyard_east",        TREE_CYPRESS,  17.0,  9.4, 0.94, 1.42),
+        ("vineyard_ridge",       TREE_CYPRESS,  16.0,  9.0, 0.94, 1.44),
+        ("via_centrale",         TREE_CYPRESS,  20.0, 10.6, 0.92, 1.40),
+        ("via_centrale_south",   TREE_OLIVE,    19.0, 10.4, 0.78, 1.22),
+        ("bay_shore_road",       TREE_PALM,     16.0,  9.6, 0.88, 1.34),
+        ("coastal_corniche",     TREE_PALM,     20.0, 10.6, 0.86, 1.32),
+        ("valle_rally_main",     TREE_MED_PINE, 13.5,  8.8, 0.86, 1.48),
+        ("valle_rally_loop",     TREE_MED_PINE, 13.5,  8.6, 0.84, 1.46),
+        ("passo_west_touge",     TREE_SPRUCE,   15.0,  9.4, 0.84, 1.44),
+        ("passo_panoramica_est", TREE_SPRUCE,   16.0,  9.6, 0.84, 1.44),
+        ("autostrada_ring",      TREE_MED_PINE, 19.0, 14.5, 0.90, 1.48),
+    ]
+    roads_by_id = {x["id"]: x for x in roads}
+    for rid, sp_kind, spacing, lat_off, sc_lo, sc_hi in roadside_specs:
+        r = roads_by_id.get(rid)
+        if not r:
+            continue
         pts = resample_polyline_2d(r["pts_xz"], step_m=spacing, closed=r["closed"])
         for side in (-1.0, 1.0):
             off_pts = offset_polyline_right_2d(pts, side * lat_off, closed=r["closed"])
             for p in off_pts:
-                tx = float(p[0]) + rng.uniform(-1.0, 1.0)
-                tz = float(p[1]) + rng.uniform(-1.0, 1.0)
+                tx = float(p[0]) + rng.uniform(-1.3, 1.3)
+                tz = float(p[1]) + rng.uniform(-1.3, 1.3)
                 gix = int(round((tx + HALF_M) / STEP_M))
                 giz = int(round((tz + HALF_M) / STEP_M))
                 if 2 <= gix < GRID - 2 and 2 <= giz < GRID - 2:
-                    if not np.any(no_tree[giz - 1:giz + 2, gix - 1:gix + 2]):
+                    if not no_tree[giz, gix] and not np.any(water_or_core[giz - 1:giz + 2, gix - 1:gix + 2]):
                         trees.append((tx, tz, sp_kind, rng.uniform(sc_lo, sc_hi)))
 
     # Quantize XZ first and compute EXACT bilinear terrain Y with micro-snap so |dy| <= 0.018 m for 100% of trees!
+    bad_surf_arr = np.isin(S, [
+        SURF_WATER, SURF_MX_CLAY, SURF_ENDURO_DIRT, SURF_GRAVEL,
+        SURF_COBBLE, SURF_ASPHALT_WORN, SURF_ASPHALT_SMOOTH, SURF_CONCRETE,
+    ])
     grounded_trees = []
     for tx, tz, kind, sc in trees:
         ix0 = int(round(tx * 4.0))
@@ -2855,6 +2891,12 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
             ixq, izq = ix0 + ox, iz0 + oz
             txq, tzq = ixq * 0.25, izq * 0.25
             if abs(txq) > HALF_M - 15.0 or abs(tzq) > HALF_M - 15.0:
+                continue
+            gix_q = int(round((txq + HALF_M) / STEP_M))
+            giz_q = int(round((tzq + HALF_M) / STEP_M))
+            if gix_q < 2 or gix_q >= GRID - 2 or giz_q < 2 or giz_q >= GRID - 2:
+                continue
+            if bad_surf_arr[giz_q, gix_q] or water_or_core[giz_q, gix_q]:
                 continue
             h_bi = float(sample_grid(H, txq, tzq))
             if h_bi <= 1.6:
@@ -2875,7 +2917,7 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
         pts = r["pts_xz"]
         n = len(pts)
         seg_n = n if r["closed"] else n - 1
-        min_clear = r["width"] * 0.5 + 3.6
+        min_clear = r["width"] * 0.5 + (5.2 if r["kind"] in ("highway", "runway", "club", "mx") else 4.0)
         for i in range(seg_n):
             seg_p0.append(pts[i])
             seg_p1.append(pts[(i + 1) % n])
@@ -2891,7 +2933,7 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
     if grounded_trees:
         t_arr = np.asarray([[t[3], t[4]] for t in grounded_trees], dtype=np.float32)
         keep_all = np.ones(len(grounded_trees), dtype=bool)
-        # Check landmark/hub exclusion circles vectorially
+        # Check landmark/hub/barn exclusion circles vectorially
         dx_c = t_arr[:, None, 0] - ec_arr[None, :, 0]
         dz_c = t_arr[:, None, 1] - ec_arr[None, :, 1]
         keep_all &= ~np.any((dx_c * dx_c + dz_c * dz_c) < (ec_arr[None, :, 2] ** 2), axis=1)
@@ -2923,11 +2965,37 @@ def generate_trees(xx, zz, H, S, land_dist, mole_dist, roads, hubs):
             viol = np.any(d2 < sr2[None, :], axis=1)
             keep_all[s0:s1] &= ~viol
 
-        clean_trees = [grounded_trees[i] for i in range(len(grounded_trees)) if keep_all[i]]
+        # Spatial minimum spacing de-clumping (3.8 m min trunk-to-trunk gap so trees never stack on top of each other!)
+        kept = [grounded_trees[i] for i in range(len(grounded_trees)) if keep_all[i]]
+        rng.shuffle(kept)
+        occ = {}
+        min_gap2 = 3.8 * 3.8
+        inv_g = 1.0 / 4.0
+        for t in kept:
+            txq, tzq = t[3], t[4]
+            gxk, gzk = int(math.floor(txq * inv_g)), int(math.floor(tzq * inv_g))
+            too_close = False
+            for ox in (-1, 0, 1):
+                for oz in (-1, 0, 1):
+                    lst = occ.get((gxk + ox, gzk + oz))
+                    if not lst:
+                        continue
+                    for ox_t, oz_t in lst:
+                        ddx = txq - ox_t
+                        ddz = tzq - oz_t
+                        if ddx * ddx + ddz * ddz < min_gap2:
+                            too_close = True
+                            break
+                    if too_close:
+                        break
+                if too_close:
+                    break
+            if not too_close:
+                occ.setdefault((gxk, gzk), []).append((txq, tzq))
+                clean_trees.append(t)
 
-    rng.shuffle(clean_trees)
-    if len(clean_trees) > 12200:
-        clean_trees = clean_trees[:11950]
+    if len(clean_trees) > 32000:
+        clean_trees = clean_trees[:31500]
 
     out = np.zeros((len(clean_trees), 4), dtype="<i2")
     for i, (ixq, iyq, izq, _txq, _tzq, kind, sc) in enumerate(clean_trees):

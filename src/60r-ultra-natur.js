@@ -621,7 +621,7 @@
       }
     }
     const istFlugS = !!(VF.frei && VF.frei.flugplatz), kleinB = vfU3Klein(gl);
-    const dichtMax = B.n > 8000 ? (kleinB ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (B.n > 1500 ? (kleinB ? 1500 : (vfU3Leicht() ? 1850 : 3000)) : (istFlugS ? (kleinB ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : (kleinB ? 1600 : VF_U3_NATUR.dicht)));
+    const dichtMax = B.n > 20000 ? (kleinB ? 2500 : (vfU3Leicht() ? 3200 : 5600)) : (B.n > 8000 ? (kleinB ? 1500 : (vfU3Leicht() ? 1850 : 3400)) : (B.n > 1500 ? (kleinB ? 1500 : (vfU3Leicht() ? 1850 : 3000)) : (istFlugS ? (kleinB ? 1200 : (vfU3Leicht() ? 2000 : 2800)) : (kleinB ? 1600 : VF_U3_NATUR.dicht))));
     const S = K.subarray(0, n).sort(), m = Math.min(n, dichtMax);
     for (let i = 0; i < m; i++) { const o = (S[i] % 65536) * 12; for (let j = 0; j < 12; j++) B.S[i * 12 + j] = B.D[o + j]; }
     B.zahl = m;

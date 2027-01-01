@@ -59172,3 +59172,170 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ---- v2.1.70: Costa Corsa Dichte Waelder (~31.500 Baeume) & 3D-Raumgitter-Kollisionsphysik ----
+  stAdd('Costa Corsa v2.1.70: Dichte Waelder (31.500 Baeume) & 3D-Kollisionsphysik (Baeume, Gebaeude, Bruecken, Tunnel, Luft)', async () => {
+    const f = [];
+    const mass = [];
+    const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
+    try {
+      const daten = await vfFreiLaden('costa_corsa');
+      const ow = (typeof vfOwDaten !== 'undefined' && vfOwDaten) ? vfOwDaten : (daten && daten.owDaten);
+      if (!ow) { f.push('owDaten fehlt'); return { ok: false, mass: f.join(' | ') }; }
+      const s = VF_OW_MASSSTAB;
+
+      // 1. Deutlich dichtere Waelder (>= 28.000 Baeume) & freie Scheunen-Einfahrten
+      const tr = ow.trees;
+      if (!tr || tr.count < 28000) f.push('zu wenig Baeume: ' + (tr ? tr.count : 0));
+      if (!Array.isArray(daten.baeumeOrte) || daten.baeumeOrte.length < 28000) {
+        f.push('baeumeOrte zu klein: ' + (daten.baeumeOrte ? daten.baeumeOrte.length : 0));
+      }
+      const barns = (ow.barnManifest && Array.isArray(ow.barnManifest.barns)) ? ow.barnManifest.barns : [];
+      let barnTreeViol = 0;
+      for (const b of barns) {
+        const bx = +b.x, bz = +b.z;
+        for (let i = 0; i < tr.count; i++) {
+          const dx = tr.mx[i] - bx, dz = tr.mz[i] - bz;
+          if (dx * dx + dz * dz < 16 * 16) { barnTreeViol++; break; }
+        }
+      }
+      if (barnTreeViol > 0) f.push('Baeume blockieren Scheunen: ' + barnTreeViol);
+
+      // 2. Raumgitter-Kollisionsindex vollstaendig bestueckt
+      const ci = typeof vfOwKollisionInfo === 'function' ? vfOwKollisionInfo() : null;
+      if (!ci || ci.obbs < 500 || ci.cyls < 200 || ci.walls < 1000 || ci.trees < 28000 || ci.blitzer < 6) {
+        f.push('colGrid unvollstaendig: ' + JSON.stringify(ci));
+      } else {
+        mass.push('trees=' + ci.trees, 'obbs=' + ci.obbs, 'cyls=' + ci.cyls, 'walls=' + ci.walls);
+      }
+
+      // 3. Alle 6 Hubs (M1..M6) & alle 5 Scheunen-Einfahrten frei von falschen Kollisionen
+      for (const hb of (ow.hubs || [])) {
+        const yH = vfOwBoden(hb.x * s, hb.z * s).zM;
+        const hHit = vfOwKollisionPruefen(ow, hb.x, hb.z, hb.h || 0, yH, 0.94, 1.25, false);
+        if (hHit) f.push('Falsch-Kollision an Hub ' + hb.id + ': ' + hHit.kind);
+      }
+      for (const b of barns) {
+        const hRad = (+b.hDeg || 0) * Math.PI / 180;
+        const dxF = Math.sin(hRad) * 8.0, dzF = -Math.cos(hRad) * 8.0;
+        const yB = vfOwBoden((+b.x + dxF) * s, (+b.z + dzF) * s).zM;
+        const bHit = vfOwKollisionPruefen(ow, +b.x + dxF, +b.z + dzF, +b.hDeg || 0, yB, 0.94, 1.25, false);
+        if (bHit) f.push('Falsch-Kollision vor Scheune ' + b.id + ': ' + bHit.kind);
+      }
+
+      // 4. Live-Physik-Kollisionstests (Baumstamm, Gebaeude-OBB, Bruecken-Bruestung, Tunnelwand + 3D-Hoehentrennung)
+      localStorage.setItem(VF_STRECKE_STORE, 'costa_corsa');
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+      if (!virtuellStarten()) {
+        f.push('virtuellStarten(costa_corsa) fehlgeschlagen');
+      } else {
+        try {
+          // 4A. Baumstamm-Aufprall mit LibreCorsa-Impulsantwort
+          const ti = Math.min(100, tr.count - 1);
+          const tmx = tr.mx[ti], tmz = tr.mz[ti], ty = tr.yM[ti];
+          VF.x = tmx * s; VF.y = (tmz + 1.15) * s; VF.h = 0; // Nase zeigt Nord (-Z) direkt in Stamm
+          if (VF.lp && typeof vfLpStossAnwenden === 'function') {
+            VF.lp.vx = 22.0; VF.lp.vy = 0; VF.lp.r = 0;
+            VF.lp.kmhAus = physEngine.state.speedKmh = 22.0 / (TACHO_SCALE / 3.6);
+          }
+          const xVor = VF.x, yVor = VF.y;
+          const vxVor = VF.lp ? VF.lp.vx : 22;
+          const hitTree = vfOwKollisionSchritt(0.016, physEngine.state, 0);
+          if (!hitTree || hitTree.kind !== 'tree') f.push('Baumstamm-Kollision nicht ausgeloest: ' + (hitTree ? hitTree.kind : 'null'));
+          if (VF.lp && !(VF.lp.vx < vxVor * 0.45)) f.push('Baumstamm hat LibreCorsa-Tempo nicht abgebremst: ' + VF.lp.vx.toFixed(2));
+          if (!(Math.hypot(VF.x - xVor, VF.y - yVor) > 0.05)) f.push('Baumstamm-Depenetration fehlt');
+
+          // 4B. Gebaeude-OBB-Kollision (erstes Stadthaus)
+          const o0 = ow.colGrid.obbs[0];
+          if (o0) {
+            const hObb = vfOwKollisionPruefen(ow, o0[0], o0[1], 0, (o0[6] + o0[7]) * 0.5, 0.94, 1.25, false);
+            if (!hObb || hObb.kind !== 'obb') f.push('Gebaeude-OBB-Kollision fehlgeschlagen');
+          }
+
+          // 4C. Bruecken-Bruestung trifft auf Deck, aber NICHT 10 m unterhalb der Bruecke!
+          const br = ow.bridges.find((b) => b.id === 'bridge_auto_sw') || ow.bridges[0];
+          if (br && br.pts && br.pts.length >= 3) {
+            const pA = br.pts[Math.floor(br.pts.length / 2)];
+            const pB = br.pts[Math.floor(br.pts.length / 2) + 1] || br.pts[Math.floor(br.pts.length / 2) - 1];
+            const dx = pB[0] - pA[0], dz = pB[2] - pA[2], l = Math.hypot(dx, dz) || 1;
+            const rx = -dz / l, rz = dx / l;
+            const hw = ((br.width || 11) * 0.5) + 0.15;
+            const hOnBr = vfOwKollisionPruefen(ow, pA[0] + rx * hw, pA[2] + rz * hw, 0, pA[1], 0.94, 1.25, false);
+            const hUnderBr = vfOwKollisionPruefen(ow, pA[0] + rx * hw, pA[2] + rz * hw, 0, pA[1] - 10.0, 0.94, 1.25, false);
+            if (!hOnBr || hOnBr.kind !== 'wall') f.push('Bruecken-Bruestung auf Deck nicht getroffen');
+            if (hUnderBr && hUnderBr.kind === 'wall') f.push('Falsch-Kollision 10 m unter Bruecke');
+          }
+
+          // 4D. Tunnel-Innenwand: Mitte frei, Seitenwand massiv, Bergkamm 25 m darueber frei!
+          const tun = ow.tunnels.find((t) => t.kind === 'tunnel');
+          if (tun && tun.pts && tun.pts.length >= 3) {
+            const mIdx = Math.floor(tun.pts.length / 2);
+            const pA = tun.pts[mIdx], pB = tun.pts[mIdx + 1];
+            const dx = pB[0] - pA[0], dz = pB[2] - pA[2], l = Math.hypot(dx, dz) || 1;
+            const rx = -dz / l, rz = dx / l;
+            const hDegT = Math.atan2(dx, -dz) * 180 / Math.PI;
+            const hwT = ((tun.width || 13) * 0.5) + 0.35;
+            const hTunMid = vfOwKollisionPruefen(ow, pA[0], pA[2], hDegT, pA[1], 0.94, 1.25, false);
+            const hTunWall = vfOwKollisionPruefen(ow, pA[0] + rx * hwT, pA[2] + rz * hwT, hDegT, pA[1], 0.94, 1.25, false);
+            const hTunAbove = vfOwKollisionPruefen(ow, pA[0] + rx * hwT, pA[2] + rz * hwT, hDegT, pA[1] + 25.0, 0.94, 1.25, false);
+            if (hTunMid) f.push('Tunnel-Mitte falsch blockiert: ' + hTunMid.kind);
+            if (!hTunWall || hTunWall.kind !== 'wall') f.push('Tunnel-Seitenwand nicht getroffen');
+            if (hTunAbove && hTunAbove.kind === 'wall') f.push('Tunnelwand blockiert Bergkamm darueber');
+          }
+
+          // 4E. 3D-Luftfahrzeug-Kollision (Leuchtturm-Schaft vs Ueberflug + Baumkrone vs Ueberflug)
+          const faroY = vfOwBoden(-478 * s, 1593 * s).zM;
+          const airHitTower = vfOwLuftKollision(-478 * s, 1593 * s, (faroY + 12) * s, 2.0);
+          const airClearTower = vfOwLuftKollision(-478 * s, 1593 * s, (faroY + 42) * s, 2.0);
+          if (airHitTower !== 'Turm') f.push('Luft-Kollision mit Leuchtturm fehlgeschlagen: ' + airHitTower);
+          if (airClearTower) f.push('Falsch-Luft-Kollision ueber Leuchtturm: ' + airClearTower);
+          const airHitTree = vfOwLuftKollision(tmx * s, tmz * s, (ty + 5.0) * s, 2.0);
+          const airClearTree = vfOwLuftKollision(tmx * s, tmz * s, (ty + 28.0) * s, 2.0);
+          if (airHitTree !== 'Baum') f.push('Luft-Kollision mit Baum fehlgeschlagen: ' + airHitTree);
+          if (airClearTree) f.push('Falsch-Luft-Kollision ueber Baum: ' + airClearTree);
+
+          // 4F. Freischalt-Banner oben am Bildschirmrand (.vf-ow-banner): Blitzer 1 -> X freigeschaltet, Blitzer 2 -> Y freigeschaltet
+          const altCcB = (() => { try { return localStorage.getItem(VF_CC_FREISCHALT_STORE); } catch (e) { return null; } })();
+          try {
+            vfCcTestReset();
+            const chB = vfOwChallengeDaten();
+            const b1 = chB && chB.blitzer && chB.blitzer[0];
+            const b2 = chB && chB.blitzer && chB.blitzer[1];
+            const banEl = VF.schicht && VF.schicht.querySelector('.vf-ow-banner');
+            if (!banEl) f.push('.vf-ow-banner fehlt im Open-World-DOM');
+            if (b1 && b2 && banEl) {
+              VF.x = b1.passXW; VF.y = b1.passZW;
+              if (VF.lp) { VF.lp.vx = 36; VF.lp.vy = 0; }
+              physEngine.state.speedKmh = 36 / (TACHO_SCALE / 3.6);
+              vfOwBlitzerSchritt(0.05);
+              const sufExp = vfOwT('freigeschaltet');
+              if (!banEl.classList.contains('show') || !banEl.classList.contains('unlock') || banEl.textContent.indexOf('Nordic X8') < 0 || banEl.textContent.indexOf(sufExp) < 0) {
+                f.push('Blitzer-1-Freischalt-Banner falsch: ' + banEl.textContent);
+              }
+              // Sofort zweiten Blitzer ausloesen (Queue / direkter Wechsel)
+              if (vfOwBannerTimer) { clearTimeout(vfOwBannerTimer); vfOwBannerTimer = null; }
+              banEl.classList.remove('show', 'unlock');
+              VF.x = b2.passXW; VF.y = b2.passZW;
+              vfOwBlitzerSchritt(0.05);
+              if (!banEl.classList.contains('show') || !banEl.classList.contains('unlock') || banEl.textContent.indexOf('Furao Eclipse') < 0 || banEl.textContent.indexOf(sufExp) < 0) {
+                f.push('Blitzer-2-Freischalt-Banner falsch: ' + banEl.textContent);
+              }
+            }
+          } finally {
+            try { if (altCcB === null) localStorage.removeItem(VF_CC_FREISCHALT_STORE); else localStorage.setItem(VF_CC_FREISCHALT_STORE, altCcB); } catch (e) { /* egal */ }
+            if (typeof vfCcFortschritt === 'function') vfCcFortschritt();
+          }
+
+          mass.push('treeHit=ok', 'obbHit=ok', 'bridge3D=ok', 'tunnel3D=ok', 'air3D=ok', 'unlockBanner=ok');
+        } finally {
+          virtuellBeenden();
+        }
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try { if (altSt === null) localStorage.removeItem(VF_STRECKE_STORE); else localStorage.setItem(VF_STRECKE_STORE, altSt); } catch (e) { /* egal */ }
+      if (typeof vfLsUngueltig === 'function') vfLsUngueltig(VF_STRECKE_STORE);
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

@@ -29,7 +29,9 @@
   var VF_OW_INV_BRIDGE_CELL_M = VF_OW_BRIDGE_CELLS / VF_OW_SIZE_M;
   var VF_OW_ROAD_BUCKETS = 4;                     // 4 x 4 Strassen- & Infrastruktur-Kacheln
   var VF_OW_SZENE_GRID = 4;                       // 4 x 4 Lazy-Scenery-Kacheln (je 1 km x 1 km)
-  var VF_OW_TREE_CELLS = 8;                       // 8 x 8 Baum-Raumzellen (je 500 x 500 m)
+  var VF_OW_TREE_CELLS = 12;                      // 12 x 12 Baum-Raumzellen (je 333 x 333 m)
+  var VF_OW_COL_GRID = 64;                        // 64 x 64 Raumgitter fuer Welt-Kollisionen (je 62,5 x 62,5 m)
+  var VF_OW_INV_COL_CELL = VF_OW_COL_GRID / VF_OW_SIZE_M;
 
   // Exakte 12-Belag-Physiktabelle (surface.bin 0..11)
   var VF_OW_BELAEGE = [
@@ -104,12 +106,22 @@
     }
   }
   const VF_CC_BELOHNUNGEN = {
+    // 3x3 Costa-Corsa-Aufgaben (je 1 lizenzsauberes CC-BY-4.0-Auto pro Meilenstein 1/3, 2/3, 3/3)
+    nordicx8:     { id: 'nordicx8',     key: 'blitzer',  ziel: 1, titel: '1× Blitzer > 100 km/h',        name: 'Nordic X8 Twin-Turbo' },
+    furaieclipse: { id: 'furaieclipse', key: 'blitzer',  ziel: 2, titel: '2× Blitzer > 100 km/h',        name: 'Furao Eclipse Konzept' },
+    boxer919:     { id: 'boxer919',     key: 'blitzer',  ziel: 3, titel: '3× Blitzer > 100 km/h',        name: 'Boxer 919 Hybrid' },
+    fmcmach70:    { id: 'fmcmach70',    key: 'kisten',   ziel: 1, titel: '1× Holzkiste zerstören',       name: 'FMC Mach 70 Fastback' },
+    fmc500v8:     { id: 'fmc500v8',     key: 'kisten',   ziel: 2, titel: '2× Holzkisten zerstören',      name: 'FMC 500 V8 Fastback' },
+    bavaria46:    { id: 'bavaria46',    key: 'kisten',   ziel: 3, titel: '3× Holzkisten zerstören',      name: 'Bavaria 46 Coupé' },
+    vulturezr:    { id: 'vulturezr',    key: 'takedown', ziel: 1, titel: '1× NPC von der Straße drängen', name: 'Vulture C6 V8' },
+    bellini84:    { id: 'bellini84',    key: 'takedown', ziel: 2, titel: '2× NPCs von der Straße drängen', name: 'Bellini 84 Flat-12' },
+    fmc40mk2:     { id: 'fmc40mk2',     key: 'takedown', ziel: 3, titel: '3× NPCs von der Straße drängen', name: 'FMC 40 MkII' },
     // Scheunenfunde: 5 Mittelmeer-Steinscheunen auf Costa Corsa entdecken (verifizierte CC-BY / CC-BY-SA-Originale)
-    boxer950:    { id: 'boxer950',    key: 'scheune', barnId: 'barn_boxer950',    ziel: 1, titel: 'Scheunenfund: Passo Alto',  name: 'Boxer 950 Gruppe-B (1986)' },
-    mercora300:  { id: 'mercora300',  key: 'scheune', barnId: 'barn_mercora300',  ziel: 1, titel: 'Scheunenfund: Faro Corsa',  name: 'Mercora 300 Flügeltürer (1955)' },
-    kurogane280: { id: 'kurogane280', key: 'scheune', barnId: 'barn_kurogane280', ziel: 1, titel: 'Scheunenfund: Valle Pini',  name: 'Kurogane Z280 (1975)' },
-    archer64:    { id: 'archer64',    key: 'scheune', barnId: 'barn_archer64',    ziel: 1, titel: 'Scheunenfund: Porto Corsa', name: 'Archer 64 Klassik (1964)' },
-    torero85:    { id: 'torero85',    key: 'scheune', barnId: 'barn_torero85',    ziel: 1, titel: 'Scheunenfund: Costa Sud',   name: 'Torero 85 Keil (1985)' },
+    boxer950:     { id: 'boxer950',     key: 'scheune',  barnId: 'barn_boxer950',    ziel: 1, titel: 'Scheunenfund: Passo Alto',  name: 'Boxer 950 Gruppe-B (1986)' },
+    mercora300:   { id: 'mercora300',   key: 'scheune',  barnId: 'barn_mercora300',  ziel: 1, titel: 'Scheunenfund: Faro Corsa',  name: 'Mercora 300 Flügeltürer (1955)' },
+    kurogane280:  { id: 'kurogane280',  key: 'scheune',  barnId: 'barn_kurogane280', ziel: 1, titel: 'Scheunenfund: Valle Pini',  name: 'Kurogane Z280 (1975)' },
+    archer64:     { id: 'archer64',     key: 'scheune',  barnId: 'barn_archer64',    ziel: 1, titel: 'Scheunenfund: Porto Corsa', name: 'Archer 64 Klassik (1964)' },
+    torero85:     { id: 'torero85',     key: 'scheune',  barnId: 'barn_torero85',    ziel: 1, titel: 'Scheunenfund: Costa Sud',   name: 'Torero 85 Keil (1985)' },
   };
   const VF_CC_ALLE_IDS = Object.keys(VF_CC_BELOHNUNGEN);
 
@@ -154,6 +166,8 @@
   };
   var vfOwFallbackAudio = null;
   var vfOwFlashTimer = null;
+  var vfOwBannerTimer = null;
+  var vfOwBannerQueue = [];
   var vfOwSektor = {
     aktiv: null,
     startMs: 0,
@@ -371,8 +385,65 @@
     return 'Costa Corsa: ' + Math.min(cur, b.ziel) + '/' + b.ziel + ' · ' + vfOwT(b.titel);
   }
 
+  function vfOwBannerNaechster() {
+    if (!vfOwHud || !vfOwHud.bannerEl) { vfOwBannerQueue.length = 0; return; }
+    if (vfOwBannerTimer) { clearTimeout(vfOwBannerTimer); vfOwBannerTimer = null; }
+    if (!vfOwBannerQueue.length) {
+      vfOwHud.bannerEl.classList.remove('show', 'unlock');
+      return;
+    }
+    const item = vfOwBannerQueue.shift();
+    const el = vfOwHud.bannerEl;
+    el.textContent = (item.unlock ? '★ ' : '') + item.msg;
+    el.classList.toggle('unlock', !!item.unlock);
+    el.classList.add('show');
+    vfOwBannerTimer = setTimeout(() => {
+      vfOwBannerTimer = null;
+      if (vfOwBannerQueue.length) {
+        vfOwBannerNaechster();
+      } else if (vfOwHud && vfOwHud.bannerEl) {
+        vfOwHud.bannerEl.classList.remove('show');
+      }
+    }, item.durMs || 3400);
+  }
+
+  function vfOwBannerZeigen(msg, isUnlock, durMs) {
+    if (!msg) return;
+    if (typeof showHudToast === 'function') showHudToast(msg);
+    if (!vfOwHud && typeof VF !== 'undefined' && VF && VF.aktiv && VF.schicht && vfOwAktiv()) {
+      vfOwHudBauen();
+    }
+    if (!vfOwHud || !vfOwHud.bannerEl) return;
+    const entry = { msg: String(msg), unlock: !!isUnlock, durMs: durMs || (isUnlock ? 3600 : 2200) };
+    if (isUnlock) {
+      // Freischaltungen immer sofort anzeigen bzw. in Reihenfolge abspielen (nie von Info-Hinweisen ueberschreiben!)
+      if (vfOwBannerTimer && vfOwHud.bannerEl.classList.contains('unlock')) {
+        vfOwBannerQueue.push(entry);
+      } else {
+        vfOwBannerQueue.unshift(entry);
+        vfOwBannerNaechster();
+      }
+    } else {
+      if (vfOwBannerTimer && vfOwHud.bannerEl.classList.contains('unlock')) return;
+      vfOwBannerQueue.length = 0;
+      vfOwBannerQueue.push(entry);
+      vfOwBannerNaechster();
+    }
+  }
+
+  function vfOwFreischaltBanner(neuListe) {
+    if (!Array.isArray(neuListe) || !neuListe.length) return;
+    const suf = vfOwT('freigeschaltet');
+    for (let i = 0; i < neuListe.length; i++) {
+      const b = neuListe[i];
+      if (!b || !b.name) continue;
+      vfOwBannerZeigen(b.name + ' ' + suf, true, 3600);
+    }
+  }
+
   function vfOwToast(msg) {
-    if (typeof showHudToast === 'function' && msg) showHudToast(msg);
+    if (!msg) return;
+    vfOwBannerZeigen(msg, false, 2200);
   }
 
   function vfOwRumble(strong, weak, ms) {
@@ -535,7 +606,7 @@
 
     if (neu.length) {
       vfOwFanfareTon();
-      vfOwToast(vfOwT('Freigeschaltet') + ': ' + neu.map((b) => b.name).join(', ') + '!');
+      vfOwFreischaltBanner(neu);
     } else {
       vfOwTakedownTon();
       vfOwToast(vfOwT('NPC abgedrängt!') + ' (' + Math.min(st.takedown, 3) + '/3)');
@@ -913,6 +984,7 @@
       trafficLanes: Array.isArray(rj.trafficLanes) ? rj.trafficLanes : [],
       trees: vfOwBaeumeParsen(treesBuf),
       szeneTiles: vfOwSzeneKachelnParsen(szeneIndex),
+      szeneColliders: (szeneIndex && szeneIndex.colliders && typeof szeneIndex.colliders === 'object') ? szeneIndex.colliders : null,
       barnManifest: barnManifest && typeof barnManifest === 'object' ? barnManifest : null,
       barnMeta: barnMeta && typeof barnMeta === 'object' ? barnMeta : null,
       barnBin: barnBin || null,
@@ -925,6 +997,7 @@
       tunCutD: null,
       gallerySegs: [],
       rescuePts: [],
+      colGrid: null,
     };
     vfOwTeleportGraceT = 3.0;
     vfOwBrueckenIndexBauen(D);
@@ -932,6 +1005,7 @@
     vfOwChallengesBauen(D);
     vfOwHeroInit(D);
     vfOwScheunenInit(D);
+    vfOwKollisionIndexBauen(D);
     return D;
   }
 
@@ -944,6 +1018,7 @@
       vfOwChallengesBauen(D);
       vfOwHeroInit(D);
       vfOwScheunenInit(D);
+      if (!D.colGrid) vfOwKollisionIndexBauen(D);
     }
     return vfOwDaten;
   }
@@ -1036,7 +1111,7 @@
       fern: 11000,
       nebel: 3.4,
       baeume: baeumeOrte ? 'osm' : 'aus',
-      baumMax: baeumeOrte ? Math.max(12000, baeumeOrte.length) : 0,
+      baumMax: baeumeOrte ? Math.max(32000, baeumeOrte.length) : 0,
       baeumeOrte,
       keineBoxMauer: true,
       ohneLinien: true,
@@ -4930,7 +5005,7 @@
         vfCcSpeichern();
         if (neu.length) {
           vfOwFanfareTon();
-          vfOwToast(vfOwT('Freigeschaltet') + ': ' + neu.map((x) => x.name).join(', ') + '!');
+          vfOwFreischaltBanner(neu);
         } else {
           const bMax = st.blitzer.length > 3 ? Math.max(6, VF_OW_BLITZER_SPECS.length) : 3;
           vfOwToast(vfOwT('Blitzer!') + ' ' + speedDisp + ' km/h (' + st.blitzer.length + '/' + bMax + ')');
@@ -5070,7 +5145,7 @@
         vfCcSpeichern();
         if (neu.length) {
           vfOwFanfareTon();
-          vfOwToast(vfOwT('Freigeschaltet') + ': ' + neu.map((x) => x.name).join(', ') + '!');
+          vfOwFreischaltBanner(neu);
         } else {
           const kMax = st.kisten.length > 3 ? Math.max(12, VF_OW_KISTEN_SPECS.length) : 3;
           vfOwToast(vfOwT('Holzkiste zerstört!') + ' (' + st.kisten.length + '/' + kMax + ')');
@@ -5788,7 +5863,8 @@
         vfCcSpeichern();
         vfOwFanfareTon();
         vfOwRumble(0.55, 0.45, 220);
-        vfOwToast(vfOwT('Scheunenfund entdeckt!') + ' ' + b.autoName + (neu.length ? ' (' + st.scheunen.length + '/' + list.length + ')' : ''));
+        if (neu.length) vfOwFreischaltBanner(neu);
+        else vfOwBannerZeigen(b.autoName + ' ' + vfOwT('freigeschaltet'), true, 3600);
         vfOwChalHudAktualisieren();
       }
 
@@ -5810,13 +5886,706 @@
         if (pushLx !== 0 || pushLz !== 0) {
           const wx = pushLx * (-b.cosR) + pushLz * b.sinR;
           const wz = pushLx * (-b.sinR) + pushLz * (-b.cosR);
+          const wl = Math.hypot(wx, wz) || 1;
           VF.x += wx * s;
           VF.y += wz * s;
-          if (typeof VF.vxW === 'number') VF.vxW *= 0.45;
-          if (typeof VF.vyW === 'number') VF.vyW *= 0.45;
+          vfOwImpulsAnwenden(wx / wl, wz / wl, pmx - wx, pmz - wz, 3, null, 0);
         }
       }
     }
+  }
+
+  // =========================================================================
+  // 6E. VOLLSTAENDIGE 3D-RAUMGITTER-KOLLISIONSPHYSIK (BAEUME, GEBAEUDE,
+  //     BRUECKEN-BRUESTUNGEN, TUNNELWAENDE, LEITPLANKEN, MASTEN, BLITZER)
+  // =========================================================================
+  // Material-IDs: 0=Stein/Gebaeude, 1=Beton/Bruecke/Tunnel, 2=Metall/Leitplanke, 3=Holz, 4=Baumstamm, 5=Reifenstapel
+  var VF_OW_TREE_TRUNK_R = [0.44, 0.38, 0.48, 0.44, 0.38];   // Pinie, Zypresse, Olive, Fichte, Palme (m)
+  var VF_OW_TREE_CANOPY_R = [3.4, 1.35, 2.35, 2.45, 2.15];   // Kronenradius fuer Luftfahrzeuge (m)
+  var VF_OW_TREE_BASE_H = [11.5, 13.0, 7.2, 13.8, 10.2];     // Stamm+Kronenhoehe (m)
+  var vfOwColLastFxAt = 0;
+  var vfOwColStamp = 0;
+
+  function vfOwKollisionIndexBauen(D) {
+    if (!D) return null;
+    const G = VF_OW_COL_GRID;
+    const invC = VF_OW_INV_COL_CELL;
+    const cells = new Array(G * G);
+    const obbs = [];
+    const cyls = [];
+    const walls = [];
+    const counts = { obbs: 0, cyls: 0, walls: 0, trees: 0, blitzer: 0, bridgeRails: 0, tunnelWalls: 0, guardrails: 0 };
+
+    const getCell = (cx, cz) => {
+      const ci = cz * G + cx;
+      let c = cells[ci];
+      if (!c) cells[ci] = c = { obbs: null, cyls: null, walls: null, trees: null };
+      return c;
+    };
+    const insBox = (key, idx, minX, minZ, maxX, maxZ) => {
+      const x0 = vfOwClamp(Math.floor((minX + VF_OW_HALF_M) * invC), 0, G - 1);
+      const x1 = vfOwClamp(Math.floor((maxX + VF_OW_HALF_M) * invC), 0, G - 1);
+      const z0 = vfOwClamp(Math.floor((minZ + VF_OW_HALF_M) * invC), 0, G - 1);
+      const z1 = vfOwClamp(Math.floor((maxZ + VF_OW_HALF_M) * invC), 0, G - 1);
+      for (let cz = z0; cz <= z1; cz++) {
+        for (let cx = x0; cx <= x1; cx++) {
+          const cell = getCell(cx, cz);
+          if (!cell[key]) cell[key] = [idx];
+          else cell[key].push(idx);
+        }
+      }
+    };
+
+    const addObb = (cx, cz, ux, uz, hu, hv, y0, y1, mat) => {
+      if (!(hu > 0.04) || !(hv > 0.04) || !(y1 > y0)) return;
+      const ul = Math.hypot(ux, uz) || 1;
+      const uxn = ux / ul, uzn = uz / ul;
+      const extX = Math.abs(uxn) * hu + Math.abs(uzn) * hv;
+      const extZ = Math.abs(uzn) * hu + Math.abs(uxn) * hv;
+      const idx = obbs.length;
+      obbs.push([cx, cz, uxn, uzn, hu, hv, y0, y1, mat | 0]);
+      insBox('obbs', idx, cx - extX, cz - extZ, cx + extX, cz + extZ);
+    };
+
+    const addCyl = (cx, cz, r, y0, y1, mat) => {
+      if (!(r > 0.04) || !(y1 > y0)) return;
+      const idx = cyls.length;
+      cyls.push([cx, cz, r, y0, y1, mat | 0]);
+      insBox('cyls', idx, cx - r, cz - r, cx + r, cz + r);
+    };
+
+    const addWall = (ax, az, bx, bz, ay, by, rad, hTop, mat) => {
+      if (!(rad > 0.04) || !(hTop > 0.05)) return;
+      const idx = walls.length;
+      walls.push([ax, az, bx, bz, ay, by, rad, hTop, mat | 0]);
+      insBox('walls', idx, Math.min(ax, bx) - rad, Math.min(az, bz) - rad, Math.max(ax, bx) + rad, Math.max(az, bz) + rad);
+    };
+
+    // 1. Statische 3D-Szenerie-Kollider aus szene_index.json (Haeuser, Denkmaeler, Leuchtturm, Hangars, Brueckenpfeiler, Tunnelportale, Galerie, Masten, Helden-Baeume)
+    const sc = D.szeneColliders;
+    if (sc && Array.isArray(sc.obbs)) {
+      for (let i = 0; i < sc.obbs.length; i++) {
+        const o = sc.obbs[i];
+        if (o && o.length >= 9) addObb(+o[0], +o[1], +o[2], +o[3], +o[4], +o[5], +o[6], +o[7], o[8] | 0);
+      }
+      counts.obbs = obbs.length;
+    }
+    if (sc && Array.isArray(sc.cyls)) {
+      for (let i = 0; i < sc.cyls.length; i++) {
+        const c = sc.cyls[i];
+        if (c && c.length >= 6) addCyl(+c[0], +c[1], +c[2], +c[3], +c[4], c[5] | 0);
+      }
+      counts.cyls = cyls.length;
+    }
+
+    // 2. Alle ~31.500 Wald-Baumstaemme direkt ueber Index aus D.trees (null Extra-Objekte pro Baum!)
+    const tr = D.trees;
+    if (tr && tr.count > 0) {
+      for (let i = 0; i < tr.count; i++) {
+        const mx = tr.mx[i], mz = tr.mz[i];
+        // 3.6 m Nachbarzellen-Ueberlapp deckt Stamm & Luftfahrzeug-Krone vollstaendig ab
+        insBox('trees', i, mx - 3.6, mz - 3.6, mx + 3.6, mz + 3.6);
+      }
+      counts.trees = tr.count;
+    }
+
+    // 3. 6 Blitzer-Saeulen (massiver Aluminium-Gehaeusemast neben der Fahrbahn)
+    const blList = vfOwChalSt && Array.isArray(vfOwChalSt.blitzer) ? vfOwChalSt.blitzer : [];
+    for (let i = 0; i < blList.length; i++) {
+      const bl = blList[i];
+      if (!bl) continue;
+      addCyl(bl.mx, bl.mz, 0.44, bl.yM - 0.5, bl.yM + 3.4, 2);
+      counts.blitzer++;
+    }
+
+    // Hilfsfunktion fuer Resampling (wie in vfOwStrassenBauen)
+    const resampleWallPts = (ptsIn, closed, maxStepM) => {
+      if (!Array.isArray(ptsIn) || ptsIn.length < 2) return ptsIn || [];
+      const out = [ptsIn[0]];
+      const nSeg = closed ? ptsIn.length : ptsIn.length - 1;
+      for (let i = 0; i < nSeg; i++) {
+        const a = ptsIn[i], b = ptsIn[(i + 1) % ptsIn.length];
+        const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+        const steps = Math.max(1, Math.ceil(len / maxStepM));
+        for (let k = 1; k <= steps; k++) {
+          if (closed && i === nSeg - 1 && k === steps) break;
+          const t = k / steps;
+          out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]);
+        }
+      }
+      return out;
+    };
+
+    // 4. Alle 9 Bruecken: Linke & rechte Bruestung (exakt auf Brueckendeck-Hoehe -> Unterfahrten bleiben 100 % frei!)
+    const bridges = Array.isArray(D.bridges) ? D.bridges : [];
+    for (let bi = 0; bi < bridges.length; bi++) {
+      const br = bridges[bi];
+      if (!br || !Array.isArray(br.pts) || br.pts.length < 2) continue;
+      const pts = resampleWallPts(br.pts, false, 15);
+      const hw = ((Number.isFinite(br.width) && br.width > 1 ? br.width : 11.0) * 0.5) + 0.35;
+      const railOff = hw - 0.14;
+      const matB = br.kind === 'arch_stone' ? 0 : 1;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b[0] - a[0], dz = b[2] - a[2];
+        const segL = Math.hypot(dx, dz);
+        if (segL < 0.25) continue;
+        const rx = -dz / segL, rz = dx / segL;
+        for (let side = -1; side <= 1; side += 2) {
+          addWall(
+            a[0] + rx * side * railOff, a[2] + rz * side * railOff,
+            b[0] + rx * side * railOff, b[2] + rz * side * railOff,
+            a[1] - 0.45, b[1] - 0.45, 0.26, 2.05, matB
+          );
+          counts.bridgeRails++;
+        }
+      }
+    }
+
+    // 5. Beide Bergtunnel: Linke & rechte Innenwand (exakt auf Tunnelboden-Hoehe -> Bergstrassen darueber bleiben 100 % frei!)
+    const tunnels = Array.isArray(D.tunnels) ? D.tunnels : [];
+    for (let ti = 0; ti < tunnels.length; ti++) {
+      const tn = tunnels[ti];
+      if (!tn || tn.kind !== 'tunnel' || !Array.isArray(tn.pts) || tn.pts.length < 2) continue;
+      const pts = resampleWallPts(tn.pts, false, 12);
+      const hw = ((Number.isFinite(tn.width) && tn.width > 1 ? tn.width : 13.0) * 0.5) + 0.65;
+      const hTun = (Number.isFinite(tn.height) && tn.height > 2 ? tn.height : 7.0) + 0.6;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b[0] - a[0], dz = b[2] - a[2];
+        const segL = Math.hypot(dx, dz);
+        if (segL < 0.25) continue;
+        const rx = -dz / segL, rz = dx / segL;
+        for (let side = -1; side <= 1; side += 2) {
+          addWall(
+            a[0] + rx * side * hw, a[2] + rz * side * hw,
+            b[0] + rx * side * hw, b[2] + rz * side * hw,
+            a[1] - 0.45, b[1] - 0.45, 0.42, hTun + 0.45, 1
+          );
+          counts.tunnelWalls++;
+        }
+      }
+    }
+
+    // 6. Autostrada Mittel-Jersey-Barriere + Armco-Stahlleitplanken & Passo-Alto-Abgrund-Leitplanken
+    //    (prueft gegen ALLE anderen Strassen auf gleicher Hoehe, damit Auf-/Abfahrten & Kreuzungen 100 % frei bleiben!)
+    const roads = Array.isArray(D.roads) ? D.roads : [];
+    const otherRoadSegs = [];
+    for (let r = 0; r < roads.length; r++) {
+      const rd = roads[r];
+      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
+      const hwR = ((Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 8.5) * 0.5) + 3.8;
+      const nS = rd.closed ? rd.pts.length : rd.pts.length - 1;
+      for (let i = 0; i < nS; i++) {
+        const p0 = rd.pts[i], p1 = rd.pts[(i + 1) % rd.pts.length];
+        otherRoadSegs.push({
+          id: rd.id || r,
+          ax: p0[0], ay: p0[1], az: p0[2],
+          bx: p1[0], by: p1[1], bz: p1[2],
+          minX: Math.min(p0[0], p1[0]) - hwR, maxX: Math.max(p0[0], p1[0]) + hwR,
+          minZ: Math.min(p0[2], p1[2]) - hwR, maxZ: Math.max(p0[2], p1[2]) + hwR,
+          r2: hwR * hwR,
+        });
+      }
+    }
+    const nearOtherRoad = (px, pz, py, selfId) => {
+      for (let k = 0; k < otherRoadSegs.length; k++) {
+        const sg = otherRoadSegs[k];
+        if (sg.id === selfId) continue;
+        if (px < sg.minX || px > sg.maxX || pz < sg.minZ || pz > sg.maxZ) continue;
+        const vx = sg.bx - sg.ax, vz = sg.bz - sg.az;
+        const v2 = vx * vx + vz * vz;
+        const t = v2 > 1e-4 ? vfOwClamp(((px - sg.ax) * vx + (pz - sg.az) * vz) / v2, 0, 1) : 0;
+        const qx = sg.ax + vx * t, qz = sg.az + vz * t;
+        const dx = px - qx, dz = pz - qz;
+        if (dx * dx + dz * dz < sg.r2) {
+          const qy = sg.ay + (sg.by - sg.ay) * t;
+          if (Math.abs(qy - py) < 3.5) return true;
+        }
+      }
+      return false;
+    };
+
+    for (let r = 0; r < roads.length; r++) {
+      const rd = roads[r];
+      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
+      const isHw = rd.kind === 'highway' || rd.markings === 'highway4';
+      const isTouge = rd.kind === 'touge' || rd.kind === 'mountain';
+      if (!isHw && !isTouge) continue;
+      const closed = !!rd.closed;
+      const pts = resampleWallPts(rd.pts, closed, isHw ? 14 : 10);
+      const nP = pts.length;
+      if (nP < 2) continue;
+      const hw = (Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 10.0) * 0.5;
+      const nodes = new Array(nP);
+      for (let i = 0; i < nP; i++) {
+        const cur = pts[i];
+        const prev = pts[i > 0 ? i - 1 : (closed ? nP - 1 : 0)];
+        const next = pts[i < nP - 1 ? i + 1 : (closed ? 0 : nP - 1)];
+        let tx = next[0] - prev[0], tz = next[2] - prev[2];
+        const tl = Math.hypot(tx, tz) || 1;
+        tx /= tl; tz /= tl;
+        const tC = vfOwTerrainHeightM(D, cur[0], cur[2]);
+        const tunHit = vfOwTunnelPruefen(D, cur[0], cur[2], tC, cur[1], true);
+        const brHit = !tunHit ? vfOwBrueckePruefen(D, cur[0], cur[2], tC, cur[1]) : null;
+        const inGal = !tunHit && !brHit && vfOwInGalerie(D, cur[0], cur[2]);
+        const yC = brHit ? brHit.zM : (tunHit ? tunHit.zM : Math.max(tC, cur[1] - 0.15));
+        nodes[i] = {
+          cx: cur[0], cy: yC, cz: cur[2],
+          rx: -tz, rz: tx,
+          onBr: !!brHit, inTun: !!tunHit, inGal,
+        };
+      }
+      const nSeg = closed ? nP : nP - 1;
+      const selfId = rd.id || r;
+      for (let i = 0; i < nSeg; i++) {
+        const a = nodes[i], b = nodes[(i + 1) % nP];
+        const segBr = a.onBr || b.onBr;
+        const segTun = a.inTun || b.inTun;
+        const segGal = a.inGal || b.inGal;
+        const midX = (a.cx + b.cx) * 0.5, midY = (a.cy + b.cy) * 0.5, midZ = (a.cz + b.cz) * 0.5;
+        // 6A. Autostrada Mittel-Jersey-Barriere (endet sauber vor Tunnelportalen & Kreuzungen)
+        const nearTun = segTun
+          || (nodes[(i - 1 + nP) % nP] && nodes[(i - 1 + nP) % nP].inTun && (closed || i >= 1))
+          || (nodes[(i - 2 + nP) % nP] && nodes[(i - 2 + nP) % nP].inTun && (closed || i >= 2))
+          || (nodes[(i + 2) % nP] && nodes[(i + 2) % nP].inTun && (closed || i + 2 < nP))
+          || (nodes[(i + 3) % nP] && nodes[(i + 3) % nP].inTun && (closed || i + 3 < nP));
+        if (isHw && !nearTun && (closed || (i > 1 && i < nSeg - 2))) {
+          if (!nearOtherRoad(midX, midZ, midY, selfId) && !nearOtherRoad(a.cx, a.cz, a.cy, selfId) && !nearOtherRoad(b.cx, b.cz, b.cy, selfId)) {
+            addWall(a.cx, a.cz, b.cx, b.cz, a.cy - 0.25, b.cy - 0.25, 0.28, 1.15, 1);
+            counts.guardrails++;
+          }
+        }
+        // 6B. Aussen-Leitplanken (Autostrada + steile Passo-Alto-Abgruende)
+        if (!segBr && !segTun && !segGal) {
+          for (let side = -1; side <= 1; side += 2) {
+            const off = (hw + 0.26) * side;
+            const ax = a.cx + a.rx * off, az = a.cz + a.rz * off;
+            const bx = b.cx + b.rx * off, bz = b.cz + b.rz * off;
+            const sxM = (ax + bx) * 0.5, szM = (az + bz) * 0.5;
+            if (!isHw) {
+              const probeX = sxM + side * a.rx * 3.5, probeZ = szM + side * a.rz * 3.5;
+              if (vfOwTerrainHeightM(D, probeX, probeZ) >= midY - 1.1) continue;
+            }
+            if (nearOtherRoad(sxM, szM, midY, selfId) || nearOtherRoad(ax, az, a.cy, selfId) || nearOtherRoad(bx, bz, b.cy, selfId)) continue;
+            addWall(ax, az, bx, bz, a.cy - 0.25, b.cy - 0.25, 0.24, 1.15, 2);
+            counts.guardrails++;
+          }
+        }
+      }
+    }
+
+    counts.walls = walls.length;
+    D.colGrid = {
+      G,
+      invC,
+      cells,
+      obbs,
+      cyls,
+      walls,
+      obbStamp: new Int32Array(obbs.length),
+      cylStamp: new Int32Array(cyls.length),
+      wallStamp: new Int32Array(walls.length),
+      treeStamp: new Int32Array(tr ? tr.count : 0),
+      counts,
+    };
+    return D.colGrid;
+  }
+
+  function vfOwKollisionInfo() {
+    const D = vfOwDaten;
+    if (!D) return null;
+    if (!D.colGrid) vfOwKollisionIndexBauen(D);
+    return D.colGrid ? Object.assign({}, D.colGrid.counts) : null;
+  }
+
+  // Exakte 3D-Raumgitter-Abfrage fuer ein Bodenfahrzeug (2-Kreis-Huelle fuer Auto, 1 Kreis fuer Motorrad)
+  function vfOwKollisionPruefen(D, mx, mz, hDeg, yM, halfW, offL, isMoto) {
+    const cg = D && D.colGrid;
+    if (!cg) return null;
+    const hRad = (hDeg || 0) * Math.PI / 180;
+    const fx = Math.sin(hRad), fz = -Math.cos(hRad);
+    const circles = isMoto
+      ? [[mx, mz, halfW]]
+      : [[mx + fx * offL, mz + fz * offL, halfW], [mx - fx * offL, mz - fz * offL, halfW]];
+    const yCar0 = yM + 0.10;
+    const yCar1 = yM + 1.68;
+
+    const G = cg.G, invC = cg.invC, cells = cg.cells;
+    const obbs = cg.obbs, cyls = cg.cyls, walls = cg.walls;
+    const trees = D.trees;
+    const oSt = cg.obbStamp, cSt = cg.cylStamp, wSt = cg.wallStamp, tSt = cg.treeStamp;
+
+    let bestPen = 0;
+    let bestNx = 0, bestNz = 0;
+    let bestCx = mx, bestCz = mz;
+    let bestMat = 0;
+    let bestKind = '';
+
+    for (let ci = 0; ci < circles.length; ci++) {
+      const px = circles[ci][0], pz = circles[ci][1], pr = circles[ci][2];
+      vfOwColStamp = (vfOwColStamp + 1) | 0;
+      if (vfOwColStamp <= 0) {
+        vfOwColStamp = 1;
+        oSt.fill(0); cSt.fill(0); wSt.fill(0); tSt.fill(0);
+      }
+      const stp = vfOwColStamp;
+      const pad = pr + 0.6;
+      const x0 = vfOwClamp(Math.floor((px - pad + VF_OW_HALF_M) * invC), 0, G - 1);
+      const x1 = vfOwClamp(Math.floor((px + pad + VF_OW_HALF_M) * invC), 0, G - 1);
+      const z0 = vfOwClamp(Math.floor((pz - pad + VF_OW_HALF_M) * invC), 0, G - 1);
+      const z1 = vfOwClamp(Math.floor((pz + pad + VF_OW_HALF_M) * invC), 0, G - 1);
+
+      for (let gz = z0; gz <= z1; gz++) {
+        for (let gx = x0; gx <= x1; gx++) {
+          const cell = cells[gz * G + gx];
+          if (!cell) continue;
+
+          // A. Statische OBBs (Gebaeude, Hangarwaende, Pfeiler, Tunnelportale, Galerie, Mauern, Zaeune, Reifenstapel)
+          if (cell.obbs) {
+            const lst = cell.obbs;
+            for (let k = 0; k < lst.length; k++) {
+              const id = lst[k];
+              if (oSt[id] === stp) continue;
+              oSt[id] = stp;
+              const o = obbs[id];
+              if (o[7] < yCar0 || o[6] > yCar1) continue;
+              const dx = px - o[0], dz = pz - o[1];
+              const ux = o[2], uz = o[3], hu = o[4], hv = o[5];
+              const lu = dx * ux + dz * uz;
+              const lv = dx * (-uz) + dz * ux;
+              const cu = vfOwClamp(lu, -hu, hu);
+              const cv = vfOwClamp(lv, -hv, hv);
+              const ox = lu - cu, oz = lv - cv;
+              const d2 = ox * ox + oz * oz;
+              if (d2 >= pr * pr) continue;
+              let lnx, lnz, pen;
+              if (d2 > 1e-8) {
+                const d = Math.sqrt(d2);
+                pen = pr - d; lnx = ox / d; lnz = oz / d;
+              } else {
+                const pU = hu - Math.abs(lu), pV = hv - Math.abs(lv);
+                if (pU < pV) { lnx = lu >= 0 ? 1 : -1; lnz = 0; pen = pU + pr; }
+                else { lnx = 0; lnz = lv >= 0 ? 1 : -1; pen = pV + pr; }
+              }
+              if (pen > bestPen) {
+                bestPen = pen;
+                bestNx = ux * lnx + (-uz) * lnz;
+                bestNz = uz * lnx + ux * lnz;
+                bestCx = o[0] + ux * cu + (-uz) * cv;
+                bestCz = o[1] + uz * cu + ux * cv;
+                bestMat = o[8];
+                bestKind = 'obb';
+              }
+            }
+          }
+
+          // B. Statische Zylinder (Brunnen, Leuchtturm, Masten, Laternen, Helden-Palmen/Zypressen, Blitzer)
+          if (cell.cyls) {
+            const lst = cell.cyls;
+            for (let k = 0; k < lst.length; k++) {
+              const id = lst[k];
+              if (cSt[id] === stp) continue;
+              cSt[id] = stp;
+              const c = cyls[id];
+              if (c[4] < yCar0 || c[3] > yCar1) continue;
+              const dx = px - c[0], dz = pz - c[1];
+              const rSum = pr + c[2];
+              const d2 = dx * dx + dz * dz;
+              if (d2 >= rSum * rSum) continue;
+              const d = Math.sqrt(d2);
+              const pen = rSum - d;
+              if (pen > bestPen) {
+                bestPen = pen;
+                bestNx = d > 1e-5 ? dx / d : 1;
+                bestNz = d > 1e-5 ? dz / d : 0;
+                bestCx = c[0] + bestNx * c[2];
+                bestCz = c[1] + bestNz * c[2];
+                bestMat = c[5];
+                bestKind = 'cyl';
+              }
+            }
+          }
+
+          // C. Kontinuierliche Wand-Kapseln (Bruecken-Bruestungen, Tunnelwaende, Autostrada-Jersey & Leitplanken)
+          if (cell.walls) {
+            const lst = cell.walls;
+            for (let k = 0; k < lst.length; k++) {
+              const id = lst[k];
+              if (wSt[id] === stp) continue;
+              wSt[id] = stp;
+              const w = walls[id];
+              const vx = w[2] - w[0], vz = w[3] - w[1];
+              const v2 = vx * vx + vz * vz;
+              const t = v2 > 1e-6 ? vfOwClamp(((px - w[0]) * vx + (pz - w[1]) * vz) / v2, 0, 1) : 0;
+              const wy0 = w[4] + (w[5] - w[4]) * t;
+              const wy1 = wy0 + w[7];
+              if (wy1 < yCar0 || wy0 > yCar1) continue;
+              const qx = w[0] + vx * t, qz = w[1] + vz * t;
+              const dx = px - qx, dz = pz - qz;
+              const rSum = pr + w[6];
+              const d2 = dx * dx + dz * dz;
+              if (d2 >= rSum * rSum) continue;
+              const d = Math.sqrt(d2);
+              const pen = rSum - d;
+              if (pen > bestPen) {
+                bestPen = pen;
+                bestNx = d > 1e-5 ? dx / d : 1;
+                bestNz = d > 1e-5 ? dz / d : 0;
+                bestCx = qx + bestNx * w[6];
+                bestCz = qz + bestNz * w[6];
+                bestMat = w[8];
+                bestKind = 'wall';
+              }
+            }
+          }
+
+          // D. Alle ~31.500 Wald-Baumstaemme (D.trees)
+          if (cell.trees && trees && trees.count > 0) {
+            const lst = cell.trees;
+            for (let k = 0; k < lst.length; k++) {
+              const ti = lst[k];
+              if (tSt[ti] === stp) continue;
+              tSt[ti] = stp;
+              const tY = trees.yM[ti];
+              const tSc = trees.scale[ti] || 1.0;
+              const tK = trees.kind[ti] % 5;
+              const tH = (VF_OW_TREE_BASE_H[tK] || 11.0) * tSc;
+              if (tY + tH < yCar0 || tY - 0.8 > yCar1) continue;
+              const tR = (VF_OW_TREE_TRUNK_R[tK] || 0.42) * tSc;
+              const dx = px - trees.mx[ti], dz = pz - trees.mz[ti];
+              const rSum = pr + tR;
+              const d2 = dx * dx + dz * dz;
+              if (d2 >= rSum * rSum) continue;
+              const d = Math.sqrt(d2);
+              const pen = rSum - d;
+              if (pen > bestPen) {
+                bestPen = pen;
+                bestNx = d > 1e-5 ? dx / d : 1;
+                bestNz = d > 1e-5 ? dz / d : 0;
+                bestCx = trees.mx[ti] + bestNx * tR;
+                bestCz = trees.mz[ti] + bestNz * tR;
+                bestMat = 4;
+                bestKind = 'tree';
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (bestPen <= 0) return null;
+    return { hit: true, pen: bestPen, nx: bestNx, nz: bestNz, cx: bestCx, cz: bestCz, mat: bestMat, kind: bestKind };
+  }
+
+  // Einheitlicher Starrkoerper-Stossimpuls auf alle OmegaSim-Fahrzeugphysiken (LibreCorsa, Moto, Drift, Standard)
+  function vfOwImpulsAnwenden(nx, nz, cxM, czM, mat, st, nr) {
+    if (typeof VF === 'undefined' || !VF) return 0;
+    const s = VF_OW_MASSSTAB;
+    const hRad = (VF.h || 0) * Math.PI / 180;
+    const fwdX = Math.sin(hRad), fwdZ = -Math.cos(hRad);
+    const latX = Math.cos(hRad), latZ = Math.sin(hRad);
+    const hand = typeof vfHandling === 'function' ? vfHandling() : '';
+    const isLc = !!(VF.lp && hand === 'librecorsa' && typeof vfLpStossAnwenden === 'function');
+    const isMoto = !!VF.moto;
+    const stObj = st || (typeof physEngine !== 'undefined' && physEngine ? physEngine.state : null);
+    const skala = (typeof TACHO_SCALE === 'number' && TACHO_SCALE > 0) ? (TACHO_SCALE / 3.6) : (1 / 3.6);
+
+    let vxM = 0, vzM = 0, rNow = 0;
+    if (isLc) {
+      vxM = fwdX * (VF.lp.vx || 0) + latX * (VF.lp.vy || 0);
+      vzM = fwdZ * (VF.lp.vx || 0) + latZ * (VF.lp.vy || 0);
+      rNow = VF.lp.r || 0;
+    } else if (isMoto) {
+      const mvx = VF.moto.vx || 0, mvy = VF.moto.vy || 0;
+      vxM = fwdX * mvx + latX * mvy;
+      vzM = fwdZ * mvx + latZ * mvy;
+      rNow = VF.moto.r || 0;
+    } else if (Number.isFinite(VF.vxW) || Number.isFinite(VF.vyW)) {
+      vxM = (VF.vxW || 0) * VF_OW_INV_MASSSTAB;
+      vzM = (VF.vyW || 0) * VF_OW_INV_MASSSTAB;
+      rNow = VF.dyn ? (VF.dyn.r || 0) : 0;
+    }
+
+    // Kontaktpunkt-Geschwindigkeit inkl. Gieranteil (r x omega)
+    const rxM = cxM - (VF.x || 0) * VF_OW_INV_MASSSTAB;
+    const rzM = czM - (VF.y || 0) * VF_OW_INV_MASSSTAB;
+    const vpx = vxM - rNow * rzM;
+    const vpz = vzM + rNow * rxM;
+    const vn = -(vpx * nx + vpz * nz); // > 0 bedeutet Annaeherung in das Hindernis
+    if (vn <= 0.04) return 0;
+
+    // Material-Abstimmung: sanftes Leitplanken-Schleifen, harter Baum-/Wand-Aufprall, elastischer Reifenstapel
+    const restTab = [0.14, 0.15, 0.16, 0.14, 0.18, 0.28];
+    const muTab   = [0.28, 0.22, 0.18, 0.32, 0.34, 0.30];
+    const e = restTab[mat] !== undefined ? restTab[mat] : 0.15;
+    const mu = muTab[mat] !== undefined ? muTab[mat] : 0.26;
+
+    const rCrossN = rxM * nz - rzM * nx;
+    const invIz = isMoto ? 0.65 : 0.38; // effektives m / Iz (1/m^2)
+    const jn = ((1 + e) * vn) / (1 + rCrossN * rCrossN * invIz);
+
+    // Tangentiale Gleitreibung (verhindert Kleben und bremst beim Wand-Schleifen natuerlich ab)
+    const tx = -nz, tz = nx;
+    const vt = vpx * tx + vpz * tz;
+    let jt = -vt / (1 + Math.pow(rxM * tz - rzM * tx, 2) * invIz);
+    const jtMax = jn * mu;
+    jt = vfOwClamp(jt, -jtMax, jtMax);
+
+    const dvx = nx * jn + tx * jt;
+    const dvz = nz * jn + tz * jt;
+    const dr = vfOwClamp((rxM * dvz - rzM * dvx) * invIz, -4.5, 4.5);
+
+    const dvLong = dvx * fwdX + dvz * fwdZ;
+    const dvLat = dvx * latX + dvz * latZ;
+
+    if (isLc) {
+      vfLpStossAnwenden(dvLong, dvLat, dr);
+    } else if (isMoto) {
+      VF.moto.vx = (VF.moto.vx || 0) + dvLong;
+      VF.moto.vy = vfOwClamp((VF.moto.vy || 0) + dvLat, -14, 14);
+      if (Number.isFinite(VF.moto.r)) VF.moto.r = vfOwClamp(VF.moto.r + dr * 0.65, -4.5, 4.5);
+      if (stObj) stObj.speedKmh = VF.moto.vx / skala;
+    } else {
+      if (stObj) {
+        const altKmh = stObj.speedKmh || 0;
+        const neuKmh = altKmh + dvLong / skala;
+        // Rueckwaerts-Abprall sauber begrenzen, aber niemals in der Wand einfrieren
+        stObj.speedKmh = altKmh >= 0 ? Math.max(-18 / (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 1), neuKmh) : Math.min(18 / (typeof TACHO_SCALE === 'number' ? TACHO_SCALE : 1), neuKmh);
+      }
+      if (!VF.dyn) VF.dyn = { vy: 0, r: 0 };
+      VF.dyn.vy = vfOwClamp((VF.dyn.vy || 0) + dvLat, -16, 16);
+      VF.dyn.r = vfOwClamp((VF.dyn.r || 0) + dr, -3.5, 3.5);
+      if (VF.dp && typeof vfDriftExtern === 'function') {
+        const vTot = Math.hypot(vxM, vzM) || 1;
+        const vNeu = Math.hypot(vxM + dvx, vzM + dvz);
+        vfDriftExtern(vfOwClamp(vNeu / vTot, 0.15, 1.0), dvLat, dr);
+      }
+    }
+
+    // Audio, Funken & Controller-Rumble (gedrosselt auf 160 ms, kein Spam beim Leitplanken-Schleifen)
+    const now = typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : Date.now();
+    if (vn > 1.8 && now - vfOwColLastFxAt > 160) {
+      vfOwColLastFxAt = now;
+      const longHit = -(nx * fwdX + nz * fwdZ);
+      const latHit = -(nx * latX + nz * latZ);
+      const richtung = Math.abs(latHit) > Math.abs(longHit) * 1.15 ? (latHit > 0 ? 'rechts' : 'links') : (longHit >= 0 ? 'vorn' : 'hinten');
+      const ziel = mat === 2 ? 'planke' : 'wand';
+      if (typeof playCrashFxStaerke === 'function') playCrashFxStaerke(vn, { richtung, ziel });
+      if (mat === 4 && typeof laubKlang === 'function') laubKlang(Math.min(1, vn / 14));
+      if (typeof padRumble === 'function') {
+        padRumble(Math.min(0.95, vn / 20), Math.min(0.80, vn / 24), Math.min(220, 80 + vn * 6), 'stoss', nr || 0);
+      }
+      if ((mat === 1 || mat === 2 || vn > 7.5) && typeof vfUltraFunken === 'function') {
+        vfUltraFunken(cxM * s, czM * s, Math.min(18, Math.round(5 + vn * 0.7)), Math.min(1, vn / 18));
+      }
+    }
+    return vn;
+  }
+
+  // Haupt-Physikhaken pro Frame fuer Bodenfahrzeuge (bis zu 3 iterative Aufloesungen fuer Ecken)
+  function vfOwKollisionSchritt(dt, st, nr) {
+    const D = vfOwDaten;
+    if (!D || typeof VF === 'undefined' || !VF || !VF.aktiv || VF.hubschrauber || VF.flieger) return null;
+    if (!D.colGrid) vfOwKollisionIndexBauen(D);
+    if (!D.colGrid) return null;
+
+    const s = VF_OW_MASSSTAB;
+    const isMoto = !!VF.moto;
+    let halfW = isMoto ? 0.62 : 0.94;
+    let offL = isMoto ? 0.0 : 1.26;
+    if (!isMoto && VF.P && VF.P.breit > 0 && VF.P.lang > 0) {
+      halfW = vfOwClamp((VF.P.breit * 0.5) * VF_OW_INV_MASSSTAB, 0.80, 1.12);
+      offL = vfOwClamp((VF.P.lang * 0.5) * VF_OW_INV_MASSSTAB - halfW * 0.88, 0.85, 1.55);
+    }
+
+    let firstHit = null;
+    for (let pass = 0; pass < 3; pass++) {
+      const mx = (VF.x || 0) * VF_OW_INV_MASSSTAB;
+      const mz = (VF.y || 0) * VF_OW_INV_MASSSTAB;
+      let yM = (typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0) * VF_OW_INV_MASSSTAB;
+      if (VF.moto && VF.moto.airborne) yM += (VF.moto.airZ || 0);
+      else if (!Number.isFinite(yM) || yM === 0) yM = vfOwBoden(VF.x || 0, VF.y || 0).zM;
+
+      const hit = vfOwKollisionPruefen(D, mx, mz, VF.h || 0, yM, halfW, offL, isMoto);
+      if (!hit) break;
+      if (!firstHit) firstHit = hit;
+
+      const sep = Math.min(1.25, hit.pen + 0.015);
+      VF.x += hit.nx * sep * s;
+      VF.y += hit.nz * sep * s;
+      vfOwImpulsAnwenden(hit.nx, hit.nz, hit.cx, hit.cz, hit.mat, st, nr);
+    }
+    return firstHit;
+  }
+
+  // 3D-Kollisionspruefung fuer Hubschrauber, Drohnen & RC-Flugzeuge auf Costa Corsa (exakt nach Hoehe!)
+  function vfOwLuftKollision(xW, zW, yW, rW) {
+    const D = vfOwDaten;
+    if (!D || !D.colGrid) {
+      if (D) vfOwKollisionIndexBauen(D);
+      if (!D || !D.colGrid) return null;
+    }
+    const cg = D.colGrid;
+    const px = xW * VF_OW_INV_MASSSTAB;
+    const pz = zW * VF_OW_INV_MASSSTAB;
+    const py = yW * VF_OW_INV_MASSSTAB;
+    const pr = Math.max(0.45, (rW || 2.0) * VF_OW_INV_MASSSTAB);
+    const y0 = py - pr * 0.55;
+    const y1 = py + pr * 0.65;
+
+    const G = cg.G, invC = cg.invC, cells = cg.cells;
+    const pad = pr + 4.5;
+    const x0 = vfOwClamp(Math.floor((px - pad + VF_OW_HALF_M) * invC), 0, G - 1);
+    const x1 = vfOwClamp(Math.floor((px + pad + VF_OW_HALF_M) * invC), 0, G - 1);
+    const z0 = vfOwClamp(Math.floor((pz - pad + VF_OW_HALF_M) * invC), 0, G - 1);
+    const z1 = vfOwClamp(Math.floor((pz + pad + VF_OW_HALF_M) * invC), 0, G - 1);
+
+    const obbs = cg.obbs, cyls = cg.cyls, trees = D.trees;
+    for (let gz = z0; gz <= z1; gz++) {
+      for (let gx = x0; gx <= x1; gx++) {
+        const cell = cells[gz * G + gx];
+        if (!cell) continue;
+        if (cell.obbs) {
+          for (let k = 0; k < cell.obbs.length; k++) {
+            const o = obbs[cell.obbs[k]];
+            if (o[7] < y0 || o[6] > y1) continue;
+            const dx = px - o[0], dz = pz - o[1];
+            const lu = dx * o[2] + dz * o[3];
+            const lv = dx * (-o[3]) + dz * o[2];
+            const ox = lu - vfOwClamp(lu, -o[4], o[4]);
+            const oz = lv - vfOwClamp(lv, -o[5], o[5]);
+            if (ox * ox + oz * oz < pr * pr) return o[8] === 2 ? 'Hangar' : 'Gebäude';
+          }
+        }
+        if (cell.cyls) {
+          for (let k = 0; k < cell.cyls.length; k++) {
+            const c = cyls[cell.cyls[k]];
+            if (c[4] < y0 || c[3] > y1) continue;
+            const dx = px - c[0], dz = pz - c[1];
+            const rSum = pr + c[2];
+            if (dx * dx + dz * dz < rSum * rSum) return c[5] === 4 ? 'Baum' : 'Turm';
+          }
+        }
+        if (cell.trees && trees && trees.count > 0) {
+          for (let k = 0; k < cell.trees.length; k++) {
+            const ti = cell.trees[k];
+            const tY = trees.yM[ti];
+            const tSc = trees.scale[ti] || 1.0;
+            const tK = trees.kind[ti] % 5;
+            const tH = (VF_OW_TREE_BASE_H[tK] || 11.0) * tSc;
+            if (tY + tH < y0 || tY > y1) continue;
+            // Unten Stammradius, oben realistischer Kronenradius
+            const relH = (py - tY) / Math.max(1, tH);
+            const tR = (relH > 0.35 ? (VF_OW_TREE_CANOPY_R[tK] || 2.4) : (VF_OW_TREE_TRUNK_R[tK] || 0.42)) * tSc;
+            const dx = px - trees.mx[ti], dz = pz - trees.mz[ti];
+            const rSum = pr + tR;
+            if (dx * dx + dz * dz < rSum * rSum) return 'Baum';
+          }
+        }
+      }
+    }
+    return null;
   }
 
   // =========================================================================
@@ -6922,7 +7691,10 @@
       + '.vf-ow-chal-row.done .vf-ow-chal-rew{color:#6ee7b7}'
       + '.vf-ow-flash{position:absolute;inset:0;z-index:14;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,248,230,.66) 0%,rgba(255,135,70,.24) 62%,rgba(255,70,35,0) 100%);transition:opacity .22s ease-out}'
       + '.vf-ow-flash.on{opacity:1;transition:none}'
-      + '@media (max-width:760px){.vf-ow-hud{top:46px;right:8px}.vf-ow-map-wrap{width:132px;height:132px;border-radius:10px}.vf-ow-reg,.vf-ow-hubs{max-width:142px;width:142px}.vf-ow-chal{width:196px}.vf-ow-act{max-width:176px}.vf-ow-btn{font-size:9.5px;padding:3px 5px}}';
+      + '.vf-ow-banner{position:absolute;top:12px;left:50%;transform:translate(-50%,-10px);z-index:24;pointer-events:none;opacity:0;max-width:min(82vw,520px);padding:7px 16px;border-radius:999px;background:rgba(10,18,30,.88);border:1.5px solid rgba(125,211,252,.55);color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;letter-spacing:.25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.48);backdrop-filter:blur(8px);transition:opacity .24s ease,transform .24s ease}'
+      + '.vf-ow-banner.show{opacity:1;transform:translate(-50%,0)}'
+      + '.vf-ow-banner.unlock{background:rgba(14,22,34,.94);border-color:rgba(251,191,36,.88);color:#fef08a;box-shadow:0 8px 28px rgba(0,0,0,.55),0 0 18px rgba(251,191,36,.22)}'
+      + '@media (max-width:760px){.vf-ow-hud{top:46px;right:8px}.vf-ow-banner{top:8px;font-size:11.5px;padding:5px 12px}.vf-ow-map-wrap{width:132px;height:132px;border-radius:10px}.vf-ow-reg,.vf-ow-hubs{max-width:142px;width:142px}.vf-ow-chal{width:196px}.vf-ow-act{max-width:176px}.vf-ow-btn{font-size:9.5px;padding:3px 5px}}';
     document.head.appendChild(st);
   }
 
@@ -7097,9 +7869,21 @@
     const chalCard = document.createElement('div');
     chalCard.className = 'vf-ow-chal';
     const chalDefs = [
-      { key: 'blitzer',  label: 'Blitzer (> 100 km/h)', steps: [] },
-      { key: 'kisten',   label: 'Holzkisten',           steps: [] },
-      { key: 'takedown', label: 'NPCs abdrängen',       steps: [] },
+      { key: 'blitzer',  label: 'Blitzer (> 100 km/h)', steps: [
+        { id: 'nordicx8',     name: 'Nordic X8 Twin-Turbo' },
+        { id: 'furaieclipse', name: 'Furao Eclipse Konzept' },
+        { id: 'boxer919',     name: 'Boxer 919 Hybrid' },
+      ] },
+      { key: 'kisten',   label: 'Holzkisten',           steps: [
+        { id: 'fmcmach70',    name: 'FMC Mach 70 Fastback' },
+        { id: 'fmc500v8',     name: 'FMC 500 V8 Fastback' },
+        { id: 'bavaria46',    name: 'Bavaria 46 Coupé' },
+      ] },
+      { key: 'takedown', label: 'NPCs abdrängen',       steps: [
+        { id: 'vulturezr',    name: 'Vulture C6 V8' },
+        { id: 'bellini84',    name: 'Bellini 84 Flat-12' },
+        { id: 'fmc40mk2',     name: 'FMC 40 MkII' },
+      ] },
       { key: 'scheune',  label: 'Scheunenfunde',        steps: [
         { id: 'boxer950',    name: 'Boxer 950 Gruppe-B' },
         { id: 'mercora300',  name: 'Mercora 300 Flügeltürer' },
@@ -7166,10 +7950,15 @@
       if (typeof vfVerkehrDichteSetzen === 'function') vfVerkehrDichteSetzen(next.val);
     });
 
-    // Subtiles Blitzer-Foto-Blitz-Overlay (blockiert keine Eingaben)
+    // Subtiles Blitzer-Foto-Blitz-Overlay + kurzer Freischalt-Hinweis oben am Bildschirmrand (blockiert keine Eingaben)
     const flashEl = document.createElement('div');
     flashEl.className = 'vf-ow-flash';
+    const bannerEl = document.createElement('div');
+    bannerEl.className = 'vf-ow-banner';
+    bannerEl.setAttribute('role', 'status');
+    bannerEl.setAttribute('aria-live', 'polite');
     VF.schicht.appendChild(flashEl);
+    VF.schicht.appendChild(bannerEl);
     VF.schicht.appendChild(root);
 
     // Klassisches Zeiten-Fenster oben links (.vf-hud) in der Open World komplett ausblenden
@@ -7183,6 +7972,7 @@
     vfOwHud = {
       root,
       flashEl,
+      bannerEl,
       hudEl,
       regSpan,
       trafBtn,
@@ -7307,6 +8097,11 @@
       clearTimeout(vfOwFlashTimer);
       vfOwFlashTimer = null;
     }
+    if (vfOwBannerTimer) {
+      clearTimeout(vfOwBannerTimer);
+      vfOwBannerTimer = null;
+    }
+    vfOwBannerQueue.length = 0;
     if (vfOwHud && vfOwHud.hudEl) {
       vfOwHud.hudEl.style.display = vfOwHud.hudEl.dataset.owPrevDisplay || '';
       vfOwHud.hudEl.hidden = false;
@@ -7314,6 +8109,9 @@
     }
     if (vfOwHud && vfOwHud.flashEl && vfOwHud.flashEl.parentNode) {
       vfOwHud.flashEl.parentNode.removeChild(vfOwHud.flashEl);
+    }
+    if (vfOwHud && vfOwHud.bannerEl && vfOwHud.bannerEl.parentNode) {
+      vfOwHud.bannerEl.parentNode.removeChild(vfOwHud.bannerEl);
     }
     if (vfOwHud && vfOwHud.root && vfOwHud.root.parentNode) {
       vfOwHud.root.parentNode.removeChild(vfOwHud.root);

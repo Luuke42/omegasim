@@ -793,6 +793,104 @@
      .mode-tile.sel (Balken links statt nur Farbe, siehe die Begruendung dort). */
   .bind-player-btn.sel { color: var(--ink); border-color: var(--bad);
     box-shadow: inset 3px 0 0 var(--bad); background: var(--panel-3); }
+  .bind-cancel-btn { border-color: var(--bad); color: var(--bad); background: var(--panel-3); font-weight: 600; }
+  .ctrl-tool-btn { background: var(--panel-2); border-color: var(--navy); color: var(--ink); font-weight: 600; }
+  .ctrl-tool-btn:hover { background: var(--panel-3); }
+  /* v2.1.74: Controller-Statusbildschirm & Controllertausch (Vollbild-Overlays ausserhalb <main>) */
+  .ctrl-overlay {
+    position: fixed; inset: 0; z-index: 480;
+    background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .ctrl-overlay[hidden] { display: none !important; }
+  .ctrl-full-back {
+    width: 100%; flex: 0 0 auto; border-radius: 0;
+    border: none; border-bottom: 1px solid var(--border);
+    padding: 14px 16px; font-size: 15px; font-weight: 700;
+    text-align: center; background: var(--panel); color: var(--ink);
+    cursor: pointer; letter-spacing: .02em;
+  }
+  .ctrl-full-back:hover { background: var(--panel-2); }
+  .ctrl-status-scroll {
+    flex: 1 1 auto; overflow-y: auto; overflow-x: auto;
+    -webkit-overflow-scrolling: touch; padding: 0 8px 20px;
+  }
+  .ctrl-status-table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+  }
+  .ctrl-status-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--panel); color: var(--muted);
+    padding: 10px 6px; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .05em; border-bottom: 2px solid var(--border);
+    text-align: center; transition: background-color 120ms linear;
+  }
+  .ctrl-status-table thead th:first-child { width: 38%; text-align: left; }
+  .ctrl-status-table td {
+    padding: 7px 6px; border-bottom: 1px solid var(--border);
+    font-size: 12px; text-align: center; vertical-align: middle;
+    transition: background-color 100ms linear;
+  }
+  .ctrl-status-table td:first-child { text-align: left; font-weight: 500; word-break: break-word; }
+  .ctrl-status-table .cs-col-aktiv {
+    background-color: rgba(148, 163, 184, 0.16);
+    background-color: color-mix(in srgb, var(--ink) 10%, var(--bg));
+  }
+  .ctrl-status-table thead th.cs-col-aktiv {
+    background-color: rgba(148, 163, 184, 0.24);
+    background-color: color-mix(in srgb, var(--ink) 15%, var(--panel));
+    color: var(--ink);
+  }
+  .ctrl-status-table .cs-conn-yes { color: var(--good); font-weight: 700; }
+  .ctrl-status-table .cs-conn-no { color: var(--muted); }
+  .ctrl-status-table .cs-cell-bin-on {
+    background-color: var(--good) !important;
+    color: #052e16; font-weight: 700;
+  }
+  .ctrl-status-table .cs-cell-axis {
+    font-family: monospace; font-variant-numeric: tabular-nums;
+  }
+  .ctrl-status-table .cs-cell-empty { color: var(--muted); opacity: .55; }
+  .ctrl-status-table .cs-id-row td { vertical-align: top; padding: 10px 4px; border-bottom: none; }
+  .cs-id-vert {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-family: monospace; font-size: 11px; color: var(--muted);
+    line-height: 1.25; max-height: 240px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; margin: 0 auto; text-align: left;
+  }
+  .ctrl-swap-scroll {
+    flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 16px; max-width: 720px; width: 100%; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .ctrl-swap-group { display: flex; flex-direction: column; gap: 8px; }
+  .ctrl-swap-label {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em; color: var(--muted);
+  }
+  .ctrl-swap-btns {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+  }
+  .ctrl-swap-btn { padding: 11px 6px; font-weight: 600; text-align: center; }
+  .ctrl-swap-btn.sel {
+    color: var(--ink); border-color: var(--bad);
+    box-shadow: inset 3px 0 0 var(--bad); background: var(--panel-3);
+  }
+  .ctrl-swap-info {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; font-size: 13px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .ctrl-swap-check {
+    display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;
+    cursor: pointer; padding: 11px 12px; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 8px; user-select: none;
+  }
+  .ctrl-swap-check.gesperrt { opacity: .78; cursor: not-allowed; }
+  .ctrl-swap-check input[type="checkbox"] { width: 18px; height: 18px; flex: 0 0 auto; }
+  .ctrl-full-go { width: 100%; padding: 14px 16px; font-size: 15px; font-weight: 700; }
   .pad-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--panel-3); margin-right:6px; }
   .pad-dot.on { background: var(--good); }
 
@@ -7183,7 +7281,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.73</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.74</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -15883,11 +15981,13 @@
       </p>
       <!-- v2.1.60: Spieler-Umschalter (1..4) immer sichtbar, damit jeder Spieler jederzeit
            seine eigene Tastenbelegung konfigurieren kann. -->
-      <div class="row" id="bind-player-row" style="gap:8px; margin-bottom:10px">
+      <div class="row" id="bind-player-row" style="gap:8px; margin-bottom:10px; flex-wrap:wrap">
         <button type="button" class="bind-player-btn sel" data-spieler="1">Spieler 1</button>
         <button type="button" class="bind-player-btn" data-spieler="2">Spieler 2</button>
         <button type="button" class="bind-player-btn" data-spieler="3">Spieler 3</button>
         <button type="button" class="bind-player-btn" data-spieler="4">Spieler 4</button>
+        <button type="button" id="ctrl-status-btn" class="ctrl-tool-btn">Ctrl Status</button>
+        <button type="button" id="ctrl-swap-btn" class="ctrl-tool-btn">Controllertausch</button>
       </div>
       <div class="muted" id="bind-player-pad-info" style="font-size:12px; margin:-4px 0 8px 0" data-i18n-skip></div>
       <table class="bind-table">
@@ -17346,6 +17446,52 @@ west flash</code></pre>
     </div>
     <div class="lb-body" id="lb-body"></div>
     <p class="lb-note" id="lb-note"></p>
+  </div>
+</div>
+
+<!-- v2.1.74: Controller-Statusbildschirm (Menue-Navigation per Controller hier komplett deaktiviert) -->
+<div class="ctrl-overlay" id="ctrl-status-overlay" role="dialog" aria-modal="true" aria-label="Controller-Status" hidden>
+  <button type="button" id="ctrl-status-back" class="ctrl-full-back">&larr; Zurück</button>
+  <div class="ctrl-status-scroll" id="ctrl-status-scroll">
+    <table class="ctrl-status-table" id="ctrl-status-table">
+      <thead id="ctrl-status-head"></thead>
+      <tbody id="ctrl-status-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- v2.1.74: Controllertausch (Eingabegeraet zwischen Spieler 1..4 tauschen) -->
+<div class="ctrl-overlay" id="ctrl-swap-overlay" role="dialog" aria-modal="true" aria-label="Controllertausch" hidden>
+  <button type="button" id="ctrl-swap-back" class="ctrl-full-back">&larr; Zurück</button>
+  <div class="ctrl-swap-scroll">
+    <h2 style="margin:0">Controllertausch</h2>
+    <div class="ctrl-swap-group">
+      <div class="ctrl-swap-label">Tausche von</div>
+      <div class="ctrl-swap-btns" id="ctrl-swap-von-row">
+        <button type="button" class="ctrl-swap-btn sel" data-swap-von="1">Spieler 1</button>
+        <button type="button" class="ctrl-swap-btn" data-swap-von="2">Spieler 2</button>
+        <button type="button" class="ctrl-swap-btn" data-swap-von="3">Spieler 3</button>
+        <button type="button" class="ctrl-swap-btn" data-swap-von="4">Spieler 4</button>
+      </div>
+    </div>
+    <div class="ctrl-swap-group">
+      <div class="ctrl-swap-label">Tausche mit</div>
+      <div class="ctrl-swap-btns" id="ctrl-swap-mit-row">
+        <button type="button" class="ctrl-swap-btn" data-swap-mit="1">Spieler 1</button>
+        <button type="button" class="ctrl-swap-btn sel" data-swap-mit="2">Spieler 2</button>
+        <button type="button" class="ctrl-swap-btn" data-swap-mit="3">Spieler 3</button>
+        <button type="button" class="ctrl-swap-btn" data-swap-mit="4">Spieler 4</button>
+      </div>
+    </div>
+    <div class="ctrl-swap-info" id="ctrl-swap-info" data-i18n-skip></div>
+    <div>
+      <label class="ctrl-swap-check" id="ctrl-swap-binds-wrap">
+        <input type="checkbox" id="ctrl-swap-binds" checked>
+        <span>Tausche Zuweisungen</span>
+      </label>
+      <div class="muted" id="ctrl-swap-binds-hint" style="font-size:12px; margin-top:6px" data-i18n-skip></div>
+    </div>
+    <button type="button" id="ctrl-swap-go" class="primary ctrl-full-go" disabled>Tausche jetzt</button>
   </div>
 </div>
 

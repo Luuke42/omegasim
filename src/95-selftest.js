@@ -59579,3 +59579,213 @@
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
+
+  // ===== v2.1.74: Controller-UX (Vorschlaege 1-3: Reassign-Abbruch, Ctrl Status, Controllertausch ohne 3b) =====
+  stAdd('v2.1.74: Controller-UX (Reassign-Abbruch, Ctrl Status Live-Tabelle, Controllertausch ohne 3b)', async () => {
+    const f = [], mass = [];
+    const origPads = navigator.getGamepads;
+    const altWahlRaw = (() => { try { return localStorage.getItem(SPIELER_PAD_WAHL_KEY); } catch (e) { return null; } })();
+    const altWahlObj = { ...spielerPadWahl };
+    const altEdit = bindEditSpieler;
+    const altBind1 = JSON.parse(JSON.stringify(bindings));
+    const altBind2 = JSON.parse(JSON.stringify(bindings2));
+    const altBind3 = JSON.parse(JSON.stringify(zusatzPlatz(3).bindings));
+    const altBind4 = JSON.parse(JSON.stringify(zusatzPlatz(4).bindings));
+    const restorePadStore = padBelegungSpeicherMerken();
+    const makePad = (idx, id) => ({
+      index: idx,
+      id,
+      mapping: 'standard',
+      connected: true,
+      timestamp: performance.now(),
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false, touched: false, value: 0 })),
+    });
+    try {
+      for (let nr = 1; nr <= 4; nr++) spielerPadWahl[nr] = '';
+      spielerPadWahlSpeichern();
+      if (bindSitzung) bindSitzungEnde(false);
+      bindEditSpieler = 1;
+      renderBindTable();
+
+      // 1. Vorschlag 1: Abbruch-Knopf direkt in der Zeile bei aktiver Zuweisung ohne Sitzungsverlust
+      const delReset = document.querySelector('#bind-table-body button[data-loeschen="resetcar"]');
+      if (delReset && !delReset.disabled) delReset.click();
+      else {
+        bindSitzungStarten();
+        activeBindings().resetcar = null;
+        renderBindTable();
+      }
+      const btnReassign = document.querySelector('#bind-table-body button[data-action="headlights"]');
+      if (!btnReassign) f.push('Reassign-Knopf fuer headlights fehlt');
+      else {
+        btnReassign.click();
+        if (listeningFor !== 'headlights') f.push('listeningFor nicht auf headlights gesetzt');
+        const btnCancel = document.querySelector('#bind-table-body button[data-cancel-listen="headlights"]');
+        if (!btnCancel) f.push('Inline-Abbrechen-Knopf waehrend Reassign fehlt');
+        else {
+          btnCancel.click();
+          if (listeningFor !== null) f.push('Inline-Abbrechen hat listeningFor nicht geleert');
+          if (!bindSitzung) f.push('Inline-Abbrechen hat die gesamte bindSitzung verworfen');
+          if (activeBindings().resetcar !== null) f.push('Vorherige Sitzungsaenderung nach Inline-Abbrechen verloren');
+        }
+      }
+      bindSitzungEnde(false);
+
+      // 2. Knoepfe rechts neben Spieler 4
+      const rowKids = [...document.querySelectorAll('#bind-player-row > button')].map((b) => b.id || b.dataset.spieler);
+      const iP4 = rowKids.indexOf('4'), iCs = rowKids.indexOf('ctrl-status-btn'), iSw = rowKids.indexOf('ctrl-swap-btn');
+      if (!(iP4 >= 0 && iCs === iP4 + 1 && iSw === iCs + 1)) {
+        f.push('Reihenfolge neben Spieler 4 falsch: ' + rowKids.join(','));
+      }
+
+      // 3. Vorschlag 2: Controller-Statusbildschirm (Live-Werte, Spalten-Highlight 500 ms, Menue-Nav aus)
+      const p1 = makePad(0, 'Speedlink RAIT Wireless Gamepad (Vendor: 1a2b Product: 0001)');
+      const p2 = makePad(1, 'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e Product: 0b12)');
+      let curPads = [p1, p2, null, null];
+      navigator.getGamepads = () => curPads;
+
+      ctrlStatusOeffnen();
+      const csOv = $('ctrl-status-overlay');
+      if (!csOv || csOv.hidden) f.push('Ctrl Status Overlay nicht sichtbar');
+      if (!ctrlStatusIstOffen()) f.push('ctrlStatusIstOffen() false');
+      if (typeof menuNavContainer === 'function' && menuNavContainer() !== null) {
+        f.push('Menue-Navigation waehrend Ctrl Status nicht gesperrt');
+      }
+      const backBtn = $('ctrl-status-back');
+      if (!backBtn || backBtn.hidden) f.push('Zurueck-Knopf auf Ctrl Status fehlt');
+      const connTxt = [1, 2, 3, 4].map((nr) => {
+        const el = document.querySelector('#ctrl-status-body td[data-cs-conn="' + nr + '"]');
+        return el ? el.textContent.trim() : '';
+      }).join(',');
+      if (connTxt !== 'Ja,Ja,Nein,Nein') f.push('Verbunden-Zeile unerwartet: ' + connTxt);
+      const actKeys = [...document.querySelectorAll('#ctrl-status-body tr')]
+        .slice(1, -1)
+        .map((tr) => { const td = tr.querySelector('td[data-cs-act]'); return td ? td.dataset.csAct : ''; });
+      if (actKeys.join(',') !== Object.keys(BIND_ACTION_LABELS).join(',')) {
+        f.push('Funktions-Reihenfolge im Statusbildschirm weicht ab');
+      }
+      const idVerts = [...document.querySelectorAll('#ctrl-status-body .cs-id-vert')].map((el) => el.textContent);
+      if (!/Speedlink RAIT/.test(idVerts[0] || '') || !/Xbox Wireless/.test(idVerts[1] || '')) {
+        f.push('Controller-IDs am Tabellenende fehlen: ' + idVerts.join(' | '));
+      }
+
+      // Live-Eingabe an P1: Licht (Knopf 3), Gas 75% (Knopf 7), Lenkung -50% (Achse 0) + Kreis (Knopf 1) darf nicht schliessen
+      p1.buttons[3] = { pressed: true, touched: true, value: 1 };
+      p1.buttons[1] = { pressed: true, touched: true, value: 1 };
+      p1.buttons[7] = { pressed: true, touched: true, value: 0.75 };
+      p1.axes[0] = -0.5;
+      pollGamepad();
+      if (!ctrlStatusIstOffen()) f.push('Kreis-Taste am Controller hat Ctrl Status geschlossen');
+      const tdHead1 = document.querySelector('#ctrl-status-body td[data-cs-col="1"][data-cs-act="headlights"]');
+      const tdThr1 = document.querySelector('#ctrl-status-body td[data-cs-col="1"][data-cs-act="throttle"]');
+      const tdStr1 = document.querySelector('#ctrl-status-body td[data-cs-col="1"][data-cs-act="steering"]');
+      const thP1 = document.querySelector('#ctrl-status-head th[data-cs-col="1"]');
+      const thP2 = document.querySelector('#ctrl-status-head th[data-cs-col="2"]');
+      if (!tdHead1 || !tdHead1.classList.contains('cs-cell-bin-on')) f.push('Binaer-Zelle headlights bei P1 nicht gruen');
+      if (!tdThr1 || tdThr1.textContent.trim() !== '75 %') f.push('Gas-Achse P1 != 75 %: ' + (tdThr1 && tdThr1.textContent));
+      if (!tdStr1 || tdStr1.textContent.trim() !== '-50 %') f.push('Lenk-Achse P1 != -50 %: ' + (tdStr1 && tdStr1.textContent));
+      if (!thP1 || !thP1.classList.contains('cs-col-aktiv')) f.push('Spalten-Highlight P1 bei Aktivitaet aus');
+      if (thP2 && thP2.classList.contains('cs-col-aktiv')) f.push('Spalten-Highlight P2 faelschlich aktiv');
+
+      // 500 ms Ruecksetzung nach Eingabe-Ende pruefen
+      p1.buttons[3] = { pressed: false, touched: false, value: 0 };
+      p1.buttons[1] = { pressed: false, touched: false, value: 0 };
+      p1.buttons[7] = { pressed: false, touched: false, value: 0 };
+      p1.axes[0] = 0;
+      ctrlStatusAktualisieren();
+      ctrlStatusAktivBis[1] = performance.now() - 10;
+      ctrlStatusAktualisieren();
+      if (thP1 && thP1.classList.contains('cs-col-aktiv')) f.push('Spalten-Highlight nach 500 ms nicht zurueckgesetzt');
+      backBtn.click();
+      if (!csOv.hidden || ctrlStatusIstOffen()) f.push('Zurueck schliesst Ctrl Status nicht');
+
+      // 4. Vorschlag 3: Controllertausch (OHNE 3b "Tausche auch Autos")
+      const swOv = $('ctrl-swap-overlay');
+      if (!swOv) f.push('ctrl-swap-overlay fehlt');
+      else if (/tausche auch autos/i.test(swOv.textContent || '')) {
+        f.push('Unerwuenschte 3b-Option "Tausche auch Autos" vorhanden');
+      }
+      ctrlSwapOeffnen();
+      if (swOv.hidden || !ctrlSwapIstOffen()) f.push('Controllertausch oeffnet nicht');
+      // Gleicher Spieler -> "Tausche jetzt" muss deaktiviert sein
+      document.querySelector('#ctrl-swap-von-row button[data-swap-von="1"]').click();
+      document.querySelector('#ctrl-swap-mit-row button[data-swap-mit="1"]').click();
+      if (!$('ctrl-swap-go').disabled) f.push('Tausche jetzt bei von===mit aktiv');
+
+      // Unterschiedliche Hardware (Speedlink vs Xbox): Zuweisungen-Checkbox erzwungen an & gesperrt
+      document.querySelector('#ctrl-swap-mit-row button[data-swap-mit="2"]').click();
+      const cbBinds = $('ctrl-swap-binds');
+      if (!cbBinds || !cbBinds.checked || !cbBinds.disabled) {
+        f.push('Tausche Zuweisungen bei ungleicher Hardware nicht erzwungen: checked=' + (cbBinds && cbBinds.checked) + ' dis=' + (cbBinds && cbBinds.disabled));
+      }
+      if ($('ctrl-swap-go').disabled) f.push('Tausche jetzt bei von!==mit deaktiviert');
+
+      bindings.headlights = { type: 'button', index: 10, label: 'Knopf 10' };
+      bindings2.headlights = { type: 'button', index: 11, label: 'Knopf 11' };
+      $('ctrl-swap-go').click();
+      const spNach = padsFuerSpieler({ alleSlots: true });
+      if (!spNach.p1 || spNach.p1.index !== 1 || !spNach.p2 || spNach.p2.index !== 0) {
+        f.push('Controller nach Tausch falsch: p1=' + (spNach.p1 && spNach.p1.index) + ' p2=' + (spNach.p2 && spNach.p2.index));
+      }
+      if (bindings.headlights.index !== 11 || bindings2.headlights.index !== 10) {
+        f.push('Belegungen bei ungleicher Hardware nicht mitgetauscht');
+      }
+      // Naechster pollGamepad()-Takt darf den Tausch nicht ueber padBelegungAbgleichen zurueckdrehen
+      pollGamepad();
+      if (bindings.headlights.index !== 11 || bindings2.headlights.index !== 10) {
+        f.push('padBelegungAbgleichen hat getauschte Belegungen ueberschrieben');
+      }
+
+      // Gleiche Hardware: Checkbox abwaehlbar -> Controller tauschen, persoenliche Belegungen bleiben
+      const pSame1 = makePad(0, 'Identical Pad Pro (STANDARD GAMEPAD)');
+      const pSame2 = makePad(1, 'Identical Pad Pro (STANDARD GAMEPAD)');
+      curPads = [pSame1, pSame2, null, null];
+      for (let nr = 1; nr <= 4; nr++) spielerPadWahl[nr] = '';
+      spielerPadWahlSpeichern();
+      ctrlSwapRender();
+      if (cbBinds.disabled) f.push('Tausche Zuweisungen bei gleicher Hardware gesperrt');
+      cbBinds.checked = false;
+      cbBinds.dispatchEvent(new Event('change'));
+      bindings.headlights = { type: 'button', index: 12, label: 'Knopf 12' };
+      bindings2.headlights = { type: 'button', index: 13, label: 'Knopf 13' };
+      $('ctrl-swap-go').click();
+      const spSame = padsFuerSpieler({ alleSlots: true });
+      if (!spSame.p1 || spSame.p1.index !== 1 || !spSame.p2 || spSame.p2.index !== 0) {
+        f.push('Gleiche-Hardware-Tausch hat Pads nicht getauscht');
+      }
+      if (bindings.headlights.index !== 12 || bindings2.headlights.index !== 13) {
+        f.push('Belegungen wurden trotz deaktivierter Checkbox getauscht');
+      }
+      $('ctrl-swap-back').click();
+      if (!swOv.hidden || ctrlSwapIstOffen()) f.push('Zurueck schliesst Controllertausch nicht');
+      mass.push('reassignCancel=ok', 'ctrlStatus=ok(bin+axis+500ms+navLock)', 'ctrlSwap=ok(diffHwLock+sameHwOpt+no3b)');
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      navigator.getGamepads = origPads;
+      if (ctrlStatusOffen) ctrlStatusSchliessen();
+      if (ctrlSwapOffen) ctrlSwapSchliessen();
+      if (bindSitzung) bindSitzungEnde(false);
+      bindSperreBisLos = false;
+      listeningFor = null;
+      bindRuhe = null;
+      bindEditSpieler = altEdit;
+      Object.assign(spielerPadWahl, altWahlObj);
+      try {
+        if (altWahlRaw === null) localStorage.removeItem(SPIELER_PAD_WAHL_KEY);
+        else localStorage.setItem(SPIELER_PAD_WAHL_KEY, altWahlRaw);
+      } catch (e) { /* egal */ }
+      for (const k of Object.keys(bindings)) delete bindings[k];
+      Object.assign(bindings, altBind1);
+      for (const k of Object.keys(bindings2)) delete bindings2[k];
+      Object.assign(bindings2, altBind2);
+      for (const k of Object.keys(zusatzPlatz(3).bindings)) delete zusatzPlatz(3).bindings[k];
+      Object.assign(zusatzPlatz(3).bindings, altBind3);
+      for (const k of Object.keys(zusatzPlatz(4).bindings)) delete zusatzPlatz(4).bindings[k];
+      Object.assign(zusatzPlatz(4).bindings, altBind4);
+      restorePadStore();
+      renderBindTable();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });

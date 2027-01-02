@@ -651,6 +651,14 @@
     bindPadHinweisZeichnen();
   }
 
+  function bindListenAktiv() { return !!listeningFor; }
+  function bindListenAbbrechen() {
+    if (!listeningFor) return;
+    listeningFor = null;
+    bindRuhe = null;
+    renderBindTable();
+  }
+
   function renderBindTable() {
     // Die Grafik zieht hier mit. renderBindTable() ist die EINE Stelle, die nach jeder
     // Zuweisung laeuft; sie an sieben Aufrufstellen einzeln nachzuziehen waere die
@@ -668,11 +676,13 @@
       const tr = document.createElement('tr');
       const listening = listeningFor === action;
       tr.innerHTML = `
-        <td>${BIND_ACTION_LABELS[action]}${action === 'pause' ? ' <span class="wip-tag">WIP</span>' : ''}</td>
-        <td><span class="bind-value${listening ? ' bind-listening' : ''}">${listening ? 'Eingabe erwartet…' : bindingDescription(ab[action])}</span></td>
-        <td><button data-action="${action}" ${listening ? 'disabled' : ''}>Neu zuweisen</button>
-        <button data-loeschen="${action}" ${listening || !ab[action] ? 'disabled' : ''}
-          title="Belegung entfernen">&times;</button></td>
+        <td>${t(BIND_ACTION_LABELS[action])}${action === 'pause' ? ' <span class="wip-tag">WIP</span>' : ''}</td>
+        <td><span class="bind-value${listening ? ' bind-listening' : ''}">${listening ? t('Eingabe erwartet…') : bindingDescription(ab[action])}</span></td>
+        <td>${listening
+          ? `<button type="button" class="bind-cancel-btn" data-cancel-listen="${action}">${t('Abbrechen')}</button>`
+          : `<button type="button" data-action="${action}">${t('Neu zuweisen')}</button>`}
+        <button type="button" data-loeschen="${action}" ${listening || !ab[action] ? 'disabled' : ''}
+          title="${t('Belegung entfernen')}">&times;</button></td>
       `;
       body.appendChild(tr);
     });
@@ -707,6 +717,11 @@
         bindRuhe = null;
         renderBindTable();
       };
+    });
+    // v2.1.74 (Vorschlag 1): Einzelne laufende Eingabe-Erfassung direkt in der Zeile abbrechen,
+    // ohne bisherige Aenderungen der laufenden Sitzung zu verwerfen.
+    body.querySelectorAll('button[data-cancel-listen]').forEach(btn => {
+      btn.onclick = () => bindListenAbbrechen();
     });
   }
   if ($('bind-player-row')) {
@@ -1037,6 +1052,10 @@
     if (typeof triggerLageZeigen === 'function') triggerLageZeigen();
     if (typeof zweiSpielerKachelZeichnen === 'function') zweiSpielerKachelZeichnen();
     if (typeof bindPadHinweisZeichnen === 'function') bindPadHinweisZeichnen();
+    if (typeof ctrlSwapIstOffen === 'function' && ctrlSwapIstOffen() && typeof ctrlSwapRender === 'function') ctrlSwapRender();
+    if (typeof ctrlStatusIstOffen === 'function' && ctrlStatusIstOffen() && typeof ctrlStatusAktualisieren === 'function') {
+      ctrlStatusAktualisieren(padsFuerSpieler({ alleSlots: true }));
+    }
     const garTab = $('tab-garage');
     if (garTab && garTab.classList.contains('active') && typeof renderGarage === 'function') renderGarage();
   }
@@ -2162,6 +2181,7 @@
         const padWahlWechsel = (d) => {
           const neu = optionen[(jPad + d + optionen.length) % optionen.length];
           car.padWahl = neu.v;
+          if (typeof spielerPadWahlSetzen === 'function') spielerPadWahlSetzen(nrAuto, neu.v, sortiert);
           // Kollisionsschutz: war genau dieses Pad bei einem anderen gesteuerten Auto fest gewaehlt,
           // jenes Auto sauber auf Automatisch zurueckstellen (nie zwei Autos unabsichtlich auf einem Pad).
           if (neu.v) {
@@ -14219,16 +14239,60 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     pool.forEach((p) => { if (best && (p.timestamp || 0) > (best.timestamp || 0)) best = p; });
     return best;
   }
+  // v2.1.74: Slot-weite Controller-Zuordnung je Spieler (1..4), damit Controllertausch
+  // sowohl mit verbundenen BLE-Autos als auch ohne verbundene Autos / im virtuellen Modus wirkt.
+  const SPIELER_PAD_WAHL_KEY = 'omegasim-spieler-padwahl-v1';
+  const spielerPadWahl = { 1: '', 2: '', 3: '', 4: '' };
+  function spielerPadWahlLaden() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SPIELER_PAD_WAHL_KEY) || '{}');
+      for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+        spielerPadWahl[nr] = typeof raw[nr] === 'string' ? raw[nr] : '';
+      }
+    } catch (e) { /* privat */ }
+  }
+  function spielerPadWahlSpeichern() {
+    try {
+      const out = {};
+      for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+        if (spielerPadWahl[nr]) out[nr] = spielerPadWahl[nr];
+      }
+      if (Object.keys(out).length) localStorage.setItem(SPIELER_PAD_WAHL_KEY, JSON.stringify(out));
+      else localStorage.removeItem(SPIELER_PAD_WAHL_KEY);
+    } catch (e) { /* privat */ }
+  }
+  function spielerPadWahlSetzen(nr, wahl, sortiert) {
+    spielerPadWahl[nr] = wahl || '';
+    if (wahl && sortiert && sortiert.length) {
+      const zielPad = padFindeFuerWahl(wahl, sortiert, new Set());
+      for (let other = 1; other <= SPIELER_MAX; other++) {
+        if (other === nr || !spielerPadWahl[other]) continue;
+        if (spielerPadWahl[other] === wahl || (zielPad && padFindeFuerWahl(spielerPadWahl[other], sortiert, new Set()) === zielPad)) {
+          spielerPadWahl[other] = '';
+        }
+      }
+    }
+    spielerPadWahlSpeichern();
+  }
+  spielerPadWahlLaden();
+
   function padsFuerSpieler(opt) {
     const sortiert = padsSortiert();
     const out = { p1: null, p2: null, p3: null, p4: null };
     if (!sortiert.length) return out;
     const vergeben = new Set();
-    // Pass 1a: Exakte Controller-Wahl (index|id) je verbundenem gesteuertem Auto (Garage -> Controller).
-    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+    const wahlFuer = (nr) => {
       const c = spielerAutoVon(nr);
-      if (!c || c.sim || !c.padWahl) continue;
-      const exakt = sortiert.find((p) => !vergeben.has(p) && padKennung(p) === c.padWahl);
+      if (c && !c.sim && c.padWahl) return c.padWahl;
+      return spielerPadWahl[nr] || '';
+    };
+    const imMenue = istImMenueFuerPads();
+    const alleSlots = !!(opt && opt.alleSlots);
+    // Pass 1a: Exakte Controller-Wahl (index|id) je Auto (Garage) oder Spielerplatz (Controllertausch).
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const wahl = wahlFuer(nr);
+      if (!wahl) continue;
+      const exakt = sortiert.find((p) => !vergeben.has(p) && padKennung(p) === wahl);
       if (exakt) {
         out['p' + nr] = exakt;
         vergeben.add(exakt);
@@ -14237,28 +14301,27 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     // Pass 1b: Rueckfall ueber pad.id (falls USB/BT-Index wechselte) — bei baugleichen Pads nicht P1s einzigen Controller wegnehmen.
     for (let nr = 1; nr <= SPIELER_MAX; nr++) {
       if (out['p' + nr]) continue;
-      const c = spielerAutoVon(nr);
-      if (!c || c.sim || !c.padWahl) continue;
-      const sep = String(c.padWahl).indexOf('|');
-      const idTeil = sep >= 0 ? String(c.padWahl).slice(sep + 1) : '';
+      const wahl = wahlFuer(nr);
+      if (!wahl) continue;
+      const sep = String(wahl).indexOf('|');
+      const idTeil = sep >= 0 ? String(wahl).slice(sep + 1) : '';
       if (!idTeil) continue;
       const kandidaten = sortiert.filter((p) => !vergeben.has(p) && String(p.id || '').slice(0, 120) === idTeil);
       if (!kandidaten.length) continue;
       // Wenn P1 noch keinen Controller hat und genau 1 freier uebrig waere, fuer P2..P4 nicht den letzten Pad wegnehmen, falls P1 im Spiel ist.
-      if (nr >= 2 && !out.p1 && spielerAutoVon(1) && sortiert.length - vergeben.size <= 1) continue;
-      const wahl = (nr >= 2 && !out.p1 && kandidaten.length > 1) ? kandidaten[kandidaten.length - 1] : kandidaten[0];
-      out['p' + nr] = wahl;
-      vergeben.add(wahl);
+      if (nr >= 2 && !out.p1 && (spielerAutoVon(1) || (!alleSlots && imMenue)) && sortiert.length - vergeben.size <= 1) continue;
+      const wahlPad = (nr >= 2 && !out.p1 && kandidaten.length > 1) ? kandidaten[kandidaten.length - 1] : kandidaten[0];
+      out['p' + nr] = wahlPad;
+      vergeben.add(wahlPad);
     }
     const hatManuelleWahl = vergeben.size > 0;
     const mehrAktiv = typeof zweiSpieler !== 'undefined' && zweiSpieler;
     const echtMehr = mehrAktiv && (zusatzAktiv().length > 0 || (typeof VF !== 'undefined' && VF && VF.p2));
-    const imMenue = istImMenueFuerPads();
-    const alleSlots = !!(opt && opt.alleSlots);
     const freie = sortiert.filter((p) => !vergeben.has(p));
 
     // v2.1.60 / v2.1.69: Im Menue darf P1 niemals ausgesperrt werden (z.B. wenn nur 1 Pad steckt und P2 es manuell gewaehlt hat).
-    if (imMenue && !out.p1 && !freie.length && sortiert.length > 0) {
+    // Ausnahme alleSlots (Status/Tausch-Ansicht): dort den echten Slot-Zustand ungeschminkt anzeigen.
+    if (!alleSlots && imMenue && !out.p1 && !freie.length && sortiert.length > 0) {
       out.p1 = sortiert[0];
       for (let nr = 2; nr <= SPIELER_MAX; nr++) {
         if (out['p' + nr] === out.p1) out['p' + nr] = null;
@@ -14267,7 +14330,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
 
     // v2.1.60: Sind mehrere Gamepads verbunden, darf im Menue IMMER NUR Spieler 1 (fester Slot p1 bzw.
     // seine gewaehlte Zuordnung) navigieren — kein Uebernehmen durch Pad 2/3/4 per neuerem Zeitstempel!
-    // Ebenso strikte Slot-Reihenfolge sobald Mehrspieler aktiv ist oder ein Auto eine manuelle Wahl hat.
+    // Ebenso strikte Slot-Reihenfolge sobald Mehrspieler aktiv ist oder ein Auto/Slot eine manuelle Wahl hat.
     if (echtMehr || hatManuelleWahl || (imMenue && sortiert.length > 1) || alleSlots) {
       let fi = 0;
       for (let nr = 1; nr <= SPIELER_MAX; nr++) {
@@ -14287,6 +14350,450 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return { p1: best, p2: null, p3: null, p4: null };
     }
     return { p1: best, p2: rest[0] || null, p3: rest[1] || null, p4: rest[2] || null };
+  }
+
+  // ---- v2.1.74: CONTROLLER-STATUSBILDSCHIRM (Vorschlag 2) & CONTROLLERTAUSCH (Vorschlag 3) ----
+  let ctrlStatusOffen = false;
+  let ctrlSwapOffen = false;
+  let ctrlSwapVon = 1;
+  let ctrlSwapMit = 2;
+  let ctrlSwapBindsWahl = true;
+  const CTRL_STATUS_HOLD_MS = 500;
+  const CTRL_STATUS_DEADZONE = 0.08;
+  const ctrlStatusAktivBis = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  const ctrlStatusBasis = { 1: null, 2: null, 3: null, 4: null };
+  const ctrlStatusPrev = { 1: null, 2: null, 3: null, 4: null };
+  let ctrlStatusDom = null;
+
+  function ctrlStatusIstOffen() { return ctrlStatusOffen; }
+  function ctrlSwapIstOffen() { return ctrlSwapOffen; }
+
+  function ctrlStatusSnap(pad) {
+    return {
+      key: padKennung(pad),
+      achsen: Array.prototype.map.call(pad.axes || [], (v) => +v || 0),
+      knoepfe: Array.prototype.map.call(pad.buttons || [], (b) => (b && b.value !== undefined ? (+b.value || 0) : (b && b.pressed ? 1 : 0))),
+      gedrueckt: Array.prototype.map.call(pad.buttons || [], (b) => !!(b && b.pressed)),
+    };
+  }
+
+  function ctrlStatusIstKontinuierlich(action, binding, pad) {
+    if (!binding || binding.type === 'none') return false;
+    if (binding.type === 'axis') return true;
+    if (action === 'throttle' || action === 'brake' || action === 'steering') return true;
+    if (binding.type === 'button' && pad && padKnopfAnalog(pad, binding.index)) return true;
+    return false;
+  }
+
+  function ctrlStatusTabelleBauen() {
+    const head = $('ctrl-status-head');
+    const body = $('ctrl-status-body');
+    if (!head || !body) return;
+    head.innerHTML = '';
+    body.innerHTML = '';
+    const dom = {
+      colEls: { 1: [], 2: [], 3: [], 4: [] },
+      conn: {},
+      cells: {},
+      ids: {},
+    };
+    const htr = document.createElement('tr');
+    const th0 = document.createElement('th');
+    th0.textContent = '';
+    htr.appendChild(th0);
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const th = document.createElement('th');
+      th.dataset.csCol = String(nr);
+      th.textContent = t('Spieler') + ' ' + nr;
+      htr.appendChild(th);
+      dom.colEls[nr].push(th);
+    }
+    head.appendChild(htr);
+
+    // Zeile 1: Verbunden (Ja / Nein)
+    const trConn = document.createElement('tr');
+    const tdConnLbl = document.createElement('td');
+    tdConnLbl.textContent = t('Verbunden');
+    trConn.appendChild(tdConnLbl);
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const td = document.createElement('td');
+      td.dataset.csCol = String(nr);
+      td.dataset.csConn = String(nr);
+      td.textContent = t('Nein');
+      td.className = 'cs-conn-no';
+      trConn.appendChild(td);
+      dom.colEls[nr].push(td);
+      dom.conn[nr] = td;
+    }
+    body.appendChild(trConn);
+
+    // Funktionszeilen in exakt derselben Reihenfolge wie in Optionen > Controller
+    Object.keys(BIND_ACTION_LABELS).forEach((action) => {
+      const tr = document.createElement('tr');
+      const tdLbl = document.createElement('td');
+      tdLbl.textContent = t(BIND_ACTION_LABELS[action]);
+      tr.appendChild(tdLbl);
+      dom.cells[action] = {};
+      for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+        const td = document.createElement('td');
+        td.dataset.csCol = String(nr);
+        td.dataset.csAct = action;
+        td.className = 'cs-cell-empty';
+        td.textContent = '–';
+        tr.appendChild(td);
+        dom.colEls[nr].push(td);
+        dom.cells[action][nr] = td;
+      }
+      body.appendChild(tr);
+    });
+
+    // Fusszeile: Controller-Systemkennung hochkant (weil oft sehr lang)
+    const trId = document.createElement('tr');
+    trId.className = 'cs-id-row';
+    const tdIdLbl = document.createElement('td');
+    tdIdLbl.textContent = t('Controller-ID');
+    trId.appendChild(tdIdLbl);
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const td = document.createElement('td');
+      td.dataset.csCol = String(nr);
+      const div = document.createElement('div');
+      div.className = 'cs-id-vert';
+      div.textContent = '–';
+      td.appendChild(div);
+      trId.appendChild(td);
+      dom.colEls[nr].push(td);
+      dom.ids[nr] = div;
+    }
+    body.appendChild(trId);
+    ctrlStatusDom = dom;
+  }
+
+  function ctrlStatusPadAktiv(nr, pad) {
+    if (!pad) {
+      ctrlStatusBasis[nr] = null;
+      ctrlStatusPrev[nr] = null;
+      return false;
+    }
+    const snap = ctrlStatusSnap(pad);
+    const basis = ctrlStatusBasis[nr];
+    const prev = ctrlStatusPrev[nr];
+    if (!basis || basis.key !== snap.key) {
+      ctrlStatusBasis[nr] = snap;
+      ctrlStatusPrev[nr] = snap;
+      return false;
+    }
+    let aktiv = false;
+    for (let i = 0; i < snap.knoepfe.length; i++) {
+      const v = snap.knoepfe[i];
+      const bv = basis.knoepfe[i] || 0;
+      const pv = prev ? (prev.knoepfe[i] || 0) : bv;
+      const analog = padKnopfAnalog(pad, i);
+      if (Math.abs(v - pv) > CTRL_STATUS_DEADZONE) { aktiv = true; break; }
+      if (!analog && snap.gedrueckt[i]) { aktiv = true; break; }
+      if (analog && Math.abs(v - bv) > CTRL_STATUS_DEADZONE) { aktiv = true; break; }
+    }
+    if (!aktiv) {
+      for (let i = 0; i < snap.achsen.length; i++) {
+        const v = snap.achsen[i];
+        const bv = basis.achsen[i] || 0;
+        const pv = prev ? (prev.achsen[i] || 0) : bv;
+        if (Math.abs(v - pv) > CTRL_STATUS_DEADZONE || Math.abs(v - bv) > 0.14) {
+          aktiv = true;
+          break;
+        }
+      }
+    }
+    ctrlStatusPrev[nr] = snap;
+    return aktiv;
+  }
+
+  function ctrlStatusAktualisieren(spieler) {
+    if (!ctrlStatusOffen) return;
+    if (!ctrlStatusDom) ctrlStatusTabelleBauen();
+    const dom = ctrlStatusDom;
+    if (!dom) return;
+    const sp = spieler || padsFuerSpieler({ alleSlots: true });
+    const jetzt = performance.now();
+    const aktionen = Object.keys(BIND_ACTION_LABELS);
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const pad = sp['p' + nr] || null;
+      const connEl = dom.conn[nr];
+      if (connEl) {
+        const txt = pad ? t('Ja') : t('Nein');
+        if (connEl.textContent !== txt) connEl.textContent = txt;
+        connEl.classList.toggle('cs-conn-yes', !!pad);
+        connEl.classList.toggle('cs-conn-no', !pad);
+      }
+      if (ctrlStatusPadAktiv(nr, pad)) ctrlStatusAktivBis[nr] = jetzt + CTRL_STATUS_HOLD_MS;
+      if (!pad) ctrlStatusAktivBis[nr] = 0;
+      const colAktiv = !!pad && jetzt < ctrlStatusAktivBis[nr];
+      const colEls = dom.colEls[nr];
+      for (let i = 0; i < colEls.length; i++) colEls[i].classList.toggle('cs-col-aktiv', colAktiv);
+
+      const idEl = dom.ids[nr];
+      if (idEl) {
+        const idTxt = pad && pad.id ? String(pad.id) : '–';
+        if (idEl.textContent !== idTxt) {
+          idEl.textContent = idTxt;
+          idEl.title = pad && pad.id ? String(pad.id) : '';
+        }
+      }
+
+      const bSet = bindingsVon(nr);
+      for (let ai = 0; ai < aktionen.length; ai++) {
+        const action = aktionen[ai];
+        const td = dom.cells[action][nr];
+        if (!td) continue;
+        const b = bSet ? bSet[action] : null;
+        if (!pad || !b || b.type === 'none') {
+          if (td.textContent !== '–') td.textContent = '–';
+          td.classList.add('cs-cell-empty');
+          td.classList.remove('cs-cell-bin-on', 'cs-cell-axis');
+          td.style.boxShadow = '';
+          continue;
+        }
+        td.classList.remove('cs-cell-empty');
+        const val = readBindingValue(pad, b);
+        if (ctrlStatusIstKontinuierlich(action, b, pad)) {
+          td.classList.remove('cs-cell-bin-on');
+          td.classList.add('cs-cell-axis');
+          let pct = 0, label = '0 %', mag = 0;
+          if (action === 'steering') {
+            const cl = Math.max(-1, Math.min(1, val));
+            pct = Math.round(cl * 100);
+            if (Math.abs(cl) < 0.02) pct = 0;
+            label = (pct > 0 ? '+' : '') + pct + ' %';
+            mag = Math.abs(cl);
+          } else {
+            const cl = Math.max(0, Math.min(1, val));
+            pct = Math.round(cl * 100);
+            label = pct + ' %';
+            mag = cl;
+          }
+          if (td.textContent !== label) td.textContent = label;
+          td.style.boxShadow = mag > CTRL_STATUS_DEADZONE
+            ? 'inset 0 -3px 0 rgba(34, 197, 94, ' + Math.min(1, 0.35 + mag * 0.65).toFixed(2) + ')'
+            : '';
+        } else {
+          td.classList.remove('cs-cell-axis');
+          td.style.boxShadow = '';
+          const aktiv = val > BUTTON_CAPTURE_THRESHOLD;
+          td.classList.toggle('cs-cell-bin-on', aktiv);
+          if (td.textContent !== '') td.textContent = '';
+        }
+      }
+    }
+  }
+
+  function ctrlStatusOeffnen() {
+    if (bindSitzung) {
+      if (typeof showHudToast === 'function') showHudToast(t('Erst übernehmen oder abbrechen'));
+      return;
+    }
+    const ov = $('ctrl-status-overlay');
+    if (!ov) return;
+    listeningFor = null;
+    bindRuhe = null;
+    ctrlStatusOffen = true;
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      ctrlStatusAktivBis[nr] = 0;
+      ctrlStatusBasis[nr] = null;
+      ctrlStatusPrev[nr] = null;
+    }
+    ctrlStatusTabelleBauen();
+    ov.hidden = false;
+    const sc = $('ctrl-status-scroll');
+    if (sc) sc.scrollTop = 0;
+    startPadLoop();
+    ctrlStatusAktualisieren(padsFuerSpieler({ alleSlots: true }));
+  }
+
+  function ctrlStatusSchliessen() {
+    const ov = $('ctrl-status-overlay');
+    if (ov) ov.hidden = true;
+    ctrlStatusOffen = false;
+    bindSperreBisLos = true;
+  }
+
+  function ctrlSwapHwId(pad) {
+    return pad && pad.id ? String(pad.id).trim() : '';
+  }
+
+  function ctrlSwapRender() {
+    const vonRow = $('ctrl-swap-von-row');
+    const mitRow = $('ctrl-swap-mit-row');
+    if (vonRow) {
+      vonRow.querySelectorAll('.ctrl-swap-btn').forEach((b) => {
+        b.classList.toggle('sel', Number(b.dataset.swapVon) === ctrlSwapVon);
+      });
+    }
+    if (mitRow) {
+      mitRow.querySelectorAll('.ctrl-swap-btn').forEach((b) => {
+        b.classList.toggle('sel', Number(b.dataset.swapMit) === ctrlSwapMit);
+      });
+    }
+    const sortiert = padsSortiert();
+    const sp = padsFuerSpieler({ alleSlots: true });
+    const padA = sp['p' + ctrlSwapVon] || null;
+    const padB = sp['p' + ctrlSwapMit] || null;
+    const idA = ctrlSwapHwId(padA);
+    const idB = ctrlSwapHwId(padB);
+    const verschiedeneHw = idA !== idB;
+    const info = $('ctrl-swap-info');
+    if (info) {
+      const beschreib = (nr, p) => {
+        const pos = p ? sortiert.indexOf(p) : -1;
+        const name = p ? padKurzName(p, pos >= 0 ? pos : 0) : t('kein Controller verbunden');
+        const voll = p && p.id ? ' (' + String(p.id).slice(0, 64) + ')' : '';
+        return t('Spieler') + ' ' + nr + ': ' + name + (p ? voll : '');
+      };
+      info.innerHTML = '';
+      const d1 = document.createElement('div');
+      d1.textContent = beschreib(ctrlSwapVon, padA);
+      const d2 = document.createElement('div');
+      d2.textContent = beschreib(ctrlSwapMit, padB);
+      info.appendChild(d1);
+      info.appendChild(d2);
+    }
+    const cb = $('ctrl-swap-binds');
+    const wrap = $('ctrl-swap-binds-wrap');
+    const hint = $('ctrl-swap-binds-hint');
+    if (cb) {
+      if (verschiedeneHw) {
+        cb.checked = true;
+        cb.disabled = true;
+      } else {
+        cb.disabled = false;
+        cb.checked = ctrlSwapBindsWahl;
+      }
+    }
+    if (wrap) wrap.classList.toggle('gesperrt', verschiedeneHw);
+    if (hint) {
+      hint.textContent = verschiedeneHw
+        ? t('Unterschiedliche Controller-Typen: Zuweisungen werden immer mitgetauscht.')
+        : t('Gleicher Controller-Typ: Abwählen, um persönliche Belegungen beim jeweiligen Spieler zu belassen.');
+    }
+    const go = $('ctrl-swap-go');
+    if (go) go.disabled = (ctrlSwapVon === ctrlSwapMit);
+  }
+
+  function ctrlSwapOeffnen() {
+    if (bindSitzung) {
+      if (typeof showHudToast === 'function') showHudToast(t('Erst übernehmen oder abbrechen'));
+      return;
+    }
+    const ov = $('ctrl-swap-overlay');
+    if (!ov) return;
+    listeningFor = null;
+    bindRuhe = null;
+    ctrlSwapVon = bindEditSpieler;
+    ctrlSwapMit = bindEditSpieler === 1 ? 2 : 1;
+    ctrlSwapBindsWahl = true;
+    ctrlSwapOffen = true;
+    ov.hidden = false;
+    startPadLoop();
+    ctrlSwapRender();
+  }
+
+  function ctrlSwapSchliessen() {
+    const ov = $('ctrl-swap-overlay');
+    if (ov) ov.hidden = true;
+    ctrlSwapOffen = false;
+    bindSperreBisLos = true;
+  }
+
+  function ctrlSwapAusfuehren(a, b, tauscheBinds) {
+    const nrA = Number(a) | 0, nrB = Number(b) | 0;
+    if (nrA < 1 || nrA > SPIELER_MAX || nrB < 1 || nrB > SPIELER_MAX || nrA === nrB) return false;
+    const sp = padsFuerSpieler({ alleSlots: true });
+    const padA = sp['p' + nrA] || null;
+    const padB = sp['p' + nrB] || null;
+    const idA = ctrlSwapHwId(padA);
+    const idB = ctrlSwapHwId(padB);
+    const effektivTauscheBinds = (idA !== idB) ? true : !!tauscheBinds;
+
+    // Alle 4 aktuellen Slot-Zuordnungen einfrieren, damit unbeteiligte Spieler ihr Pad behalten.
+    const ziel = {};
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      const p = sp['p' + nr] || null;
+      ziel[nr] = p ? padKennung(p) : (spielerPadWahl[nr] || '');
+    }
+    const tmp = ziel[nrA];
+    ziel[nrA] = ziel[nrB];
+    ziel[nrB] = tmp;
+
+    for (let nr = 1; nr <= SPIELER_MAX; nr++) {
+      spielerPadWahl[nr] = ziel[nr] || '';
+      const car = spielerAutoVon(nr);
+      if (car && !car.sim && (nr === nrA || nr === nrB || car.padWahl)) {
+        car.padWahl = spielerPadWahl[nr];
+        if (typeof carRolleMerken === 'function') carRolleMerken(car);
+      }
+    }
+    spielerPadWahlSpeichern();
+
+    // Belegungs-Cache vor dem Speichern auf die neuen Controller-IDs umhaengen, damit
+    // padBelegungAbgleichen() den Tausch im naechsten Takt nicht wieder ueberschreibt.
+    padBelegungFuer[nrA] = idB ? idB.slice(0, 120) : null;
+    padBelegungFuer[nrB] = idA ? idA.slice(0, 120) : null;
+
+    if (effektivTauscheBinds) {
+      const liveA = bindingsVon(nrA);
+      const liveB = bindingsVon(nrB);
+      const kopieA = JSON.parse(JSON.stringify(liveA));
+      const kopieB = JSON.parse(JSON.stringify(liveB));
+      for (const k of Object.keys(liveA)) delete liveA[k];
+      for (const k of Object.keys(liveB)) delete liveB[k];
+      Object.assign(liveA, kopieB);
+      Object.assign(liveB, kopieA);
+    }
+    saveBindingsVon(nrA);
+    saveBindingsVon(nrB);
+
+    renderBindTable();
+    padStatusAnzeigen(padsSortiert());
+    if (typeof zweiSpielerKachelZeichnen === 'function') zweiSpielerKachelZeichnen();
+    const garTab = $('tab-garage');
+    if (garTab && garTab.classList.contains('active') && typeof renderGarage === 'function') renderGarage();
+    if (ctrlSwapOffen) ctrlSwapRender();
+    log('Controller getauscht: Spieler ' + nrA + ' <-> Spieler ' + nrB
+      + (effektivTauscheBinds ? ' (inkl. Zuweisungen)' : ' (Belegungen beibehalten)'), 'info');
+    if (typeof showHudToast === 'function') {
+      showHudToast(t('Controller Spieler {a} ↔ Spieler {b} getauscht').replace('{a}', String(nrA)).replace('{b}', String(nrB)));
+    }
+    return true;
+  }
+
+  if ($('ctrl-status-btn')) $('ctrl-status-btn').addEventListener('click', ctrlStatusOeffnen);
+  if ($('ctrl-status-back')) $('ctrl-status-back').addEventListener('click', ctrlStatusSchliessen);
+  if ($('ctrl-swap-btn')) $('ctrl-swap-btn').addEventListener('click', ctrlSwapOeffnen);
+  if ($('ctrl-swap-back')) $('ctrl-swap-back').addEventListener('click', ctrlSwapSchliessen);
+  if ($('ctrl-swap-von-row')) {
+    $('ctrl-swap-von-row').querySelectorAll('.ctrl-swap-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctrlSwapVon = Number(btn.dataset.swapVon) || 1;
+        ctrlSwapRender();
+      });
+    });
+  }
+  if ($('ctrl-swap-mit-row')) {
+    $('ctrl-swap-mit-row').querySelectorAll('.ctrl-swap-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ctrlSwapMit = Number(btn.dataset.swapMit) || 2;
+        ctrlSwapRender();
+      });
+    });
+  }
+  if ($('ctrl-swap-binds')) {
+    $('ctrl-swap-binds').addEventListener('change', (e) => {
+      ctrlSwapBindsWahl = !!e.target.checked;
+    });
+  }
+  if ($('ctrl-swap-go')) {
+    $('ctrl-swap-go').addEventListener('click', () => {
+      const cb = $('ctrl-swap-binds');
+      ctrlSwapAusfuehren(ctrlSwapVon, ctrlSwapMit, cb ? cb.checked : true);
+    });
   }
 
   // ---- Die Bedienung der Kachel "2 Spieler" ---------------------------------------
@@ -14555,14 +15062,27 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     ].join('\n');
   }
   function pollGamepad() {
-    const imBindEdit = !!(bindSitzung || listeningFor);
+    const imBindEdit = !!(bindSitzung || listeningFor || ctrlStatusOffen || ctrlSwapOffen);
     const spieler = padsFuerSpieler(imBindEdit ? { alleSlots: true } : undefined);
     if (spieler.p1) spieler.p1 = padNativ(spieler.p1);
     padBelegungAbgleichen(spieler);
     // v1.1.45: nach einer Abgleich-Sitzung erst wieder reagieren, wenn an KEINEM Pad noch eine Taste gehalten wird.
-    if (bindSperreBisLos && !bindSitzung) {
+    if (bindSperreBisLos && !bindSitzung && !ctrlStatusOffen && !ctrlSwapOffen) {
       const alle = [spieler.p1].concat(zusatzPlaetze().map((z) => spieler['p' + z.nr])).filter(Boolean);
       if (alle.every(padAllesLos)) bindSperreBisLos = false;
+    }
+    // v2.1.74: Auf dem Controller-Status- und Controllertausch-Bildschirm reagieren
+    // weder Menue-Navigation noch Fahren auf Gamepad-Eingaben (nur Live-Anzeige).
+    if (ctrlStatusOffen || ctrlSwapOffen) {
+      releaseInput(SRC.PAD);
+      prevLightFlash = false;
+      for (const z of zusatzPlaetze()) {
+        z.steer = 0; z.throttle = 0;
+        if (typeof gasBremseRueckwaertsPruefen === 'function') gasBremseRueckwaertsPruefen(0, 0, z);
+      }
+      if (ctrlStatusOffen) ctrlStatusAktualisieren(spieler);
+      padDiagSetzen(ctrlStatusOffen ? 'Controller-Status (Eingaben blockiert)' : 'Controllertausch (Eingaben blockiert)', spieler.p1 || null);
+      return;
     }
     // Spieler 2..4 zuerst, und ohne Bedingung auf `pad`: ihr Eingang muss auch dann auf null
     // gehen, wenn Spieler 1 gar kein Pad hat (der Rumpf darunter kehrt dann frueh zurueck).

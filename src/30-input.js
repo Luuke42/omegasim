@@ -446,6 +446,9 @@
     // tote Referenz und warf bei jedem ?/Escape einen ReferenceError.
     if (k === '?' || (k === '/' && e.shiftKey)) { if (!e.repeat) { showTab('options'); showSubpage('opt-pad'); } }
     if (k === 'escape') {
+      if (typeof ctrlStatusIstOffen === 'function' && ctrlStatusIstOffen()) { ctrlStatusSchliessen(); return; }
+      if (typeof ctrlSwapIstOffen === 'function' && ctrlSwapIstOffen()) { ctrlSwapSchliessen(); return; }
+      if (typeof bindListenAktiv === 'function' && bindListenAktiv()) { bindListenAbbrechen(); return; }
       if (optInfoOffen()) optInfoSchliessen();
     }
   });

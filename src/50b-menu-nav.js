@@ -88,6 +88,10 @@
   // nach dem Boxenmenue nimmt der Cockpitschirm sie wieder". Der ganze Tab bleibt
   // deshalb aussen vor, nicht nur sein Hauptschirm.
   function menuNavContainer() {
+    // v2.1.74: Auf dem Controller-Status- und Controllertausch-Bildschirm ist die
+    // Menue-Navigation per Controller/Tastatur komplett deaktiviert.
+    if ((typeof ctrlStatusIstOffen === 'function' && ctrlStatusIstOffen())
+        || (typeof ctrlSwapIstOffen === 'function' && ctrlSwapIstOffen())) return null;
     // Das Cockpit-Menue (Options 1 s halten, 51-konsole.js) liegt ueber allem und hat
     // Vorrang - auch im Cockpit, das sonst keine generische Zeilenliste bekommt.
     if (typeof konsoleFrageOffen === 'function' && konsoleFrageOffen()) return $('k-frage');

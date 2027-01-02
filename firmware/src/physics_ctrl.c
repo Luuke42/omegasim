@@ -241,10 +241,11 @@ void physics_ctrl_step(physics_ctrl_t *ctrl,
     out->is_moving  = (fabsf(ctrl->speed_est) >= CTRL_STOP_EPS);
 
     /* =====================================================================
-     * 2. Steering & Optional PD Lateral Lane-Keep Controller
+     * 2. Steering, Onboard 200 Hz Gyro Damping & Optional PD Lane-Keep
      * ===================================================================== */
     float steer_input  = clampf((float)cmd->steer_delta / 127.0f, -1.0f, 1.0f);
     float steer_target = steer_input;
+    float speed_abs    = clampf(fabsf(ctrl->speed_est), 0.0f, 1.0f);
 
     if (cmd->lane_keep_active && opt != NULL && opt->lateral_valid && !opt->offtrack) {
         /* In lane-keep / guard-rail mode, byte 7 is desired lateral lane offset */
@@ -263,18 +264,30 @@ void physics_ctrl_step(physics_ctrl_t *ctrl,
         /* Curve feed-forward from 3-tile lookahead (bytes 16..18) */
         float ff = 0.70f * lookahead_curve_ff(cmd->lookahead[0]) +
                    0.30f * lookahead_curve_ff(cmd->lookahead[1]);
-        float yaw_damp = CTRL_YAW_DAMP * ((float)imu_yaw_rate / 127.0f);
 
         steer_target = clampf((CTRL_LANE_KP * lat_err) +
                               (CTRL_LANE_KD * ctrl->lat_derr_filt) +
-                              ff - yaw_damp,
+                              ff,
                               -1.0f, 1.0f);
     } else {
         ctrl->lat_prev_valid = false;
     }
 
+    /* Onboard gyro yaw damping (runs locally at 200 Hz — BLE latency is too high for closed-loop
+     * gyro control): ALWAYS active whenever the motor is running, with speed-dependent sensitivity
+     * and direction-inverted sign (negative in forward, positive in reverse for reverse stability). */
+    bool motor_running = (out->motor_mode == MOTOR_MODE_FORWARD) ||
+                         (out->motor_mode == MOTOR_MODE_REVERSE);
+    if (motor_running && imu_yaw_rate != 0) {
+        float dir_sign   = (out->motor_mode == MOTOR_MODE_REVERSE || ctrl->speed_est < -CTRL_STOP_EPS)
+                           ? -1.0f
+                           :  1.0f;
+        float gyro_gain  = CTRL_YAW_DAMP * (0.65f + 0.55f * speed_abs);
+        float yaw_damp   = dir_sign * gyro_gain * ((float)imu_yaw_rate / 127.0f);
+        steer_target     = clampf(steer_target - yaw_damp, -1.0f, 1.0f);
+    }
+
     /* Speed-sensitive steering slew limiter */
-    float speed_abs  = clampf(fabsf(ctrl->speed_est), 0.0f, 1.0f);
     float steer_rate = CTRL_STEER_RATE_LOW_SPD -
                        speed_abs * (CTRL_STEER_RATE_LOW_SPD - CTRL_STEER_RATE_HIGH_SPD);
     float max_steer_step = steer_rate * dt;

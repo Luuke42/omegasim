@@ -4348,9 +4348,10 @@
     const th = Math.PI - h * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
     const istSp = x === VF.x && y === VF.y;
     const H = VF.hoehe ? (istSp ? vfHzSpieler() : vfHz(x, y, h, refYM)) : VF_HZ_NULL;
-    // v1.8.274: Fahrwerk glaettet schnelle Neigungsaenderungen am Rand/neben der Bahn (kein abruptes Kippen).
-    const pEff = (istSp && (VF.gel || VF.rallye || VF.autobahn) && VF.gelP !== undefined) ? VF.gelP : H.p;
-    const rEff = (istSp && (VF.gel || VF.rallye || VF.autobahn) && VF.gelR !== undefined) ? VF.gelR : H.r;
+    // v1.8.274 / v2.1.75: Fahrwerk glaettet schnelle Neigungsaenderungen am Rand/neben der Bahn (auch auf Costa Corsa).
+    const hatOwLage = typeof vfOwAktiv === 'function' && vfOwAktiv();
+    const pEff = (istSp && (VF.gel || VF.rallye || VF.autobahn || hatOwLage) && VF.gelP !== undefined) ? VF.gelP : H.p;
+    const rEff = (istSp && (VF.gel || VF.rallye || VF.autobahn || hatOwLage) && VF.gelR !== undefined) ? VF.gelR : H.r;
     const m = [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, H.z, y, 1];
     const mp = pEff ? vfMal(m, vfRx(-pEff)) : m;
     // v1.8.70: Querneigung (H.r > 0 = rechte Seite hoeher). Lokal +x ist links, vfRz(+a) hebt die linke Seite.
@@ -5031,7 +5032,7 @@
   const VF_MX_AUTO_STORE = 'omegasim-vf-mxauto';
   const VF_MX_AUTOS = ['mx450f', 'mx450sx', 'mx125_2t'];
   function vfIstMxModus() {
-    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.frei && VF.frei.mxCompound) return true;
+    if (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.mxCompound) return true;
     try {
       if (typeof fahrModusVirtuell !== 'function' || !fahrModusVirtuell()) return false;
     } catch (e) { return false; }
@@ -5046,7 +5047,7 @@
     try { return vfStreckeWahl() === 'mx_compound'; } catch (e) { return false; }
   }
   function vfIstFlugplatzModus() {
-    if (typeof VF !== 'undefined' && VF && VF.aktiv && VF.frei && VF.frei.flugplatz) return true;
+    if (typeof VF !== 'undefined' && VF && VF.frei && VF.frei.flugplatz) return true;
     try {
       if (typeof fahrModusVirtuell !== 'function' || !fahrModusVirtuell()) return false;
     } catch (e) { return false; }
@@ -8089,6 +8090,7 @@
     p2Steer = 0; p2Throttle = 0; VF.p2Stick = null; VF.p2StickL = null;
     if (P && P.hud && P.hud.remove) P.hud.remove();
     if (VF.schicht) { VF.schicht.classList.remove('vf-split'); const l = VF.schicht.querySelector('.vf-p1-marke'); if (l) l.remove(); const h = VF.schicht.querySelector('.vf-p2hud'); if (h) h.remove(); }
+    if (VF.autobahn) VF.autobahn.p2Active = false;
     VF.p2 = null; VF.splitWunsch = false;
   }
   function vfSplitKlon(v) { return v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; }
@@ -8346,6 +8348,7 @@
     try { vfRcTon2.aus(); vfFlugTon2.aus(); vfHubTon2.ausblenden(); } catch (e) { /* egal */ }
     try { vfRcTon.setPan(0); vfFlugTon.setPan(0); vfHubTon.setPan(0); } catch (e) { /* egal */ }
     try { physEngine2.reset(); } catch (e) { /* egal */ }
+    if (VF.autobahn) VF.autobahn.p2Active = false;
     VF.p2 = null; VF.splitWunsch = false;
   }
   // ---- v1.7.10: PROBEFAHRT IM VIRTUELLEN TUTORIAL (WIP) ---------------------------------------------------------------
@@ -9207,39 +9210,45 @@
     const istOw = typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwBoden === 'function';
     const M = VF.moto || null;
     if (!vfStaubAufRasen() || (!(vMs > 1.5) && !(istMx && M && ((M.rearSlip || 0) > 0.12 || (M.roostBurst || 0) > 0.05)))) { VF.staubSoll = 0; return; }
+    if (istMx && M && M.surfMat === 4) { VF.staubSoll = 0; return; }
     const L = vfRauchStufe(), nass = vfRegenStaerke();
     const rutsch = M
-      ? Math.min(1.6, (M.rearSlip || 0) * 1.4 + Math.abs(M.vy || 0) / 4.5 + ((M.roostBurst || 0) > 0 ? 0.9 : 0))
+      ? Math.min(1.8, (M.rearSlip || 0) * 1.55 + Math.abs(M.vy || 0) / 4.2 + ((M.roostBurst || 0) > 0 ? 1.1 : 0) + ((M.clutchKick || 0) > 0.15 ? 0.85 : 0))
       : Math.min(1, Math.abs(VF.dyn && VF.dyn.aH ? VF.dyn.aH : 0) / 0.3);
-    const rateBasis = istMx ? (6.5 + vMs * 2.1) * (1 + rutsch * 1.1) : (3 + vMs * 1.1) * (1 + rutsch);
-    VF.staubSoll = (VF.staubSoll || 0) + rateBasis * (1 - 0.55 * nass) * dt * L;
+    const rateBasis = istMx ? (6.8 + vMs * 2.0 + rutsch * 14.0) : (3 + vMs * 1.1) * (1 + rutsch);
+    const nassDampf = istMx ? (1 - 0.25 * nass) : (1 - 0.55 * nass);
+    VF.staubSoll = (VF.staubSoll || 0) + rateBasis * nassDampf * dt * L;
     const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h);
     const owBel = istOw && typeof vfOwBelag === 'function' ? vfOwBelag(VF.x, VF.y, VF.owLastYM) : null;
     const basisCol = (owBel && owBel.dustCol) ? owBel.dustCol : ((istMx && M && M.surfMat >= 0 && VF_MX_STAUB_FARBEN[M.surfMat]) ? VF_MX_STAUB_FARBEN[M.surfMat] : VF_STAUB_FARBE);
     const farbe = [0, 1, 2].map((i) => basisCol[i] + (VF_STAUB_NASS[i] - basisCol[i]) * nass);
-    const wucht = Math.min(1.2, vMs / 18);
+    const wucht = Math.min(1.35, Math.max(vMs / 18, istMx ? rutsch * 0.72 : 0));
     const bodenY = ((istMx || istOw) && typeof vfHzSpieler === 'function') ? (vfHzSpieler().z || 0) : 0;
+    const leanFan = (istMx && M) ? Math.max(-1, Math.min(1, (M.lean || 0) / 0.85)) : 0;
     while (VF.staubSoll >= 1) {
       VF.staubSoll -= 1;
       if (R.length >= VF_RAUCH_MAX * L * 1.5) R.shift();
       const seite = Math.random() < 0.5 ? -1 : 1;
-      const hinten = M ? (VF_AUTO.L * 0.34) : (VF_AUTO.L * (Math.random() < 0.7 ? 0.32 : -0.3));
-      const quer = M ? ((Math.random() - 0.5) * 0.34) : (VF_AUTO.B * 0.48 * seite);
+      // v2.1.75: MX-Roost exakt am Hinterrad-Aufstandspunkt (1.32 Einheiten hinter Schwerpunkt) statt PKW-Laenge.
+      const hinten = M ? 1.32 : (VF_AUTO.L * (Math.random() < 0.7 ? 0.32 : -0.3));
+      const quer = M ? ((Math.random() - 0.5) * 0.22 - leanFan * 0.18) : (VF_AUTO.B * 0.48 * seite);
       const hell = 0.9 + Math.random() * 0.2;
-      R.push({ x: VF.x - fx * hinten + rx * quer, y: bodenY + 0.28, boden: bodenY, z: VF.y - fz * hinten + rz * quer, t: 0,
-        leben: (istMx ? 0.95 : 0.7) + 0.65 * wucht + Math.random() * 0.45,
-        steig: (istMx ? 0.85 : 0.5) + Math.random() * 0.85 + 0.75 * wucht,
-        vx: -fx * (1.4 + 3.2 * wucht) + rx * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
-        vz: -fz * (1.4 + 3.2 * wucht) + rz * seite * (0.6 + Math.random()) + (Math.random() - 0.5),
-        s0: ((istMx ? 0.52 : 0.4) + Math.random() * 0.32) / Math.sqrt(L),
-        s1: ((istMx ? 2.2 : 1.6) + 2.4 * wucht + Math.random()) / Math.pow(L, 0.25),
-        a0: Math.min(0.62, ((istMx ? 0.30 : 0.22) + 0.26 * wucht + 0.12 * Math.min(1, rutsch)) * Math.pow(L, 0.15) * (1 - 0.45 * nass)),
+      const fanLat = istMx ? (-leanFan * 2.2 + (Math.random() - 0.5) * 1.2) : (seite * (0.6 + Math.random()));
+      R.push({ x: VF.x - fx * hinten + rx * quer, y: bodenY + 0.24, boden: bodenY, z: VF.y - fz * hinten + rz * quer, t: 0,
+        leben: (istMx ? (nass > 0.35 ? 0.55 : 0.90) : 0.7) + 0.60 * wucht + Math.random() * 0.40,
+        steig: (istMx ? 0.95 : 0.5) + Math.random() * 0.85 + 0.80 * wucht,
+        vx: -fx * (1.6 + 3.8 * wucht) + rx * fanLat + (Math.random() - 0.5) * 0.7,
+        vz: -fz * (1.6 + 3.8 * wucht) + rz * fanLat + (Math.random() - 0.5) * 0.7,
+        s0: ((istMx ? 0.44 : 0.4) + Math.random() * 0.28) / Math.sqrt(L),
+        s1: ((istMx ? (nass > 0.35 ? 1.45 : 2.15) : 1.6) + 2.2 * wucht + Math.random()) / Math.pow(L, 0.25),
+        a0: Math.min(0.62, ((istMx ? 0.30 : 0.22) + 0.26 * wucht + 0.12 * Math.min(1, rutsch)) * Math.pow(L, 0.15) * (1 - 0.35 * nass)),
         dreh: Math.random() * 6.3,
         spin: (Math.random() - 0.5) * 2.4, swirl: seite, farbe: farbe.map((c) => c * hell), staub: true });
-      if (wucht > 0.15 && Math.random() < (istMx ? 0.55 : 0.35) && typeof vfVolStaubKiesSpawn === 'function') {
-        vfVolStaubKiesSpawn(R, { x: VF.x - fx * hinten + rx * quer, y: bodenY + 0.24, z: VF.y - fz * hinten + rz * quer,
-          vx: -fx * (2.8 + 6.0 * wucht) + rx * seite * 1.4, vz: -fz * (2.8 + 6.0 * wucht) + rz * seite * 1.4,
-          boden: bodenY, farbe, n: istMx ? 2 : 1, maxCap: Math.round(VF_RAUCH_MAX * L * 1.5), wucht });
+      if ((wucht > 0.15 || (istMx && rutsch > 0.32)) && Math.random() < (istMx ? (0.62 + 0.25 * nass) : 0.35) && typeof vfVolStaubKiesSpawn === 'function') {
+        const clodSpd = 3.2 + 6.8 * wucht + (istMx && M ? Math.min(4.0, (M.rearSlip || 0) * 4.5) : 0);
+        vfVolStaubKiesSpawn(R, { x: VF.x - fx * hinten + rx * quer, y: bodenY + 0.20, z: VF.y - fz * hinten + rz * quer,
+          vx: -fx * clodSpd + rx * (fanLat * 1.15), vz: -fz * clodSpd + rz * (fanLat * 1.15),
+          boden: bodenY, farbe: nass > 0.35 ? VF_STAUB_NASS : farbe, n: istMx ? (rutsch > 0.55 ? 3 : 2) : 1, maxCap: Math.round(VF_RAUCH_MAX * L * 1.5), wucht });
       }
     }
   }
@@ -9992,6 +10001,10 @@
         if (dx * dx + dy * dy > rPark2) continue;
         vfModellSchatten(gl, SP, pa.modell, pa.x, pa.y, pa.h, null, pa.lenk || 0, 0, VF.radModell, 1, 0, VF.schM);
       }
+    }
+    // v2.1.75: MX Compound Bauten, FMX-Rampen, Felsen & Banner werfen echte Sonnenschatten.
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxSchattenMalen === 'function') {
+      vfMxSchattenMalen(gl, VF.schM);
     }
     // v2.1.61 / v2.1.69: Gestreamte Hero-Autos & geparkte Scheunenfund-Klassiker auf Costa Corsa werfen echte Sonnenschatten.
     if (VF.owHeros && VF.tprog && typeof vfOwHeroListe === 'function') {
@@ -13297,6 +13310,19 @@
     }
     if (VF.autobahn && typeof vfAutobahnSpielerSchritt === 'function') {
       vfAutobahnSpielerSchritt(dt, st, nr);
+      // v2.1.75: Steigungs-Schwerkraft, Querneigung, vertikale Kuppenlast & Reifenquietschen auch auf der Autobahn.
+      if (p1 && st && !VF.hubschrauber && !VF.moto) {
+        const HAb = vfHzSpieler();
+        if (VF.dyn && VF.dyn.nutz !== undefined) st.vfNutzung = VF.dyn.nutz;
+        if (!VF.lp && HAb && Math.abs(HAb.p || 0) > 1e-4 && Math.abs(st.speedKmh || 0) > 1) {
+          st.speedKmh = Math.max(0, (st.speedKmh || 0) - Math.sin(HAb.p) * 9.81 * 3.6 * dt * 0.72);
+        }
+        if (HAb && Math.abs(HAb.r || 0) > 1e-4 && VF.dyn && !VF.lp) {
+          VF.dyn.vy = (VF.dyn.vy || 0) - Math.sin(HAb.r) * 9.81 * dt * 0.35;
+        }
+        const dpAb = HAb && VF.gelP !== undefined ? (HAb.p - VF.gelP) / Math.max(0.016, dt) : 0;
+        VF.kompG = Math.max(0.55, Math.min(1.45, 1 + (kmh / 3.6) * dpAb / 9.81 * 0.25));
+      }
       const PwAb = VF.P || VF_GT3;
       const lgAb = (hand === 'schnell' ? Math.min(VF_PACEJKA_LENK_MAX, PwAb.lenkGradAnz || PwAb.lenkGrad) : PwAb.lenkGrad) * Math.PI / 180;
       if (VF.lp) VF.lenkWinkel = VF.lp.delta;
@@ -14229,6 +14255,13 @@
     // v1.5: Baeume (nur auf Rasen), vor den Autos. v1.6.60: in AR keine (die echte Umgebung ist zu sehen).
     if (vfU3NaturDa()) { vfU3BaeumeMalen(gl, pv, auge); vfU3HalmeMalen(gl, pv, auge); gl.useProgram(VF.prog); }   // v2.0.8: Ultra
     vfU3HimmelSpaet(gl, false);   // v2.0.14: nach Boden und Baeumen, vor allem, was durchscheint (60v-leichte-werkstoffe.js)
+    // v2.1.75: Costa Corsa Ozean (Tiefwasser + Flachwasser) & volumetrischer Leuchtturmstrahl NACH dem Ultra-Himmel,
+    // damit der spaete Himmel das tiefe Meer & den Horizont niemals ueberschreibt!
+    if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwMalenTrans === 'function') {
+      const owL = typeof vfU3Licht === 'function' ? vfU3Licht() : null;
+      vfOwMalenTrans(gl, pv, auge, vfSonne(), owL ? owL.h : [0.45, 0.56, 0.72], performance.now() * 0.001);
+      gl.useProgram(VF.prog);
+    }
     if (VF.ar || VF.marker) { /* ohne Baeume */ }
     else if (VF.weh && VF.weh.prog) vfWehenMalen(gl, pv);
     else if (VF.baeume) {
@@ -15586,17 +15619,19 @@
   // Stick (aus pollGamepad): x/y nach Totzone und Kennlinie, mit Zeitstempel - bleibt der Takt aus
   // (Pad weg, Menue-Abfang), zaehlt der alte Wert nach VF_DREH_PAD_MS nicht mehr.
   function vfStickSetzen(pad, b) {
-    if (!pad || pad.mapping !== 'standard') { VF.stick = null; VF.stickL = null; return; }
+    const istMx = typeof vfIstMxBike === 'function' && vfIstMxBike();
+    if (!pad || (pad.mapping !== 'standard' && !(istMx && pad.axes && pad.axes.length >= 4))) { VF.stick = null; VF.stickL = null; return; }
     const belegt = (i) => Object.keys(b || {}).some((k) => b[k] && b[k].type === 'axis' && b[k].index === i);
+    const tot = istMx ? 0.10 : VF_DREH_TOT;
     const achse = (i, roh) => {
-      if (!roh && belegt(i)) return 0;
+      if (!roh && !istMx && belegt(i)) return 0;
       const v = (pad.axes || [])[i] || 0, m = Math.abs(v);
-      if (m < VF_DREH_TOT) return 0;
-      const s = Math.min(1, (m - VF_DREH_TOT) / (1 - VF_DREH_TOT));
-      return Math.sign(v) * s * s;
+      if (m < tot) return 0;
+      const s = Math.min(1, (m - tot) / (1 - tot));
+      return Math.sign(v) * (istMx ? Math.pow(s, 1.15) : (s * s));
     };
     VF.stick = { x: achse(2), y: achse(3), t: performance.now() };
-    // Linker Stick (Achsen 0/1) fuer den Hubschrauber: roh, unabhaengig von der Auto-Belegung.
+    // Linker Stick (Achsen 0/1) fuer den Hubschrauber & MX Dual-Stick: roh, unabhaengig von der Auto-Belegung.
     VF.stickL = { x: achse(0, true), y: achse(1, true), t: performance.now() };
   }
   function vfStickSetzenP2(pad, b) {
@@ -15937,12 +15972,16 @@
     const H0 = vfHzSpieler();
     const hatMx = typeof vfMxAktiv === 'function' && vfMxAktiv();
     const hatOw = typeof vfOwAktiv === 'function' && vfOwAktiv();
-    // v1.8.274: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung (Verfolger, Nah, Naeher & Haube).
-    const pZiel = ((VF.gel || VF.rallye || VF.autobahn || hatMx || hatOw) && VF.gelP !== undefined) ? VF.gelP : (H0.p || 0);
-    if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / 0.14)));
-    else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
     const mxKp = (typeof vfMxKameraDaten === 'function') ? vfMxKameraDaten() : null;
-    const pK = (VF.kamPitch || 0) + (mxKp && mxKp.active ? mxKp.pitchLag * 0.45 : 0), tanP = Math.tan(pK);
+    const mxAirCam = !!(mxKp && mxKp.active && mxKp.airPitchTrack);
+    // v1.8.274 / v2.1.75: Kamera neigt sich bergauf/bergab weich mit der Fahrbahnsteigung; bei MX im Sprung
+    // der Flugbahn statt steilen Rampen-Rueckwaenden darunter folgen und pitchLag nicht doppelt addieren!
+    const pZiel = mxAirCam
+      ? Math.max(-0.32, Math.min(0.32, Math.atan2((VF.moto && VF.moto.vz) || 0, Math.max(8, Math.abs((VF.moto && VF.moto.vx) || 12))) * 0.45))
+      : (((VF.gel || VF.rallye || VF.autobahn || hatMx || hatOw) && VF.gelP !== undefined) ? VF.gelP : (H0.p || 0));
+    if (dt > 0) VF.kamPitch = (VF.kamPitch === undefined ? pZiel : VF.kamPitch + (pZiel - VF.kamPitch) * (1 - Math.exp(-dt / (mxAirCam ? 0.24 : 0.14))));
+    else if (VF.kamPitch === undefined) VF.kamPitch = pZiel;
+    const pK = (VF.kamPitch || 0) + ((mxKp && mxKp.active && !VF.moto) ? mxKp.pitchLag * 0.45 : 0), tanP = Math.tan(pK);
     if (VF.gel || VF.rallye || VF.autobahn || hatMx || hatOw) {
       // v1.8.70 / v1.8.274 / v2.1.61 (echte Strecke, Infinite Rallye, Infinite Autobahn, MX Compound & Costa Corsa Open World)
       if (id === 'fahrer' || id === 'fahrerzoom' || id === 'tv') return k;
@@ -18806,9 +18845,10 @@
       if (!VF.tprog) { try { VF.tprog = vfProgrammTex(gl, false); } catch (e) { VF.tprog = null; } }
       if (VF.tprog) {
         vfRadModellBauen(gl).then((rad) => { if (VF.aktiv && VF.gl === gl) VF.radModell = rad; }, () => { if (VF.gl === gl) VF.radFehl = true; });
-        vfModellDaten().then((daten) => {
+        const pfadAuto = vfModellPfad();
+        vfModellDaten(pfadAuto).then((daten) => {
           if (!VF.aktiv || VF.gl !== gl) return;
-          VF.modell = vfModellBauen(gl, daten);
+          VF.modell = vfModellBauen(gl, daten, pfadAuto);
           vfModellLodLaden(gl, VF.modell);   // v1.7.32
           if (typeof vfVrCockpitLaden === 'function') vfVrCockpitLaden(gl, VF.modell);   // v2.0.53: Cockpit vorab laden, kein Ruckeln beim Kamerawechsel
           // Ausgaben mit festem Fahrverhalten (ManyLaps, BESTELLT: "say that they all drive the same") setzen

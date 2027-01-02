@@ -80,7 +80,7 @@
   }
   function vfU3LichtSetzen(gl, u) {
     const L = vfU3Licht();
-    const dk = vfU3Raum() ? 0 : VF_U3_DUNST.dichte * (1 + 0.7 * L.k * L.k + 4.3 * (L.R || 0) * (L.R || 0)) * (VF.flaeche && VF.flaeche.terr ? VF_U3_DUNST.garten : VF.rallye ? VF_U3_DUNST.rallye : VF.frei && VF.frei.flugplatz ? VF_U3_DUNST.flug : 1);
+    const dk = vfU3Raum() ? 0 : VF_U3_DUNST.dichte * (1 + 0.7 * L.k * L.k + 4.3 * (L.R || 0) * (L.R || 0)) * (VF.flaeche && VF.flaeche.terr ? VF_U3_DUNST.garten : VF.rallye ? VF_U3_DUNST.rallye : VF.autobahn ? VF_U3_DUNST.autobahn : (VF.frei && VF.frei.openWorld) ? VF_U3_DUNST.openWorld : VF.frei && VF.frei.flugplatz ? VF_U3_DUNST.flug : 1);
     const ext = vfU3WetterDaten(L);
     const hatUbo = vfGl2UboAktiv(gl);
     if (hatUbo) vfGl2UboSetLicht(gl, L, dk, ext);
@@ -107,7 +107,7 @@
   }
   // Dunst: Anteil 1 - exp(-(Weg * dichte)^hoch); in 1000 Einheiten (500 m) rund ein Achtel, in 5000 zwei Drittel; im Regen das Sechsfache.
   // Im Garten um die Terrasse gilt der wirkliche Massstab (1 Einheit ~ 1 cm), auf dem Modellflugplatz fast (~ 10 cm): dort ist die Luft klar.
-  const VF_U3_DUNST = { dichte: 1 / 4700, hoch: 1.18, garten: 0.18, rallye: 1.7, flug: 0.15 };
+  const VF_U3_DUNST = { dichte: 1 / 4700, hoch: 1.18, garten: 0.18, rallye: 1.7, autobahn: 1.15, openWorld: 0.85, flug: 0.15 };
   const VF_U3_SONNE = 'vec3(0.350880, 0.902262, 0.250628)';
   // Gemeinsame GLSL-Teile: Ausgabe, Dunst (inkl. Hoehennebel & Gewitterblitz), Wolkenschatten, Bodenkarte, Glanz.
   function vfU3Glsl(gl) {
@@ -476,6 +476,17 @@
       const rot = (c.bremst ? 3.2 : 1.05) * (an > 0 ? 1 : c.bremst ? 0.95 : 0) * kR;
       if (rot > 0) for (const s of sig) lampe(c.x - fx * L * 0.49 + rx * B * 0.30 * s, y, c.y - fz * L * 0.49 + rz * B * 0.30 * s, 10.5, [1.14 * rot / sig.length, 0.048 * rot / sig.length, 0.016 * rot / sig.length], zwei ? 0.28 : 0.48, -fx, -0.2, -fz, 1.5);
     });
+    // v2.1.75: Nahe Verkehrs-Scheinwerfer & Bremslichter auf Autobahn / Costa Corsa in die Bodenbeleuchtung einspeisen.
+    if ((VF.autobahn || istOwA) && (nachtK > 0.18 || nassL > 0.18) && A.n < n && typeof vfVerkehrNaechsteLichter === 'function') {
+      const vl = vfVerkehrNaechsteLichter(auge[0], auge[2], Math.min(6, n - A.n));
+      const vSk = Math.max(nachtK * 0.85, nassL * 0.45);
+      for (let i = 0; i < vl.length && A.n < n; i++) {
+        const lt = vl[i];
+        const p = (lt.power || 1) * vSk * (lt.kind === 'head' ? kV : kR);
+        if (p < 0.015) continue;
+        lampe(lt.x, lt.y, lt.z, lt.rad || 14, [lt.col[0] * p, lt.col[1] * p, lt.col[2] * p], lt.kind === 'head' ? 0.26 : 0.44, lt.fx || 0, -0.22, lt.fz || 1, lt.kind === 'head' ? 1.05 : 1.35);
+      }
+    }
     return A;
   }
 

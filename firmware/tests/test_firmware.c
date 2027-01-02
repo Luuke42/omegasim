@@ -454,6 +454,35 @@ static void test_physics_controller_and_watchdog(void)
     CHECK(act.motor_mode == MOTOR_MODE_REVERSE);
     CHECK(act.motor_duty_permille > 0U && act.motor_duty_permille <= OMEGA_MOTOR_MAX_REV_PERMILLE);
 
+    /* Always-on onboard gyro yaw damping: active whenever motor runs, flips sign in reverse */
+    for (int i = 0; i < 20; ++i) {
+        now_ms += OMEGA_CTRL_DT_MS;
+        physics_ctrl_step(&ctrl, &cmd, true, now_ms, now_ms, &opt, 100, &act);
+    }
+    CHECK(act.steer_permille > 20); /* Reverse + positive yaw -> positive counter-steer (sign inverted!) */
+
+    /* Forward + positive yaw (even without lane-keep) -> negative counter-steer, scales with speed */
+    physics_ctrl_init(&ctrl);
+    cmd.throttle_delta   = 110;
+    cmd.steer_delta      = 0;
+    cmd.lane_keep_active = false;
+    for (int i = 0; i < 60; ++i) {
+        now_ms += OMEGA_CTRL_DT_MS;
+        physics_ctrl_step(&ctrl, &cmd, true, now_ms, now_ms, &opt, 100, &act);
+    }
+    CHECK(act.motor_mode == MOTOR_MODE_FORWARD);
+    CHECK(act.steer_permille < -20);
+
+    /* Motor off (coast/standstill) -> gyro damping inactive, steering returns to 0 */
+    physics_ctrl_init(&ctrl);
+    cmd.throttle_delta = 0;
+    for (int i = 0; i < 20; ++i) {
+        now_ms += OMEGA_CTRL_DT_MS;
+        physics_ctrl_step(&ctrl, &cmd, true, now_ms, now_ms, &opt, 100, &act);
+    }
+    CHECK(act.motor_mode == MOTOR_MODE_COAST);
+    CHECK(act.steer_permille == 0);
+
     /* PD Lane-Keep test: car drifted right (+0.5), command requests center (0) + hairpin left */
     cmd.throttle_delta   = 60;
     cmd.steer_delta      = 0;

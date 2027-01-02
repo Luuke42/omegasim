@@ -25,6 +25,7 @@
   function vfSpbBelag() {
     const n = vfSchneeAktiv() ? 0 : vfRegenStaerke();
     if (VF.rallye) return VF.ultra ? Math.max(n, 0.3) : 0;
+    if (VF.autobahn) return (VF.ultra && n > 0.05) ? n : 0;
     const F = VF.flaeche;
     if (!F) return 0;
     if (VF.frei && (VF.frei.mxCompound || VF.frei.flugplatz)) return 0;
@@ -50,7 +51,7 @@
   const vfSpbOrt = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
   // Huegel, Bruecken, Rallye: das Spiegelbild liegt vor dem Auto auf der Fahrbahn. Weicht sie dort von der Ebene unter dem Auto ab, wird es ausgeblendet.
   function vfSpbEben(a, auge) {
-    if (!VF.hoehe && !VF.gel && !VF.rallye) return 1;
+    if (!VF.hoehe && !VF.gel && !VF.rallye && !VF.autobahn) return 1;
     const dx = auge[0] - a.x, dz = auge[2] - a.y, D = Math.hypot(dx, dz) || 1, w = D * VF_SPB.hoch * 0.7 / Math.max(0.5, a.hy + VF_SPB.hoch * 0.7);
     let ab = 0;
     for (const f of [0.3, 0.65, 1]) {

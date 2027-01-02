@@ -1566,7 +1566,7 @@
     });
     kn('k-pfeil-l', () => { konsoleReiterSchritt(-1); });
     kn('k-pfeil-r', () => { konsoleReiterSchritt(1); });
-    document.querySelectorAll('.info-open').forEach((el) => el.addEventListener('click', () => konsoleZeige('info', el.dataset.sub)));
+    document.querySelectorAll('.info-open').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); konsoleZeige('info', el.dataset.sub); }));
     kn('mp-erkl-knopf', (e) => { e.stopPropagation(); optInfoOeffnen(t('Beitreten und Rangliste'), $('mp-erkl').innerHTML); });
     kn('mp-app-erkl-knopf', (e) => { e.stopPropagation(); optInfoOeffnen(t('Host'), $('mp-app-erkl').innerHTML); });
     kn('k-ergebnis', () => { kErgebnisWartet = true; konsoleInsCockpit(); });

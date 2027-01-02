@@ -2,12 +2,12 @@
   // RENNMOTORRAD- & MOTOCROSS-PHYSIK, 300-MM-FAHRWERK, MOTOWHIPS & 9-TEILE-IK (v2.1.45)
   // =========================================================================
   // Wiederverwendbare Architektur fuer Strassen-/Rennmotorraeder UND Motocross/FMX-Bikes:
-  //   - cb400_84:     Murasama CB400 (1984)     - 395 cm3 R2 360°, 45 PS, 6-Gang, 175 kg
+  //   - cb400_84:     Murasama 400 Twin (1984)  - 395 cm3 R2 360°, 45 PS, 6-Gang, 175 kg
   //   - cafe_racer:   Albion 900 Café Racer     - 865 cm3 R2 270°, 76 PS, 5-Gang, 203 kg
   //   - superbike_v4: Valenti Corse V4 RR       - 998 cm3 V4 90°, 220 PS, 6-Gang, 173 kg
-  //   - mx450f:       Valkyrie MX450F           - 449 cm3 1Z 4T, 60 PS, 5-Gang, 300 mm, 111 kg
-  //   - mx450sx:      Valenti MX450 Factory SX  - 449 cm3 1Z 4T SX, 64 PS, 5-Gang, 300 mm, 107 kg
-  //   - mx125_2t:     Murasama RM125 2T         - 125 cm3 1Z 2T, 41 PS, 6-Gang, 300 mm, 93 kg
+  //   - mx450f:       TerraCross 450F           - 449 cm3 1Z 4T, 60 PS, 5-Gang, 300 mm, 111 kg
+  //   - mx450sx:      AlpenCross 450 SX         - 449 cm3 1Z 4T SX, 64 PS, 5-Gang, 300 mm, 107 kg
+  //   - mx125_2t:     KuroCross 125 2T          - 125 cm3 1Z 2T, 41 PS, 6-Gang, 300 mm, 93 kg
   // Jedes Motorrad traegt nur einen Eintrag in VF_MOTO_DATEN + auto.json "motorrad": true.
 
   const VF_MOTO_DATEN = {
@@ -357,12 +357,21 @@
       rearBrake: 0,         // 0..1 Hinterradbremse / Kupplungs-Hebel
       clutchKick: 0,        // 0..1 aktiver MX-Clutch-Kick / Powerband-Snap!
       clutchKickTimer: 0,   // s Restdauer des Clutch-Kick-Drehmomentstosses
+      clutchKickPeak: 0,    // 0..1 Spitzenstaerke des gespeicherten Schwungmassen-Stosses
       clutchCool: 0,        // s Cooldown zwischen zwei Gas-Blip-Clutch-Kicks
-      clutchSlip: 0,        // 0..1 aufgebaute Kupplungs-Drehzahl bei gehaltenem Hebel + Gas
+      clutchSlip: 0,        // 0..1 aufgebaute Kupplungs-Drehzahl bei gezogener Kupplung + Gas
+      clutchIn: 0,          // 0..1 dedizierter Kupplungshebel (0 = losgelassen, 1 = voll gezogen)
+      clutchEngage: 1,      // 0..1 Kupplungsschluss (1 = voll eingekuppelt, 0 = getrennt)
+      clutchFlywheel: 0,    // 0..1 gespeicherte Schwungmassenenergie bei gezogener Kupplung
+      clutchPrevIn: 0,
       clutchPrevHeld: false,
       gasOffTime: 0,        // s kurzes Gas-Lupfen fuer universellen Throttle-Snap-Clutch-Kick
       gasWasHigh: false,
       brakeSlide: 0,        // 0..1 geschmeidiges Hinterrad-Anbrems-Slide ("Backing-In") auf Schotter/Lehm/Sand!
+      _prevBrakeSlide: 0,
+      _whipReleaseT: 0,
+      _steerRamp: 0,
+      _twoStrokeSmokeAcc: 0,
       bermLock: 0,          // 0..1 aktiver Berm-Rail-Zentrifugalschluss in Anliegern
       bermExitBoost: 0,     // s Powerband-Exit-Snap nach Anliegerkurve
       whoopSkim: 0,         // 0..1 sauberes Whoops-Skimming ueber Wellenkuppen
@@ -399,6 +408,8 @@
         whipYawLag: 0,
         groundSmoothZ: 0,
         groundSmoothInit: false,
+        worldSmoothZ: 0,
+        worldSmoothInit: false,
         helmetPitchLag: 0,
       },
       merk: {},
@@ -433,6 +444,9 @@
     M.wheelOmegaF = 0; M.wheelOmegaR = 0;
     M.contactF = true; M.contactR = true;
     M.fnF = 0; M.fnR = 0; M.invertedT = 0;
+    M.clutchIn = 0; M.clutchEngage = 1; M.clutchFlywheel = 0; M.clutchKick = 0; M.clutchKickTimer = 0; M.clutchKickPeak = 0; M.clutchPrevIn = 0;
+    M._whipReleaseT = 0; M._prevBrakeSlide = 0; M._steerRamp = 0; M._twoStrokeSmokeAcc = 0;
+    if (M.camDyn) { M.camDyn.groundSmoothInit = false; M.camDyn.worldSmoothInit = false; }
     M._rbInit = false; M._lastIx = P.Ix0 || 38.0;
     M._lastWorldZ = 0; M._lastAirPitch = 0; M._lastLean = 0; M._lastAirborne = false;
   }
@@ -479,13 +493,15 @@
     return K.triggerShift.call(this, dir, quelle);
   }
 
-  // Laengs-Gewichtsverlagerung des Fahrers (MotoGP + MX Pre-Load / Scrub / Air-Pitch):
-  //   +1 = nach vorn lehnen (Linker Stick hoch / Shift / E / Touch-Lenkfeld hoch)
-  //   -1 = nach hinten lehnen / Pre-Load-Hocke (Linker Stick runter / Ctrl / Q / Touch-Lenkfeld runter)
-  function vfMotoLeanYEingabe(override) {
+  // Laengs-Gewichtsverlagerung des Fahrers (MotoGP + MX Bike-Pitch / Pre-Load / Scrub):
+  //   +1 = nach vorn lehnen (Linker Stick hoch / E / Touch-Lenkfeld hoch; Strassen-Bike zusaetzlich Shift)
+  //   -1 = nach hinten lehnen (Linker Stick runter / Q / Touch-Lenkfeld runter; Strassen-Bike zusaetzlich Control)
+  //   Bei MX-Bikes ist Shift fuer die echte Kupplung reserviert & Control vermieden (kein Ctrl+W Tab-Schliessen!).
+  function vfMotoLeanYEingabe(override, isMxFlag) {
     if (typeof override === 'number' && Number.isFinite(override)) {
       return Math.max(-1, Math.min(1, override));
     }
+    const isMxMode = isMxFlag !== undefined ? !!isMxFlag : vfIstMxBike();
     let val = 0;
     const sL = (typeof VF !== 'undefined' && VF) ? VF.stickL : null;
     const padMs = (typeof VF_DREH_PAD_MS === 'number') ? VF_DREH_PAD_MS : 450;
@@ -498,22 +514,23 @@
         val += VF.touchMotoLeanY;
       }
       if (typeof keys !== 'undefined' && keys && typeof keys.has === 'function') {
-        if (keys.has('Shift') || keys.has('e')) val += 1;
-        if (keys.has('Control') || keys.has('q')) val -= 1;
+        if (keys.has('e') || (!isMxMode && keys.has('Shift'))) val += 1;
+        if (keys.has('q') || (!isMxMode && keys.has('Control'))) val -= 1;
       }
     }
     return Math.max(-1, Math.min(1, val));
   }
 
-  // Rechter Stick / VR-Rechtsstick / Tasten J/L/I/K fuer unabhaengigen MX-vs-ATV Rider Reflex
-  // (Gegengewicht & Kurven-Carve am Boden, Dual-Stick MotoWhips & Air-Pitch in der Luft!)
-  function vfMotoRiderEingabe(mxOpt) {
+  // Rechter Stick / VR-Rechtsstick / Tasten I/J/K/L & Pfeiltasten (MX) fuer unabhaengigen MX-vs-ATV Rider Reflex
+  // (Gegengewicht, Gewichtsverlagerung Vor/Zurueck & Kurven-Carve am Boden, Dual-Stick MotoWhips & Pre-Load!)
+  function vfMotoRiderEingabe(mxOpt, isMxFlag) {
     if (mxOpt && (typeof mxOpt.riderX === 'number' || typeof mxOpt.riderY === 'number')) {
       return {
         x: Math.max(-1, Math.min(1, mxOpt.riderX || 0)),
         y: Math.max(-1, Math.min(1, mxOpt.riderY || 0)),
       };
     }
+    const isMxMode = isMxFlag !== undefined ? !!isMxFlag : vfIstMxBike();
     let rx = 0, ry = 0;
     const sR = (typeof VF !== 'undefined' && VF) ? VF.stick : null;
     const padMs = (typeof VF_DREH_PAD_MS === 'number') ? VF_DREH_PAD_MS : 450;
@@ -523,10 +540,10 @@
       if (Number.isFinite(sR.y) && Math.abs(sR.y) > 1e-4) ry += -Math.sign(sR.y) * Math.pow(Math.min(1, Math.abs(sR.y)), 0.72);
     }
     if (typeof keys !== 'undefined' && keys && typeof keys.has === 'function') {
-      if (keys.has('l')) rx += 1;
-      if (keys.has('j')) rx -= 1;
-      if (keys.has('i')) ry += 1;
-      if (keys.has('k')) ry -= 1;
+      if (keys.has('l') || (isMxMode && keys.has('ArrowRight'))) rx += 1;
+      if (keys.has('j') || (isMxMode && keys.has('ArrowLeft')))  rx -= 1;
+      if (keys.has('i') || (isMxMode && keys.has('ArrowUp')))    ry += 1;
+      if (keys.has('k') || (isMxMode && keys.has('ArrowDown')))  ry -= 1;
     }
     return { x: Math.max(-1, Math.min(1, rx)), y: Math.max(-1, Math.min(1, ry)) };
   }
@@ -597,6 +614,20 @@
         xM: x / sOw, zMCoord: y / sOw, scaleMx: sOw,
         hasRelief: true, source: 'ow',
       };
+    }
+
+    // 1c. Infinite Autobahn (vfAbBodenHoehe: Steigungen, Kuppen & Kurvenueberhoehung!)
+    if (typeof VF !== 'undefined' && VF && VF.autobahn && typeof vfAbBodenHoehe === 'function') {
+      const sAb = (typeof VF_AB_MASSSTAB === 'number' && VF_AB_MASSSTAB > 0) ? VF_AB_MASSSTAB : s;
+      const wbAb = ((P && P.radstand) || 1.48) * 0.5 * sAb;
+      const zC = vfAbBodenHoehe(x, y) / sAb;
+      const zF = vfAbBodenHoehe(x + fx * wbAb, y + fz * wbAb) / sAb;
+      const zR = vfAbBodenHoehe(x - fx * wbAb, y - fz * wbAb) / sAb;
+      const zRt = vfAbBodenHoehe(x + rx * 0.55 * sAb, y + rz * 0.55 * sAb) / sAb;
+      const zLt = vfAbBodenHoehe(x - rx * 0.55 * sAb, y - rz * 0.55 * sAb) / sAb;
+      const slopeF = Math.atan2(zF - zR, Math.max(0.4, (P && P.radstand) || 1.48));
+      const slopeR = Math.atan2(zRt - zLt, 1.10);
+      return { zM: zC, zFrontM: zF, zRearM: zR, slopeF, slopeR, mat: -1, rut: 0, rutStrength: 0, rutDirX: 0, rutDirZ: 0, onTrack: true, isWhoop: false, isLip: false, isBerm: Math.abs(slopeR) > 0.08, isLanding: false, scaleMx: sAb, hasRelief: true, source: 'autobahn' };
     }
 
     // 2. Infinite Rallye (vfRallyeBodenH inkl. R.kuppen & 6 Untergruende!)
@@ -834,6 +865,16 @@
       const nF = b.nx * fx + b.nz * fz;
       return { zM: b.zM, nL, nU, nF, mat: b.mat, isWhoop: !!b.isWhoop, isBerm: !!b.isBerm, isLanding: !!b.isLanding };
     }
+    if (bInfo.source === 'autobahn' && typeof VF !== 'undefined' && VF && VF.autobahn && typeof vfAbBodenHoehe === 'function') {
+      const sAb = (typeof VF_AB_MASSSTAB === 'number' && VF_AB_MASSSTAB > 0) ? VF_AB_MASSSTAB : sDef;
+      const eps = 0.35 * sAb;
+      const zC = vfAbBodenHoehe(xW, yW) / sAb;
+      const zF = vfAbBodenHoehe(xW + fx * eps, yW + fz * eps) / sAb;
+      const zL = vfAbBodenHoehe(xW + lx * eps, yW + lz * eps) / sAb;
+      const df = (zF - zC) / 0.35, dl = (zL - zC) / 0.35;
+      const invL = 1 / Math.hypot(-dl, 1, -df);
+      return { zM: zC, nL: -dl * invL, nU: invL, nF: -df * invL, mat: -1, isWhoop: false, isBerm: Math.abs(dl) > 0.08, isLanding: false };
+    }
     if (bInfo.source === 'rallye' && typeof VF !== 'undefined' && VF && VF.rallye && typeof vfRallyeBodenH === 'function') {
       const R = VF.rallye, eps = 0.35 * sDef;
       const zC = vfRallyeBodenH(R, xW, yW) / sDef;
@@ -889,15 +930,16 @@
       const f100 = f80 + k1 * (0.20 * travel) * 6.0;
       fSpr = f100 + 82000 * (comp - travel);
     }
-    // Asymmetrische Druck-/Zugstufendaempfung + digressives High-Speed-Shim-Stack (echte WP/KYB/Showa MX-Hydraulik!)
-    //   - Plueschige Mid-Stroke-Druckstufe (0.62x) laesst Federn echte Pre-Load-Energie speichern!
-    //   - Hydraulischer Durchschlags-Konus (ab 74 % Federweg -> bis 3.8x) schluckt harte Landungen ohne Durchschlag!
+    // Asymmetrische Druck-/Zugstufendaempfung + digressives High-Speed-Shim-Stack (Pro-MX-Hydraulik!)
+    //   - Plueschige Mid-Stroke-Druckstufe + digressives Blow-Off (vCompDig -> realistische 6-14 G statt 56 G!)
+    //   - Hydraulischer Durchschlags-Konus (ab 72 % Federweg -> bis 4.5x) schluckt harte Landungen sauber!
     //   - Digressive Zugstufe verhindert langsames Pogo-Nachfedern, gibt schnellen Pre-Load-Pop aber sauber frei!
     const cBase = (isRear ? 1280 : 1120) * Math.sqrt(stiff);
     let fDamp;
     if (compVel >= 0) {
+      const vCompDig = compVel / (1 + compVel / 4.2);
       const botMul = u > 0.72 ? (1 + 4.5 * Math.min(1.5, (u - 0.72) / 0.28)) : 1.0;
-      fDamp = cBase * 0.88 * botMul * compVel;
+      fDamp = cBase * 0.88 * botMul * vCompDig;
     } else {
       const vAbs = -compVel;
       const vDig = vAbs / (1 + vAbs / 1.18);
@@ -975,6 +1017,17 @@
     const bikeBack = Math.max(0, -M.leanY);
     const riderUp = Math.max(0, M.riderY);
     const riderDown = Math.max(0, -M.riderY);
+    // Nahtlose Dual-Stick-Fusion (Legends Right-Stick Fore/Aft UND Legacy Left-Stick Y + Right-Stick Stand!):
+    // Wenn L-Stick Y neutral -> R-Stick Y verschiebt Schwerpunkt voll vor/zurueck;
+    // wenn L-Stick Y aktiv -> L-Stick Y fuehrt Vor/Zurueck, gegensinniger R-Stick bleibt reine Koerperhoehe (Whoops L-down+R-up!).
+    const lUseY = Math.min(1, Math.max(0, (Math.abs(M.leanY) - 0.08) / 0.22));
+    const rContribY = (M.leanY * M.riderY >= 0) ? M.riderY * (1 - 0.5 * lUseY) : M.riderY * (1 - lUseY);
+    const effForeAft = Math.max(-1, Math.min(1, M.leanY + rContribY));
+    const effFwd = Math.max(0, effForeAft);
+    const effBack = Math.max(0, -effForeAft);
+    const clutchIn = Math.max(0, Math.min(1, M.clutchIn || 0));
+    const gasRiseFrame = gasIn - (M.gasPrevAir || 0);
+    let anyGroundSub = false;
 
     let bInfo = bInfo0;
     for (let sub = 0; sub < nSub; sub++) {
@@ -1000,8 +1053,8 @@
       const pitchNow = eul.pitch;
       const yawNow = eul.whipYaw;
 
-      // 2. Dynamische Schwerpunktsverlagerung durch Fahrer-Vor-/Ruecklehnen (a + b = radstand)
-      const dzCg = (mRider / mTotal) * M.leanY * 0.34; // + = vorn, - = hinten (entlastet Vorderrad in Whoops/Wheelie!)
+      // 2. Dynamische Schwerpunktsverlagerung durch Fahrer-Vor-/Ruecklehnen (R-Stick Y ODER L-Stick Y -> a + b = radstand!)
+      const dzCg = (mRider / mTotal) * effForeAft * 0.34; // + = vorn, - = hinten (entlastet Vorderrad in Whoops/Wheelie/Sand!)
       const aAx = Math.max(0.45, Math.min(P.radstand - 0.45, (1 - P.cgVorn) * P.radstand - dzCg));
       const bAx = P.radstand - aAx;
       const fnStatF = (bAx / P.radstand) * mTotal * g;
@@ -1057,13 +1110,26 @@
       const contactR = wR.contact;
       const onGround = contactF || contactR;
       const airborneNow = !onGround;
+      if (onGround) anyGroundSub = true;
+
+      // Echte Zentrifugal-Normalkraft in Anliegern (presst Gabel & Federbein in die Berm-Wand und erhoeht echten Kurvengrip!)
+      const bermBankPre = Math.abs(bInfo.slopeR || 0);
+      const turningIntoBerm = onGround && bermBankPre > 0.08 && Math.abs(M.yawRate) > 0.05
+        && (-Math.sign(bInfo.slopeR || 0) * Math.sign(M.yawRate) > 0);
+      const fnCentrifugal = turningIntoBerm
+        ? Math.min(mTotal * g * 1.45, mTotal * Math.abs(M.vx * M.yawRate) * Math.sin(Math.min(0.85, bermBankPre)) * (0.45 + 0.55 * (M.bermLock || 0)))
+        : 0;
+      const wFFnGrip = wF.fn + (contactF ? fnCentrifugal * (bAx / P.radstand) : 0);
+      const wRFnGrip = wR.fn + (contactR ? fnCentrifugal * (aAx / P.radstand) : 0);
+      const centCompF = contactF ? Math.min(0.075, (fnCentrifugal * (bAx / P.radstand)) / (9800 * stiff)) : 0;
+      const centCompR = contactR ? Math.min(0.075, (fnCentrifugal * (aAx / P.radstand)) / (11600 * stiff)) : 0;
 
       M.contactF = contactF;
       M.contactR = contactR;
-      M.fnF = wF.fn;
-      M.fnR = wR.fn;
-      M.forkComp = Math.min(fTrav, wF.comp);
-      M.rearComp = Math.min(rTrav, wR.comp);
+      M.fnF = wFFnGrip;
+      M.fnR = wRFnGrip;
+      M.forkComp = Math.min(fTrav, wF.comp + centCompF);
+      M.rearComp = Math.min(rTrav, wR.comp + centCompR);
       M.forkVel = contactF ? wF.compVel : 0;
       M.rearVel = contactR ? wR.compVel : 0;
       M.forkDive = M.forkComp;
@@ -1071,19 +1137,47 @@
 
       // 4. 2-Massen-Fahrer-Bein-Muskelkraft (3. Newtonsches Gesetz: echtes Pre-Load / Seat-Bounce & Whoops-Beinfederung!)
       //    Realer menschlicher Knie-/Hueft-Federweg am MX-Bike: -0.25 m (tiefe Hocke) bis +0.25 m (gestreckter Pop)!
-      //    Nutzt direktes Stick-Signal rStick.y fuer verzoegerungsfreies Legends-Timing an der Absprunglippe!
+      //    Unterstuetzt BOTH Legends (Right-Stick Back + Gas in Whoops / Down->Up & Down->Neutral Seat-Bounce) AND Legacy L-down+R-up!
       const cmdUp = Math.max(0, rStick.y || 0);
       const cmdDn = Math.max(0, -(rStick.y || 0));
-      const turnCrouch = (onGround && Math.abs(rollNow) > 0.25 && cmdUp < 0.15) ? -Math.min(0.06, (Math.abs(rollNow) - 0.25) * 0.14) : 0;
-      const zRiderTarget = Math.max(-0.25, Math.min(0.25, (cmdUp - cmdDn) * 0.25 + turnCrouch));
+      const onJumpFace = onGround && !bInfo.isWhoop && (bInfo.isLip || bInfo.slopeF > 0.12 || bInfo.mat === 4);
+      const isScrubbingFace = Math.abs(rollNow) > 0.32 || Math.abs(steerRoh) > 0.55 || (M.scrubActive || 0) > 0.18;
+      const preloadPull = !isScrubbingFace && ((rStick.y < -0.30) || (rightGrip > 0.40));
+      if (isScrubbingFace) {
+        M.preloadPeak = 0;
+        M.preloadCharge = 0;
+        M.preloadWindow = 0;
+      } else if (onJumpFace && preloadPull && M.rearComp > 0.12) {
+        const compFrac = Math.min(1, (M.rearComp - 0.10) / 0.14);
+        M.preloadPeak = Math.max(M.preloadPeak || 0, Math.min(1, 0.48 + 0.52 * compFrac));
+        M.preloadWindow = 0.56;
+      } else if (M.preloadWindow > 0) {
+        M.preloadWindow = Math.max(0, M.preloadWindow - sdt);
+        if (M.preloadWindow <= 0 && !preloadPull) M.preloadPeak *= Math.exp(-sdt * 8.0);
+      }
+      if (!isScrubbingFace && onGround && !bInfo.isWhoop && (M.preloadPeak || 0) > 0.18 && M.preloadWindow > 0 && !preloadPull) {
+        // Down->Up Snap (+25% Pop) ODER Down->Neutral Seat-Bounce Release (+16% Pop)!
+        const isUpSnap = (rStick.y || 0) > 0.20;
+        M.preloadCharge = Math.max(M.preloadCharge || 0, M.preloadPeak * (isUpSnap ? 1.0 : 0.64));
+        M.preloadTimer = 0.46;
+        M.preloadPeak = 0;
+        M.preloadWindow = 0;
+      }
+      if (M.preloadTimer > 0) M.preloadTimer = Math.max(0, M.preloadTimer - sdt);
+
+      // Legends Whoops-Skim (Right Stick Back + Gas) bleibt auch in den kurzen Mikro-Fluegen zwischen 2 Wellen aktiv!
+      const inWhoopZone = bInfo.isWhoop || M.bumpRough > 0.18 || (M.whoopSkim || 0) > 0.20;
+      const legendsWhoopSkim = inWhoopZone && Math.abs(M.leanY) < 0.20 && riderDown > 0.25 && gasIn > 0.35;
+      const isWhoopStand = inWhoopZone && (riderUp > 0.25 || cmdUp > 0.25 || legendsWhoopSkim);
+      const turnCrouch = (onGround && Math.abs(rollNow) > 0.25 && cmdUp < 0.15 && !isWhoopStand) ? -Math.min(0.06, (Math.abs(rollNow) - 0.25) * 0.14) : 0;
+      const preloadPopCmd = onGround && !bInfo.isWhoop && !isScrubbingFace && M.preloadTimer > 0 && M.preloadCharge > 0.10;
+      const zRiderTarget = legendsWhoopSkim
+        ? 0.23
+        : (preloadPopCmd ? 0.25 : Math.max(-0.25, Math.min(0.25, (cmdUp - cmdDn) * 0.25 + turnCrouch)));
       const fSusUpEst = wF.fn * gF.nU + wR.fn * gR.nU;
-      const isWhoopStand = onGround && (riderUp > 0.25 || cmdUp > 0.25) && (bInfo.isWhoop || M.bumpRough > 0.18);
-      // Im Waschbrett-Stehen (isWhoopStand) arbeiten die Knie weich nachgiebig (~1.15g Cap -> Bike pumpt frei unter dem Fahrer!),
-      // auf glatten Rampen halten die Beine Kurven-G-Kraefte bis ~5.2g aktiv mit (kein unfreiwilliges Einsacken bei Neutral!);
-      // im freien Fall exakt 0 (exakte Impulserhaltung!)
       const legCapG = isWhoopStand ? 1.15 : 5.2;
       const fLegFF = onGround ? Math.min(mRider * g * legCapG, fSusUpEst * (mRider / mTotal)) : 0;
-      const popPush = onGround && !isWhoopStand && (zRiderTarget - M.riderRelZ) > 0.05 && cmdUp > 0.25;
+      const popPush = onGround && !isWhoopStand && (zRiderTarget - M.riderRelZ) > 0.05 && (cmdUp > 0.25 || preloadPopCmd);
       const kLeg = onGround ? (isWhoopStand ? 1150 : (popPush ? 6200 : 3200)) : 1350;
       const cLeg = onGround ? (isWhoopStand ? 250 : (popPush ? 190 : 440)) : 260;
       const fDeltaMax = popPush ? 3900 : 1400; // Reale athletische Bein-+Arm-Abstosskraft (volle 2-Massen-Impulserhaltung!)
@@ -1097,7 +1191,7 @@
       const fLeg = fMuscle + fLegLim;
 
       // 5. Getriebe, Drehzahl, Belag-Grip & reale Hinterrad-/Vorderrad-Drehbewegung (Kreiseltraegheit!)
-      const gripRes = vfMotoBelagGriff(bInfo, P, regen, e, gasIn, bikeBack, bikeFwd);
+      const gripRes = vfMotoBelagGriff(bInfo, P, regen, e, gasIn, effBack, effFwd);
       const muEff = gripRes.muEff;
       const v = Math.max(0, M.vx);
       const kmhEcht = v * 3.6;
@@ -1105,11 +1199,14 @@
 
       if (M.schaltT > 0) M.schaltT = Math.max(0, M.schaltT - sdt);
       const gMaxV = (P.gaenge[M.gang - 1] || 138) / 3.6;
-      const wheelVRef = contactR ? v : Math.max(0, (M.wheelOmegaR || 0) * P.rH);
+      const wheelSpinV = Math.max(0, (M.wheelOmegaR || 0) * P.rH);
+      const wheelVRef = contactR ? Math.max(v, wheelSpinV * 0.94) : wheelSpinV;
       const radRpm = P.leerlauf + (P.begrenzer - P.leerlauf) * Math.max(0, wheelVRef / Math.max(5, gMaxV));
+      const holdClutchKickGear = (M.clutchKickTimer || 0) > 0.04 && v < gMaxV * 0.92;
+      const shiftRpm = Math.max(radRpm, (clutchIn < 0.15 && !holdClutchKickGear) ? M.rpm * 0.97 : 0);
       const manuell = (e && e.config && e.config.autoShift === false) || (typeof gearMode !== 'undefined' && gearMode === 'manual');
-      if (!manuell && !leer && M.schaltT <= 0 && onGround) {
-        if (M.gang < P.gaenge.length && radRpm > P.begrenzer * 0.94 && gasIn > 0.25) {
+      if (!manuell && !leer && M.schaltT <= 0 && onGround && clutchIn < 0.15 && !holdClutchKickGear) {
+        if (M.gang < P.gaenge.length && shiftRpm > P.begrenzer * 0.94 && v > gMaxV * 0.60 && gasIn > 0.25) {
           M.gang++; M.schaltT = P.sUp;
           if (e && typeof e.schaltTon === 'function') e.schaltTon(1);
         } else if (M.gang > 1) {
@@ -1141,12 +1238,16 @@
         // lockere Erd-Wellenflanke (nF < -0.06, compVel > 0.35 m/s, kein glatter Stahl mat!==4), bremst die Erdverformung spuerbar!
         if (gF.mat !== 4 && gF.nF < -0.06 && wF.compVel > 0.35) {
           const impactF = Math.min(4.8, (wF.compVel - 0.35) * 2.05);
-          // Steifer Sitzkontakt (riderRelZ tief) uebertraegt volle 186 kg in den Vorderrad-Einschlag vs. weiches Stehen!
-          const rigidCoupling = 0.65 + 0.85 * Math.max(0, Math.min(1, (-M.riderRelZ + 0.05) / 0.24));
-          const fPlowF = wF.fn * (-gF.nF) * impactF * rigidCoupling * (1 + (wF.comp > fTrav * 0.52 ? 1.10 : 0));
+          // Steifer Sitzkontakt / Vorlehnen (BAD!) treibt die Gabel tief in die Wellenflanke;
+          // aufrechter Whoops-Attack-Stand + Gewicht hinten (PRO/Legends!) laesst das leichte Vorderrad sauber aufgleiten!
+          const skimRelieve = (bInfo.isWhoop && isWhoopStand && effBack > 0.25) ? Math.min(0.74, effBack * 0.78) : 0;
+          const rigidCoupling = (0.65 + 0.85 * Math.max(0, Math.min(1, (-M.riderRelZ + 0.05) / 0.24)) + 0.45 * effFwd) * (1 - skimRelieve);
+          const fPlowFRaw = wF.fn * (-gF.nF) * impactF * rigidCoupling * (1 + (wF.comp > fTrav * 0.52 ? 1.10 : 0));
+          // Cap fPlowF <= 2.2 * mTotal * g -> Casing bremst & bockt spuerbar (~40-50% Speed-Drop), friert aber nie auf 0 km/h ein!
+          const fPlowF = Math.min(2.2 * mTotal * g, fPlowFRaw);
           fHz -= fPlowF;
-          // Quer-Impuls in die Gabel drueckt nach vorn (Bocken beim falschen Whoops-Einschlag!)
-          tauBx += fPlowF * 0.18;
+          // Quer-Impuls in die Gabel drueckt nach vorn beim falschen Einschlag (beim Skimming gleitet das Vorderrad drueber!)
+          tauBx += fPlowF * 0.18 * (1 - skimRelieve * 1.1);
         }
       }
       if (contactR) {
@@ -1182,12 +1283,13 @@
       const bermExitActive = (onGround && M.bermExitBoost > 0.06 && M.bermLock < 0.28 && gasIn > 0.58)
         ? Math.min(1, M.bermExitBoost * 2.2) : 0;
 
-      // Antriebskraft & Hinterrad-Drehzahl
+      // Antriebskraft & Hinterrad-Drehzahl (echte Kupplungs-Entkopplung + Schwungmassen-Kick!)
       const cut = (M.schaltT > 0 || leer) ? (leer ? 0 : 0.12) : 1.0;
       const moment = vfMotoMoment(M.rpmFrac, P);
       const twoStrokePipe = (P.twoStroke && M.rpmFrac > 0.54 && M.rpmFrac < 0.95 && gasIn > 0.65)
         ? (1 + 0.12 * Math.sin(((M.rpmFrac - 0.54) / 0.41) * Math.PI)) : 1.0;
-      const clutchMul = 1 + M.clutchKick * ((P.clutchBurst || (P.twoStroke ? 1.32 : 1.20)) - 1);
+      const kickGain = P.twoStroke ? (0.26 + 0.12 * (M.clutchKickPeak || 0.7)) : (0.18 + 0.07 * (M.clutchKickPeak || 0.7));
+      const clutchMul = 1 + M.clutchKick * kickGain;
       const clutchSnap = clutchMul * (1 + bermExitActive * (P.twoStroke ? 0.20 : 0.15)) * twoStrokePipe;
       const pWatt = P.kW * 1000 * moment * clutchSnap * (0.44 + 0.56 * Math.min(1, M.rpmFrac * 1.45 + 0.22));
       if ((M.clutchKick > 0.25 || bermExitActive > 0.40) && onGround && v > 3.5) {
@@ -1205,43 +1307,50 @@
       const tF = surfTanFwd(gF);
       const tR = surfTanFwd(gR);
 
+      const pitchRelGnd = Math.atan2(Math.sin(pitchNow - (bInfo.slopeF || 0)), Math.cos(pitchNow - (bInfo.slopeF || 0)));
+      const clutchDriveScale = 1 - clutchIn * 0.92;
       let dOmegaR_dt = 0;
       let dOmegaF_dt = 0;
       let slipZiel = 0;
 
       if (contactR) {
-        const fDriveRaw = gasIn * cut * Math.min(mTotal * g * 1.55, pWatt / Math.max(3.5, v));
-        // Echte Hinterrad-Traktion skaliert mit tatsaechlicher Hinterrad-Normalkraft wR.fn!
-        const traktLean = 1 + 0.10 * bikeBack - 0.06 * bikeFwd + 0.06 * riderCounter;
-        const fTraktMaxR = Math.max(80, wR.fn) * P.muH * muEff * traktLean * (1.28 + 0.18 * M.bermLock);
+        const fDriveRaw = gasIn * cut * clutchDriveScale * Math.min(mTotal * g * (1.36 + M.clutchKick * 0.24), pWatt / Math.max(3.5, v));
+        // Realistische Offroad-Stollenreifen-Traktion (kein 1.28x Flachboden-Kleber -> 1.-Gang-Ueberschuss dreht als Roost durch!)
+        const traktLean = 1 + 0.10 * effBack - 0.06 * effFwd + 0.06 * riderCounter;
+        const dirtFlatTract = 0.96 + 0.06 * Math.min(1, v / 14.0) + 0.22 * M.bermLock + M.clutchKick * 0.28;
+        const fTraktMaxR = Math.max(80, wRFnGrip) * P.muH * muEff * traktLean * dirtFlatTract;
         if (fDriveRaw > fTraktMaxR) {
           const ueber = (fDriveRaw - fTraktMaxR) / Math.max(100, fTraktMaxR);
-          fDrive = fTraktMaxR * (1 - Math.min(0.14, ueber * 0.10));
-          slipZiel = Math.min(0.88, ueber * 0.78);
+          const slipDrop = M.clutchKick > 0.15 ? 0.04 : 0.13;
+          fDrive = fTraktMaxR * (1 - Math.min(0.18, ueber * slipDrop));
+          slipZiel = Math.min(0.92, ueber * 0.85);
+          if (ueber > 0.18 && gasIn > 0.55) M.roostBurst = Math.max(M.roostBurst, 0.22);
         } else {
           fDrive = fDriveRaw;
         }
-        if (M.clutchKick > 0.2 && gasIn > 0.55) slipZiel = Math.max(slipZiel, M.clutchKick * (P.twoStroke ? 0.52 : 0.40));
+        if (M.clutchKick > 0.2 && gasIn > 0.55) slipZiel = Math.max(slipZiel, M.clutchKick * (P.twoStroke ? 0.58 : 0.46));
         if (gripRes.sandSurf > 0.25 && gasIn > 0.55) slipZiel = Math.max(slipZiel, gripRes.sandSurf * 0.26);
 
-        // L1 Hinterradbremse am Boden (ueber reale Hinterrad-Normallast wR.fn -> schwaecher als R1, loest Backing-In Slide!)
+        // L1 Hinterradbremse am Boden (ueber reale Hinterrad-Normallast wRFnGrip -> schwaecher als R1, loest Backing-In Slide!)
         if (rearBrIn > 0.02 && v > 0.10) {
-          const fBrRMax = Math.max(40, wR.fn) * P.muH * muEff * 1.02;
+          const fBrRMax = Math.max(40, wRFnGrip) * P.muH * muEff * 1.02;
           fBrR = Math.min(fBrRMax, rearBrIn * mTotal * g * P.bremsG * 0.44);
           if (rearBrIn > 0.20 && v > 3.5) slipZiel = Math.max(slipZiel, rearBrIn * 0.68);
         }
-        // Antrieb + Hinterradbremse in 3D + echtes Wheelie-Nickmoment (-cgH * fDrive)
+        // Antrieb + Hinterradbremse in 3D + realistische MX-Anti-Squat-Kettenzug-Geometrie (kontrollierter 14-22° Power-Wheelie!)
         const fNetR = fDrive - fBrR;
         fHx += fNetR * tR[0];
         fHy += fNetR * tR[1];
         fHz += fNetR * tR[2];
-        // Antrieb am Boden erzeugt echtes Anti-Squat/Wheelie-Moment (Nase hoch: negatives tauBx!), Hinterradbremse subtiles Anti-Dive
-        tauBx += (-restCgH * fDrive * 0.96 + restCgH * fBrR * 0.34);
+        const lowGearLaunch = (v < 14 && gasIn > 0.65 && !onJumpFace) ? (1 - v / 14) * 0.08 : 0;
+        const antiSquatWheelie = Math.max(0.48, Math.min(1.24, 0.95 + lowGearLaunch + 0.26 * effBack - 0.34 * effFwd + M.clutchKick * 0.12));
+        const wheelieDriveCos = Math.max(0.20, Math.cos(Math.max(0, pitchRelGnd)));
+        tauBx += (-restCgH * fDrive * antiSquatWheelie * wheelieDriveCos + restCgH * fBrR * 0.34);
 
         // Hinterrad-Winkelgeschwindigkeit am Boden gekoppelt an Speed + Schlupf
         const omRTarget = (rearBrIn > 0.45 && v > 2)
           ? (v / P.rH) * Math.max(0.15, 1 - rearBrIn * 0.72)
-          : (v * (1 + slipZiel * 0.42)) / P.rH;
+          : (v * (1 + slipZiel * 0.48) + (slipZiel > 0.25 && v < 4 ? slipZiel * 5.2 : 0)) / P.rH;
         const omRPrev = M.wheelOmegaR;
         M.wheelOmegaR += (omRTarget - M.wheelOmegaR) * Math.min(1, sdt * 35);
         dOmegaR_dt = (M.wheelOmegaR - omRPrev) / sdt;
@@ -1269,20 +1378,26 @@
       }
 
       if (contactF) {
-        // R1 Vorderradbremse am Boden (skaliert mit echter dynamischer Vorderrad-Normallast wF.fn -> starkes Bremsen + Gabeltauchen + Stoppie!)
+        // R1 Vorderradbremse am Boden (skaliert mit echter dynamischer Vorderrad-Normallast wFFnGrip -> starkes Bremsen + kontrollierter Stoppie!)
         if (frontBrIn > 0.02 && v > 0.10) {
-          const fBrFMax = Math.max(60, wF.fn) * P.muV * muEff * 1.14;
+          const fBrFMax = Math.max(60, wFFnGrip) * P.muV * muEff * 1.14;
           fBrF = Math.min(fBrFMax, frontBrIn * mTotal * g * P.bremsG * 0.82);
           fHx -= fBrF * tF[0];
           fHy -= fBrF * tF[1];
           fHz -= fBrF * tF[2];
-          // Echtes Brems-Nickmoment (Nase runter: positives tauBx!); Stoppie nur wenn Fahrer vorlehnt (dzCg > 0)
-          const stoppieScale = bikeFwd > 0.20 ? (0.96 + 0.18 * bikeFwd) : 0.72;
+          // Kontrollierter Stoppie (18-28° bei Vorlehnen, kein -180°-Endo!): progressiver Taper ueber 15° Nase-runter!
+          const noseDown = Math.max(0, -pitchRelGnd);
+          const stoppieF = Math.max(0, Math.min(1, (effFwd - 0.15) / 0.65));
+          const stoppieTaper = noseDown > 0.26 ? Math.max(0.20, 1 - (noseDown - 0.26) / 0.24) : 1.0;
+          const stoppieScale = (stoppieF > 0.05 ? (0.76 + 0.26 * stoppieF) : 0.60) * stoppieTaper;
           tauBx += (restCgH * fBrF * stoppieScale);
         }
-        M.frontSlip = (frontBrIn > 0.76 && absRoll > 0.50) ? Math.min(0.6, (frontBrIn - 0.76) * absRoll * 1.35 * (1 - 0.55 * M.bermLock)) : 0;
+        // Realer Vorderrad-Washout bei >75% Vorderradbremse tief in flacher loser Kurve (gedaempft in Anliegern & bei Aussenrasten-Gewicht!)
+        M.frontSlip = (frontBrIn > 0.75 && absRoll > 0.44 && v > 4.0)
+          ? Math.min(0.75, (frontBrIn - 0.75) * 4.0 * Math.min(1, (absRoll - 0.40) / 0.45) * (1 - 0.78 * M.bermLock) * (1 - 0.45 * riderCounter))
+          : 0;
         const omFPrev = M.wheelOmegaF;
-        const omFTarget = (v / P.rV) * (1 - 0.28 * M.frontSlip);
+        const omFTarget = (v / P.rV) * (1 - 0.32 * M.frontSlip);
         M.wheelOmegaF += (omFTarget - M.wheelOmegaF) * Math.min(1, sdt * 35);
         dOmegaF_dt = (M.wheelOmegaF - omFPrev) / sdt;
       } else {
@@ -1330,10 +1445,13 @@
       // 6e. Boden-Handhabung vs. Freiflug-Drehimpuls (NAHTLOS ueber contactF / contactR, KEIN harter Modus-Switch!)
       const airSteer = contactF ? 1.0 : 0.42;
       const steerCmd = Math.max(-1, Math.min(1, steerRoh)) * airSteer;
-      const maxLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04))
-        * (1 + 0.18 * M.bermLock * Math.max(0.28, bermBank) + 0.13 * riderCarve);
+      const baseLeanRad = (P.maxLeanDeg * Math.PI / 180) * Math.min(1.0, Math.sqrt(muEff * 1.04));
+      const bermExtraLean = bermPresent ? Math.min(0.42, bermBank * (0.52 + 0.34 * M.bermLock)) : 0;
+      const onJumpLip = onGround && !bInfo.isWhoop && (bInfo.isLip || bInfo.slopeF > 0.16 || bInfo.mat === 4) && v > 5.5;
+      const maxLeanRad = Math.min(1.255, baseLeanRad * (1 + 0.12 * riderCarve) + bermExtraLean + (onJumpLip ? 0.24 : 0)); // bis 68-72° in Steil-Berms & Jump-Face Scrubs!
 
       // Reale Brake-Slide-Erkennung aus Hinterradbremse + Schraeglage + geringer Hinterrad-Seitenfuehrung
+      const prevBrakeSlide = M.brakeSlide || 0;
       if (contactR && bInfo.mat !== 4 && absRoll > 0.13 && v > 3.6 && (rearBrIn > 0.15 || (l2BrIn > 0.18 && frontBrIn < 0.9))) {
         const looseF = (bInfo.mat === 2 || bInfo.mat === 3 || bInfo.mat === 0) ? 1.18 : 0.96;
         const slideIn = Math.max(rearBrIn * 1.12, l2BrIn * 0.82);
@@ -1345,6 +1463,13 @@
       }
       if (M.brakeSlide > 0.12) slipZiel = Math.max(slipZiel, M.brakeSlide * 0.74);
       M.rearSlip += (slipZiel - M.rearSlip) * Math.min(1, sdt * 15);
+      // Milder, abfangbarer High-Side-Twitch beim ploetzlichen Loesen eines tiefen Rear-Brake-Slides direkt in Vollgas!
+      if (onGround && prevBrakeSlide > 0.46 && M.brakeSlide < 0.34 && gasIn > 0.75 && absRoll > 0.34 && M.bermLock < 0.38) {
+        tauBz += -Math.sign(rollNow || 1) * Iz * 5.2;
+        M.landTwitch += -Math.sign(rollNow || 1) * 0.14;
+        M.roostBurst = Math.max(M.roostBurst, 0.28);
+      }
+      M._prevBrakeSlide = M.brakeSlide;
 
       // Dynamisches Nick-Traegheitsmoment Ix(tuck) mit exakter Drehimpulserhaltung (Eiskunstlaeufer-Effekt bei Backflips!)
       const tuckI = Math.max(0, Math.min(1, riderDown * 0.65 + Math.max(0, -M.riderRelZ) * 1.95));
@@ -1363,74 +1488,107 @@
 
       if (onGround) {
         // ---- BODENKONTAKT (1 oder 2 Raeder am Boden) ----
-        const fnTot = wF.fn + wR.fn;
-        const contactLoad = Math.max(0.18, Math.min(1.5, fnTot / (mTotal * g)));
-        const standUp = -Math.sign(rollNow) * Math.min(1, absRoll / 0.65) * frontBrIn * (0.20 + 0.06 * bikeFwd - 0.05 * bikeBack) * speedBlend * 0.38 * (1 - 0.55 * M.brakeSlide);
-        const leanZiel = steerCmd * maxLeanRad * speedBlend + standUp * 0.45 + M.riderX * 0.09 * speedBlend;
+        M._whipReleaseT = 0;
+        const fnTot = wFFnGrip + wRFnGrip;
+        const contactLoad = Math.max(0.18, Math.min(1.65, fnTot / (mTotal * g)));
+        const standUp = -Math.sign(rollNow) * Math.min(1, absRoll / 0.65) * frontBrIn * (0.20 + 0.06 * effFwd - 0.05 * effBack) * speedBlend * 0.38 * (1 - 0.55 * M.brakeSlide);
+        // Echter Jump-Face Scrub: an der Absprunglippe laesst sich das Bike blitzschnell flachlegen (steer + riderX) ohne Kursabweichung,
+        // und das seitlich in die Rampenflanke gefaltete Fahrwerk schluckt vertikalen Rampenkick (-20..-30% Sprunghoehe)!
+        const scrubRollBonus = onJumpLip ? (M.riderX * 0.36 * speedBlend) : (M.riderX * 0.09 * speedBlend);
+        const leanZiel = Math.max(-maxLeanRad, Math.min(maxLeanRad, steerCmd * maxLeanRad * speedBlend + standUp * 0.45 + scrubRollBonus));
+        M.scrubActive = (onJumpLip && Math.abs(rollNow) > 0.24) ? Math.min(1, (Math.abs(rollNow) - 0.20) / 0.50) : (M.scrubActive * Math.exp(-sdt * 10));
+        if (onJumpLip && M.scrubActive > 0.08 && M.vz > 1.5) {
+          // Reales Scrub-Absorptions-Moment: Flachlegen + Vor-/Tiefdruck an der Lippe drueckt die Flugkurve flach ueber die Kante!
+          const scrubPress = M.scrubActive * (0.65 + 0.35 * Math.min(1, effFwd * 0.6 + riderDown * 0.6));
+          fHy -= mTotal * (6.2 * scrubPress + Math.max(0, M.vz - 2.0) * 1.45 * scrubPress);
+        }
 
-        // Natuerliches Fahrer-Balance-Rollmoment (skaliert mit Bodenkontakt -> geht an der Lippe nahtlos in Freiflug ueber!)
+        // Natuerliches Fahrer-Balance-Rollmoment (auf Jump-Lippe 1.45x agiler fuer blitzschnelle Scrubs!)
         const gyroF = 1 + v * P.gyroFaktor;
-        const agilF = 1 + 0.08 * bikeFwd - 0.05 * bikeBack + 0.14 * riderCarve;
+        const agilF = (1 + 0.08 * effFwd - 0.05 * effBack + 0.14 * riderCarve) * (onJumpLip ? 1.45 : 1.0);
         const omN = (8.4 / Math.sqrt(gyroF)) * agilF;
         const zetaR = 0.86;
         const rollAccCmd = omN * omN * (leanZiel - rollNow) - 2 * zetaR * omN * om[2];
-        tauBz += Iz * rollAccCmd * Math.min(1.15, 0.35 + 0.65 * contactLoad);
+        tauBz += Iz * rollAccCmd * Math.min(1.20, 0.35 + 0.65 * contactLoad);
 
         // Fahrer-Lenkerzug am Boden (hilft beim Wheelie/Whoops-Front-Lift & natuerlichem Backflip-Lip-Startimpuls!)
-        // Im stehenden Attack-Stand ("Koerper hoch + Heck runter") hebt kraftvoller Zug das Vorderrad sauber auf ~15°-22°,
-        // ohne nach hinten zu ueberschlagen; beim Hocken/Tucken voller Backflip-Zug an der Rampe!
+        const effectiveBackPull = Math.max(0, bikePitchStick, Math.abs(M.leanY) < 0.20 ? effBack : 0);
         let pullGain = contactF ? 0.95 : 1.15;
-        if (bikePitchStick > 0 && riderUp > 0.25 && pitchNow > 0.24) {
-          pullGain *= Math.max(0.0, 1 - (pitchNow - 0.24) / 0.20);
+        if (effectiveBackPull > 0 && (riderUp > 0.25 || legendsWhoopSkim) && pitchRelGnd > 0.24) {
+          pullGain *= Math.max(0.0, 1 - (pitchRelGnd - 0.24) / 0.20);
         }
-        const riderPullGround = (bikePitchStick * 175 + (riderDown > 0.25 && bikePitchStick > 0.4 ? riderDown * 52 : 0)) * pullGain;
+        const groundPitchCmd = Math.abs(bikePitchStick) > 0.12 ? bikePitchStick : -effForeAft * 0.95;
+        const riderPullGround = (groundPitchCmd * 175 + (riderDown > 0.25 && bikePitchStick > 0.4 ? riderDown * 52 : 0)) * pullGain;
         tauBx += -riderPullGround;
-        // Wenn nur Hinterrad auf dem Boden ist (Wheelie / Lippen-Abloesung): sanfte natuerliche Nickdaempfung durch Fahrerkoerper
+
+        // Progressive Wheelie-Balancepunkt-Daempfung & Heckkotfluegel-Anschlag (auf flachem/mildem Boden -> NIE Stand-Loop-Out!)
         if (!contactF && contactR) {
-          tauBx += -om[0] * 18.0;
-          // Im stehenden Attack-Stand (riderUp > 0.35, kein Backflip-Tuck!) haelt der Fahrer den Oberkoerper gegen Ueberschlagen
-          if (riderUp > 0.35 && pitchNow > 0.48 && (bInfo.isWhoop || Math.abs(bInfo.slopeF) < 0.22)) {
-            tauBx += (pitchNow - 0.48) * 340.0 * riderUp;
+          tauBx += -om[0] * (32.0 + 48.0 * Math.max(0, (pitchRelGnd - 0.18) / 0.38));
+          if ((riderUp > 0.35 || legendsWhoopSkim) && (bInfo.isWhoop || Math.abs(bInfo.slopeF) < 0.22)) {
+            if (pitchRelGnd > 0.34) tauBx += (pitchRelGnd - 0.34) * 520.0;
+            // Daempft abrupte Rear-Kicker-Nasenstuerze beim stehenden Whoops-Skimming ueber die Wellenkämme!
+            if (bInfo.isWhoop && om[0] > 1.8) tauBx -= (om[0] - 1.8) * 95.0;
+          }
+          if (!onJumpLip && !bInfo.isWhoop && bInfo.slopeF < 0.20) {
+            // Neutral Vollgas -> sauberer 14-22° Power-Wheelie; Zurueckziehen -> kontrollierter 32-46° Balance-Wheelie!
+            const maxWheelieRad = 0.20 + 0.40 * Math.min(1, effBack);
+            if (pitchRelGnd > maxWheelieRad) {
+              const wEx = pitchRelGnd - maxWheelieRad;
+              tauBx += wEx * (1750.0 + wEx * 3600.0) - Math.min(0, om[0]) * 195.0;
+            }
+            if (pitchRelGnd > 0.78) {
+              tauBx += (pitchRelGnd - 0.78) * 3800.0 - Math.min(0, om[0]) * 240.0;
+              if (om[0] < 0) om[0] *= Math.exp(-sdt * 34);
+            }
           }
         }
-        // Sanfter Schutz gegen unbeabsichtigtes Ueberschlagen beim normalen Geradeaus-Wheelie auf flachem Boden
-        if (!contactF && contactR && pitchNow > 0.72 && Math.abs(bInfo.slopeF) < 0.12 && bikePitchStick < 0.85) {
-          tauBx += (pitchNow - 0.72) * 420.0;
+        // Progressive Stoppie-Balancepunkt-Daempfung ueber 18° Nase-runter (kontrollierter 18-28° Stoppie, NIE -180°-Endo!)
+        const noseDownGnd = Math.max(0, -pitchRelGnd);
+        if (contactF && !contactR && noseDownGnd > 0.20) {
+          const stoppieF2 = Math.max(0, Math.min(1, (effFwd - 0.15) / 0.65));
+          const stoppieMaxRad = 0.22 + 0.27 * stoppieF2; // ~12.6° neutral, ~28° bei vollem Vorlehnen!
+          tauBx -= Math.max(0, om[0]) * (34.0 + 95.0 * Math.max(0, (noseDownGnd - 0.26) / 0.24));
+          if (noseDownGnd > stoppieMaxRad) {
+            const sEx = noseDownGnd - stoppieMaxRad;
+            tauBx -= sEx * (980.0 + sEx * 2400.0) + Math.max(0, om[0]) * 150.0;
+            if (noseDownGnd > 0.56 && om[0] > 0) om[0] *= Math.exp(-sdt * 30);
+          }
         }
 
         // Echte Whip-Slide-Catch-Rueckstellung bei Landung mit Gierwinkel (physikalische Hinterrad-Querreibrueckstellung!)
         if (Math.abs(yawNow) > 0.008) {
-          // Seitliche Reibkraft am Hinterrad (rz = -bAx) erzeugt selbstausrichtendes Giermoment tauBy = +bAx * F_lat!
           const vLatSlip = v * Math.sin(yawNow);
           const fLatMax = Math.max(250, fnTot) * P.muH * muEff * 0.95;
           const fLatCatch = Math.max(-fLatMax, Math.min(fLatMax, vLatSlip * 340 + yawNow * 680));
-          // Positives yawNow (Nase rechts) -> positives tauBy (dreht Nase links zurueck auf 0!)
           tauBy += bAx * fLatCatch - om[1] * (Iy * 5.8);
-          // Reale Seitenkraft & Energieverlust beim schraegen Aufsetzen (natuerlicher Slide-Catch statt hartem Speed-Cut!)
           fHx += -Math.sign(yawNow) * Math.min(fLatMax * 0.42, Math.abs(fLatCatch) * 0.35);
           fHz -= Math.abs(fLatCatch * Math.sin(yawNow)) * 0.45;
         } else {
           tauBy += -yawNow * (Iy * 36) - om[1] * (Iy * 8.5);
         }
 
-        // Kurvenfahrt am Boden: Sturzschub + reale Berm-Normalkraft + Spurrillen + Brake-Slide Backing-In!
-        const bermSlopeEff = Math.max(-0.72, Math.min(0.72, bInfo.slopeR || 0));
-        const ayCamber = g * Math.tan(Math.max(-1.14, Math.min(1.14, rollNow - bermSlopeEff * (0.68 + 0.18 * M.bermLock))));
-        // Normale Hang-Seitenkraft (fHx / mTotal, positiv = links -> Rechtsbeschleunigung = -fHx / mTotal)
+        // Kurvenfahrt am Boden: Sturzschub + reale Berm-Normalkraft (OHNE 1.65x Doppelzaehlung!) + Front-Washout + Brake-Slide Backing-In!
+        const bermSlopeEff = Math.max(-0.78, Math.min(0.78, bInfo.slopeR || 0));
+        const ayCamber = g * Math.tan(Math.max(-1.22, Math.min(1.22, rollNow - bermSlopeEff * 0.56)));
         const ayBermNorm = -(wF.fn * gF.nL + wR.fn * gR.nL) / mTotal;
-        const mxFrontBite = 1 + 0.09 * bikeFwd * (1 - 0.5 * M.bermLock) + 0.10 * riderCounter;
-        const muMaxQuer = Math.max(0.55, fnTot / (mTotal * g)) * P.muH * muEff * mxFrontBite * (1 + 0.25 * M.bermLock) * g;
-        const ayEff = Math.max(-muMaxQuer, Math.min(muMaxQuer, ayCamber * 0.72 + ayBermNorm * 0.65 + ayCamber * 0.28));
+        const mxFrontBite = 1 + 0.10 * effFwd * (1 - 0.5 * M.bermLock) + 0.10 * riderCounter;
+        const washoutGripF = 1 - 0.52 * (M.frontSlip || 0);
+        const muMaxQuer = Math.max(0.55, fnTot / (mTotal * g)) * P.muH * muEff * mxFrontBite * washoutGripF * (1 + 0.28 * M.bermLock) * g;
+        const ayRaw = ayCamber * (1 - 0.35 * M.bermLock) + ayBermNorm * (0.55 + 0.35 * M.bermLock);
+        const ayEff = Math.max(-muMaxQuer, Math.min(muMaxQuer, ayRaw * washoutGripF));
 
         let yawZiel = 0;
         if (v > 0.35) {
           const lowSpeedSteer = steerCmd * 0.49 * (1 - speedBlend);
-          const counterSteer = (-om[2] * 0.085 + rollNow * 0.095 - (M.vy / Math.max(4, v)) * 0.52) * speedBlend;
+          // Korrigiertes Gegenlenk-Vorzeichen passend zu echtem Aussen-Querschlupf M.vy (- = aussen bei Rechtskurve!)
+          const counterSteer = (-om[2] * 0.085 + rollNow * 0.095 + (M.vy / Math.max(4, v)) * 0.52) * speedBlend;
           const targetHead = Math.max(-0.56, Math.min(0.56, lowSpeedSteer + counterSteer + M.landTwitch));
           M.steerHead += (targetHead - M.steerHead) * Math.min(1, sdt * 24);
           const yawLow = (v / P.radstand) * Math.tan(M.steerHead) * (1 - speedBlend);
-          const yawHigh = (ayEff / Math.max(3.5, v)) * speedBlend;
-          yawZiel = yawLow + yawHigh;
+          // Jump-Face Scrub: unterdrueckt Kurs-Ausbrechen ueber die Lippe um 80%, damit das Bike schnurgerade abhebt!
+          const lipYawSuppr = (onJumpLip && Math.abs(rollNow) > 0.20) ? 0.20 : 1.0;
+          const yawHigh = (ayEff / Math.max(3.5, v)) * speedBlend * lipYawSuppr;
+          yawZiel = yawLow * lipYawSuppr + yawHigh;
           if (M.brakeSlide > 0.08) {
             yawZiel += Math.sign(rollNow || steerCmd || 1) * M.brakeSlide * 0.48 * speedBlend;
           }
@@ -1461,14 +1619,15 @@
         M.yawRate += (yawZiel - M.yawRate) * Math.min(1, sdt * 16.5);
         M.ay = M.vx * M.yawRate;
 
-        // Querschlupf (Powerslide / Brake-Slide / Whip-Catch-Abbau)
-        const slideSign = Math.sign(rollNow || steerCmd || 1);
+        // Querschlupf (FIX: Heck bricht nach AUSSEN aus (-sign(rollNow)), Nase giert nach INNEN = echtes "Backing-In"!)
+        const slideSign = -Math.sign(rollNow || steerCmd || 1);
         const sandFloatMul = gripRes.sandSurf > 0.1 ? (1 + 0.35 * gripRes.sandSurf) : 1.0;
         const bermSlideDamp = 1 - 0.45 * M.bermLock;
-        const slideControl = 1 - 0.18 * riderCounter + 0.28 * M.brakeSlide;
+        const slideControl = 1 - 0.18 * riderCounter + 0.30 * M.brakeSlide;
+        const washoutPush = (M.frontSlip || 0) > 0.05 ? (slideSign * M.frontSlip * 2.8) : 0;
         const slideZiel = (Math.abs(yawNow) > 0.08)
-          ? (Math.sin(yawNow) * Math.min(8.5, v * 0.32))
-          : (slideSign * M.rearSlip * Math.min(1, absRoll / 0.46) * Math.min(5.6, v * 0.24) * sandFloatMul * bermSlideDamp * slideControl);
+          ? (-Math.sin(yawNow) * Math.min(8.5, v * 0.32))
+          : (slideSign * M.rearSlip * Math.min(1, absRoll / 0.46) * Math.min(5.6, v * 0.24) * sandFloatMul * bermSlideDamp * slideControl + washoutPush);
         M.vy += (slideZiel - M.vy) * Math.min(1, sdt * 9.5);
         if (Math.abs(M.crossUp) > 1e-4) M.crossUp *= Math.exp(-sdt * 16.5);
 
@@ -1477,54 +1636,95 @@
           fHz = 0; M.vx = 0; M.vy *= Math.exp(-sdt * 16);
         }
       } else {
-        // ---- REINE 3D-STARRKOERPER-LUFTDYNAMIK (NULL geskriptete Flips, NULL Clamps, NULL Gummiband!) ----
+        // ---- REINE 3D-STARRKOERPER-LUFTDYNAMIK (PRO FLAT WHIPS 72-82°, ELASTIC RETURN, REV-TAP SNAP & 360°-BACKFLIPS!) ----
         M.airTime += sdt;
         M.bermLock *= Math.exp(-sdt * 10.0);
         M.yawRate *= Math.exp(-sdt * 8.0);
         M.vy *= Math.exp(-sdt * 2.5);
         M.ay = 0;
 
-        // 1) Dual-Stick Fahrer-Koerper-Drehmomente (exaktes Newton-Euler tau = I * alpha!)
-        //    - Linker Stick X (bikeX) = Bike Gieren ("drehen" / MotoWhip): exakte Traegheits-skalierte Projektion
-        //      tau = I * (R^T * [0, alpha_yaw, 0]) + orthogonale Aero-Daempfung -> reines Welt-Gieren OHNE Korkenzieher-Pitch!
-        //      Wichtig: uprightYawW prueft cos(pitchNow) (nur im Kopflage-Backflip aus, bei flachen 60°-Whips voll 1.0!)
-        //    - Rechter Stick X (tiltX) = Bike Rollen ("tilting" / Flachlegen -> +wz) mit natuerlicher Hebelarm-Saettigung
-        //    - Linker Stick Y (bikePitchStick) = Bike Nicken ("vorne/hinten" / physischer 360°-Backflip -> -wx)
+        // Rev-Tap Gyro Whip-Return (R2-Gasstoss oder Counter-Stick schnappt selbst 80°-Whips knackig zur Landung gerade!)
+        const hasWhipAng = Math.abs(yawNow) > 0.12 || Math.abs(rollNow) > 0.18;
+        const counterStickAir = (bikeX * yawNow < -0.10) || (tiltX * rollNow < -0.12)
+          || (Math.abs(bikeX) < 0.14 && Math.abs(tiltX) < 0.14 && hasWhipAng && M.vz < -1.0);
+        const revTapTrig = (sub === 0 && hasWhipAng && (
+          (gasRiseFrame > 0.14 && gasIn > 0.36)
+          || (M.vz < -0.8 && gasRiseFrame > 0.10 && gasIn > 0.32)
+        )) || (hasWhipAng && gasIn > 0.65 && counterStickAir && M.revTapCool <= 0);
+        if (revTapTrig) {
+          M.snapPulse = 1.0;
+          M.revTapCool = 0.18;
+        } else if (M.snapPulse > 0.15 && (gasIn > 0.50 || counterStickAir) && hasWhipAng) {
+          M.snapPulse = Math.max(M.snapPulse, 0.78);
+        }
+
         const upBody = vfQInvRotVec(q, [0, 1, 0]);
         const uprightYawW = Math.max(0, Math.min(1, (Math.cos(pitchNow) - 0.15) / 0.35));
         const airSpdF = 0.72 + 0.28 * Math.min(1.6, v3Mag / 20.0);
         const openUpF = 1.0 + (1 - tuckI) * 0.28;
         const bikeAeroScale = 0.72 + 0.28 * (Iz0 / 14.5);
 
+        // Elastischer Fahrer-Anker Whip-Return (sanft am Scheitel -> whipHold > 0.55*peak bei 160 ms, kraeftiger im Sinkflug!)
+        const sticksNeutralAir = Math.abs(bikeX) < 0.12 && Math.abs(tiltX) < 0.12;
+        if (sticksNeutralAir) M._whipReleaseT = (M._whipReleaseT || 0) + sdt;
+        else M._whipReleaseT = 0;
+        const descW = M.vz < -1.0 ? Math.min(1, (-M.vz - 1.0) / 7.0) : 0;
+        const relRamp = sticksNeutralAir ? Math.min(1, Math.max(0, ((M._whipReleaseT || 0) - 0.17) / 0.28)) : 0;
+        const snapAct = (M.snapPulse || 0) * uprightYawW;
+        const kYawRet = uprightYawW * ((sticksNeutralAir ? (0.65 + (2.2 + 7.5 * descW) * relRamp) : 0) + snapAct * (counterStickAir ? 48.0 : 42.0));
+        const kRollRet = uprightYawW * ((sticksNeutralAir ? (1.10 + (2.6 + 8.4 * descW) * relRamp) : 0) + snapAct * (counterStickAir ? 44.0 : 38.0));
+
         const wyW = omH[1]; // Welt-Gierrate entlang [0, 1, 0]
         const alphaYawCmd = (-bikeX * 452.0 + tiltX * 46.0) / Iy;
-        const alphaYawDamp = -(1.74 + 0.38 * Math.abs(wyW)) * airSpdF * wyW;
-        const alphaYawTot = alphaYawCmd + alphaYawDamp * uprightYawW;
-        // Bei aktivem L1-Brake-Tap / R2-Rev-Tap wirkt das Rad-Kreiselmoment rein um die Querachse +X (kein Ausloeschen durch Yaw-Daempfung)
-        const gyroPitchAct = (!contactR && (Math.abs(dOmegaR_dt) > 40 || rearBrAir > 0.25)) ? 0.0 : 1.0;
-        tauBx += Ix * upBody[0] * alphaYawTot * uprightYawW * gyroPitchAct;
-        tauBy += Iy * (upBody[1] * uprightYawW + (1 - uprightYawW)) * alphaYawTot;
+        const alphaYawReturn = yawNow * kYawRet; // positives yawNow (Nase rechts) -> positives wyW (dreht sauber auf 0 zurueck!)
+        const outWhipBrake = (snapAct > 0.12 && wyW * yawNow < 0) ? (-wyW * 16.0 * snapAct) : 0;
+        const alphaYawDamp = -(1.74 + 0.38 * Math.abs(wyW) + snapAct * 6.0) * airSpdF * wyW + outWhipBrake;
+        const alphaYawTot = alphaYawCmd + alphaYawReturn + alphaYawDamp * uprightYawW;
+        // Bei reinem L1-Brake-Tap wirkt Rad-Kreisel rein um +X; bei aktivem Whip/Rev-Tap-Snap bleibt Welt-Up-Projektion 100% erhalten!
+        const gyroPitchAct = (!contactR && snapAct < 0.12 && (rearBrAir > 0.25 || (!hasWhipAng && Math.abs(dOmegaR_dt) > 40))) ? 0.0 : 1.0;
+        // Exakter Transport-Term d(wyW * upBody)/dt|_body = wyW * (-omega x upBody) + Fahrer-Kompensation der asymmetrischen
+        // Starrkoerper- & Rad-Kreisel-Praezession bei flachen Whips: haelt Welt-Gierachse bei 65-72° Roll exakt eben ohne Pitch-Korkenzieher!
+        const trScale = uprightYawW * gyroPitchAct;
+        const flatCouple = (Math.abs(bikePitchStick) < 0.25) ? trScale : 0.0;
+        const trX = wyW * (om[2] * upBody[1] - om[1] * upBody[2]);
+        const trY = wyW * (om[0] * upBody[2] - om[2] * upBody[0]);
+        // Kompensiere bei flachem Whip ohne Pitch-Stick den in die Nick-Ebene (ePitch = upBody x +Z) fallenden Anteil von Rad-Praezession
+        const precYComp = om[2] * Lprec * flatCouple * Math.min(1, Math.abs(rollNow) * 1.4);
+        tauBx += Ix * (upBody[0] * alphaYawTot + trX * flatCouple) * trScale + (Iz - Iy) * om[1] * om[2] * flatCouple;
+        tauBy += Iy * ((upBody[1] * uprightYawW + (1 - uprightYawW)) * alphaYawTot + trY * flatCouple) + (Ix - Iz) * om[2] * om[0] * flatCouple + precYComp;
         tauBz += Iz * upBody[2] * alphaYawTot * uprightYawW;
 
         const singleStickRollCouple = (1 - Math.min(1, Math.abs(tiltX) / 0.22)) * bikeX * 26.0;
-        // Natuerliche Hebelarm-Saettigung des Fahrerkoerpers beim Flachlegen (knackig auf ~50°-54° ohne 90°-Gimbal-Fassrolle!)
-        const rollLeverage = (tiltX * rollNow > 0) ? Math.max(0.0, Math.cos(Math.min(Math.PI * 0.5, Math.abs(rollNow) * 1.66))) : 1.0;
-        const tauRollRider = tiltX * 345.0 * rollLeverage + singleStickRollCouple;
-        const tauPitchRider = -bikePitchStick * 145.0;
+        // Pro-Flat-Whip- & Scrub-Hebelarmkurve: satte flache 65-72° Roll OHNE 90°-Gimbal-Singularitaet/Fassrolle!
+        const rollLeverage = (tiltX * rollNow > 0) ? Math.max(0.0, Math.cos(Math.min(Math.PI * 0.5, Math.abs(rollNow) * 1.24))) : 1.0;
+        let rollSoftWall = 0;
+        if (Math.abs(rollNow) > 1.18 && Math.abs(pitchNow) < 0.85) {
+          const rEx = Math.abs(rollNow) - 1.18;
+          const rSign = Math.sign(rollNow);
+          rollSoftWall = -rSign * (rEx * 1800.0 + rEx * rEx * 4800.0) - (om[2] * rSign > 0 ? om[2] * 110.0 : 0);
+        }
+        const outRollBrake = (snapAct > 0.12 && om[2] * rollNow > 0) ? (-om[2] * Iz * 16.0 * snapAct) : 0;
+        const tauRollRider = tiltX * 385.0 * rollLeverage + singleStickRollCouple + rollSoftWall + outRollBrake - rollNow * Iz * kRollRet - om[2] * Iz * (snapAct * 5.8);
+        // Beim stehenden Whoops-Skimming (geringe Hoehe < 1.8 m ueber Wellen) haelt der Fahrer das Bike im 12-20°-Skim-Winkel
+        // statt ueber 0,8-m-Wellen in einen +49°-Backflip zu ziehen (Backflips bleiben bei grossen Spruengen / Hocken 100% unberuehrt!)
+        const whoopAirSkim = (bInfo.isWhoop || (M.whoopSkim || 0) > 0.35) && isWhoopStand && effBack > 0.25 && M.airZ < 1.8;
+        let tauPitchRider = -bikePitchStick * 145.0;
+        if (whoopAirSkim) {
+          const skimPitchZiel = 0.24; // ~14° ideales Vorderrad-Skimming ueber alle 12 Whoops-Kuppen!
+          tauPitchRider = (pitchNow - skimPitchZiel) * 320.0 - om[0] * 72.0;
+        }
 
         tauBx += tauPitchRider;
         tauBz += tauRollRider;
 
         // 2) Rein physikalische aerodynamische Dreh-Daempfung auf den zu Welt-Up orthogonalen Anteil omPerp
-        //    (KEINE Rueckstellfeder auf 0! Sticks loslassen = freies Gleiten ohne Achsen-Korkenzieher!)
-        //    Flaechenbasierte Nick-Daempfung (unabhaengig von Ix -> Aufmachen beim Backflip bremst sauber ab!)
         const wyProj = wyW * uprightYawW * gyroPitchAct;
         const omPx = om[0] - upBody[0] * wyProj;
         const omPy = om[1] - upBody[1] * wyProj;
         const omPz = om[2] - upBody[2] * wyProj;
         tauBx -= (22.0 * omPx + 4.3 * Math.abs(omPx) * omPx) * airSpdF * openUpF;
         tauBy -= (26.0 * omPy + 5.0 * Math.abs(omPy) * omPy) * airSpdF;
-        tauBz -= (44.0 * omPz + 15.0 * Math.abs(omPz) * omPz) * airSpdF * bikeAeroScale;
+        tauBz -= (38.0 * omPz + 9.5 * Math.abs(omPz) * omPz) * airSpdF * bikeAeroScale;
 
         // Cross-Up Vorderrad (Lenker dreht natuerlich in Flugrichtung)
         const crossTarget = Math.max(-0.72, Math.min(0.72, -yawNow * 0.68 - bikeX * 0.16));
@@ -1613,18 +1813,26 @@
       VF.y += (sH2 * M.vy - cH2 * M.vx) * jeM * sdt;
       applyMxPerimeter(airborneNow);
 
-      // 9. Uebergangs-Telemetrie (Absprung & Landung - rein beobachtend, KEINE State-Teleports!)
+      // 9. Uebergangs-Telemetrie (Absprung + Pre-Load/Seat-Bounce Pop & realistische Flat- vs. Downslope-Landungen!)
       if (airborneNow && !wasAirborne) {
         M.airborne = true;
         M.airTime = 0;
         M.peakAirZ = 0;
         M.airFlipTotal = 0;
+        M._whipReleaseT = 0;
+        // Gespeicherte Rear-Shock Pre-Load / Seat-Bounce Federenergie sauber an der Absprunglippe freigeben!
+        if (M.preloadTimer > 0 && (M.preloadCharge || 0) > 0.10 && M.vz > 1.5 && !bInfo.isWhoop) {
+          const popFrac = 0.25 * Math.min(1.05, M.preloadCharge) * (P.preloadPop || 1.0);
+          M.vz *= (1 + popFrac);
+          M.preloadPopVis = 1.0;
+          M.preloadTimer = 0; M.preloadCharge = 0; M.preloadPeak = 0;
+        }
         M.launchVz = M.vz;
         M.launchSlope = bInfo.slopeF;
         M.gasPrevAir = gasIn;
       } else if (!airborneNow && wasAirborne) {
         M.airborne = false;
-        if (M.airTime > 0.12) {
+        if (M.airTime > 0.12 && !(bInfo.isWhoop && M.peakAirZ < 1.35 && isWhoopStand && effBack > 0.25)) {
           const eulLand = vfQToEulerLocal(q, yawNow);
           const whipErrDeg = Math.abs(eulLand.whipYaw) * 180 / Math.PI;
           const rollErrDeg = Math.abs(eulLand.roll) * 180 / Math.PI;
@@ -1633,25 +1841,36 @@
           const slopeTan = Math.tan(Math.max(-0.78, Math.min(0.78, bInfo.slopeF)));
           const impactVel = Math.max(0, -M.vz + M.vx * slopeTan);
           const isDown = bInfo.slopeF < -0.07 || !!bInfo.isLanding;
-          if (whipErrDeg < 26 && rollErrDeg < 36 && pitchErrDeg < 38 && impactVel < (isDown ? 17.0 : 15.5)) {
+          if (whipErrDeg < 26 && rollErrDeg < 36 && pitchErrDeg < 38 && impactVel < (isDown ? 15.5 : 8.5)) {
+            // Zone 1: Butterweiche Downslope- oder sanfte Landung -> 100% Flow-Carry!
             M.landZone = 1;
-            M.camHeaveVel += Math.min(2.5, impactVel * 0.15);
+            M.camHeaveVel += Math.min(2.4, impactVel * 0.15);
             if (M.airTime > 0.26) {
-              M.landFlowBoost = Math.abs(M.airFlipTotal || 0) >= 4.9 ? 1.0 : 0.72;
+              if (isDown) M.vx *= 1.018;
+              M.landFlowBoost = Math.abs(M.airFlipTotal || 0) >= 4.9 ? 1.0 : (isDown ? 0.85 : 0.55);
               M.roostBurst = Math.max(M.roostBurst, 0.45);
             }
             if (typeof padRumble === 'function') padRumble(0.18, 0.26, 80, 'land');
-          } else if (whipErrDeg <= 56 && pitchErrDeg < 58 && impactVel < 19.5) {
+          } else if (whipErrDeg <= 56 && pitchErrDeg < 58 && impactVel < (isDown ? 19.5 : 13.8)) {
+            // Zone 2: Harte Flachlandung / Schraeglandung -> echter Chassis-Scrub-Drag (-10%..-16% vx) & kurzer Rebound-Wobble!
             M.landZone = 2;
+            const scrubLoss = Math.min(0.16, 0.10 + Math.max(0, impactVel - 8.5) * 0.011);
+            M.vx *= (1 - scrubLoss);
             M.camHeaveVel += Math.min(2.9, impactVel * 0.20);
-            M.landTwitch = Math.sign(eulLand.whipYaw || 1) * 0.26;
+            M.landTwitch = Math.sign(eulLand.whipYaw || eulLand.roll || 1) * 0.26;
+            om[2] += (eulLand.roll >= 0 ? -1 : 1) * 0.48;
+            om[0] -= 0.35;
             M.roostBurst = Math.max(M.roostBurst, 0.68);
             if (typeof padRumble === 'function') padRumble(0.44, 0.40, 130, 'land');
           } else {
+            // Zone 3: Schweres Casing / Flat-Drop Bottom-Out -> -20%..-26% Chassis-Scrub-Drag + spuerbarer Rebound-Wobble!
             M.landZone = 3;
+            M.vx *= (pitchErrDeg > 75 ? 0.74 : 0.78);
             M.bottomOut = 1.0;
             M.camHeaveVel += 3.2;
             M.landTwitch = Math.sign(eulLand.whipYaw || 1) * 0.40;
+            om[2] += (eulLand.roll >= 0 ? -1 : 1) * 0.72;
+            om[0] -= 0.65;
             M.roostBurst = Math.max(M.roostBurst, 0.92);
             if (typeof padRumble === 'function') padRumble(0.84, 0.76, 200, 'land');
           }
@@ -1689,11 +1908,12 @@
         M.bottomOut = Math.max(M.bottomOut, Math.min(1, Math.max(wF.comp / fTrav, wR.comp / rTrav) - 0.82) * 5.0);
       }
 
-      // Read-Only Whoops-Skim-Telemetrie (misst echtes physisches Vorderrad-Skimming + Stehen + Vortrieb ueber Wellen!)
+      // Read-Only Whoops-Skim-Telemetrie (misst echtes physisches Vorderrad-Skimming + Stehen + Vortrieb ueber Wellen!
+      // Funktioniert sowohl fuer Legends "Right Stick Back + Gas" ALS AUCH fuer Legacy "L-down + R-up"!)
       if (bInfo.isWhoop && v > 5.0) {
         const lightFrontPhys = Math.max(0, Math.min(1, 1 - wF.fn / Math.max(200, wR.fn + 420)));
         const standPhys = Math.max(0, Math.min(1, (M.riderRelZ + 0.04) / 0.14));
-        const backPhys = Math.max(0, Math.min(1, (bikeBack - 0.15) / 0.55));
+        const backPhys = Math.max(0, Math.min(1, (effBack - 0.15) / 0.55));
         const gasPhys = Math.max(0, Math.min(1, (gasIn - 0.35) / 0.45));
         const skimMeasured = Math.min(1, (0.45 * lightFrontPhys + 0.30 * standPhys + 0.25 * backPhys) * gasPhys * (1 - Math.min(1, frontBrIn)));
         M.whoopSkim += (skimMeasured - M.whoopSkim) * Math.min(1, sdt * 8.0);
@@ -1701,8 +1921,11 @@
         M.whoopSkim *= Math.exp(-sdt * 4.5);
       }
 
-      // Motor-Drehzahl-Sync (am Boden aus Speed + Schlupf, in der Luft aus echter Rad- & Gas-Drehzahl)
+      // Motor-Drehzahl-Sync (bei gezogener Kupplung freies Hochdrehen direkt in den 84-90% Peak-Powerband-Sweetspot!)
       const kupplRpm = (onGround && v < 8.0 && gasIn > 0.05 && !leer) ? (P.leerlauf + (P.begrenzer - P.leerlauf) * 0.36 * gasIn * (1 - v / 8.0)) : 0;
+      const clutchFreeRpm = (clutchIn > 0.15 && !leer)
+        ? (P.leerlauf + (P.begrenzer - P.leerlauf) * Math.min(0.90, 0.16 + gasIn * 0.76) * Math.min(1, (clutchIn - 0.10) / 0.55))
+        : 0;
       const clutchBoostRpm = (M.clutchKick > 0.05 || (M.clutchSlip || 0) > 0.05)
         ? (P.begrenzer - P.leerlauf) * Math.max(M.clutchKick, M.clutchSlip || 0) * (P.twoStroke ? 0.32 : 0.22)
         : (bermExitActive * (P.begrenzer - P.leerlauf) * (P.twoStroke ? 0.16 : 0.09));
@@ -1714,10 +1937,10 @@
       } else if (leer) {
         rpmZiel = P.leerlauf + (P.begrenzer - P.leerlauf) * gasIn * 0.95;
       } else {
-        rpmZiel = Math.max(P.leerlauf, kupplRpm, Math.min(P.begrenzer * 1.02,
-          P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(4, gNowV)) + (M.rearSlip * 1850) + clutchBoostRpm + (M.schaltT > 0 ? -450 : 0)));
+        const wheelDrivenRpm = P.leerlauf + (P.begrenzer - P.leerlauf) * (v / Math.max(4, gNowV)) + (M.rearSlip * 1850) + clutchBoostRpm + (M.schaltT > 0 ? -450 : 0);
+        rpmZiel = Math.max(P.leerlauf, kupplRpm, clutchFreeRpm, Math.min(P.begrenzer * 1.02, wheelDrivenRpm));
       }
-      M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * (M.airborne && rearBrAir > 0.18 ? 36 : 26));
+      M.rpm += (rpmZiel - M.rpm) * Math.min(1, sdt * (M.airborne && rearBrAir > 0.18 ? 36 : (clutchIn > 0.15 ? 30 : 26)));
       M.rpmFrac = Math.max(0, Math.min(1, (M.rpm - P.leerlauf) / Math.max(500, P.begrenzer - P.leerlauf)));
 
       // Visuelle Rad-Rotation exakt aus echter Winkelgeschwindigkeit wheelOmegaF / wheelOmegaR!
@@ -1736,9 +1959,9 @@
         const hangZiel = Math.max(-1, Math.min(1, (M.lean / Math.max(0.25, maxLeanRad * 0.85)) * 0.82 + steerCmd * 0.28 * speedBlend + M.riderX * 0.42));
         M.hangOff += (hangZiel - M.hangOff) * Math.min(1, sdt * 9.5);
         const inTurn = Math.max(0, Math.min(1, (absRoll - 0.12) / 0.36 + M.bermLock * 0.46));
-        const roughStand = (bInfo.isWhoop ? 0.32 : 0) + M.bumpRough * 0.35;
+        const roughStand = (bInfo.isWhoop ? 0.32 : 0) + M.bumpRough * 0.35 + (legendsWhoopSkim ? 0.42 : 0);
         const standZiel = Math.max(0.04, Math.min(1.0,
-          0.36 + relStand * 0.54 + roughStand + riderUp * 0.24 - riderDown * 0.30
+          0.36 + relStand * 0.54 + roughStand + riderUp * 0.24 - (legendsWhoopSkim ? 0 : riderDown * 0.30)
           - inTurn * 0.68 * (1 - Math.min(0.78, roughStand * 0.65 + riderUp * 0.65))
         ));
         M.standPose += (standZiel - M.standPose) * Math.min(1, sdt * 11.0);
@@ -1749,12 +1972,64 @@
         M.legOutR += (legR - M.legOutR) * Math.min(1, sdt * 12.0);
       }
       M.kneeL = 0; M.kneeR = 0;
+    }
 
-      // Dreck-/Staub-Roost bei Bodenkontakt
-      if (onGround && (M.rearSlip > 0.20 || M.roostBurst > 0 || M.brakeSlide > 0.22 || M.clutchKick > 0.25
-        || (bInfo.source === 'mx' && M.vx > 7.5 && (bInfo.mat === 2 || M.bermLock > 0.32 || M.rearSlip > 0.12)))
-        && typeof vfRauchSchritt === 'function') {
-        vfRauchSchritt(sdt, Math.max(M.vx, M.roostBurst > 0 ? 15 : 0), true);
+    // M.groundZ & Belag exakt am Ende der Substeps aktualisieren (verhindert 1-Frame-Versatz fuer Kamera & Rendering!)
+    const bEnd = vfMotoBodenInfo(VF.x, VF.y, VF.h, P, mxOpt);
+    M.groundZ = bEnd.zM;
+    M.groundFrontZ = typeof bEnd.zFrontM === 'number' ? bEnd.zFrontM : bEnd.zM;
+    M.groundRearZ = typeof bEnd.zRearM === 'number' ? bEnd.zRearM : bEnd.zM;
+    M.slopeF = bEnd.slopeF;
+    M.slopeR = bEnd.slopeR;
+    M.surfMat = bEnd.mat;
+    M.airZ = M.airborne ? Math.max(0, M.worldZ - M.groundZ) : 0;
+
+    // FIX EINGEFRORENE LUFT-PARTIKEL: vfRauchSchritt IMMER pro Tick aufrufen (mit vMs=0 & drift=false im Flug/Cruisen!),
+    // damit Staubwolken & Erdklumpen in der Luft weiterfliegen & sich aufloesen statt einzufrieren!
+    if (typeof vfRauchSchritt === 'function') {
+      const wantRoost = anyGroundSub && !M.airborne && (
+        M.rearSlip > 0.18 || M.roostBurst > 0 || M.brakeSlide > 0.20 || M.clutchKick > 0.22
+        || (bEnd.source === 'mx' && M.vx > 6.5 && (bEnd.mat === 2 || M.bermLock > 0.30 || M.rearSlip > 0.10))
+      );
+      const emitV = wantRoost ? Math.max(M.vx, M.roostBurst > 0 ? 15 : 0) : 0;
+      vfRauchSchritt(dtTotal, emitV, wantRoost);
+    }
+
+    // Authentischer blau-weisser 2-Takt-Premix-Auspuffrauch fuer mx125_2t (Leerlauf, Gasstoesse, Clutch-Kick & Holeshot!)
+    if (P.twoStroke && typeof VF !== 'undefined' && VF && Array.isArray(VF.rauch)) {
+      const blip2T = Math.max(0, gasIn - (M.gasAlt || 0));
+      const puffRate = 2.6 + gasIn * 7.5 + blip2T * 28.0 + (M.clutchKick > 0.2 ? 12.0 : 0) + (M.vx < 6 && gasIn > 0.4 ? 6.0 : 0);
+      M._twoStrokeSmokeAcc = (M._twoStrokeSmokeAcc || 0) + puffRate * dtTotal;
+      if (M._twoStrokeSmokeAcc >= 1.0) {
+        const nPuff = Math.min(3, M._twoStrokeSmokeAcc | 0);
+        M._twoStrokeSmokeAcc -= nPuff;
+        const rHNow = (VF.h || 0) * Math.PI / 180;
+        const fxP = Math.sin(rHNow), fzP = -Math.cos(rHNow), rxP = Math.cos(rHNow), rzP = Math.sin(rHNow);
+        const sP = (typeof VF_EINHEITEN_JE_M === 'number' && VF_EINHEITEN_JE_M > 0) ? VF_EINHEITEN_JE_M : 1.86046;
+        const exY = (Number.isFinite(M.worldZ) ? M.worldZ : (M.groundZ || 0)) * sP + 0.78 * sP;
+        for (let pi = 0; pi < nPuff; pi++) {
+          if (VF.rauch.length >= 200) VF.rauch.shift();
+          const exhV = 2.8 + gasIn * 4.5 + blip2T * 6.0;
+          VF.rauch.push({
+            x: VF.x - fxP * 0.96 * sP + rxP * 0.22 * sP + (Math.random() - 0.5) * 0.14,
+            y: exY + (Math.random() - 0.5) * 0.12,
+            boden: (M.groundZ || 0) * sP,
+            z: VF.y - fzP * 0.96 * sP + rzP * 0.22 * sP + (Math.random() - 0.5) * 0.14,
+            t: 0,
+            leben: 0.42 + Math.random() * 0.28 + (M.clutchKick > 0.2 ? 0.18 : 0),
+            steig: 0.42 + Math.random() * 0.35,
+            vx: -fxP * exhV + rxP * 0.45 + (Math.random() - 0.5) * 0.7,
+            vz: -fzP * exhV + rzP * 0.45 + (Math.random() - 0.5) * 0.7,
+            s0: 0.18 + Math.random() * 0.08,
+            s1: 0.78 + Math.random() * 0.36 + (blip2T > 0.06 ? 0.32 : 0),
+            a0: Math.min(0.28, 0.13 + gasIn * 0.09 + blip2T * 0.22),
+            dreh: Math.random() * 6.28,
+            spin: (Math.random() - 0.5) * 2.6,
+            swirl: 1,
+            wispy: true,
+            farbe: [0.76, 0.84, 0.96],
+          });
+        }
       }
     }
 
@@ -1765,7 +2040,7 @@
     M._lastAirborne = M.airborne;
     M.gasPrevAir = gasIn;
 
-    vfMxKameraUpdate(M, dtTotal, bInfo, true);
+    vfMxKameraUpdate(M, dtTotal, bEnd, true);
     M.gasAlt = gasIn; M.bremseAlt = brCombined;
     vfMotoSyncApp(M, st, gasIn, brCombined, skala);
   }
@@ -1797,19 +2072,29 @@
     gasIn = Math.max(0, Math.min(1, gasIn * (M.gasKappe !== undefined ? M.gasKappe : 1)));
     brIn = Math.max(0, Math.min(1, Math.max(brIn, M.bremsMin || 0)));
 
-    // Getrennte MX-Bremsen wie in MX vs. ATV Legends (v2.1.53):
-    //   - L1 (padRear) / X / Space / VR-LeftGrip = Hinterradbremse (Brake-Slide am Boden, Brake-Tap Nase runter in der Luft!)
+    // Getrennte MX-Bremsen & ECHTE entkoppelte Kupplung wie in MX vs. ATV Legends:
+    //   - L1 (padRear) / X / Space = Hinterradbremse (Brake-Slide am Boden, Brake-Tap Nase runter in der Luft!)
     //   - R1 (padFront) = Vorderradbremse (starke Verzoegerung + Gabeltauchen, Stoppie bei Vorlehnen)
-    //   - L1 + R1 gemeinsam = 100 % volle Zweikreis-Kombibremse; L2 bleibt zusaetzlich als Kombibremse aktiv!
+    //   - L1 + R1 gemeinsam = 100 % volle Zweikreis-Kombibremse; L2 (wenn nicht als Kupplung belegt) zusaetzlich Kombibremse!
+    //   - Kupplung (VF.motoClutch aus L2/VR-LeftGrip/Shift/B) ist zu 100 % von handBrIn & Bremsen entkoppelt!
     const vrG = (typeof VF !== 'undefined' && VF && VF.vrMotoGrip && (performance.now() - VF.vrMotoGrip.t < 450)) ? VF.vrMotoGrip : null;
     const mPad = (isMx && !mxOpt && typeof VF !== 'undefined' && VF && VF.motoPad && (performance.now() - VF.motoPad.t < 450)) ? VF.motoPad : null;
-    const keyClutch = (isMx && typeof keys !== 'undefined' && keys && typeof keys.has === 'function' && keys.has('b')) ? 1 : 0;
+    const extClutch = (isMx && !mxOpt && typeof VF !== 'undefined' && VF && typeof VF.motoClutch === 'number' && Number.isFinite(VF.motoClutch)) ? VF.motoClutch : 0;
+    const keyClutch = (isMx && !mxOpt && typeof keys !== 'undefined' && keys && typeof keys.has === 'function' && (keys.has('b') || keys.has('Shift'))) ? 1 : 0;
+    const clutchIn = isMx
+      ? Math.max(0, Math.min(1, (mxOpt && typeof mxOpt.clutch === 'number') ? mxOpt.clutch : Math.max(extClutch, keyClutch)))
+      : 0;
+    M.clutchIn = clutchIn;
+    M.clutchEngage = 1 - clutchIn;
+
     const padRear = (mxOpt && typeof mxOpt.rearBrake === 'number') ? mxOpt.rearBrake : (mPad ? (mPad.rear || 0) : 0);
     const padFront = (mxOpt && typeof mxOpt.frontBrake === 'number') ? mxOpt.frontBrake : (mPad ? (mPad.front || 0) : 0);
     const l2BrIn = (mxOpt && typeof mxOpt.brake === 'number') ? brIn : (mPad ? Math.max(0, Math.min(1, mPad.l2 || 0)) : brIn);
     const handBrIn = (typeof VF !== 'undefined' && VF && VF.handbremse) ? 1 : 0;
+    // Wenn VF.motoClutch aktiv (z.B. VR-LeftGrip als Kupplung), zieht VR-LeftGrip KEINE Bremse mit!
+    const vrRearBr = (vrG && !(extClutch > 0.05)) ? (vrG.left || 0) : 0;
     const rearBrIn = isMx
-      ? Math.max(0, Math.min(1, Math.max(padRear, vrG ? (vrG.left || 0) : 0, handBrIn, l2BrIn * 0.80)))
+      ? Math.max(0, Math.min(1, Math.max(padRear, vrRearBr, handBrIn, l2BrIn * 0.80)))
       : Math.max(vrG ? (vrG.left || 0) : 0, handBrIn);
     const frontBrIn = isMx
       ? Math.max(0, Math.min(1, Math.max(padFront, l2BrIn)))
@@ -1818,18 +2103,34 @@
     const brCombined = isMx
       ? Math.max(l2BrIn, Math.min(1, frontBrIn * 0.66 + rearBrIn * 0.42))
       : brIn;
-    const leftGrip = Math.max(vrG ? (vrG.left || 0) : 0, handBrIn, keyClutch, (isMx && l2BrIn > 0.45 && gasIn > 0.45) ? l2BrIn : 0);
+    const leftGrip = clutchIn;
     const rightGrip = (mxOpt && typeof mxOpt.rightGrip === 'number') ? mxOpt.rightGrip
       : (vrG ? (vrG.right || 0) : 0);
     M.rearBrake = rearBrIn;
     M.frontBrake = frontBrIn;
 
-    // Echtes MX-vs-ATV-Legends Dual-Stick-System (v2.1.53):
+    // Sanfte Tastatur-Lenkrampe (~0.095 s) nur bei echtem Tastatur-Fahren (nicht bei Gamepad/Touch oder mxOpt-Tests!)
+    let steerEff = steerRoh;
+    if (isMx && !mxOpt) {
+      const padMsS = (typeof VF_DREH_PAD_MS === 'number') ? VF_DREH_PAD_MS : 450;
+      const hasStickL = !!(typeof VF !== 'undefined' && VF && VF.stickL && (performance.now() - VF.stickL.t < padMsS));
+      const hasTouch = !!(typeof VF !== 'undefined' && VF && VF.touchMotoActive);
+      const keySteering = !hasStickL && !hasTouch && typeof keys !== 'undefined' && keys && typeof keys.has === 'function'
+        && (keys.has('a') || keys.has('d') || Math.abs(M._steerRamp || 0) > 1e-4);
+      if (keySteering) {
+        M._steerRamp = (M._steerRamp || 0) + (steerRoh - (M._steerRamp || 0)) * (1 - Math.exp(-sdt / 0.095));
+        steerEff = M._steerRamp;
+      } else {
+        M._steerRamp = steerRoh;
+      }
+    }
+
+    // Echtes MX-vs-ATV-Legends Dual-Stick-System:
     //   - Linker Stick (Bike):  X = Drehen / Lenken / Whip-Yaw,  Y = Vorne/Hinten (Bike-Pitch, Heck runter, Backflip!)
-    //   - Rechter Stick (Body): X = Tilting (Roll / Flachlegen / Kurven-Carve), Y = Hoch/Runter (Koerper hoch in Whoops, Hocke/Pre-Load/Flip-Tuck!)
-    M.leanYCmd = vfMotoLeanYEingabe(leanYOpt);
+    //   - Rechter Stick (Body): X = Tilting (Roll / Flachlegen / Kurven-Carve), Y = Rider-Gewicht Vor/Zurueck + Pre-Load/Whoops!
+    M.leanYCmd = vfMotoLeanYEingabe(leanYOpt, isMx);
     M.leanY += (M.leanYCmd - M.leanY) * Math.min(1, sdt * (isMx ? 12.5 : 7.5));
-    const rStick = vfMotoRiderEingabe(mxOpt);
+    const rStick = vfMotoRiderEingabe(mxOpt, isMx);
     M.riderX += (rStick.x - M.riderX) * Math.min(1, sdt * 16.0);
     M.riderY += (rStick.y - M.riderY) * Math.min(1, sdt * 16.0);
     // Getrennte Achsen fuer MX: Bike-Vorne/Hinten (M.leanY) UND Koerper Hoch/Runter (M.riderY) heben sich NICHT mehr gegenseitig auf!
@@ -1993,41 +2294,59 @@
     if (M.bermExitBoost > 0 && M.bermLock < 0.25) M.bermExitBoost = Math.max(0, M.bermExitBoost - sdt * 1.35);
     M.landTwitch *= Math.exp(-sdt * 11.0);
 
-    // MX Clutch-Kick / Powerband-Snap Zustandsautomat (Kupplungs-Drop ODER schnelles Gas-Lupfen + Aufreissen!)
+    // Echte MX-Kupplungs-Physik & Schwungmassen-Dump (100% entkoppelt von Bremsen!):
+    //   - Kupplung gezogen (clutchIn > 0.15): Motor dreht frei ins 85-98% Powerband & speichert Schwungmassenenergie!
+    //   - Kupplung losgelassen (Drop bei rpmFrac > 0.62 & Gas > 0.45): 0,38 s knackiger Drehmomentstoss (+26-38% 125 2T, +18-25% 450F/SX)!
     if (isMx && !M.airborne) {
-      const clutchHeld = leftGrip > 0.45 && gasIn > 0.42;
-      if (clutchHeld) {
-        M.clutchSlip = Math.min(1, (M.clutchSlip || 0) + sdt * 4.5);
-      } else {
-        if (M.clutchPrevHeld && (M.clutchSlip || 0) > 0.12 && gasIn > 0.45) {
-          M.clutchKickTimer = P.twoStroke ? 0.52 : 0.42;
-          M.clutchCool = 0.72;
+      const clutchPulled = clutchIn > 0.15;
+      const clutchPrev = M.clutchPrevIn || 0;
+      if (clutchPulled) {
+        if (gasIn > 0.35) {
+          M.clutchSlip = Math.min(1, (M.clutchSlip || 0) + sdt * 5.2 * clutchIn);
+          const fwTarget = Math.max(0, Math.min(1, (M.rpmFrac - 0.42) / 0.52));
+          M.clutchFlywheel = Math.max(M.clutchFlywheel || 0, fwTarget);
+        } else {
+          M.clutchSlip = Math.max(0, (M.clutchSlip || 0) - sdt * 4.0);
         }
-        M.clutchSlip = Math.max(0, (M.clutchSlip || 0) - sdt * 7.5);
+      } else {
+        const droppedClean = (clutchPrev - clutchIn > 0.20 || M.clutchPrevHeld)
+          && M.rpmFrac > 0.62 && gasIn > 0.45 && (M.clutchFlywheel || M.clutchSlip || 0) > 0.15;
+        if (droppedClean) {
+          M.clutchKickTimer = 0.38;
+          M.clutchKickPeak = Math.max(0.55, Math.min(1.0, M.clutchFlywheel || M.clutchSlip || 0.75));
+          M.clutchCool = 0.62;
+        }
+        M.clutchSlip = Math.max(0, (M.clutchSlip || 0) - sdt * 8.0);
+        M.clutchFlywheel = Math.max(0, (M.clutchFlywheel || 0) - sdt * 6.5);
       }
-      M.clutchPrevHeld = clutchHeld;
+      M.clutchPrevHeld = clutchPulled && gasIn > 0.35;
+      M.clutchPrevIn = clutchIn;
 
-      // Universeller Throttle-Blip Clutch-Kick (funktioniert auf Gamepad, Tastatur, Touch & VR ohne Extrataste!)
-      if (gasIn > 0.45 && M.vx > 2.2) M.gasWasHigh = true;
-      if (gasIn < 0.22) {
-        M.gasOffTime = Math.min(1.0, (M.gasOffTime || 0) + sdt);
-      } else {
-        const snapBlip = M.gasWasHigh && M.gasOffTime >= 0.035 && M.gasOffTime <= 0.34
-          && gasIn > 0.72 && (gasIn - (M.gasAlt || 0)) > 0.08
-          && M.rpmFrac < (P.twoStroke ? 0.84 : 0.76) && M.vx > 2.0 && M.clutchCool <= 0;
-        if (snapBlip) {
-          M.clutchKickTimer = P.twoStroke ? 0.50 : 0.38;
-          M.clutchCool = 0.82;
+      // Sanfter sekundaerer Throttle-Blip Snap (wenn keine Kupplung gedrueckt)
+      if (!clutchPulled) {
+        if (gasIn > 0.45 && M.vx > 2.2) M.gasWasHigh = true;
+        if (gasIn < 0.22) {
+          M.gasOffTime = Math.min(1.0, (M.gasOffTime || 0) + sdt);
+        } else {
+          const snapBlip = M.gasWasHigh && M.gasOffTime >= 0.035 && M.gasOffTime <= 0.34
+            && gasIn > 0.72 && (gasIn - (M.gasAlt || 0)) > 0.08
+            && M.rpmFrac < (P.twoStroke ? 0.84 : 0.76) && M.vx > 2.0 && M.clutchCool <= 0;
+          if (snapBlip) {
+            M.clutchKickTimer = 0.32;
+            M.clutchKickPeak = 0.65;
+            M.clutchCool = 0.82;
+          }
+          M.gasOffTime = 0;
         }
-        M.gasOffTime = 0;
       }
       if (M.vx < 1.2) M.gasWasHigh = false;
-      const timerStrength = M.clutchKickTimer > 0 ? Math.min(1, M.clutchKickTimer / 0.22) : 0;
-      M.clutchKick = Math.max(clutchHeld ? 0.85 : 0, timerStrength);
+      M.clutchKick = (!clutchPulled && M.clutchKickTimer > 0) ? Math.min(1, M.clutchKickTimer / 0.20) : 0;
     } else {
       M.clutchKick = 0;
       M.clutchSlip = 0;
+      M.clutchFlywheel = 0;
       M.clutchPrevHeld = false;
+      M.clutchPrevIn = clutchIn;
     }
 
     // =========================================================================
@@ -2037,7 +2356,7 @@
     // =========================================================================
     if (isMx) {
       vfMotoMxRigidStep(
-        M, P, sdt, st, steerRoh, gasIn, brIn, rearBrIn, frontBrIn, l2BrIn, brCombined,
+        M, P, sdt, st, steerEff, gasIn, brIn, rearBrIn, frontBrIn, l2BrIn, brCombined,
         leftGrip, rightGrip, rStick, leer, e, bInfo, jeM, skala, applyMxPerimeter, mxOpt
       );
       return;
@@ -2886,10 +3205,9 @@
     M.wheelRotF = (M.wheelRotF + M.vx * sdt / P.rV) % (Math.PI * 2);
     M.wheelRotR = (M.wheelRotR + M.vx * (1 + M.rearSlip * 0.55) * sdt / P.rH) % (Math.PI * 2);
 
-    if ((M.rearSlip > 0.20 || M.roostBurst > 0 || M.brakeSlide > 0.22 || M.clutchKick > 0.25
-      || (isMx && bInfo.source === 'mx' && M.vx > 7.5 && (bInfo.mat === 2 || M.bermLock > 0.32 || M.rearSlip > 0.12)))
-      && typeof vfRauchSchritt === 'function') {
-      vfRauchSchritt(sdt, Math.max(M.vx, M.roostBurst > 0 ? 15 : 0), true);
+    if (typeof vfRauchSchritt === 'function') {
+      const wantStreetSmoke = (M.rearSlip > 0.20 || M.roostBurst > 0 || M.brakeSlide > 0.22 || M.clutchKick > 0.25);
+      vfRauchSchritt(sdt, wantStreetSmoke ? Math.max(M.vx, M.roostBurst > 0 ? 15 : 0) : 0, wantStreetSmoke);
     }
 
     vfMxKameraUpdate(M, sdt, bInfo, isMx);
@@ -2901,7 +3219,7 @@
   function vfMxKameraUpdate(M, sdt, bInfo, isMx) {
     const D = M.camDyn || (M.camDyn = {
       distAdd: 0, hochAdd: 0, fovAdd: 0, latOff: 0, pitchLag: 0, heaveLag: 0,
-      whipYawLag: 0, groundSmoothZ: 0, groundSmoothInit: false, helmetPitchLag: 0,
+      whipYawLag: 0, groundSmoothZ: 0, groundSmoothInit: false, worldSmoothZ: 0, worldSmoothInit: false, helmetPitchLag: 0,
     });
     if (!isMx) {
       D.distAdd = 0; D.hochAdd = 0; D.fovAdd = 0; D.latOff = 0; D.pitchLag = 0; D.heaveLag = 0;
@@ -2910,10 +3228,15 @@
     }
     const s = (typeof VF_EINHEITEN_JE_M === 'number' && VF_EINHEITEN_JE_M > 0) ? VF_EINHEITEN_JE_M : 1.86046;
     const zNow = (bInfo && typeof bInfo.zM === 'number') ? bInfo.zM : (M.groundZ || 0);
+    const wNow = Number.isFinite(M.worldZ) ? M.worldZ : (zNow + (M.airZ || 0));
     if (!D.groundSmoothInit) { D.groundSmoothZ = zNow; D.groundSmoothInit = true; }
+    if (!D.worldSmoothInit) { D.worldSmoothZ = wNow; D.worldSmoothInit = true; }
     const roughMode = !!(bInfo && bInfo.isWhoop) || M.bumpRough > 0.22 || M.whoopSkim > 0.12;
     const gTau = roughMode ? 0.28 : 0.13;
     D.groundSmoothZ += (zNow - D.groundSmoothZ) * (1 - Math.exp(-sdt / gTau));
+    // Stetige Welt-Hoehe (verhindert Lip-Drop-Snap an FMX-Rampen, wo groundZ ploetzlich 6 m abfaellt!)
+    const wTau = M.airborne ? 0.055 : (roughMode ? 0.24 : 0.095);
+    D.worldSmoothZ += (wNow - D.worldSmoothZ) * (1 - Math.exp(-sdt / wTau));
 
     // Gedampfte Feder-Masse fuer spuerbares Landungs-Eintauchen (heaveLag)
     const sagExcess = M.airborne ? 0 : Math.max(0, ((M.forkComp || 0) - 0.068 + (M.rearComp || 0) - 0.072) * 0.5);
@@ -2965,9 +3288,11 @@
     const yawLagT = M.airborne ? Math.max(-0.14, Math.min(0.14, (M.whipYaw || 0) * 0.14)) : 0;
     D.whipYawLag = (D.whipYawLag || 0) + (yawLagT - (D.whipYawLag || 0)) * (1 - Math.exp(-sdt / 0.24));
 
-    // 5. pitchLag & heaveLag: seidige Whoops-Horizontdaempfung (null Mikro-Zittern!) & Landehang-Blick bei Big Air!
+    // 5. pitchLag & heaveLag: seidige Whoops-Horizontdaempfung & sanfter Landungs-Tauchimpuls (keine groundZ-Spruenge im Flug!)
     const smoothComp = roughMode ? 0.85 : 0.68;
-    const heaveT = Math.max(-1.15, Math.min(1.15, ((D.groundSmoothZ - zNow) * smoothComp - M.camHeaveDip * (roughMode ? 0.55 : 1.0)) * s));
+    const heaveT = M.airborne
+      ? Math.max(-0.45, Math.min(0.45, -M.camHeaveDip * 0.4 * s))
+      : Math.max(-1.15, Math.min(1.15, ((D.groundSmoothZ - zNow) * smoothComp - M.camHeaveDip * (roughMode ? 0.55 : 1.0)) * s));
     D.heaveLag += (heaveT - D.heaveLag) * (1 - Math.exp(-sdt / (roughMode ? 0.065 : 0.085)));
 
     const airDownLook = M.airborne
@@ -2980,7 +3305,8 @@
     D.helmetPitchLag = (D.helmetPitchLag || 0) + (hPitchTarget - (D.helmetPitchLag || 0)) * (1 - Math.exp(-sdt / (roughMode ? 0.14 : 0.07)));
   }
 
-  // Read-only Kamerazustand fuer MX-Bikes (verwendet von vfMotoKamera & optional 60d-virtuell.js / 60o-kamera.js)
+  // Read-only Kamerazustand fuer MX-Bikes (verwendet von vfMotoKamera & 60d-virtuell.js / 60o-kamera.js)
+  // airPitchTrack === true signalisiert 60d-virtuell.js, im Sprung kein doppeltes pitchLag & keine Boden-Steigungsneigung mehr draufzuaddieren!
   function vfMxKameraDaten() {
     const M = (typeof VF !== 'undefined' && VF) ? VF.moto : null;
     const active = !!(M && M.P && M.P.offroad);
@@ -2988,6 +3314,7 @@
     return {
       active,
       appliedInMotoKam: true,
+      airPitchTrack: !!(active && M.airborne),
       distAdd: D ? D.distAdd : 0,
       hochAdd: D ? D.hochAdd : 0,
       fovAdd: D ? D.fovAdd : 0,
@@ -3210,15 +3537,16 @@
     const forkSteer = vfMal(bikeW, forkLoc);
     mod.motoForkW = forkSteer;
 
-    // 3. Vorder- & Hinterrad (+ animierte MX-Hinterradschwinge um swingarmPivot!)
+    // 3. Vorder- & Hinterrad (+ animierte USD-Gabel-Tauchrohre & MX-Hinterradschwinge um swingarmPivot!)
     const fa = rig.frontAxle, ra = rig.rearAxle;
     const sagRefF = isMx ? 0.068 : 0.0;
     const sagRefR = isMx ? 0.072 : 0.0;
     const forkDisp = isMx ? ((M.forkComp || 0) - sagRefF) : (M.forkDive || 0);
     const diveDy = forkDisp * Math.cos(rake), diveDz = -forkDisp * Math.sin(rake);
+    const forkLowerW = vfMal(forkSteer, vfT(0, diveDy, diveDz));
     const wheelFW = vfKette(
-      forkSteer,
-      vfT(fa[0], fa[1] + diveDy, fa[2] + diveDz),
+      forkLowerW,
+      vfT(fa[0], fa[1], fa[2]),
       vfRx(M.wheelRotF),
       vfT(-fa[0], -fa[1], -fa[2])
     );
@@ -3263,20 +3591,27 @@
     const popExtend = isMx ? Math.max(0, Math.min(1, relZVis / 0.16)) : 0;
     const riderUpVis = isMx ? Math.max(0, M.riderY || 0) : 0;
     const riderDownVis = isMx ? Math.max(0, -(M.riderY || 0)) : 0;
-    const effLeanYVis = isMx ? Math.max(-1, Math.min(1, M.leanY || 0)) : (M.leanY || 0);
-    const airWhipShift = (isMx && M.airborne)
-      ? Math.max(-0.122, Math.min(0.122, M.hangOff * 0.115))
-      : (M.hangOff * 0.052);
-    const hShiftX = isMx ? airWhipShift : (-M.hangOff * P.riderHangMax);
+    const lUseVis = Math.min(1, Math.max(0, (Math.abs(M.leanY || 0) - 0.08) / 0.22));
+    const rContVis = ((M.leanY || 0) * (M.riderY || 0) >= 0) ? (M.riderY || 0) * (1 - 0.5 * lUseVis) : (M.riderY || 0) * (1 - lUseVis);
+    const effLeanYVis = isMx ? Math.max(-1, Math.min(1, (M.leanY || 0) + rContVis)) : (M.leanY || 0);
+    // FIX Vorzeichen: +X ist LINKS, -X ist RECHTS, vfRz(+) kippt nach RECHTS!
+    // Rechter Stick rechts (+riderX) bewegt & neigt den Fahrer sichtbar nach RECHTS (-X, +vfRz);
+    // in Kurven drueckt natuerliches MX-Gegenlehnen (-M.lean*0.42) den Oberkoerper aufrecht ueber die Aussenraste!
+    const mxLatGround = isMx ? Math.max(-1, Math.min(1, (M.riderX || 0) * 0.88 - (M.lean || 0) * 0.42)) : 0;
+    const mxLatAir = (isMx && M.airborne) ? Math.max(-1, Math.min(1, M.hangOff || 0)) : 0;
+    const hShiftX = isMx
+      ? (M.airborne ? (-mxLatAir * 0.120) : (-mxLatGround * 0.092))
+      : (-M.hangOff * P.riderHangMax);
     const hShiftY = isMx
-      ? (-Math.abs(M.hangOff) * 0.015 - susAbsorb * 0.45 + relZVis * 0.48)
+      ? (-Math.abs(M.airborne ? mxLatAir : mxLatGround) * 0.014 - susAbsorb * 0.45 + relZVis * 0.44)
       : (-Math.abs(M.hangOff) * 0.035);
     const standPoseMx = isMx ? Math.max(0, Math.min(1, M.standPose || 0)) : 0;
     const standRel = isMx ? (standPoseMx - 0.45) : 0;
     const sitBerm = isMx && !M.airborne ? Math.max(0, Math.min(1, (0.55 - standPoseMx) / 0.50)) : 0;
-    const standY = isMx ? (standRel * 0.095 + riderUpVis * 0.028) : 0;
-    // Im Attack-Stand & Whoops ("Koerper hoch & Heck runter") Huefte hoch und nach hinten, bei Pre-Load tief in die Hocke!
-    const standZ = isMx ? (-0.048 - standRel * 0.062 + sitBerm * 0.070 - preloadCrouch * 0.042 - Math.max(0, -effLeanYVis) * 0.036) : 0;
+    const standY = isMx ? (standRel * 0.092 + riderUpVis * 0.026) : 0;
+    // Kurven-Tank-Slide (bis +0.15 m nach vorn auf die Tankspitze im Sitzen!) vs. Attack-Stand/Whoops ueber dem Heck!
+    const cornerTankSlide = sitBerm * 0.15;
+    const standZ = isMx ? (-0.044 - standRel * 0.056 + cornerTankSlide - preloadCrouch * 0.040 - Math.max(0, -effLeanYVis) * 0.036 + Math.max(0, effLeanYVis) * 0.042) : 0;
     const pelvP = rig.pelvisPivot, torP = rig.torsoPivot, neckP = rig.neckPivot;
     const hipL = rig.hipL, hipR = rig.hipR;
 
@@ -3284,23 +3619,23 @@
     const pelvisW = vfKette(
       bikeW,
       vfT(pelvP[0] + hShiftX, pelvP[1] + hShiftY + standY, pelvP[2] + pelvShiftZ),
-      vfRz(isMx ? (-M.hangOff * (M.airborne ? 0.22 : 0.11)) : (M.hangOff * 0.16)),
+      vfRz(isMx ? (M.airborne ? (mxLatAir * 0.22) : (mxLatGround * 0.15)) : (M.hangOff * 0.16)),
       vfT(-pelvP[0], -pelvP[1], -pelvP[2])
     );
 
     const leanBackVis = Math.max(0, -effLeanYVis);
     const leanFwdVis = Math.max(0, effLeanYVis);
     const tuckPitch = isMx
-      ? (0.05 + M.tuck * 0.13 + standRel * 0.14 + leanFwdVis * 0.14 - leanBackVis * 0.22 + susAbsorb * 0.95 + preloadCrouch * 0.14 - popExtend * 0.10)
+      ? (0.05 + M.tuck * 0.13 + standRel * 0.14 + leanFwdVis * 0.16 - leanBackVis * 0.22 + susAbsorb * 0.95 + preloadCrouch * 0.14 - popExtend * 0.10)
       : (M.tuck * 0.40 - leanBackVis * 0.22 - Math.max(0, -M.ax / 9.81) * 0.06 * (1 - leanFwdVis));
     const torsoShiftY = isMx
       ? (hShiftY + standY * 0.92 - leanFwdVis * 0.022 + leanBackVis * 0.022 - M.tuck * 0.015 - preloadCrouch * 0.016)
       : (hShiftY - M.tuck * 0.052 + leanBackVis * 0.032);
     const torsoShiftZ = isMx
-      ? (standZ + leanFwdVis * 0.038 - leanBackVis * 0.056 + M.tuck * 0.018)
+      ? (standZ + leanFwdVis * 0.042 - leanBackVis * 0.056 + M.tuck * 0.018)
       : (M.tuck * 0.042 - leanBackVis * 0.045);
     const torsoRoll = isMx
-      ? (-M.hangOff * (M.airborne ? 0.34 : 0.20) - (M.airborne ? (M.whipRoll || 0) * 0.20 : 0))
+      ? (M.airborne ? (mxLatAir * 0.34 - (M.whipRoll || 0) * 0.18) : (mxLatGround * 0.26))
       : (M.hangOff * 0.30);
     const torsoYaw = (isMx && M.airborne) ? Math.max(-0.30, Math.min(0.30, (M.whipYaw || 0) * 0.28)) : 0;
     const torsoLoc = vfKette(
@@ -3329,27 +3664,31 @@
 
     let legLW, legRW;
     if (isMx) {
-      // MX: Innenbein nach vorn-aussen Richtung Vorderachse (Leg-Out!), bei MotoWhips drueckt Aussenstiefel gegen Rahmen/Kotfluegel!
+      // MX: Innenbein nach vorn-aussen Richtung Vorderachse (Leg-Out!), Stiefel bleiben im Stehen fest auf den Fussrasten (geklemmter Y-Versatz!)
       const lOutL = M.legOutL || 0, lOutR = M.legOutR || 0;
       const whipLegBias = M.airborne ? Math.max(-1, Math.min(1, (M.whipRoll || 0) * 0.95 + (M.whipYaw || 0) * 0.52)) : 0;
-      const pushL = Math.max(0, whipLegBias) * 0.13;    // Bike kippt/whipt rechts -> linker (Aussen-)Stiefel drueckt Rahmen/Raste!
-      const pushR = Math.max(0, -whipLegBias) * 0.13;   // Bike kippt/whipt links -> rechter (Aussen-)Stiefel drueckt Rahmen/Raste!
-      const flareL = Math.max(0, -whipLegBias) * 0.08;  // Innenbein loest sich leicht fuer stylische Whip-Silhouette!
+      const pushL = Math.max(0, whipLegBias) * 0.13;
+      const pushR = Math.max(0, -whipLegBias) * 0.13;
+      const flareL = Math.max(0, -whipLegBias) * 0.08;
       const flareR = Math.max(0, whipLegBias) * 0.08;
+      // Stiefel-Verankerung an den Rasten: vertikaler Bein-Versatz eng geklemmt (-2.4..+2.8 cm statt 15 cm Schweben!)
+      const legPegY = Math.max(-0.024, Math.min(0.028, (hShiftY + standY) * 0.24));
+      const legStandPitch = -Math.max(-0.08, Math.min(0.16, standRel * 0.18));
+      const legZBase = Math.max(-0.04, Math.min(0.08, pelvShiftZ * 0.52));
       legLW = vfKette(
         bikeW,
-        vfT(hipL[0] + hShiftX * 0.90 + lOutL * 0.044 + flareL * 0.35, hipL[1] + hShiftY + standY * 0.80 - pushL * 0.24 + flareL * 0.15, hipL[2] + pelvShiftZ * 0.86 + lOutL * 0.095 - pushL * 0.18),
+        vfT(hipL[0] + hShiftX * 0.65 + lOutL * 0.046 + flareL * 0.35, hipL[1] + legPegY + lOutL * 0.035 - pushL * 0.16 + flareL * 0.12, hipL[2] + legZBase + lOutL * 0.11 - pushL * 0.14),
         vfRy(lOutL * 0.18 + flareL * 0.25),
-        vfRz(lOutL * 0.16 + pushL * 0.50 + flareL * 0.35),
-        vfRx(-lOutL * 0.72 + pushL * 0.62 - flareL * 0.38),
+        vfRz(lOutL * 0.16 + pushL * 0.45 + flareL * 0.35),
+        vfRx(legStandPitch * (1 - lOutL) - lOutL * 0.72 + pushL * 0.55 - flareL * 0.38),
         vfT(-hipL[0], -hipL[1], -hipL[2])
       );
       legRW = vfKette(
         bikeW,
-        vfT(hipR[0] + hShiftX * 0.90 - lOutR * 0.044 - flareR * 0.35, hipR[1] + hShiftY + standY * 0.80 - pushR * 0.24 + flareR * 0.15, hipR[2] + pelvShiftZ * 0.86 + lOutR * 0.095 - pushR * 0.18),
+        vfT(hipR[0] + hShiftX * 0.65 - lOutR * 0.046 - flareR * 0.35, hipR[1] + legPegY + lOutR * 0.035 - pushR * 0.16 + flareR * 0.12, hipR[2] + legZBase + lOutR * 0.11 - pushR * 0.14),
         vfRy(-lOutR * 0.18 - flareR * 0.25),
-        vfRz(-lOutR * 0.16 - pushR * 0.50 - flareR * 0.35),
-        vfRx(-lOutR * 0.72 + pushR * 0.62 - flareR * 0.38),
+        vfRz(-lOutR * 0.16 - pushR * 0.45 - flareR * 0.35),
+        vfRx(legStandPitch * (1 - lOutR) - lOutR * 0.72 + pushR * 0.55 - flareR * 0.38),
         vfT(-hipR[0], -hipR[1], -hipR[2])
       );
     } else {
@@ -3382,10 +3721,12 @@
       if (!sub || !sub.aufbauTeile) return;
       const map = mod.animW || (mod.animW = new Map());
       const forkSet = rig.forkParts || [];
+      const forkLowerSet = rig.forkLowerParts || [];
       const swSet = rig.swingarmParts || (rig.swingarmPart ? [rig.swingarmPart] : []);
       for (const t of sub.aufbauTeile) {
         const n = t.name;
-        if (forkSet.indexOf(n) >= 0) map.set(t, forkSteer);
+        if (forkLowerSet.indexOf(n) >= 0) map.set(t, forkLowerW);
+        else if (forkSet.indexOf(n) >= 0) map.set(t, forkSteer);
         else if (swingarmW && swSet.indexOf(n) >= 0) map.set(t, swingarmW);
         else if (n === rig.frontWheel) map.set(t, wheelFW);
         else if (n === rig.rearWheel) map.set(t, wheelRW);
@@ -3421,20 +3762,113 @@
     const rx = -fz, rz = fx;   // -X Modell (rechts) in Weltkoordinaten
     const airS = Math.max(0, M.airZ || 0) * s;
 
-    // 1. Helm- / Cockpit-Ansicht (folgt Hanging-Off, Tuck, Attack-Pose & Sprunghoehe airZ + stabilem Horizont!)
+    // 1. Helm- / Cockpit-Ansicht & Lenker-/Hauben-Ansicht:
+    //    - MX-Bikes: volle 6-DOF-Quaternion-Weltlage (echte 360°-Backflips ohne Horizon-Snap + gabelgekoppelte Hauben-Cam + dynamisches Speed-FOV!)
+    //    - Strassen-Bikes: bewaehrte Horizont-stabilisierte Helm-Kamera
     if (id === 'cockpit' || id === 'haube') {
       const P = M.P;
       const isHood = (id === 'haube');
+      const isMxCam = !!(P && P.offroad);
       const ckEye = (!isHood && VF.modell && VF.modell.vrCockpit && VF.modell.vrCockpit.meta && Array.isArray(VF.modell.vrCockpit.meta.vr_eye))
         ? VF.modell.vrCockpit.meta.vr_eye : null;
       const eyeY = ckEye ? (ckEye[1] - 0.025) : 1.38;
       const eyeZ = ckEye ? (ckEye[2] - 0.075) : -0.02;
       const leanBackCam = Math.max(0, -(M.leanY || 0));
-      const isMxCam = !!(P && P.offroad);
+
+      if (isMxCam && Array.isArray(M.q) && M.q.length === 4) {
+        const Hz = typeof vfHzSpieler === 'function' ? vfHzSpieler() : { z: (M.groundZ || 0) * s };
+        const cgY = P.cgH || 0.62;
+        const worldCgY = (M.groundZInit && Number.isFinite(M.cgZ))
+          ? (Hz.z + (M.cgZ - (M.groundZ || 0)) * s)
+          : (Hz.z + (cgY + Math.max(0, M.airZ || 0)) * s);
+        const speedKmh = Math.abs(M.vx || 0) * 3.6;
+        const dynFov = (isHood ? 72 : 74) + Math.min(10, (speedKmh / 24) + (M.airborne ? 2.5 : 0));
+
+        // Lokaler Punkt relativ zum CG -> durch Bike-Quaternion q in Heading-Frame -> in Weltkoordinaten!
+        const toWorldFromBike = (locPt) => {
+          const rP = vfQRotVec(M.q, [locPt[0], locPt[1] - cgY, locPt[2]]);
+          return [
+            VF.x + (lx * rP[0] + fx * rP[2]) * s,
+            worldCgY + rP[1] * s,
+            VF.y + (lz * rP[0] + fz * rP[2]) * s,
+          ];
+        };
+        const toWorldDirFromBike = (locDir) => {
+          const rD = vfQRotVec(M.q, locDir);
+          const wx = lx * rD[0] + fx * rD[2], wy = rD[1], wz = lz * rD[0] + fz * rD[2];
+          const l = Math.hypot(wx, wy, wz) || 1;
+          return [wx / l, wy / l, wz / l];
+        };
+
+        if (isHood) {
+          // Lenker-Kamera (haube): gekoppelt an Lenkkopf-Einschlag & Gabel-Federweg + dynamisches Speed-FOV!
+          const rake = ((P.rakeDeg || 26.2) * Math.PI) / 180;
+          const fDisp = (M.forkComp || 0.068) - 0.068;
+          const stAng = (M.steerHead || 0) * 0.55;
+          const cSt = Math.cos(stAng), sSt = Math.sin(stAng);
+          const pLoc = [0, 1.17 + fDisp * Math.cos(rake) * 0.28, 0.34 - fDisp * Math.sin(rake) * 0.28];
+          const auge = toWorldFromBike(pLoc);
+          const fwdB = [-sSt * 0.996, -0.088, cSt * 0.996];
+          const upB  = [0, 0.996, 0.088];
+          const wFwd = toWorldDirFromBike(fwdB);
+          const wUp  = toWorldDirFromBike(upB);
+          const kc = {
+            auge,
+            ziel: [auge[0] + wFwd[0] * 30, auge[1] + wFwd[1] * 30, auge[2] + wFwd[2] * 30],
+            oben: wUp,
+            fov: dynFov,
+            nah: 0.05,
+            starr: true,
+          };
+          VF.kam = kc.auge;
+          return kc;
+        }
+
+        // Helm-Kamera (cockpit): volle 360°-Backflip-Quaternion-Orientierung + sanfte Horizont-Stabilisierung bei normaler Fahrt!
+        const standCamY = ((M.standPose || 0) - 0.45) * 0.055 + Math.max(-0.08, Math.min(0.08, (M.riderRelZ || 0) * 0.30));
+        const baseY = eyeY + standCamY - M.tuck * 0.06 + leanBackCam * 0.04;
+        const baseZ = eyeZ + M.tuck * 0.05 - leanBackCam * 0.05;
+        const baseX = -(M.riderX || 0) * 0.055;
+        const auge = toWorldFromBike([baseX, baseY, baseZ]);
+
+        // Bike-Vorwaerts & Bike-Oben exakt aus 6-DOF-Quaternion q!
+        const pWrap = Math.atan2(Math.sin(M.airPitch || 0), Math.cos(M.airPitch || 0));
+        // Bei >35° Nickwinkel (z. B. 360°-Backflip / Frontflip) nahtlos auf 100 % echte Quaternion-Orientierung ueberblenden!
+        const flipBlend = M.airborne ? Math.max(0, Math.min(1, (Math.abs(pWrap) - 0.55) / 0.55)) : 0;
+        const apexYawH = ((M.riderX || 0) * 0.08 + (M.whipYaw || 0) * 0.10) * (1 - flipBlend);
+        const lookDownPitch = -0.17 * (1 - flipBlend) - 0.08 * flipBlend;
+        const cP = Math.cos(lookDownPitch), sP = Math.sin(lookDownPitch);
+        const cY = Math.cos(apexYawH), sY = Math.sin(apexYawH);
+        const qFwd = toWorldDirFromBike([-sY * cP, sP, cY * cP]);
+        const qUp  = toWorldDirFromBike([0, cP, -sP]);
+
+        // Sanfte Horizont-Stabilisierung auf dem Boden & bei kleinen Spruengen (nahtlos ausgeblendet im 360°-Backflip!)
+        const horRoll = Math.max(-0.46, Math.min(0.46, M.lean * 0.42 + (M.whipRoll || 0) * 0.16));
+        const horUp = [rx * Math.sin(horRoll), Math.cos(horRoll), rz * Math.sin(horRoll)];
+        const mixUp = [
+          horUp[0] * (1 - flipBlend) + qUp[0] * flipBlend,
+          horUp[1] * (1 - flipBlend) + qUp[1] * flipBlend,
+          horUp[2] * (1 - flipBlend) + qUp[2] * flipBlend,
+        ];
+        const uLen = Math.hypot(mixUp[0], mixUp[1], mixUp[2]) || 1;
+        const oben = [mixUp[0] / uLen, mixUp[1] / uLen, mixUp[2] / uLen];
+
+        const kc = {
+          auge,
+          ziel: [auge[0] + qFwd[0] * 30, auge[1] + qFwd[1] * 30, auge[2] + qFwd[2] * 30],
+          oben,
+          fov: dynFov,
+          nah: 0.05,
+          starr: true,
+        };
+        VF.kam = kc.auge;
+        return kc;
+      }
+
       const standCamY = isMxCam ? (((M.standPose || 0) - 0.45) * 0.055) : 0;
       const baseY = isHood ? 1.18 : (eyeY + standCamY - M.tuck * (isMxCam ? 0.06 : 0.14) + leanBackCam * 0.06);
       const baseZ = isHood ? 0.30 : (eyeZ + M.tuck * (isMxCam ? 0.05 : 0.12) - leanBackCam * 0.06);
-      const baseX = isHood ? 0.0 : (isMxCam ? (M.hangOff * 0.055) : (-M.hangOff * P.riderHangMax * 1.25));
+      const baseX = isHood ? 0.0 : (isMxCam ? (-M.hangOff * 0.055) : (-M.hangOff * P.riderHangMax * 1.25));
       const cL = Math.cos(M.lean), sL = Math.sin(M.lean);
       const xLoc = baseX * cL - baseY * sL;
       const yLoc = Math.max(0.42, baseX * sL + baseY * cL);
@@ -3464,7 +3898,7 @@
       return kc;
     }
 
-    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher') - MX nutzt dynamische MX-vs-ATV-Untamed/Legends-Kameradaten!
+    // 2. Verfolger-Kameras ('verfolger' / 'nah' / 'naeher') - MX folgt stetiger M.worldZ (NULL Lip-Drop-Snap an FMX-Rampen!)
     if (id === 'verfolger' || id === 'nah' || id === 'naeher') {
       const nah = id === 'nah', naeher = id === 'naeher';
       const isMxCam = !!(M.P && M.P.offroad);
@@ -3475,9 +3909,17 @@
       const fxK = Math.sin(rK), fzK = -Math.cos(rK);
       let hinten, hoehe, zielH, seitOff, fovVal, chaseRoll;
       if (isMxCam && mxCam) {
+        const D = M.camDyn;
+        // Stetige absolute Welt-Hoehe (D.worldSmoothZ) relativ zum Boden (M.groundZ) -> hebt den groundZ-Sprung in 60d-virtuell exakt auf!
+        const relWorldS = (M.groundZInit && D && D.worldSmoothInit)
+          ? ((D.worldSmoothZ - (M.groundZ || 0)) * s)
+          : airS;
+        const relTargetS = (M.groundZInit && Number.isFinite(M.worldZ))
+          ? ((M.worldZ - (M.groundZ || 0)) * s)
+          : airS;
         hinten  = (naeher ? 2.55 : nah ? 3.25 : 3.95) * s + mxCam.distAdd;
-        hoehe   = (naeher ? 1.36 : nah ? 1.54 : 1.72) * s + airS * 0.88 + mxCam.hochAdd + mxCam.heaveLag;
-        zielH   = (naeher ? 1.00 : nah ? 1.06 : 1.12) * s + airS * 0.94 + mxCam.heaveLag * 0.55 + mxCam.pitchLag * vor * 0.42;
+        hoehe   = (naeher ? 1.36 : nah ? 1.54 : 1.72) * s + relWorldS + mxCam.hochAdd + mxCam.heaveLag;
+        zielH   = (naeher ? 1.00 : nah ? 1.06 : 1.12) * s + relTargetS + mxCam.heaveLag * 0.55 + mxCam.pitchLag * vor * 0.42;
         seitOff = mxCam.latOff;
         fovVal  = (naeher ? 62 : nah ? 58 : 56) + mxCam.fovAdd;
         chaseRoll = M.lean * 0.14 + (M.bermLock || 0) * (-Math.sign(M.slopeR || 0) * Math.min(0.10, Math.abs(M.slopeR || 0) * 0.18));
@@ -3493,7 +3935,14 @@
       const sollRel = [-fxK * hinten + lx * seitOff, hoehe, -fzK * hinten + lz * seitOff];
       const tau = naeher ? 0.06 : nah ? 0.08 : 0.12;
       const a = 1 - Math.exp(-Math.max(0, dt || 0.016) / tau);
-      VF.kamRel = (VF.kam && VF.kamRel) ? VF.kamRel.map((q, i) => q + (sollRel[i] - q) * a) : sollRel;
+      if (isMxCam) {
+        // Horizontal sanft nachfuehren, vertikal bereits ueber stetige D.worldSmoothZ geglaettet (kein Lip-Drop-Snap gegen H.z!)
+        VF.kamRel = (VF.kam && VF.kamRel)
+          ? [VF.kamRel[0] + (sollRel[0] - VF.kamRel[0]) * a, sollRel[1], VF.kamRel[2] + (sollRel[2] - VF.kamRel[2]) * a]
+          : sollRel;
+      } else {
+        VF.kamRel = (VF.kam && VF.kamRel) ? VF.kamRel.map((q, i) => q + (sollRel[i] - q) * a) : sollRel;
+      }
       VF.kam = [VF.x + VF.kamRel[0], VF.kamRel[1], VF.y + VF.kamRel[2]];
       return {
         auge: VF.kam,

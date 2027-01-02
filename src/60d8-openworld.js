@@ -113,7 +113,7 @@
     fmcmach70:    { id: 'fmcmach70',    key: 'kisten',   ziel: 1, titel: '1× Holzkiste zerstören',       name: 'FMC Mach 70 Fastback' },
     fmc500v8:     { id: 'fmc500v8',     key: 'kisten',   ziel: 2, titel: '2× Holzkisten zerstören',      name: 'FMC 500 V8 Fastback' },
     bavaria46:    { id: 'bavaria46',    key: 'kisten',   ziel: 3, titel: '3× Holzkisten zerstören',      name: 'Bavaria 46 Coupé' },
-    vulturezr:    { id: 'vulturezr',    key: 'takedown', ziel: 1, titel: '1× NPC von der Straße drängen', name: 'Vulture C6 V8' },
+    vulturezr:    { id: 'vulturezr',    key: 'takedown', ziel: 1, titel: '1× NPC von der Straße drängen', name: 'Vulture GT V8' },
     bellini84:    { id: 'bellini84',    key: 'takedown', ziel: 2, titel: '2× NPCs von der Straße drängen', name: 'Bellini 84 Flat-12' },
     fmc40mk2:     { id: 'fmc40mk2',     key: 'takedown', ziel: 3, titel: '3× NPCs von der Straße drängen', name: 'FMC 40 MkII' },
     // Scheunenfunde: 5 Mittelmeer-Steinscheunen auf Costa Corsa entdecken (verifizierte CC-BY / CC-BY-SA-Originale)
@@ -134,6 +134,14 @@
   var vfOwVerkehrStufe = 2;
   var vfOwI18nBound = false;
   var VF_OW_ID4 = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  var vfOwTransSeparat = false;
+  var vfOwBelagTmp = {};
+  var vfOwZoneTmp = {};
+  var vfOwWaterBodenTmp = {};
+  var vfOwCrateBodenTmp = {};
+  var vfOwHeroBodenTmp = {};
+  var vfOwColBodenTmp = {};
+  var vfOwAglBodenTmp = {};
   function vfOwTeleportGraceAktiv() {
     return vfOwTeleportGraceT > 0;
   }
@@ -144,6 +152,10 @@
     vfOwChalSt.blitzer = []; vfOwChalSt.kisten = []; vfOwChalSt.splinters = []; vfOwChalSt.dataRef = null;
     vfOwHeroes.list = []; vfOwHeroes.out = []; vfOwHeroes.dataRef = null;
     vfOwScheunenSt.list = []; vfOwScheunenSt.carsOut = []; vfOwScheunenSt.dataRef = null;
+    if (vfOwFallbackAudio) {
+      try { if (typeof vfOwFallbackAudio.close === 'function') vfOwFallbackAudio.close(); } catch (e) { /* egal */ }
+      vfOwFallbackAudio = null;
+    }
   }
   var vfCcState = null;
   var vfCcTakedownLog = {};
@@ -717,6 +729,8 @@
       const hw = ((Number.isFinite(width) && width > 1 ? width : 11.0) * 0.5) + 0.55;
       const hw2 = hw * hw;
       const height = Number.isFinite(heightOpt) && heightOpt > 2.0 ? heightOpt : 6.8;
+      const rawSegs = [];
+      let spanLen = 0;
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1];
         if (!a || !b) continue;
@@ -738,22 +752,36 @@
         const nl = Math.hypot(nx, ny, nz) || 1;
         nx /= nl; ny /= nl; nz /= nl;
 
-        const segIdx = target.segs.length;
-        target.segs.push({
+        rawSegs.push({
           id: id || '',
           kind: kind || 'viaduct',
           ax, ay, az,
           bx, by, bz,
           dx, dy, dz,
+          lenXZ,
           lenXZ2,
           invLenXZ2: 1 / lenXZ2,
+          sStart: spanLen,
+          spanLen: 0,
+          isStart: false,
+          isEnd: false,
           hw, hw2,
           height,
           nx, ny, nz,
         });
+        spanLen += lenXZ;
+      }
+      if (!rawSegs.length) return;
+      rawSegs[0].isStart = true;
+      rawSegs[rawSegs.length - 1].isEnd = true;
+      for (let k = 0; k < rawSegs.length; k++) {
+        const seg = rawSegs[k];
+        seg.spanLen = spanLen;
+        const segIdx = target.segs.length;
+        target.segs.push(seg);
 
-        const minX = Math.min(ax, bx) - hw, maxX = Math.max(ax, bx) + hw;
-        const minZ = Math.min(az, bz) - hw, maxZ = Math.max(az, bz) + hw;
+        const minX = Math.min(seg.ax, seg.bx) - hw, maxX = Math.max(seg.ax, seg.bx) + hw;
+        const minZ = Math.min(seg.az, seg.bz) - hw, maxZ = Math.max(seg.az, seg.bz) + hw;
         const cx0 = vfOwClamp(Math.floor((minX + VF_OW_HALF_M) / cellM), 0, N - 1);
         const cx1 = vfOwClamp(Math.floor((maxX + VF_OW_HALF_M) / cellM), 0, N - 1);
         const cz0 = vfOwClamp(Math.floor((minZ + VF_OW_HALF_M) / cellM), 0, N - 1);
@@ -794,10 +822,10 @@
           const hl = Math.hypot(hx, hz) || 1;
           hx /= hl; hz /= hl;
           let slope = Number.isFinite(slopeIn) ? vfOwClamp(slopeIn, -0.25, 0.25) : 0;
-          // Tangente (hx, hz) stets tunnel-einwaerts (Richtung Tunnelmitte) orientieren
+          // Tangente (hx, hz) stets tunnel-einwaerts (Richtung Tunnelmitte) orientieren;
+          // s0/sE sind bereits tunnel-einwaerts berechnet -> slope NIEMALS invertieren!
           if (midPt && ((midPt[0] - mx) * hx + (midPt[2] - mz) * hz) < 0) {
             hx = -hx; hz = -hz;
-            slope = -slope;
           }
           portals.push({ mx, mz, yFloor, halfW, hx, hz, height, slope });
         };
@@ -1275,14 +1303,21 @@
     let bestDiff = 1e9;
     for (let i = 0; i < list.length; i++) {
       const seg = segs[list[i]];
-      let tProj = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
-      if (tProj < 0) tProj = 0;
-      else if (tProj > 1) tProj = 1;
+      const rawT = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
+      if ((seg.isStart && rawT < 0) || (seg.isEnd && rawT > 1)) continue;
+      const tProj = rawT < 0 ? 0 : (rawT > 1 ? 1 : rawT);
       const ddx = mx - (seg.ax + seg.dx * tProj);
       const ddz = mz - (seg.az + seg.dz * tProj);
       if (ddx * ddx + ddz * ddz > seg.hw2) continue;
 
-      const deckYM = seg.ay + seg.dy * tProj;
+      let deckYM = seg.ay + seg.dy * tProj;
+      if (seg.spanLen > 7.0) {
+        const sAt = seg.sStart + tProj * seg.lenXZ;
+        const endDist = Math.min(sAt, seg.spanLen - sAt);
+        if (endDist < 3.5 && Math.abs(deckYM - terrYM) < 2.5) {
+          deckYM = terrYM + (deckYM - terrYM) * vfOwSmooth(endDist / 3.5);
+        }
+      }
       if (deckYM < terrYM - 0.35) continue;
       if (hasRef) {
         // Gestapelte Bruecken (z. B. bridge_faro_causeway unter bridge_bay_viaduct) & Unterfuehrungen trennen:
@@ -1325,8 +1360,9 @@
     let best = null, bestDiff = 1e9, bestY = 0;
     for (let i = 0; i < list.length; i++) {
       const seg = segs[list[i]];
-      let tProj = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
-      if (tProj < 0) tProj = 0; else if (tProj > 1) tProj = 1;
+      const rawT = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
+      if ((seg.isStart && rawT < -0.08) || (seg.isEnd && rawT > 1.08)) continue;
+      const tProj = rawT < 0 ? 0 : (rawT > 1 ? 1 : rawT);
       const ddx = mx - (seg.ax + seg.dx * tProj);
       const ddz = mz - (seg.az + seg.dz * tProj);
       const padW = seg.hw + 2.8;
@@ -1359,14 +1395,21 @@
     let bestDiff = 1e9;
     for (let i = 0; i < list.length; i++) {
       const seg = segs[list[i]];
-      let tProj = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
-      if (tProj < 0) tProj = 0;
-      else if (tProj > 1) tProj = 1;
+      const rawT = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
+      if ((seg.isStart && rawT < 0) || (seg.isEnd && rawT > 1)) continue;
+      const tProj = rawT < 0 ? 0 : (rawT > 1 ? 1 : rawT);
       const ddx = mx - (seg.ax + seg.dx * tProj);
       const ddz = mz - (seg.az + seg.dz * tProj);
       if (ddx * ddx + ddz * ddz > seg.hw2) continue;
 
-      const tunYM = seg.ay + seg.dy * tProj;
+      let tunYM = seg.ay + seg.dy * tProj;
+      if (seg.spanLen > 7.0) {
+        const sAt = seg.sStart + tProj * seg.lenXZ;
+        const endDist = Math.min(sAt, seg.spanLen - sAt);
+        if (endDist < 3.5 && Math.abs(tunYM - terrYM) < 3.5) {
+          tunYM = terrYM + (tunYM - terrYM) * vfOwSmooth(endDist / 3.5);
+        }
+      }
       if (matchRoadNode) {
         if (hasRef && Math.abs(refYM - tunYM) > 6.5) continue;
         const d = hasRef ? Math.abs(refYM - tunYM) : (ddx * ddx + ddz * ddz);
@@ -1388,39 +1431,6 @@
     return { zM: bestY, nx: bestSeg.nx, ny: bestSeg.ny, nz: bestSeg.nz };
   }
 
-  // Tunnel-Deckenabfrage fuer die Verfolgerkamera (mit +2.8 m Seitenpuffer, verhindert Kamerasprung auf den Berg!)
-  function vfOwTunnelDecke(xW, zW, refYM) {
-    const D = vfOwDaten;
-    if (!D || !D.tunnelGrid || !D.tunnelSegs || !D.tunnelSegs.length) return null;
-    const mx = (Number.isFinite(xW) ? xW : 0) * VF_OW_INV_MASSSTAB;
-    const mz = (Number.isFinite(zW) ? zW : 0) * VF_OW_INV_MASSSTAB;
-    const N = VF_OW_BRIDGE_CELLS;
-    const rxB = (mx + VF_OW_HALF_M) * VF_OW_INV_BRIDGE_CELL_M;
-    const rzB = (mz + VF_OW_HALF_M) * VF_OW_INV_BRIDGE_CELL_M;
-    if (rxB < 0 || rxB >= N || rzB < 0 || rzB >= N) return null;
-    const list = D.tunnelGrid[(rzB | 0) * N + (rxB | 0)];
-    if (!list) return null;
-    const segs = D.tunnelSegs;
-    const hasRef = (refYM !== undefined && Number.isFinite(refYM));
-    let best = null, bestDiff = 1e9, bestY = 0;
-    for (let i = 0; i < list.length; i++) {
-      const seg = segs[list[i]];
-      let tProj = ((mx - seg.ax) * seg.dx + (mz - seg.az) * seg.dz) * seg.invLenXZ2;
-      if (tProj < 0) tProj = 0; else if (tProj > 1) tProj = 1;
-      const ddx = mx - (seg.ax + seg.dx * tProj);
-      const ddz = mz - (seg.az + seg.dz * tProj);
-      const padW = seg.hw + 2.8;
-      if (ddx * ddx + ddz * ddz > padW * padW) continue;
-      const tunYM = seg.ay + seg.dy * tProj;
-      if (hasRef && Math.abs(refYM - tunYM) > 8.5) continue;
-      const diff = hasRef ? Math.abs(refYM - tunYM) : (ddx * ddx + ddz * ddz);
-      if (diff < bestDiff) { bestDiff = diff; bestY = tunYM; best = seg; }
-    }
-    if (!best) return null;
-    const s = VF_OW_MASSSTAB;
-    return { floorYM: bestY, ceilYM: bestY + best.height, floorY: bestY * s, ceilY: (bestY + best.height) * s };
-  }
-
   function vfOwInGalerie(D, mx, mz) {
     const segs = D && D.gallerySegs;
     if (!segs || !segs.length) return false;
@@ -1440,7 +1450,7 @@
     const D = vfOwDaten;
     if (!D || !D.heightM) {
       const bel0 = VF_OW_BELAEGE[10];
-      out.z = 0; out.zM = 0; out.h = 0;
+      out.z = 0; out.zM = 0; out.h = 0; out.surfLift = 0;
       out.nx = 0; out.ny = 1; out.nz = 0;
       out.mat = 10;
       out.grip = bel0.grip; out.drag = bel0.drag; out.rough = bel0.rough;
@@ -1512,9 +1522,25 @@
     const onRoad = onBridge || inTunnel || mat >= 8;
     const inWater = !onBridge && !inTunnel && (mat === 0 || zM < -0.15);
 
-    out.z = zM * s;
-    out.zM = zM;
-    out.h = zM;
+    // Exakte Oberflaechen-Kontakt-Anhebung passend zu den 3D-Strassenbaendern (verhindert einsinkende Reifen!)
+    // Bilineare Glaettung am Fahrbahnrand gegen harte Stufen beim Verlassen der Strasse; sicher innerhalb +-0.75 m Selftest-Toleranz!
+    let surfLift = 0;
+    if (onBridge || inTunnel) {
+      surfLift = 0.05;
+    } else {
+      const m00 = D.surface[i00], m10 = D.surface[i10], m01 = D.surface[i01], m11 = D.surface[i11];
+      const l00 = m00 >= 8 ? 0.082 : (m00 === 7 ? 0.048 : 0);
+      const l10 = m10 >= 8 ? 0.082 : (m10 === 7 ? 0.048 : 0);
+      const l01 = m01 >= 8 ? 0.082 : (m01 === 7 ? 0.048 : 0);
+      const l11 = m11 >= 8 ? 0.082 : (m11 === 7 ? 0.048 : 0);
+      surfLift = (l00 + (l10 - l00) * fx) * omfz + (l01 + (l11 - l01) * fx) * fz;
+    }
+    const zLiftM = zM + surfLift;
+
+    out.z = zLiftM * s;
+    out.zM = zLiftM;
+    out.h = zLiftM;
+    out.surfLift = surfLift;
     out.nx = nx; out.ny = ny; out.nz = nz;
     out.mat = mat;
     out.grip = bel.grip;
@@ -1576,17 +1602,17 @@
     return { z: bC.z, p, r: roll };
   }
 
-  function vfOwBelag(xW, zW) {
-    const b = vfOwBoden(xW, zW);
+  function vfOwBelag(xW, zW, refYM) {
+    const b = vfOwBodenIn(xW, zW, refYM, vfOwBelagTmp);
     return VF_OW_BELAEGE[b.mat] || VF_OW_BELAEGE[1];
   }
 
-  function vfOwZonenInfo(xW, zW) {
+  function vfOwZonenInfo(xW, zW, refYM) {
     const s = VF_OW_MASSSTAB;
     const mx = (Number.isFinite(xW) ? xW : 0) / s;
     const mz = (Number.isFinite(zW) ? zW : 0) / s;
     const D = vfOwDaten;
-    const b = vfOwBoden(xW, zW);
+    const b = vfOwBodenIn(xW, zW, refYM, vfOwZoneTmp);
     const bel = VF_OW_BELAEGE[b.mat] || VF_OW_BELAEGE[1];
 
     let bestZone = null;
@@ -1699,14 +1725,14 @@
     const refYM = (VF.moto && Number.isFinite(VF.moto.cgZ))
       ? VF.moto.cgZ
       : (Number.isFinite(VF.z) ? (VF.z * VF_OW_INV_MASSSTAB) : undefined);
-    const b = vfOwBoden(VF.x, VF.y, refYM);
+    const b = vfOwBodenIn(VF.x, VF.y, refYM, vfOwWaterBodenTmp);
     if (!skipAirWater && !b.onBridge && !b.inTunnel && (b.zM < -1.15 || (b.zM < -0.65 && vfOwRescueCooldown <= 0))) {
       const rp = vfOwNaechsterRettungspunkt(mx, mz);
       VF.x = rp.x * s;
       VF.y = rp.z * s;
       VF.h = rp.h || 0;
       vfOwFahrzeugAnhalten();
-      const bNeu = vfOwBoden(VF.x, VF.y);
+      const bNeu = vfOwBodenIn(VF.x, VF.y, undefined, vfOwWaterBodenTmp);
       VF.z = bNeu.z;
       VF.owLastYM = bNeu.zM;
       VF.kam = null;
@@ -1935,6 +1961,82 @@
     return tex;
   }
 
+  // Prozedurale 512x512 Italienische Richtungs-Schilder & Cafe-Tafeln (100 % markenfrei, 2x6 Kachel-Atlas)
+  function vfOwSignsTexBauen(gl, anisoReq) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    const W = 512, H = 512;
+    let uploaded = false;
+    try {
+      if (typeof document !== 'undefined' && document && typeof document.createElement === 'function') {
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#183b6e';
+          ctx.fillRect(0, 0, W, H);
+          const signs = [
+            // [bg, border, textCol, title, sub, arrow]
+            ['#0f4c8a', '#f4f6f8', '#ffffff', 'PORTO CORSA',    'MARINA · CENTRO',    '→'],
+            ['#0f4c8a', '#f4f6f8', '#ffffff', 'MONTE VERDE',    'STRADA PANORAMICA',  '↑'],
+            ['#0f4c8a', '#f4f6f8', '#ffffff', 'BAIA CHIARA',    'SPIAGGIA · PORTO',   '←'],
+            ['#0f4c8a', '#f4f6f8', '#ffffff', 'PASSO DEL VENTO','ALT. 290 m',         '↗'],
+            ['#6c4223', '#f5e8d0', '#fff7e6', 'BORGO ANTICO',   'CENTRO STORICO',     '→'],
+            ['#6c4223', '#f5e8d0', '#fff7e6', 'ISOLA DEL FARO', 'FARO · BELVEDERE',   '↑'],
+            ['#146c3e', '#ffffff', '#ffffff', 'AUTOSTRADA',     'PORTO SOLE · OVEST', '↑'],
+            ['#0f4c8a', '#f4f6f8', '#ffffff', 'PORTO SOLE',     'AERODROMO · CLUB',   '→'],
+            ['#8c2d1f', '#f4d9a6', '#fff5e0', 'CAFFÈ DEL PORTO','ESPRESSO · TERRAZZA',''],
+            ['#1f6f8b', '#fef3c7', '#ffffff', 'GELATERIA SOLE', 'ARTIGIANALE',        ''],
+            ['#1b4d3e', '#f59e0b', '#fef3c7', 'NOVAOIL',        'SERVIZIO · 24H',     ''],
+            ['#d97706', '#1e293b', '#111827', 'ATTENZIONE',     'TORNANTI · 50',      '!'],
+          ];
+          const cw = W / 2, ch = H / 6;
+          for (let i = 0; i < signs.length; i++) {
+            const col = i & 1, row = i >> 1;
+            const x0 = col * cw, y0 = row * ch;
+            const sDef = signs[i];
+            ctx.fillStyle = sDef[0];
+            ctx.fillRect(x0 + 2, y0 + 2, cw - 4, ch - 4);
+            ctx.strokeStyle = sDef[1];
+            ctx.lineWidth = 4;
+            ctx.strokeRect(x0 + 7, y0 + 7, cw - 14, ch - 14);
+            ctx.fillStyle = sDef[2];
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 24px system-ui, -apple-system, sans-serif';
+            const txt = sDef[5] ? (sDef[3] + ' ' + sDef[5]) : sDef[3];
+            ctx.fillText(txt, x0 + cw * 0.5, y0 + ch * 0.40, cw - 24);
+            ctx.font = '600 13px system-ui, -apple-system, sans-serif';
+            ctx.fillStyle = sDef[1];
+            ctx.fillText(sDef[4], x0 + cw * 0.5, y0 + ch * 0.72, cw - 26);
+          }
+          // Alpha = 0.52 (satin-painted aluminum sign gloss in vfOwSzeneProg!)
+          const idata = ctx.getImageData(0, 0, W, H);
+          const dd = idata.data;
+          for (let p = 3; p < dd.length; p += 4) dd[p] = 132;
+          ctx.putImageData(idata, 0, 0);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          vfOwTexAniso(gl, anisoReq);
+          uploaded = true;
+        }
+      }
+    } catch (e) { uploaded = false; }
+    if (!uploaded) {
+      const px = new Uint8Array([18, 74, 138, 132]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    }
+    return tex;
+  }
+
   function vfOwTexturenBauen(gl, D, qual) {
     const aniso = qual ? 8 : 4;
     const T = {
@@ -1947,6 +2049,9 @@
       cobble:  vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'cobble.webp',  [158, 148, 132, 204], 28, aniso),
       atlas:   vfOwWebpTexLaden(gl, VF_OW_PFAD + 'costa_corsa_atlas.webp', [216, 204, 184, 255], 14, aniso, gl.CLAMP_TO_EDGE),
       barnAlbedo: vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'scheune_albedo.webp', [196, 178, 152, 255], 16, aniso, gl.CLAMP_TO_EDGE),
+      barnNrm:    vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'scheune_nrm.webp',    [128, 128, 255, 255], 0,  aniso, gl.CLAMP_TO_EDGE),
+      barnOrm:    vfOwWebpTexLaden(gl, VF_OW_TEX_PFAD + 'scheune_orm.webp',    [255, 210, 0,   255], 0,  aniso, gl.CLAMP_TO_EDGE),
+      signs:   vfOwSignsTexBauen(gl, aniso),
       depth:   vfOwOceanDepthTexBauen(gl, D),
     };
     gl.bindTexture(gl.TEXTURE_2D, null);
@@ -1979,6 +2084,7 @@
   function vfOwTerrainProg(gl, qual) {
     const useU3 = vfOwU3Aktiv(gl);
     const maxUnits = (gl && typeof gl.getParameter === 'function') ? (gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) || 8) : 16;
+    const hasCsm = maxUnits >= 9;
     const hasCobble = maxUnits >= 10;
     const invScaleStr = VF_OW_INV_MASSSTAB.toFixed(8);
     const tunCutDecl = 'uniform float uHasTunCut; uniform vec4 uTunCutP[4]; uniform vec4 uTunCutD[4]; uniform vec4 uTunCutS;';
@@ -2024,7 +2130,7 @@
         : ((typeof vfU3SchattenGlsl === 'function' ? vfU3SchattenGlsl(lod, gl) : 'float autoSchatten(vec3 s){ return 0.0; }')
           + (typeof vfU3AutosGlsl === 'function' ? vfU3AutosGlsl(gl, false) : 'float unterAuto(vec3 p){ return 1.0; } vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); }'));
       const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
-      const u3Fern = (!leicht && typeof vfU3FernSchattenGlsl === 'function') ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
+      const u3Fern = (!leicht && hasCsm && typeof vfU3FernSchattenGlsl === 'function') ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
       const u3Glanz = typeof VF_U3_GLANZ_GLSL === 'string' ? VF_U3_GLANZ_GLSL : '';
       const u3Nah = typeof vfU3NahGlsl === 'function' ? vfU3NahGlsl() : 'const float nR = 0.0; float nah2(vec2 p){ return 999.0; }';
 
@@ -2079,53 +2185,64 @@
         + '\n#endif\n'
         + ' if (wFor > 0.02) { alb = mix(alb, alb * vec3(0.58, 0.56, 0.40), wFor * 0.74); }'
         + ' float f0 = 0.032; float grassMask = 1.0 - wFor * 0.35; float bumpStr = 0.26;'
-        // 2. Kuestensand & Duenen
+        // 2. Kuestensand & Duenen (hoehengewichtetes Kontrast-Blending fuer scharfe Biomgrenzen!)
         + ' if (wSand > 0.01) {'
         + '\n#ifdef OW_LEICHT\n'
-        + '   vec3 sAlb = owLin(texture2D(uSand, wUv * 1.30).rgb) * (0.94 + 0.14 * mN1);'
+        + '   vec3 sRaw = texture2D(uSand, wUv * 1.30).rgb;'
+        + '   vec3 sAlb = owLin(sRaw) * (0.94 + 0.14 * mN1);'
         + '\n#else\n'
         + '   vec4 s1 = texture2D(uSand, wUv * 1.35); vec4 s2 = texture2D(uSand, mUv * 1.25);'
-        + '   vec3 sAlb = owLin(mix(s1.rgb, s2.rgb, gMix * 0.7)) * (0.94 + 0.14 * mN2);'
+        + '   vec3 sRaw = mix(s1.rgb, s2.rgb, gMix * 0.7);'
+        + '   vec3 sAlb = owLin(sRaw) * (0.94 + 0.14 * mN2);'
         + '\n#endif\n'
-        + '   float sEff = smoothstep(0.04, 0.86, wSand);'
+        + '   float sH = dot(sRaw, vec3(0.3, 0.5, 0.2)) - 0.5;'
+        + '   float sEff = smoothstep(0.16, 0.74, wSand + sH * 0.24 + (mN1 - 0.5) * 0.14);'
         + '   alb = mix(alb, sAlb, sEff); rough = mix(rough, 0.84, sEff);'
         + '   grassMask *= (1.0 - sEff); bumpStr = mix(bumpStr, 0.18, sEff);'
         + ' }'
         // 3. Red-Clay MX & Wald-Enduro (skulptierte trockene/feuchte Fahrspuren & Glanzkanten!)
         + ' if (wClay > 0.01) {'
         + '\n#ifdef OW_LEICHT\n'
-        + '   vec3 cAlb = owLin(texture2D(uClay, wUv * 1.22).rgb) * mix(vec3(1.08, 0.92, 0.82), vec3(0.62, 0.56, 0.48), wFor);'
+        + '   vec3 cRaw = texture2D(uClay, wUv * 1.22).rgb;'
+        + '   vec3 cAlb = owLin(cRaw) * mix(vec3(1.08, 0.92, 0.82), vec3(0.62, 0.56, 0.48), wFor);'
         + '   float cRut = 0.0;'
         + '\n#else\n'
         + '   vec4 c1 = texture2D(uClay, wUv * 1.25); vec4 c2 = texture2D(uClay, mUv * 1.15);'
+        + '   vec3 cRaw = mix(c1.rgb, c2.rgb, gMix * 0.65);'
         + '   float cRut = smoothstep(0.32, 0.78, owNoise(vP.xz * 0.19 + mN1 * 2.2));'
-        + '   vec3 cAlb = owLin(mix(c1.rgb, c2.rgb, gMix * 0.65)) * mix(vec3(1.10, 0.92, 0.82), vec3(0.62, 0.56, 0.48), wFor) * mix(1.08, 0.74, cRut * (1.0 - wFor));'
+        + '   vec3 cAlb = owLin(cRaw) * mix(vec3(1.10, 0.92, 0.82), vec3(0.62, 0.56, 0.48), wFor) * mix(1.08, 0.74, cRut * (1.0 - wFor));'
         + '\n#endif\n'
-        + '   float cEff = smoothstep(0.04, 0.86, wClay);'
+        + '   float cH = dot(cRaw, vec3(0.4, 0.4, 0.2)) - 0.45;'
+        + '   float cEff = smoothstep(0.16, 0.74, wClay + cH * 0.22 + (mN1 - 0.5) * 0.12);'
         + '   alb = mix(alb, cAlb, cEff); rough = mix(rough, mix(0.84, 0.52, cRut), cEff); grassMask *= (1.0 - cEff); bumpStr = mix(bumpStr, 0.46, cEff);'
         + ' }'
         // 4. Schotter-Rallye
         + ' if (wGrv > 0.01) {'
         + '\n#ifdef OW_LEICHT\n'
-        + '   vec3 rAlb = owLin(texture2D(uGravel, wUv * 1.40).rgb) * (0.90 + 0.20 * mN1);'
+        + '   vec3 rRaw = texture2D(uGravel, wUv * 1.40).rgb;'
+        + '   vec3 rAlb = owLin(rRaw) * (0.90 + 0.20 * mN1);'
         + '\n#else\n'
         + '   vec4 r1 = texture2D(uGravel, wUv * 1.45); vec4 r2 = texture2D(uGravel, mUv * 1.35);'
-        + '   vec3 rAlb = owLin(mix(r1.rgb, r2.rgb, gMix * 0.65)) * (0.90 + 0.20 * mN1);'
+        + '   vec3 rRaw = mix(r1.rgb, r2.rgb, gMix * 0.65);'
+        + '   vec3 rAlb = owLin(rRaw) * (0.90 + 0.20 * mN1);'
         + '\n#endif\n'
-        + '   float rEff = smoothstep(0.04, 0.86, wGrv);'
+        + '   float rH = dot(rRaw, vec3(0.33, 0.34, 0.33)) - 0.5;'
+        + '   float rEff = smoothstep(0.15, 0.74, wGrv + rH * 0.24 + (mN1 - 0.5) * 0.12);'
         + '   alb = mix(alb, rAlb, rEff); rough = mix(rough, 0.88, rEff); grassMask *= (1.0 - rEff); bumpStr = mix(bumpStr, 0.42, rEff);'
         + ' }'
-        // 5. Steigungsgetriebener Triplanar-Kalkstein mit scharfen geologischen Schichten & Rissen
-        + ' float slopeRock = smoothstep(0.18, 0.42, slope + (mN1 - 0.5) * 0.08);'
+        // 5. Steigungsgetriebener Triplanar-Kalkstein ab abs(N.y) < 0.72 in ALLEN Stufen (null vertikale Texturstreckung an Passo Alto & Steilkuesten!)
+        + ' float slopeRock = smoothstep(0.16, 0.36, slope + (mN1 - 0.5) * 0.09);'
         + ' float roadMask = clamp(wAsph + wCobb + wConc, 0.0, 1.0);'
         + ' float rockMask = clamp(max(wRockV, slopeRock * (1.0 - roadMask * 0.88)), 0.0, 1.0);'
         + ' if (rockMask > 0.01) {'
         + '\n#ifdef OW_LEICHT\n'
         + '   vec3 rkSrgb;'
-        + '   if (slope < 0.72) { rkSrgb = texture2D(uRock, vP.xz * 0.040).rgb; }'
+        + '   if (abs(N.y) >= 0.72) { rkSrgb = texture2D(uRock, vP.xz * 0.040).rgb; }'
         + '   else { vec3 tw3 = pow(abs(N), vec3(4.0)); tw3 /= max(tw3.x + tw3.y + tw3.z, 0.0001);'
         + '     rkSrgb = texture2D(uRock, vP.zy * 0.036).rgb * tw3.x + texture2D(uRock, vP.xz * 0.040).rgb * tw3.y + texture2D(uRock, vP.xy * 0.036).rgb * tw3.z; }'
-        + '   float strata = 0.5 + 0.34 * sin(vP.y * 0.24 + mN1 * 3.0);'
+        + '   float strata = 0.5 + 0.34 * sin(vP.y * 0.24 + mN1 * 3.0) + 0.14 * sin(vP.y * 0.72 - mN1 * 1.8);'
+        + '   float crag = smoothstep(0.06, 0.20, abs(fract(vP.y * 0.095 + mN1 * 0.35) - 0.5));'
+        + '   strata *= (0.76 + 0.24 * crag);'
         + '\n#else\n'
         + '   vec3 tw3 = pow(abs(N), vec3(4.0)); tw3 /= max(tw3.x + tw3.y + tw3.z, 0.0001);'
         + '   vec2 uvX = vP.zy * 0.036; vec2 uvY = vP.xz * 0.040; vec2 uvZ = vP.xy * 0.036;'
@@ -2140,10 +2257,11 @@
         + '   float crag = smoothstep(0.06, 0.22, abs(fract(vP.y * 0.095 + mN1 * 0.35) - 0.5));'
         + '   strata *= (0.76 + 0.24 * crag);'
         + '\n#endif\n'
-        + '   vec3 stTint = mix(vec3(0.72, 0.70, 0.66), vec3(1.12, 1.06, 0.96), clamp(strata, 0.0, 1.0));'
+        + '   vec3 stTint = mix(vec3(0.68, 0.66, 0.62), vec3(1.14, 1.07, 0.95), clamp(strata, 0.0, 1.0));'
         + '   vec3 rkAlb = owLin(clamp(rkSrgb, 0.0, 1.0)) * stTint * (0.86 + 0.26 * mN2);'
-        + '   float rkEff = smoothstep(0.05, 0.84, rockMask);'
-        + '   alb = mix(alb, rkAlb, rkEff); rough = mix(rough, 0.82, rkEff); grassMask *= (1.0 - rkEff); bumpStr = mix(bumpStr, 0.56, rkEff);'
+        + '   float rkH = dot(rkSrgb, vec3(0.33, 0.34, 0.33)) - 0.5;'
+        + '   float rkEff = smoothstep(0.14, 0.72, rockMask + rkH * 0.22);'
+        + '   alb = mix(alb, rkAlb, rkEff); rough = mix(rough, 0.82, rkEff); grassMask *= (1.0 - rkEff); bumpStr = mix(bumpStr, 0.58, rkEff);'
         + ' }'
         // 6. Altstadt-Pflaster (SURF_COBBLE = 8) & Heller Beton (SURF_CONCRETE = 11)
         + ' if (wCobb > 0.01) {'
@@ -2235,7 +2353,7 @@
         'uGrass', 'uRock', 'uSand', 'uClay', 'uGravel', 'uAsphalt', 'uCobble', 'uHasTunCut', 'uTunCutP', 'uTunCutD', 'uTunCutS',
       ]);
       return {
-        p, u, qual: !!qual, u3: true, u3S: S, hasCobble,
+        p, u, qual: !!qual, u3: true, u3S: S, hasCsm, hasCobble,
         ap: gl.getAttribLocation(p, 'p'),
         an: gl.getAttribLocation(p, 'n'),
         aw1: gl.getAttribLocation(p, 'w1'),
@@ -2288,8 +2406,12 @@
       + ' if (vW1.z > 0.01) { vec3 cA = texture2D(uClay, wUv * 1.25).rgb; alb = mix(alb, cA, smoothstep(0.04, 0.86, vW1.z)); }'
       + ' if (vW1.w > 0.01) { vec3 rA = texture2D(uGravel, wUv * 1.45).rgb; alb = mix(alb, rA, smoothstep(0.04, 0.86, vW1.w)); }'
       + ' float roadM = clamp(vW2.x + wCobb + wConc, 0.0, 1.0);'
-      + ' float rkM = clamp(max(vW2.y, smoothstep(0.18, 0.42, slope + (mN1 - 0.5) * 0.08) * (1.0 - roadM * 0.88)), 0.0, 1.0);'
-      + ' if (rkM > 0.01) { vec3 tw3 = pow(abs(N), vec3(4.0)); tw3 /= max(tw3.x + tw3.y + tw3.z, 0.0001); vec3 rk = texture2D(uRock, vP.zy * 0.036).rgb * tw3.x + texture2D(uRock, vP.xz * 0.040).rgb * tw3.y + texture2D(uRock, vP.xy * 0.036).rgb * tw3.z; alb = mix(alb, rk * (0.88 + 0.22 * mN2), smoothstep(0.05, 0.84, rkM)); }'
+      + ' float rkM = clamp(max(vW2.y, smoothstep(0.16, 0.36, slope + (mN1 - 0.5) * 0.08) * (1.0 - roadM * 0.88)), 0.0, 1.0);'
+      + ' if (rkM > 0.01) {'
+      + '   vec3 tw3 = pow(abs(N), vec3(4.0)); tw3 /= max(tw3.x + tw3.y + tw3.z, 0.0001);'
+      + '   vec3 rk = (abs(N.y) < 0.72) ? (texture2D(uRock, vP.zy * 0.036).rgb * tw3.x + texture2D(uRock, vP.xz * 0.040).rgb * tw3.y + texture2D(uRock, vP.xy * 0.036).rgb * tw3.z) : texture2D(uRock, vP.xz * 0.040).rgb;'
+      + '   float stB = 0.82 + 0.28 * sin(vP.y * 0.24 + mN2 * 3.0);'
+      + '   alb = mix(alb, rk * stB * (0.88 + 0.22 * mN2), smoothstep(0.14, 0.74, rkM)); }'
       + ' if (wCobb > 0.01) { vec3 cbA = ' + (hasCobble ? 'texture2D(uCobble, wUv * 3.8).rgb * vec3(1.04, 0.99, 0.92)' : 'texture2D(uGravel, wUv * 2.4).rgb * vec3(1.04, 0.98, 0.90)') + '; alb = mix(alb, cbA, smoothstep(0.18, 0.82, wCobb)); }'
       + ' if (wConc > 0.01) { vec3 cnA = mix(texture2D(uAsphalt, wUv * 1.4).rgb, vec3(0.72, 0.70, 0.66), 0.72); alb = mix(alb, cnA, smoothstep(0.18, 0.82, wConc)); }'
       + ' if (vW2.x > 0.01) alb = mix(alb, texture2D(uAsphalt, wUv * 2.0).rgb, smoothstep(0.35, 0.88, vW2.x));'
@@ -2312,7 +2434,7 @@
       'uGrass', 'uRock', 'uSand', 'uClay', 'uGravel', 'uAsphalt', 'uCobble', 'uHasTunCut', 'uTunCutP', 'uTunCutD', 'uTunCutS',
     ]);
     return {
-      p, u, qual: !!qual, u3: false, u3S: 0, hasCobble,
+      p, u, qual: !!qual, u3: false, u3S: 0, hasCsm: false, hasCobble,
       ap: gl.getAttribLocation(p, 'p'),
       an: gl.getAttribLocation(p, 'n'),
       aw1: gl.getAttribLocation(p, 'w1'),
@@ -2322,11 +2444,14 @@
     };
   }
 
-  // ---- 4B. Animiertes Tuerkis-Mittelmeer-Shader (3-Oktav-Wellen, Fresnel, Golden-Hour-Glitzern, Lacy-Schaum) ----
+  // ---- 4B. Animiertes Tuerkis-Mittelmeer-Shader (Gerstner-Swell, Flachwasser-Kaustik, 2-Pass-Tiefenschreibung, Fresnel, Schaum) ----
   function vfOwOceanProg(gl) {
     const useU3 = vfOwU3Aktiv(gl);
     const invWorldSpan = (1.0 / (VF_OW_SIZE_M * VF_OW_MASSSTAB)).toFixed(8);
     const halfWorld = (VF_OW_HALF_M * VF_OW_MASSSTAB).toFixed(2);
+    const scaleStr = VF_OW_MASSSTAB.toFixed(4);
+    const innerBound = (1950 * VF_OW_MASSSTAB).toFixed(1);
+    const outerBound = (2450 * VF_OW_MASSSTAB).toFixed(1);
 
     const waveLib = ''
       + 'float wHash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
@@ -2343,18 +2468,29 @@
       + ' float hx = sin((p1.x + e) + cos(p1.y * 0.85)) * 0.52 + sin((p2.x + e) * 0.9 - p2.y * 1.15) * 0.28 + sin((p3.x + e * 1.4) * 1.1 + p3.y * 0.85) * (0.14 * capF) + (wNoise((xz + vec2(1.2, 0.0)) * 0.19 + t * 0.45) - 0.5) * 0.40;'
       + ' float hz = sin(p1.x + cos((p1.y + e) * 0.85)) * 0.52 + sin(p2.x * 0.9 - (p2.y + e) * 1.15) * 0.28 + sin(p3.x * 1.1 + (p3.y + e * 1.4) * 0.85) * (0.14 * capF) + (wNoise((xz + vec2(0.0, 1.2)) * 0.19 + t * 0.45) - 0.5) * 0.40;'
       + ' float amp = mix(0.17, 0.04, clamp((dist - 120.0) / 1400.0, 0.0, 1.0));'
-      + ' return normalize(vec3((h0 - hx) * amp, 1.0, (h0 - hz) * amp)); }';
+      + ' return normalize(vec3((h0 - hx) * amp, 1.0, (h0 - hz) * amp)); }'
+      + 'float owCaustics(vec2 xz, float t){'
+      + ' vec2 c1 = xz * 0.24 + vec2(t * 0.26, t * 0.17);'
+      + ' vec2 c2 = xz * 0.33 - vec2(t * 0.21, -t * 0.28);'
+      + ' float v1 = abs(sin(c1.x + cos(c1.y * 1.25)) * cos(c1.y - sin(c1.x * 1.12)));'
+      + ' float v2 = abs(sin(c2.x - cos(c2.y * 1.18)) * cos(c2.y + sin(c2.x * 1.28)));'
+      + ' return pow(clamp(1.0 - min(v1, v2) * 1.38, 0.0, 1.0), 3.0); }';
+
+    const gerstnerVs = ''
+      + ' float inInner = 1.0 - smoothstep(' + innerBound + ', ' + outerBound + ', max(abs(p.x), abs(p.z)));'
+      + ' float gw = (sin(p.x * 0.044 + p.z * 0.031 + uZeit * 1.32) * 0.072 + cos(p.x * 0.030 - p.z * 0.050 + uZeit * 1.05) * 0.048) * ' + scaleStr + ' * inInner;'
+      + ' vec3 wp = vec3(p.x, p.y + gw, p.z);';
 
     if (useU3) {
       const S = typeof vfU3Stufe === 'function' ? vfU3Stufe() : 3;
       const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
       const lod = !!(gl && typeof gl.getExtension === 'function' && gl.getExtension('EXT_shader_texture_lod'));
-      const vs = 'precision highp float; attribute vec3 p; uniform mat4 m; varying vec3 vP;'
-        + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; }';
+      const vs = 'precision highp float; attribute vec3 p; uniform mat4 m; uniform float uZeit; varying vec3 vP;'
+        + 'void main(){' + gerstnerVs + ' gl_Position = m * vec4(wp, 1.0); vP = wp; }';
       const fs = (lod ? '#extension GL_EXT_shader_texture_lod : enable\n' : '')
         + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
         + VF_ROH
-        + 'varying vec3 vP; uniform vec3 auge; uniform float uZeit; uniform sampler2D uDepthTex; uniform sampler2D uRausch; uniform float uRauschAn; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr;'
+        + 'varying vec3 vP; uniform vec3 auge; uniform float uZeit; uniform float uDeepPass; uniform sampler2D uDepthTex; uniform sampler2D uRausch; uniform float uRauschAn; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr;'
         + vfU3Glsl(gl) + waveLib
         + 'void main(){'
         // Organische Domain-Warp-Verzerrung kaschiert das 3.91-m-Hoehenraster an Straenden & Felskuesten!
@@ -2366,6 +2502,10 @@
         + ' vec4 dSample = texture2D(uDepthTex, clamp(dUv, 0.001, 0.999));'
         + ' float terrYM = mix(-24.0, dSample.r * 50.0 - 30.0, inMap);'
         + ' if (terrYM > 0.36) discard;'
+        + ' float depth = max(0.0, -terrYM);'
+        // 2-Pass-Tiefentrennung: Tiefwasser (> 1.5 m) opak mit depthMask(true) gegen spaeten Himmel; Flachwasser (<= 1.55 m) weich geblendet!
+        + ' if (uDeepPass > 0.5 && uDeepPass < 1.5 && depth <= 1.5) discard;'
+        + ' if (uDeepPass > 1.5 && depth > 1.55) discard;'
         + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
         + ' vec3 N = oceanNormal(vP.xz, uZeit, max(uWind, 0.6), w);'
         + ' if (uRauschAn > 0.5 && w < 380.0) {'
@@ -2374,14 +2514,15 @@
         + '   vec2 rB = texture2D(uRausch, vP.xz * 0.115 + vec2(-uZeit * 0.025, uZeit * 0.019)).rg - 0.5;'
         + '   N = normalize(N + vec3(rA.x + rB.x * 0.65, 0.0, rA.y + rB.y * 0.65) * (0.24 * cf));'
         + ' }'
-        + ' float depth = max(0.0, -terrYM);'
-        // Physikalische Beer-Lambert-Tiefenabsorption (kristallklares Tuerkis -> Kobalt -> Tiefes Mittelmeer-Saphir, immun gegen Sunset-Braunstich!)
+        // Physikalische Beer-Lambert-Tiefenabsorption + animierte Flachwasser-Meeresboden-Kaustik (< 4.5 m)
+        + ' float nv = max(dot(N, V), 0.02); float nl = max(dot(N, SONNE), 0.0);'
         + ' vec3 trans = exp(-depth * vec3(0.42, 0.115, 0.048));'
         + ' vec3 sandBed = vec3(0.38, 0.42, 0.32);'
+        + ' float caustM = (1.0 - smoothstep(0.65, 4.5, depth)) * smoothstep(0.02, 0.30, depth) * (1.0 - smoothstep(140.0, 420.0, w));'
+        + ' if (caustM > 0.01) { sandBed += vec3(0.42, 0.56, 0.46) * (owCaustics(vP.xz, uZeit) * caustM * (0.38 + 0.62 * nl)); }'
         + ' vec3 deepScat = mix(vec3(0.012, 0.18, 0.34), vec3(0.004, 0.032, 0.135), smoothstep(2.5, 16.0, depth));'
         + ' vec3 waterAlb = mix(deepScat, sandBed * vec3(0.32, 0.92, 0.88), clamp(trans * 0.88, 0.0, 1.0));'
-        + ' float nv = max(dot(N, V), 0.02); float nl = max(dot(N, SONNE), 0.0);'
-        + ' float fresW = clamp(0.022 + 0.92 * pow(1.0 - nv, 4.6), 0.0, 0.74);'
+        + ' float fresW = clamp(0.022 + 0.94 * pow(1.0 - nv, 4.6), 0.0, 0.78);'
         + ' vec3 R = reflect(-V, N); R.y = max(R.y, 0.025);'
         + ' vec3 skyR = mix(horF * 1.02, himF * 1.32, clamp(pow(R.y, 0.52), 0.0, 1.0));'
         + ' if (umwAn > 0.5) {'
@@ -2392,28 +2533,28 @@
         + ' }'
         + ' float so = ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
         + ' vec3 H = normalize(V + SONNE); float nh = max(dot(N, H), 0.0);'
-        + ' float glint = pow(nh, 280.0) * 5.2 + pow(nh, 48.0) * 0.36 + pow(nh, 14.0) * 0.06;'
+        + ' float sparkle = pow(nh, 320.0) * 6.0 * (0.7 + 0.6 * fN2) + pow(nh, 48.0) * 0.38 + pow(nh, 14.0) * 0.06;'
         + ' vec3 glintCol = mix(sonF, max(sonF, dunF * 1.45), 0.32);'
-        + ' vec3 spec = glintCol * (glint * so * (0.20 + 0.80 * nl));'
+        + ' vec3 spec = glintCol * (sparkle * so * (0.20 + 0.80 * nl));'
         + ' vec3 sunL = mix(sonF, vec3(dot(sonF, vec3(0.3, 0.6, 0.1))) * vec3(0.92, 1.02, 1.12), 0.22);'
         + ' vec3 baseCol = waterAlb * (sunL * (0.34 + 0.76 * nl * so) + himF * 0.92);'
         + ' vec3 col = mix(baseCol, skyR, fresW) + spec;'
-        // 2-Band organischer Brandungsschaum entlang Ufer & Felsen
+        // 2-Band organischer Brandungs- & Kaimauer-Schaum entlang Ufer & Felsen
         + ' float terrWarp = terrYM + ((fN - 0.5) * 0.26 + (fN2 - 0.5) * 0.16);'
-        + ' float surf1 = sin(depth * 7.2 - uZeit * 2.5 + fN * 3.4) * 0.5 + 0.5;'
-        + ' float surf2 = sin(depth * 14.5 - uZeit * 3.4 - fN2 * 2.8) * 0.5 + 0.5;'
-        + ' float shoreBand = smoothstep(-1.15, -0.06, terrWarp) * (1.0 - smoothstep(0.02, 0.28, terrWarp));'
-        + ' float edgeKiss = smoothstep(-0.32, 0.02, terrWarp) * (1.0 - smoothstep(0.04, 0.26, terrWarp));'
-        + ' float lace = smoothstep(0.28, 0.72, fN * 0.60 + fN2 * 0.40 + shoreBand * 0.35);'
-        + ' float foam = clamp(max(shoreBand * (0.42 + 0.58 * surf1 * (0.55 + 0.45 * surf2)) * lace, edgeKiss * (0.55 + 0.45 * fN2)), 0.0, 1.0);'
-        + ' vec3 foamCol = (sonF * (0.68 * nl * so + 0.24) + himF * 0.78) * vec3(0.90, 0.94, 0.96);'
-        + ' col = mix(col, foamCol, foam * 0.86);'
-        + ' float alpha = clamp(smoothstep(0.30, -0.45, terrYM) + foam * 0.55, 0.0, 0.985);'
+        + ' float surf1 = sin(depth * 7.5 - uZeit * 2.6 + fN * 3.4) * 0.5 + 0.5;'
+        + ' float surf2 = sin(depth * 15.0 - uZeit * 3.5 - fN2 * 2.8) * 0.5 + 0.5;'
+        + ' float shoreBand = smoothstep(-1.25, -0.05, terrWarp) * (1.0 - smoothstep(0.02, 0.28, terrWarp));'
+        + ' float edgeKiss = smoothstep(-0.34, 0.02, terrWarp) * (1.0 - smoothstep(0.04, 0.26, terrWarp));'
+        + ' float lace = smoothstep(0.26, 0.72, fN * 0.60 + fN2 * 0.40 + shoreBand * 0.38);'
+        + ' float foam = clamp(max(shoreBand * (0.46 + 0.54 * surf1 * (0.55 + 0.45 * surf2)) * lace, edgeKiss * (0.62 + 0.38 * fN2)), 0.0, 1.0);'
+        + ' vec3 foamCol = (sonF * (0.70 * nl * so + 0.24) + himF * 0.80) * vec3(0.92, 0.95, 0.97);'
+        + ' col = mix(col, foamCol, foam * 0.88);'
+        + ' float alpha = (uDeepPass > 0.5 && uDeepPass < 1.5) ? 1.0 : clamp(smoothstep(0.30, -0.45, terrYM) + foam * 0.55, 0.0, 0.985);'
         + ' gl_FragColor = vec4(raus(dunst(col, -V, w)), alpha); }';
 
       const p = vfOwLinkProg(gl, vs, fs, 'OW-Ocean-U3-Shader');
       const u = vfOwCollectUniforms(gl, p, [
-        'm', 'auge', 'uZeit', 'uDepthTex', 'uRausch', 'uRauschAn', 'umwU', 'umwAn', 'umwHdr',
+        'm', 'auge', 'uZeit', 'uDeepPass', 'uDepthTex', 'uRausch', 'uRauschAn', 'umwU', 'umwAn', 'umwHdr',
         'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
       ]);
       return { p, u, u3: true, u3S: S, ap: gl.getAttribLocation(p, 'p'), pv: new Float32Array(16) };
@@ -2422,66 +2563,88 @@
     // VR / Nicht-U3 Fallback
     const nebelExpr = typeof vfNebelF === 'function' ? vfNebelF() : 'clamp((vView.w - 380.0) / 4200.0, 0.0, 1.0)';
     const nebelExprV = nebelExpr.replace(/\bvd\b/g, 'vView.w');
-    const vs = 'attribute vec3 p; uniform mat4 m; uniform vec3 aug; uniform vec3 uSunDir;'
+    const vs = 'attribute vec3 p; uniform mat4 m; uniform float uZeit; uniform vec3 aug; uniform vec3 uSunDir;'
       + 'varying vec3 vP; varying vec4 vView; varying float vsd;'
-      + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; vView = vec4(aug - p, gl_Position.w);'
-      + ' vec2 dd = p.xz - aug.xz; vec2 sHor = normalize(uSunDir.xz + vec2(0.0001));'
+      + 'void main(){' + gerstnerVs + ' gl_Position = m * vec4(wp, 1.0); vP = wp; vView = vec4(aug - wp, gl_Position.w);'
+      + ' vec2 dd = wp.xz - aug.xz; vec2 sHor = normalize(uSunDir.xz + vec2(0.0001));'
       + ' vsd = max(dot(dd, sHor), 0.0) * inversesqrt(dot(dd, dd) + 0.0001); }';
     const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
       + 'varying vec3 vP; varying vec4 vView; varying float vsd;'
-      + 'uniform float uZeit; uniform sampler2D uDepthTex; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
+      + 'uniform float uZeit; uniform float uDeepPass; uniform sampler2D uDepthTex; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
       + waveLib
       + 'void main(){'
       + ' vec2 dUv = (vP.xz + vec2(' + halfWorld + ')) * ' + invWorldSpan + ';'
       + ' float inMap = step(0.002, dUv.x) * step(dUv.x, 0.998) * step(0.002, dUv.y) * step(dUv.y, 0.998);'
       + ' float terrYM = mix(-24.0, texture2D(uDepthTex, clamp(dUv, 0.001, 0.999)).r * 50.0 - 30.0, inMap);'
       + ' if (terrYM > 0.34) discard;'
+      + ' float depth = max(0.0, -terrYM);'
+      + ' if (uDeepPass > 0.5 && uDeepPass < 1.5 && depth <= 1.5) discard;'
+      + ' if (uDeepPass > 1.5 && depth > 1.55) discard;'
       + ' vec3 V = normalize(vView.xyz); vec3 L = normalize(uSunDir);'
       + ' vec3 N = oceanNormal(vP.xz, uZeit, 1.0, vView.w);'
-      + ' float depth = max(0.0, -terrYM);'
       + ' vec3 wAlb = mix(vec3(0.11, 0.74, 0.74), vec3(0.04, 0.32, 0.62), smoothstep(0.4, 5.5, depth));'
       + ' wAlb = mix(wAlb, vec3(0.02, 0.12, 0.36), smoothstep(5.5, 18.0, depth));'
+      + ' float caustM = (1.0 - smoothstep(0.6, 4.5, depth)) * smoothstep(0.02, 0.30, depth) * (1.0 - smoothstep(120.0, 340.0, vView.w));'
+      + ' if (caustM > 0.01) wAlb += vec3(0.24, 0.38, 0.34) * (owCaustics(vP.xz, uZeit) * caustM);'
       + ' float fresW = clamp(0.04 + 0.92 * pow(1.0 - max(dot(N, V), 0.0), 4.2), 0.0, 0.92);'
       + ' vec3 skyR = mix(nebel, vec3(0.42, 0.70, 0.96), 0.45);'
       + ' vec3 H = normalize(V + L); float nh = max(dot(N, H), 0.0);'
-      + ' float spec = pow(nh, 180.0) * 1.65 + pow(nh, 36.0) * 0.22;'
+      + ' float spec = pow(nh, 210.0) * 1.95 + pow(nh, 36.0) * 0.24;'
       + ' vec3 col = mix(wAlb * (sonne * 0.78 + nebel * 0.32), skyR, fresW * 0.78) + mix(sonne, dunst, 0.3) * spec;'
       + ' float fN = wNoise(vP.xz * 0.24 + vec2(uZeit * 0.35, -uZeit * 0.22));'
       + ' float fN2 = wNoise(vP.xz * 0.58 - vec2(uZeit * 0.28, uZeit * 0.19));'
       + ' float terrW = terrYM + ((fN - 0.5) * 0.30 + (fN2 - 0.5) * 0.18);'
-      + ' float shore = smoothstep(-0.90, -0.05, terrW) * (1.0 - smoothstep(0.02, 0.28, terrW));'
-      + ' float foam = clamp(shore * (0.52 + 0.48 * sin(depth * 7.5 - uZeit * 2.4 + fN * 3.0)) * smoothstep(0.24, 0.70, fN * 0.65 + fN2 * 0.35 + shore * 0.45), 0.0, 1.0);'
-      + ' col = mix(col, vec3(0.92, 0.95, 0.97) * (sonne * 0.65 + 0.35), foam * 0.85);'
+      + ' float shore = smoothstep(-1.05, -0.05, terrW) * (1.0 - smoothstep(0.02, 0.28, terrW));'
+      + ' float foam = clamp(shore * (0.54 + 0.46 * sin(depth * 7.5 - uZeit * 2.4 + fN * 3.0)) * smoothstep(0.22, 0.70, fN * 0.65 + fN2 * 0.35 + shore * 0.45), 0.0, 1.0);'
+      + ' col = mix(col, vec3(0.92, 0.95, 0.97) * (sonne * 0.65 + 0.35), foam * 0.86);'
       + ' float f = ' + nebelExprV + ';'
-      + ' float alpha = clamp(smoothstep(0.28, -0.42, terrYM) + foam * 0.55, 0.0, 0.98);'
+      + ' float alpha = (uDeepPass > 0.5 && uDeepPass < 1.5) ? 1.0 : clamp(smoothstep(0.28, -0.42, terrYM) + foam * 0.55, 0.0, 0.98);'
       + ' gl_FragColor = vec4(mix(col, mix(nebel, dunst, vsd * vsd), f), alpha); }';
 
     const p = vfOwLinkProg(gl, vs, fs, 'OW-Ocean-Shader');
-    const u = vfOwCollectUniforms(gl, p, ['m', 'aug', 'uZeit', 'uDepthTex', 'nebel', 'dunst', 'sonne', 'uSunDir']);
+    const u = vfOwCollectUniforms(gl, p, ['m', 'aug', 'uZeit', 'uDeepPass', 'uDepthTex', 'nebel', 'dunst', 'sonne', 'uSunDir']);
     return { p, u, u3: false, u3S: 0, ap: gl.getAttribLocation(p, 'p'), pv: new Float32Array(16) };
   }
 
-  // ---- 4C. Prozeduraler PBR Strassenband-Shader (highway4, dashed2, solid2, cobble, kerb, runway, gravel, dirt) ----
+  // ---- 4C. Prozeduraler PBR Strassenband-Shader (highway4, dashed2, solid2, cobble, kerb, runway, gravel, dirt, bridge, sand, taxiway) ----
   // Vertex-Layout (12 Floats = 48 Byte): p(3), n(3), uv(2: u in -1..+1, v = Meter), meta(4: styleId, widthM, flags, edgeFade)
   function vfOwRoadProg(gl, qual) {
     const useU3 = vfOwU3Aktiv(gl);
+    const maxUnits = (gl && typeof gl.getParameter === 'function') ? (gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) || 8) : 16;
+    const hasCsm = maxUnits >= 9;
+    const hasSand = maxUnits >= 10;
 
     const roadMarkingGlsl = ''
-      + 'void owRoadSurface(vec3 vP, vec2 vUv, vec4 vMeta, sampler2D uAsph, sampler2D uCobb, sampler2D uGrv, sampler2D uClay,'
-      + ' out vec3 baseAlb, out float rough, out float f0, out float alphaOut){'
+      + 'float owRdHash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
+      + 'float owRdNoise(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);'
+      + ' return mix(mix(owRdHash(i), owRdHash(i + vec2(1.0, 0.0)), f.x), mix(owRdHash(i + vec2(0.0, 1.0)), owRdHash(i + vec2(1.0, 1.0)), f.x), f.y); }'
+      + 'void owRoadSurface(vec3 vP, vec2 vUv, vec4 vMeta, sampler2D uAsph, sampler2D uCobb, sampler2D uGrv, sampler2D uClay'
+      + (hasSand ? ', sampler2D uSand' : '')
+      + ', out vec3 baseAlb, out float rough, out float f0, out float alphaOut, out float microBump){'
       + ' float sty = floor(vMeta.x + 0.5);'
       + ' float au = abs(vUv.x); float sM = vUv.y; float wM = max(vMeta.y, 4.0);'
       + ' float halfM = wM * 0.5; float latM = au * halfM;'
+      + ' float flags = floor(vMeta.z + 0.5);'
+      + ' float onBr = step(1.5, mod(flags, 4.0));'
+      + ' float inTun = step(3.5, mod(flags, 8.0));'
       + ' vec2 tUv = vec2(vUv.x * halfM * 0.25, sM * 0.25);'
+      // Multi-Scale prozedurales Asphalt-Aggregat & feine Teer-Fugen
       + ' float wear = exp(-pow((au - 0.45) * 4.5, 2.0)) * 0.10;'
-      + ' baseAlb = texture2D(uAsph, tUv).rgb * (0.94 - wear);'
-      + ' rough = 0.62 - wear * 0.6; f0 = 0.042; alphaOut = clamp(vMeta.w, 0.0, 1.0);'
+      + ' float grainLo = owRdNoise(vP.xz * 1.8) - 0.5;'
+      + ' float grainHi = owRdNoise(vP.xz * 9.5) - 0.5;'
+      + ' float agg = grainLo * 0.07 + grainHi * 0.055;'
+      + ' microBump = grainHi * 0.7 + grainLo * 0.3;'
+      + ' baseAlb = texture2D(uAsph, tUv).rgb * (0.94 - wear + agg);'
+      + ' rough = clamp(0.62 - wear * 0.6 + grainLo * 0.08, 0.35, 0.92); f0 = 0.042; alphaOut = clamp(vMeta.w, 0.0, 1.0);'
       + ' vec3 paintW = vec3(0.92, 0.92, 0.89); vec3 paintY = vec3(0.94, 0.74, 0.18);'
       + ' float dash36 = step(fract(sM / 9.0), 0.34);'
       + ' float dash35 = step(fract(sM / 8.0), 0.38);'
+      // Dezente Quer-Teerfugen auf Land-/Passstrassen
+      + ' float tarSeam = (1.0 - smoothstep(0.010, 0.032, abs(fract(sM / 18.0 + grainLo * 0.04) - 0.5))) * step(au, 0.84);'
       // 1 = highway4 (Autostrada 2+2 Spuren, Mittelstreifen, gestrichelte Spurteiler, weisse Randstreifen)
       + ' if (sty > 0.5 && sty < 1.5) {'
-      + '   baseAlb *= vec3(0.90, 0.92, 0.96); rough = 0.54;'
+      + '   baseAlb *= vec3(0.90, 0.92, 0.96); rough = 0.54 + grainLo * 0.06;'
+      + '   baseAlb = mix(baseAlb, baseAlb * 0.66, tarSeam * 0.32); rough = mix(rough, 0.32, tarSeam * 0.32);'
       + '   float edgeLine = smoothstep(0.87, 0.89, au) * (1.0 - smoothstep(0.925, 0.945, au));'
       + '   float laneDiv = smoothstep(0.445, 0.460, au) * (1.0 - smoothstep(0.478, 0.493, au)) * dash36;'
       + '   float centerPair = smoothstep(0.055, 0.068, au) * (1.0 - smoothstep(0.088, 0.102, au));'
@@ -2489,24 +2652,34 @@
       + '   baseAlb = mix(baseAlb, paintW, mark * 0.90);'
       + '   baseAlb = mix(baseAlb, paintY, centerPair * 0.88);'
       + '   rough = mix(rough, 0.46, max(mark, centerPair));'
-      // 2 = dashed2 (Kuesten-/Landstrasse: weisse gestrichelte Mittellinie + Randlinien)
+      // 2 = dashed2 (Kuesten-/Landstrasse: weisse gestrichelte Mittellinie + Randlinien + verwittertes Schotter-Bankett)
       + ' } else if (sty > 1.5 && sty < 2.5) {'
-      + '   float edgeLine = smoothstep(0.86, 0.885, au) * (1.0 - smoothstep(0.93, 0.955, au));'
+      + '   baseAlb = mix(baseAlb, baseAlb * 0.64, tarSeam * 0.42); rough = mix(rough, 0.30, tarSeam * 0.42);'
+      + '   float edgeLine = smoothstep(0.85, 0.875, au) * (1.0 - smoothstep(0.915, 0.94, au));'
       + '   float centerDash = (1.0 - smoothstep(0.022, 0.036, au)) * dash35;'
       + '   float mark = clamp(edgeLine + centerDash, 0.0, 1.0);'
       + '   baseAlb = mix(baseAlb, paintW, mark * 0.88); rough = mix(rough, 0.50, mark);'
-      // 3 = solid2 (Alpine Passstrasse Passo Alto: durchgehende Mittel- & Randlinien)
+      + '   if (onBr < 0.5 && inTun < 0.5 && au > 0.88) {'
+      + '     float shM = smoothstep(0.88, 0.99, au + grainLo * 0.06);'
+      + '     baseAlb = mix(baseAlb, texture2D(uGrv, tUv * 1.25).rgb * vec3(1.04, 0.98, 0.88), shM * 0.72); rough = mix(rough, 0.88, shM);'
+      + '   }'
+      // 3 = solid2 (Alpine Passstrasse Passo Alto: durchgehende Mittel- & Randlinien + Kalkstein-Bankett)
       + ' } else if (sty > 2.5 && sty < 3.5) {'
       + '   baseAlb *= vec3(1.06, 1.04, 1.01); rough = 0.68;'
-      + '   float edgeLine = smoothstep(0.85, 0.875, au) * (1.0 - smoothstep(0.92, 0.945, au));'
+      + '   baseAlb = mix(baseAlb, baseAlb * 0.62, tarSeam * 0.48); rough = mix(rough, 0.32, tarSeam * 0.48);'
+      + '   float edgeLine = smoothstep(0.84, 0.865, au) * (1.0 - smoothstep(0.905, 0.93, au));'
       + '   float centerSolid = (1.0 - smoothstep(0.018, 0.032, au));'
       + '   float mark = clamp(edgeLine + centerSolid * 0.90, 0.0, 1.0);'
       + '   baseAlb = mix(baseAlb, paintW, mark * 0.84);'
-      // 4 = cobble (Warmes Mittelmeer-Altstadtpflaster ~14 cm Sanpietrini + Randstein)
+      + '   if (onBr < 0.5 && inTun < 0.5 && au > 0.88) {'
+      + '     float shM = smoothstep(0.88, 0.99, au + grainLo * 0.06);'
+      + '     baseAlb = mix(baseAlb, texture2D(uGrv, tUv * 1.35).rgb * vec3(1.06, 1.02, 0.94), shM * 0.76); rough = mix(rough, 0.90, shM);'
+      + '   }'
+      // 4 = cobble (Warmes Mittelmeer-Altstadtpflaster & Faro-Damm ~14 cm Sanpietrini + Naturstein-Randstein)
       + ' } else if (sty > 3.5 && sty < 4.5) {'
-      + '   baseAlb = texture2D(uCobb, tUv * 2.5).rgb * vec3(1.04, 0.99, 0.92); rough = 0.72;'
+      + '   baseAlb = texture2D(uCobb, tUv * 2.5).rgb * vec3(1.05, 0.99, 0.91) * (0.96 + grainLo * 0.10); rough = 0.72;'
       + '   float curb = smoothstep(0.84, 0.90, au);'
-      + '   baseAlb = mix(baseAlb, vec3(0.76, 0.72, 0.66), curb * 0.55);'
+      + '   baseAlb = mix(baseAlb, vec3(0.79, 0.74, 0.66), curb * 0.62);'
       // 5 = kerb (Club Circuit mit rot-weissen alternierenden Racing-Kerbs!)
       + ' } else if (sty > 4.5 && sty < 5.5) {'
       + '   baseAlb *= vec3(0.84, 0.86, 0.90); rough = 0.50;'
@@ -2540,14 +2713,32 @@
       + '   baseAlb *= (1.0 - rut * 0.22); rough = 0.84;'
       + '   alphaOut = clamp(vMeta.w * smoothstep(1.0, 0.76, au), 0.0, 1.0);'
       // 9 = concrete bridge deck (Viadukt-Betondeck + Fahrbahnmarkierung)
-      + ' } else if (sty > 8.5) {'
+      + ' } else if (sty > 8.5 && sty < 9.5) {'
       + '   baseAlb = mix(texture2D(uAsph, tUv).rgb, vec3(0.54, 0.54, 0.53), 0.32); rough = 0.58;'
       + '   float edgeL = smoothstep(0.86, 0.885, au) * (1.0 - smoothstep(0.93, 0.95, au));'
       + '   float cl = (1.0 - smoothstep(0.02, 0.035, au)) * dash36;'
       + '   baseAlb = mix(baseAlb, paintW, clamp(edgeL + cl, 0.0, 1.0) * 0.88);'
+      // 10 = coastal sand trail (warmer Kuestensand-Pfad statt rotem MX-Lehm!)
+      + ' } else if (sty > 9.5 && sty < 10.5) {'
+      + (hasSand
+        ? '   baseAlb = texture2D(uSand, tUv * 1.15).rgb * vec3(1.03, 0.99, 0.92);'
+        : '   baseAlb = texture2D(uGrv, tUv * 1.15).rgb * vec3(1.18, 1.06, 0.80);')
+      + '   float rut = exp(-pow((au - 0.32) * 4.8, 2.0));'
+      + '   baseAlb *= (1.0 - rut * 0.16); rough = 0.88;'
+      + '   alphaOut = clamp(vMeta.w * smoothstep(1.0, 0.74, au), 0.0, 1.0);'
+      // 11 = airfield taxiway (Betonplatten + gelbe Rollweg-Leitlinie, KEINE Klavier-Tasten!)
+      + ' } else if (sty > 10.5) {'
+      + '   baseAlb = mix(texture2D(uAsph, tUv * 0.85).rgb, vec3(0.68, 0.67, 0.63), 0.62); rough = 0.65;'
+      + '   float jX = (1.0 - smoothstep(0.015, 0.04, abs(fract(sM / 7.5) - 0.5))) * 0.10;'
+      + '   float jZ = (1.0 - smoothstep(0.012, 0.035, abs(fract(latM / 4.5) - 0.5))) * 0.07;'
+      + '   baseAlb *= (1.0 - jX - jZ);'
+      + '   float yCenter = 1.0 - smoothstep(0.020, 0.036, au);'
+      + '   float yEdge = smoothstep(0.86, 0.88, au) * (1.0 - smoothstep(0.91, 0.93, au));'
+      + '   baseAlb = mix(baseAlb, paintY, clamp(yCenter + yEdge * 0.75, 0.0, 1.0) * 0.92);'
+      + '   rough = mix(rough, 0.48, max(yCenter, yEdge));'
       + ' }'
       // Zusaetzlicher Racing-Kerb falls flags Bit 0 gesetzt ist
-      + ' if (mod(floor(vMeta.z + 0.5), 2.0) > 0.5 && sty < 4.5) {'
+      + ' if (mod(flags, 2.0) > 0.5 && sty < 4.5) {'
       + '   float kb = smoothstep(0.85, 0.88, au);'
       + '   vec3 kC = mix(vec3(0.94, 0.94, 0.92), vec3(0.84, 0.12, 0.10), step(0.5, fract(sM / 4.2)));'
       + '   baseAlb = mix(baseAlb, kC, kb * 0.95);'
@@ -2575,7 +2766,7 @@
         : ((typeof vfU3SchattenGlsl === 'function' ? vfU3SchattenGlsl(lod, gl) : 'float autoSchatten(vec3 s){ return 0.0; }')
           + (typeof vfU3AutosGlsl === 'function' ? vfU3AutosGlsl(gl, true) : 'float unterAuto(vec3 p){ return 1.0; } vec3 lDif; vec3 lSpe; void lampen(vec3 p, vec3 N, vec3 V, float nv, float ra, float f0){ lDif = vec3(0.0); lSpe = vec3(0.0); }'));
       const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
-      const u3Fern = (!leicht && typeof vfU3FernSchattenGlsl === 'function') ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
+      const u3Fern = (!leicht && hasCsm && typeof vfU3FernSchattenGlsl === 'function') ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
       const u3Glanz = typeof VF_U3_GLANZ_GLSL === 'string' ? VF_U3_GLANZ_GLSL : '';
       const u3Nah = typeof vfU3NahGlsl === 'function' ? vfU3NahGlsl() : 'const float nR = 0.0; float nah2(vec2 p){ return 999.0; }';
 
@@ -2585,6 +2776,7 @@
         + (hasSch ? ' varying vec3 vsp;' : '')
         + 'uniform vec3 auge; uniform float regen; uniform float uMaske;'
         + 'uniform sampler2D uAsphalt; uniform sampler2D uCobble; uniform sampler2D uGravel; uniform sampler2D uClay;'
+        + (hasSand ? 'uniform sampler2D uSand;' : '')
         + 'uniform sampler2D uRausch; uniform float uRauschAn; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr;'
         + vfU3Glsl(gl) + u3Karte + u3Fern + u3Glanz + u3Nah + u3Autos
         + 'vec3 owLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
@@ -2602,15 +2794,21 @@
         + ' return mix(fb, c, 0.88); }'
         + roadMarkingGlsl
         + 'void main(){'
-        + ' vec3 srgbAlb; float rough; float f0; float alphaOut;'
-        + ' owRoadSurface(vP, vUv, vMeta, uAsphalt, uCobble, uGravel, uClay, srgbAlb, rough, f0, alphaOut);'
+        + ' vec3 srgbAlb; float rough; float f0; float alphaOut; float microBump;'
+        + ' owRoadSurface(vP, vUv, vMeta, uAsphalt, uCobble, uGravel, uClay' + (hasSand ? ', uSand' : '') + ', srgbAlb, rough, f0, alphaOut, microBump);'
         + ' if (alphaOut < 0.04) discard;'
         + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
         + ' vec3 N = normalize(vN);'
+        + ' if (w < 68.0) {'
+        + '   float bF = (1.0 - smoothstep(18.0, 68.0, w)) * 0.055;'
+        + '   float bX = owRdNoise(vP.xz * 9.5 + vec2(0.18, 0.0)) - owRdNoise(vP.xz * 9.5 - vec2(0.18, 0.0));'
+        + '   float bZ = owRdNoise(vP.xz * 9.5 + vec2(0.0, 0.18)) - owRdNoise(vP.xz * 9.5 - vec2(0.0, 0.18));'
+        + '   N = normalize(N + vec3(bX, 0.0, bZ) * bF);'
+        + ' }'
         + ' vec3 alb = owLin(clamp(srgbAlb, 0.0, 1.0));'
         + ' float inTun = step(3.5, mod(floor(vMeta.z + 0.5), 8.0));'
         + ' float sty = floor(vMeta.x + 0.5);'
-        + ' float isPaved = step(sty, 6.5) + step(8.5, sty);'
+        + ' float isPaved = step(sty, 6.5) + step(8.5, sty) * (1.0 - step(9.5, sty) * step(sty, 10.5));'
         + ' float nEff = max(regen, uNassG) * (1.0 - inTun);'
         + ' float pf = 0.0; float mk = 0.0;'
         + ' if (nEff > 0.02 && isPaved > 0.5) {'
@@ -2642,12 +2840,14 @@
           : ' if (nq < nR) { ao *= unterAuto(vP); if (so > 0.001) so *= 1.0 - autoSchatten(vsp); }'
             + ' if (so > 0.001 && w < 220.0) so *= 1.0 - fernSchatten(vP, N) * 0.86;'
             + ' lDif = vec3(0.0); lSpe = vec3(0.0); if (nq < 175.0) lampen(vP, N, V, nv, ra, f0);')
-        + ' vec3 tunGlow = vec3(0.32, 0.24, 0.14) * inTun * (0.45 + 0.55 * abs(sin(vUv.y * 0.18)));'
+        // Exakt 24.0-m-Periode synchron zu den realen Tunnel-Deckenleuchten (alle 24 m!)
+        + ' float tunPool = pow(0.5 + 0.5 * cos(vUv.y * 0.26179939), 1.65);'
+        + ' vec3 tunGlow = vec3(0.42, 0.31, 0.17) * inTun * (0.28 + 0.92 * tunPool);'
         + ' vec3 di = alb * (sonF * (nl * so) + himF * ((0.46 + 0.54 * N.y) * k.g * ao) + tunGlow + lDif * 0.52);'
         + ' float F = fres(f0, nv, ra);'
         + ' vec3 Q = reflect(-V, N); Q.y = max(Q.y, 0.03);'
         + ' vec3 skyRef = owRoadEnv(Q, ra);'
-        + ' vec3 sp = skyRef * (F * k.g * ao * (1.0 - inTun * 0.72) * (1.0 - 0.30 * ra) * (1.0 + 0.42 * pf)) + lSpe;'
+        + ' vec3 sp = skyRef * (F * k.g * ao * (1.0 - inTun * 0.72) * (1.0 - 0.30 * ra) * (1.0 + 0.42 * pf)) + lSpe + vec3(0.14, 0.10, 0.05) * (inTun * tunPool * F * 0.8);'
         + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 36.0) * fres(f0, max(dot(H, V), 0.0), 0.0)); }'
         + ' float outA = (uMaske > 0.5) ? (1.0 - clamp(mk, 0.0, 1.0)) : alphaOut;'
         + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp, -V, w)), outA); }';
@@ -2659,10 +2859,10 @@
         'sbTx', 'sbB', 'sbF', 'sbAn', 'nX', 'nZ', 'nR', 'au', 'auY', 'auN', 'auM', 'lp', 'lf', 'lr', 'lN', 'lGl',
         'uRausch', 'uRauschAn', 'umwU', 'umwAn', 'umwHdr',
         'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
-        'uAsphalt', 'uCobble', 'uGravel', 'uClay',
+        'uAsphalt', 'uCobble', 'uGravel', 'uClay', 'uSand',
       ]);
       return {
-        p, u, qual: !!qual, u3: true, u3S: S,
+        p, u, qual: !!qual, u3: true, u3S: S, hasCsm, hasSand,
         ap: gl.getAttribLocation(p, 'p'),
         an: gl.getAttribLocation(p, 'n'),
         auv: gl.getAttribLocation(p, 'uv'),
@@ -2684,26 +2884,30 @@
     const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
       + 'varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec4 vMeta; varying vec4 vView; varying float vsd;'
       + 'uniform sampler2D uAsphalt; uniform sampler2D uCobble; uniform sampler2D uGravel; uniform sampler2D uClay;'
+      + (hasSand ? 'uniform sampler2D uSand;' : '')
       + 'uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir; uniform float regen;'
       + roadMarkingGlsl
       + 'void main(){'
-      + ' vec3 alb; float rough; float f0; float alphaOut;'
-      + ' owRoadSurface(vP, vUv, vMeta, uAsphalt, uCobble, uGravel, uClay, alb, rough, f0, alphaOut);'
+      + ' vec3 alb; float rough; float f0; float alphaOut; float microBump;'
+      + ' owRoadSurface(vP, vUv, vMeta, uAsphalt, uCobble, uGravel, uClay' + (hasSand ? ', uSand' : '') + ', alb, rough, f0, alphaOut, microBump);'
       + ' if (alphaOut < 0.04) discard;'
+      + ' float inTun = step(3.5, mod(floor(vMeta.z + 0.5), 8.0));'
       + ' vec3 N = normalize(vN); vec3 L = normalize(uSunDir); vec3 V = normalize(vView.xyz); vec3 H = normalize(L + V);'
-      + ' float ndl = max(dot(N, L), 0.0);'
-      + ' vec3 col = alb * (1.0 - regen * 0.25) * (nebel * 0.44 + sonne * (ndl * 0.82 + 0.12));'
-      + ' col += sonne * pow(max(dot(N, H), 0.0), 36.0) * ((1.0 - rough) * 0.42 + regen * 0.35);'
+      + ' float ndl = max(dot(N, L), 0.0) * (1.0 - inTun * 0.90);'
+      + ' float tunPool = pow(0.5 + 0.5 * cos(vUv.y * 0.26179939), 1.65);'
+      + ' vec3 tunGlow = vec3(0.55, 0.42, 0.24) * inTun * (0.28 + 0.85 * tunPool);'
+      + ' vec3 col = alb * (1.0 - regen * (1.0 - inTun) * 0.25) * (nebel * (0.44 * (1.0 - inTun * 0.6)) + sonne * (ndl * 0.82 + 0.12 * (1.0 - inTun)) + tunGlow);'
+      + ' col += sonne * pow(max(dot(N, H), 0.0), 36.0) * ((1.0 - rough) * 0.42 + regen * 0.35) * (1.0 - inTun * 0.85);'
       + ' float f = ' + nebelExprV + ';'
       + ' gl_FragColor = vec4(mix(col, mix(nebel, dunst, vsd * vsd), f), alphaOut); }';
 
     const p = vfOwLinkProg(gl, vs, fs, 'OW-Road-Shader');
     const u = vfOwCollectUniforms(gl, p, [
       'm', 'aug', 'nebel', 'dunst', 'sonne', 'uSunDir', 'regen',
-      'uAsphalt', 'uCobble', 'uGravel', 'uClay',
+      'uAsphalt', 'uCobble', 'uGravel', 'uClay', 'uSand',
     ]);
     return {
-      p, u, qual: !!qual, u3: false, u3S: 0,
+      p, u, qual: !!qual, u3: false, u3S: 0, hasCsm: false, hasSand,
       ap: gl.getAttribLocation(p, 'p'),
       an: gl.getAttribLocation(p, 'n'),
       auv: gl.getAttribLocation(p, 'uv'),
@@ -2713,33 +2917,46 @@
     };
   }
 
-  // ---- 4D. Einheitlicher PBR + Atlas + Emissive Shader (Lazy-Scenery + 3D-Infrastruktur + Shared Props!) ----
+  // ---- 4D. Einheitlicher PBR + Atlas + Cycles-Normal/ORM + Emissive Shader (Lazy-Scenery, Infrastruktur, Steinscheunen & Props!) ----
   // Vertex-Layout (11 Floats = 44 Byte): [wx, wy, wz, nx, ny, nz, u, v, r, g, b]
-  //   u >= 0: Textur aus costa_corsa_atlas.webp * rgb (Atlas-Alpha kodiert Specular-Gloss: 0.15 Putz .. 0.85 Glas/Metall)
+  //   u >= 0: Textur aus costa_corsa_atlas.webp / scheune_albedo.webp / signs * rgb; wenn uPbrAn > 0.5: echte Cycles Normal + ORM Maps!
   //   u <  0: untexturierter PBR-Vertex-Farbwert rgb mit gloss = clamp(-u,0,1), ao = clamp(v,0.2,1.0),
-  //           und falls v > 1.5: Emissive-Leuchten (Tunnel-LEDs, Strassenlaternen, beleuchtete Fenster!)
+  //           und falls v > 1.5: Emissive-Leuchten (Tunnel-LEDs, Strassenlaternen, beleuchtete Fenster, Bojen!)
   function vfOwSzeneProg(gl) {
     const useU3 = vfOwU3Aktiv(gl);
+    const maxUnits = (gl && typeof gl.getParameter === 'function') ? (gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) || 8) : 16;
+    const hasCsm = maxUnits >= 9;
+    const hasDeriv = !!(gl && (typeof vfGlIst2 === 'function' && vfGlIst2(gl) || (typeof gl.getExtension === 'function' && gl.getExtension('OES_standard_derivatives'))));
+
+    const tbnGlsl = hasDeriv
+      ? ('vec3 owPerturbN(vec3 N, vec3 pos, vec2 uv, vec3 mapN){'
+        + ' vec3 dp1 = dFdx(pos); vec3 dp2 = dFdy(pos);'
+        + ' vec2 duv1 = dFdx(uv); vec2 duv2 = dFdy(uv);'
+        + ' vec3 dp2perp = cross(dp2, N); vec3 dp1perp = cross(N, dp1);'
+        + ' vec3 T = dp2perp * duv1.x + dp1perp * duv2.x;'
+        + ' vec3 B = dp2perp * duv1.y + dp1perp * duv2.y;'
+        + ' float invMax = inversesqrt(max(dot(T, T), dot(B, B)) + 1e-8);'
+        + ' return normalize(T * (mapN.x * invMax) + B * (mapN.y * invMax) + N * mapN.z); }')
+      : 'vec3 owPerturbN(vec3 N, vec3 pos, vec2 uv, vec3 mapN){ return N; }';
 
     if (useU3) {
       const S = typeof vfU3Stufe === 'function' ? vfU3Stufe() : 3;
       const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
       const lod = !!(gl && typeof gl.getExtension === 'function' && gl.getExtension('EXT_shader_texture_lod'));
-      if (gl && typeof gl.getExtension === 'function') gl.getExtension('OES_standard_derivatives');
       const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
-      const u3Fern = (!leicht && typeof vfU3FernSchattenGlsl === 'function') ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
+      const u3Fern = (!leicht && hasCsm && typeof vfU3FernSchattenGlsl === 'function') ? vfU3FernSchattenGlsl(gl) : 'float fernSchatten(vec3 p, vec3 N){ return 0.0; }';
       const u3Glanz = typeof VF_U3_GLANZ_GLSL === 'string' ? VF_U3_GLANZ_GLSL : '';
       const vs = 'precision highp float;'
         + 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec3 c; uniform mat4 m; uniform mat4 uModel;'
         + 'varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec3 vC;'
         + 'void main(){ vec4 wp = uModel * vec4(p, 1.0); gl_Position = m * wp; vP = wp.xyz; vN = normalize(mat3(uModel) * n); vUv = uv; vC = c; }';
-      const fs = '#extension GL_OES_standard_derivatives : enable\n'
+      const fs = (hasDeriv ? '#extension GL_OES_standard_derivatives : enable\n' : '')
         + (lod ? '#extension GL_EXT_shader_texture_lod : enable\n' : '')
         + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
         + VF_ROH
         + 'varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec3 vC;'
-        + 'uniform vec3 auge; uniform float uNacht; uniform sampler2D uAtlas; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr;'
-        + vfU3Glsl(gl) + u3Karte + u3Fern + u3Glanz
+        + 'uniform vec3 auge; uniform float uNacht; uniform float uPbrAn; uniform sampler2D uAtlas; uniform sampler2D uNrmTex; uniform sampler2D uOrmTex; uniform samplerCube umwU; uniform float umwAn; uniform float umwHdr;'
+        + vfU3Glsl(gl) + u3Karte + u3Fern + u3Glanz + tbnGlsl
         + 'vec3 owLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
         + 'float sHash(vec3 q){ return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
         + 'vec3 szEnv(vec3 rf, float ra){'
@@ -2752,12 +2969,24 @@
         + 'void main(){'
         + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
         + ' vec3 N = normalize(vN);'
-        + ' vec3 baseSrgb = vC; float gloss = 0.22; float ao = 1.0; float emis = 0.0;'
+        + ' vec3 baseSrgb = vC; float gloss = 0.22; float ao = 1.0; float emis = 0.0; float pbrRough = -1.0; float pbrMetal = 0.0;'
         + ' if (vUv.x >= 0.0) {'
         + '   vec4 tx = texture2D(uAtlas, vUv);'
         + '   if (tx.a < 0.05) discard;'
         + '   baseSrgb = tx.rgb * vC;'
-        + '   gloss = (tx.a > 0.98) ? 0.22 : clamp(tx.a, 0.12, 0.90);'
+        + '   if (uPbrAn > 0.5) {'
+        + '     vec3 orm = texture2D(uOrmTex, vUv).rgb;'
+        + '     ao = clamp(orm.r, 0.20, 1.0);'
+        + '     pbrRough = clamp(orm.g, 0.08, 0.96);'
+        + '     pbrMetal = clamp(orm.b, 0.0, 1.0);'
+        + '     gloss = clamp(1.0 - pbrRough, 0.04, 0.94);'
+        + '     if (w < 220.0) {'
+        + '       vec3 mapN = texture2D(uNrmTex, vUv).rgb * 2.0 - 1.0;'
+        + '       N = owPerturbN(N, vP, vUv, mapN);'
+        + '     }'
+        + '   } else {'
+        + '     gloss = (tx.a > 0.98) ? 0.22 : clamp(tx.a, 0.12, 0.90);'
+        + '   }'
         + '   if (vUv.y > 1.5) { emis = vUv.y - 1.5; }'
         + ' } else {'
         + '   gloss = clamp(-vUv.x, 0.0, 1.0);'
@@ -2767,8 +2996,8 @@
         + '   baseSrgb = clamp(vC * (1.0 + micro), 0.0, 1.0);'
         + ' }'
         + ' vec3 al = owLin(clamp(baseSrgb, 0.0, 1.0));'
-        // Gloss-maskiertes dFdx/dFdy Mauerwerk-/Putz-/Dachziegel-Relief (scharfe Fugen ohne extra Texturzugriff!)
-        + (leicht ? '' : ' if (vUv.x >= 0.0 && gloss < 0.65 && w < 140.0) {'
+        // Gloss-maskiertes dFdx/dFdy Mauerwerk-/Putz-/Dachziegel-Relief (nur wenn keine echte Normalmap aktiv!)
+        + ((leicht || !hasDeriv) ? '' : ' if (uPbrAn < 0.5 && vUv.x >= 0.0 && gloss < 0.65 && w < 140.0) {'
           + ' float lumM = dot(baseSrgb, vec3(0.299, 0.587, 0.114));'
           + ' vec3 dpx = dFdx(vP), dpy = dFdy(vP); float dlx = dFdx(lumM), dly = dFdy(lumM);'
           + ' vec3 r1m = cross(dpy, N), r2m = cross(N, dpx); float detM = dot(dpx, r1m);'
@@ -2778,31 +3007,34 @@
           + ' } }')
         + ' float wetS = clamp(uNassG * (0.35 + 0.65 * max(N.y, 0.0)), 0.0, 1.0);'
         + ' al *= (1.0 - wetS * 0.24 * (1.0 - gloss * 0.7));'
-        + ' float ra = clamp(mix(0.86 - gloss * 0.68, min(0.86 - gloss * 0.68, 0.16), wetS), 0.08, 0.90);'
-        + ' float f0 = mix(0.036, 0.22, gloss * gloss);'
+        + ' float baseRa = (pbrRough >= 0.0) ? pbrRough : (0.86 - gloss * 0.68);'
+        + ' float ra = clamp(mix(baseRa, min(baseRa, 0.16), wetS), 0.06, 0.95);'
+        + ' float f0 = (pbrRough >= 0.0) ? mix(0.04, 0.80, pbrMetal) : mix(0.036, 0.22, gloss * gloss);'
+        + ' vec3 diffAl = al * (1.0 - pbrMetal * 0.85);'
+        + ' vec3 specTint = mix(vec3(1.0), al * 0.85 + vec3(0.15), pbrMetal);'
         + ' vec3 k = karte(vP, 0.0);'
         + ' float so = k.r * ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
         + (leicht ? '' : ' if (so > 0.001 && w < 220.0) so *= 1.0 - fernSchatten(vP, N) * 0.78;')
         + ' float nl = max(dot(N, SONNE), 0.0), nv = max(dot(N, V), 0.03);'
         + ' float ob = 0.5 + 0.5 * N.y;'
-        + ' vec3 di = al * ao * (sonF * (nl * so) + himF * ((0.42 + 0.58 * ob) * k.g) + vec3(0.038, 0.032, 0.024) * (sonF.g * (1.0 - ob)));'
+        + ' vec3 di = diffAl * ao * (sonF * (nl * so) + himF * ((0.42 + 0.58 * ob) * k.g) + vec3(0.038, 0.032, 0.024) * (sonF.g * (1.0 - ob)));'
         + ' float F = fres(f0, nv, ra);'
         + ' vec3 Q = reflect(-V, N);'
         + ' vec3 skyR = szEnv(Q, ra);'
-        + ' vec3 sp = skyR * (F * k.g * ao * (1.0 - 0.40 * ra) * (1.0 + gloss * 0.65 + wetS * 0.35));'
-        + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 34.0) * fres(f0, max(dot(H, V), 0.0), 0.0)); }'
+        + ' vec3 sp = skyR * specTint * (F * k.g * ao * (1.0 - 0.40 * ra) * (1.0 + gloss * 0.65 + wetS * 0.35 + pbrMetal * 0.55));'
+        + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); sp += sonF * specTint * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 34.0) * fres(f0, max(dot(H, V), 0.0), 0.0)); }'
         + ' float nightBoost = mix(1.35, 3.80, clamp(uNacht, 0.0, 1.0));'
         + ' vec3 em = owLin(clamp(vC, 0.0, 1.0)) * (emis * 2.4 * nightBoost);'
-        + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp + em, -V, w)), 1.0); }';
+        + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F * (1.0 - pbrMetal * 0.4)) + sp + em, -V, w)), 1.0); }';
 
       const p = vfOwLinkProg(gl, vs, fs, 'OW-Szene-U3-Shader');
       const u = vfOwCollectUniforms(gl, p, [
-        'm', 'uModel', 'auge', 'uNacht', 'uAtlas', 'sbTx', 'sbB', 'sbF', 'sbAn',
+        'm', 'uModel', 'auge', 'uNacht', 'uPbrAn', 'uAtlas', 'uNrmTex', 'uOrmTex', 'sbTx', 'sbB', 'sbF', 'sbAn',
         'umwU', 'umwAn', 'umwHdr', 'sch2', 'schM2', 'schatt2', 'schK2',
         'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
       ]);
       return {
-        p, u, u3: true, u3S: S,
+        p, u, u3: true, u3S: S, hasCsm,
         ap: gl.getAttribLocation(p, 'p'),
         an: gl.getAttribLocation(p, 'n'),
         auv: gl.getAttribLocation(p, 'uv'),
@@ -2811,7 +3043,7 @@
       };
     }
 
-    // VR / Nicht-U3 Fallback
+    // VR / Nicht-U3 Fallback (ebenfalls mit Cycles Normal + ORM fuer Steinscheunen!)
     const nebelExpr = typeof vfNebelF === 'function' ? vfNebelF() : 'clamp((vView.w - 380.0) / 4200.0, 0.0, 1.0)';
     const nebelExprV = nebelExpr.replace(/\bvd\b/g, 'vView.w');
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec3 c;'
@@ -2820,25 +3052,35 @@
       + 'void main(){ vec4 wp = uModel * vec4(p, 1.0); gl_Position = m * wp; vP = wp.xyz; vN = normalize(mat3(uModel) * n); vUv = uv; vC = c; vView = vec4(aug - wp.xyz, gl_Position.w);'
       + ' vec2 dd = wp.xz - aug.xz; vec2 sHor = normalize(uSunDir.xz + vec2(0.0001));'
       + ' vsd = max(dot(dd, sHor), 0.0) * inversesqrt(dot(dd, dd) + 0.0001); }';
-    const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+    const fs = (hasDeriv ? '#extension GL_OES_standard_derivatives : enable\n' : '')
+      + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
       + 'varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec3 vC; varying vec4 vView; varying float vsd;'
-      + 'uniform sampler2D uAtlas; uniform float uNacht; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
+      + 'uniform sampler2D uAtlas; uniform sampler2D uNrmTex; uniform sampler2D uOrmTex; uniform float uPbrAn; uniform float uNacht; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
+      + tbnGlsl
       + 'void main(){'
-      + ' vec3 baseC = vC; float gloss = 0.22; float ao = 1.0; float emis = 0.0;'
-      + ' if (vUv.x >= 0.0) { vec4 tx = texture2D(uAtlas, vUv); if (tx.a < 0.05) discard; baseC = tx.rgb * vC; gloss = (tx.a > 0.98) ? 0.22 : clamp(tx.a, 0.12, 0.90); if (vUv.y > 1.5) emis = vUv.y - 1.5; }'
-      + ' else { gloss = clamp(-vUv.x, 0.0, 1.0); if (vUv.y > 1.5) { emis = vUv.y - 1.5; ao = 1.0; } else { ao = clamp(vUv.y, 0.2, 1.0); } }'
-      + ' vec3 N = normalize(vN); vec3 V = normalize(vView.xyz); vec3 L = normalize(uSunDir); vec3 H = normalize(L + V);'
+      + ' vec3 N = normalize(vN);'
+      + ' vec3 baseC = vC; float gloss = 0.22; float ao = 1.0; float emis = 0.0; float met = 0.0;'
+      + ' if (vUv.x >= 0.0) {'
+      + '   vec4 tx = texture2D(uAtlas, vUv); if (tx.a < 0.05) discard; baseC = tx.rgb * vC;'
+      + '   if (uPbrAn > 0.5) {'
+      + '     vec3 orm = texture2D(uOrmTex, vUv).rgb;'
+      + '     ao = clamp(orm.r, 0.20, 1.0); gloss = clamp(1.0 - orm.g, 0.04, 0.94); met = clamp(orm.b, 0.0, 1.0);'
+      + '     N = owPerturbN(N, vP, vUv, texture2D(uNrmTex, vUv).rgb * 2.0 - 1.0);'
+      + '   } else { gloss = (tx.a > 0.98) ? 0.22 : clamp(tx.a, 0.12, 0.90); }'
+      + '   if (vUv.y > 1.5) emis = vUv.y - 1.5;'
+      + ' } else { gloss = clamp(-vUv.x, 0.0, 1.0); if (vUv.y > 1.5) { emis = vUv.y - 1.5; ao = 1.0; } else { ao = clamp(vUv.y, 0.2, 1.0); } }'
+      + ' vec3 V = normalize(vView.xyz); vec3 L = normalize(uSunDir); vec3 H = normalize(L + V);'
       + ' float ndl = max(dot(N, L), 0.0);'
       + ' vec3 hemi = mix(vec3(0.32, 0.29, 0.24), mix(nebel, vec3(0.74, 0.86, 1.0), 0.5) * 0.94, 0.5 + 0.5 * N.y);'
-      + ' vec3 col = baseC * ao * (hemi * 0.50 + sonne * (ndl * 0.84 + 0.08));'
-      + ' col += sonne * pow(max(dot(N, H), 0.0), 12.0 + gloss * 72.0) * (0.05 + gloss * gloss * 0.52) * (0.3 + 0.7 * ndl);'
+      + ' vec3 col = baseC * (1.0 - met * 0.65) * ao * (hemi * 0.50 + sonne * (ndl * 0.84 + 0.08));'
+      + ' col += mix(sonne, baseC, met) * pow(max(dot(N, H), 0.0), 12.0 + gloss * 72.0) * (0.05 + gloss * gloss * 0.52 + met * 0.35) * (0.3 + 0.7 * ndl);'
       + ' col += vC * (emis * mix(1.2, 2.8, clamp(uNacht, 0.0, 1.0)));'
       + ' float f = ' + nebelExprV + '; gl_FragColor = vec4(mix(col, mix(nebel, dunst, vsd * vsd), f), 1.0); }';
 
     const p = vfOwLinkProg(gl, vs, fs, 'OW-Szene-Shader');
-    const u = vfOwCollectUniforms(gl, p, ['m', 'uModel', 'aug', 'uNacht', 'uAtlas', 'nebel', 'dunst', 'sonne', 'uSunDir']);
+    const u = vfOwCollectUniforms(gl, p, ['m', 'uModel', 'aug', 'uNacht', 'uPbrAn', 'uAtlas', 'uNrmTex', 'uOrmTex', 'nebel', 'dunst', 'sonne', 'uSunDir']);
     return {
-      p, u, u3: false, u3S: 0,
+      p, u, u3: false, u3S: 0, hasCsm: false,
       ap: gl.getAttribLocation(p, 'p'),
       an: gl.getAttribLocation(p, 'n'),
       auv: gl.getAttribLocation(p, 'uv'),
@@ -2847,24 +3089,38 @@
     };
   }
 
-  // ---- 4E. 5-Arten Mittelmeer-Wald-Shader (sanftes Windwiegen + Distanz-Ausblendung + Gegenlicht-Transluzenz!) ----
-  // Vertex-Layout (10 Floats = 40 Byte): p(3), n(3), c(3), meta(1: Wind-/Kronen-Faktor 0=Stamm, 1=Krone)
-  function vfOwTreeProg(gl) {
+  // ---- 4E. Instanzierter 5-Arten Mittelmeer-Wald-Shader (sanftes Windwiegen + Bayer-Distanz-Fade statt -14-m-Einsinken!) ----
+  // Per-Vertex (10 Floats = 40 Byte): p(3), n(3), c(3), sw(1: Windfaktor 0=Stamm, 1=Krone)
+  // Per-Instanz (8 Floats = 32 Byte): iPos(wx, wy, wz, scale), iMeta(cosYaw, sinYaw, tint, 0)
+  function vfOwTreeProg(gl, instanced) {
     const useU3 = vfOwU3Aktiv(gl);
+    const bayerGlsl = 'float owTrBayer(vec2 q){'
+      + ' vec2 f = mod(floor(q), 4.0);'
+      + ' float a = mod(f.x, 2.0) * 2.0 + mod(f.y, 2.0);'
+      + ' float b = floor(f.x * 0.5) * 2.0 + floor(f.y * 0.5);'
+      + ' float i0 = (a < 0.5) ? 0.0 : (a < 1.5) ? 2.0 : (a < 2.5) ? 3.0 : 1.0;'
+      + ' float i1 = (b < 0.5) ? 0.0 : (b < 1.5) ? 2.0 : (b < 2.5) ? 3.0 : 1.0;'
+      + ' return (i0 * 4.0 + i1 + 0.5) * 0.0625; }';
+
     const vs = 'precision highp float;'
       + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute float sw;'
+      + (instanced ? 'attribute vec4 iPos; attribute vec4 iMeta;' : 'uniform vec4 uInstPos; uniform vec4 uInstMeta;')
       + 'uniform mat4 m; uniform vec3 auge; uniform float uZeitV; uniform float uWindV; uniform vec2 uFade;'
-      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying float vSw;'
+      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying float vSw; varying float vFade;'
       + 'void main(){'
-      + ' vec3 wp = p;'
-      + ' float d = length(p.xz - auge.xz);'
-      + ' float sc = 1.0 - smoothstep(uFade.x, uFade.y, d);'
-      + ' wp.y -= (1.0 - sc) * 14.0;'
-      + ' float ph = uZeitV * (1.25 + 0.35 * uWindV) + p.x * 0.045 + p.z * 0.038;'
-      + ' float sway = (sin(ph) + 0.35 * sin(ph * 2.13)) * sw * 0.36 * max(uWindV, 0.5) * sc;'
+      + (instanced ? ' vec4 ip = iPos; vec4 im = iMeta;' : ' vec4 ip = uInstPos; vec4 im = uInstMeta;')
+      + ' float d = length(ip.xz - auge.xz);'
+      + ' float fade = 1.0 - smoothstep(uFade.x, uFade.y, d);'
+      + ' float sc = ip.w * (0.86 + 0.14 * fade);'
+      + ' float cy = im.x, sy = im.y;'
+      + ' vec3 lp = vec3(p.x * cy - p.z * sy, p.y, p.x * sy + p.z * cy) * sc;'
+      + ' vec3 ln = vec3(n.x * cy - n.z * sy, n.y, n.x * sy + n.z * cy);'
+      + ' vec3 wp = ip.xyz + lp;'
+      + ' float ph = uZeitV * (1.25 + 0.35 * uWindV) + ip.x * 0.045 + ip.z * 0.038;'
+      + ' float sway = (sin(ph) + 0.35 * sin(ph * 2.13)) * sw * 0.34 * max(uWindV, 0.5) * fade * ip.w;'
       + ' wp.x += sway; wp.z += sway * 0.58;'
       + ' gl_Position = m * vec4(wp, 1.0);'
-      + ' vP = wp; vN = n; vC = c; vSw = sw;'
+      + ' vP = wp; vN = ln; vC = c * im.z; vSw = sw; vFade = fade;'
       + ' }';
 
     if (useU3) {
@@ -2872,10 +3128,11 @@
       const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
       const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
         + VF_ROH
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying float vSw; uniform vec3 auge;'
-        + vfU3Glsl(gl)
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying float vSw; varying float vFade; uniform vec3 auge;'
+        + vfU3Glsl(gl) + bayerGlsl
         + 'vec3 owLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
         + 'void main(){'
+        + ' if (vFade <= 0.01 || (vFade < 0.995 && owTrBayer(gl_FragCoord.xy) > vFade)) discard;'
         + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
         + ' vec3 N = normalize(vN);'
         + ' vec3 al = owLin(clamp(vC, 0.0, 1.0)) * (1.0 - uNassG * 0.22);'
@@ -2889,15 +3146,17 @@
 
       const p = vfOwLinkProg(gl, vs, fs, 'OW-Tree-U3-Shader');
       const u = vfOwCollectUniforms(gl, p, [
-        'm', 'auge', 'uZeitV', 'uWindV', 'uFade',
+        'm', 'auge', 'uZeitV', 'uWindV', 'uFade', 'uInstPos', 'uInstMeta',
         'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
       ]);
       return {
-        p, u, u3: true, u3S: S,
+        p, u, u3: true, u3S: S, instanced: !!instanced,
         ap: gl.getAttribLocation(p, 'p'),
         an: gl.getAttribLocation(p, 'n'),
         ac: gl.getAttribLocation(p, 'c'),
         asw: gl.getAttribLocation(p, 'sw'),
+        aiPos: instanced ? gl.getAttribLocation(p, 'iPos') : -1,
+        aiMeta: instanced ? gl.getAttribLocation(p, 'iMeta') : -1,
         pv: new Float32Array(16),
       };
     }
@@ -2905,9 +3164,11 @@
     const nebelExpr = typeof vfNebelF === 'function' ? vfNebelF() : 'clamp((length(auge - vP) - 380.0) / 4200.0, 0.0, 1.0)';
     const nebelExprV = nebelExpr.replace(/\bvd\b/g, 'length(auge - vP)');
     const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
-      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying float vSw;'
+      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying float vSw; varying float vFade;'
       + 'uniform vec3 auge; uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
+      + bayerGlsl
       + 'void main(){'
+      + ' if (vFade <= 0.01 || (vFade < 0.995 && owTrBayer(gl_FragCoord.xy) > vFade)) discard;'
       + ' vec3 N = normalize(vN); vec3 L = normalize(uSunDir);'
       + ' float nl = clamp((dot(N, L) + 0.25) / 1.25, 0.0, 1.0);'
       + ' vec3 hemi = mix(vec3(0.24, 0.26, 0.18), nebel * 0.92, 0.5 + 0.5 * N.y);'
@@ -2916,13 +3177,51 @@
       + ' gl_FragColor = vec4(mix(col, nebel, f), 1.0); }';
 
     const p = vfOwLinkProg(gl, vs, fs, 'OW-Tree-Shader');
-    const u = vfOwCollectUniforms(gl, p, ['m', 'auge', 'uZeitV', 'uWindV', 'uFade', 'nebel', 'dunst', 'sonne', 'uSunDir']);
+    const u = vfOwCollectUniforms(gl, p, ['m', 'auge', 'uZeitV', 'uWindV', 'uFade', 'uInstPos', 'uInstMeta', 'nebel', 'dunst', 'sonne', 'uSunDir']);
     return {
-      p, u, u3: false, u3S: 0,
+      p, u, u3: false, u3S: 0, instanced: !!instanced,
       ap: gl.getAttribLocation(p, 'p'),
       an: gl.getAttribLocation(p, 'n'),
       ac: gl.getAttribLocation(p, 'c'),
       asw: gl.getAttribLocation(p, 'sw'),
+      aiPos: instanced ? gl.getAttribLocation(p, 'iPos') : -1,
+      aiMeta: instanced ? gl.getAttribLocation(p, 'iMeta') : -1,
+      pv: new Float32Array(16),
+    };
+  }
+
+  // ---- 4F. Rotierender volumetrischer Leuchtturm-Lichtkegel (Isola del Faro, weiches Fresnel + Axial-Fade) ----
+  function vfOwBeamProg(gl) {
+    const vs = 'precision highp float;'
+      + 'attribute vec3 p; attribute vec3 n; attribute float ax;'
+      + 'uniform mat4 m; uniform vec3 uOrigin; uniform float uAng;'
+      + 'varying vec3 vP; varying vec3 vN; varying float vAx;'
+      + 'void main(){'
+      + ' float ca = cos(uAng), sa = sin(uAng);'
+      + ' vec3 rp = vec3(p.x * ca - p.z * sa, p.y, p.x * sa + p.z * ca);'
+      + ' vec3 rn = vec3(n.x * ca - n.z * sa, n.y, n.x * sa + n.z * ca);'
+      + ' vec3 wp = uOrigin + rp;'
+      + ' gl_Position = m * vec4(wp, 1.0);'
+      + ' vP = wp; vN = rn; vAx = ax; }';
+    const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+      + 'varying vec3 vP; varying vec3 vN; varying float vAx;'
+      + 'uniform vec3 uAuge; uniform float uAlpha;'
+      + 'void main(){'
+      + ' vec3 V = normalize(uAuge - vP);'
+      + ' vec3 N = normalize(vN);'
+      + ' float fres = pow(abs(dot(N, V)), 1.65);'
+      + ' float axial = smoothstep(0.0, 0.08, vAx) * pow(1.0 - clamp(vAx, 0.0, 1.0), 1.85);'
+      + ' float a = fres * axial * uAlpha;'
+      + ' if (a < 0.004) discard;'
+      + ' vec3 col = mix(vec3(1.0, 0.94, 0.72), vec3(0.95, 0.84, 0.56), vAx);'
+      + ' gl_FragColor = vec4(col * (1.25 + 0.65 * (1.0 - vAx)), a); }';
+    const p = vfOwLinkProg(gl, vs, fs, 'OW-Lighthouse-Beam-Shader');
+    const u = vfOwCollectUniforms(gl, p, ['m', 'uOrigin', 'uAng', 'uAuge', 'uAlpha']);
+    return {
+      p, u,
+      ap: gl.getAttribLocation(p, 'p'),
+      an: gl.getAttribLocation(p, 'n'),
+      aax: gl.getAttribLocation(p, 'ax'),
       pv: new Float32Array(16),
     };
   }
@@ -3050,7 +3349,10 @@
     const copySkirt = (dstIdx, srcIdx) => {
       const doff = dstIdx * stride, soff = srcIdx * stride;
       for (let k = 0; k < stride; k++) vertsOut[doff + k] = vertsOut[soff + k];
-      vertsOut[doff + 1] -= skirtDropW;
+      // Hang-adaptive Anti-Naht-Schuerze (6..16.5 m -> null Spalten an steilen LOD2/LOD3-Klippen!)
+      const nyV = vfOwClamp(vertsOut[soff + 4], 0.25, 1.0);
+      const dropW = vfOwClamp(6.0 + (1.0 - nyV) * 14.0, 6.0, 16.5) * s;
+      vertsOut[doff + 1] -= dropW;
     };
     for (let i = 0; i <= cells; i++) {
       copySkirt(baseN + i, i);
@@ -3109,7 +3411,7 @@
           hasTunCut,
           hiSlot: null,
           box: [
-            baseX * s - 2, (mm.minY - 4.5) * s, baseZ * s - 2,
+            baseX * s - 2, (mm.minY - 17.0) * s, baseZ * s - 2,
             (baseX + chunkM) * s + 2, (mm.maxY + 2.0) * s, (baseZ + chunkM) * s + 2,
           ],
         });
@@ -3122,9 +3424,9 @@
   function vfOwOceanBauen(gl, D) {
     const s = VF_OW_MASSSTAB;
     const coords = [];
-    // Feinraster ueber der Insel (-2100..+2100 m in 40 Schritten) + aeusserer Horizont-Ring bis +-4500 m
+    // Feinraster ueber der Insel (-2100..+2100 m in 56 Schritten fuer weichen Gerstner-Swell) + Horizont-Ring bis +-4500 m
     coords.push(-4500, -3100);
-    for (let i = 0; i <= 40; i++) coords.push(-2100 + (i / 40) * 4200);
+    for (let i = 0; i <= 56; i++) coords.push(-2100 + (i / 56) * 4200);
     coords.push(3100, 4500);
     const M = coords.length;
     const verts = new Float32Array(M * M * 3);
@@ -3191,6 +3493,31 @@
     vfOwPropTri(bucket, a, b, c, col, gloss, aoOrEmis);
     vfOwPropTri(bucket, a, c, d, col, gloss, aoOrEmis);
   }
+  function vfOwPropQuadUv(bucket, a, b, c, d, u0, v0, u1, v1, tint) {
+    // a=TL, b=TR, c=BR, d=BL; Normale = (d-a) x (c-a) = (-u) x (+r) = +f (lesbar von +f ohne Spiegelung!)
+    const ux = d[0] - a[0], uy = d[1] - a[1], uz = d[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l; ny /= l; nz /= l;
+    const r = tint ? tint[0] : 1, g = tint ? tint[1] : 1, bl = tint ? tint[2] : 1;
+    const arr = bucket.verts;
+    arr.push(
+      a[0], a[1], a[2], nx, ny, nz, u0, v0, r, g, bl,
+      d[0], d[1], d[2], nx, ny, nz, u0, v1, r, g, bl,
+      c[0], c[1], c[2], nx, ny, nz, u1, v1, r, g, bl,
+      a[0], a[1], a[2], nx, ny, nz, u0, v0, r, g, bl,
+      c[0], c[1], c[2], nx, ny, nz, u1, v1, r, g, bl,
+      b[0], b[1], b[2], nx, ny, nz, u1, v0, r, g, bl
+    );
+    const bx = bucket.box;
+    for (let k = 0; k < 4; k++) {
+      const q = k === 0 ? a : (k === 1 ? b : (k === 2 ? c : d));
+      if (q[0] < bx[0]) bx[0] = q[0]; if (q[0] > bx[3]) bx[3] = q[0];
+      if (q[1] < bx[1]) bx[1] = q[1]; if (q[1] > bx[4]) bx[4] = q[1];
+      if (q[2] < bx[2]) bx[2] = q[2]; if (q[2] > bx[5]) bx[5] = q[2];
+    }
+  }
 
   // ---- Strassenbaender & 3D-Infrastruktur (4x4 Frustum-Kacheln!) ----
   function vfOwStrasseStyle(rd) {
@@ -3198,15 +3525,395 @@
     const kd = String(rd.kind || '').toLowerCase();
     const sf = rd.surf | 0;
     if (mk === 'highway4' || kd === 'highway' || (rd.lanes | 0) >= 4) return 1;
-    if (mk === 'runway' || kd === 'runway' || sf === 11) return rd.bridge ? 9 : 6;
+    if (mk === 'runway') return 6;
+    if (kd === 'runway' || sf === 11) return rd.bridge ? 9 : 11; // Beton-Rollweg ohne Startbahn-Pianotasten!
     if (rd.kerb || mk === 'kerb' || kd === 'circuit') return 5;
-    if (mk === 'cobble' || kd === 'cobble' || sf === 8) return 4;
+    if (kd === 'causeway' || mk === 'cobble' || kd === 'cobble' || sf === 8) return 4;
     if (mk === 'solid2' || kd === 'mountain' || kd === 'pass') return 3;
     if (mk === 'dashed2' || kd === 'coastal' || kd === 'country' || sf === 9 || sf === 10) return 2;
+    if (sf === 4) return 10; // Warmer Kuesten-Sandweg statt roter MX-Ton!
     if (kd === 'gravel' || sf === 7) return 7;
     if (kd === 'dirt' || kd === 'mx' || kd === 'enduro' || sf === 5 || sf === 6) return 8;
     if (rd.bridge) return 9;
     return 2;
+  }
+
+  // Adaptives Resampling fuer Strassen, Bruecken & Barrieren (enge Kehren < 35 m mit 4.5 m Schritt)
+  function vfOwResamplePts(pts, closed, maxSegM) {
+    if (!Array.isArray(pts) || pts.length < 2) return [];
+    const out = [];
+    const lenPts = pts.length;
+    const n = closed ? lenPts : lenPts - 1;
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[(i + 1) % lenPts];
+      if (!a || !b) continue;
+      const dx = b[0] - a[0], dz = b[2] - a[2];
+      const len = Math.hypot(dx, dz);
+      let segStep = maxSegM;
+      if (len > 0.5 && lenPts >= 3) {
+        const ux = dx / len, uz = dz / len;
+        let maxAng = 0;
+        if (closed || i > 0) {
+          const p = pts[(i - 1 + lenPts) % lenPts];
+          if (p) {
+            const px = a[0] - p[0], pz = a[2] - p[2], pl = Math.hypot(px, pz);
+            if (pl > 0.2) {
+              const dot = vfOwClamp((px * ux + pz * uz) / pl, -1, 1);
+              maxAng = Math.max(maxAng, Math.acos(dot));
+            }
+          }
+        }
+        if (closed || i + 2 < lenPts) {
+          const q = pts[(i + 2) % lenPts];
+          if (q) {
+            const qx = q[0] - b[0], qz = q[2] - b[2], ql = Math.hypot(qx, qz);
+            if (ql > 0.2) {
+              const dot = vfOwClamp((ux * qx + uz * qz) / ql, -1, 1);
+              maxAng = Math.max(maxAng, Math.acos(dot));
+            }
+          }
+        }
+        if (maxAng > 0.02 && (len / maxAng) < 35.0) {
+          segStep = Math.min(maxSegM, 4.5);
+        }
+      }
+      const steps = Math.max(1, Math.ceil(len / segStep));
+      for (let k = 0; k < steps; k++) {
+        const t0 = k / steps;
+        out.push([
+          a[0] + (b[0] - a[0]) * t0,
+          a[1] + (b[1] - a[1]) * t0,
+          a[2] + (b[2] - a[2]) * t0,
+        ]);
+      }
+    }
+    if (!closed) {
+      const last = pts[lenPts - 1];
+      if (last) out.push([last[0], last[1], last[2]]);
+    }
+    return out;
+  }
+
+  // EINE gemeinsame Barrieren-Quelle (Jersey + Armco) fuer Optik (vfOwStrassenBauen) UND Kollision (vfOwKollisionIndexBauen)!
+  // Eliminiert 100% der 73 unsichtbaren Phantom-Waende & 19 kreuzungsschneidenden Leitplanken!
+  function vfOwBarrierenSegmenteBauen(D) {
+    if (!D) return { jersey: [], armco: [], nearOtherRoad: () => false };
+    if (D.barrierSegs) return D.barrierSegs;
+
+    const rawRoads = Array.isArray(D.roads) ? D.roads : [];
+    const otherRoadSegs = [];
+    for (let r = 0; r < rawRoads.length; r++) {
+      const rd = rawRoads[r];
+      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
+      const hwR = ((Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 8.5) * 0.5) + 3.8;
+      const nS = rd.closed ? rd.pts.length : rd.pts.length - 1;
+      for (let i = 0; i < nS; i++) {
+        const p0 = rd.pts[i], p1 = rd.pts[(i + 1) % rd.pts.length];
+        if (!p0 || !p1) continue;
+        otherRoadSegs.push({
+          id: rd.id || r,
+          ax: p0[0], ay: p0[1], az: p0[2],
+          bx: p1[0], by: p1[1], bz: p1[2],
+          minX: Math.min(p0[0], p1[0]) - hwR, maxX: Math.max(p0[0], p1[0]) + hwR,
+          minZ: Math.min(p0[2], p1[2]) - hwR, maxZ: Math.max(p0[2], p1[2]) + hwR,
+          r2: hwR * hwR,
+        });
+      }
+    }
+
+    const nearOtherRoad = (px, pz, py, selfId, extraPad) => {
+      const ex = extraPad || 0;
+      for (let k = 0; k < otherRoadSegs.length; k++) {
+        const sg = otherRoadSegs[k];
+        if (sg.id === selfId) continue;
+        if (px < sg.minX - ex || px > sg.maxX + ex || pz < sg.minZ - ex || pz > sg.maxZ + ex) continue;
+        const vx = sg.bx - sg.ax, vz = sg.bz - sg.az;
+        const v2 = vx * vx + vz * vz;
+        const t = v2 > 1e-4 ? vfOwClamp(((px - sg.ax) * vx + (pz - sg.az) * vz) / v2, 0, 1) : 0;
+        const qx = sg.ax + vx * t, qz = sg.az + vz * t;
+        const dx = px - qx, dz = pz - qz;
+        const rad = ex > 0 ? (Math.sqrt(sg.r2) + ex) : 0;
+        const r2 = ex > 0 ? (rad * rad) : sg.r2;
+        if (dx * dx + dz * dz < r2) {
+          const qy = sg.ay + (sg.by - sg.ay) * t;
+          if (Math.abs(qy - py) < 3.6) return true;
+        }
+      }
+      return false;
+    };
+
+    const tps = Array.isArray(D.tunnelPortals) ? D.tunnelPortals : [];
+    const nearPortalM = (mx, my, mz) => {
+      for (let pi = 0; pi < tps.length; pi++) {
+        const pr = tps[pi];
+        const dx = mx - pr.mx, dz = mz - pr.mz;
+        if (dx * dx + dz * dz < 22.0 * 22.0 && Math.abs(my - pr.yM) < 6.0) return true;
+      }
+      return false;
+    };
+
+    const jersey = [];
+    const armco = [];
+
+    for (let r = 0; r < rawRoads.length; r++) {
+      const rd = rawRoads[r];
+      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
+      const kd = String(rd.kind || '').toLowerCase();
+      if ((rd.surf | 0) === 5 || kd === 'mx') continue;
+      const sty = vfOwStrasseStyle(rd);
+      const isHw = (sty === 1);
+      const isGuard = isHw || (kd !== 'causeway' && (sty === 3 || kd === 'touge' || kd === 'mountain'));
+      if (!isGuard) continue;
+
+      const closed = !!rd.closed;
+      const hw = (Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 9.5) * 0.5;
+      const pts = vfOwResamplePts(rd.pts, closed, 11);
+      const nP = pts.length;
+      if (nP < 2) continue;
+      const selfId = rd.id || r;
+
+      const nodes = new Array(nP);
+      for (let i = 0; i < nP; i++) {
+        const cur = pts[i];
+        const prev = pts[i > 0 ? i - 1 : (closed ? nP - 1 : 0)];
+        const next = pts[i < nP - 1 ? i + 1 : (closed ? 0 : nP - 1)];
+        let tx = next[0] - prev[0], tz = next[2] - prev[2];
+        const tl = Math.hypot(tx, tz) || 1;
+        tx /= tl; tz /= tl;
+        const rx = -tz, rz = tx;
+        const lx = cur[0] - rx * hw, lz = cur[2] - rz * hw;
+        const rxP = cur[0] + rx * hw, rzP = cur[2] + rz * hw;
+        const tC = vfOwTerrainHeightM(D, cur[0], cur[2]);
+        const tunHit = vfOwTunnelPruefen(D, cur[0], cur[2], tC, cur[1], true);
+        const brHit = !tunHit ? vfOwBrueckePruefen(D, cur[0], cur[2], tC, cur[1]) : null;
+        const inGal = !tunHit && !brHit && vfOwInGalerie(D, cur[0], cur[2]);
+        let yL, yC, yR;
+        if (brHit) {
+          yL = yC = yR = brHit.zM + 0.05;
+        } else if (tunHit) {
+          yL = yC = yR = tunHit.zM + 0.05;
+        } else {
+          const yBaseC = Math.min(Math.max(tC, cur[1] - 0.15), tC + 0.35);
+          const downFloor = Math.max(tC - 0.45, yBaseC - Math.min(0.45, hw * 0.16));
+          const tL = vfOwTerrainHeightM(D, lx, lz);
+          const tR = vfOwTerrainHeightM(D, rxP, rzP);
+          yC = yBaseC + 0.08;
+          yL = Math.max(tL, downFloor) + 0.08;
+          yR = Math.max(tR, downFloor) + 0.08;
+        }
+        nodes[i] = {
+          cx: cur[0], cy: yC, cz: cur[2],
+          lx, ly: yL, lz,
+          rx: rxP, ry: yR, rz: rzP,
+          rxDir: rx, rzDir: rz,
+          onBr: !!brHit, inTun: !!tunHit, inGal,
+        };
+      }
+
+      const nSeg = closed ? nP : nP - 1;
+
+      // A. Autostrada Mittel-Jersey-Barriere (mit Kontinuitaets-Markierung fuer geschlossene Endkappen)
+      if (isHw) {
+        const jFlags = new Uint8Array(nSeg);
+        for (let i = 0; i < nSeg; i++) {
+          const a = nodes[i], b = nodes[(i + 1) % nP];
+          const midX = (a.cx + b.cx) * 0.5, midY = (a.cy + b.cy) * 0.5, midZ = (a.cz + b.cz) * 0.5;
+          const segTun = a.inTun || b.inTun;
+          const nearTun = segTun
+            || nearPortalM(midX, midY, midZ) || nearPortalM(a.cx, a.cy, a.cz) || nearPortalM(b.cx, b.cy, b.cz)
+            || (nodes[(i - 1 + nP) % nP] && nodes[(i - 1 + nP) % nP].inTun && (closed || i >= 1))
+            || (nodes[(i + 2) % nP] && nodes[(i + 2) % nP].inTun && (closed || i + 2 < nP));
+          if (nearTun) continue;
+          if (!closed && (i <= 1 || i >= nSeg - 2)) continue;
+          if (nearOtherRoad(midX, midZ, midY, selfId) || nearOtherRoad(a.cx, a.cz, a.cy, selfId) || nearOtherRoad(b.cx, b.cz, b.cy, selfId)) continue;
+          jFlags[i] = 1;
+        }
+        for (let i = 0; i < nSeg; i++) {
+          if (!jFlags[i]) continue;
+          const a = nodes[i], b = nodes[(i + 1) % nP];
+          const prevOn = i > 0 ? !!jFlags[i - 1] : (closed && !!jFlags[nSeg - 1]);
+          const nextOn = i + 1 < nSeg ? !!jFlags[i + 1] : (closed && !!jFlags[0]);
+          jersey.push({
+            ax: a.cx, ay: a.cy, az: a.cz, aRx: a.rxDir, aRz: a.rzDir,
+            bx: b.cx, by: b.cy, bz: b.cz, bRx: b.rxDir, bRz: b.rzDir,
+            runStart: !prevOn,
+            runEnd: !nextOn,
+            segIdx: i,
+          });
+        }
+      }
+
+      // B. Aussen-Leitplanken (Autostrada + steile Abgruende auf Berg-/Touge-Strassen)
+      for (let side = -1; side <= 1; side += 2) {
+        const aFlags = new Uint8Array(nSeg);
+        for (let i = 0; i < nSeg; i++) {
+          const a = nodes[i], b = nodes[(i + 1) % nP];
+          if (a.onBr || b.onBr || a.inTun || b.inTun || a.inGal || b.inGal) continue;
+          const sxA = side < 0 ? a.lx : a.rx, szA = side < 0 ? a.lz : a.rz, syA = side < 0 ? a.ly : a.ry;
+          const sxB = side < 0 ? b.lx : b.rx, szB = side < 0 ? b.lz : b.rz, syB = side < 0 ? b.ly : b.ry;
+          const off = 0.25 * side;
+          const ax = sxA + a.rxDir * off, az = szA + a.rzDir * off;
+          const bx = sxB + b.rxDir * off, bz = szB + b.rzDir * off;
+          const midX = (ax + bx) * 0.5, midY = (syA + syB) * 0.5, midZ = (az + bz) * 0.5;
+          if (!isHw) {
+            const probeX = midX + side * a.rxDir * 3.5;
+            const probeZ = midZ + side * a.rzDir * 3.5;
+            if (vfOwTerrainHeightM(D, probeX, probeZ) >= midY - 1.1) continue;
+          }
+          if (nearOtherRoad(midX, midZ, midY, selfId) || nearOtherRoad(ax, az, syA, selfId) || nearOtherRoad(bx, bz, syB, selfId)) continue;
+          aFlags[i] = 1;
+        }
+        for (let i = 0; i < nSeg; i++) {
+          if (!aFlags[i]) continue;
+          const a = nodes[i], b = nodes[(i + 1) % nP];
+          const sxA = side < 0 ? a.lx : a.rx, szA = side < 0 ? a.lz : a.rz, syA = side < 0 ? a.ly : a.ry;
+          const sxB = side < 0 ? b.lx : b.rx, szB = side < 0 ? b.lz : b.rz, syB = side < 0 ? b.ly : b.ry;
+          const off = 0.25 * side;
+          const prevOn = i > 0 ? !!aFlags[i - 1] : (closed && !!aFlags[nSeg - 1]);
+          const nextOn = i + 1 < nSeg ? !!aFlags[i + 1] : (closed && !!aFlags[0]);
+          armco.push({
+            side,
+            ax: sxA + a.rxDir * off, ay: syA, az: szA + a.rzDir * off, aRx: a.rxDir, aRz: a.rzDir,
+            bx: sxB + b.rxDir * off, by: syB, bz: szB + b.rzDir * off, bRx: b.rxDir, bRz: b.rzDir,
+            runStart: !prevOn,
+            runEnd: !nextOn,
+            segIdx: i,
+          });
+        }
+      }
+    }
+
+    D.barrierSegs = { jersey, armco, nearOtherRoad };
+    return D.barrierSegs;
+  }
+
+  // Exportierte Strassenlaternen-Liste fuer 60k5-streckenlicht.js (Porto Corsa, Promenade, Hafen, Kuestenstrasse, Leuchtturm)
+  function vfOwLampenListe() {
+    const D = vfOwDaten;
+    if (!D) return [];
+    if (Array.isArray(D.lampenListe)) return D.lampenListe;
+    const s = VF_OW_MASSSTAB;
+    const out = [];
+    const addLamp = (mx, yM, mz, col, radM, minSepM) => {
+      const sep2 = (minSepM || 12) * (minSepM || 12);
+      for (let i = 0; i < out.length; i++) {
+        const dx = out[i].mx - mx, dz = out[i].mz - mz;
+        if (dx * dx + dz * dz < sep2) return;
+      }
+      out.push({
+        x: mx * s, y: yM * s, z: mz * s,
+        mx, yM, mz,
+        col: col || [1.0, 0.78, 0.44],
+        rad: (radM || 24) * s,
+        radM: radM || 24,
+      });
+    };
+
+    // 1. Alle realen Strassenlaternen-Masten aus szene_index.json (59 Masten in Porto Corsa, Promenade, Piazza & Corniche!)
+    const cyls = (D.szeneColliders && Array.isArray(D.szeneColliders.cyls)) ? D.szeneColliders.cyls : [];
+    for (let i = 0; i < cyls.length; i++) {
+      const c = cyls[i];
+      if (!c || c.length < 6) continue;
+      const r = +c[2], h = (+c[4]) - (+c[3]), mat = c[5] | 0;
+      if (mat === 2 && r <= 0.34 && h >= 4.5 && h <= 10.5) {
+        addLamp(+c[0], (+c[4]) - 0.15, +c[1], [1.0, 0.79, 0.45], 25, 11);
+      }
+    }
+
+    // 2. Zusaetzliche goldene Hafen-, Promenaden- & Faro-Damm-Laternen entlang markanter Kuestenabschnitte
+    const lampRoads = ['porto_harbor_mole', 'porto_piazza_rbt', 'porto_corso_w', 'porto_oldtown_cobble', 'faro_causeway', 'coastal_corniche'];
+    const roads = Array.isArray(D.roads) ? D.roads : [];
+    for (let r = 0; r < roads.length; r++) {
+      const rd = roads[r];
+      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
+      const id = String(rd.id || '');
+      if (lampRoads.indexOf(id) < 0) continue;
+      const isHarbor = id === 'porto_harbor_mole' || id === 'faro_causeway';
+      const stepM = id === 'coastal_corniche' ? 56 : (isHarbor ? 28 : 34);
+      const hw = ((Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 8.5) * 0.5) + 1.1;
+      const pts = vfOwResamplePts(rd.pts, !!rd.closed, stepM);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1;
+        const rx = -dz / l, rz = dx / l;
+        const side = (i & 1) ? 1 : -1;
+        const mx = a[0] + rx * side * hw, mz = a[2] + rz * side * hw;
+        const yB = Math.max(vfOwTerrainHeightM(D, mx, mz), a[1]);
+        addLamp(mx, yB + 6.4, mz, isHarbor ? [1.0, 0.84, 0.52] : [1.0, 0.76, 0.42], 24, 18);
+      }
+    }
+
+    // 3. Leuchtturm-Kopf Isola del Faro (weiches goldenes Licht am Laternenhaus)
+    let lhX = -478, lhY = 52.5, lhZ = 1593;
+    for (let i = 0; i < cyls.length; i++) {
+      const c = cyls[i];
+      if (c && (+c[2]) >= 3.5 && ((+c[4]) - (+c[3])) >= 18) {
+        lhX = +c[0]; lhY = (+c[4]) - 1.8; lhZ = +c[1];
+        break;
+      }
+    }
+    addLamp(lhX, lhY, lhZ, [1.0, 0.90, 0.62], 42, 6);
+
+    D.lampenListe = out;
+    return out;
+  }
+
+  // Rotierender 24-Segment Doppel-Lichtkegel fuer den Leuchtturm auf Isola del Faro (in vfOwMalenTrans!)
+  function vfOwLeuchtturmStrahlBauen(gl, D) {
+    const s = VF_OW_MASSSTAB;
+    let lhX = -478, lhY = 52.5, lhZ = 1593;
+    const cyls = (D && D.szeneColliders && Array.isArray(D.szeneColliders.cyls)) ? D.szeneColliders.cyls : [];
+    for (let i = 0; i < cyls.length; i++) {
+      const c = cyls[i];
+      if (c && (+c[2]) >= 3.5 && ((+c[4]) - (+c[3])) >= 18) {
+        lhX = +c[0]; lhY = (+c[4]) - 1.6; lhZ = +c[1];
+        break;
+      }
+    }
+    const seg = 24;
+    const lenM = 185.0;
+    const r0M = 0.55, r1M = 21.5;
+    const pitchY = -7.8; // leicht zur Bucht geneigt
+    const verts = [];
+    const idx = [];
+
+    for (let dir = -1; dir <= 1; dir += 2) {
+      const baseV = (verts.length / 7) | 0;
+      const rings = 4;
+      for (let ri = 0; ri <= rings; ri++) {
+        const t = ri / rings;
+        const rad = (r0M + (r1M - r0M) * t) * s;
+        const zOff = dir * (0.9 + t * lenM) * s;
+        const yOff = t * pitchY * s;
+        for (let k = 0; k < seg; k++) {
+          const a = (k / seg) * Math.PI * 2;
+          const ca = Math.cos(a), sa = Math.sin(a);
+          verts.push(ca * rad, yOff + sa * rad, zOff, ca, sa, 0.0, t);
+        }
+      }
+      for (let ri = 0; ri < rings; ri++) {
+        const rA = baseV + ri * seg;
+        const rB = rA + seg;
+        for (let k = 0; k < seg; k++) {
+          const kn = (k + 1) % seg;
+          idx.push(rA + k, rB + k, rA + kn, rA + kn, rB + k, rB + kn);
+        }
+      }
+    }
+
+    const vArr = new Float32Array(verts);
+    const iArr = new Uint16Array(idx);
+    const vbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, vArr, gl.STATIC_DRAW);
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, iArr, gl.STATIC_DRAW);
+    return {
+      vbo, ibo, idxCount: iArr.length,
+      origin: [lhX * s, lhY * s, lhZ * s],
+      vaoOwner: {},
+    };
   }
 
   function vfOwStrassenBauen(gl, D) {
@@ -3217,10 +3924,12 @@
     const roadOpaqueBuckets = [];
     const roadAlphaBuckets = [];
     const infraBuckets = [];
+    const signBuckets = [];
     for (let i = 0; i < B * B; i++) {
       roadOpaqueBuckets.push({ verts: [], box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] });
       roadAlphaBuckets.push({ verts: [], box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] });
       infraBuckets.push({ verts: [], box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] });
+      signBuckets.push({ verts: [], box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] });
     }
     const getBucket = (arr, mx, mz) => {
       const bx = vfOwClamp(Math.floor((mx + VF_OW_HALF_M) / bucketM), 0, B - 1);
@@ -3236,81 +3945,39 @@
       if (wz < bx[2]) bx[2] = wz; if (wz > bx[5]) bx[5] = wz;
     };
 
-    // Adaptives Resampling: enge Kurven (Radius < 35 m) mit 4.5 m Schritt statt 11 m fuer saubere Kehren!
-    const resamplePts = (pts, closed, maxSegM) => {
-      if (!Array.isArray(pts) || pts.length < 2) return [];
-      const out = [];
-      const lenPts = pts.length;
-      const n = closed ? lenPts : lenPts - 1;
-      for (let i = 0; i < n; i++) {
-        const a = pts[i], b = pts[(i + 1) % lenPts];
-        if (!a || !b) continue;
-        const dx = b[0] - a[0], dz = b[2] - a[2];
-        const len = Math.hypot(dx, dz);
-        let segStep = maxSegM;
-        if (len > 0.5 && lenPts >= 3) {
-          const ux = dx / len, uz = dz / len;
-          let maxAng = 0;
-          if (closed || i > 0) {
-            const p = pts[(i - 1 + lenPts) % lenPts];
-            if (p) {
-              const px = a[0] - p[0], pz = a[2] - p[2], pl = Math.hypot(px, pz);
-              if (pl > 0.2) {
-                const dot = vfOwClamp((px * ux + pz * uz) / pl, -1, 1);
-                maxAng = Math.max(maxAng, Math.acos(dot));
-              }
-            }
-          }
-          if (closed || i + 2 < lenPts) {
-            const q = pts[(i + 2) % lenPts];
-            if (q) {
-              const qx = q[0] - b[0], qz = q[2] - b[2], ql = Math.hypot(qx, qz);
-              if (ql > 0.2) {
-                const dot = vfOwClamp((ux * qx + uz * qz) / ql, -1, 1);
-                maxAng = Math.max(maxAng, Math.acos(dot));
-              }
-            }
-          }
-          if (maxAng > 0.02 && (len / maxAng) < 35.0) {
-            segStep = Math.min(maxSegM, 4.5);
-          }
-        }
-        const steps = Math.max(1, Math.ceil(len / segStep));
-        for (let k = 0; k < steps; k++) {
-          const t0 = k / steps;
-          out.push([
-            a[0] + (b[0] - a[0]) * t0,
-            a[1] + (b[1] - a[1]) * t0,
-            a[2] + (b[2] - a[2]) * t0,
-          ]);
-        }
-      }
-      if (!closed) {
-        const last = pts[lenPts - 1];
-        if (last) out.push([last[0], last[1], last[2]]);
-      }
-      return out;
+    const resamplePts = vfOwResamplePts;
+
+    // Deterministischer hierarchischer Mikro-Lift (roundabout > highway > runway > boulevard > taxiway > city > touge > country > gravel > dirt/sand + eindeutiger Sub-Rang)
+    // Eliminiert alle 33 koplanaren Kreuzungs-Z-Fights bei garantiert >= 1.2 mm Hoehenabstand!
+    const tierForRoad = (rd, sty) => {
+      const kd = String(rd.kind || '').toLowerCase();
+      const id = String(rd.id || '').toLowerCase();
+      if (kd === 'roundabout' || id.indexOf('rbt') >= 0) return 9;
+      if (sty === 1) return 8;
+      if (sty === 6) return 7;
+      if (kd === 'boulevard' || sty === 5) return 6;
+      if (sty === 11 || kd === 'coastal') return 5;
+      if (kd === 'city' || kd === 'causeway' || sty === 4) return 4;
+      if (sty === 3 || kd === 'touge' || kd === 'mountain') return 3;
+      if (sty === 2 || sty === 9) return 2;
+      if (sty === 7) return 1;
+      return 0;
     };
+    const tierBaseLift = [0.042, 0.052, 0.062, 0.072, 0.082, 0.092, 0.100, 0.108, 0.116, 0.126];
 
-    const baseLiftForStyle = (sty) => (
-      sty === 1 ? 0.105
-        : (sty === 2 || sty === 0) ? 0.092
-          : (sty === 3 || sty === 5 || sty === 6) ? 0.082
-            : (sty === 4 || sty === 9) ? 0.072
-              : (sty === 7) ? 0.056
-                : 0.046
-    );
-
-    // 1. Alle Strassenbaender aus roads.json nach baseLift sortiert (tiefste zuerst) + Jersey-Barrieren & Hang-Leitplanken
+    // 1. Alle Strassenbaender aus roads.json nach Hierarchie-Lift sortiert (tiefste zuerst)
     const rawRoads = Array.isArray(D.roads) ? D.roads : [];
     const roads = [];
+    const tierCount = new Int32Array(10);
     for (let i = 0; i < rawRoads.length; i++) {
       const rd = rawRoads[i];
       if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
-      // MX-Strecke (surf === 5) wird direkt vom 64x64 Red-Clay-Terrain getragen (kein ueberlappendes Band!)
       if ((rd.surf | 0) === 5 || String(rd.kind || '').toLowerCase() === 'mx') continue;
       const sty = vfOwStrasseStyle(rd);
-      roads.push({ rd, sty, baseLift: baseLiftForStyle(sty), origIdx: i });
+      const tier = tierForRoad(rd, sty);
+      const subRank = tierCount[tier]++;
+      const baseLift = tierBaseLift[tier] + subRank * 0.0012;
+      roads.push({ rd, sty, tier, baseLift, origIdx: i });
     }
     roads.sort((a, b) => (a.baseLift - b.baseLift) || (a.origIdx - b.origIdx));
 
@@ -3323,7 +3990,6 @@
         const oLen = oPts.length;
         if (oLen < 2) continue;
         const oClosed = !!roads[oi].rd.closed;
-        // Endpunkte anderer offener Strassen pruefen
         if (!oClosed) {
           const e0 = oPts[0], e1 = oPts[1];
           if (e0 && e1) {
@@ -3348,8 +4014,18 @@
 
     const colConcrete = [0.70, 0.69, 0.66];
     const colConcreteDark = [0.52, 0.51, 0.49];
-    const colSteel = [0.66, 0.69, 0.72];
-    const colPost = [0.46, 0.49, 0.52];
+    const colSteel = [0.68, 0.71, 0.75];
+    const colSteelHi = [0.80, 0.83, 0.86];
+    const colSteelLo = [0.52, 0.55, 0.59];
+    const colPost = [0.42, 0.45, 0.48];
+    const colStoneWall = [0.76, 0.71, 0.61];
+    const colStoneDark = [0.58, 0.53, 0.45];
+    const colStoneCap = [0.85, 0.80, 0.70];
+
+    const barrierData = vfOwBarrierenSegmenteBauen(D);
+    const nearOtherRoad = barrierData.nearOtherRoad;
+
+    const stoneWallRoads = { coastal_corniche: 1, passo_nw_belvedere: 1, vineyard_ridge: 1, bay_shore_road: 1, faro_island_loop: 1 };
 
     for (let r = 0; r < roads.length; r++) {
       const entry = roads[r];
@@ -3358,7 +4034,7 @@
       const widthM = Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 9.0;
       const hw = widthM * 0.5;
       const sty = entry.sty;
-      const isPaved = sty !== 7 && sty !== 8;
+      const isPaved = sty !== 7 && sty !== 8 && sty !== 10;
       const baseLift = entry.baseLift;
 
       const pts = resamplePts(rd.pts, closed, 11);
@@ -3373,7 +4049,6 @@
         noEndFade = endpointCollinear(r, pts[nP - 1], eDx / eL, eDz / eL);
       }
 
-      // Vorberechnete Knoten (Links, Mitte, Rechts + Tangente + Laengsmeter + EXAKTES per-Node onBr / inTun!)
       let totalLenM = 0;
       for (let i = 1; i < nP; i++) totalLenM += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]);
       const nodes = new Array(nP);
@@ -3386,12 +4061,10 @@
         let tx = next[0] - prev[0], tz = next[2] - prev[2];
         const tl = Math.hypot(tx, tz) || 1;
         tx /= tl; tz /= tl;
-        // Rechtsvektor (senkrecht zu Tangente)
         const rx = -tz, rz = tx;
         const lx = cur[0] - rx * hw, lz = cur[2] - rz * hw;
         const rxP = cur[0] + rx * hw, rzP = cur[2] + rz * hw;
 
-        // Per-Knoten Raumpruefung gegen D.bridges[] & D.tunnels[] (NIE Ganzstrassen-Flags rd.bridge/rd.tunnel/rd.gallery!)
         const tC = vfOwTerrainHeightM(D, cur[0], cur[2]);
         const tunHit = vfOwTunnelPruefen(D, cur[0], cur[2], tC, cur[1], true);
         const brHit = !tunHit ? vfOwBrueckePruefen(D, cur[0], cur[2], tC, cur[1]) : null;
@@ -3407,7 +4080,6 @@
           const tunY = tunHit.zM;
           yL = yC = yR = tunY + 0.05;
         } else {
-          // Offene Einmuendungen auf den letzten 8 m sanft ausblenden (ausser bei kollinearem Anschluss!)
           let endTuck = 0;
           if (!closed && totalLenM > 16) {
             const dStart = noStartFade ? 999 : sAcc;
@@ -3423,14 +4095,14 @@
           const lift = baseLift + endTuck;
           const tL = vfOwTerrainHeightM(D, lx, lz);
           const tR = vfOwTerrainHeightM(D, rxP, rzP);
-          // Sanftes Folgen bei Quergefaelle, ohne in steile Haenge einzuschneiden
-          yC = Math.max(tC, cur[1] - 0.15) + lift;
-          yL = Math.max(tL + lift, yC - hw * 0.16);
-          yR = Math.max(tR + lift, yC - hw * 0.16);
-          if (Math.abs(yL - yC) > 0.45) yL = yC + vfOwClamp(yL - yC, -0.45, 0.45);
-          if (Math.abs(yR - yC) > 0.45) yR = yC + vfOwClamp(yR - yC, -0.45, 0.45);
+          // Strassenmitte eng ans Terrain binden (max. +0.35 m) & Hang-Kanten >= tL/tR halten -> null Schweben, null Einsinken!
+          const yBaseC = Math.min(Math.max(tC, cur[1] - 0.15), tC + 0.35);
+          yC = yBaseC + lift;
+          const downFloor = Math.max(tC - 0.45, yBaseC - Math.min(0.45, hw * 0.16));
+          yL = Math.max(tL, downFloor) + lift;
+          yR = Math.max(tR, downFloor) + lift;
         }
-        const bC = vfOwBoden(cur[0] * s, cur[2] * s, cur[1]);
+        const bC = vfOwBodenIn(cur[0] * s, cur[2] * s, cur[1], vfOwColBodenTmp);
         nodes[i] = {
           cx: cur[0], cy: yC, cz: cur[2],
           lx, ly: yL, lz,
@@ -3448,6 +4120,8 @@
       }
 
       const nSeg = closed ? nP : nP - 1;
+      const doStoneWall = !!stoneWallRoads[String(rd.id || '')];
+      const selfId = rd.id || entry.origIdx;
       for (let i = 0; i < nSeg; i++) {
         const a = nodes[i];
         const b = nodes[(i + 1) % nP];
@@ -3460,7 +4134,6 @@
         const segOpaque = isPaved && a.fade >= 0.99 && b.fade >= 0.99;
         const bk = getBucket(segOpaque ? roadOpaqueBuckets : roadAlphaBuckets, midX, midZ);
 
-        // Linke & rechte Fahrbahnhaelfte in sauberer CCW-Aufwaerts-Wicklung (+Y Normale!)
         pushRoadV(bk, a.lx * s, a.ly * s, a.lz * s, a.nx, a.ny, a.nz, -1, a.sM, sty, widthM, segFlags, a.fade);
         pushRoadV(bk, a.cx * s, a.cy * s, a.cz * s, a.nx, a.ny, a.nz,  0, a.sM, sty, widthM, segFlags, a.fade);
         pushRoadV(bk, b.lx * s, b.ly * s, b.lz * s, b.nx, b.ny, b.nz, -1, bS,   sty, widthM, segFlags, b.fade);
@@ -3477,12 +4150,12 @@
         pushRoadV(bk, b.rx * s, b.ry * s, b.rz * s, b.nx, b.ny, b.nz,  1, bS,   sty, widthM, segFlags, b.fade);
         pushRoadV(bk, b.cx * s, b.cy * s, b.cz * s, b.nx, b.ny, b.nz,  0, bS,   sty, widthM, segFlags, b.fade);
 
-        // Solide gefaste Rand-Boeschung (adaptiv -0.34..-1.35 m) an offenen Asphaltstrassen -> null schwebende Kanten an Steilhaengen!
+        // Solide gefaste Rand-Boeschung (adaptiv -0.36..-3.0 m) an offenen Asphaltstrassen -> null schwebende Kanten!
         if (isPaved && !segBr && !segTun && a.fade > 0.85 && b.fade > 0.85) {
           const bkSk = getBucket(roadOpaqueBuckets, midX, midZ);
-          const dropL = vfOwClamp(Math.max(a.ly - vfOwTerrainHeightM(D, a.lx, a.lz), b.ly - vfOwTerrainHeightM(D, b.lx, b.lz)) + 0.28, 0.34, 1.35);
-          const dropR = vfOwClamp(Math.max(a.ry - vfOwTerrainHeightM(D, a.rx, a.rz), b.ry - vfOwTerrainHeightM(D, b.rx, b.rz)) + 0.28, 0.34, 1.35);
-          const outM = 0.42;
+          const dropL = vfOwClamp(Math.max(a.ly - vfOwTerrainHeightM(D, a.lx, a.lz), b.ly - vfOwTerrainHeightM(D, b.lx, b.lz)) + 0.32, 0.36, 3.0);
+          const dropR = vfOwClamp(Math.max(a.ry - vfOwTerrainHeightM(D, a.rx, a.rz), b.ry - vfOwTerrainHeightM(D, b.rx, b.rz)) + 0.32, 0.36, 3.0);
+          const outM = 0.46;
           const aLoX = (a.lx - a.rxDir * outM) * s, aLoZ = (a.lz - a.rzDir * outM) * s, aLoY = (a.ly - dropL) * s;
           const bLoX = (b.lx - b.rxDir * outM) * s, bLoZ = (b.lz - b.rzDir * outM) * s, bLoY = (b.ly - dropL) * s;
           pushRoadV(bkSk, aLoX, aLoY, aLoZ, a.nx, a.ny, a.nz, -1, a.sM, sty, widthM, segFlags, 1);
@@ -3502,60 +4175,159 @@
           pushRoadV(bkSk, b.rx * s, b.ry * s, b.rz * s, b.nx, b.ny, b.nz, 1, bS,   sty, widthM, segFlags, 1);
         }
 
-        // 3D Autostrada-Mittel-Jersey-Barriere (trapezfoermig gefaster Beton — endet ~20 m vor Tunnelportalen!)
-        const ib = getBucket(infraBuckets, midX, midZ);
-        const nearTunPortal = segTun
-          || (nodes[(i - 1 + nP) % nP] && nodes[(i - 1 + nP) % nP].inTun && (closed || i >= 1))
-          || (nodes[(i - 2 + nP) % nP] && nodes[(i - 2 + nP) % nP].inTun && (closed || i >= 2))
-          || (nodes[(i + 2) % nP] && nodes[(i + 2) % nP].inTun && (closed || i + 2 < nP))
-          || (nodes[(i + 3) % nP] && nodes[(i + 3) % nP].inTun && (closed || i + 3 < nP));
-        if (sty === 1 && !nearTunPortal && (closed || (i > 1 && i < nSeg - 2))) {
-          const bw = 0.30, tw = 0.11, bh = 0.86;
-          const aBL = [(a.cx - a.rxDir * bw) * s, a.cy * s, (a.cz - a.rzDir * bw) * s];
-          const aBR = [(a.cx + a.rxDir * bw) * s, a.cy * s, (a.cz + a.rzDir * bw) * s];
-          const aTL = [(a.cx - a.rxDir * tw) * s, (a.cy + bh) * s, (a.cz - a.rzDir * tw) * s];
-          const aTR = [(a.cx + a.rxDir * tw) * s, (a.cy + bh) * s, (a.cz + a.rzDir * tw) * s];
-          const bBL = [(b.cx - b.rxDir * bw) * s, b.cy * s, (b.cz - b.rzDir * bw) * s];
-          const bBR = [(b.cx + b.rxDir * bw) * s, b.cy * s, (b.cz + b.rzDir * bw) * s];
-          const bTL = [(b.cx - b.rxDir * tw) * s, (b.cy + bh) * s, (b.cz - b.rzDir * tw) * s];
-          const bTR = [(b.cx + b.rxDir * tw) * s, (b.cy + bh) * s, (b.cz + b.rzDir * tw) * s];
-          vfOwPropQuad(ib, aBL, bBL, bTL, aTL, colConcrete, 0.12, 0.90);
-          vfOwPropQuad(ib, aTR, bTR, bBR, aBR, colConcrete, 0.12, 0.90);
-          vfOwPropQuad(ib, aTL, bTL, bTR, aTR, [0.78, 0.77, 0.74], 0.15, 1.0);
-        }
-
-        // Armco-Stahlleitplanken auf offenen Autostrada-Raendern & steilen Passo-Alto-Abgruenden (per-Segment!)
-        if ((sty === 1 || sty === 3) && !segBr && !segTun && !segGal) {
+        // Mediterrane Trockenstein-Stuetzmauern (Muretti a Secco) an malerischen Berg-/Kuestenboeschungen!
+        if (doStoneWall && !segBr && !segTun && !segGal) {
+          const ibW = getBucket(infraBuckets, midX, midZ);
           for (let side = -1; side <= 1; side += 2) {
             const sxA = side < 0 ? a.lx : a.rx, szA = side < 0 ? a.lz : a.rz, syA = side < 0 ? a.ly : a.ry;
             const sxB = side < 0 ? b.lx : b.rx, szB = side < 0 ? b.lz : b.rz, syB = side < 0 ? b.ly : b.ry;
-            const probeX = (sxA + sxB) * 0.5 + side * a.rxDir * 3.5;
-            const probeZ = (szA + szB) * 0.5 + side * a.rzDir * 3.5;
-            const needRail = (sty === 1) || (vfOwTerrainHeightM(D, probeX, probeZ) < (syA + syB) * 0.5 - 1.1);
-            if (!needRail) continue;
-            const off = 0.25 * side;
-            const r0 = 0.44, r1 = 0.76;
-            const pA0 = [(sxA + a.rxDir * off) * s, (syA + r0) * s, (szA + a.rzDir * off) * s];
-            const pA1 = [(sxA + a.rxDir * off) * s, (syA + r1) * s, (szA + a.rzDir * off) * s];
-            const pB0 = [(sxB + b.rxDir * off) * s, (syB + r0) * s, (szB + b.rzDir * off) * s];
-            const pB1 = [(sxB + b.rxDir * off) * s, (syB + r1) * s, (szB + b.rzDir * off) * s];
-            if (side < 0) vfOwPropQuad(ib, pA0, pB0, pB1, pA1, colSteel, 0.55, 0.96);
-            else vfOwPropQuad(ib, pB0, pA0, pA1, pB1, colSteel, 0.55, 0.96);
-            // Leitplanken-Pfosten am Anfang jedes Segments
-            const pw = 0.08;
-            const px0 = (sxA + a.rxDir * (off + side * 0.06)) * s;
-            const pz0 = (szA + a.rzDir * (off + side * 0.06)) * s;
-            const tdx = (sxB - sxA), tdz = (szB - szA), tl2 = Math.hypot(tdx, tdz) || 1;
-            const uxP = (tdx / tl2) * pw * s, uzP = (tdz / tl2) * pw * s;
-            vfOwPropQuad(ib,
-              [px0 - uxP, (syA - 0.1) * s, pz0 - uzP],
-              [px0 + uxP, (syA - 0.1) * s, pz0 + uzP],
-              [px0 + uxP, (syA + 0.78) * s, pz0 + uzP],
-              [px0 - uxP, (syA + 0.78) * s, pz0 - uzP],
-              colPost, 0.42, 0.85
-            );
+            const mxE = (sxA + sxB) * 0.5, myE = (syA + syB) * 0.5, mzE = (szA + szB) * 0.5;
+            const prX = mxE + side * a.rxDir * 3.0, prZ = mzE + side * a.rzDir * 3.0;
+            const prH = vfOwTerrainHeightM(D, prX, prZ);
+            if (prH < myE + 1.05 || prH > myE + 7.5) continue;
+            if (nearOtherRoad(mxE, mzE, myE, selfId, 1.5)) continue;
+            const wIn = side * 0.45, wOut = side * 0.92, wTop = side * 0.58;
+            const hWall = 1.18, hCap = 1.32;
+            const tint = 0.93 + 0.14 * vfOwHash2(i * 11 + r, side + 3);
+            const cW = [colStoneWall[0] * tint, colStoneWall[1] * tint, colStoneWall[2] * tint];
+            const cC = [colStoneCap[0] * tint, colStoneCap[1] * tint, colStoneCap[2] * tint];
+            const aB0 = [(sxA + a.rxDir * wIn) * s, (syA - 0.25) * s, (szA + a.rzDir * wIn) * s];
+            const bB0 = [(sxB + b.rxDir * wIn) * s, (syB - 0.25) * s, (szB + b.rzDir * wIn) * s];
+            const aT0 = [(sxA + a.rxDir * wTop) * s, (syA + hWall) * s, (szA + a.rzDir * wTop) * s];
+            const bT0 = [(sxB + b.rxDir * wTop) * s, (syB + hWall) * s, (szB + b.rzDir * wTop) * s];
+            const aT1 = [(sxA + a.rxDir * wOut) * s, (syA + hWall) * s, (szA + a.rzDir * wOut) * s];
+            const bT1 = [(sxB + b.rxDir * wOut) * s, (syB + hWall) * s, (szB + b.rzDir * wOut) * s];
+            const aC0 = [(sxA + a.rxDir * (wTop - side * 0.06)) * s, (syA + hCap) * s, (szA + a.rzDir * (wTop - side * 0.06)) * s];
+            const bC0 = [(sxB + b.rxDir * (wTop - side * 0.06)) * s, (syB + hCap) * s, (szB + b.rzDir * (wTop - side * 0.06)) * s];
+            const aC1 = [(sxA + a.rxDir * (wOut + side * 0.04)) * s, (syA + hCap) * s, (szA + a.rzDir * (wOut + side * 0.04)) * s];
+            const bC1 = [(sxB + b.rxDir * (wOut + side * 0.04)) * s, (syB + hCap) * s, (szB + b.rzDir * (wOut + side * 0.04)) * s];
+            if (side < 0) {
+              vfOwPropQuad(ibW, aB0, bB0, bT0, aT0, cW, 0.14, 0.88);
+              vfOwPropQuad(ibW, aT0, bT0, bC0, aC0, cC, 0.18, 0.96);
+              vfOwPropQuad(ibW, aC0, bC0, bC1, aC1, cC, 0.16, 1.0);
+            } else {
+              vfOwPropQuad(ibW, bB0, aB0, aT0, bT0, cW, 0.14, 0.88);
+              vfOwPropQuad(ibW, bT0, aT0, aC0, bC0, cC, 0.18, 0.96);
+              vfOwPropQuad(ibW, aC1, bC1, bC0, aC0, cC, 0.16, 1.0);
+            }
           }
         }
+      }
+    }
+
+    // 1B. Einheitliche 3D Jersey-Barrieren (mit abgeschrägten Endkappen & Reflektoren) aus barrierData.jersey!
+    const jSegs = barrierData.jersey;
+    for (let ji = 0; ji < jSegs.length; ji++) {
+      const sg = jSegs[ji];
+      const midX = (sg.ax + sg.bx) * 0.5, midZ = (sg.az + sg.bz) * 0.5;
+      const ib = getBucket(infraBuckets, midX, midZ);
+      const bw = 0.30, mw = 0.17, tw = 0.11, mh = 0.28, bh = 0.86;
+      const aBL = [(sg.ax - sg.aRx * bw) * s, (sg.ay - 0.06) * s, (sg.az - sg.aRz * bw) * s];
+      const aBR = [(sg.ax + sg.aRx * bw) * s, (sg.ay - 0.06) * s, (sg.az + sg.aRz * bw) * s];
+      const aML = [(sg.ax - sg.aRx * mw) * s, (sg.ay + mh) * s,   (sg.az - sg.aRz * mw) * s];
+      const aMR = [(sg.ax + sg.aRx * mw) * s, (sg.ay + mh) * s,   (sg.az + sg.aRz * mw) * s];
+      const aTL = [(sg.ax - sg.aRx * tw) * s, (sg.ay + bh) * s,   (sg.az - sg.aRz * tw) * s];
+      const aTR = [(sg.ax + sg.aRx * tw) * s, (sg.ay + bh) * s,   (sg.az + sg.aRz * tw) * s];
+      const bBL = [(sg.bx - sg.bRx * bw) * s, (sg.by - 0.06) * s, (sg.bz - sg.bRz * bw) * s];
+      const bBR = [(sg.bx + sg.bRx * bw) * s, (sg.by - 0.06) * s, (sg.bz + sg.bRz * bw) * s];
+      const bML = [(sg.bx - sg.bRx * mw) * s, (sg.by + mh) * s,   (sg.bz - sg.bRz * mw) * s];
+      const bMR = [(sg.bx + sg.bRx * mw) * s, (sg.by + mh) * s,   (sg.bz + sg.bRz * mw) * s];
+      const bTL = [(sg.bx - sg.bRx * tw) * s, (sg.by + bh) * s,   (sg.bz - sg.bRz * tw) * s];
+      const bTR = [(sg.bx + sg.bRx * tw) * s, (sg.by + bh) * s,   (sg.bz + sg.bRz * tw) * s];
+      // 2-stufiges New-Jersey-Profil (Fuss-Schraege + Steilflanke + Oberkante)
+      vfOwPropQuad(ib, aBL, bBL, bML, aML, colConcreteDark, 0.12, 0.84);
+      vfOwPropQuad(ib, aML, bML, bTL, aTL, colConcrete, 0.14, 0.92);
+      vfOwPropQuad(ib, aTR, bTR, bMR, aMR, colConcrete, 0.14, 0.92);
+      vfOwPropQuad(ib, aMR, bMR, bBR, aBR, colConcreteDark, 0.12, 0.84);
+      vfOwPropQuad(ib, aTL, bTL, bTR, aTR, [0.80, 0.79, 0.76], 0.16, 1.0);
+      // Geschlossene Endkappen an Unterbrechungen (z. B. vor Tunnelportalen & Kreuzungen!)
+      if (sg.runStart) {
+        vfOwPropQuad(ib, aBR, aBL, aML, aMR, colConcreteDark, 0.14, 0.86);
+        vfOwPropQuad(ib, aMR, aML, aTL, aTR, colConcrete, 0.16, 0.94);
+      }
+      if (sg.runEnd) {
+        vfOwPropQuad(ib, bBL, bBR, bMR, bML, colConcreteDark, 0.14, 0.86);
+        vfOwPropQuad(ib, bML, bMR, bTR, bTL, colConcrete, 0.16, 0.94);
+      }
+      // Leitpfosten-Reflektor auf der Oberseite alle 2 Segmente
+      if ((sg.segIdx & 1) === 0) {
+        const rxC = midX * s, ryC = ((sg.ay + sg.by) * 0.5 + bh) * s, rzC = midZ * s;
+        const dx = sg.bx - sg.ax, dz = sg.bz - sg.az, dl = Math.hypot(dx, dz) || 1;
+        const tx = (dx / dl) * 0.12 * s, tz = (dz / dl) * 0.12 * s;
+        const rwx = sg.aRx * 0.04 * s, rwz = sg.aRz * 0.04 * s;
+        const hR = 0.09 * s;
+        vfOwPropQuad(ib, [rxC - tx - rwx, ryC, rzC - tz - rwz], [rxC + tx - rwx, ryC, rzC + tz - rwz],
+          [rxC + tx - rwx, ryC + hR, rzC + tz - rwz], [rxC - tx - rwx, ryC + hR, rzC - tz - rwz], [1.0, 0.72, 0.16], 0.85, 1.78);
+        vfOwPropQuad(ib, [rxC + tx + rwx, ryC, rzC + tz + rwz], [rxC - tx + rwx, ryC, rzC - tz + rwz],
+          [rxC - tx + rwx, ryC + hR, rzC - tz + rwz], [rxC + tx + rwx, ryC + hR, rzC + tz + rwz], [1.0, 0.72, 0.16], 0.85, 1.78);
+      }
+    }
+
+    // 1C. Geschlossene 3D-Wellprofil-Armco-Stahlleitplanken (W-Profil + Endkappen + gefaste H-Pfosten!) aus barrierData.armco
+    const aSegs = barrierData.armco;
+    const wProf = [
+      // [hoeheM, tiefeRichtungStrasseM] - echtes gewelltes W-Profil (6 Profilpunkte)
+      [0.44, 0.00], [0.51, -0.085], [0.58, -0.020], [0.64, -0.020], [0.71, -0.085], [0.78, 0.00],
+    ];
+    for (let ai = 0; ai < aSegs.length; ai++) {
+      const sg = aSegs[ai];
+      const side = sg.side;
+      const midX = (sg.ax + sg.bx) * 0.5, midZ = (sg.az + sg.bz) * 0.5;
+      const ib = getBucket(infraBuckets, midX, midZ);
+      const backOff = 0.04 * side;
+
+      // 5 Wellprofil-Frontflaechen (obere Welle, Tal, untere Welle) + Rueckseite + Ober-/Unterkante
+      for (let k = 0; k < wProf.length - 1; k++) {
+        const h0 = wProf[k][0], d0 = wProf[k][1] * side;
+        const h1 = wProf[k + 1][0], d1 = wProf[k + 1][1] * side;
+        const pA0 = [(sg.ax + sg.aRx * d0) * s, (sg.ay + h0) * s, (sg.az + sg.aRz * d0) * s];
+        const pA1 = [(sg.ax + sg.aRx * d1) * s, (sg.ay + h1) * s, (sg.az + sg.aRz * d1) * s];
+        const pB0 = [(sg.bx + sg.bRx * d0) * s, (sg.by + h0) * s, (sg.bz + sg.bRz * d0) * s];
+        const pB1 = [(sg.bx + sg.bRx * d1) * s, (sg.by + h1) * s, (sg.bz + sg.bRz * d1) * s];
+        const colW = (k === 1 || k === 3) ? colSteelLo : (k === 2 ? colSteel : colSteelHi);
+        if (side < 0) vfOwPropQuad(ib, pA0, pB0, pB1, pA1, colW, 0.62, 0.96);
+        else vfOwPropQuad(ib, pB0, pA0, pA1, pB1, colW, 0.62, 0.96);
+      }
+      // Geschlossene Rueckseite + Ober-/Unterflansch der W-Schiene
+      const bkA0 = [(sg.ax + sg.aRx * backOff) * s, (sg.ay + 0.44) * s, (sg.az + sg.aRz * backOff) * s];
+      const bkA1 = [(sg.ax + sg.aRx * backOff) * s, (sg.ay + 0.78) * s, (sg.az + sg.aRz * backOff) * s];
+      const bkB0 = [(sg.bx + sg.bRx * backOff) * s, (sg.by + 0.44) * s, (sg.bz + sg.bRz * backOff) * s];
+      const bkB1 = [(sg.bx + sg.bRx * backOff) * s, (sg.by + 0.78) * s, (sg.bz + sg.bRz * backOff) * s];
+      const frA0 = [sg.ax * s, (sg.ay + 0.44) * s, sg.az * s];
+      const frA1 = [sg.ax * s, (sg.ay + 0.78) * s, sg.az * s];
+      const frB0 = [sg.bx * s, (sg.by + 0.44) * s, sg.bz * s];
+      const frB1 = [sg.bx * s, (sg.by + 0.78) * s, sg.bz * s];
+      if (side < 0) {
+        vfOwPropQuad(ib, bkB0, bkA0, bkA1, bkB1, colSteelLo, 0.48, 0.84);
+        vfOwPropQuad(ib, frA1, frB1, bkB1, bkA1, colSteelHi, 0.64, 0.98);
+        vfOwPropQuad(ib, bkA0, bkB0, frB0, frA0, colSteelLo, 0.44, 0.76);
+      } else {
+        vfOwPropQuad(ib, bkA0, bkB0, bkB1, bkA1, colSteelLo, 0.48, 0.84);
+        vfOwPropQuad(ib, bkA1, bkB1, frB1, frA1, colSteelHi, 0.64, 0.98);
+        vfOwPropQuad(ib, frA0, frB0, bkB0, bkA0, colSteelLo, 0.44, 0.76);
+      }
+      // Geschlossene abgewinkelte Endkappen an Anfang & Ende jeder Leitplanken-Kette
+      if (sg.runStart) vfOwPropQuad(ib, bkA0, frA0, frA1, bkA1, colSteel, 0.58, 0.92);
+      if (sg.runEnd)   vfOwPropQuad(ib, frB0, bkB0, bkB1, frB1, colSteel, 0.58, 0.92);
+
+      // Solider 3D-H-Pfosten (4-seitig geschlossen, -0.22 m tief verankert) + Leitreflektor
+      const dx = sg.bx - sg.ax, dz = sg.bz - sg.az, segL = Math.hypot(dx, dz) || 1;
+      const ux = (dx / segL) * 0.055 * s, uz = (dz / segL) * 0.055 * s;
+      const pRx = sg.aRx * 0.048 * s, pRz = sg.aRz * 0.048 * s;
+      const pcX = (sg.ax + sg.aRx * (side * 0.095)) * s;
+      const pcZ = (sg.az + sg.aRz * (side * 0.095)) * s;
+      const y0 = (sg.ay - 0.22) * s, y1 = (sg.ay + 0.82) * s;
+      const p0 = [pcX - ux - pRx, y0, pcZ - uz - pRz], p1 = [pcX + ux - pRx, y0, pcZ + uz - pRz];
+      const p2 = [pcX + ux + pRx, y0, pcZ + uz + pRz], p3 = [pcX - ux + pRx, y0, pcZ - uz + pRz];
+      const q0 = [p0[0], y1, p0[2]], q1 = [p1[0], y1, p1[2]], q2 = [p2[0], y1, p2[2]], q3 = [p3[0], y1, p3[2]];
+      vfOwPropQuad(ib, p0, p1, q1, q0, colPost, 0.45, 0.86);
+      vfOwPropQuad(ib, p1, p2, q2, q1, colPost, 0.45, 0.82);
+      vfOwPropQuad(ib, p2, p3, q3, q2, colPost, 0.45, 0.86);
+      vfOwPropQuad(ib, p3, p0, q0, q3, colPost, 0.45, 0.82);
+      vfOwPropQuad(ib, q0, q1, q2, q3, colSteelLo, 0.48, 0.94);
+      if ((sg.segIdx & 1) === 0) {
+        const refCol = side > 0 ? [0.98, 0.96, 0.90] : [1.0, 0.34, 0.18];
+        vfOwPropQuad(ib, [p0[0], y1, p0[2]], [p1[0], y1, p1[2]], [p1[0], y1 + 0.07 * s, p1[2]], [p0[0], y1 + 0.07 * s, p0[2]], refCol, 0.86, 1.76);
       }
     }
 
@@ -3584,21 +4356,28 @@
         vfOwPropQuad(ib, aTL, aTR, bTR, bTL, [0.54, 0.54, 0.53], 0.14, 0.92);
 
         // Steinbogenbruecke baut ihre eigenen gemauerten Boegen & Bruestungen in costa_corsa_szene.py!
-        // ALLE Viadukte, Ueberfuehrungen & der Faro-Damm BEHALTEN Kastentraeger (-2.18 m -> buendig auf Pfeilerkappen!) & Betonbruestung (0..1.05 m)!
+        // ALLE Viadukte, Ueberfuehrungen & der Faro-Damm BEHALTEN Kastentraeger (-2.18 m) & Bruestungen (0..1.05 m)!
         if (hasSzene && String(br.kind || '').toLowerCase() === 'arch_stone') continue;
 
-        const deckD = 2.18, botHw = hw * 0.68;
+        const isFaroCauseway = String(br.id || '').toLowerCase().indexOf('faro_causeway') >= 0 || String(br.kind || '').toLowerCase() === 'causeway';
+        const deckD = isFaroCauseway ? 2.45 : 2.18;
+        const botHw = isFaroCauseway ? (hw * 0.92) : (hw * 0.68);
         const aBL = [(a[0] - rx * botHw) * s, (a[1] - deckD) * s, (a[2] - rz * botHw) * s];
         const aBR = [(a[0] + rx * botHw) * s, (a[1] - deckD) * s, (a[2] + rz * botHw) * s];
         const bBL = [(b[0] - rx * botHw) * s, (b[1] - deckD) * s, (b[2] - rz * botHw) * s];
         const bBR = [(b[0] + rx * botHw) * s, (b[1] - deckD) * s, (b[2] + rz * botHw) * s];
-        vfOwPropQuad(ib, aBL, bBL, bTL, aTL, colConcreteDark, 0.10, 0.80);
-        vfOwPropQuad(ib, aTR, bTR, bBR, aBR, colConcreteDark, 0.10, 0.80);
-        vfOwPropQuad(ib, aBR, bBR, bBL, aBL, [0.42, 0.42, 0.40], 0.08, 0.62);
+        const spandrelCol = isFaroCauseway ? colStoneDark : colConcreteDark;
+        vfOwPropQuad(ib, aBL, bBL, bTL, aTL, spandrelCol, 0.12, 0.84);
+        vfOwPropQuad(ib, aTR, bTR, bBR, aBR, spandrelCol, 0.12, 0.84);
+        vfOwPropQuad(ib, aBR, bBR, bBL, aBL, isFaroCauseway ? [0.46, 0.42, 0.36] : [0.42, 0.42, 0.40], 0.08, 0.62);
+
+        const wallTint = isFaroCauseway ? (0.94 + 0.12 * vfOwHash2(i * 19 + bi, 7)) : 1.0;
+        const pColWall = isFaroCauseway ? [colStoneWall[0] * wallTint, colStoneWall[1] * wallTint, colStoneWall[2] * wallTint] : colConcrete;
+        const pColTop  = isFaroCauseway ? [colStoneCap[0] * wallTint, colStoneCap[1] * wallTint, colStoneCap[2] * wallTint] : [0.78, 0.77, 0.74];
 
         for (let side = -1; side <= 1; side += 2) {
           const inO = side * (hw - 0.32), outO = side * (hw + 0.12);
-          const pH = 1.05;
+          const pH = isFaroCauseway ? 0.96 : 1.05;
           const aI0 = [(a[0] + rx * inO) * s, a[1] * s, (a[2] + rz * inO) * s];
           const bI0 = [(b[0] + rx * inO) * s, b[1] * s, (b[2] + rz * inO) * s];
           const aI1 = [(a[0] + rx * inO) * s, (a[1] + pH) * s, (a[2] + rz * inO) * s];
@@ -3608,13 +4387,49 @@
           const aO1 = [(a[0] + rx * outO) * s, (a[1] + pH) * s, (a[2] + rz * outO) * s];
           const bO1 = [(b[0] + rx * outO) * s, (b[1] + pH) * s, (b[2] + rz * outO) * s];
           if (side < 0) {
-            vfOwPropQuad(ib, aO0, bO0, bO1, aO1, colConcrete, 0.14, 0.94);
-            vfOwPropQuad(ib, bI0, aI0, aI1, bI1, colConcrete, 0.14, 0.94);
-            vfOwPropQuad(ib, aO1, bO1, bI1, aI1, [0.78, 0.77, 0.74], 0.18, 1.0);
+            vfOwPropQuad(ib, aO0, bO0, bO1, aO1, pColWall, 0.14, 0.92);
+            vfOwPropQuad(ib, bI0, aI0, aI1, bI1, pColWall, 0.14, 0.92);
+            vfOwPropQuad(ib, aO1, bO1, bI1, aI1, pColTop, 0.18, 1.0);
           } else {
-            vfOwPropQuad(ib, bO0, aO0, aO1, bO1, colConcrete, 0.14, 0.94);
-            vfOwPropQuad(ib, aI0, bI0, bI1, aI1, colConcrete, 0.14, 0.94);
-            vfOwPropQuad(ib, aI1, bI1, bO1, aO1, [0.78, 0.77, 0.74], 0.18, 1.0);
+            vfOwPropQuad(ib, bO0, aO0, aO1, bO1, pColWall, 0.14, 0.92);
+            vfOwPropQuad(ib, aI0, bI0, bI1, aI1, pColWall, 0.14, 0.92);
+            vfOwPropQuad(ib, aI1, bI1, bO1, aO1, pColTop, 0.18, 1.0);
+          }
+          // Fuer Faro-Steindamm: ueberhaengende Travertin-Abdeckplatte + Steinpfeiler-Pilaster alle ~15 m!
+          if (isFaroCauseway) {
+            const cIn = side * (hw - 0.39), cOut = side * (hw + 0.19), cH = pH + 0.14;
+            const cAI0 = [(a[0] + rx * cIn) * s, (a[1] + pH) * s, (a[2] + rz * cIn) * s];
+            const cBI0 = [(b[0] + rx * cIn) * s, (b[1] + pH) * s, (b[2] + rz * cIn) * s];
+            const cAI1 = [(a[0] + rx * cIn) * s, (a[1] + cH) * s, (a[2] + rz * cIn) * s];
+            const cBI1 = [(b[0] + rx * cIn) * s, (b[1] + cH) * s, (b[2] + rz * cIn) * s];
+            const cAO0 = [(a[0] + rx * cOut) * s, (a[1] + pH) * s, (a[2] + rz * cOut) * s];
+            const cBO0 = [(b[0] + rx * cOut) * s, (b[1] + pH) * s, (b[2] + rz * cOut) * s];
+            const cAO1 = [(a[0] + rx * cOut) * s, (a[1] + cH) * s, (a[2] + rz * cOut) * s];
+            const cBO1 = [(b[0] + rx * cOut) * s, (b[1] + cH) * s, (b[2] + rz * cOut) * s];
+            if (side < 0) {
+              vfOwPropQuad(ib, cAO0, cBO0, cBO1, cAO1, pColTop, 0.16, 0.96);
+              vfOwPropQuad(ib, cBI0, cAI0, cAI1, cBI1, pColTop, 0.16, 0.96);
+              vfOwPropQuad(ib, cAO1, cBO1, cBI1, cAI1, pColTop, 0.18, 1.0);
+            } else {
+              vfOwPropQuad(ib, cBO0, cAO0, cAO1, cBO1, pColTop, 0.16, 0.96);
+              vfOwPropQuad(ib, cAI0, cBI0, cBI1, cAI1, pColTop, 0.16, 0.96);
+              vfOwPropQuad(ib, cAI1, cBI1, cBO1, cAO1, pColTop, 0.18, 1.0);
+            }
+            // Steinpfeiler-Pilaster am Segmentanfang
+            const txP = dx / segL, tzP = dz / segL;
+            const pcx = a[0] + rx * side * (hw - 0.10), pcz = a[2] + rz * side * (hw - 0.10);
+            const pw = 0.34, pd = 0.42;
+            const py0 = (a[1] - 0.10) * s, py1 = (a[1] + cH + 0.16) * s;
+            const q0 = [(pcx - rx * pw - txP * pd) * s, py0, (pcz - rz * pw - tzP * pd) * s];
+            const q1 = [(pcx + rx * pw - txP * pd) * s, py0, (pcz + rz * pw - tzP * pd) * s];
+            const q2 = [(pcx + rx * pw + txP * pd) * s, py0, (pcz + rz * pw + tzP * pd) * s];
+            const q3 = [(pcx - rx * pw + txP * pd) * s, py0, (pcz - rz * pw + tzP * pd) * s];
+            const r0 = [q0[0], py1, q0[2]], r1 = [q1[0], py1, q1[2]], r2 = [q2[0], py1, q2[2]], r3 = [q3[0], py1, q3[2]];
+            vfOwPropQuad(ib, q0, q1, r1, r0, colStoneWall, 0.14, 0.92);
+            vfOwPropQuad(ib, q1, q2, r2, r1, colStoneDark, 0.14, 0.86);
+            vfOwPropQuad(ib, q2, q3, r3, r2, colStoneWall, 0.14, 0.92);
+            vfOwPropQuad(ib, q3, q0, r0, r3, colStoneDark, 0.14, 0.86);
+            vfOwPropQuad(ib, r0, r1, r2, r3, colStoneCap, 0.18, 1.0);
           }
         }
 
@@ -3762,18 +4577,66 @@
               vfOwPropQuad(ib, cAOut1, cBOut1, cBIn1, cAIn1, colConcrete, 0.14, 0.86);
             }
           }
-          // Gekapselte Tunnel-Deckenleuchten im Scheitel (rhythmisches Lichtband, v = 2.25 -> warmes Emissive)
+          // Gefaste Aluminium-Tunnel-Deckenleuchten exakt alle 24 m (synchron zur 24-m-Lichtkegel-Periode im Strassenshader!)
           if ((i % 2) === 0) {
-            const lw = 0.24, t0L = 0.18, t1L = 0.82;
-            const lx0 = a[0] + (b[0] - a[0]) * t0L, lz0 = a[2] + (b[2] - a[2]) * t0L, ly0 = (a[1] + (b[1] - a[1]) * t0L + hh - 0.12) * s;
-            const lx1 = a[0] + (b[0] - a[0]) * t1L, lz1 = a[2] + (b[2] - a[2]) * t1L, ly1 = (a[1] + (b[1] - a[1]) * t1L + hh - 0.12) * s;
+            const lw = 0.28, hwB = 0.42, t0L = 0.18, t1L = 0.82;
+            const lx0 = a[0] + (b[0] - a[0]) * t0L, lz0 = a[2] + (b[2] - a[2]) * t0L;
+            const lx1 = a[0] + (b[0] - a[0]) * t1L, lz1 = a[2] + (b[2] - a[2]) * t1L;
+            const yTop0 = (a[1] + (b[1] - a[1]) * t0L + hh - 0.02) * s;
+            const yTop1 = (a[1] + (b[1] - a[1]) * t1L + hh - 0.02) * s;
+            const yBot0 = yTop0 - 0.18 * s, yBot1 = yTop1 - 0.18 * s;
+            const hCol = [0.30, 0.32, 0.35];
+            // Gefaste Aluminium-Gehaeuse-Flanken
+            vfOwPropQuad(ib, [(lx0 - rx * hwB) * s, yTop0, (lz0 - rz * hwB) * s], [(lx0 - rx * lw) * s, yBot0, (lz0 - rz * lw) * s],
+              [(lx1 - rx * lw) * s, yBot1, (lz1 - rz * lw) * s], [(lx1 - rx * hwB) * s, yTop1, (lz1 - rz * hwB) * s], hCol, 0.55, 0.82);
+            vfOwPropQuad(ib, [(lx0 + rx * lw) * s, yBot0, (lz0 + rz * lw) * s], [(lx0 + rx * hwB) * s, yTop0, (lz0 + rz * hwB) * s],
+              [(lx1 + rx * hwB) * s, yTop1, (lz1 + rz * hwB) * s], [(lx1 + rx * lw) * s, yBot1, (lz1 + rz * lw) * s], hCol, 0.55, 0.82);
+            // Warmes Natrium-/LED-Lichtband
             vfOwPropQuad(ib,
-              [(lx0 - rx * lw) * s, ly0, (lz0 - rz * lw) * s],
-              [(lx0 + rx * lw) * s, ly0, (lz0 + rz * lw) * s],
-              [(lx1 + rx * lw) * s, ly1, (lz1 + rz * lw) * s],
-              [(lx1 - rx * lw) * s, ly1, (lz1 - rz * lw) * s],
-              colLightWarm, 0.35, 2.25
+              [(lx0 - rx * lw) * s, yBot0, (lz0 - rz * lw) * s],
+              [(lx0 + rx * lw) * s, yBot0, (lz0 + rz * lw) * s],
+              [(lx1 + rx * lw) * s, yBot1, (lz1 + rz * lw) * s],
+              [(lx1 - rx * lw) * s, yBot1, (lz1 - rz * lw) * s],
+              colLightWarm, 0.42, 2.45
             );
+            // Reflektierende rot-weisse Tunnelwand-Leittafeln (Chevrons) alle 24 m beidseitig
+            const txT = dx / segL, tzT = dz / segL;
+            const cxM = (a[0] + b[0]) * 0.5, czM = (a[2] + b[2]) * 0.5, cyM = (a[1] + b[1]) * 0.5;
+            for (let side = -1; side <= 1; side += 2) {
+              const wOff = side * (hw - 0.34);
+              const pxC = cxM + rx * wOff, pzC = czM + rz * wOff;
+              const chY0 = (cyM + 1.12) * s, chY1 = (cyM + 1.62) * s;
+              const chHalf = 0.28;
+              const cRed = [0.96, 0.16, 0.12], cWht = [0.96, 0.96, 0.94];
+              for (let band = 0; band < 2; band++) {
+                const s0 = (-chHalf + band * chHalf), s1 = s0 + chHalf;
+                const p0 = [(pxC + txT * s0) * s, chY0, (pzC + tzT * s0) * s];
+                const p1 = [(pxC + txT * s1) * s, chY0, (pzC + tzT * s1) * s];
+                const p2 = [(pxC + txT * s1) * s, chY1, (pzC + tzT * s1) * s];
+                const p3 = [(pxC + txT * s0) * s, chY1, (pzC + tzT * s0) * s];
+                const colC = (band === 0) ? cRed : cWht;
+                if (side < 0) vfOwPropQuad(ib, p0, p1, p2, p3, colC, 0.80, 1.72);
+                else vfOwPropQuad(ib, p1, p0, p3, p2, colC, 0.80, 1.72);
+              }
+            }
+          }
+          // Katzenaugen-Reflektoren (Cat's-Eye Road Studs) entlang der Tunnel-Bordsteine alle 12 m
+          {
+            const txT = dx / segL, tzT = dz / segL;
+            const cxM = (a[0] + b[0]) * 0.5, czM = (a[2] + b[2]) * 0.5, cyM = (a[1] + b[1]) * 0.5;
+            for (let side = -1; side <= 1; side += 2) {
+              const sOff = side * (hw - 0.95);
+              const sxC = cxM + rx * sOff, szC = czM + rz * sOff;
+              const sy0 = (cyM + 0.04) * s, sy1 = (cyM + 0.095) * s;
+              const stCol = side > 0 ? [1.0, 0.78, 0.22] : [0.95, 0.97, 1.0];
+              const p0 = [(sxC - rx * 0.08 - txT * 0.09) * s, sy1, (szC - rz * 0.08 - tzT * 0.09) * s];
+              const p1 = [(sxC + rx * 0.08 - txT * 0.09) * s, sy1, (szC + rz * 0.08 - tzT * 0.09) * s];
+              const p2 = [(sxC + rx * 0.08 + txT * 0.09) * s, sy1, (szC + rz * 0.08 + tzT * 0.09) * s];
+              const p3 = [(sxC - rx * 0.08 + txT * 0.09) * s, sy1, (szC - rz * 0.08 + tzT * 0.09) * s];
+              vfOwPropQuad(ib, p0, p1, p2, p3, stCol, 0.90, 1.98);
+              vfOwPropQuad(ib, [p0[0], sy0, p0[2]], [p1[0], sy0, p1[2]], p1, p0, stCol, 0.90, 2.02);
+              vfOwPropQuad(ib, [p2[0], sy0, p2[2]], [p3[0], sy0, p3[2]], p3, p2, stCol, 0.90, 2.02);
+            }
           }
         } else {
           // Fallback-Steinschlag-Galerie mit konstanter galleryWallSide ueber die gesamte Laenge
@@ -3822,6 +4685,264 @@
       }
     }
 
+    // 4. Mediterrane Strassenschilder (100 % markenfrei), Hafen-Poller, Kanalbojen, Café-Terrassen & Kalkstein-Felsen!
+    const buoyBeacons = [];
+    const scObbs = (D.szeneColliders && Array.isArray(D.szeneColliders.obbs)) ? D.szeneColliders.obbs : [];
+    const nearBuilding = (mx, mz, padM) => {
+      for (let i = 0; i < scObbs.length; i++) {
+        const o = scObbs[i];
+        const dx = mx - o[0], dz = mz - o[1];
+        const r = Math.max(o[4], o[5]) + padM;
+        if (dx * dx + dz * dz < r * r) return true;
+      }
+      return false;
+    };
+
+    // 4A. Italienische Richtungs- & Orts-Schilder auf Doppel-Stahlmasten (2x6 Atlas T.signs!)
+    const signSpecs = [
+      { roadId: 'porto_corso_w',        frac: 0.35, side:  1, tile: 0 }, // PORTO CORSA
+      { roadId: 'porto_via_porto_n',    frac: 0.45, side:  1, tile: 7 }, // PORTO SOLE
+      { roadId: 'porto_oldtown_cobble', frac: 0.25, side: -1, tile: 4 }, // BORGO ANTICO
+      { roadId: 'coastal_corniche',     frac: 0.28, side:  1, tile: 2 }, // BAIA CHIARA
+      { roadId: 'coastal_corniche',     frac: 0.72, side: -1, tile: 5 }, // ISOLA DEL FARO
+      { roadId: 'autostrada_ring',      frac: 0.14, side:  1, tile: 6 }, // AUTOSTRADA
+      { roadId: 'autostrada_ring',      frac: 0.38, side:  1, tile: 1 }, // MONTE VERDE
+      { roadId: 'autostrada_ring',      frac: 0.64, side:  1, tile: 10 }, // NOVAOIL
+      { roadId: 'autostrada_ring',      frac: 0.88, side:  1, tile: 0 }, // PORTO CORSA
+      { roadId: 'passo_west_touge',     frac: 0.24, side:  1, tile: 3 }, // PASSO DEL VENTO
+      { roadId: 'passo_nw_belvedere',   frac: 0.52, side:  1, tile: 11 }, // ATTENZIONE
+      { roadId: 'bay_shore_road',       frac: 0.32, side:  1, tile: 5 }, // ISOLA DEL FARO
+      { roadId: 'vineyard_ridge',       frac: 0.40, side:  1, tile: 1 }, // MONTE VERDE
+      { roadId: 'via_centrale',         frac: 0.42, side:  1, tile: 7 }, // PORTO SOLE
+    ];
+    for (let si = 0; si < signSpecs.length; si++) {
+      const sp = signSpecs[si];
+      let rd = null;
+      for (let ri = 0; ri < rawRoads.length; ri++) {
+        if (rawRoads[ri] && rawRoads[ri].id === sp.roadId && rawRoads[ri].pts && rawRoads[ri].pts.length >= 2) { rd = rawRoads[ri]; break; }
+      }
+      if (!rd) continue;
+      const pts = rd.pts;
+      const idx = vfOwClamp(Math.floor(sp.frac * (pts.length - 1)), 0, pts.length - 2);
+      const a = pts[idx], b = pts[idx + 1];
+      const dx = b[0] - a[0], dz = b[2] - a[2], segL = Math.hypot(dx, dz) || 1;
+      const tx = dx / segL, tz = dz / segL;
+      const rx = -tz, rz = tx;
+      const hw = (Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 9.0) * 0.5;
+      const off = (hw + 2.35) * sp.side;
+      const pmx = a[0] + rx * off, pmz = a[2] + rz * off;
+      const tH = vfOwTerrainHeightM(D, pmx, pmz);
+      if (tH < 0.6 || Math.abs(tH - a[1]) > 2.2) continue;
+      if (vfOwBrueckePruefen(D, a[0], a[2], tH, a[1]) || vfOwTunnelPruefen(D, a[0], a[2], tH, a[1], true)) continue;
+      if (nearOtherRoad(pmx, pmz, tH, rd.id || -1, 1.0) || nearBuilding(pmx, pmz, 1.5)) continue;
+
+      const ib = getBucket(infraBuckets, pmx, pmz);
+      const sb = getBucket(signBuckets, pmx, pmz);
+      // Schild blickt dem ankommenden Verkehr entgegen (-tx, -tz), rechtshaendig (r x u = +f)
+      const fx = -tx, fz = -tz;
+      const sx = fz, sz = -fx;
+      const signW = 2.05, signH = 0.72, botY = tH + 2.28, topY = botY + signH;
+      // 2 verzinkte 8-eckige Stahlpfosten (-0.35 m verankert) + Aluminium-Rueckrahmen
+      for (let pSide = -1; pSide <= 1; pSide += 2) {
+        const px = pmx + sx * pSide * 0.62, pz = pmz + sz * pSide * 0.62;
+        const Fp = { o: [px * s, tH * s, pz * s], r: [sx, 0, sz], u: [0, 1, 0], f: [fx, 0, fz], s };
+        vfOwLfCylY(ib, Fp, 0, 0, 0.048, 0.044, -0.35, 2.95, 8, [0.70, 0.73, 0.77], 0.72, 0.92, true, 0);
+      }
+      const Fs = { o: [pmx * s, (botY + signH * 0.5) * s, pmz * s], r: [sx, 0, sz], u: [0, 1, 0], f: [fx, 0, fz], s };
+      vfOwLfBevelBox(ib, Fs, 0, 0, -0.028, signW + 0.06, signH + 0.06, 0.045, 0.20, [0.68, 0.71, 0.75], 0.62, 0.92);
+
+      // Texturierte Vorderseite aus 2x6 Schild-Atlas (Canvas2D y=0 -> v=0 oben!)
+      const colI = sp.tile % 2, rowI = (sp.tile / 2) | 0;
+      const u0 = colI * 0.5 + 0.012, u1 = (colI + 1) * 0.5 - 0.012;
+      const v0 = rowI / 6 + 0.009, v1 = (rowI + 1) / 6 - 0.009;
+      const pTL = vfOwLfPt(Fs, -signW * 0.5,  signH * 0.5, 0.005);
+      const pTR = vfOwLfPt(Fs,  signW * 0.5,  signH * 0.5, 0.005);
+      const pBR = vfOwLfPt(Fs,  signW * 0.5, -signH * 0.5, 0.005);
+      const pBL = vfOwLfPt(Fs, -signW * 0.5, -signH * 0.5, 0.005);
+      vfOwPropQuadUv(sb, pTL, pTR, pBR, pBL, u0, v0, u1, v1, [1, 1, 1]);
+    }
+
+    // 4B. Porto Corsa Waterfront Café-Terrassen (Caffè del Porto & Gelateria Sole — gestreifte Sonnenschirme + runde Bistrotische!)
+    const cafeSpecs = [
+      { roadId: 'porto_piazza_rbt', frac: 0.14, sideOff: 9.5, tile: 8, colA: [0.80, 0.24, 0.16], colB: [0.96, 0.93, 0.86] },
+      { roadId: 'porto_corso_w',    frac: 0.18, sideOff: 8.5, tile: 9, colA: [0.10, 0.38, 0.66], colB: [0.96, 0.95, 0.91] },
+    ];
+    for (let ci = 0; ci < cafeSpecs.length; ci++) {
+      const cp = cafeSpecs[ci];
+      let rd = null;
+      for (let ri = 0; ri < rawRoads.length; ri++) {
+        if (rawRoads[ri] && rawRoads[ri].id === cp.roadId && rawRoads[ri].pts && rawRoads[ri].pts.length >= 2) { rd = rawRoads[ri]; break; }
+      }
+      if (!rd) continue;
+      const idx = vfOwClamp(Math.floor(cp.frac * (rd.pts.length - 1)), 0, rd.pts.length - 2);
+      const a = rd.pts[idx], b = rd.pts[idx + 1];
+      const dx = b[0] - a[0], dz = b[2] - a[2], segL = Math.hypot(dx, dz) || 1;
+      const tx = dx / segL, tz = dz / segL, rx = -tz, rz = tx;
+      let baseMx = a[0] + rx * cp.sideOff, baseMz = a[2] + rz * cp.sideOff;
+      let ok = false;
+      for (let step = 0; step < 12 && !ok; step++) {
+        const ang = step * 0.55;
+        const rad = step === 0 ? 0 : (2.2 + step * 1.1);
+        const qx = baseMx + Math.cos(ang) * rad, qz = baseMz + Math.sin(ang) * rad;
+        const qy = vfOwTerrainHeightM(D, qx, qz);
+        if (qy < 0.8 || qy > 28) continue;
+        if (nearOtherRoad(qx, qz, qy, -999, 2.2) || nearBuilding(qx, qz, 3.8)) continue;
+        baseMx = qx; baseMz = qz; ok = true;
+      }
+      if (!ok) continue;
+
+      const ib = getBucket(infraBuckets, baseMx, baseMz);
+      const sb = getBucket(signBuckets, baseMx, baseMz);
+      for (let ti = -1; ti <= 1; ti++) {
+        const mx = baseMx + tx * ti * 3.1, mz = baseMz + tz * ti * 3.1;
+        const y0 = vfOwTerrainHeightM(D, mx, mz);
+        if (y0 < 0.6) continue;
+        const Fc = { o: [mx * s, y0 * s, mz * s], r: [tx, 0, tz], u: [0, 1, 0], f: [-rx, 0, -rz], s };
+        // Schwerer Steinsockel + Holz-Schirmstange + 24-Segment runder Travertin-Bistrotisch
+        vfOwLfCylY(ib, Fc, 0, 0, 0.28, 0.24, -0.08, 0.10, 12, [0.58, 0.56, 0.52], 0.18, 0.85, true, 0);
+        vfOwLfCylY(ib, Fc, 0, 0, 0.032, 0.028, 0.10, 2.68, 12, [0.46, 0.30, 0.17], 0.38, 0.90, true, 0);
+        vfOwLfCylY(ib, Fc, 0, 0, 0.52, 0.52, 0.72, 0.78, 24, [0.90, 0.87, 0.80], 0.34, 0.98, true, 0);
+        vfOwLfCylY(ib, Fc, 0, 0, 0.535, 0.535, 0.73, 0.77, 24, [0.74, 0.64, 0.40], 0.72, 0.96, false, 0);
+        // 16-Segment gestreifter Sonnenschirm mit Volant-Rand + Messingspitze
+        const uSeg = 16, uRad = 1.48, uBaseY = 2.18, uApexY = 2.74, uValY = 2.02;
+        const apexP = vfOwLfPt(Fc, 0, uApexY, 0);
+        const underP = vfOwLfPt(Fc, 0, uApexY - 0.06, 0);
+        for (let k = 0; k < uSeg; k++) {
+          const a0 = (k / uSeg) * Math.PI * 2, a1 = ((k + 1) / uSeg) * Math.PI * 2;
+          const p0 = vfOwLfPt(Fc, Math.cos(a0) * uRad, uBaseY, Math.sin(a0) * uRad);
+          const p1 = vfOwLfPt(Fc, Math.cos(a1) * uRad, uBaseY, Math.sin(a1) * uRad);
+          const v0 = vfOwLfPt(Fc, Math.cos(a0) * (uRad * 1.01), uValY, Math.sin(a0) * (uRad * 1.01));
+          const v1 = vfOwLfPt(Fc, Math.cos(a1) * (uRad * 1.01), uValY, Math.sin(a1) * (uRad * 1.01));
+          const gCol = (k & 1) ? cp.colB : cp.colA;
+          const gColDk = [gCol[0] * 0.76, gCol[1] * 0.76, gCol[2] * 0.76];
+          vfOwPropTri(ib, p0, p1, apexP, gCol, 0.16, 0.98);
+          vfOwPropTri(ib, p1, p0, underP, gColDk, 0.12, 0.76);
+          vfOwPropQuad(ib, v0, v1, p1, p0, gCol, 0.16, 0.92);
+        }
+        vfOwLfCylY(ib, Fc, 0, 0, 0.04, 0.015, 2.74, 2.86, 8, [0.82, 0.68, 0.30], 0.80, 0.98, true, 0);
+        // 2 Bistro-Stuehle je Tisch
+        for (let ch = -1; ch <= 1; ch += 2) {
+          const cx = ch * 0.78;
+          vfOwLfBevelBox(ib, Fc, cx, 0.44, 0, 0.42, 0.045, 0.42, 0.20, [0.50, 0.34, 0.20], 0.30, 0.90);
+          vfOwLfBevelBox(ib, Fc, cx + ch * 0.19, 0.72, 0, 0.04, 0.48, 0.40, 0.20, [0.50, 0.34, 0.20], 0.30, 0.92);
+          for (let lxS = -1; lxS <= 1; lxS += 2) for (let lzS = -1; lzS <= 1; lzS += 2) {
+            vfOwLfBevelBox(ib, Fc, cx + lxS * 0.17, 0.22, lzS * 0.17, 0.036, 0.46, 0.036, 0.2, [0.22, 0.24, 0.26], 0.62, 0.84);
+          }
+        }
+      }
+      // Aufstell-Menue-Tafel (Caffè del Porto / Gelateria Sole, rechtshaendig r x u = +f)
+      const mX = baseMx + tx * 4.8, mZ = baseMz + tz * 4.8, mY = vfOwTerrainHeightM(D, mX, mZ);
+      if (mY > 0.6) {
+        const Fm = { o: [mX * s, mY * s, mZ * s], r: [-tx, 0, -tz], u: [0, 1, 0], f: [-rx, 0, -rz], s };
+        vfOwLfBevelBox(ib, Fm, 0, 0.62, 0, 1.18, 1.18, 0.10, 0.16, [0.38, 0.24, 0.14], 0.32, 0.90);
+        const colI = cp.tile % 2, rowI = (cp.tile / 2) | 0;
+        const u0 = colI * 0.5 + 0.012, u1 = (colI + 1) * 0.5 - 0.012;
+        const v0 = rowI / 6 + 0.009, v1 = (rowI + 1) / 6 - 0.009;
+        vfOwPropQuadUv(sb, vfOwLfPt(Fm, -0.52, 1.12, 0.06), vfOwLfPt(Fm, 0.52, 1.12, 0.06),
+          vfOwLfPt(Fm, 0.52, 0.46, 0.06), vfOwLfPt(Fm, -0.52, 0.46, 0.06), u0, v0, u1, v1, [1, 1, 1]);
+      }
+    }
+
+    // 4C. Hafen-Steinpoller entlang porto_harbor_mole + 6 rot/gruene blinkende Fahrwasser-Kanalbojen
+    for (let ri = 0; ri < rawRoads.length; ri++) {
+      const rd = rawRoads[ri];
+      if (!rd || rd.id !== 'porto_harbor_mole' || !rd.pts || rd.pts.length < 2) continue;
+      const mPts = resamplePts(rd.pts, false, 12);
+      const hwM = ((Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 7.0) * 0.5) + 0.55;
+      for (let i = 0; i < mPts.length - 1; i++) {
+        const a = mPts[i], b = mPts[i + 1];
+        const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1;
+        const rx = -dz / l, rz = dx / l;
+        const hL = vfOwTerrainHeightM(D, a[0] - rx * (hwM + 4), a[2] - rz * (hwM + 4));
+        const hR = vfOwTerrainHeightM(D, a[0] + rx * (hwM + 4), a[2] + rz * (hwM + 4));
+        const wSide = hL < hR ? -1 : 1;
+        const px = a[0] + rx * wSide * hwM, pz = a[2] + rz * wSide * hwM;
+        const py = Math.max(a[1], vfOwTerrainHeightM(D, px, pz));
+        const ib = getBucket(infraBuckets, px, pz);
+        const Fb = { o: [px * s, py * s, pz * s], r: [rx, 0, rz], u: [0, 1, 0], f: [dx / l, 0, dz / l], s };
+        vfOwLfCylY(ib, Fb, 0, 0, 0.30, 0.28, -0.15, 0.14, 12, colStoneWall, 0.16, 0.88, true, 0);
+        vfOwLfCylY(ib, Fb, 0, 0, 0.15, 0.13, 0.14, 0.52, 12, [0.16, 0.18, 0.21], 0.58, 0.90, true, 0);
+        vfOwLfCylY(ib, Fb, 0, 0, 0.21, 0.19, 0.48, 0.60, 12, [0.22, 0.24, 0.28], 0.64, 0.94, true, 0);
+      }
+      break;
+    }
+
+    const buoyCandidates = [
+      { mx: 575,  mz: 1275, isRed: true },
+      { mx: 615,  mz: 1260, isRed: false },
+      { mx: 640,  mz: 1305, isRed: true },
+      { mx: 655,  mz: 1285, isRed: false },
+      { mx: -175, mz: 1555, isRed: true },
+      { mx: -140, mz: 1520, isRed: false },
+    ];
+    for (let bi = 0; bi < buoyCandidates.length; bi++) {
+      const bc = buoyCandidates[bi];
+      const hW = vfOwTerrainHeightM(D, bc.mx, bc.mz);
+      if (hW > -1.2) continue;
+      const ib = getBucket(infraBuckets, bc.mx, bc.mz);
+      const colB = bc.isRed ? [0.88, 0.16, 0.12] : [0.10, 0.68, 0.32];
+      const colGlow = bc.isRed ? [1.0, 0.22, 0.14] : [0.16, 1.0, 0.46];
+      const Fbu = { o: [bc.mx * s, 0.0, bc.mz * s], r: [1, 0, 0], u: [0, 1, 0], f: [0, 0, 1], s };
+      vfOwLfCylY(ib, Fbu, 0, 0, 0.78, 0.84, -0.35, 0.42, 16, colB, 0.56, 0.94, true, 0);
+      vfOwLfCylY(ib, Fbu, 0, 0, 0.85, 0.82, 0.12, 0.28, 16, [0.95, 0.95, 0.93], 0.48, 0.98, false, 0);
+      vfOwLfCylY(ib, Fbu, 0, 0, 0.56, 0.24, 0.42, 1.55, 12, colB, 0.52, 0.92, true, 0);
+      vfOwLfCylY(ib, Fbu, 0, 0, 0.28, 0.28, 1.55, 1.68, 12, [0.20, 0.22, 0.26], 0.65, 0.90, true, 0);
+      buoyBeacons.push({ xW: bc.mx * s, yW: 1.82 * s, zW: bc.mz * s, col: colGlow, phase: bi * 1.15 });
+    }
+
+    // 4D. Skulptierte mehrflaechen-Kalkstein-Felsbrocken an Kuestenbuchten & Passo-Alto-Kehren (~72 Cluster, null Primitive!)
+    const addLimestoneBoulder = (mx, yM, mz, radM, seed) => {
+      const ib = getBucket(infraBuckets, mx, mz);
+      const yaw = seed * Math.PI * 2;
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const sx = radM * (0.85 + 0.45 * vfOwHash2(seed * 71, 3));
+      const syH = radM * (0.58 + 0.36 * vfOwHash2(seed * 53, 11));
+      const sz = radM * (0.82 + 0.48 * vfOwHash2(seed * 37, 19));
+      const tint = 0.86 + 0.24 * vfOwHash2(seed * 97, 5);
+      const colR = [0.70 * tint, 0.67 * tint, 0.61 * tint];
+      const colDk = [0.54 * tint, 0.51 * tint, 0.46 * tint];
+      const ringSeg = 8;
+      const mkPt = (ang, rMul, yFrac) => {
+        const j = 0.84 + 0.30 * vfOwHash2(Math.round(ang * 19 + seed * 41), Math.round(yFrac * 17 + 7));
+        const lx = Math.cos(ang) * sx * rMul * j;
+        const lz = Math.sin(ang) * sz * rMul * j;
+        const wx = (mx + lx * cy - lz * sy) * s;
+        const wz = (mz + lx * sy + lz * cy) * s;
+        const wy = (yM + yFrac * syH) * s;
+        return [wx, wy, wz];
+      };
+      const bot = [], mid = [], top = [];
+      for (let k = 0; k < ringSeg; k++) {
+        const a = (k / ringSeg) * Math.PI * 2;
+        bot.push(mkPt(a, 1.05, -0.32));
+        mid.push(mkPt(a + 0.18, 0.96, 0.42));
+        top.push(mkPt(a + 0.34, 0.52, 0.92));
+      }
+      const cap = [mx * s, (yM + syH * 1.08) * s, mz * s];
+      for (let k = 0; k < ringSeg; k++) {
+        const kn = (k + 1) % ringSeg;
+        vfOwPropQuad(ib, bot[k], bot[kn], mid[kn], mid[k], colDk, 0.10, 0.80);
+        vfOwPropQuad(ib, mid[k], mid[kn], top[kn], top[k], colR, 0.14, 0.92);
+        vfOwPropTri(ib, top[k], top[kn], cap, colR, 0.16, 0.98);
+      }
+    };
+    let bouldersPlaced = 0;
+    for (let gi = 0; gi < 260 && bouldersPlaced < 72; gi++) {
+      const h1 = vfOwHash2(gi * 17 + 5, 43), h2 = vfOwHash2(gi * 29 + 11, 89);
+      const mx = -1680 + h1 * 3360, mz = -1680 + h2 * 3360;
+      const yM = vfOwTerrainHeightM(D, mx, mz);
+      const isCoast = yM >= -0.35 && yM <= 2.4;
+      const isAlpine = yM >= 145 && yM <= 305;
+      if (!isCoast && !isAlpine) continue;
+      if (nearOtherRoad(mx, mz, yM, -999, 3.8) || nearBuilding(mx, mz, 5.5)) continue;
+      const baseR = isCoast ? (1.35 + vfOwHash2(gi, 13) * 1.85) : (1.15 + vfOwHash2(gi, 23) * 1.55);
+      addLimestoneBoulder(mx, yM, mz, baseR, h1 + h2);
+      if (vfOwHash2(gi, 31) > 0.45) {
+        addLimestoneBoulder(mx + baseR * 0.95, vfOwTerrainHeightM(D, mx + baseR * 0.95, mz + baseR * 0.6), mz + baseR * 0.6, baseR * 0.62, h2 * 1.7);
+      }
+      bouldersPlaced++;
+    }
+
     const finalize = (list, floatsPerV) => {
       const out = [];
       for (let i = 0; i < list.length; i++) {
@@ -3840,32 +4961,32 @@
       return out;
     };
 
+    // Dynamischer VBO fuer blinkende Kanalbojen-Lichter
+    let buoyDyn = null;
+    if (buoyBeacons.length > 0) {
+      const bData = new Float32Array(buoyBeacons.length * 48 * 11);
+      const bVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, bVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, bData.byteLength, gl.DYNAMIC_DRAW);
+      buoyDyn = { vbo: bVbo, data: bData, count: 0, beacons: buoyBeacons, vaoOwner: {} };
+    }
+
     return {
       roadChunks: finalize(roadOpaqueBuckets, 12),
       roadAlphaChunks: finalize(roadAlphaBuckets, 12),
       infraChunks: finalize(infraBuckets, 11),
+      signChunks: finalize(signBuckets, 11),
+      buoyDyn,
     };
   }
 
-  // ---- 5-Arten Mittelmeer-Wald (8x8 Frustum-Zellen, indexierte glatt-schattierte 3D-Baeume!) ----
-  function vfOwWaldBauen(gl, D) {
+  // ---- Kompakter instanzierter 5-Arten Mittelmeer-Wald (< 0.35 MB VRAM statt 56.28 MB!) ----
+  function vfOwWaldInstBauen(gl, D) {
     const trees = D.trees;
-    if (!trees || !trees.count) return [];
+    if (!trees || !trees.count) return null;
     const s = VF_OW_MASSSTAB;
     const C = VF_OW_TREE_CELLS;
     const cellM = VF_OW_SIZE_M / C;
-    const buckets = new Array(C * C);
-
-    for (let i = 0; i < trees.count; i++) {
-      const mx = trees.mx[i], mz = trees.mz[i];
-      const cx = vfOwClamp(Math.floor((mx + VF_OW_HALF_M) / cellM), 0, C - 1);
-      const cz = vfOwClamp(Math.floor((mz + VF_OW_HALF_M) / cellM), 0, C - 1);
-      const ci = cz * C + cx;
-      if (!buckets[ci]) buckets[ci] = [];
-      buckets[ci].push(i);
-    }
-
-    const cells = [];
 
     const pushCyl = (vOut, iOut, bx, by, bz, r0, r1, h0, h1, leanX, leanZ, seg, colBot, colTop, swBot, swTop) => {
       const base = (vOut.length / 10) | 0;
@@ -3884,141 +5005,174 @@
 
     const pushCanopyDome = (vOut, iOut, cx, cy, cz, rx, ryBot, ryTop, seg, colBot, colMid, colTop, sw) => {
       const base = (vOut.length / 10) | 0;
-      // Unterer Pol, mittlerer Ring, oberer Ring, Spitze -> weiche abgerundete 3D-Krone mit radialen Normalen
       vOut.push(cx, cy - ryBot, cz, 0, -1, 0, colBot[0], colBot[1], colBot[2], sw * 0.55);
       for (let k = 0; k < seg; k++) {
         const a = (k / seg) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
-        const rJit = 0.90 + 0.18 * Math.sin(a * 3.0 + cx * 0.13);
+        const rJit = 0.90 + 0.16 * Math.sin(a * 3.0 + cx * 0.27);
         vOut.push(cx + ca * rx * rJit, cy, cz + sa * rx * rJit, ca * 0.92, 0.38, sa * 0.92, colMid[0], colMid[1], colMid[2], sw);
       }
       vOut.push(cx, cy + ryTop, cz, 0, 1, 0, colTop[0], colTop[1], colTop[2], sw * 1.1);
       const topIdx = base + 1 + seg;
       for (let k = 0; k < seg; k++) {
         const m0 = base + 1 + k, m1 = base + 1 + ((k + 1) % seg);
-        iOut.push(base, m0, m1);
-        iOut.push(m0, topIdx, m1);
+        iOut.push(base, m0, m1, m0, topIdx, m1);
       }
     };
 
-    const addTreeMesh = (vOut, iOut, bx, by, bz, kind, sc, seed) => {
-      const vTint = 0.88 + 0.24 * seed;
-      const yaw = seed * Math.PI * 2;
-      const bark = [0.34 * vTint, 0.24 * vTint, 0.16 * vTint];
-      const barkTop = [0.42 * vTint, 0.30 * vTint, 0.20 * vTint];
-
+    const buildProto = (kind) => {
+      const vOut = [], iOut = [];
+      const bark = [0.35, 0.25, 0.17], barkTop = [0.43, 0.31, 0.21];
       if (kind === 0) {
-        // 0: Mediterrane Schirmpinie (Pinie / Pinus pinea) - hoher Stamm + breite 2-stufige Schirmkrone!
-        const hT = 7.4 * sc * s;
-        const lx = Math.cos(yaw) * 0.6 * sc * s, lz = Math.sin(yaw) * 0.6 * sc * s;
-        pushCyl(vOut, iOut, bx, by - 0.3 * s, bz, 0.38 * sc * s, 0.24 * sc * s, 0, hT, lx, lz, 6, bark, barkTop, 0.0, 0.28);
-        const cBot = [0.14 * vTint, 0.26 * vTint, 0.11 * vTint];
-        const cMid = [0.22 * vTint, 0.40 * vTint, 0.16 * vTint];
-        const cTop = [0.34 * vTint, 0.50 * vTint, 0.20 * vTint];
-        pushCanopyDome(vOut, iOut, bx + lx, by + hT * 0.96, bz + lz, 4.4 * sc * s, 0.95 * sc * s, 1.85 * sc * s, 8, cBot, cMid, cTop, 0.95);
-        pushCanopyDome(vOut, iOut, bx + lx * 0.5 - lz * 0.8, by + hT * 1.08, bz + lz * 0.5 + lx * 0.8, 3.0 * sc * s, 0.7 * sc * s, 1.45 * sc * s, 7, cBot, cMid, cTop, 1.0);
+        // 0: Mediterrane Schirmpinie (hoher geschwungener Stamm + 3-stufige Schirmkrone)
+        const hT = 7.4 * s, lx = 0.55 * s, lz = 0.25 * s;
+        pushCyl(vOut, iOut, 0, -0.35 * s, 0, 0.39 * s, 0.24 * s, 0, hT, lx, lz, 10, bark, barkTop, 0.0, 0.28);
+        const cB = [0.14, 0.26, 0.11], cM = [0.22, 0.40, 0.16], cT = [0.34, 0.50, 0.20];
+        pushCanopyDome(vOut, iOut, lx, hT * 0.95, lz, 4.4 * s, 0.95 * s, 1.85 * s, 12, cB, cM, cT, 0.95);
+        pushCanopyDome(vOut, iOut, lx * 0.4 - 1.1 * s, hT * 1.08, lz + 0.9 * s, 3.1 * s, 0.72 * s, 1.45 * s, 10, cB, cM, cT, 1.02);
+        pushCanopyDome(vOut, iOut, lx + 1.2 * s, hT * 1.04, lz - 0.8 * s, 2.7 * s, 0.65 * s, 1.32 * s, 10, cB, cM, cT, 1.05);
       } else if (kind === 1) {
-        // 1: Toskanische Zypresse - schlanke Flammen-Silhouette mit 3 weichen Etagen!
-        const hT = 10.2 * sc * s;
-        pushCyl(vOut, iOut, bx, by - 0.2 * s, bz, 0.22 * sc * s, 0.10 * sc * s, 0, hT * 0.35, 0, 0, 5, bark, bark, 0.0, 0.12);
-        const cBot = [0.10 * vTint, 0.21 * vTint, 0.12 * vTint];
-        const cMid = [0.15 * vTint, 0.31 * vTint, 0.17 * vTint];
-        const cTop = [0.24 * vTint, 0.40 * vTint, 0.21 * vTint];
-        pushCanopyDome(vOut, iOut, bx, by + hT * 0.30, bz, 1.18 * sc * s, 1.1 * sc * s, 2.8 * sc * s, 7, cBot, cMid, cTop, 0.45);
-        pushCanopyDome(vOut, iOut, bx, by + hT * 0.58, bz, 1.02 * sc * s, 1.1 * sc * s, 2.9 * sc * s, 7, cBot, cMid, cTop, 0.78);
-        pushCanopyDome(vOut, iOut, bx, by + hT * 0.84, bz, 0.66 * sc * s, 0.8 * sc * s, 2.3 * sc * s, 6, cBot, cMid, cTop, 1.05);
+        // 1: Schlanke Toskanische Zypresse (4 organische Etagen)
+        const hT = 10.4 * s;
+        pushCyl(vOut, iOut, 0, -0.25 * s, 0, 0.22 * s, 0.10 * s, 0, hT * 0.35, 0, 0, 8, bark, bark, 0.0, 0.12);
+        const cB = [0.10, 0.21, 0.12], cM = [0.15, 0.31, 0.17], cT = [0.24, 0.40, 0.21];
+        pushCanopyDome(vOut, iOut, 0, hT * 0.26, 0, 1.18 * s, 1.05 * s, 2.6 * s, 10, cB, cM, cT, 0.38);
+        pushCanopyDome(vOut, iOut, 0, hT * 0.50, 0, 1.06 * s, 1.05 * s, 2.7 * s, 10, cB, cM, cT, 0.68);
+        pushCanopyDome(vOut, iOut, 0, hT * 0.72, 0, 0.82 * s, 0.90 * s, 2.4 * s, 10, cB, cM, cT, 0.92);
+        pushCanopyDome(vOut, iOut, 0, hT * 0.90, 0, 0.46 * s, 0.60 * s, 1.9 * s, 8,  cB, cM, cT, 1.10);
       } else if (kind === 2) {
-        // 2: Mediterraner Olivenbaum - knorriger silbergrauer Stamm + 3 runde silbergruene Kronenpolster
-        const hT = 3.2 * sc * s;
-        const gBark = [0.42 * vTint, 0.40 * vTint, 0.36 * vTint];
-        pushCyl(vOut, iOut, bx, by - 0.2 * s, bz, 0.36 * sc * s, 0.24 * sc * s, 0, hT, Math.cos(yaw) * 0.3 * sc * s, Math.sin(yaw) * 0.3 * sc * s, 6, gBark, gBark, 0.0, 0.18);
-        const cBot = [0.24 * vTint, 0.34 * vTint, 0.21 * vTint];
-        const cMid = [0.38 * vTint, 0.48 * vTint, 0.31 * vTint];
-        const cTop = [0.54 * vTint, 0.60 * vTint, 0.42 * vTint];
-        pushCanopyDome(vOut, iOut, bx, by + hT * 1.05, bz, 2.75 * sc * s, 1.05 * sc * s, 1.75 * sc * s, 8, cBot, cMid, cTop, 0.72);
-        pushCanopyDome(vOut, iOut, bx + Math.cos(yaw) * 1.3 * sc * s, by + hT * 0.92, bz + Math.sin(yaw) * 1.3 * sc * s, 1.95 * sc * s, 0.85 * sc * s, 1.35 * sc * s, 6, cBot, cMid, cTop, 0.80);
+        // 2: Silbergruener Olivenbaum (knorriger Stamm + 3 Polster)
+        const hT = 3.2 * s;
+        const gBark = [0.43, 0.41, 0.37];
+        pushCyl(vOut, iOut, 0, -0.25 * s, 0, 0.38 * s, 0.24 * s, 0, hT, 0.28 * s, 0.14 * s, 10, gBark, gBark, 0.0, 0.18);
+        const cB = [0.24, 0.34, 0.21], cM = [0.39, 0.49, 0.32], cT = [0.55, 0.61, 0.43];
+        pushCanopyDome(vOut, iOut, 0.25 * s, hT * 1.04, 0.12 * s, 2.75 * s, 1.05 * s, 1.75 * s, 12, cB, cM, cT, 0.72);
+        pushCanopyDome(vOut, iOut, 1.35 * s, hT * 0.92, 0.60 * s, 1.95 * s, 0.85 * s, 1.35 * s, 10, cB, cM, cT, 0.80);
+        pushCanopyDome(vOut, iOut, -1.05 * s, hT * 0.96, -0.75 * s, 1.85 * s, 0.80 * s, 1.25 * s, 10, cB, cM, cT, 0.82);
       } else if (kind === 3) {
-        // 3: Alpine Bergfichte (Passo Alto) - 4 gestufte dichte Nadel-Etagen
-        const hT = 11.4 * sc * s;
-        pushCyl(vOut, iOut, bx, by - 0.3 * s, bz, 0.32 * sc * s, 0.12 * sc * s, 0, hT * 0.5, 0, 0, 5, [0.28, 0.20, 0.14], [0.26, 0.19, 0.14], 0.0, 0.15);
-        const cBot = [0.09 * vTint, 0.19 * vTint, 0.11 * vTint];
-        const cMid = [0.14 * vTint, 0.29 * vTint, 0.16 * vTint];
-        const cTop = [0.22 * vTint, 0.38 * vTint, 0.20 * vTint];
-        for (let tier = 0; tier < 4; tier++) {
-          const tf = tier / 3;
-          const rT = (2.85 - tf * 1.75) * sc * s;
-          const yT = by + (2.4 + tf * 6.4) * sc * s;
-          pushCanopyDome(vOut, iOut, bx, yT, bz, rT, 0.45 * sc * s, (2.6 - tf * 0.4) * sc * s, 7, cBot, cMid, cTop, 0.35 + tf * 0.65);
+        // 3: Alpine Bergfichte (5 dichte Nadel-Etagen)
+        const hT = 11.4 * s;
+        pushCyl(vOut, iOut, 0, -0.35 * s, 0, 0.33 * s, 0.11 * s, 0, hT * 0.55, 0, 0, 8, [0.28, 0.20, 0.14], [0.26, 0.19, 0.14], 0.0, 0.15);
+        const cB = [0.09, 0.19, 0.11], cM = [0.14, 0.29, 0.16], cT = [0.22, 0.38, 0.20];
+        for (let tier = 0; tier < 5; tier++) {
+          const tf = tier / 4;
+          const rT = (2.95 - tf * 1.95) * s;
+          const yT = (2.2 + tf * 6.9) * s;
+          pushCanopyDome(vOut, iOut, 0, yT, 0, rT, 0.48 * s, (2.5 - tf * 0.45) * s, 10, cB, cM, cT, 0.32 + tf * 0.72);
         }
       } else {
-        // 4: Kuestenpalme - geschwungener geringelter Stamm + 7 boegenfoermige 3D-Palmwedel!
-        const hT = 8.2 * sc * s;
-        const dx1 = Math.cos(yaw) * 0.9 * sc * s, dz1 = Math.sin(yaw) * 0.9 * sc * s;
-        const dx2 = Math.cos(yaw) * 1.9 * sc * s, dz2 = Math.sin(yaw) * 1.9 * sc * s;
-        const pBark = [0.46 * vTint, 0.37 * vTint, 0.26 * vTint];
-        pushCyl(vOut, iOut, bx, by - 0.3 * s, bz, 0.34 * sc * s, 0.25 * sc * s, 0, hT * 0.52, dx1, dz1, 6, pBark, pBark, 0.0, 0.22);
-        pushCyl(vOut, iOut, bx + dx1, by + hT * 0.50, bz + dz1, 0.25 * sc * s, 0.18 * sc * s, 0, hT * 0.50, dx2 - dx1, dz2 - dz1, 6, pBark, [0.42, 0.34, 0.24], 0.22, 0.62);
-        const cx = bx + dx2, cy = by + hT, cz = bz + dz2;
-        const fCol0 = [0.22 * vTint, 0.42 * vTint, 0.14 * vTint];
-        const fCol1 = [0.34 * vTint, 0.56 * vTint, 0.19 * vTint];
-        const nFronds = 7;
+        // 4: Kuestenpalme - 3-teilig geschwungener Stamm + 9 gewoelbte doppelte 3D-Palmwedel!
+        const hT = 8.4 * s;
+        const pBark = [0.47, 0.38, 0.27];
+        pushCyl(vOut, iOut, 0, -0.35 * s, 0, 0.35 * s, 0.27 * s, 0, hT * 0.36, 0.52 * s, 0.12 * s, 10, pBark, pBark, 0.0, 0.15);
+        pushCyl(vOut, iOut, 0.52 * s, hT * 0.34, 0.12 * s, 0.27 * s, 0.21 * s, 0, hT * 0.34, 0.72 * s, 0.16 * s, 10, pBark, pBark, 0.15, 0.38);
+        pushCyl(vOut, iOut, 1.24 * s, hT * 0.66, 0.28 * s, 0.21 * s, 0.16 * s, 0, hT * 0.34, 0.62 * s, 0.14 * s, 10, pBark, [0.41, 0.34, 0.24], 0.38, 0.64);
+        const cx = 1.86 * s, cy = hT, cz = 0.42 * s;
+        const fCol0 = [0.22, 0.42, 0.14], fCol1 = [0.34, 0.56, 0.19], fCol2 = [0.40, 0.62, 0.22];
+        const nFronds = 9;
         for (let f = 0; f < nFronds; f++) {
-          const fa = yaw + (f / nFronds) * Math.PI * 2;
-          const ca = Math.cos(fa), sa = Math.sin(fa);
-          const px = -sa, pz = ca;
-          const fLen = (3.4 + (f % 2) * 0.5) * sc * s;
-          const fW = 0.58 * sc * s;
+          const fa = (f / nFronds) * Math.PI * 2;
+          const ca = Math.cos(fa), sa = Math.sin(fa), px = -sa, pz = ca;
+          const fLen = (3.55 + (f % 3) * 0.32) * s;
+          const fW = 0.54 * s;
           const base = (vOut.length / 10) | 0;
-          // Basis -> gewolbte Mitte -> haengende Spitze (je 2 Dreiecke mit sauberer Normale)
           vOut.push(cx, cy, cz, 0, 1, 0, fCol0[0], fCol0[1], fCol0[2], 0.65);
-          vOut.push(cx + ca * fLen * 0.52 - px * fW, cy + 0.72 * sc * s, cz + sa * fLen * 0.52 - pz * fW, -px * 0.25, 0.92, -pz * 0.25, fCol1[0], fCol1[1], fCol1[2], 0.95);
-          vOut.push(cx + ca * fLen * 0.52 + px * fW, cy + 0.72 * sc * s, cz + sa * fLen * 0.52 + pz * fW,  px * 0.25, 0.92,  pz * 0.25, fCol1[0], fCol1[1], fCol1[2], 0.95);
-          vOut.push(cx + ca * fLen, cy - 0.55 * sc * s, cz + sa * fLen, ca * 0.4, 0.85, sa * 0.4, fCol1[0] * 1.08, fCol1[1] * 1.08, fCol1[2], 1.25);
-          iOut.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
-          iOut.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+          vOut.push(cx + ca * fLen * 0.36 - px * fW * 0.85, cy + 0.74 * s, cz + sa * fLen * 0.36 - pz * fW * 0.85, -px * 0.22, 0.94, -pz * 0.22, fCol1[0], fCol1[1], fCol1[2], 0.85);
+          vOut.push(cx + ca * fLen * 0.36 + px * fW * 0.85, cy + 0.74 * s, cz + sa * fLen * 0.36 + pz * fW * 0.85,  px * 0.22, 0.94,  pz * 0.22, fCol1[0], fCol1[1], fCol1[2], 0.85);
+          vOut.push(cx + ca * fLen * 0.72 - px * fW * 0.68, cy + 0.42 * s, cz + sa * fLen * 0.72 - pz * fW * 0.68, -px * 0.28, 0.88, -pz * 0.28, fCol1[0], fCol1[1], fCol1[2], 1.05);
+          vOut.push(cx + ca * fLen * 0.72 + px * fW * 0.68, cy + 0.42 * s, cz + sa * fLen * 0.72 + pz * fW * 0.68,  px * 0.28, 0.88,  pz * 0.28, fCol1[0], fCol1[1], fCol1[2], 1.05);
+          vOut.push(cx + ca * fLen, cy - 0.68 * s, cz + sa * fLen, ca * 0.45, 0.78, sa * 0.45, fCol2[0], fCol2[1], fCol2[2], 1.28);
+          iOut.push(
+            base, base + 1, base + 2, base, base + 2, base + 1,
+            base + 1, base + 3, base + 2, base + 2, base + 3, base + 4,
+            base + 1, base + 2, base + 3, base + 2, base + 4, base + 3,
+            base + 3, base + 5, base + 4, base + 3, base + 4, base + 5
+          );
         }
       }
+      const vArr = new Float32Array(vOut), iArr = new Uint16Array(iOut);
+      const vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, vArr, gl.STATIC_DRAW);
+      const ibo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, iArr, gl.STATIC_DRAW);
+      return { vbo, ibo, idxCount: iArr.length, vaoOwner: {} };
     };
 
-    // Pro Zelle in Uint16-sichere Teil-Batches (max. ~56.000 Vertices) backen
-    for (let ci = 0; ci < buckets.length; ci++) {
-      const list = buckets[ci];
-      if (!list || !list.length) continue;
-      let vOut = [], iOut = [];
-      let bx0 = Infinity, by0 = Infinity, bz0 = Infinity, bx1 = -Infinity, by1 = -Infinity, bz1 = -Infinity;
+    const protos = [buildProto(0), buildProto(1), buildProto(2), buildProto(3), buildProto(4)];
 
-      const flushBatch = () => {
-        if (!iOut.length) return;
-        const vArr = new Float32Array(vOut);
-        const iArr = new Uint16Array(iOut);
-        const vbo = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-        gl.bufferData(gl.ARRAY_BUFFER, vArr, gl.STATIC_DRAW);
-        const ibo = gl.createBuffer();
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, iArr, gl.STATIC_DRAW);
-        cells.push({
-          vbo, ibo, idxCount: iArr.length,
-          box: [bx0 - 6 * s, by0 - 2 * s, bz0 - 6 * s, bx1 + 6 * s, by1 + 15 * s, bz1 + 6 * s],
-        });
-        vOut = []; iOut = [];
-        bx0 = Infinity; by0 = Infinity; bz0 = Infinity; bx1 = -Infinity; by1 = -Infinity; bz1 = -Infinity;
-      };
-
-      for (let k = 0; k < list.length; k++) {
-        const ti = list[k];
-        const wx = trees.mx[ti] * s;
-        const wy = trees.yM[ti] * s;
-        const wz = trees.mz[ti] * s;
-        if (wx < bx0) bx0 = wx; if (wx > bx1) bx1 = wx;
-        if (wy < by0) by0 = wy; if (wy > by1) by1 = wy;
-        if (wz < bz0) bz0 = wz; if (wz > bz1) bz1 = wz;
-        addTreeMesh(vOut, iOut, wx, wy, wz, trees.kind[ti], trees.scale[ti], vfOwHash2(ti, trees.kind[ti] * 17 + 3));
-        if ((vOut.length / 10) > 56000) flushBatch();
+    // 8x8 Frustum-Zellen mit kompakten 8-Float-Instanzlisten je Baumart (CPU ~1 MB statt 56.28 MB GPU!)
+    const rawCells = new Array(C * C);
+    for (let i = 0; i < trees.count; i++) {
+      const mx = trees.mx[i], mz = trees.mz[i];
+      const cx = vfOwClamp(Math.floor((mx + VF_OW_HALF_M) / cellM), 0, C - 1);
+      const cz = vfOwClamp(Math.floor((mz + VF_OW_HALF_M) / cellM), 0, C - 1);
+      const ci = cz * C + cx;
+      let cell = rawCells[ci];
+      if (!cell) {
+        cell = { lists: [[], [], [], [], []], box: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] };
+        rawCells[ci] = cell;
       }
-      flushBatch();
+      const kind = (trees.kind[i] | 0) % 5;
+      const wx = mx * s, wy = trees.yM[i] * s, wz = mz * s;
+      const sc = trees.scale[i] || 1.0;
+      const seed = vfOwHash2(i, kind * 17 + 3);
+      const yaw = seed * Math.PI * 2;
+      const tint = 0.88 + 0.24 * seed;
+      cell.lists[kind].push(wx, wy, wz, sc, Math.cos(yaw), Math.sin(yaw), tint, 0);
+      const bx = cell.box;
+      if (wx < bx[0]) bx[0] = wx; if (wx > bx[3]) bx[3] = wx;
+      if (wy < bx[1]) bx[1] = wy; if (wy > bx[4]) bx[4] = wy;
+      if (wz < bx[2]) bx[2] = wz; if (wz > bx[5]) bx[5] = wz;
     }
-    return cells;
+
+    const cells = [];
+    for (let ci = 0; ci < rawCells.length; ci++) {
+      const rc = rawCells[ci];
+      if (!rc) continue;
+      const byKind = new Array(5);
+      for (let k = 0; k < 5; k++) {
+        byKind[k] = rc.lists[k].length ? new Float32Array(rc.lists[k]) : null;
+      }
+      cells.push({
+        byKind,
+        box: [rc.box[0] - 6 * s, rc.box[1] - 2 * s, rc.box[2] - 6 * s, rc.box[3] + 6 * s, rc.box[4] + 15 * s, rc.box[5] + 6 * s],
+      });
+    }
+
+    const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+    const instExt = (!gl2 && gl && typeof gl.getExtension === 'function') ? gl.getExtension('ANGLE_instanced_arrays') : null;
+    const canInst = !!(gl2 || instExt);
+    const maxInst = 6144;
+    const instData = canInst ? new Float32Array(maxInst * 8) : null;
+    let instVbo = null;
+    if (canInst) {
+      instVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, instVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, instData.byteLength, gl.DYNAMIC_DRAW);
+    }
+    return { protos, cells, canInst, instExt, instVbo, instData, maxInst };
+  }
+
+  function vfOwWaldInstWeg(gl, O) {
+    if (!O || !O.treeGpu) return;
+    const tg = O.treeGpu;
+    if (gl && !(gl.isContextLost && gl.isContextLost())) {
+      try {
+        if (tg.protos) {
+          for (let i = 0; i < tg.protos.length; i++) {
+            const pr = tg.protos[i];
+            if (!pr) continue;
+            if (typeof vfGl2VaoWeg === 'function' && pr.vaoOwner) vfGl2VaoWeg(gl, pr.vaoOwner);
+            if (pr.vbo) gl.deleteBuffer(pr.vbo);
+            if (pr.ibo) gl.deleteBuffer(pr.ibo);
+          }
+        }
+        if (tg.instVbo) gl.deleteBuffer(tg.instVbo);
+      } catch (e) { /* egal */ }
+    }
+    O.treeGpu = null;
   }
 
   // =========================================================================
@@ -4034,10 +5188,12 @@
     const maxDistW = 2400 * VF_OW_MASSSTAB;
     const maxDist2 = maxDistW * maxDistW;
 
+    const nowMs = Date.now();
     let bestTile = null, bestD2 = maxDist2;
     for (let i = 0; i < O.szeneTiles.length; i++) {
       const tile = O.szeneTiles[i];
       if (tile.state !== 'idle') continue;
+      if (tile.retryAfter && nowMs < tile.retryAfter) continue;
       const d2 = typeof vfBoxDist2XZ === 'function'
         ? vfBoxDist2XZ(tile.box, ax, az)
         : ((ax < tile.box[0] ? tile.box[0] - ax : (ax > tile.box[3] ? ax - tile.box[3] : 0)) ** 2
@@ -4049,6 +5205,16 @@
     bestTile.state = 'loading';
     O.szeneInFlight++;
 
+    const scheduleRetry = () => {
+      bestTile.retries = (bestTile.retries || 0) + 1;
+      if (bestTile.retries < 3) {
+        bestTile.state = 'idle';
+        bestTile.retryAfter = Date.now() + 3000 * bestTile.retries;
+      } else {
+        bestTile.state = 'empty';
+      }
+    };
+
     fetch(bestTile.file, { cache: 'no-cache' }).then((r) => {
       if (!r.ok) return null;
       return r.arrayBuffer();
@@ -4058,7 +5224,11 @@
         bestTile.state = 'empty';
         return;
       }
-      if (!buf || buf.byteLength < 132) {
+      if (!buf) {
+        scheduleRetry();
+        return;
+      }
+      if (buf.byteLength < 132) {
         bestTile.state = 'empty';
         return;
       }
@@ -4086,7 +5256,7 @@
       O.szeneSchVer = (O.szeneSchVer || 0) + 1;
     }).catch(() => {
       O.szeneInFlight = Math.max(0, O.szeneInFlight - 1);
-      bestTile.state = 'empty';
+      scheduleRetry();
     });
   }
 
@@ -4599,7 +5769,7 @@
     for (let i = 0; i < list.length; i++) {
       const bz = list[i];
       const fX = bz.fwdX, fZ = bz.fwdZ;
-      const rX = -fZ, rZ = fX;
+      const rX = fZ, rZ = -fX; // Rechtshaendige Rotation (det = +1 statt Spiegelung!)
       const model = new Float32Array([
         rX, 0, rZ, 0,
         0,  1, 0,  0,
@@ -4648,7 +5818,7 @@
     for (let i = 0; i < list.length; i++) {
       const bz = list[i];
       const fX = bz.fwdX, fZ = bz.fwdZ;
-      const rX = -fZ, rZ = fX;
+      const rX = fZ, rZ = -fX; // Rechtshaendige Basis passend zu model (det = +1)
       const F = { o: [bz.xW, bz.yW, bz.zW], r: [rX, 0, rZ], u: [0, 1, 0], f: [fX, 0, fZ], s };
 
       // Status-LED neben dem oberen Objektiv (rot = aktiv / smaragdgruen = bereits geblitzt)
@@ -4864,6 +6034,18 @@
     return { vbo, data, maxSplinters, count: 0, vaoOwner: {} };
   }
 
+  // Hochgezogene Konstanten & Scratch-Puffer fuer 0 Per-Frame-Allokationen in vfOwSplitterMalen
+  var VF_OW_SPLINTER_FACES = [
+    [[-1,-1, 1], [ 1,-1, 1], [ 1, 1, 1], [-1, 1, 1], [ 0, 0, 1]],
+    [[ 1,-1,-1], [-1,-1,-1], [-1, 1,-1], [ 1, 1,-1], [ 0, 0,-1]],
+    [[ 1,-1, 1], [ 1,-1,-1], [ 1, 1,-1], [ 1, 1, 1], [ 1, 0, 0]],
+    [[-1,-1,-1], [-1,-1, 1], [-1, 1, 1], [-1, 1,-1], [-1, 0, 0]],
+    [[-1, 1, 1], [ 1, 1, 1], [ 1, 1,-1], [-1, 1,-1], [ 0, 1, 0]],
+    [[-1,-1,-1], [ 1,-1,-1], [ 1,-1, 1], [-1,-1, 1], [ 0,-1, 0]],
+  ];
+  var VF_OW_SPLINTER_TRIS = [0, 1, 2, 0, 2, 3];
+  var vfOwSplinterCorners = new Float32Array(12);
+
   function vfOwSplitterMalen(gl, O, SP, gl2, pidS) {
     const spl = vfOwChalSt.splinters;
     const D = O && O.splinterDyn;
@@ -4873,16 +6055,9 @@
     const out = D.data;
     const nDraw = Math.min(spl.length, D.maxSplinters);
     let ptr = 0;
-
-    // Lokale 6-Flaechen-Quader-Definition mit sauberen Auswaerts-Normalen
-    const faces = [
-      [[-1,-1, 1], [ 1,-1, 1], [ 1, 1, 1], [-1, 1, 1], [ 0, 0, 1]],
-      [[ 1,-1,-1], [-1,-1,-1], [-1, 1,-1], [ 1, 1,-1], [ 0, 0,-1]],
-      [[ 1,-1, 1], [ 1,-1,-1], [ 1, 1,-1], [ 1, 1, 1], [ 1, 0, 0]],
-      [[-1,-1,-1], [-1,-1, 1], [-1, 1, 1], [-1, 1,-1], [-1, 0, 0]],
-      [[-1, 1, 1], [ 1, 1, 1], [ 1, 1,-1], [-1, 1,-1], [ 0, 1, 0]],
-      [[-1,-1,-1], [ 1,-1,-1], [ 1,-1, 1], [-1,-1, 1], [ 0,-1, 0]],
-    ];
+    const faces = VF_OW_SPLINTER_FACES;
+    const tris = VF_OW_SPLINTER_TRIS;
+    const corners = vfOwSplinterCorners;
 
     for (let i = 0; i < nDraw; i++) {
       const p = spl[i];
@@ -4910,22 +6085,19 @@
         const ny = m10 * fn[0] + m11 * fn[1] + m12 * fn[2];
         const nz = m20 * fn[0] + m21 * fn[1] + m22 * fn[2];
 
-        const corners = [null, null, null, null];
         for (let ci = 0; ci < 4; ci++) {
           const lx = fc[ci][0] * hx, ly = fc[ci][1] * hy, lz = fc[ci][2] * hz;
-          corners[ci] = [
-            cx + m00 * lx + m01 * ly + m02 * lz,
-            cy + m10 * lx + m11 * ly + m12 * lz,
-            cz + m20 * lx + m21 * ly + m22 * lz,
-          ];
+          const co = ci * 3;
+          corners[co]     = cx + m00 * lx + m01 * ly + m02 * lz;
+          corners[co + 1] = cy + m10 * lx + m11 * ly + m12 * lz;
+          corners[co + 2] = cz + m20 * lx + m21 * ly + m22 * lz;
         }
-        const tris = [0, 1, 2, 0, 2, 3];
         for (let ti = 0; ti < 6; ti++) {
-          const v = corners[tris[ti]];
-          out[ptr++] = v[0]; out[ptr++] = v[1]; out[ptr++] = v[2];
-          out[ptr++] = nx;   out[ptr++] = ny;   out[ptr++] = nz;
-          out[ptr++] = uEnc; out[ptr++] = vEnc;
-          out[ptr++] = cr;   out[ptr++] = cg;   out[ptr++] = cb;
+          const co = tris[ti] * 3;
+          out[ptr++] = corners[co]; out[ptr++] = corners[co + 1]; out[ptr++] = corners[co + 2];
+          out[ptr++] = nx;          out[ptr++] = ny;              out[ptr++] = nz;
+          out[ptr++] = uEnc;        out[ptr++] = vEnc;
+          out[ptr++] = cr;          out[ptr++] = cg;              out[ptr++] = cb;
         }
       }
     }
@@ -4983,7 +6155,7 @@
   function vfOwSpielerAglM(xW, zW) {
     if (typeof VF === 'undefined' || !VF) return 0;
     if (VF.hubschrauber || VF.flieger) {
-      const b = vfOwBoden(xW, zW);
+      const b = vfOwBodenIn(xW, zW, undefined, vfOwAglBodenTmp);
       const zM = Number.isFinite(VF.z) ? (VF.z * VF_OW_INV_MASSSTAB) : b.zM;
       return Math.max(0, zM - b.zM);
     }
@@ -5129,7 +6301,7 @@
       p.ry += p.wy * dt;
       p.rz += p.wz * dt;
 
-      const bd = vfOwBoden(p.x * s, p.z * s);
+      const bd = vfOwBodenIn(p.x * s, p.z * s, p.y, vfOwCrateBodenTmp);
       const minY = bd.zM + 0.05;
       if (p.y < minY) {
         p.y = minY;
@@ -5143,17 +6315,16 @@
       }
     }
 
-    // 2. Spieler-Kollision mit unversehrten Holzkisten (<= 2.35 m, Tempo > 5 km/h, AGL < 4 m)
+    // 2. Spieler-Kollision mit unversehrten Holzkisten (<= 2 km/h solider Block, > 2 km/h zersplittern + leichter Holz-Bump!)
     if (typeof VF === 'undefined' || !VF || !VF.aktiv) return;
-    const kmh = vfOwSpielerKmh();
-    if (kmh <= 5.0) return;
     if (vfOwSpielerAglM(VF.x, VF.y) >= 4.0) return;
+    const kmh = vfOwSpielerKmh();
 
     const pmx = (VF.x || 0) * VF_OW_INV_MASSSTAB;
     const pmz = (VF.y || 0) * VF_OW_INV_MASSSTAB;
     const pRefYM = (VF.moto && Number.isFinite(VF.moto.worldZ)) ? VF.moto.worldZ
       : (Number.isFinite(VF.z) ? (VF.z * VF_OW_INV_MASSSTAB) : undefined);
-    const pBdK = vfOwBoden(VF.x, VF.y, pRefYM);
+    const pBdK = vfOwBodenIn(VF.x, VF.y, pRefYM, vfOwCrateBodenTmp);
     const pYM = (VF.moto && VF.moto.airborne && Number.isFinite(VF.moto.worldZ)) ? VF.moto.worldZ
       : ((VF.hubschrauber || VF.flieger) && Number.isFinite(VF.z)) ? (VF.z * VF_OW_INV_MASSSTAB)
       : (Number.isFinite(VF.z) ? Math.max(pBdK.zM, VF.z * VF_OW_INV_MASSSTAB) : pBdK.zM);
@@ -5173,11 +6344,34 @@
       const k = list[i];
       if (k.smashed) continue;
       const dx = pmx - k.mx, dz = pmz - k.mz;
-      if (dx * dx + dz * dz > 2.35 * 2.35) continue;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > 2.35 * 2.35) continue;
       if (Math.abs(pYM - k.yM) >= 3.0) continue; // 3D-Hoehenpruefung gegen Viadukt-Durchgriffe
+
+      if (kmh <= 2.0) {
+        // Kriechtempo / Parken: kein Durchfahren durch unversehrte Holzkisten!
+        const minR = VF.moto ? 1.45 : 1.85;
+        if (d2 < minR * minR) {
+          const d = Math.sqrt(d2);
+          const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0;
+          const pen = minR - d + 0.02;
+          VF.x += nx * pen * s;
+          VF.y += nz * pen * s;
+          vfOwImpulsAnwenden(nx, nz, k.mx + nx * 0.65, k.mz + nz * 0.65, 3, null, 0);
+        }
+        continue;
+      }
 
       k.smashed = true;
       vfOwKistenSplitterSpawnen(k, pVxM, pVzM);
+      // Sanfter spuerbarer Holz-Bump (6% Geschwindigkeitsabzug statt Null-Widerstand)
+      if (Number.isFinite(VF.vxW)) VF.vxW *= 0.94;
+      if (Number.isFinite(VF.vyW)) VF.vyW *= 0.94;
+      if (VF.lp && Number.isFinite(VF.lp.vx)) VF.lp.vx *= 0.94;
+      if (VF.moto && Number.isFinite(VF.moto.vx)) VF.moto.vx *= 0.94;
+      if (typeof physEngine !== 'undefined' && physEngine && physEngine.state && Number.isFinite(physEngine.state.speedKmh)) {
+        physEngine.state.speedKmh *= 0.94;
+      }
       vfOwKisteTon();
       vfOwRumble(0.55, 0.42, 130);
       if (typeof vfUltraFunken === 'function') {
@@ -5481,7 +6675,7 @@
     if (hasPlayer) {
       const pRefYM = (VF.moto && Number.isFinite(VF.moto.worldZ)) ? VF.moto.worldZ
         : (Number.isFinite(VF.z) ? (VF.z * VF_OW_INV_MASSSTAB) : undefined);
-      const pBd = vfOwBoden(VF.x, VF.y, pRefYM);
+      const pBd = vfOwBodenIn(VF.x, VF.y, pRefYM, vfOwHeroBodenTmp);
       pYM = (VF.moto && VF.moto.airborne && Number.isFinite(VF.moto.worldZ)) ? VF.moto.worldZ
         : (Number.isFinite(VF.z) ? Math.max(pBd.zM, VF.z * VF_OW_INV_MASSSTAB) : pBd.zM);
     }
@@ -5517,9 +6711,10 @@
         const offM = Math.hypot(h.mx - refPt2.mx, h.mz - refPt2.mz);
         if (offM > h.shoveOffDist) h.shoveOffDist = offM;
 
-        const bGnd = vfOwBoden(h.mx * s, h.mz * s, h.prevYM !== undefined ? h.prevYM : h.yM);
-        h.prevYM = bGnd.zM;
-        h.yM = Math.max(-0.25, bGnd.zM + ((bGnd.onBridge || bGnd.inTunnel) ? 0.055 : (bGnd.onRoad ? 0.098 : 0.04)));
+        const bGnd = vfOwBodenIn(h.mx * s, h.mz * s, h.prevYM !== undefined ? h.prevYM : h.yM, vfOwHeroBodenTmp);
+        const rawBaseY = bGnd.zM - (bGnd.surfLift || 0);
+        h.prevYM = rawBaseY;
+        h.yM = Math.max(-0.25, rawBaseY + ((bGnd.onBridge || bGnd.inTunnel) ? 0.055 : (bGnd.onRoad ? 0.098 : 0.04)));
 
         // Takedown NUR wenn Spieler aktiv gerammt hat + Hero von der Strasse gedraengt + >= 2.2 m off-spline!
         if (!h.takedownReported && h.shovedByPlayer && !bGnd.onRoad && h.shoveOffDist >= 2.2) {
@@ -5563,9 +6758,10 @@
         h.hDeg = h.recStartH + dhR * frac;
         const hRad = h.hDeg * Math.PI / 180;
         h.tx = Math.sin(hRad); h.tz = -Math.cos(hRad);
-        const bdR = vfOwBoden(h.mx * s, h.mz * s, h.prevYM !== undefined ? h.prevYM : smp.yM);
-        h.prevYM = bdR.zM;
-        h.yM = bdR.zM + ((bdR.onBridge || bdR.inTunnel) ? 0.055 : (bdR.onRoad ? 0.098 : 0.04));
+        const bdR = vfOwBodenIn(h.mx * s, h.mz * s, h.prevYM !== undefined ? h.prevYM : smp.yM, vfOwHeroBodenTmp);
+        const rawBaseR = bdR.zM - (bdR.surfLift || 0);
+        h.prevYM = rawBaseR;
+        h.yM = rawBaseR + ((bdR.onBridge || bdR.inTunnel) ? 0.055 : (bdR.onRoad ? 0.098 : 0.04));
         h.bremse = false;
         h.lenk = vfOwClamp(dhR * Math.PI / 180 * 0.35, -0.45, 0.45);
         h.rad += (h.vNow * dts) / h.wheelR;
@@ -5575,9 +6771,10 @@
         const curS = ((sBase + h.sOffset) % len + len) % len;
         const smp = vfOwHeroRouteSample(rt, curS);
         const aheadSmp = vfOwHeroRouteSample(rt, curS + 14.0);
-        const bd = vfOwBoden(smp.mx * s, smp.mz * s, h.prevYM !== undefined ? h.prevYM : smp.yM);
-        h.prevYM = bd.zM;
-        const yGround = bd.zM + ((bd.onBridge || bd.inTunnel) ? 0.055 : (bd.onRoad ? 0.098 : 0.04));
+        const bd = vfOwBodenIn(smp.mx * s, smp.mz * s, h.prevYM !== undefined ? h.prevYM : smp.yM, vfOwHeroBodenTmp);
+        const rawBaseG = bd.zM - (bd.surfLift || 0);
+        h.prevYM = rawBaseG;
+        const yGround = rawBaseG + ((bd.onBridge || bd.inTunnel) ? 0.055 : (bd.onRoad ? 0.098 : 0.04));
         const vCurve = smp.vProf;
 
         // Dynamischer Brems-Lookahead + Vertikalpruefung + KI-Verkehr-Ausweichen
@@ -5621,6 +6818,8 @@
               nx /= nl; nz /= nl; // Hero -> Spieler
               VF.x += nx * (pen * 0.55) * s;
               VF.y += nz * (pen * 0.55) * s;
+              // Realer physikalischer Kollisionsimpuls auf den Spieler beim Hero-Kontakt!
+              vfOwImpulsAnwenden(nx, nz, smp.mx + rxH * cx + smp.tx * cz, smp.mz + rzH * cx + smp.tz * cz, 2, null, 0);
 
               const rvx = pVxM - smp.tx * h.vNow;
               const rvz = pVzM - smp.tz * h.vNow;
@@ -5649,6 +6848,26 @@
                 brakeNow = true;
                 hardBlock = true;
               }
+            }
+          }
+        }
+
+        // Hero-vs-Hero Ausweichen (verhindert Ineinanderfahren auf gemeinsamen Strassenabschnitten!)
+        if (!h.shoved && !hardBlock) {
+          const hCheckR2 = (lookAhead + h.halfL + 5.0) * (lookAhead + h.halfL + 5.0);
+          for (let ji = 0; ji < list.length; ji++) {
+            if (ji === i) continue;
+            const oh = list[ji];
+            if (!oh || Math.abs(oh.yM - yGround) > 2.8) continue;
+            const dx = oh.mx - smp.mx, dz = oh.mz - smp.mz;
+            if (dx * dx + dz * dz > hCheckR2) continue;
+            const ahead = dx * smp.tx + dz * smp.tz;
+            if (ahead <= 0.5 || ahead > lookAhead) continue;
+            const lat = Math.abs(dx * rxH + dz * rzH);
+            if (lat < h.halfW + oh.halfW + 0.55) {
+              brakeNow = true;
+              hardBlock = true;
+              break;
             }
           }
         }
@@ -5830,50 +7049,64 @@
     const s = VF_OW_MASSSTAB;
     const indexAb = meta.indexAb | 0;
     const teile = Array.isArray(meta.teile) ? meta.teile : [];
+    const totalVerts = meta.ecken | 0;
     const totalIdx = meta.indizes | 0;
-    if (!totalIdx || indexAb <= 0 || buf.byteLength < indexAb + totalIdx * 2) {
+    if (!totalVerts || !totalIdx || indexAb <= 0 || buf.byteLength < indexAb + totalIdx * 2 || totalVerts > 65535) {
       return { barnShared: null, barnItems: items };
     }
+    // Indexierte Uebergabe (23.851 Verts + Uint16 IBO statt 46.836 entpackter Dreieckssuppen-Verts -> ~50% weniger VRAM & Vertex-Last!)
     const f32 = vfOwReadF32LE(buf.slice(0, indexAb));
     const u16 = vfOwReadU16LE(buf.slice(indexAb));
-    const verts = new Float32Array(totalIdx * 11);
-    let wp = 0;
+    const verts = new Float32Array(totalVerts * 11);
+    const idxOut = new Uint16Array(totalIdx);
+    let idxPtr = 0;
+
     for (let ti = 0; ti < teile.length; ti++) {
       const tp = teile[ti];
       const e0 = tp.ecke0 | 0;
+      const eN = tp.ecken | 0;
       const i0 = tp.index0 | 0;
       const iN = tp.indizes | 0;
       const isLamp = tp.rolle === 'scheinwerfer' || Array.isArray(tp.emissive);
       const em = Array.isArray(tp.emissive) ? tp.emissive : [1.0, 0.72, 0.30];
-      for (let k = 0; k < iN; k++) {
-        const vi = e0 + u16[i0 + k];
+      for (let v = 0; v < eN; v++) {
+        const vi = e0 + v;
+        if (vi >= totalVerts) break;
         const o = vi * 8;
-        verts[wp++] = f32[o] * s;
-        verts[wp++] = f32[o + 1] * s;
-        verts[wp++] = f32[o + 2] * s;
-        verts[wp++] = f32[o + 3];
-        verts[wp++] = f32[o + 4];
-        verts[wp++] = f32[o + 5];
+        const wp = vi * 11;
+        verts[wp]     = f32[o] * s;
+        verts[wp + 1] = f32[o + 1] * s;
+        verts[wp + 2] = f32[o + 2] * s;
+        verts[wp + 3] = f32[o + 3];
+        verts[wp + 4] = f32[o + 4];
+        verts[wp + 5] = f32[o + 5];
         if (isLamp) {
-          verts[wp++] = -0.85;
-          verts[wp++] = 2.75;
-          verts[wp++] = em[0];
-          verts[wp++] = em[1];
-          verts[wp++] = em[2];
+          verts[wp + 6] = -0.85;
+          verts[wp + 7] = 2.75;
+          verts[wp + 8] = em[0];
+          verts[wp + 9] = em[1];
+          verts[wp + 10] = em[2];
         } else {
-          verts[wp++] = f32[o + 6];
-          verts[wp++] = f32[o + 7];
-          verts[wp++] = 1.0;
-          verts[wp++] = 1.0;
-          verts[wp++] = 1.0;
+          verts[wp + 6] = f32[o + 6];
+          verts[wp + 7] = f32[o + 7];
+          verts[wp + 8] = 1.0;
+          verts[wp + 9] = 1.0;
+          verts[wp + 10] = 1.0;
         }
       }
+      for (let k = 0; k < iN; k++) {
+        idxOut[idxPtr++] = e0 + u16[i0 + k];
+      }
     }
+
     const vbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    const ibo = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxPtr === totalIdx ? idxOut : idxOut.subarray(0, idxPtr), gl.STATIC_DRAW);
     return {
-      barnShared: { vbo, count: (wp / 11) | 0, vaoOwner: {} },
+      barnShared: { vbo, ibo, idxCount: idxPtr, count: idxPtr, vaoOwner: {} },
       barnItems: items,
     };
   }
@@ -5899,11 +7132,16 @@
       const d2 = dx * dx + dz * dz;
       if (d2 > 36 * 36) continue;
 
-      // 1. Scheunenfund-Entdeckung (< 16.5 m um die Scheune & < 8 m Hoehendifferenz)
-      if (!b.discovered && d2 <= 16.5 * 16.5 && Math.abs(pYM - b.yM) < 8.5) {
+      const lx = dx * (-b.cosR) + dz * (-b.sinR);
+      const lz = dx * b.sinR + dz * (-b.cosR);
+
+      // 1. Scheunenfund-Entdeckung: im Innenraum (<= 9.5 m) oder frontseitig vor dem offenen Tor (lz > -0.5, <= 15.5 m)
+      if (!b.discovered && Math.abs(pYM - b.yM) < 8.5
+        && (d2 <= 9.5 * 9.5 || (lz > -0.5 && d2 <= 15.5 * 15.5 && Math.abs(lx) < 9.5))) {
         if (!Array.isArray(st.scheunen)) st.scheunen = [];
         if (st.scheunen.indexOf(b.id) < 0) st.scheunen.push(b.id);
         b.discovered = true;
+        vfOwScheunenSt.cacheKey = '';
         const neu = vfCcPruefeFreischaltungen(st, 'scheune');
         vfCcSpeichern();
         vfOwFanfareTon();
@@ -5913,28 +7151,31 @@
         vfOwChalHudAktualisieren();
       }
 
-      // 2. Sanfte Kollision nur an den 3 massiven Steinwaenden (3.8 m breites Fronttor bleibt frei befahrbar!)
-      if (isGround && d2 < 12 * 12 && Math.abs(pYM - b.yM) < 4.5) {
-        const lx = dx * (-b.cosR) + dz * (-b.sinR);
-        const lz = dx * b.sinR + dz * (-b.cosR);
-        const pad = 1.05;
-        let pushLx = 0, pushLz = 0;
-        // Linke & rechte Aussenwand (|lx| in [4.1, 5.2], lz in [-6.1, +5.9])
-        if (lz > -6.1 - pad && lz < 5.9 + pad) {
-          if (lx < -4.1 + pad && lx > -5.3 - pad) pushLx = lx > -4.65 ? (-4.1 + pad - lx) : (-5.3 - pad - lx);
-          else if (lx > 4.1 - pad && lx < 5.3 + pad) pushLx = lx < 4.65 ? (4.1 - pad - lx) : (5.3 + pad - lx);
-        }
-        // Rueckwand (lz in [-6.3, -5.2], |lx| < 5.3)
-        if (Math.abs(lx) < 5.3 + pad && lz < -5.2 + pad && lz > -6.4 - pad) {
-          pushLz = lz > -5.8 ? (-5.2 + pad - lz) : (-6.4 - pad - lz);
-        }
-        if (pushLx !== 0 || pushLz !== 0) {
-          const wx = pushLx * (-b.cosR) + pushLz * b.sinR;
-          const wz = pushLx * (-b.sinR) + pushLz * (-b.cosR);
-          const wl = Math.hypot(wx, wz) || 1;
-          VF.x += wx * s;
-          VF.y += wz * s;
-          vfOwImpulsAnwenden(wx / wl, wz / wl, pmx - wx, pmz - wz, 3, null, 0);
+      // 2. Geparktes Scheunenfund-Klassiker-Auto: solide OBB-Kollision solange unentdeckt (Steinwaende liegen direkt in D.colGrid!)
+      if (!b.discovered && isGround && d2 < 9.0 * 9.0 && Math.abs(pYM - b.carYM) < 3.0) {
+        const cdx = pmx - b.carMx, cdz = pmz - b.carMz;
+        const clx = cdx * (-b.cosR) + cdz * (-b.sinR);
+        const clz = cdx * b.sinR + cdz * (-b.cosR);
+        const hwC = 0.96, hlC = 2.20, pR = VF.moto ? 0.65 : 0.95;
+        const cx = vfOwClamp(clx, -hwC, hwC), cz = vfOwClamp(clz, -hlC, hlC);
+        const ox = clx - cx, oz = clz - cz;
+        const oD2 = ox * ox + oz * oz;
+        if (oD2 < pR * pR) {
+          let lnx = 0, lnz = 0, pen = 0;
+          if (oD2 > 1e-8) {
+            const od = Math.sqrt(oD2);
+            pen = pR - od; lnx = ox / od; lnz = oz / od;
+          } else {
+            const pX = hwC - Math.abs(clx), pZ = hlC - Math.abs(clz);
+            if (pX < pZ) { lnx = clx >= 0 ? 1 : -1; pen = pX + pR; }
+            else { lnz = clz >= 0 ? 1 : -1; pen = pZ + pR; }
+          }
+          const nx = lnx * (-b.cosR) + lnz * b.sinR;
+          const nz = lnx * (-b.sinR) + lnz * (-b.cosR);
+          const nl = Math.hypot(nx, nz) || 1;
+          VF.x += (nx / nl) * (pen + 0.02) * s;
+          VF.y += (nz / nl) * (pen + 0.02) * s;
+          vfOwImpulsAnwenden(nx / nl, nz / nl, b.carMx + cx * (-b.cosR) + cz * b.sinR, b.carMz + cx * (-b.sinR) + cz * (-b.cosR), 2, null, 0);
         }
       }
     }
@@ -5950,6 +7191,8 @@
   var VF_OW_TREE_BASE_H = [11.5, 13.0, 7.2, 13.8, 10.2];     // Stamm+Kronenhoehe (m)
   var vfOwColLastFxAt = 0;
   var vfOwColStamp = 0;
+  var vfOwColPrevMx = NaN;
+  var vfOwColPrevMz = NaN;
 
   function vfOwKollisionIndexBauen(D) {
     if (!D) return null;
@@ -6006,12 +7249,20 @@
       insBox('walls', idx, Math.min(ax, bx) - rad, Math.min(az, bz) - rad, Math.max(ax, bx) + rad, Math.max(az, bz) + rad);
     };
 
-    // 1. Statische 3D-Szenerie-Kollider aus szene_index.json (Haeuser, Denkmaeler, Leuchtturm, Hangars, Brueckenpfeiler, Tunnelportale, Galerie, Masten, Helden-Baeume)
+    // 1. Statische 3D-Szenerie-Kollider aus szene_index.json (inkl. Korrektur von OBB #104 an porto_harbor_mole!)
     const sc = D.szeneColliders;
     if (sc && Array.isArray(sc.obbs)) {
       for (let i = 0; i < sc.obbs.length; i++) {
         const o = sc.obbs[i];
-        if (o && o.length >= 9) addObb(+o[0], +o[1], +o[2], +o[3], +o[4], +o[5], +o[6], +o[7], o[8] | 0);
+        if (!o || o.length < 9) continue;
+        let cx = +o[0], cz = +o[1], ux = +o[2], uz = +o[3], hu = +o[4], hv = +o[5];
+        // OBB #104 ([620.13, 1213.11]) ragt 0.66 m auf porto_harbor_mole -> sauber zuruecksetzen & einkuerzen!
+        if (Math.abs(cx - 620.13) < 2.5 && Math.abs(cz - 1213.11) < 2.5 && hu > 8.0 && hv < 0.6) {
+          cx -= 1.65;
+          cz += 1.05;
+          hu = 7.35;
+        }
+        addObb(cx, cz, ux, uz, hu, hv, +o[6], +o[7], o[8] | 0);
       }
       counts.obbs = obbs.length;
     }
@@ -6022,6 +7273,25 @@
       }
       counts.cyls = cyls.length;
     }
+
+    // 1B. Alle 5 Steinscheunen direkt ins 3D-Raumgitter (Seiten-, Rueck-, Front-Torflanken & Dach fuer Luftfahrzeuge; mat=0 Stein!)
+    if (D.barnManifest && vfOwScheunenSt.dataRef !== D) vfOwScheunenInit(D);
+    const barnList = vfOwScheunenSt && Array.isArray(vfOwScheunenSt.list) ? vfOwScheunenSt.list : [];
+    for (let bi = 0; bi < barnList.length; bi++) {
+      const b = barnList[bi];
+      const rx = -b.cosR, rz = -b.sinR; // lokal +X
+      const fx = b.sinR,  fz = -b.cosR; // lokal +Z (aus dem Fronttor)
+      const putBarnObb = (lx, lz, hu, hv, y0, y1) => {
+        addObb(b.mx + rx * lx + fx * lz, b.mz + rz * lx + fz * lz, rx, rz, hu, hv, y0, y1, 0);
+      };
+      putBarnObb(-4.70, -0.10, 0.55, 6.10, b.yM - 0.5, b.yM + 4.2); // Linke Steinwand
+      putBarnObb( 4.70, -0.10, 0.55, 6.10, b.yM - 0.5, b.yM + 4.2); // Rechte Steinwand
+      putBarnObb( 0.00, -5.80, 5.25, 0.55, b.yM - 0.5, b.yM + 4.5); // Rueckwand
+      putBarnObb(-3.60,  5.55, 1.65, 0.45, b.yM - 0.5, b.yM + 4.2); // Frontwand links neben 3.9-m-Tor
+      putBarnObb( 3.60,  5.55, 1.65, 0.45, b.yM - 0.5, b.yM + 4.2); // Frontwand rechts neben 3.9-m-Tor
+      putBarnObb( 0.00, -0.10, 5.40, 6.30, b.yM + 3.6, b.yM + 6.2); // Dach-OBB fuer Hubschrauber/Flugzeuge
+    }
+    counts.obbs = obbs.length;
 
     // 2. Alle ~31.500 Wald-Baumstaemme direkt ueber Index aus D.trees (null Extra-Objekte pro Baum!)
     const tr = D.trees;
@@ -6076,6 +7346,9 @@
         const segL = Math.hypot(dx, dz);
         if (segL < 0.25) continue;
         const rx = -dz / segL, rz = dx / segL;
+        // Bruecken-Kastentraeger / Deck-Unterseite als OBB (verhindert Fluggeraete-Durchflug durch Viadukte, deckY+0.10 bleibt frei!)
+        addObb((a[0] + b[0]) * 0.5, (a[2] + b[2]) * 0.5, dx / segL, dz / segL, segL * 0.52, hw - 0.10,
+          Math.min(a[1], b[1]) - 2.25, Math.max(a[1], b[1]) - 0.18, matB);
         for (let side = -1; side <= 1; side += 2) {
           addWall(
             a[0] + rx * side * railOff, a[2] + rz * side * railOff,
@@ -6086,6 +7359,7 @@
         }
       }
     }
+    counts.obbs = obbs.length;
 
     // 5. Beide Bergtunnel: Linke & rechte Innenwand (exakt auf Tunnelboden-Hoehe -> Bergstrassen darueber bleiben 100 % frei!)
     const tunnels = Array.isArray(D.tunnels) ? D.tunnels : [];
@@ -6112,112 +7386,41 @@
       }
     }
 
-    // 6. Autostrada Mittel-Jersey-Barriere + Armco-Stahlleitplanken & Passo-Alto-Abgrund-Leitplanken
-    //    (prueft gegen ALLE anderen Strassen auf gleicher Hoehe, damit Auf-/Abfahrten & Kreuzungen 100 % frei bleiben!)
-    const roads = Array.isArray(D.roads) ? D.roads : [];
-    const otherRoadSegs = [];
-    for (let r = 0; r < roads.length; r++) {
-      const rd = roads[r];
-      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
-      const hwR = ((Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 8.5) * 0.5) + 3.8;
-      const nS = rd.closed ? rd.pts.length : rd.pts.length - 1;
-      for (let i = 0; i < nS; i++) {
-        const p0 = rd.pts[i], p1 = rd.pts[(i + 1) % rd.pts.length];
-        otherRoadSegs.push({
-          id: rd.id || r,
-          ax: p0[0], ay: p0[1], az: p0[2],
-          bx: p1[0], by: p1[1], bz: p1[2],
-          minX: Math.min(p0[0], p1[0]) - hwR, maxX: Math.max(p0[0], p1[0]) + hwR,
-          minZ: Math.min(p0[2], p1[2]) - hwR, maxZ: Math.max(p0[2], p1[2]) + hwR,
-          r2: hwR * hwR,
-        });
-      }
+    // 6. Einheitliche Barrieren (Autostrada Jersey + Armco-Leitplanken) aus vfOwBarrierenSegmenteBauen -> 100 % synchron zur Optik!
+    const barrierData = vfOwBarrierenSegmenteBauen(D);
+    for (let i = 0; i < barrierData.jersey.length; i++) {
+      const sg = barrierData.jersey[i];
+      addWall(sg.ax, sg.az, sg.bx, sg.bz, sg.ay - 0.25, sg.by - 0.25, 0.28, 1.15, 1);
+      counts.guardrails++;
     }
-    const nearOtherRoad = (px, pz, py, selfId) => {
-      for (let k = 0; k < otherRoadSegs.length; k++) {
-        const sg = otherRoadSegs[k];
-        if (sg.id === selfId) continue;
-        if (px < sg.minX || px > sg.maxX || pz < sg.minZ || pz > sg.maxZ) continue;
-        const vx = sg.bx - sg.ax, vz = sg.bz - sg.az;
-        const v2 = vx * vx + vz * vz;
-        const t = v2 > 1e-4 ? vfOwClamp(((px - sg.ax) * vx + (pz - sg.az) * vz) / v2, 0, 1) : 0;
-        const qx = sg.ax + vx * t, qz = sg.az + vz * t;
-        const dx = px - qx, dz = pz - qz;
-        if (dx * dx + dz * dz < sg.r2) {
-          const qy = sg.ay + (sg.by - sg.ay) * t;
-          if (Math.abs(qy - py) < 3.5) return true;
-        }
-      }
-      return false;
-    };
+    for (let i = 0; i < barrierData.armco.length; i++) {
+      const sg = barrierData.armco[i];
+      addWall(sg.ax, sg.az, sg.bx, sg.bz, sg.ay - 0.25, sg.by - 0.25, 0.24, 1.15, 2);
+      counts.guardrails++;
+    }
 
-    for (let r = 0; r < roads.length; r++) {
-      const rd = roads[r];
-      if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
-      const isHw = rd.kind === 'highway' || rd.markings === 'highway4';
-      const isTouge = rd.kind === 'touge' || rd.kind === 'mountain';
-      if (!isHw && !isTouge) continue;
-      const closed = !!rd.closed;
-      const pts = resampleWallPts(rd.pts, closed, isHw ? 14 : 10);
-      const nP = pts.length;
-      if (nP < 2) continue;
-      const hw = (Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 10.0) * 0.5;
-      const nodes = new Array(nP);
-      for (let i = 0; i < nP; i++) {
-        const cur = pts[i];
-        const prev = pts[i > 0 ? i - 1 : (closed ? nP - 1 : 0)];
-        const next = pts[i < nP - 1 ? i + 1 : (closed ? 0 : nP - 1)];
-        let tx = next[0] - prev[0], tz = next[2] - prev[2];
-        const tl = Math.hypot(tx, tz) || 1;
-        tx /= tl; tz /= tl;
-        const tC = vfOwTerrainHeightM(D, cur[0], cur[2]);
-        const tunHit = vfOwTunnelPruefen(D, cur[0], cur[2], tC, cur[1], true);
-        const brHit = !tunHit ? vfOwBrueckePruefen(D, cur[0], cur[2], tC, cur[1]) : null;
-        const inGal = !tunHit && !brHit && vfOwInGalerie(D, cur[0], cur[2]);
-        const yC = brHit ? brHit.zM : (tunHit ? tunHit.zM : Math.max(tC, cur[1] - 0.15));
-        nodes[i] = {
-          cx: cur[0], cy: yC, cz: cur[2],
-          rx: -tz, rz: tx,
-          onBr: !!brHit, inTun: !!tunHit, inGal,
-        };
+    // 7. Porto Corsa Hafen-Kaimauer-Bordstein entlang der Wasserseite von porto_harbor_mole (mat=0 Stein)
+    const roadsCol = Array.isArray(D.roads) ? D.roads : [];
+    for (let r = 0; r < roadsCol.length; r++) {
+      const rd = roadsCol[r];
+      if (!rd || rd.id !== 'porto_harbor_mole' || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
+      const mPts = resampleWallPts(rd.pts, false, 10);
+      const hwM = ((Number.isFinite(rd.width) && rd.width > 1 ? rd.width : 7.0) * 0.5) + 0.35;
+      for (let i = 0; i < mPts.length - 1; i++) {
+        const a = mPts[i], b = mPts[i + 1];
+        const dx = b[0] - a[0], dz = b[2] - a[2], segL = Math.hypot(dx, dz);
+        if (segL < 0.25) continue;
+        const rx = -dz / segL, rz = dx / segL;
+        const hL = vfOwTerrainHeightM(D, (a[0] + b[0]) * 0.5 - rx * (hwM + 4), (a[2] + b[2]) * 0.5 - rz * (hwM + 4));
+        const hR = vfOwTerrainHeightM(D, (a[0] + b[0]) * 0.5 + rx * (hwM + 4), (a[2] + b[2]) * 0.5 + rz * (hwM + 4));
+        const wSide = hL < hR ? -1 : 1;
+        addWall(
+          a[0] + rx * wSide * hwM, a[2] + rz * wSide * hwM,
+          b[0] + rx * wSide * hwM, b[2] + rz * wSide * hwM,
+          a[1] - 0.35, b[1] - 0.35, 0.28, 0.92, 0
+        );
       }
-      const nSeg = closed ? nP : nP - 1;
-      const selfId = rd.id || r;
-      for (let i = 0; i < nSeg; i++) {
-        const a = nodes[i], b = nodes[(i + 1) % nP];
-        const segBr = a.onBr || b.onBr;
-        const segTun = a.inTun || b.inTun;
-        const segGal = a.inGal || b.inGal;
-        const midX = (a.cx + b.cx) * 0.5, midY = (a.cy + b.cy) * 0.5, midZ = (a.cz + b.cz) * 0.5;
-        // 6A. Autostrada Mittel-Jersey-Barriere (endet sauber vor Tunnelportalen & Kreuzungen)
-        const nearTun = segTun
-          || (nodes[(i - 1 + nP) % nP] && nodes[(i - 1 + nP) % nP].inTun && (closed || i >= 1))
-          || (nodes[(i - 2 + nP) % nP] && nodes[(i - 2 + nP) % nP].inTun && (closed || i >= 2))
-          || (nodes[(i + 2) % nP] && nodes[(i + 2) % nP].inTun && (closed || i + 2 < nP))
-          || (nodes[(i + 3) % nP] && nodes[(i + 3) % nP].inTun && (closed || i + 3 < nP));
-        if (isHw && !nearTun && (closed || (i > 1 && i < nSeg - 2))) {
-          if (!nearOtherRoad(midX, midZ, midY, selfId) && !nearOtherRoad(a.cx, a.cz, a.cy, selfId) && !nearOtherRoad(b.cx, b.cz, b.cy, selfId)) {
-            addWall(a.cx, a.cz, b.cx, b.cz, a.cy - 0.25, b.cy - 0.25, 0.28, 1.15, 1);
-            counts.guardrails++;
-          }
-        }
-        // 6B. Aussen-Leitplanken (Autostrada + steile Passo-Alto-Abgruende)
-        if (!segBr && !segTun && !segGal) {
-          for (let side = -1; side <= 1; side += 2) {
-            const off = (hw + 0.26) * side;
-            const ax = a.cx + a.rx * off, az = a.cz + a.rz * off;
-            const bx = b.cx + b.rx * off, bz = b.cz + b.rz * off;
-            const sxM = (ax + bx) * 0.5, szM = (az + bz) * 0.5;
-            if (!isHw) {
-              const probeX = sxM + side * a.rx * 3.5, probeZ = szM + side * a.rz * 3.5;
-              if (vfOwTerrainHeightM(D, probeX, probeZ) >= midY - 1.1) continue;
-            }
-            if (nearOtherRoad(sxM, szM, midY, selfId) || nearOtherRoad(ax, az, a.cy, selfId) || nearOtherRoad(bx, bz, b.cy, selfId)) continue;
-            addWall(ax, az, bx, bz, a.cy - 0.25, b.cy - 0.25, 0.24, 1.15, 2);
-            counts.guardrails++;
-          }
-        }
-      }
+      break;
     }
 
     counts.walls = walls.length;
@@ -6507,6 +7710,9 @@
         vfDriftExtern(vfOwClamp(vNeu / vTot, 0.15, 1.0), dvLat, dr);
       }
     }
+    // Welt-Geschwindigkeit SOFORT aktualisieren -> verhindert 3-fache Impuls-Stapelung in Mehrfach-Kollisionspaessen!
+    if (Number.isFinite(VF.vxW)) VF.vxW = (vxM + dvx) * s;
+    if (Number.isFinite(VF.vyW)) VF.vyW = (vzM + dvz) * s;
 
     // Audio, Funken & Controller-Rumble (gedrosselt auf 160 ms, kein Spam beim Leitplanken-Schleifen)
     const now = typeof rennZeitJetzt === 'function' ? rennZeitJetzt() : Date.now();
@@ -6544,13 +7750,36 @@
       offL = vfOwClamp((VF.P.lang * 0.5) * VF_OW_INV_MASSSTAB - halfW * 0.88, 0.85, 1.55);
     }
 
+    // Swept-Segment Anti-Tunneling fuer > 200 km/h gegen duenne Leitplanken/Waende (keine Sprung-Fehlausloesung bei Teleport)
+    const curMx0 = (VF.x || 0) * VF_OW_INV_MASSSTAB;
+    const curMz0 = (VF.y || 0) * VF_OW_INV_MASSSTAB;
+    if (Number.isFinite(vfOwColPrevMx) && Number.isFinite(vfOwColPrevMz)) {
+      const sdx = curMx0 - vfOwColPrevMx, sdz = curMz0 - vfOwColPrevMz;
+      const stepDist = Math.hypot(sdx, sdz);
+      if (stepDist > 0.90 && stepDist < 28.0) {
+        const subSteps = Math.min(6, Math.ceil(stepDist / 0.85));
+        let yBase = (typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0) * VF_OW_INV_MASSSTAB;
+        if (VF.moto && VF.moto.airborne) yBase += (VF.moto.airZ || 0);
+        else if (!Number.isFinite(yBase) || yBase === 0) yBase = vfOwBodenIn(VF.x || 0, VF.y || 0, undefined, vfOwColBodenTmp).zM;
+        for (let si = 1; si < subSteps; si++) {
+          const f = si / subSteps;
+          const qx = vfOwColPrevMx + sdx * f, qz = vfOwColPrevMz + sdz * f;
+          if (vfOwKollisionPruefen(D, qx, qz, VF.h || 0, yBase, halfW, offL, isMoto)) {
+            VF.x = qx * s;
+            VF.y = qz * s;
+            break;
+          }
+        }
+      }
+    }
+
     let firstHit = null;
     for (let pass = 0; pass < 3; pass++) {
       const mx = (VF.x || 0) * VF_OW_INV_MASSSTAB;
       const mz = (VF.y || 0) * VF_OW_INV_MASSSTAB;
       let yM = (typeof vfHzSpieler === 'function' ? (vfHzSpieler().z || 0) : 0) * VF_OW_INV_MASSSTAB;
       if (VF.moto && VF.moto.airborne) yM += (VF.moto.airZ || 0);
-      else if (!Number.isFinite(yM) || yM === 0) yM = vfOwBoden(VF.x || 0, VF.y || 0).zM;
+      else if (!Number.isFinite(yM) || yM === 0) yM = vfOwBodenIn(VF.x || 0, VF.y || 0, undefined, vfOwColBodenTmp).zM;
 
       const hit = vfOwKollisionPruefen(D, mx, mz, VF.h || 0, yM, halfW, offL, isMoto);
       if (!hit) break;
@@ -6561,6 +7790,8 @@
       VF.y += hit.nz * sep * s;
       vfOwImpulsAnwenden(hit.nx, hit.nz, hit.cx, hit.cz, hit.mat, st, nr);
     }
+    vfOwColPrevMx = (VF.x || 0) * VF_OW_INV_MASSSTAB;
+    vfOwColPrevMz = (VF.y || 0) * VF_OW_INV_MASSSTAB;
     return firstHit;
   }
 
@@ -6716,6 +7947,361 @@
       gl.vertexAttribPointer(SP.ac,  3, gl.FLOAT, false, 44, 32);
     }
   }
+  function vfOwBindShared11Idx(gl, gl2, SP, pidS, shared) {
+    if (gl2) {
+      vfGl2VaoHolen(gl, shared.vaoOwner, pidS, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, shared.vbo);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, shared.ibo);
+        gl.enableVertexAttribArray(SP.ap);  gl.vertexAttribPointer(SP.ap,  3, gl.FLOAT, false, 44, 0);
+        gl.enableVertexAttribArray(SP.an);  gl.vertexAttribPointer(SP.an,  3, gl.FLOAT, false, 44, 12);
+        gl.enableVertexAttribArray(SP.auv); gl.vertexAttribPointer(SP.auv, 2, gl.FLOAT, false, 44, 24);
+        gl.enableVertexAttribArray(SP.ac);  gl.vertexAttribPointer(SP.ac,  3, gl.FLOAT, false, 44, 32);
+      });
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, shared.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, shared.ibo);
+      gl.vertexAttribPointer(SP.ap,  3, gl.FLOAT, false, 44, 0);
+      gl.vertexAttribPointer(SP.an,  3, gl.FLOAT, false, 44, 12);
+      gl.vertexAttribPointer(SP.auv, 2, gl.FLOAT, false, 44, 24);
+      gl.vertexAttribPointer(SP.ac,  3, gl.FLOAT, false, 44, 32);
+    }
+  }
+
+  // Blinkende Hafen-Kanalbojen-Lichter (0 Per-Frame-Allokationen!)
+  function vfOwBuoyDynMalen(gl, O, SP, gl2, pidS, tSek) {
+    const bd = O && O.buoyDyn;
+    if (!bd || !bd.beacons || !bd.beacons.length) return;
+    const s = VF_OW_MASSSTAB;
+    const out = bd.data;
+    const list = bd.beacons;
+    let ptr = 0;
+    const rM = 0.24 * s;
+    const faces = VF_OW_SPLINTER_FACES;
+    const tris = VF_OW_SPLINTER_TRIS;
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const cyc = (tSek * 0.65 + b.phase) % 1.0;
+      const on = (cyc < 0.28) ? 1.0 : 0.12;
+      const emisV = 1.60 + 1.85 * on;
+      const cr = b.col[0] * (0.45 + 0.55 * on);
+      const cg = b.col[1] * (0.45 + 0.55 * on);
+      const cb = b.col[2] * (0.45 + 0.55 * on);
+      for (let fi = 0; fi < 6; fi++) {
+        const fc = faces[fi];
+        const fn = fc[4];
+        for (let ti = 0; ti < 6; ti++) {
+          const c = fc[tris[ti]];
+          out[ptr++] = b.xW + c[0] * rM;
+          out[ptr++] = b.yW + c[1] * rM;
+          out[ptr++] = b.zW + c[2] * rM;
+          out[ptr++] = fn[0]; out[ptr++] = fn[1]; out[ptr++] = fn[2];
+          out[ptr++] = -0.88; out[ptr++] = emisV;
+          out[ptr++] = cr; out[ptr++] = cg; out[ptr++] = cb;
+        }
+      }
+    }
+    const vertCount = (ptr / 11) | 0;
+    if (vertCount <= 0) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bd.vbo);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, out.subarray(0, ptr));
+    if (gl2 && typeof vfGl2VaoHolen === 'function') {
+      vfGl2VaoHolen(gl, bd.vaoOwner, pidS, () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, bd.vbo);
+        gl.enableVertexAttribArray(SP.ap);  gl.vertexAttribPointer(SP.ap,  3, gl.FLOAT, false, 44, 0);
+        gl.enableVertexAttribArray(SP.an);  gl.vertexAttribPointer(SP.an,  3, gl.FLOAT, false, 44, 12);
+        gl.enableVertexAttribArray(SP.auv); gl.vertexAttribPointer(SP.auv, 2, gl.FLOAT, false, 44, 24);
+        gl.enableVertexAttribArray(SP.ac);  gl.vertexAttribPointer(SP.ac,  3, gl.FLOAT, false, 44, 32);
+      });
+      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+    } else {
+      gl.vertexAttribPointer(SP.ap,  3, gl.FLOAT, false, 44, 0);
+      gl.vertexAttribPointer(SP.an,  3, gl.FLOAT, false, 44, 12);
+      gl.vertexAttribPointer(SP.auv, 2, gl.FLOAT, false, 44, 24);
+      gl.vertexAttribPointer(SP.ac,  3, gl.FLOAT, false, 44, 32);
+      gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+    }
+  }
+
+  // Instanziertes Zeichnen des 5-Arten Fallback-Waldes (< 0.35 MB VRAM, glatter Bayer-Fade statt -14-m-Einsinken!)
+  function vfOwWaldInstMalen(gl, O, pv, auge, sunDir, tSek, eb, isRefl) {
+    const TP = O.treeProg;
+    const tg = O.treeGpu;
+    if (!TP || !tg || !tg.protos || !tg.cells || !tg.cells.length) return;
+    const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+    const tu = TP.u;
+    const ax = auge ? auge[0] : 0, az = auge ? auge[2] : 0;
+    const distM = isRefl ? 320 : (O.u3S === 1 ? 520 : 680);
+    const maxDistW = distM * VF_OW_MASSSTAB;
+    const fadeStartW = maxDistW * 0.80;
+    const maxDist2 = (maxDistW + 40) * (maxDistW + 40);
+
+    gl.useProgram(TP.p);
+    for (let i = 0; i < 16; i++) TP.pv[i] = pv[i];
+    if (tu.m) gl.uniformMatrix4fv(tu.m, false, TP.pv);
+    if (tu.uZeitV) gl.uniform1f(tu.uZeitV, tSek);
+    const wStr = (typeof VF_U3_EXT !== 'undefined' && VF_U3_EXT && typeof VF_U3_EXT.wind === 'number') ? VF_U3_EXT.wind : 1.0;
+    if (tu.uWindV) gl.uniform1f(tu.uWindV, wStr);
+    if (tu.uFade) gl.uniform2f(tu.uFade, fadeStartW, maxDistW);
+    if (TP.u3) {
+      vfOwU3Setzen(gl, TP, auge, -1, false);
+    } else {
+      if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, tu);
+      if (tu.uSunDir) gl.uniform3f(tu.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
+      if (tu.auge && auge) gl.uniform3f(tu.auge, auge[0], auge[1], auge[2]);
+    }
+
+    const visCells = [];
+    for (let i = 0; i < tg.cells.length; i++) {
+      const cell = tg.cells[i];
+      if (vfOwBoxDist2(cell.box, ax, az) > maxDist2) continue;
+      if (eb && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb, cell.box)) continue;
+      visCells.push(cell);
+    }
+    if (!visCells.length) return;
+
+    const pidB = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(TP.p) : 0;
+    const useInst = !!(TP.instanced && tg.canInst && tg.instVbo && TP.aiPos >= 0 && TP.aiMeta >= 0);
+
+    if (useInst) {
+      const instData = tg.instData;
+      const maxInst = tg.maxInst;
+      for (let k = 0; k < 5; k++) {
+        let count = 0;
+        for (let ci = 0; ci < visCells.length; ci++) {
+          const arr = visCells[ci].byKind[k];
+          if (!arr) continue;
+          const nTree = (arr.length / 8) | 0;
+          const take = Math.min(nTree, maxInst - count);
+          if (take <= 0) break;
+          instData.set(take === nTree ? arr : arr.subarray(0, take * 8), count * 8);
+          count += take;
+          if (count >= maxInst) break;
+        }
+        if (count <= 0) continue;
+        const pr = tg.protos[k];
+        gl.bindBuffer(gl.ARRAY_BUFFER, tg.instVbo);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData.subarray(0, count * 8));
+        if (gl2) {
+          vfGl2VaoHolen(gl, pr.vaoOwner, pidB, () => {
+            gl.bindBuffer(gl.ARRAY_BUFFER, pr.vbo);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pr.ibo);
+            gl.enableVertexAttribArray(TP.ap); gl.vertexAttribPointer(TP.ap, 3, gl.FLOAT, false, 40, 0);
+            gl.enableVertexAttribArray(TP.an); gl.vertexAttribPointer(TP.an, 3, gl.FLOAT, false, 40, 12);
+            gl.enableVertexAttribArray(TP.ac); gl.vertexAttribPointer(TP.ac, 3, gl.FLOAT, false, 40, 24);
+            if (TP.asw >= 0) { gl.enableVertexAttribArray(TP.asw); gl.vertexAttribPointer(TP.asw, 1, gl.FLOAT, false, 40, 36); }
+            gl.bindBuffer(gl.ARRAY_BUFFER, tg.instVbo);
+            gl.enableVertexAttribArray(TP.aiPos);  gl.vertexAttribPointer(TP.aiPos,  4, gl.FLOAT, false, 32, 0);  gl.vertexAttribDivisor(TP.aiPos, 1);
+            gl.enableVertexAttribArray(TP.aiMeta); gl.vertexAttribPointer(TP.aiMeta, 4, gl.FLOAT, false, 32, 16); gl.vertexAttribDivisor(TP.aiMeta, 1);
+          });
+          gl.drawElementsInstanced(gl.TRIANGLES, pr.idxCount, gl.UNSIGNED_SHORT, 0, count);
+        } else {
+          const ext = tg.instExt;
+          gl.bindBuffer(gl.ARRAY_BUFFER, pr.vbo);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pr.ibo);
+          gl.enableVertexAttribArray(TP.ap); gl.vertexAttribPointer(TP.ap, 3, gl.FLOAT, false, 40, 0);
+          gl.enableVertexAttribArray(TP.an); gl.vertexAttribPointer(TP.an, 3, gl.FLOAT, false, 40, 12);
+          gl.enableVertexAttribArray(TP.ac); gl.vertexAttribPointer(TP.ac, 3, gl.FLOAT, false, 40, 24);
+          if (TP.asw >= 0) { gl.enableVertexAttribArray(TP.asw); gl.vertexAttribPointer(TP.asw, 1, gl.FLOAT, false, 40, 36); }
+          gl.bindBuffer(gl.ARRAY_BUFFER, tg.instVbo);
+          gl.enableVertexAttribArray(TP.aiPos);  gl.vertexAttribPointer(TP.aiPos,  4, gl.FLOAT, false, 32, 0);  ext.vertexAttribDivisorANGLE(TP.aiPos, 1);
+          gl.enableVertexAttribArray(TP.aiMeta); gl.vertexAttribPointer(TP.aiMeta, 4, gl.FLOAT, false, 32, 16); ext.vertexAttribDivisorANGLE(TP.aiMeta, 1);
+          ext.drawElementsInstancedANGLE(gl.TRIANGLES, pr.idxCount, gl.UNSIGNED_SHORT, 0, count);
+          ext.vertexAttribDivisorANGLE(TP.aiPos, 0);
+          ext.vertexAttribDivisorANGLE(TP.aiMeta, 0);
+          gl.disableVertexAttribArray(TP.aiPos);
+          gl.disableVertexAttribArray(TP.aiMeta);
+        }
+      }
+      if (gl2) vfGl2VaoEnde(gl);
+      else {
+        gl.disableVertexAttribArray(TP.ap);
+        gl.disableVertexAttribArray(TP.an);
+        gl.disableVertexAttribArray(TP.ac);
+        if (TP.asw >= 0) gl.disableVertexAttribArray(TP.asw);
+      }
+      return;
+    }
+
+    // Fallback ohne Instancing-Extension (Uniform-Loop mit strengem Distanzlimit)
+    gl.enableVertexAttribArray(TP.ap);
+    gl.enableVertexAttribArray(TP.an);
+    gl.enableVertexAttribArray(TP.ac);
+    if (TP.asw >= 0) gl.enableVertexAttribArray(TP.asw);
+    const fbMaxD2 = maxDistW * maxDistW;
+    for (let k = 0; k < 5; k++) {
+      const pr = tg.protos[k];
+      gl.bindBuffer(gl.ARRAY_BUFFER, pr.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pr.ibo);
+      gl.vertexAttribPointer(TP.ap, 3, gl.FLOAT, false, 40, 0);
+      gl.vertexAttribPointer(TP.an, 3, gl.FLOAT, false, 40, 12);
+      gl.vertexAttribPointer(TP.ac, 3, gl.FLOAT, false, 40, 24);
+      if (TP.asw >= 0) gl.vertexAttribPointer(TP.asw, 1, gl.FLOAT, false, 40, 36);
+      for (let ci = 0; ci < visCells.length; ci++) {
+        const arr = visCells[ci].byKind[k];
+        if (!arr) continue;
+        for (let o = 0; o < arr.length; o += 8) {
+          const dx = arr[o] - ax, dz = arr[o + 2] - az;
+          if (dx * dx + dz * dz > fbMaxD2) continue;
+          if (tu.uInstPos)  gl.uniform4f(tu.uInstPos,  arr[o], arr[o + 1], arr[o + 2], arr[o + 3]);
+          if (tu.uInstMeta) gl.uniform4f(tu.uInstMeta, arr[o + 4], arr[o + 5], arr[o + 6], arr[o + 7]);
+          gl.drawElements(gl.TRIANGLES, pr.idxCount, gl.UNSIGNED_SHORT, 0);
+        }
+      }
+    }
+    gl.disableVertexAttribArray(TP.ap);
+    gl.disableVertexAttribArray(TP.an);
+    gl.disableVertexAttribArray(TP.ac);
+    if (TP.asw >= 0) gl.disableVertexAttribArray(TP.asw);
+  }
+
+  // 2-Pass Ozean-Renderer: Pass A Tiefwasser (depth > 1.5 m, alpha=1.0, depthMask=true!) + Pass B transluzentes Flachwasser
+  function vfOwWasserMalen(gl, O, pv, auge, sunDir, tSek, isUmw) {
+    const T = O && O.tex;
+    if (!O || !O.oceanProg || !O.ocean || !T || !T.depth) return;
+    const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+    const OP = O.oceanProg, ou = OP.u;
+    const u3Rausch = (O.u3 && typeof VF !== 'undefined' && VF && VF.u3T && VF.u3T.rausch) ? VF.u3T.rausch : null;
+    const owUmwTex = (O.u3 && !isUmw && typeof VF !== 'undefined' && VF && VF.umw && VF.umw.fertig)
+      ? ((VF.umw.prefFertig && VF.umw.prefTex) || VF.umw.tex) : null;
+    const owUmwHdr = (owUmwTex && VF.umw && VF.umw.hdr) ? 1 : 0;
+
+    gl.useProgram(OP.p);
+    for (let i = 0; i < 16; i++) OP.pv[i] = pv[i];
+    if (ou.m) gl.uniformMatrix4fv(ou.m, false, OP.pv);
+    if (ou.uZeit) gl.uniform1f(ou.uZeit, tSek);
+    vfOwBindTex(gl, 0, T.depth, ou.uDepthTex);
+    if (OP.u3) {
+      vfOwU3Setzen(gl, OP, auge, -1, false);
+      if (ou.uRauschAn) gl.uniform1f(ou.uRauschAn, u3Rausch ? 1 : 0);
+      if (u3Rausch && ou.uRausch) vfOwBindTex(gl, 2, u3Rausch, ou.uRausch);
+      if (ou.umwAn) gl.uniform1f(ou.umwAn, owUmwTex ? 1 : 0);
+      if (ou.umwHdr) gl.uniform1f(ou.umwHdr, owUmwHdr);
+      if (ou.umwU) {
+        gl.activeTexture(gl.TEXTURE5);
+        gl.bindTexture(gl.TEXTURE_CUBE_MAP, owUmwTex);
+        if (ou._umwU !== 5) { gl.uniform1i(ou.umwU, 5); ou._umwU = 5; }
+      }
+      gl.activeTexture(gl.TEXTURE0);
+    } else {
+      if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, ou);
+      if (ou.uSunDir) gl.uniform3f(ou.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
+      if (ou.aug && auge) gl.uniform3f(ou.aug, auge[0], auge[1], auge[2]);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+
+    gl.disable(gl.CULL_FACE);
+    if (gl2) {
+      vfGl2VaoHolen(gl, O.ocean.vaoOwner, vfGl2ProgId(OP.p), () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, O.ocean.vbo);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, O.ocean.ibo);
+        gl.enableVertexAttribArray(OP.ap); gl.vertexAttribPointer(OP.ap, 3, gl.FLOAT, false, 12, 0);
+      });
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, O.ocean.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, O.ocean.ibo);
+      gl.enableVertexAttribArray(OP.ap);
+      gl.vertexAttribPointer(OP.ap, 3, gl.FLOAT, false, 12, 0);
+    }
+
+    if (ou.uDeepPass) {
+      // Pass A: Opakes Tiefwasser (depth > 1.5 m) MIT depthMask(true) -> verhindert Deferred-Sky-Uebermalung!
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.uniform1f(ou.uDeepPass, 1.0);
+      gl.drawElements(gl.TRIANGLES, O.ocean.idxCount, gl.UNSIGNED_SHORT, 0);
+      // Pass B: Transluzentes Flachwasser + Kuestenschaum (depth <= 1.55 m, Alpha-Ziel bleibt erhalten!)
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      gl.depthMask(false);
+      gl.uniform1f(ou.uDeepPass, 2.0);
+      gl.drawElements(gl.TRIANGLES, O.ocean.idxCount, gl.UNSIGNED_SHORT, 0);
+    } else {
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      gl.depthMask(false);
+      gl.drawElements(gl.TRIANGLES, O.ocean.idxCount, gl.UNSIGNED_SHORT, 0);
+    }
+
+    if (gl2) vfGl2VaoEnde(gl);
+    else gl.disableVertexAttribArray(OP.ap);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    if (OP.u3 && ou.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null); }
+    gl.activeTexture(gl.TEXTURE0);
+  }
+
+  // Rotierender volumetrischer Leuchtturm-Lichtkegel auf Isola del Faro (additiv, weiches Fresnel!)
+  function vfOwLeuchtturmStrahlMalen(gl, O, pv, auge, tSek, nachtF, regenVal) {
+    if (!O || !O.beamProg || !O.beamGeom || !O.beamGeom.idxCount) return;
+    const alpha = Math.min(0.44, 0.045 + nachtF * 0.30 + regenVal * 0.14);
+    if (alpha <= 0.02) return;
+    const bg = O.beamGeom;
+    if (auge) {
+      const dx = auge[0] - bg.origin[0], dz = auge[2] - bg.origin[2];
+      const maxR = 2600 * VF_OW_MASSSTAB;
+      if (dx * dx + dz * dz > maxR * maxR) return;
+    }
+    const BP = O.beamProg, bu = BP.u;
+    const gl2 = typeof vfGlIst2 === 'function' && vfGlIst2(gl);
+    gl.useProgram(BP.p);
+    for (let i = 0; i < 16; i++) BP.pv[i] = pv[i];
+    if (bu.m) gl.uniformMatrix4fv(bu.m, false, BP.pv);
+    if (bu.uOrigin) gl.uniform3f(bu.uOrigin, bg.origin[0], bg.origin[1], bg.origin[2]);
+    if (bu.uAng) gl.uniform1f(bu.uAng, tSek * 0.45);
+    if (bu.uAuge && auge) gl.uniform3f(bu.uAuge, auge[0], auge[1], auge[2]);
+    if (bu.uAlpha) gl.uniform1f(bu.uAlpha, alpha);
+
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE);
+    gl.depthMask(false);
+    gl.disable(gl.CULL_FACE);
+    if (gl2) {
+      vfGl2VaoHolen(gl, bg.vaoOwner, vfGl2ProgId(BP.p), () => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, bg.vbo);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bg.ibo);
+        gl.enableVertexAttribArray(BP.ap);  gl.vertexAttribPointer(BP.ap,  3, gl.FLOAT, false, 28, 0);
+        gl.enableVertexAttribArray(BP.an);  gl.vertexAttribPointer(BP.an,  3, gl.FLOAT, false, 28, 12);
+        gl.enableVertexAttribArray(BP.aax); gl.vertexAttribPointer(BP.aax, 1, gl.FLOAT, false, 28, 24);
+      });
+      gl.drawElements(gl.TRIANGLES, bg.idxCount, gl.UNSIGNED_SHORT, 0);
+      vfGl2VaoEnde(gl);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bg.vbo);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bg.ibo);
+      gl.enableVertexAttribArray(BP.ap);  gl.vertexAttribPointer(BP.ap,  3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(BP.an);  gl.vertexAttribPointer(BP.an,  3, gl.FLOAT, false, 28, 12);
+      gl.enableVertexAttribArray(BP.aax); gl.vertexAttribPointer(BP.aax, 1, gl.FLOAT, false, 28, 24);
+      gl.drawElements(gl.TRIANGLES, bg.idxCount, gl.UNSIGNED_SHORT, 0);
+      gl.disableVertexAttribArray(BP.ap);
+      gl.disableVertexAttribArray(BP.an);
+      gl.disableVertexAttribArray(BP.aax);
+    }
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+
+  // Exportierter Transparenz- & Ozean-Pass NACH vfU3HimmelSpaet (verhindert Deferred-Sky-Uebermalung des Meeres!)
+  function vfOwMalenTrans(gl, pv, cam, sonne, himmel, zeit) {
+    vfOwTransSeparat = true;
+    if (typeof VF === 'undefined' || !VF || !VF.ow || VF.ow.disposed || VF.ow.gl !== gl) return;
+    const O = VF.ow;
+    const isUmw = !!VF.umwPass;
+    const isRefl = isUmw || !!VF.spiegelPass;
+    const sunDir = (Array.isArray(sonne) && sonne.length >= 3) ? sonne
+      : ((typeof vfSonne === 'function' ? vfSonne() : null) || [0.46, 0.76, 0.45]);
+    const tSek = Number.isFinite(zeit) ? zeit
+      : ((typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((typeof performance !== 'undefined' ? performance.now() : 0) * 0.001) % 3600);
+    const regenVal = typeof vfRegenStaerke === 'function' ? vfRegenStaerke() : 0;
+    const tzObj = typeof vfTz === 'function' ? vfTz() : null;
+    const tzId = (tzObj && tzObj.id) || 'mittag';
+    const nachtF = tzId === 'nacht' ? 1.0 : (tzId === 'abend' || tzId === 'morgen' || tzId === 'daemmerung') ? 0.55 : 0.0;
+
+    vfOwWasserMalen(gl, O, pv, cam, sunDir, tSek, isUmw);
+    if (!isRefl) {
+      vfOwLeuchtturmStrahlMalen(gl, O, pv, cam, tSek, nachtF, regenVal);
+      O.lastOceanMainFrame = O.frameNo;
+    }
+  }
   // Dynamischer 64x64 LOD0-Pool (max. 16 aktive Nahbereichs-Chunks = ~4 MB VRAM, 1:1 zu terrain.bin!)
   function vfOwAcquireHiSlot(gl, O, D, ch, frameSeq) {
     if (ch.hiSlot && ch.hiSlot.chunkIdx === ch.chunkIdx) {
@@ -6767,16 +8353,18 @@
     const blitzerGpu = vfOwBlitzerBauen(gl);
     const crateGpu = vfOwKistenBauen(gl);
     const barnGpu = vfOwScheunenBauen(gl, D);
+    const beamGeom = vfOwLeuchtturmStrahlBauen(gl, D);
     const splinterDyn = vfOwSplitterGpuInit(gl);
     const useU3Trees = !!(typeof vfU3NaturDa === 'function' && vfU3NaturDa());
-    const treeCells = useU3Trees ? [] : vfOwWaldBauen(gl, D);
+    const treeGpu = useU3Trees ? null : vfOwWaldInstBauen(gl, D);
 
     const terrProg = vfOwTerrainProg(gl, qual);
     const oceanProg = vfOwOceanProg(gl);
     const roadProg = vfOwRoadProg(gl, qual);
     const szeneProg = vfOwSzeneProg(gl);
+    const beamProg = vfOwBeamProg(gl);
     // treeProg nur kompilieren falls keine Ultra-U3-Fotobaeume aktiv (Lazy-Init in vfOwMalen)
-    const treeProg = useU3Trees ? null : vfOwTreeProg(gl);
+    const treeProg = useU3Trees ? null : vfOwTreeProg(gl, !!(treeGpu && treeGpu.canInst));
 
     const szeneTiles = (D.szeneTiles || []).map((t0) => ({
       tx: t0.tx, tz: t0.tz, key: t0.key, file: t0.file,
@@ -6784,6 +8372,8 @@
       state: 'idle',
       vbo: null,
       count: 0,
+      retries: 0,
+      retryAfter: 0,
     }));
 
     const ow = {
@@ -6795,6 +8385,7 @@
       oceanProg,
       roadProg,
       szeneProg,
+      beamProg,
       treeProg,
       tex,
       terrChunks: terr.chunks,
@@ -6803,10 +8394,15 @@
       hiPool: [],
       hiVertsTmp: new Float32Array((65 * 65 + 4 * 65) * 14),
       hiFrameSeq: 0,
+      frameNo: 0,
+      lastOceanMainFrame: -1,
       ocean,
+      beamGeom,
       roadChunks: roadGeom.roadChunks,
       roadAlphaChunks: roadGeom.roadAlphaChunks,
       infraChunks: roadGeom.infraChunks,
+      signChunks: roadGeom.signChunks,
+      buoyDyn: roadGeom.buoyDyn,
       blitzerShared: blitzerGpu.blitzerShared,
       blitzerItems: blitzerGpu.blitzerItems,
       blitzerDyn: blitzerGpu.blitzerDyn,
@@ -6819,7 +8415,7 @@
       szeneTiles,
       szeneInFlight: 0,
       szeneSchVer: 0,
-      treeCells,
+      treeGpu,
       eb: new Float32Array(24),
       tmpOne: [null],
     };
@@ -6855,8 +8451,8 @@
     };
     drawList(O.infraChunks, false);
     drawList(O.szeneTiles, true);
-    // 5 Mittelmeer-Steinscheunen werfen reale 2-Kaskaden-CSM-Sonnenschatten!
-    if (O.barnShared && O.barnShared.vbo && O.barnShared.count > 0 && O.barnItems && O.barnItems.length) {
+    // 5 Mittelmeer-Steinscheunen werfen reale 2-Kaskaden-CSM-Sonnenschatten (indexiert ueber Uint16 IBO!)
+    if (O.barnShared && O.barnShared.vbo && O.barnShared.ibo && O.barnShared.idxCount > 0 && O.barnItems && O.barnItems.length) {
       let boundBarn = false;
       const tmp = O.barnMatTmp || (O.barnMatTmp = new Float32Array(16));
       for (let i = 0; i < O.barnItems.length; i++) {
@@ -6865,6 +8461,7 @@
         if (eb2 && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb2, item.box)) continue;
         if (!boundBarn) {
           gl.bindBuffer(gl.ARRAY_BUFFER, O.barnShared.vbo);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, O.barnShared.ibo);
           gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 44, 0);
           boundBarn = true;
         }
@@ -6877,7 +8474,7 @@
           tmp[col * 4 + 3] = A[3] * b0 + A[7] * b1 + A[11] * b2 + A[15] * b3;
         }
         gl.uniformMatrix4fv(SP.m, false, tmp);
-        gl.drawArrays(gl.TRIANGLES, 0, O.barnShared.count);
+        gl.drawElements(gl.TRIANGLES, O.barnShared.idxCount, gl.UNSIGNED_SHORT, 0);
       }
       if (boundBarn) gl.uniformMatrix4fv(SP.m, false, mat2);
     }
@@ -6892,7 +8489,7 @@
     const wantU3 = vfOwU3Aktiv(gl);
     const wantU3S = wantU3 && typeof vfU3Stufe === 'function' ? vfU3Stufe() : 0;
     if (!VF.ow || VF.ow.gl !== gl || VF.ow.u3 !== wantU3 || VF.ow.u3S !== wantU3S) {
-      if (VF.ow && VF.ow.gl === gl) vfOwWeg(gl);
+      if (VF.ow) vfOwWeg(VF.ow.gl);
       VF.ow = vfOwBauen(gl);
     }
     const O = VF.ow;
@@ -6906,6 +8503,7 @@
     const ax = auge ? auge[0] : 0, az = auge ? auge[2] : 0;
     const isUmw = !!VF.umwPass;
     const isRefl = isUmw || !!VF.spiegelPass;
+    if (!isRefl) O.frameNo = (O.frameNo + 1) | 0;
     const tSek = (typeof VF.frameZeitS === 'number')
       ? VF.frameZeitS
       : ((typeof performance !== 'undefined' ? performance.now() : 0) * 0.001) % 3600;
@@ -6944,7 +8542,7 @@
       }
       if (P.u3) {
         vfOwU3Setzen(gl, P, auge, 7, true);
-        if (typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, u, 8);
+        if (P.hasCsm && typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, u, 8);
         gl.activeTexture(gl.TEXTURE0);
       } else {
         if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, u);
@@ -6976,7 +8574,7 @@
       const lod2D2 = (r2M * sOw) * (r2M * sOw);
       const pidT = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(P.p) : 0;
       const frameSeq = isRefl ? O.hiFrameSeq : ++O.hiFrameSeq;
-      let hiUploadsLeft = 2;
+      let hiUploadsLeft = 1;
       let lastTunCut = -1;
 
       if (!gl2) {
@@ -7075,6 +8673,7 @@
         vfOwBindTex(gl, 2, T.cobble,  ru.uCobble);
         vfOwBindTex(gl, 3, T.gravel,  ru.uGravel);
         vfOwBindTex(gl, 4, T.clay,    ru.uClay);
+        if (RP.hasSand && T.sand && ru.uSand) vfOwBindTex(gl, 9, T.sand, ru.uSand);
       }
       if (RP.u3) {
         vfOwU3Setzen(gl, RP, auge, 7, true);
@@ -7087,7 +8686,7 @@
           gl.bindTexture(gl.TEXTURE_CUBE_MAP, owUmwTex);
           if (ru._umwU !== 5) { gl.uniform1i(ru.umwU, 5); ru._umwU = 5; }
         }
-        if (typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, ru, 8);
+        if (RP.hasCsm && typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, ru, 8);
         gl.activeTexture(gl.TEXTURE0);
       } else {
         if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, ru);
@@ -7128,7 +8727,39 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. 3D-Infrastruktur (Viadukte, Tunnel, Leitplanken) + Lazy-3D-Szene + Blitzer/Kisten
+    // 2B. Weich auslaufende Schotter-/Sand-/Dirt-Baender & Einmuendungen (VOR Infrastruktur & KI-Verkehr -> uebermalt nie Verkehrsschatten!)
+    // -----------------------------------------------------------------------
+    if (O.roadProg && hasAlRoads) {
+      const RP = setupRoadProg(false);
+      const pidR = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(RP.p) : 0;
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(-1.0, -1.5);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+      gl.depthMask(false);
+      if (!gl2) {
+        gl.enableVertexAttribArray(RP.ap);
+        gl.enableVertexAttribArray(RP.an);
+        gl.enableVertexAttribArray(RP.auv);
+        gl.enableVertexAttribArray(RP.ameta);
+      }
+      vfOwDrawRoadList(gl, gl2, RP, pidR, eb, O.roadAlphaChunks);
+      if (gl2) vfGl2VaoEnde(gl);
+      else {
+        gl.disableVertexAttribArray(RP.ap);
+        gl.disableVertexAttribArray(RP.an);
+        gl.disableVertexAttribArray(RP.auv);
+        gl.disableVertexAttribArray(RP.ameta);
+      }
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      if (RP.u3 && RP.u.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null); }
+      gl.activeTexture(gl.TEXTURE0);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. 3D-Infrastruktur (Viadukte, Tunnel, Leitplanken, Schilder, Cafés) + Lazy-3D-Szene + Cycles-PBR-Scheunen + Blitzer/Kisten
     // -----------------------------------------------------------------------
     if (O.szeneProg) {
       const SP = O.szeneProg, su = SP.u;
@@ -7137,6 +8768,7 @@
       if (su.m) gl.uniformMatrix4fv(su.m, false, SP.pv);
       if (su.uModel) gl.uniformMatrix4fv(su.uModel, false, VF_OW_ID4);
       if (su.uNacht) gl.uniform1f(su.uNacht, nachtF);
+      if (su.uPbrAn) gl.uniform1f(su.uPbrAn, 0.0);
       if (T && T.atlas) vfOwBindTex(gl, 0, T.atlas, su.uAtlas);
       if (SP.u3) {
         vfOwU3Setzen(gl, SP, auge, 2, false);
@@ -7147,7 +8779,7 @@
           gl.bindTexture(gl.TEXTURE_CUBE_MAP, owUmwTex);
           if (su._umwU !== 5) { gl.uniform1i(su.umwU, 5); su._umwU = 5; }
         }
-        if (typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, su, 8);
+        if (SP.hasCsm && typeof vfU3FernSchattenBinden === 'function') vfU3FernSchattenBinden(gl, su, 8);
         gl.activeTexture(gl.TEXTURE0);
       } else {
         if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, su);
@@ -7168,9 +8800,17 @@
       if (O.infraChunks && O.infraChunks.length) vfOwDrawBatch11(gl, gl2, SP, pidS, eb, O.infraChunks, false);
       if (O.szeneTiles && O.szeneTiles.length) vfOwDrawBatch11(gl, gl2, SP, pidS, eb, O.szeneTiles, true);
 
-      // 5 Filmreferenz-Mittelmeer-Steinscheunen (1 gemeinsamer VBO + 1024px PBR-Atlas + Laternen-Emissive, auch in Spiegelung!)
-      if (O.barnShared && O.barnShared.count > 0 && O.barnItems && O.barnItems.length && T && T.barnAlbedo) {
+      // Italienische Richtungs-Schilder & Café-Tafeln (markenfreier 2x6 Canvas-Atlas T.signs)
+      if (!isRefl && O.signChunks && O.signChunks.length && T && T.signs) {
+        vfOwBindTex(gl, 0, T.signs, su.uAtlas);
+        vfOwDrawBatch11(gl, gl2, SP, pidS, eb, O.signChunks, false);
+        if (T.atlas) vfOwBindTex(gl, 0, T.atlas, su.uAtlas);
+      }
+
+      // 5 Filmreferenz-Mittelmeer-Steinscheunen (indexierter IBO + echte Cycles Normal- & ORM-PBR-Maps + Laternen-Emissive!)
+      if (O.barnShared && O.barnShared.ibo && O.barnShared.idxCount > 0 && O.barnItems && O.barnItems.length && T && T.barnAlbedo) {
         const maxBarnD2 = ((isRefl ? 420 : 880) * VF_OW_MASSSTAB) * ((isRefl ? 420 : 880) * VF_OW_MASSSTAB);
+        const hasBarnPbr = !!(T.barnNrm && T.barnOrm && su.uPbrAn && su.uNrmTex && su.uOrmTex);
         let boundBarn = false;
         for (let bi = 0; bi < O.barnItems.length; bi++) {
           const item = O.barnItems[bi];
@@ -7178,20 +8818,28 @@
           if (eb && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb, item.box)) continue;
           if (!boundBarn) {
             vfOwBindTex(gl, 0, T.barnAlbedo, su.uAtlas);
-            vfOwBindShared11(gl, gl2, SP, pidS, O.barnShared);
+            if (hasBarnPbr) {
+              vfOwBindTex(gl, 3, T.barnNrm, su.uNrmTex);
+              vfOwBindTex(gl, 4, T.barnOrm, su.uOrmTex);
+              gl.uniform1f(su.uPbrAn, 1.0);
+              gl.activeTexture(gl.TEXTURE0);
+            }
+            vfOwBindShared11Idx(gl, gl2, SP, pidS, O.barnShared);
             boundBarn = true;
           }
           if (su.uModel) gl.uniformMatrix4fv(su.uModel, false, item.model);
-          gl.drawArrays(gl.TRIANGLES, 0, O.barnShared.count);
+          gl.drawElements(gl.TRIANGLES, O.barnShared.idxCount, gl.UNSIGNED_SHORT, 0);
         }
         if (boundBarn) {
           if (su.uModel) gl.uniformMatrix4fv(su.uModel, false, VF_OW_ID4);
+          if (su.uPbrAn) gl.uniform1f(su.uPbrAn, 0.0);
           if (T && T.atlas) vfOwBindTex(gl, 0, T.atlas, su.uAtlas);
         }
       }
 
-      // Blitzer, Holzkisten & Splitter im Umwelt- & Spiegel-Pass ueberspringen!
+      // Blitzer, Holzkisten, Splitter & Kanalbojen-Lichter im Umwelt- & Spiegel-Pass ueberspringen!
       if (!isRefl) {
+        if (O.buoyDyn) vfOwBuoyDynMalen(gl, O, SP, gl2, pidS, tSek);
         // 6 Filmreferenz-3D-Blitzer: einzeln Distanz- (> 260 m) & Frustum-gecullt ueber 1 gemeinsamen VBO!
         let anyBlitzerVis = false;
         if (O.blitzerShared && O.blitzerShared.count > 0 && O.blitzerItems && O.blitzerItems.length) {
@@ -7256,74 +8904,20 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. Fallback-Mittelmeer-Wald (nur ohne Ultra-Fotobaeume; treeProg lazy kompiliert!)
+    // 4. Kompakter instanzierter Fallback-Mittelmeer-Wald (wird bei aktiven U3-Fotobaeumen sofort freigegeben!)
     // -----------------------------------------------------------------------
     const hatU3Baeume = !!(typeof vfU3NaturDa === 'function' && vfU3NaturDa());
-    if (!hatU3Baeume) {
-      if (!O.treeProg) O.treeProg = vfOwTreeProg(gl);
-      if ((!O.treeCells || !O.treeCells.length) && D.trees && D.trees.count > 0) {
-        O.treeCells = vfOwWaldBauen(gl, D);
+    if (hatU3Baeume) {
+      if (O.treeGpu) vfOwWaldInstWeg(gl, O);
+    } else {
+      if (!O.treeGpu && D.trees && D.trees.count > 0) {
+        O.treeGpu = vfOwWaldInstBauen(gl, D);
       }
-    }
-    if (!hatU3Baeume && O.treeProg && O.treeCells && O.treeCells.length > 0) {
-      const TP = O.treeProg, tu = TP.u;
-      const distM = isRefl ? 320 : (O.u3S === 1 ? 520 : 680);
-      const maxDistW = distM * VF_OW_MASSSTAB;
-      const fadeStartW = maxDistW * 0.84;
-      const maxDist2 = (maxDistW + 40) * (maxDistW + 40);
-
-      gl.useProgram(TP.p);
-      for (let i = 0; i < 16; i++) TP.pv[i] = pv[i];
-      if (tu.m) gl.uniformMatrix4fv(tu.m, false, TP.pv);
-      if (tu.uZeitV) gl.uniform1f(tu.uZeitV, tSek);
-      const wStr = (typeof VF_U3_EXT !== 'undefined' && VF_U3_EXT && typeof VF_U3_EXT.wind === 'number') ? VF_U3_EXT.wind : 1.0;
-      if (tu.uWindV) gl.uniform1f(tu.uWindV, wStr);
-      if (tu.uFade) gl.uniform2f(tu.uFade, fadeStartW, maxDistW);
-      if (TP.u3) {
-        vfOwU3Setzen(gl, TP, auge, -1, false);
-      } else {
-        if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, tu);
-        if (tu.uSunDir) gl.uniform3f(tu.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
-        if (tu.auge && auge) gl.uniform3f(tu.auge, auge[0], auge[1], auge[2]);
+      if (!O.treeProg && O.treeGpu) {
+        O.treeProg = vfOwTreeProg(gl, !!O.treeGpu.canInst);
       }
-
-      const pidB = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(TP.p) : 0;
-      if (!gl2) {
-        gl.enableVertexAttribArray(TP.ap);
-        gl.enableVertexAttribArray(TP.an);
-        gl.enableVertexAttribArray(TP.ac);
-        if (TP.asw >= 0) gl.enableVertexAttribArray(TP.asw);
-      }
-      for (let i = 0; i < O.treeCells.length; i++) {
-        const cell = O.treeCells[i];
-        if (vfOwBoxDist2(cell.box, ax, az) > maxDist2) continue;
-        if (eb && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb, cell.box)) continue;
-        if (gl2) {
-          vfGl2VaoHolen(gl, cell, pidB, () => {
-            gl.bindBuffer(gl.ARRAY_BUFFER, cell.vbo);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cell.ibo);
-            gl.enableVertexAttribArray(TP.ap); gl.vertexAttribPointer(TP.ap, 3, gl.FLOAT, false, 40, 0);
-            gl.enableVertexAttribArray(TP.an); gl.vertexAttribPointer(TP.an, 3, gl.FLOAT, false, 40, 12);
-            gl.enableVertexAttribArray(TP.ac); gl.vertexAttribPointer(TP.ac, 3, gl.FLOAT, false, 40, 24);
-            if (TP.asw >= 0) { gl.enableVertexAttribArray(TP.asw); gl.vertexAttribPointer(TP.asw, 1, gl.FLOAT, false, 40, 36); }
-          });
-          gl.drawElements(gl.TRIANGLES, cell.idxCount, gl.UNSIGNED_SHORT, 0);
-        } else {
-          gl.bindBuffer(gl.ARRAY_BUFFER, cell.vbo);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, cell.ibo);
-          gl.vertexAttribPointer(TP.ap, 3, gl.FLOAT, false, 40, 0);
-          gl.vertexAttribPointer(TP.an, 3, gl.FLOAT, false, 40, 12);
-          gl.vertexAttribPointer(TP.ac, 3, gl.FLOAT, false, 40, 24);
-          if (TP.asw >= 0) gl.vertexAttribPointer(TP.asw, 1, gl.FLOAT, false, 40, 36);
-          gl.drawElements(gl.TRIANGLES, cell.idxCount, gl.UNSIGNED_SHORT, 0);
-        }
-      }
-      if (gl2) vfGl2VaoEnde(gl);
-      else {
-        gl.disableVertexAttribArray(TP.ap);
-        gl.disableVertexAttribArray(TP.an);
-        gl.disableVertexAttribArray(TP.ac);
-        if (TP.asw >= 0) gl.disableVertexAttribArray(TP.asw);
+      if (O.treeProg && O.treeGpu) {
+        vfOwWaldInstMalen(gl, O, pv, auge, sunDir, tSek, eb, isRefl);
       }
     }
 
@@ -7335,95 +8929,40 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6. Transluzentes Beer-Lambert-Mittelmeer (NACH aller opaken Szenerie/Yachten/Stege -> korrekte Tiefenverdeckung!)
+    // 6. Ozean & Leuchtturm-Lichtkegel: im Hauptpass regulär via vfOwMalenTrans NACH vfU3HimmelSpaet!
+    //    (Fallback-Schutz fuer Spiegel-/Cubemap-Pass oder falls vfOwMalenTrans nicht separat verdrahtet ist)
     // -----------------------------------------------------------------------
-    if (O.oceanProg && O.ocean && T && T.depth) {
-      const OP = O.oceanProg, ou = OP.u;
-      gl.useProgram(OP.p);
-      for (let i = 0; i < 16; i++) OP.pv[i] = pv[i];
-      if (ou.m) gl.uniformMatrix4fv(ou.m, false, OP.pv);
-      if (ou.uZeit) gl.uniform1f(ou.uZeit, tSek);
-      vfOwBindTex(gl, 0, T.depth, ou.uDepthTex);
-      if (OP.u3) {
-        vfOwU3Setzen(gl, OP, auge, -1, false);
-        if (ou.uRauschAn) gl.uniform1f(ou.uRauschAn, u3Rausch ? 1 : 0);
-        if (u3Rausch && ou.uRausch) vfOwBindTex(gl, 2, u3Rausch, ou.uRausch);
-        if (ou.umwAn) gl.uniform1f(ou.umwAn, owUmwTex ? 1 : 0);
-        if (ou.umwHdr) gl.uniform1f(ou.umwHdr, owUmwHdr);
-        if (ou.umwU) {
-          gl.activeTexture(gl.TEXTURE5);
-          gl.bindTexture(gl.TEXTURE_CUBE_MAP, owUmwTex);
-          if (ou._umwU !== 5) { gl.uniform1i(ou.umwU, 5); ou._umwU = 5; }
-        }
-        gl.activeTexture(gl.TEXTURE0);
-      } else {
-        if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, ou);
-        if (ou.uSunDir) gl.uniform3f(ou.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
-        if (ou.aug && auge) gl.uniform3f(ou.aug, auge[0], auge[1], auge[2]);
-        gl.activeTexture(gl.TEXTURE0);
-      }
-      gl.enable(gl.BLEND);
-      // Alpha-Ziel unveraendert halten (ZERO/ONE), damit die planare Spiegelmaske nicht auf dem Meer landet!
-      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-      gl.depthMask(false);
-      gl.disable(gl.CULL_FACE);
-      if (gl2) {
-        vfGl2VaoHolen(gl, O.ocean.vaoOwner, vfGl2ProgId(OP.p), () => {
-          gl.bindBuffer(gl.ARRAY_BUFFER, O.ocean.vbo);
-          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, O.ocean.ibo);
-          gl.enableVertexAttribArray(OP.ap); gl.vertexAttribPointer(OP.ap, 3, gl.FLOAT, false, 12, 0);
-        });
-        gl.drawElements(gl.TRIANGLES, O.ocean.idxCount, gl.UNSIGNED_SHORT, 0);
-        vfGl2VaoEnde(gl);
-      } else {
-        gl.bindBuffer(gl.ARRAY_BUFFER, O.ocean.vbo);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, O.ocean.ibo);
-        gl.enableVertexAttribArray(OP.ap);
-        gl.vertexAttribPointer(OP.ap, 3, gl.FLOAT, false, 12, 0);
-        gl.drawElements(gl.TRIANGLES, O.ocean.idxCount, gl.UNSIGNED_SHORT, 0);
-        gl.disableVertexAttribArray(OP.ap);
-      }
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-      if (OP.u3 && ou.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null); }
-      gl.activeTexture(gl.TEXTURE0);
-    }
-
-    // -----------------------------------------------------------------------
-    // 7. Weich auslaufende Schotter-/Dirt-Baender & Strassen-Endkappen (Alpha-Pass 3b)
-    // -----------------------------------------------------------------------
-    if (O.roadProg && hasAlRoads) {
-      const RP = setupRoadProg(false);
-      const pidR = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(RP.p) : 0;
-      gl.enable(gl.POLYGON_OFFSET_FILL);
-      gl.polygonOffset(-1.0, -1.5);
-      gl.enable(gl.BLEND);
-      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-      gl.depthMask(false);
-      if (!gl2) {
-        gl.enableVertexAttribArray(RP.ap);
-        gl.enableVertexAttribArray(RP.an);
-        gl.enableVertexAttribArray(RP.auv);
-        gl.enableVertexAttribArray(RP.ameta);
-      }
-      vfOwDrawRoadList(gl, gl2, RP, pidR, eb, O.roadAlphaChunks);
-      if (gl2) vfGl2VaoEnde(gl);
-      else {
-        gl.disableVertexAttribArray(RP.ap);
-        gl.disableVertexAttribArray(RP.an);
-        gl.disableVertexAttribArray(RP.auv);
-        gl.disableVertexAttribArray(RP.ameta);
-      }
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-      gl.disable(gl.POLYGON_OFFSET_FILL);
-      if (RP.u3 && RP.u.umwU) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null); }
-      gl.activeTexture(gl.TEXTURE0);
+    if (isRefl || !vfOwTransSeparat) {
+      vfOwWasserMalen(gl, O, pv, auge, sunDir, tSek, isUmw);
+      if (!isRefl) vfOwLeuchtturmStrahlMalen(gl, O, pv, auge, tSek, nachtF, regenVal);
     }
   }
 
   function vfOwWeg(gl) {
     vfOwHudWeg();
+    vfOwSektorReset();
+    vfOwSektor.ergebnis = null;
+    vfOwSektor.ergebnisRestS = 0;
+    vfOwChalSt.splinters.length = 0;
+    vfOwColPrevMx = NaN;
+    vfOwColPrevMz = NaN;
+    // Geschubste Hero-Cars sauber zuruecksetzen fuer sauberen Neustart
+    if (vfOwHeroes && Array.isArray(vfOwHeroes.list)) {
+      for (let i = 0; i < vfOwHeroes.list.length; i++) {
+        const h = vfOwHeroes.list[i];
+        if (!h) continue;
+        h.shoved = false;
+        h.shovedByPlayer = false;
+        h.recovering = false;
+        h.sOffset = 0;
+        h.shoveT = 0;
+        h.shoveOffDist = 0;
+        h.takedownReported = false;
+      }
+    }
+    if (typeof vfVerkehrReset === 'function') {
+      try { vfVerkehrReset(); } catch (e) { /* egal */ }
+    }
     if (typeof VF === 'undefined' || !VF || !VF.ow) return;
     const O = VF.ow;
     O.disposed = true;
@@ -7446,12 +8985,15 @@
         freeList(O.roadChunks);
         freeList(O.roadAlphaChunks);
         freeList(O.infraChunks);
+        freeList(O.signChunks);
         freeList(O.szeneTiles);
-        freeList(O.treeCells);
+        vfOwWaldInstWeg(ctx, O);
+        if (O.buoyDyn) freeList([O.buoyDyn]);
         if (O.blitzerShared) freeList([O.blitzerShared]);
         if (O.blitzerDyn) freeList([O.blitzerDyn]);
         if (O.crateShared) freeList([O.crateShared]);
         if (O.barnShared) freeList([O.barnShared]);
+        if (O.beamGeom) freeList([O.beamGeom]);
         if (O.splinterDyn) {
           if (typeof vfGl2VaoWeg === 'function' && O.splinterDyn.vaoOwner) vfGl2VaoWeg(ctx, O.splinterDyn.vaoOwner);
           if (O.splinterDyn.vbo) ctx.deleteBuffer(O.splinterDyn.vbo);
@@ -7468,7 +9010,7 @@
           if (O.ocean.ibo) ctx.deleteBuffer(O.ocean.ibo);
         }
         if (O.tex) {
-          ['grass', 'rock', 'sand', 'clay', 'gravel', 'asphalt', 'cobble', 'atlas', 'barnAlbedo', 'depth'].forEach((k) => {
+          ['grass', 'rock', 'sand', 'clay', 'gravel', 'asphalt', 'cobble', 'atlas', 'barnAlbedo', 'barnNrm', 'barnOrm', 'signs', 'depth'].forEach((k) => {
             if (O.tex[k]) ctx.deleteTexture(O.tex[k]);
           });
         }
@@ -7476,6 +9018,7 @@
         if (O.oceanProg && O.oceanProg.p) ctx.deleteProgram(O.oceanProg.p);
         if (O.roadProg && O.roadProg.p) ctx.deleteProgram(O.roadProg.p);
         if (O.szeneProg && O.szeneProg.p) ctx.deleteProgram(O.szeneProg.p);
+        if (O.beamProg && O.beamProg.p) ctx.deleteProgram(O.beamProg.p);
         if (O.treeProg && O.treeProg.p) ctx.deleteProgram(O.treeProg.p);
       } catch (e) { /* Kontext evtl. verloren */ }
     }
@@ -7666,6 +9209,8 @@
 
     // Kamera sanft auf den neuen Hub einrasten + 3 s Teleport-Schutz + 65 m Verkehrs-Puffer (auch fuer 145 km/h Autostrada!)
     vfOwTeleportGraceT = 3.0;
+    vfOwColPrevMx = NaN;
+    vfOwColPrevMz = NaN;
     if (typeof vfVerkehrRaeumeUm === 'function') vfVerkehrRaeumeUm(wx, wz, 65);
     VF.kam = null;
     VF.kamRel = null;
@@ -7708,9 +9253,6 @@
     st.id = 'vf-ow-style';
     st.textContent = ''
       + '.vf-ow-hud{position:absolute;top:52px;right:12px;z-index:16;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;font-family:system-ui,-apple-system,sans-serif;user-select:none}'
-      + '.vf-ow-map-wrap{position:relative;width:188px;height:188px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(148,215,235,.48);background:rgba(8,26,44,.78);box-shadow:0 6px 20px rgba(0,0,0,.42);pointer-events:auto;cursor:pointer}'
-      + '.vf-ow-map-wrap canvas{display:block;width:100%;height:100%}'
-      + '.vf-ow-map-mode{position:absolute;bottom:4px;right:6px;font-size:9px;letter-spacing:.4px;color:rgba(226,242,250,.78);text-shadow:0 1px 2px rgba(0,0,0,.8);pointer-events:none}'
       + '.vf-ow-pill{display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;background:rgba(10,20,34,.78);border:1px solid rgba(148,215,235,.32);color:#eef6fb;font-size:11px;font-weight:600;backdrop-filter:blur(6px);pointer-events:auto}'
       + '.vf-ow-reg{max-width:188px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e0f2fe}'
       + '.vf-ow-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:196px;pointer-events:auto}'
@@ -7739,97 +9281,8 @@
       + '.vf-ow-banner{position:absolute;top:max(8px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-8px);z-index:24;pointer-events:none;opacity:0;max-width:min(82vw,520px);padding:.48em 1.15em;border:0;border-top:2px solid var(--vf-linie,#00a3e0);border-radius:0;background:var(--vf-bg,rgba(8,10,14,.8));color:#f3f4f6;font-family:var(--k-font,"Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Arial Narrow",system-ui,sans-serif);font-size:calc(var(--vf-s,15px) * .95);font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .22s ease,transform .22s ease}'
       + '.vf-ow-banner.show{opacity:1;transform:translate(-50%,0)}'
       + '.vf-ow-banner.unlock{border-top-color:#f5c400}'
-      + '@media (max-width:760px){.vf-ow-hud{top:46px;right:8px}.vf-ow-banner{top:max(8px,env(safe-area-inset-top));font-size:calc(var(--vf-s,13px) * .85);padding:.4em .85em}.vf-ow-map-wrap{width:132px;height:132px;border-radius:10px}.vf-ow-reg,.vf-ow-hubs{max-width:142px;width:142px}.vf-ow-chal{width:196px}.vf-ow-act{max-width:176px}.vf-ow-btn{font-size:9.5px;padding:3px 5px}}';
+      + '@media (max-width:760px){.vf-ow-hud{top:46px;right:8px}.vf-ow-banner{top:max(8px,env(safe-area-inset-top));font-size:calc(var(--vf-s,13px) * .85);padding:.4em .85em}.vf-ow-reg,.vf-ow-hubs{max-width:142px;width:142px}.vf-ow-chal{width:196px}.vf-ow-act{max-width:176px}.vf-ow-btn{font-size:9.5px;padding:3px 5px}}';
     document.head.appendChild(st);
-  }
-
-  // Einmaliges Vor-Rendern der kompletten Kuestenlinie + Hoehenrelief + ~66 km Strassen auf Offscreen-Canvas
-  function vfOwMinimapBasisRendern(D) {
-    if (typeof document === 'undefined' || !document || typeof document.createElement !== 'function') return null;
-    const N = 256;
-    const cv = document.createElement('canvas');
-    cv.width = N; cv.height = N;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return null;
-
-    const img = ctx.createImageData(N, N);
-    const data = img.data;
-    const G = D.G, H = D.heightM, S = D.surface;
-
-    for (let py = 0; py < N; py++) {
-      const gz = Math.min(G - 2, Math.floor((py / (N - 1)) * (G - 1)));
-      for (let px = 0; px < N; px++) {
-        const gx = Math.min(G - 2, Math.floor((px / (N - 1)) * (G - 1)));
-        const idx = gz * G + gx;
-        const yM = H[idx];
-        const m = S[idx];
-        const o = (py * N + px) * 4;
-
-        if (m === 0 || yM < -0.1) {
-          // Mittelmeer-Tiefengradient
-          const shallow = vfOwSmooth((yM + 14) / 14);
-          data[o]     = Math.round(11 + shallow * 24);
-          data[o + 1] = Math.round(52 + shallow * 98);
-          data[o + 2] = Math.round(92 + shallow * 82);
-          data[o + 3] = 255;
-        } else {
-          // NW-Schummerung (Relief)
-          const hx = H[idx + 1] - yM;
-          const hz = H[idx + G] - yM;
-          const shade = vfOwClamp(0.86 - (hx + hz) * 0.095, 0.52, 1.24);
-          let r = 82, g = 112, b = 68;
-          if (m === 2) { r = 56; g = 86; b = 52; }
-          else if (m === 3) { r = 148; g = 144; b = 134; }
-          else if (m === 4) { r = 204; g = 182; b = 132; }
-          else if (m === 5 || m === 6) { r = 142; g = 82; b = 54; }
-          else if (m === 7) { r = 156; g = 148; b = 132; }
-          else if (m >= 8) { r = 112; g = 114; b = 118; }
-          const altLift = vfOwClamp(yM / 280, 0, 1) * 46;
-          data[o]     = vfOwClamp(Math.round((r + altLift) * shade), 0, 255);
-          data[o + 1] = vfOwClamp(Math.round((g + altLift) * shade), 0, 255);
-          data[o + 2] = vfOwClamp(Math.round((b + altLift) * shade), 0, 255);
-          data[o + 3] = 255;
-        }
-      }
-    }
-    ctx.putImageData(img, 0, 0);
-
-    // Alle Strassen aus roads.json nach Kategorie gestochen scharf darueberzeichnen
-    const toX = (mx) => ((mx + VF_OW_HALF_M) / VF_OW_SIZE_M) * N;
-    const toY = (mz) => ((mz + VF_OW_HALF_M) / VF_OW_SIZE_M) * N;
-    const roads = Array.isArray(D.roads) ? D.roads : [];
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    for (let pass = 0; pass < 2; pass++) {
-      for (let i = 0; i < roads.length; i++) {
-        const rd = roads[i];
-        if (!rd || !Array.isArray(rd.pts) || rd.pts.length < 2) continue;
-        const sty = vfOwStrasseStyle(rd);
-        const isHw = sty === 1;
-        if (pass === 0 && isHw) continue;
-        if (pass === 1 && !isHw) continue;
-        ctx.beginPath();
-        for (let j = 0; j < rd.pts.length; j++) {
-          const x = toX(rd.pts[j][0]), y = toY(rd.pts[j][2]);
-          if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        if (rd.closed) ctx.closePath();
-        if (isHw) {
-          ctx.strokeStyle = 'rgba(15,23,42,0.82)'; ctx.lineWidth = 3.4; ctx.stroke();
-          ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.9; ctx.stroke();
-        } else if (sty === 7 || sty === 8) {
-          ctx.strokeStyle = 'rgba(217,151,92,0.85)'; ctx.lineWidth = 1.25; ctx.stroke();
-        } else if (sty === 5) {
-          ctx.strokeStyle = '#f87171'; ctx.lineWidth = 1.8; ctx.stroke();
-        } else if (sty === 6) {
-          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.6; ctx.stroke();
-        } else {
-          ctx.strokeStyle = 'rgba(241,245,249,0.86)'; ctx.lineWidth = 1.35; ctx.stroke();
-        }
-      }
-    }
-    return cv;
   }
 
   function vfOwHudBauen() {
@@ -7925,7 +9378,7 @@
         { id: 'bavaria46',    name: 'Bavaria 46 Coupé' },
       ] },
       { key: 'takedown', label: 'NPCs abdrängen',       steps: [
-        { id: 'vulturezr',    name: 'Vulture C6 V8' },
+        { id: 'vulturezr',    name: 'Vulture GT V8' },
         { id: 'bellini84',    name: 'Bellini 84 Flat-12' },
         { id: 'fmc40mk2',     name: 'FMC 40 MkII' },
       ] },
@@ -8102,9 +9555,9 @@
     const pmz = (VF.y || 0) / s;
     const phRad = ((VF.h || 0) * Math.PI) / 180;
 
-    // 1. Regions-Badge + Hoehe (nur bei Aenderung schreiben; im Flug ASL statt Meeresboden)
-    const zi = vfOwZonenInfo(VF.x, VF.y);
-    const altM = VF.hubschrauber ? Math.max(0, Math.round((VF.z || 0) / s)) : Math.max(0, Math.round(zi.heightM));
+    // 1. Regions-Badge + Hoehe (nur bei Aenderung schreiben; im Flug ASL fuer Heli & Flieger!)
+    const zi = vfOwZonenInfo(VF.x, VF.y, VF.owLastYM);
+    const altM = (VF.hubschrauber || VF.flieger) ? Math.max(0, Math.round((VF.z || 0) / s)) : Math.max(0, Math.round(zi.heightM));
     const regTxt = zi.name + ' · ' + altM + ' m';
     if (regTxt !== vfOwHud.lastRegTxt) {
       vfOwHud.regSpan.textContent = regTxt;

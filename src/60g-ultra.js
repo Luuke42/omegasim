@@ -73,6 +73,35 @@
   function vfUltraSpurenSchritt() {
     if (!vfUltraAn() || VF.hubschrauber) { if (VF.spurLetzt) VF.spurLetzt = null; return; }
     const S = VF.spuren || (VF.spuren = { daten: new Float32Array(VF_SPUR_MAX * 36), n: 0, i: 0, b: null, schmutzig: false });
+    // v2.1.75: Echte einzelne Stollenreifen-Spur (Dirt Ruts) fuer MX-Bikes auf Erde/Lehm/Sand/Rasen!
+    if (VF.moto && VF.moto.P && VF.moto.P.offroad) {
+      const M = VF.moto;
+      const aufErde = !M.airborne && M.surfMat !== 4 && Math.abs(M.vx || 0) > 1.2
+        && ((M.rearSlip || 0) > 0.08 || (M.brakeSlide || 0) > 0.10 || Math.abs(M.lean || 0) > 0.22 || (typeof vfMxAktiv === 'function' && vfMxAktiv()));
+      if (!aufErde) { VF.spurLetzt = null; return; }
+      const h = VF.h * Math.PI / 180, fx = Math.sin(h), fz = -Math.cos(h);
+      const hzM = (typeof vfHzSpieler === 'function' ? vfHzSpieler().z : 0) + 0.035;
+      const pJetzt = [VF.x - fx * 1.32, hzM, VF.y - fz * 1.32];
+      const L = VF.spurLetzt;
+      VF.spurLetzt = [pJetzt];
+      if (!L || !L[0]) return;
+      const a = L[0], b = pJetzt, dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz);
+      if (len < 0.04 || len > 5.0) return;
+      const tief = Math.min(1, 0.35 + (M.rearSlip || 0) * 0.9 + (M.brakeSlide || 0) * 0.7);
+      const breit = 0.15 + tief * 0.08;
+      const nx = -dz / len * breit, nz = dx / len * breit;
+      const spR = 0.055 * (1.15 - 0.35 * tief), spG = 0.036 * (1.15 - 0.35 * tief), spB = 0.022 * (1.15 - 0.35 * tief);
+      const ecken = [[a[0] + nx, a[1], a[2] + nz], [a[0] - nx, a[1], a[2] - nz], [b[0] - nx, b[1], b[2] - nz],
+        [a[0] + nx, a[1], a[2] + nz], [b[0] - nx, b[1], b[2] - nz], [b[0] + nx, b[1], b[2] + nz]];
+      const o = S.i * 36;
+      if (!S.neu) S.von = S.i;
+      S.neu = (S.neu || 0) + 1;
+      for (let j = 0; j < 6; j++) { const q = o + j * 6, e = ecken[j]; S.daten[q] = e[0]; S.daten[q + 1] = e[1]; S.daten[q + 2] = e[2]; S.daten[q + 3] = spR; S.daten[q + 4] = spG; S.daten[q + 5] = spB; }
+      S.i = (S.i + 1) % VF_SPUR_MAX;
+      S.n = Math.min(VF_SPUR_MAX, S.n + 1);
+      S.schmutzig = true;
+      return;
+    }
     const vMs = Math.abs(VF.dp ? VF.dp.vx : ((typeof physEngine !== 'undefined' && physEngine.state ? physEngine.state.speedKmh || 0 : 0) * REAL_SCALE / 3.6));
     const aH = VF.dyn && VF.dyn.aH ? Math.abs(VF.dyn.aH) : 0;
     const rad = VF.dyn && VF.dyn.rad ? VF.dyn.rad : null;

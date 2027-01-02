@@ -14,7 +14,7 @@
   //   G = Gegenlicht-Mie-Streuung / transluzente Randdicke
   //   B = Kern-Dichte / interne Falten-Umgebungsverdeckung (Crevice AO)
   //   A = organische FBM-Silhouetten-Dichte (fuer altersabhaengige Wisp-Erosion)
-  const VF_VOL_MAX = 220;
+  const VF_VOL_MAX = 340;
   const VF_VOL_STRIDE = 10;              // pos(3) + uv(2) + col(3) + meta(2) = 10 Floats = 40 Byte
   const VF_VOL_VERTS_JE_P = 6;
   const VF_VOL_FLOATS_JE_P = VF_VOL_VERTS_JE_P * VF_VOL_STRIDE;   // 60 Floats je Partikel
@@ -591,8 +591,8 @@
         steig: 2.6 + Math.random() * 3.4 + 2.6 * wucht,
         vx: (vx || 0) * (1.15 + Math.random() * 0.55) + (Math.random() - 0.5) * spr,
         vz: (vz || 0) * (1.15 + Math.random() * 0.55) + (Math.random() - 0.5) * spr,
-        s0: 0.28 + Math.random() * 0.22,
-        s1: 0.62 + Math.random() * 0.42,
+        s0: 0.16 + Math.random() * 0.12,
+        s1: 0.24 + Math.random() * 0.15,
         a0: 0.68 + Math.random() * 0.24,
         dreh: Math.random() * 6.283185,
         spin: (Math.random() < 0.5 ? -1 : 1) * (4.5 + Math.random() * 5.0),

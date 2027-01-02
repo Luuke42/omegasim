@@ -6577,6 +6577,7 @@
     "Unterschiedliche Controller-Typen: Zuweisungen werden immer mitgetauscht.": "Different controller types: bindings are always swapped too.",
     "Gleicher Controller-Typ: Abwählen, um persönliche Belegungen beim jeweiligen Spieler zu belassen.": "Same controller type: uncheck to keep each player's personal bindings.",
     "Controller Spieler {a} ↔ Spieler {b} getauscht": "Swapped controllers Player {a} ↔ Player {b}",
+    "Falschfahrer!": "Wrong way!",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -10293,6 +10294,7 @@
     "Unterschiedliche Controller-Typen: Zuweisungen werden immer mitgetauscht.": "Tipos de mando diferentes: las asignaciones siempre se intercambian.",
     "Gleicher Controller-Typ: Abwählen, um persönliche Belegungen beim jeweiligen Spieler zu belassen.": "Mismo tipo de mando: desmarca para mantener las asignaciones personales de cada jugador.",
     "Controller Spieler {a} ↔ Spieler {b} getauscht": "Mandos intercambiados Jugador {a} ↔ Jugador {b}",
+    "Falschfahrer!": "¡Sentido contrario!",
   };
 
   // =====================================================================  // Sprachumschaltung DE/EN

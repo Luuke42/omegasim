@@ -1,7 +1,7 @@
 {
- "ecken": 16142,
- "indizes": 44802,
- "indexAb": 225988,
+ "ecken": 46842,
+ "indizes": 124839,
+ "indexAb": 655788,
  "teile": [
   {
    "name": "Body_fmc_500v8_Paint",
@@ -9,18 +9,18 @@
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_paint.webp",
    "ecke0": 0,
-   "ecken": 6351,
+   "ecken": 22226,
    "index0": 0,
-   "indizes": 11202
+   "indizes": 45507
   },
   {
    "name": "Ext_fmc_500v8_Chrome_00",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_chrome.webp",
-   "ecke0": 6351,
+   "ecke0": 22226,
    "ecken": 21,
-   "index0": 11202,
+   "index0": 45507,
    "indizes": 57
   },
   {
@@ -28,9 +28,9 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_chrome.webp",
-   "ecke0": 6372,
+   "ecke0": 22247,
    "ecken": 21,
-   "index0": 11259,
+   "index0": 45564,
    "indizes": 57
   },
   {
@@ -38,89 +38,89 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_amber.webp",
-   "ecke0": 6393,
-   "ecken": 45,
-   "index0": 11316,
-   "indizes": 111
+   "ecke0": 22268,
+   "ecken": 136,
+   "index0": 45621,
+   "indizes": 492
   },
   {
    "name": "Ext_fmc_500v8_Caliper_03",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_caliper_red.webp",
-   "ecke0": 6438,
-   "ecken": 964,
-   "index0": 11427,
-   "indizes": 1830
+   "ecke0": 22404,
+   "ecken": 3073,
+   "index0": 46113,
+   "indizes": 6657
   },
   {
    "name": "Ext_fmc_500v8_Chrome_04",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_chrome.webp",
-   "ecke0": 7402,
-   "ecken": 530,
-   "index0": 13257,
-   "indizes": 1833
+   "ecke0": 25477,
+   "ecken": 1839,
+   "index0": 52770,
+   "indizes": 6768
   },
   {
    "name": "Ext_fmc_500v8_Schwarz_05",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_trim_dark.webp",
-   "ecke0": 7932,
-   "ecken": 786,
-   "index0": 15090,
-   "indizes": 1833
+   "ecke0": 27316,
+   "ecken": 3158,
+   "index0": 59538,
+   "indizes": 6756
   },
   {
    "name": "Ext_fmc_500v8_Exhaust_06",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_gunmetal.webp",
-   "ecke0": 8718,
-   "ecken": 717,
-   "index0": 16923,
-   "indizes": 1833
+   "ecke0": 30474,
+   "ecken": 4320,
+   "index0": 66294,
+   "indizes": 6555
   },
   {
    "name": "Ext_fmc_500v8_glas_07",
    "rolle": "glas",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_glass.webp",
-   "ecke0": 9435,
-   "ecken": 146,
-   "index0": 18756,
-   "indizes": 339
+   "ecke0": 34794,
+   "ecken": 423,
+   "index0": 72849,
+   "indizes": 1518
   },
   {
    "name": "Ext_fmc_500v8_ruecklicht_08",
    "rolle": "ruecklicht",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_taillight_red.webp",
-   "ecke0": 9581,
-   "ecken": 94,
-   "index0": 19095,
-   "indizes": 261
+   "ecke0": 35217,
+   "ecken": 311,
+   "index0": 74367,
+   "indizes": 1164
   },
   {
    "name": "Ext_fmc_500v8_scheinwerfer_09",
    "rolle": "scheinwerfer",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_headlight_refl.webp",
-   "ecke0": 9675,
-   "ecken": 287,
-   "index0": 19356,
-   "indizes": 687
+   "ecke0": 35528,
+   "ecken": 927,
+   "index0": 75531,
+   "indizes": 3039
   },
   {
    "name": "Ext_fmc_500v8_scheinwerferglas_10",
    "rolle": "scheinwerferglas",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_lightglass.webp",
-   "ecke0": 9962,
+   "ecke0": 36455,
    "ecken": 140,
-   "index0": 20043,
+   "index0": 78570,
    "indizes": 660
   },
   {
@@ -128,59 +128,59 @@
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_alu.webp",
-   "ecke0": 10102,
-   "ecken": 67,
-   "index0": 20703,
-   "indizes": 159
+   "ecke0": 36595,
+   "ecken": 204,
+   "index0": 79230,
+   "indizes": 720
   },
   {
    "name": "INT_ExtInterior_fmc_500v8_1",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_trim_dark.webp",
-   "ecke0": 10169,
-   "ecken": 141,
-   "index0": 20862,
-   "indizes": 285
+   "ecke0": 36799,
+   "ecken": 414,
+   "index0": 79950,
+   "indizes": 1260
   },
   {
    "name": "INT_ExtInterior_fmc_500v8_2",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_gunmetal.webp",
-   "ecke0": 10310,
-   "ecken": 83,
-   "index0": 21147,
-   "indizes": 306
+   "ecke0": 37213,
+   "ecken": 252,
+   "index0": 81210,
+   "indizes": 1257
   },
   {
    "name": "INT_ExtInterior_fmc_500v8_3",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_int_leather.webp",
-   "ecke0": 10393,
-   "ecken": 481,
-   "index0": 21453,
-   "indizes": 813
+   "ecke0": 37465,
+   "ecken": 680,
+   "index0": 82467,
+   "indizes": 1260
   },
   {
    "name": "INT_ExtInterior_fmc_500v8_4",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_int_seat.webp",
-   "ecke0": 10874,
-   "ecken": 660,
-   "index0": 22266,
-   "indizes": 1425
+   "ecke0": 38145,
+   "ecken": 666,
+   "index0": 83727,
+   "indizes": 1443
   },
   {
    "name": "Ext_fmc_500v8_Plate_0",
    "rolle": "anbau",
    "gruppe": "auto",
    "tex": "tx_fmc_500v8_plate.webp",
-   "ecke0": 11534,
+   "ecke0": 38811,
    "ecken": 20,
-   "index0": 23691,
+   "index0": 85170,
    "indizes": 30
   },
   {
@@ -189,10 +189,10 @@
    "gruppe": "rad",
    "tex": "tx_fmc_500v8_rim_dark.webp",
    "achse": "vorn",
-   "ecke0": 11554,
-   "ecken": 425,
-   "index0": 23721,
-   "indizes": 1425
+   "ecke0": 38831,
+   "ecken": 1195,
+   "index0": 85200,
+   "indizes": 5097
   },
   {
    "name": "Wheel_fmc_500v8_fl_Rotor_1",
@@ -200,10 +200,10 @@
    "gruppe": "rad",
    "tex": "tx_fmc_500v8_rotor.webp",
    "achse": "vorn",
-   "ecke0": 11979,
-   "ecken": 129,
-   "index0": 25146,
-   "indizes": 396
+   "ecke0": 40026,
+   "ecken": 271,
+   "index0": 90297,
+   "indizes": 1437
   },
   {
    "name": "Wheel_fmc_500v8_fl_Tire.001",
@@ -211,10 +211,10 @@
    "gruppe": "rad",
    "tex": "tx_fmc_500v8_tire.webp",
    "achse": "vorn",
-   "ecke0": 12108,
-   "ecken": 332,
-   "index0": 25542,
-   "indizes": 1770
+   "ecke0": 40297,
+   "ecken": 1127,
+   "index0": 91734,
+   "indizes": 6336
   },
   {
    "name": "Wheel_fmc_500v8_rl_Rim_0",
@@ -222,10 +222,10 @@
    "gruppe": "rad",
    "tex": "tx_fmc_500v8_rim_dark.webp",
    "achse": "hinten",
-   "ecke0": 12440,
-   "ecken": 419,
-   "index0": 27312,
-   "indizes": 1425
+   "ecke0": 41424,
+   "ecken": 1196,
+   "index0": 98070,
+   "indizes": 5097
   },
   {
    "name": "Wheel_fmc_500v8_rl_Rotor_1",
@@ -233,10 +233,10 @@
    "gruppe": "rad",
    "tex": "tx_fmc_500v8_rotor.webp",
    "achse": "hinten",
-   "ecke0": 12859,
-   "ecken": 127,
-   "index0": 28737,
-   "indizes": 399
+   "ecke0": 42620,
+   "ecken": 271,
+   "index0": 103167,
+   "indizes": 1440
   },
   {
    "name": "Wheel_fmc_500v8_rl_Tire.001",
@@ -244,68 +244,74 @@
    "gruppe": "rad",
    "tex": "tx_fmc_500v8_tire.webp",
    "achse": "hinten",
-   "ecke0": 12986,
-   "ecken": 332,
-   "index0": 29136,
-   "indizes": 1770
+   "ecke0": 42891,
+   "ecken": 1127,
+   "index0": 104607,
+   "indizes": 6336
   },
   {
    "name": "WIPER_ARM_0",
    "tex": "wischer_aaa.webp",
    "gruppe": "auto",
-   "ecke0": 13318,
+   "rolle": "anbau",
+   "ecke0": 44018,
    "ecken": 740,
-   "index0": 30906,
-   "indizes": 3312,
-   "rolle": "anbau"
+   "index0": 110943,
+   "indizes": 3312
   },
   {
    "name": "WIPER_BLATT_0",
    "tex": "wischer_aaa.webp",
    "gruppe": "auto",
-   "ecke0": 14058,
+   "rolle": "anbau",
+   "ecke0": 44758,
    "ecken": 672,
-   "index0": 34218,
-   "indizes": 3636,
-   "rolle": "anbau"
+   "index0": 114255,
+   "indizes": 3636
   },
   {
    "name": "WIPER_ARM_1",
    "tex": "wischer_aaa.webp",
    "gruppe": "auto",
-   "ecke0": 14730,
+   "rolle": "anbau",
+   "ecke0": 45430,
    "ecken": 740,
-   "index0": 37854,
-   "indizes": 3312,
-   "rolle": "anbau"
+   "index0": 117891,
+   "indizes": 3312
   },
   {
    "name": "WIPER_BLATT_1",
    "tex": "wischer_aaa.webp",
    "gruppe": "auto",
-   "ecke0": 15470,
+   "rolle": "anbau",
+   "ecke0": 46170,
    "ecken": 672,
-   "index0": 41166,
-   "indizes": 3636,
-   "rolle": "anbau"
+   "index0": 121203,
+   "indizes": 3636
   }
  ],
  "format": "k16",
  "quant": {
   "pos": [
    0.0,
-   0.6658080816268921,
-   -0.004972577095031738,
+   0.43711984157562256,
+   0.004661083221435547,
    3.163151029854032e-05,
-   3.56873146916533e-05,
-   7.299304455968936e-05
+   2.8599500765270625e-05,
+   7.339223396659141e-05
   ],
   "uv": [
-   44.05859375,
+   10.169921875,
    0.5,
-   0.06243899278427992,
+   0.06347322453802606,
    0.09006533702925199
   ]
+ },
+ "name": "FMC V8-500 Supercharged",
+ "haube": {
+  "vor": 0.82,
+  "hoch": 1.18,
+  "seite": 0.0
  },
  "vr_eye": [
   0.366,
@@ -464,5 +470,6 @@
   "tex": "tx_fmc_500v8_paint.webp",
   "orm": "pbr_orm.webp",
   "nrm": "pbr_nrm.webp"
- }
+ },
+ "lod": "Performance-Fassung: 41613 statt 44850 Dreiecke (tools/rebuild_perf_watertight.py, verschweisst)"
 }

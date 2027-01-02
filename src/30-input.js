@@ -375,13 +375,15 @@
   window.addEventListener('keydown', (e) => {
     if (tasteImTextfeld(e)) return;
     const k = (e.key || '').toLowerCase();
+    const mxKeyLive = typeof vfAktiv === 'function' && vfAktiv() && typeof vfIstMxBike === 'function' && vfIstMxBike();
     // Boxen-Minigame: K ist Quadrat, I ist Kreis - dieselbe Lage wie Runter/Hoch.
+    // v2.1.75: Auf MX-Bikes gehoeren I/J/K/L (und Pfeiltasten) dem Rider-Reflex statt Gang/Lichthupe!
     if ((k === 'i' || k === 'k') && !e.repeat && pitSpielTaste(k === 'k' ? 'quad' : 'kreis')) {
       /* vom Spiel verbraucht */
-    } else if ((k === 'i' || k === 'k') && !e.repeat && physicsEnabled && !physEngine.state.isShifting) {
+    } else if (!mxKeyLive && (k === 'i' || k === 'k') && !e.repeat && physicsEnabled && !physEngine.state.isShifting) {
       physEngine.triggerShift(k === 'i' ? 1 : -1);
     }
-    if (k === 'l' && !e.repeat) triggerHeadlightFlash();
+    if (!mxKeyLive && k === 'l' && !e.repeat) triggerHeadlightFlash();
     // v1.1.22: W ist jetzt Gas (WASD). GEMELDET von einem Tester: "es ist sehr oft zwischen Regen /
     // kein Regen gewechselt" - W schaltete bei jedem Druck das Wetter um, auch in der virtuellen
     // Fahrt. Die Testtasten (Wetter jetzt Shift+W, C, F, R, Q) gelten nur noch im Entwicklermodus.
@@ -513,9 +515,14 @@
     // duerfen sie nicht GLEICHZEITIG das Auto steuern - auch nicht aus einer Taste, die
     // noch aus der Zeit VOR dem Wechsel auf den Optionen-Tab in `keys` haengt (z.B. ein
     // Klick mit der Maus auf den Tab waehrend eine Pfeiltaste physisch gehalten wird).
-    // v1.1.22: WASD wie die Pfeiltasten (W Gas, S Bremse, A/D lenken).
-    const links = keys.has('ArrowLeft') || keys.has('a'), rechts = keys.has('ArrowRight') || keys.has('d');
-    const gas = keys.has('ArrowUp') || keys.has('w'), bremse = keys.has('ArrowDown') || keys.has('s');
+    // v1.1.22 / v2.1.75: WASD wie die Pfeiltasten; auf MX-Bikes sind Pfeiltasten frei fuer den
+    // Right-Stick Rider-Reflex (Gewicht/Whip/Preload), Leertaste = Hinterradbremse ohne Gas/Lenk-Abbruch,
+    // Shift/B = echte MX-Kupplung (VF.motoClutch).
+    const mxKeyAktiv = typeof vfAktiv === 'function' && vfAktiv() && typeof vfIstMxBike === 'function' && vfIstMxBike();
+    const links = (!mxKeyAktiv && keys.has('ArrowLeft')) || keys.has('a');
+    const rechts = (!mxKeyAktiv && keys.has('ArrowRight')) || keys.has('d');
+    const gas = (!mxKeyAktiv && keys.has('ArrowUp')) || keys.has('w');
+    const bremse = (!mxKeyAktiv && keys.has('ArrowDown')) || keys.has('s');
     // v1.7.78 GEMELDET: "Zeiten laden friert App ein". Dieser Takt (alle 30 ms) fragte menuNavActive() zweimal je Takt ab,
     // auch ohne gedrueckte Taste - jedes Mal alle Knoepfe der Seite samt Sichtbarkeit (Layout). Auf der grossen
     // Challenges-Seite frass das die Bildrate. Jetzt: frisch nur, wenn eine Fahrtaste gehalten wird, sonst hoechstens alle
@@ -529,14 +536,19 @@
       if (gas) ty += 1;
       if (bremse) ty -= 1;
     }
-    if (keys.has(' ')) { sx = 0; ty = 0; }
+    if (keys.has(' ') && !mxKeyAktiv) { sx = 0; ty = 0; }
+    if (mxKeyAktiv && typeof VF !== 'undefined' && VF) {
+      const kKuppl = (keys.has('Shift') || keys.has('b')) ? 1 : 0;
+      if (kKuppl > 0 || !VF.motoPad) VF.motoClutch = kKuppl;
+    }
     let gbUeber = null;
-    if (typeof gasBremseRueckwaertsPruefen === 'function' && !navAktiv) {
+    if (typeof gasBremseRueckwaertsPruefen === 'function' && !navAktiv && !mxKeyAktiv) {
       gbUeber = gasBremseRueckwaertsPruefen(gas ? 1 : 0, bremse ? 1 : 0, null, 'tast');
     }
     applySteerInput(SRC.KEY, sx);
-    const keyLfb = !navAktiv && !keys.has(' ') && gbUeber === null;
-    applyThrottleInput(SRC.KEY, (gbUeber !== null && !keys.has(' ')) ? gbUeber : ty,
+    const spaceStop = keys.has(' ') && !mxKeyAktiv;
+    const keyLfb = !navAktiv && !spaceStop && gbUeber === null;
+    applyThrottleInput(SRC.KEY, (gbUeber !== null && !spaceStop) ? gbUeber : ty,
       keyLfb ? (gas ? 1 : 0) : undefined, keyLfb ? (bremse ? 1 : 0) : undefined);
   }, 30);
 

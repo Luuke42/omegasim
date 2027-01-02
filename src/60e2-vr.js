@@ -157,7 +157,9 @@
         const freiWahlVr = typeof vfFreiWahl === 'function' ? vfFreiWahl() : '';
         const istOwVr = freiWahlVr === 'costa_corsa'
           || !!(freiWahlVr && typeof VF_FREIE !== 'undefined' && VF_FREIE[freiWahlVr] && VF_FREIE[freiWahlVr].openWorld)
-          || (typeof vfOwAktiv === 'function' && vfOwAktiv());
+          || (typeof vfOwAktiv === 'function' && vfOwAktiv())
+          || (typeof vfIstAutobahnModus === 'function' && vfIstAutobahnModus())
+          || !!(typeof VF !== 'undefined' && VF && VF.autobahn);
         const mvInfo = !istOwVr && typeof vfGl2MvExt === 'function' ? vfGl2MvExt(vr.gl) : null;
         if (mvInfo && typeof window.XRWebGLBinding === 'function' && session.renderState && 'layers' in session.renderState) {
           try {
@@ -474,8 +476,9 @@
     const M = VF.modell;
     const hb = M && M.meta && M.meta.haube;
     const d = (M && M.meta && M.meta.physik) || (M && M.d) || null;
-    const pEff = ((VF.gel || VF.rallye) && VF.gelP !== undefined) ? VF.gelP : (Hz.p || 0);
-    const rEff = ((VF.gel || VF.rallye) && VF.gelR !== undefined) ? VF.gelR : (Hz.r || 0);
+    const hatVrRel = !!(VF.gel || VF.rallye || VF.autobahn || (typeof vfOwAktiv === 'function' && vfOwAktiv()));
+    const pEff = (hatVrRel && VF.gelP !== undefined) ? VF.gelP : (Hz.p || 0);
+    const rEff = (hatVrRel && VF.gelR !== undefined) ? VF.gelR : (Hz.r || 0);
     const hubR = typeof vfRallyeAufbauHub === 'function' ? vfRallyeAufbauHub() : 0;   // v2.0.15: Rallye, der Kopf sitzt im federnden Aufbau
 
     let ax = VF.x || 0, ay = Hz.z + 1.1 * s, az = VF.y || 0;
@@ -822,6 +825,8 @@
     let distKm = 0, zeitMs = 0, deltaTxt = '--.--';
     if (typeof VF !== 'undefined' && VF.rallye && typeof VF.rallye.distM === 'number') {
       distKm = VF.rallye.distM / 1000;
+    } else if (typeof VF !== 'undefined' && VF.autobahn && typeof VF.autobahn.distM === 'number') {
+      distKm = VF.autobahn.distM / 1000;
     }
     const lauf = typeof VF !== 'undefined' && VF.rundeAb && typeof rennZeitJetzt === 'function' ? Math.max(0, rennZeitJetzt() - VF.rundeAb) : null;
     if (lauf !== null) {
@@ -2005,7 +2010,7 @@
         }
         if (VF.grafik && VF.schatte && VF.schatteProg && vfWacheStufe() < 1) {
           try {
-            const hatRelief = !!(VF.gel || VF.rallye || (typeof vfMxAktiv === 'function' && vfMxAktiv()) || (typeof vfOwAktiv === 'function' && vfOwAktiv()));
+            const hatRelief = !!(VF.gel || VF.rallye || VF.autobahn || (typeof vfMxAktiv === 'function' && vfMxAktiv()) || (typeof vfOwAktiv === 'function' && vfOwAktiv()));
             VF.schM = vfSchattenMatrix([VF.x, hatRelief ? vfHzSpieler().z : 0, VF.y]);
             vfSchattenPass(gl);
           } catch (e) { /* Schatten optional */ }

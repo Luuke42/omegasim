@@ -103,12 +103,24 @@
     [16, 68],      // 19: Einlenken auf Startgerade
   ];
 
-  // Zone C: 3 gestufte FMX-Stahl-Truss-Rampen (18 m / 25 m / 35 m Gaps, 38°-44°) + breite verzeihende Landehuegel
-  // Exakt auf progressive Klothoiden-Lippen (exp=1.68) & 56-96 km/h Ballistik abgestimmt; 3D-Truss folgt 1:1 dem Hoehenfeld!
+  // Zone C: 3 gestufte FMX-Stahl-Truss-Rampen (18 m / 25 m / 35 m Gaps, 37°-44° echte Klothoiden-Lippen ohne Flachplateau!)
+  // Exakt analytisch in vfMxBoden + hochaufloesendem Stahl-Deck-Mesh ausgewertet -> 100 % saubere Absprungkurve bis dz = R.len!
   const VF_MX_FMX_RAMPS = [
-    { name: 'fmx18', x: 106, z0: -108, len: 11.4, w: 5.8, h: 4.10, exp: 1.68, angDeg: 38, gap: 18, landW: 21, landH: 4.35, landLen: 28 },
-    { name: 'fmx25', x: 152, z0: -116, len: 13.0, w: 6.2, h: 5.20, exp: 1.68, angDeg: 41, gap: 25, landW: 24, landH: 5.45, landLen: 32 },
-    { name: 'fmx35', x: 202, z0: -126, len: 14.8, w: 6.8, h: 6.50, exp: 1.68, angDeg: 44, gap: 35, landW: 28, landH: 6.75, landLen: 36 },
+    { name: 'fmx18', x: 106, z0: -108, len: 11.4, w: 5.8, h: 4.10, exp: 2.08, angDeg: 37, gap: 18, landW: 21, landH: 4.35, landLen: 28 },
+    { name: 'fmx25', x: 152, z0: -116, len: 13.0, w: 6.2, h: 5.20, exp: 2.12, angDeg: 40, gap: 25, landW: 24, landH: 5.45, landLen: 32 },
+    { name: 'fmx35', x: 202, z0: -126, len: 14.8, w: 6.8, h: 6.50, exp: 2.16, angDeg: 44, gap: 35, landW: 28, landH: 6.75, landLen: 36 },
+  ];
+
+  // 8 Pro Stadium-Flutlichtmasten (Meter-Koordinaten, geteilt zwischen 3D-Tuerme-Bau & vfMxLampenListe() fuer 60k5-streckenlicht.js!)
+  const VF_MX_FLOOD_TOWERS = [
+    { x: -16,  z: -24,  yaw: 0.7 },
+    { x: 14,   z: -44,  yaw: -0.7 },
+    { x: -104, z: -32,  yaw: 0.4 },
+    { x: -170, z: -102, yaw: 2.3 },
+    { x: -144, z: 66,   yaw: -2.4 },
+    { x: 76,   z: -98,  yaw: 1.5 },
+    { x: 238,  z: -84,  yaw: -1.6 },
+    { x: 244,  z: 24,   yaw: -1.9 },
   ];
 
   // Glatte, C1-stetige Sprungprofile entlang Strecken-Bogenlaenge s (Meter)
@@ -136,9 +148,74 @@
     return h * (0.5 + 0.5 * Math.cos(Math.PI * Math.pow(u, 0.92)));
   }
 
-  // Geschlossene Catmull-Rom-Mittellinie der MX-Strecke (~1,44 km, 520 Stuetzpunkte)
+  // Analytische 12-Wellen-Pro-Whoops-Wellenfunktion & Ableitung dH/ds (s = 490..558 m, null Nyquist-Aliasing!)
+  const VF_MX_WHOOP_S0 = 490.0;
+  const VF_MX_WHOOP_LEN = 68.0;
+  const VF_MX_WHOOP_S1 = VF_MX_WHOOP_S0 + VF_MX_WHOOP_LEN;
+  const VF_MX_WHOOP_N = 12;
+  const VF_MX_WHOOP_AMP = 0.80;
+  function vfMxWhoopWaveEval(s) {
+    if (s <= VF_MX_WHOOP_S0 || s >= VF_MX_WHOOP_S1) return { h: 0, dhds: 0, env: 0 };
+    const uw = (s - VF_MX_WHOOP_S0) / VF_MX_WHOOP_LEN;
+    const kE = 11.0;
+    const a = vfMxClamp(uw * kE, 0, 1), b = vfMxClamp((1 - uw) * kE, 0, 1);
+    const sa = a * a * (3 - 2 * a), sb = b * b * (3 - 2 * b);
+    const dsa = (uw * kE > 0 && uw * kE < 1) ? (6 * a * (1 - a) * kE / VF_MX_WHOOP_LEN) : 0;
+    const dsb = ((1 - uw) * kE > 0 && (1 - uw) * kE < 1) ? (-6 * b * (1 - b) * kE / VF_MX_WHOOP_LEN) : 0;
+    const env = sa * sb;
+    const dEnvDs = dsa * sb + sa * dsb;
+    const omega = VF_MX_WHOOP_N * Math.PI * 2;
+    const ph = uw * omega;
+    const w = VF_MX_WHOOP_AMP * (0.5 - 0.5 * Math.cos(ph));
+    const dwDs = VF_MX_WHOOP_AMP * 0.5 * Math.sin(ph) * (omega / VF_MX_WHOOP_LEN);
+    return { h: env * w, dhds: dEnvDs * w + env * dwDs, env };
+  }
+
+  // Analytisches Hoehenprofil der gesamten Outdoor-National + SX-Strecke bei exakter Bogenlaenge s (Meter)
+  function vfMxTrackProfileH(s, includeWhoopWaves) {
+    let h = 0;
+    // 1. Finish-Line Tabletop (18 m, sauber vor/unter dem Ziel-Gantry s ~ 26..56.5 m)
+    h += vfMxTabletop(s, 26, 8.2, 10.5, 11.8, 3.15);
+    // 2. 24 m Holeshot Big Tabletop #1 (Mitte Holeshot-Gerade s ~ 90..129.3 m)
+    h += vfMxTabletop(s, 90, 9.8, 14.0, 15.5, 4.15);
+    // 3. Pro Double / Step-Triple Rhythm Lane auf der langen Nordgeraden (s ~ 248..356 m)
+    h += vfMxKicker(s, 248, 6.8, 5.6, 2.65);
+    h += vfMxKicker(s, 272, 6.0, 7.6, 2.45);   // 16 m Double Landing / Roller
+    h += vfMxKicker(s, 304, 8.4, 6.4, 3.45);   // Big Step-Triple Launch
+    h += vfMxKicker(s, 336, 7.2, 12.5, 3.15);  // 26 m breite verzeihende Triple-Landung!
+    // 4. 12-Wellen-Pro-Whoops (s ~ 490..558 m): exakt analytisch in vfMxBoden + hochaufloesendem Mesh-Streifen!
+    if (includeWhoopWaves && s >= VF_MX_WHOOP_S0 && s <= VF_MX_WHOOP_S1) {
+      h += vfMxWhoopWaveEval(s).h;
+    }
+    // 5. SX-Infield: 18 m SX Tabletop (Gerade CP9->CP10, s ~ 672..702 m)
+    h += vfMxTabletop(s, 672, 7.8, 10.5, 11.5, 3.35);
+    // 6. SX Camelback Double (Gerade CP10->CP12, s ~ 760..804 m)
+    h += vfMxKicker(s, 760, 6.8, 5.8, 2.85);
+    h += vfMxKicker(s, 788, 6.2, 9.5, 2.70);
+    // 7. SX Dragonback / Roller Rhythm (s ~ 874..928 m -> 0.5-0.5*cos: NULL negatives Wellental!)
+    if (s >= 874 && s <= 928) {
+      const ud = (s - 874) / 54;
+      const env = vfMxSmooth(ud * 7) * vfMxSmooth((1 - ud) * 7);
+      h += env * (1.38 * ud + 0.56 * (0.5 - 0.5 * Math.cos(ud * 5 * Math.PI * 2)));
+    }
+    // 8. 35 m Mega Sky-Tabletop #2 (Sued-Ausfahrt CP14->CP15, s ~ 972..1021.5 m -> Legends Signature Whip!)
+    h += vfMxTabletop(s, 972, 12.5, 19.0, 18.0, 5.35);
+    // 9. Natural Mesa Plateau (+5,6 m!): Step-Up (s~1082) -> Mesa Sky-Tabletop (s~1122) -> sauberer Step-Down-Drop (s~1178..1236)!
+    if (s >= 1078 && s <= 1244) {
+      const upM = vfMxSmooth((s - 1084) / 22);
+      const dnM = 1 - vfMxSmooth((s - 1192) / 42);
+      const mesa = 5.6 * upM * dnM;
+      const lipUp = vfMxKicker(s, 1080, 9.2, 6.0, 1.75);
+      const skyTab = vfMxTabletop(s, 1122, 7.8, 10.5, 11.5, 2.65);
+      const lipDn = vfMxKicker(s, 1175, 7.8, 9.2, 1.45);
+      h += mesa + lipUp + skyTab + lipDn;
+    }
+    return h;
+  }
+
+  // Geschlossene Catmull-Rom-Mittellinie der MX-Strecke (~1,44 km, 1040 Stuetzpunkte -> ~1,38 m Abstand, null Aliasing!)
   function vfMxSplineBauen() {
-    const C = VF_MX_CTRL, nC = C.length, sub = 26;
+    const C = VF_MX_CTRL, nC = C.length, sub = 52;
     const raw = [];
     for (let i = 0; i < nC; i++) {
       const p0 = C[(i - 1 + nC) % nC], p1 = C[i], p2 = C[(i + 1) % nC], p3 = C[(i + 2) % nC];
@@ -168,9 +245,9 @@
     }
     totalS += Math.hypot(raw[0].x - raw[N - 1].x, raw[0].z - raw[N - 1].z);
 
-    // Kruemmung berechnen -> automatische 28°-42° Anlieger-Berms an der Kurvenaussenseite!
+    // Kruemmung berechnen -> automatische 34°-42° Anlieger-Berms an der Kurvenaussenseite!
     for (let i = 0; i < N; i++) {
-      const a = raw[(i - 3 + N) % N], b = raw[(i + 3) % N];
+      const a = raw[(i - 6 + N) % N], b = raw[(i + 6) % N];
       const ds = Math.max(2, Math.hypot(b.x - a.x, b.z - a.z));
       const cross = a.tx * b.tz - a.tz * b.tx;
       raw[i].curv = cross / ds;
@@ -178,10 +255,12 @@
     const sm = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       let acc = 0;
-      for (let d = -5; d <= 5; d++) acc += raw[(i + d + N) % N].curv;
-      sm[i] = acc / 11;
+      for (let d = -10; d <= 10; d++) acc += raw[(i + d + N) % N].curv;
+      sm[i] = acc / 21;
     }
 
+    const whoopPts = [];
+    let wxMin = Infinity, wxMax = -Infinity, wzMin = Infinity, wzMax = -Infinity;
     for (let i = 0; i < N; i++) {
       const p = raw[i], s = p.s, u = s / totalS;
       p.curv = sm[i];
@@ -193,59 +272,27 @@
       if (absK > 0.0075 && startFlat > 0.01) {
         const bankF = vfMxSmooth((absK - 0.0075) / 0.020) * startFlat;
         p.bankSign = p.curv < 0 ? 1 : -1;
-        p.bankDeg = (p.sx ? 41.5 : 35.5) * bankF;
+        p.bankDeg = (p.sx ? 42.0 : 37.5) * bankF;
       }
 
-      let h = 0;
-      // 1. Finish-Line Tabletop (18 m, sauber vor/unter dem Ziel-Gantry s ~ 26..56.5 m)
-      h += vfMxTabletop(s, 26, 8.2, 10.5, 11.8, 3.15);
-      // 2. 24 m Holeshot Big Tabletop #1 (Mitte Holeshot-Gerade s ~ 90..129.3 m)
-      h += vfMxTabletop(s, 90, 9.8, 14.0, 15.5, 4.15);
-      // 3. Pro Double / Step-Triple Rhythm Lane auf der langen Nordgeraden (s ~ 248..356 m)
-      h += vfMxKicker(s, 248, 6.8, 5.6, 2.65);
-      h += vfMxKicker(s, 272, 6.0, 7.6, 2.45);   // 16 m Double Landing / Roller
-      h += vfMxKicker(s, 304, 8.4, 6.4, 3.45);   // Big Step-Triple Launch
-      h += vfMxKicker(s, 336, 7.2, 12.5, 3.15);  // 26 m breite verzeihende Triple-Landung!
-      // 4. 12-Wellen-Pro-Whoops exakt auf der geraden West-Sektion (s ~ 490..558 m -> 68 m lang, ~5,67 m Wellenlaenge, 0,80 m Spitze-Tal!)
-      if (s >= 490 && s <= 558) {
-        const uw = (s - 490) / 68;
-        const env = vfMxSmooth(uw * 11) * vfMxSmooth((1 - uw) * 11);
-        h += env * 0.80 * (0.5 - 0.5 * Math.cos(uw * 12 * Math.PI * 2));
-        p.isWhoop = true;
+      if (s >= VF_MX_WHOOP_S0 && s <= VF_MX_WHOOP_S1) p.isWhoop = true;
+      if (s >= 874 && s <= 928) p.isWhoop = true;
+      if (s >= VF_MX_WHOOP_S0 - 6 && s <= VF_MX_WHOOP_S1 + 6) {
+        whoopPts.push(p);
+        const padW = p.hw + 4.5;
+        if (p.x - padW < wxMin) wxMin = p.x - padW;
+        if (p.x + padW > wxMax) wxMax = p.x + padW;
+        if (p.z - padW < wzMin) wzMin = p.z - padW;
+        if (p.z + padW > wzMax) wzMax = p.z + padW;
       }
-      // 5. SX-Infield: 18 m SX Tabletop (Gerade CP9->CP10, s ~ 672..702 m)
-      h += vfMxTabletop(s, 672, 7.8, 10.5, 11.5, 3.35);
-      // 6. SX Camelback Double (Gerade CP10->CP12, s ~ 760..804 m)
-      h += vfMxKicker(s, 760, 6.8, 5.8, 2.85);
-      h += vfMxKicker(s, 788, 6.2, 9.5, 2.70);
-      // 7. SX Dragonback / Roller Rhythm (Gerade CP12->CP14, s ~ 874..928 m)
-      if (s >= 874 && s <= 928) {
-        const ud = (s - 874) / 54;
-        const env = vfMxSmooth(ud * 7) * vfMxSmooth((1 - ud) * 7);
-        h += env * (1.45 * ud + 0.48 * Math.sin(ud * 5 * Math.PI * 2));
-        p.isWhoop = true;
-      }
-      // 8. 35 m Mega Sky-Tabletop #2 (Sued-Ausfahrt CP14->CP15, s ~ 972..1021.5 m -> Legends Signature Whip!)
-      h += vfMxTabletop(s, 972, 12.5, 19.0, 18.0, 5.35);
-      // 9. Natural Mesa Plateau (+5,6 m!): Step-Up (s~1082) -> Mesa Sky-Tabletop (s~1122) -> sauberer Step-Down-Drop (s~1178..1236)!
-      if (s >= 1078 && s <= 1244) {
-        const upM = vfMxSmooth((s - 1084) / 22);
-        const dnM = 1 - vfMxSmooth((s - 1192) / 42);
-        const mesa = 5.6 * upM * dnM;
-        const lipUp = vfMxKicker(s, 1080, 9.2, 6.0, 1.75);
-        const skyTab = vfMxTabletop(s, 1122, 7.8, 10.5, 11.5, 2.65);
-        // Step-Down-Lippe bewusst vor der starken Berm-Kruemmung, mit weitlaeufigem Downslope-Einlauf!
-        const lipDn = vfMxKicker(s, 1175, 7.8, 9.2, 1.45);
-        h += mesa + lipUp + skyTab + lipDn;
-      }
-      p.hBase = h;
+      p.hBase = vfMxTrackProfileH(s, true);
     }
 
     // Exakte geometrische Ableitung von isLip (Absprungflanke bis Kuppe) & isLanding (Landeflanke) fuer Pre-Load & Flow-Boost!
     for (let i = 0; i < N; i++) {
       const p = raw[i];
       if (p.isWhoop) continue;
-      const prev = raw[(i - 1 + N) % N], next = raw[(i + 1) % N], next2 = raw[(i + 2) % N];
+      const prev = raw[(i - 2 + N) % N], next = raw[(i + 2) % N], next2 = raw[(i + 4) % N];
       const ds = Math.max(0.5, Math.hypot(next.x - prev.x, next.z - prev.z));
       const slope = (next.hBase - prev.hBase) / ds;
       const dsFwd = Math.max(0.5, Math.hypot(next2.x - p.x, next2.z - p.z));
@@ -258,7 +305,7 @@
       }
     }
 
-    return { pts: raw, totalS };
+    return { pts: raw, totalS, whoopPts, whoopBox: [wxMin, wxMax, wzMin, wzMax] };
   }
 
   // ---- Zone D: Aeusserer Wald-Enduro-Loop (dunkler Waldboden mat=3 entlang Canyon-Auslaeufer) ----
@@ -535,43 +582,41 @@
         if (m > 0.45) matArr[idx] = 1;
       }
     }
-    // 2. 3 gestufte FMX-Stahl-Rampen (18 m / 25 m / 35 m) mit 1:1 Lippen-Erhaltung (null Gitter-Abflachung!) + riesige Landehuegel!
-    const crestHold = stepM * 0.92; // Kompensiert bilineare Zellen-Mittelung exakt auf 100 % Rampenhoehe & Lippenwinkel!
-    const lipShift = stepM * 0.30;
+    // 2. 3 gestufte FMX-Stahl-Rampen (18 m / 25 m / 35 m) OHNE flaches Lippen-Plateau!
+    //    Exakte Klothoiden-Kurve R.h * u^rExp wird direkt in vfMxBoden + hochaufloesendem Stahl-Deck-Mesh ausgewertet!
     for (let ri = 0; ri < VF_MX_FMX_RAMPS.length; ri++) {
       const R = VF_MX_FMX_RAMPS[ri];
-      const rExp = R.exp || 1.68;
+      const rExp = R.exp || 2.10;
       const hw = R.w * 0.5;
       const rx0 = Math.max(0, Math.floor((R.x - hw - 1.8 + halfM) * invS)), rx1 = Math.min(G - 1, Math.ceil((R.x + hw + 1.8 + halfM) * invS));
-      const rz0 = Math.max(0, Math.floor((R.z0 - 1.4 + halfM) * invS)), rz1 = Math.min(G - 1, Math.ceil((R.z0 + R.len + crestHold + 2.4 + halfM) * invS));
+      const rz0 = Math.max(0, Math.floor((R.z0 - 1.0 + halfM) * invS)), rz1 = Math.min(G - 1, Math.ceil((R.z0 + R.len + 2.2 + halfM) * invS));
       for (let iz = rz0; iz <= rz1; iz++) {
         const mz = -halfM + iz * stepM, dzR = mz - R.z0, rowOff = iz * G;
-        if (dzR < -0.5) continue;
-        const u = vfMxClamp((dzR + lipShift) / R.len, 0, 1);
+        if (dzR < 0) continue;
+        const u = vfMxClamp(dzR / R.len, 0, 1);
         let rampH = 0;
-        if (dzR <= R.len - lipShift) {
+        if (dzR <= R.len) {
           rampH = R.h * Math.pow(u, rExp);
-        } else if (dzR <= R.len + crestHold) {
-          rampH = R.h;
         } else {
-          const bd = (dzR - R.len - crestHold) / 2.2;
+          // Steiler rueckwaertiger Abfall hinter der Stahl-Lippe (kein 1,55-m-Flachplateau!)
+          const bd = (dzR - R.len) / 1.4;
           rampH = R.h * (1 - vfMxSmooth(bd));
         }
         const rutV = (u * 255) | 0;
         for (let ix = rx0; ix <= rx1; ix++) {
           const dxR = Math.abs(-halfM + ix * stepM - R.x);
-          const latM = 1 - vfMxSmooth((dxR - (hw + 0.25)) / 1.45);
+          const latM = 1 - vfMxSmooth((dxR - (hw + 0.12)) / 1.15);
           if (latM <= 0.01) continue;
           const idx = rowOff + ix, rh = arenaBase + rampH * latM;
           if (rh > heightM[idx]) heightM[idx] = rh;
-          if (dxR <= hw + 0.35 && dzR >= -0.25 && dzR <= R.len + crestHold * 0.65) {
+          if (dxR <= hw + 0.30 && dzR >= 0 && dzR <= R.len + 0.10) {
             matArr[idx] = 4;
             rutArr[idx] = rutV;
             wRampArr[idx] = Math.round(vfMxClamp(latM * 1.18, 0, 1) * 255);
             rutDirXArr[idx] = 0;
             rutDirZArr[idx] = 127;
             flagArr[idx] |= VF_MX_FLAG_TRACK;
-            if (u > 0.42) flagArr[idx] |= VF_MX_FLAG_LIP;
+            if (u > 0.35) flagArr[idx] |= VF_MX_FLAG_LIP;
           }
         }
       }
@@ -866,8 +911,9 @@
     }
   }
 
-  function vfMxPassMxTrack(G, stepM, halfM, sPts, heightM, matArr, rutArr, wDirtArr, rutDirXArr, rutDirZArr, rutStrArr, trackQArr, bermBankArr, flagArr) {
-    const sN = sPts.length, pad = 11.2, invStep = 1 / stepM, N2 = G * G;
+  function vfMxPassMxTrack(G, stepM, halfM, splineObj, heightM, matArr, rutArr, wDirtArr, rutDirXArr, rutDirZArr, rutStrArr, trackQArr, bermBankArr, flagArr) {
+    const sPts = splineObj.pts, totalS = splineObj.totalS || 1440;
+    const sN = sPts.length, pad = 11.6, invStep = 1 / stepM, N2 = G * G;
     const bestD2 = new Float32Array(N2);
     const bestSi = new Int16Array(N2);
     const bestU = new Float32Array(N2);
@@ -924,7 +970,10 @@
       const nx = a.nx + (b.nx - a.nx) * u, nz = a.nz + (b.nz - a.nz) * u;
       const bestQ = ((mx - px) * nx + (mz - pz) * nz) / (Math.hypot(nx, nz) || 1);
       const qNorm = vfMxClamp(bestQ / bestHw, -1.5, 1.5);
-      const bestH = a.hBase + (b.hBase - a.hBase) * u;
+      // Exakte analytische Profilauswertung bei Bogenlaenge sExact (scharfe Doubles/Dragonback; 12-Wave Whoops analytisch in vfMxBoden!)
+      const sNext = (si + 1 < sN) ? b.s : totalS;
+      const sExact = a.s + (sNext - a.s) * u;
+      const bestH = vfMxTrackProfileH(sExact, false);
       const bestBankDeg = a.bankDeg + (b.bankDeg - a.bankDeg) * u;
       let tb = (bestD - bestHw) / 5.4;
       const trackBlend = 1 - (tb <= 0 ? 0 : (tb >= 1 ? 1 : tb * tb * (3 - 2 * tb)));
@@ -937,26 +986,29 @@
       if (bestBankDeg > 1.5 && a.bankSign !== 0) {
         const outSide = bestQ * a.bankSign;
         const outNorm = outSide / bestHw;
-        if (outSide > -1.4) {
-          const bu = vfMxClamp((outSide + 1.4) / (bestHw + 1.8), 0, 1);
+        const bankW = vfMxSmooth((bestBankDeg - 3.0) / 14.0);
+        if (outSide > -1.2) {
+          // Echte tief konkave 34°-42° MX-Anlieger-Fangschuessel + +0,32 m Aussen-Catch-Lip!
+          const bu = vfMxClamp((outSide + 1.2) / (bestHw + 1.8), 0, 1);
           const tanB = Math.tan(bestBankDeg * 0.01745329);
-          let bd = outSide > bestHw ? (outSide - bestHw) / 4.6 : 0;
+          let bd = outSide > (bestHw + 0.55) ? (outSide - (bestHw + 0.55)) / 5.0 : 0;
           const backDrop = bd <= 0 ? 1 : (bd >= 1 ? 0 : 1 - bd * bd * (3 - 2 * bd));
-          // Sanft konkave Anlieger-Schuessel (steigt nach aussen progressiv an -> haelt das Bike in der Kurve!)
-          bermH = tanB * (bestHw * 0.56) * bu * Math.sqrt(bu) * backDrop;
+          const bowlShape = bu * bu * (0.55 + 0.45 * bu);
+          const lipD = (outSide - (bestHw + 0.25)) / 0.95;
+          const catchLip = (lipD * lipD < 5.0 ? Math.exp(-lipD * lipD) : 0) * 0.32 * bankW;
+          bermH = (tanB * (bestHw * 0.74) * bowlShape + catchLip) * backDrop;
         }
-        // 3 scharf definierte parallele Berm-Spurrillen: Inside-Tech (-0.50), Mid-Sweep (+0.05), High-Rail (+0.58)!
-        if (bestD < bestHw * 1.04) {
-          const bankW = vfMxSmooth((bestBankDeg - 3.0) / 14.0);
-          const dIn = (outNorm + 0.50) * 6.25, dMd = (outNorm - 0.05) * 5.88, dOu = (outNorm - 0.58) * 5.56;
-          const dG1 = (outNorm + 0.22) * 9.09, dG2 = (outNorm - 0.32) * 9.09;
+        // 3 breitere, aliasing-freie parallele Berm-Spurrillen: Inside-Tech (-0.48), Mid-Pocket (+0.04), High-Rail (+0.54)!
+        if (bestD < bestHw * 1.06) {
+          const dIn = (outNorm + 0.48) * 3.85, dMd = (outNorm - 0.04) * 3.65, dOu = (outNorm - 0.54) * 3.55;
+          const dG1 = (outNorm + 0.22) * 6.25, dG2 = (outNorm - 0.30) * 6.25;
           const rIn  = dIn * dIn < 6 ? Math.exp(-dIn * dIn) : 0;
           const rMid = dMd * dMd < 6 ? Math.exp(-dMd * dMd) : 0;
           const rOut = dOu * dOu < 6 ? Math.exp(-dOu * dOu) : 0;
           const ridge1 = dG1 * dG1 < 6 ? Math.exp(-dG1 * dG1) : 0;
           const ridge2 = dG2 * dG2 < 6 ? Math.exp(-dG2 * dG2) : 0;
           const rutPeak = Math.max(rIn * 0.85, Math.max(rMid, rOut * 1.05));
-          rutDip = (-0.16 * rIn - 0.19 * rMid - 0.21 * rOut + 0.055 * (ridge1 + ridge2)) * bankW;
+          rutDip = (-0.15 * rIn - 0.18 * rMid - 0.20 * rOut + 0.055 * (ridge1 + ridge2)) * bankW;
           rutStr = Math.max(rutStr, rutPeak * (0.45 + 0.55 * bankW));
         }
       }
@@ -1060,15 +1112,15 @@
     vfMxPassPaddock(G, stepM, halfM, heightM, matArr, rutArr, wPaddockArr);
     vfMxPassConnectors(G, stepM, halfM, heightM, matArr, rutArr, wDirtArr, wSandArr, wLoamArr, rutDirXArr, rutDirZArr, rutStrArr, flagArr);
     vfMxPassEnduro(G, stepM, halfM, enduro, heightM, matArr, rutArr, wLoamArr, rutDirXArr, rutDirZArr, rutStrArr, flagArr);
-    vfMxPassMxTrack(G, stepM, halfM, spline.pts, heightM, matArr, rutArr, wDirtArr, rutDirXArr, rutDirZArr, rutStrArr, trackQArr, bermBankArr, flagArr);
+    vfMxPassMxTrack(G, stepM, halfM, spline, heightM, matArr, rutArr, wDirtArr, rutDirXArr, rutDirZArr, rutStrArr, trackQArr, bermBankArr, flagArr);
 
-    // ~1.850 organisch gruppierte Wald- & Huegelbaeume (Eiche/Birke/Linde/Busch ueber sanfte Huegel, Talhaenge & Trailraender,
-    // plus dichter Waldhorizont — strikt frei auf allen Fahrbahnen, Rampen, Anlaeufen, Landehuegeln, Bowls & Connectors!)
+    // ~1.850 organisch gruppierte warme aride Kiefern, Zypressen & Wacholder/Chaparral-Buesche (BIOM-FIX: KEINE europaeischen Birken/Linden
+    // neben Arizona-Saguaro-Kakteen! 4-Tupel [xW, zW, hW, artIdx] mit artIdx in {3=Bergkiefer, 4=Zypresse, 5=Kiefer, 6=Wacholder/Chaparral}!)
     const baeumeOrte = [];
     const tCell = 6.5;
     const tGridW = Math.ceil(VF_MX_SIZE_M / tCell);
     const tBuckets = new Map();
-    function tryAddTree(tx, tz, minSpace) {
+    function tryAddTree(tx, tz, minSpace, seedIdx) {
       if (Math.abs(tx) > 317 || Math.abs(tz) > 317) return false;
       // Aktive Fahrzonen strikt frei halten: Hillclimb+Abfahrt, FMX+90m-Anlauf, Paddock+Nord-Connector, Duenen-Bowls
       if (tx > -256 && tx < -122 && tz > 134 && tz < 278) return false;
@@ -1086,7 +1138,7 @@
       if (dhx * dhx + dhz * dhz > 0.60) return false;
       // Abstand zu allen Strecken-Stuetzpunkten (>= 13,5 m) & Enduro-Trail (>= 6,8 m) pruefen!
       const sp = spline.pts;
-      for (let j = 0; j < sp.length; j += 2) {
+      for (let j = 0; j < sp.length; j += 4) {
         const dx = tx - sp[j].x, dz = tz - sp[j].z;
         if (dx * dx + dz * dz < 182) return false;
       }
@@ -1112,25 +1164,45 @@
       let bkt = tBuckets.get(key);
       if (!bkt) { bkt = []; tBuckets.set(key, bkt); }
       bkt.push([tx, tz]);
-      baeumeOrte.push([tx * VF_MX_MASSSTAB, tz * VF_MX_MASSSTAB]);
+      // Arides Westkuesten-/Canyon-Biom: im Sued-/Wuestensektor (tz > 105) NUR niedriger Wacholder/Chaparral-Busch (art=6, hW < 10.6 -> kompatibel mit 60r!),
+      // im Nord-/Huegelland warme Ponderosa-Kiefern (5), Zypressen (4), Bergkiefern (3) & Wacholder (6)!
+      const rSp = vfMxHash2(seedIdx | 0, 71);
+      const rH = vfMxHash2(seedIdx | 0, 89);
+      let artIdx, hW;
+      if (tz > 105) {
+        artIdx = 6;
+        hW = 6.4 + rH * 4.2;
+      } else if (rSp < 0.28) {
+        artIdx = 6;
+        hW = 6.8 + rH * 4.0;
+      } else if (rSp < 0.64) {
+        artIdx = 5; // Ponderosa-Kiefer
+        hW = 14.5 + rH * 9.5;
+      } else if (rSp < 0.86) {
+        artIdx = 4; // Schlanke Zypresse
+        hW = 13.0 + rH * 7.5;
+      } else {
+        artIdx = 3; // Bergkiefer
+        hW = 14.0 + rH * 8.5;
+      }
+      baeumeOrte.push([tx * VF_MX_MASSSTAB, tz * VF_MX_MASSSTAB, hW, artIdx]);
       return true;
     }
-    // Pass 1: Innenbereich & sanfte Huegel (organische Eichen-/Birken-Haine + sonnige Lichtungen, ~900 Baeume!)
+    // Pass 1: Innenbereich & sanfte Canyon-Huegel (organische Kiefern-/Zypressen-/Wacholder-Haine + sonnige Lichtungen, ~900!)
     for (let i = 0; i < 9500 && baeumeOrte.length < 900; i++) {
       const a = (i * 2.3999632) % (Math.PI * 2);
       const r = 22 + Math.sqrt(vfMxHash2(i, 43)) * 228;
       const tx = Math.cos(a) * r, tz = Math.sin(a) * r;
-      // Rausch-gesteuerte Baumgruppen + vereinzelte Solitaer-Eichen auf freien Huegeln
       const grove = vfMxFbm(tx * 0.015 + 3.7, tz * 0.015 - 8.2);
       if (grove < 0.40 && vfMxHash2(i, 59) > 0.18) continue;
-      tryAddTree(tx, tz, grove > 0.58 ? 5.2 : 6.6);
+      tryAddTree(tx, tz, grove > 0.58 ? 5.2 : 6.6, i);
     }
-    // Pass 2: Dichter umlaufender Wald-Horizont & Huegelketten (fuellt bis ~1.850 Baeume!)
+    // Pass 2: Dichter umlaufender Kiefern-/Wacholder-Horizont & Canyon-Huegelketten (fuellt bis ~1.850!)
     for (let i = 0; i < 12000 && baeumeOrte.length < 1850; i++) {
       const a = (i * 2.3999632 + 0.37) % (Math.PI * 2);
       const band = 182 + vfMxHash2(i, 17) * 128;
       const tx = Math.cos(a) * band, tz = Math.sin(a) * band;
-      tryAddTree(tx, tz, 4.9);
+      tryAddTree(tx, tz, 4.9, 10000 + i);
     }
 
     vfMxCacheDaten = {
@@ -1164,9 +1236,80 @@
     canyon: 'Canyon & Enduro Foothills',
   };
 
-  // ---- O(1) Bilineare Hoehen-, Normalen-, Belags- & Spurrillen-Abfrage ----
+  // ---- O(1) Bilineare + Analytische (12-Wave Whoops & Clothoid FMX-Rampen) Hoehen-, Normalen-, Belags- & Spurrillen-Abfrage ----
   // Rueckgabe 100% abwaertskompatibel ({ z, zM, nx, ny, nz, mat, rut, rutDirX, rutDirZ, rutStrength, onTrack, isWhoop, isLip })
   // + erweiterte Open-World-Fahrphysik-Felder: { h, flags, isBerm, isLanding, bermBank, edgeFactor, edgeDirX, edgeDirZ, zone }
+  function vfMxWhoopAnalyticAt(D, mx, mz) {
+    const sp = D.spline;
+    if (!sp || !sp.whoopBox || !sp.whoopPts || sp.whoopPts.length < 2) return null;
+    const wb = sp.whoopBox;
+    if (mx < wb[0] || mx > wb[1] || mz < wb[2] || mz > wb[3]) return null;
+    const pts = sp.whoopPts, n = pts.length;
+    let bestD2 = 1e9, bestI = -1, bestU = 0;
+    for (let i = 0; i < n - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+      let u = ((mx - a.x) * dx + (mz - a.z) * dz) / l2;
+      if (u < 0) u = 0; else if (u > 1) u = 1;
+      const rx = mx - (a.x + dx * u), rz = mz - (a.z + dz * u);
+      const d2 = rx * rx + rz * rz;
+      if (d2 < bestD2) { bestD2 = d2; bestI = i; bestU = u; }
+    }
+    if (bestI < 0) return null;
+    const a = pts[bestI], b = pts[bestI + 1];
+    const hw = a.hw + (b.hw - a.hw) * bestU;
+    const d = Math.sqrt(bestD2);
+    if (d >= hw + 3.4) return null;
+    const sW = a.s + (b.s - a.s) * bestU;
+    if (sW <= VF_MX_WHOOP_S0 || sW >= VF_MX_WHOOP_S1) return null;
+    const px = a.x + (b.x - a.x) * bestU, pz = a.z + (b.z - a.z) * bestU;
+    const tx0 = a.tx + (b.tx - a.tx) * bestU, tz0 = a.tz + (b.tz - a.tz) * bestU;
+    const tl = Math.hypot(tx0, tz0) || 1;
+    const tx = tx0 / tl, tz = tz0 / tl;
+    const nx = -tz, nz = tx;
+    const q = (mx - px) * nx + (mz - pz) * nz;
+    const aq = Math.abs(q);
+    const tLat = vfMxClamp((aq - hw) / 3.4, 0, 1);
+    const latM = 1 - tLat * tLat * (3 - 2 * tLat);
+    if (latM <= 1e-4) return null;
+    const dLatDq = (aq > hw && aq < hw + 3.4) ? (-6 * tLat * (1 - tLat) / 3.4) * Math.sign(q || 1) : 0;
+    const ev = vfMxWhoopWaveEval(sW);
+    const wH = ev.h * latM;
+    const dhds = ev.dhds * latM;
+    const dhdq = ev.h * dLatDq;
+    return {
+      wH,
+      dhdx: dhds * tx + dhdq * nx,
+      dhdz: dhds * tz + dhdq * nz,
+      onStrip: aq <= hw + 0.8,
+      env: ev.env * latM,
+    };
+  }
+
+  function vfMxFmxRampAnalyticAt(mx, mz) {
+    if (mx < 98 || mx > 210 || mz < -128 || mz > -94) return null;
+    for (let ri = 0; ri < VF_MX_FMX_RAMPS.length; ri++) {
+      const R = VF_MX_FMX_RAMPS[ri];
+      const hw = R.w * 0.5;
+      const dx = mx - R.x, adx = Math.abs(dx);
+      const dz = mz - R.z0;
+      if (dz >= -0.05 && dz <= R.len + 0.04 && adx <= hw + 0.45) {
+        const u = vfMxClamp(dz / R.len, 0, 1);
+        const rExp = R.exp || 2.10;
+        const tLat = vfMxClamp((adx - (hw + 0.08)) / 0.37, 0, 1);
+        const latM = 1 - tLat * tLat * (3 - 2 * tLat);
+        if (latM <= 1e-4) continue;
+        const rampCore = R.h * Math.pow(u, rExp);
+        const zM = 0.25 + rampCore * latM;
+        const dhdz = (R.h * rExp / R.len) * Math.pow(Math.max(1e-4, u), rExp - 1) * latM;
+        const dLatDx = (adx > hw + 0.08 && adx < hw + 0.45) ? (-6 * tLat * (1 - tLat) / 0.37) * Math.sign(dx || 1) : 0;
+        const dhdx = rampCore * dLatDx;
+        return { zM, dhdx, dhdz, u, onDeck: adx <= hw + 0.12 && dz >= 0 && dz <= R.len };
+      }
+    }
+    return null;
+  }
+
   function vfMxBoden(x, y) {
     const D = vfMxTerrainDatenBauen();
     const s = VF_MX_MASSSTAB;
@@ -1181,19 +1324,45 @@
     const h00 = H[i00], h10 = H[i10], h01 = H[i01], h11 = H[i11];
     const h0 = h00 + (h10 - h00) * fx;
     const h1 = h01 + (h11 - h01) * fx;
-    const zM = h0 + (h1 - h0) * fz;
+    let zM = h0 + (h1 - h0) * fz;
 
     // Analytischer Gradient -> exakte Flaechennormale
-    const dhdx = ((h10 - h00) * (1 - fz) + (h11 - h01) * fz) / D.stepM;
-    const dhdz = ((h01 - h00) * (1 - fx) + (h11 - h10) * fx) / D.stepM;
+    let dhdx = ((h10 - h00) * (1 - fz) + (h11 - h01) * fz) / D.stepM;
+    let dhdz = ((h01 - h00) * (1 - fx) + (h11 - h10) * fx) / D.stepM;
+
+    const mi = (fz > 0.5 ? iz + 1 : iz) * G + (fx > 0.5 ? ix + 1 : ix);
+    let fl = D.flagArr[mi] | 0;
+    let mat = D.matArr[mi] | 0;
+    let rutVal = (D.rutArr[mi] || 0) / 255;
+    let rdx = (D.rutDirXArr[mi] || 0) / 127;
+    let rdz = (D.rutDirZArr[mi] || 0) / 127;
+
+    // 1. Analytisches 12-Wellen-Pro-Whoops Overlay (null Nyquist-Aliasing, 100% exakte Wellenflanken & Normalen!)
+    const wh = vfMxWhoopAnalyticAt(D, mx, mz);
+    if (wh) {
+      zM += wh.wH;
+      dhdx += wh.dhdx;
+      dhdz += wh.dhdz;
+      if (wh.onStrip) fl |= (VF_MX_FLAG_TRACK | VF_MX_FLAG_WHOOP);
+    }
+
+    // 2. Analytisches Klothoiden-FMX-Stahlrampen-Overlay (exakt R.h * u^rExp bis dz = R.len, NULL Flachplateau!)
+    const fr = vfMxFmxRampAnalyticAt(mx, mz);
+    if (fr && fr.zM >= zM - 0.15) {
+      zM = fr.zM;
+      dhdx = fr.dhdx;
+      dhdz = fr.dhdz;
+      if (fr.onDeck) {
+        mat = 4;
+        rutVal = fr.u;
+        rdx = 0; rdz = 1;
+        fl |= VF_MX_FLAG_TRACK | (fr.u > 0.35 ? VF_MX_FLAG_LIP : 0);
+      }
+    }
+
     const invL = 1 / Math.hypot(-dhdx, 1, -dhdz);
     const nx = -dhdx * invL, ny = invL, nz = -dhdz * invL;
 
-    const mi = (fz > 0.5 ? iz + 1 : iz) * G + (fx > 0.5 ? ix + 1 : ix);
-    const fl = D.flagArr[mi] | 0;
-    const mat = D.matArr[mi] | 0;
-    const rdx = (D.rutDirXArr[mi] || 0) / 127;
-    const rdz = (D.rutDirZArr[mi] || 0) / 127;
     const rLen = Math.hypot(rdx, rdz);
     const edgeD = Math.max(Math.abs(mx), Math.abs(mz));
     const edgeFactor = edgeD > 286 ? vfMxClamp((edgeD - 286) / 38, 0, 1) : 0;
@@ -1205,7 +1374,7 @@
       nx, ny, nz,
       mat,
       flags: fl,
-      rut: (D.rutArr[mi] || 0) / 255,
+      rut: rutVal,
       rutDirX: rLen > 0.1 ? rdx / rLen : 0,
       rutDirZ: rLen > 0.1 ? rdz / rLen : 0,
       rutStrength: (D.rutStrArr[mi] || 0) / 255,
@@ -1220,6 +1389,33 @@
       edgeDirZ: edgeFactor > 0 ? (-mz / cLen) : 0,
       zone: vfMxZoneId(mx, mz, fl, mat),
     };
+  }
+
+  // Export der 8 Stadium-Flutlichtmasten in Weltkoordinaten fuer 60k5-streckenlicht.js (echtes Nacht-Flutlicht!)
+  function vfMxLampenListe() {
+    const s = VF_MX_MASSSTAB;
+    return VF_MX_FLOOD_TOWERS.map((tw) => {
+      const gY = vfMxBoden(tw.x * s, tw.z * s).zM;
+      const headY = gY + 20.55;
+      const fx = -Math.sin(tw.yaw), fz = Math.cos(tw.yaw);
+      return {
+        x: tw.x * s,
+        y: headY * s,
+        z: tw.z * s,
+        groundY: gY * s,
+        xM: tw.x,
+        yM: headY,
+        zM: tw.z,
+        yaw: tw.yaw,
+        dirX: fx,
+        dirZ: fz,
+        targetX: (tw.x + fx * 34) * s,
+        targetZ: (tw.z + fz * 34) * s,
+        radius: 44 * s,
+        color: [1.0, 0.95, 0.86],
+        intensity: 0.72,
+      };
+    });
   }
 
   // Reiner Daten-Helper fuer Selftests & Telemetrie (keinerlei HUD-/Trick-Banner!)
@@ -1450,11 +1646,179 @@
     return tex;
   }
 
+  // ---- Prozeduraler 1024x1024 OmegaSim MX Banner-, Gantry-, LED-Timing- & Distanztafel-Atlas (100 % markenfrei!) ----
+  // Tile-Layout (u0, v0, u1, v1 in 0..1):
+  //   0: [0..0.5,   0..0.125]     OMEGASIM MX (Carbon + Racing Orange)
+  //   1: [0.5..1.0, 0..0.125]     APEX TYRES (Deep Navy + Gold)
+  //   2: [0..0.5,   0.125..0.25]  OMEGA OILS (Racing Red + Amber)
+  //   3: [0.5..1.0, 0.125..0.25]  CHRONOWORKS (Slate Steel + Yellow)
+  //   4: [0..0.5,   0.25..0.375]  TERRACROSS (Charcoal + Crimson/Orange)
+  //   5: [0.5..1.0, 0.25..0.375]  NOVAGRID (Midnight Blue + Cyan)
+  //   6: [0..1.0,   0.375..0.5]   FINISH ARCH CHECKERED HEADER (OMEGASIM MX NATIONAL)
+  //   7: [0..1.0,   0.5..0.625]   GLOWING LED TIMING BOARD (01:24.8  OMEGASIM MX NATIONAL)
+  //   8: [0..0.5,   0.625..0.75]  ZONE PORTAL: FMX ARENA
+  //   9: [0.5..1.0, 0.625..0.75]  ZONE PORTAL: SUPERCROSS
+  //  10: [0..0.5,   0.75..0.875]  ZONE PORTAL: NATIONAL MX
+  //  11: [0.5..1.0, 0.75..0.875]  ZONE PORTAL: HILLCLIMB 32°
+  //  12: [0..0.25,  0.875..1.0]   FMX DISTANCE BOARD 18 m
+  //  13: [0.25..0.5,0.875..1.0]   FMX DISTANCE BOARD 25 m
+  //  14: [0.5..0.75,0.875..1.0]   FMX DISTANCE BOARD 35 m
+  //  15: [0.75..1.0,0.875..1.0]   ZONE PORTAL: SAND DUNES
+  const VF_MX_BANNER_UVS = [
+    [0.004, 0.004, 0.496, 0.121],
+    [0.504, 0.004, 0.996, 0.121],
+    [0.004, 0.129, 0.496, 0.246],
+    [0.504, 0.129, 0.996, 0.246],
+    [0.004, 0.254, 0.496, 0.371],
+    [0.504, 0.254, 0.996, 0.371],
+    [0.004, 0.379, 0.996, 0.496],
+    [0.004, 0.504, 0.996, 0.621],
+    [0.004, 0.629, 0.496, 0.746],
+    [0.504, 0.629, 0.996, 0.746],
+    [0.004, 0.754, 0.496, 0.871],
+    [0.504, 0.754, 0.996, 0.871],
+    [0.004, 0.879, 0.246, 0.996],
+    [0.254, 0.879, 0.496, 0.996],
+    [0.504, 0.879, 0.746, 0.996],
+    [0.754, 0.879, 0.996, 0.996],
+  ];
+
+  function vfMxBannerAtlasBauen(gl, anisoReq) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    let okCanvas = false;
+    if (typeof document !== 'undefined' && document && typeof document.createElement === 'function') {
+      try {
+        const cv = document.createElement('canvas');
+        cv.width = 1024; cv.height = 1024;
+        const c = cv.getContext('2d');
+        if (c) {
+          c.fillStyle = '#181a1e';
+          c.fillRect(0, 0, 1024, 1024);
+
+          const drawSponsor = (x, y, w, h, bgA, bgB, acc, txt, sub) => {
+            const gr = c.createLinearGradient(x, y, x + w, y + h);
+            gr.addColorStop(0, bgA); gr.addColorStop(1, bgB);
+            c.fillStyle = gr; c.fillRect(x, y, w, h);
+            // Diagonal racing slashes
+            c.fillStyle = acc;
+            c.beginPath(); c.moveTo(x + 18, y); c.lineTo(x + 56, y); c.lineTo(x + 32, y + h); c.lineTo(x - 6, y + h); c.closePath(); c.fill();
+            c.beginPath(); c.moveTo(x + w - 46, y); c.lineTo(x + w - 18, y); c.lineTo(x + w - 42, y + h); c.lineTo(x + w - 70, y + h); c.closePath(); c.fill();
+            c.fillStyle = 'rgba(255,255,255,0.12)';
+            c.fillRect(x, y + h - 10, w, 10);
+            c.strokeStyle = acc; c.lineWidth = 4; c.strokeRect(x + 4, y + 4, w - 8, h - 8);
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillStyle = '#f8fafc';
+            c.font = '900 48px "Arial Black", Impact, sans-serif';
+            c.fillText(txt, x + w * 0.5, y + h * (sub ? 0.43 : 0.52));
+            if (sub) {
+              c.fillStyle = acc;
+              c.font = '700 18px Arial, sans-serif';
+              c.fillText(sub, x + w * 0.5, y + h * 0.77);
+            }
+          };
+
+          drawSponsor(0,   0,   512, 128, '#17191e', '#262b33', '#f97316', 'OMEGASIM MX', 'PRO MOTOCROSS SERIES');
+          drawSponsor(512, 0,   512, 128, '#12213d', '#1e3a6e', '#facc15', 'APEX TYRES',  'OFFROAD KNOBBY COMPOUND');
+          drawSponsor(0,   128, 512, 128, '#5c1111', '#991b1b', '#fbbf24', 'OMEGA OILS',  'SYNTHETIC 2T / 4T RACING');
+          drawSponsor(512, 128, 512, 128, '#1f2937', '#334155', '#eab308', 'CHRONOWORKS', 'PRECISION LAP TIMING');
+          drawSponsor(0,   256, 512, 128, '#18181b', '#3f1d1d', '#ea580c', 'TERRACROSS',  'FACTORY 450 RACING');
+          drawSponsor(512, 256, 512, 128, '#0f172a', '#1d4ed8', '#38bdf8', 'NOVAGRID',    'MX COMPOUND ARENA');
+
+          // Tile 6: Finish Arch Checkered Header (1024x128)
+          const sq = 32;
+          for (let ry = 0; ry < 4; ry++) {
+            for (let rx = 0; rx < 32; rx++) {
+              c.fillStyle = ((rx + ry) & 1) ? '#f4f4f5' : '#14161a';
+              c.fillRect(rx * sq, 384 + ry * sq, sq, sq);
+            }
+          }
+          c.fillStyle = '#b91c1c';
+          c.fillRect(210, 394, 604, 108);
+          c.strokeStyle = '#ffffff'; c.lineWidth = 5;
+          c.strokeRect(214, 398, 596, 100);
+          c.textAlign = 'center'; c.textBaseline = 'middle';
+          c.fillStyle = '#ffffff';
+          c.font = '900 50px "Arial Black", Impact, sans-serif';
+          c.fillText('OMEGASIM MX NATIONAL', 512, 449);
+
+          // Tile 7: Glowing Digital LED Timing Board (1024x128)
+          c.fillStyle = '#090b0f';
+          c.fillRect(0, 512, 1024, 128);
+          c.strokeStyle = '#334155'; c.lineWidth = 6;
+          c.strokeRect(6, 518, 1012, 116);
+          // Subtle LED dot grid background
+          c.fillStyle = 'rgba(255, 165, 30, 0.08)';
+          for (let gx = 16; gx < 1010; gx += 12) for (let gy = 526; gy < 630; gy += 12) c.fillRect(gx, gy, 3, 3);
+          c.textAlign = 'left'; c.textBaseline = 'middle';
+          c.fillStyle = '#ffb020';
+          c.font = '900 66px "Courier New", monospace';
+          c.fillText('01:24.8', 38, 578);
+          c.fillStyle = '#ef4444';
+          c.fillRect(350, 534, 6, 84);
+          c.fillStyle = '#fde68a';
+          c.font = '900 44px "Arial Black", sans-serif';
+          c.fillText('OMEGASIM MX NATIONAL', 382, 578);
+
+          // Tiles 8-11: Zone Portal Headers
+          drawSponsor(0,   640, 512, 128, '#291507', '#7c2d12', '#f97316', 'FMX ARENA',     '18M · 25M · 35M RAMPS');
+          drawSponsor(512, 640, 512, 128, '#0f2042', '#1e40af', '#facc15', 'SUPERCROSS',    'WHOOPS · RHYTHM · BERMS');
+          drawSponsor(0,   768, 512, 128, '#3d0e14', '#991b1b', '#f8fafc', 'NATIONAL MX',   'OUTDOOR CHAMPIONSHIP');
+          drawSponsor(512, 768, 512, 128, '#33100b', '#7f1d1d', '#fbbf24', 'HILLCLIMB 32°', 'CANYON SUMMIT');
+
+          // Tiles 12-14: FMX Distance Boards (18m / 25m / 35m) & Tile 15: Sand Dunes
+          const drawDist = (x, label, sub, acc) => {
+            c.fillStyle = '#14171c'; c.fillRect(x, 896, 256, 128);
+            c.fillStyle = acc; c.fillRect(x, 896, 256, 24); c.fillRect(x, 1002, 256, 22);
+            c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.strokeRect(x + 6, 902, 244, 116);
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.fillStyle = '#ffffff';
+            c.font = '900 58px "Arial Black", Impact, sans-serif';
+            c.fillText(label, x + 128, 956);
+            c.fillStyle = '#111318';
+            c.font = '800 15px Arial, sans-serif';
+            c.fillText(sub, x + 128, 909);
+          };
+          drawDist(0,   '18 m', 'FMX GAP', '#f97316');
+          drawDist(256, '25 m', 'FMX PRO GAP', '#ef4444');
+          drawDist(512, '35 m', 'FMX MEGA GAP', '#eab308');
+          drawDist(768, 'DUNES', 'DESERT BOWLS', '#d97706');
+
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+          if (anisoReq > 1) {
+            const an = gl.getExtension('EXT_texture_filter_anisotropic')
+              || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic')
+              || gl.getExtension('MOZ_EXT_texture_filter_anisotropic');
+            if (an) {
+              const maxA = gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1;
+              gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(maxA, anisoReq));
+            }
+          }
+          okCanvas = true;
+        }
+      } catch (e) { /* Fallback */ }
+    }
+    if (!okCanvas) {
+      const px = new Uint8Array([220, 92, 24, 255, 240, 240, 240, 255, 240, 240, 240, 255, 220, 92, 24, 255]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
+  }
+
   function vfMxTexturenBauen(gl, qual, fullTex) {
     const aniso = qual ? 8 : 4;
     const nFlat = [128, 128, 255, 128];
     const T = {
-      loam:   vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_loam.webp',   [122, 78, 48, 175], aniso),
+      loam:   vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_loam.webp',   [92, 54, 30, 175], aniso),
       loamN:  vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_loam_n.webp', nFlat, aniso),
       grass:  vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_grass.webp',  [118, 118, 66, 224], aniso),
       grassN: vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_grass_n.webp', nFlat, aniso),
@@ -1465,13 +1829,14 @@
       ramp:   fullTex ? vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_ramp.webp',   [78, 86, 96, 112], aniso) : null,
       rampN:  fullTex ? vfMxWebpTexLaden(gl, VF_MX_TEX_PFAD + 'mx_ramp_n.webp', nFlat, aniso) : null,
       tuft:   vfMxGrassTuftTexLaden(gl, aniso),
+      banner: vfMxBannerAtlasBauen(gl, aniso),
       fullTex,
     };
     gl.bindTexture(gl.TEXTURE_2D, null);
     return T;
   }
 
-  // ---- Einheitlicher Ultra-HDR-Check & Uniform-Synchronisierung (identisches Licht zu Hockenheim/Zolder/Nordschleife!) ----
+  // ---- Einheitlicher Ultra-HDR-Check & Uniform-Synchronisierung (identisches Licht zu allen OmegaSim-Strecken!) ----
   function vfMxU3Aktiv(gl) {
     return !!(typeof VF !== 'undefined' && VF && VF.u3
       && !(gl && gl.__mvCompile)
@@ -1557,7 +1922,7 @@
   }
 
   // ---- Multi-Texture PBR + Triplanar Sandstone Terrain Shader ----
-  // Unter VF.u3 (Desktop & Mobil: Ultra/Quality/Performance): 100% einheitliches lineares HDR-Licht wie Hockenheim/Zolder/Nordschleife
+  // Unter VF.u3 (Desktop & Mobil: Ultra/Quality/Performance): 100% einheitliches lineares HDR-Licht wie alle OmegaSim-Strecken
   // (sonF, himF, horF, dunF, karte() Baumschatten, wolkenSchatten, unterAuto+HW-PCF, GGX, dunst, AgX raus() & Nahbereich-Mikrodetail!).
   // Ohne VF.u3 (WebXR VR Multiview): bewaehrter schlanker VR-Multiview-PBR-Pfad.
   function vfMxTerrainProg(gl, qual, fullTex) {
@@ -1638,20 +2003,21 @@
         + '   nTex = normalize(mix(nTex, grDet.rgb, closeF * 0.34));'
         + '   alb *= (1.0 + (grDet.a - 0.5) * 0.24 * closeF);'
         + ' }'
-        // 2. Steigungsgetriebene Triplanar-Fels-/Sandstein-Klippen mit geologischer Sediment-Baenderung
+        // 2. Steigungsgetriebene Triplanar-Fels-/Sandstein-Klippen mit scharfer geologischer Sediment-Baenderung
         + ' float rockMask = smoothstep(0.16, 0.44, slope + (mN1 - 0.5) * 0.08 + (mN2 - 0.5) * 0.05) * (1.0 - wDirt * 0.84 - wRamp * 0.98 - wPad * 0.90);'
         + ' if (rockMask > 0.01) {'
         + '   vec3 tw3 = pow(abs(Ng), vec3(4.0)); tw3 /= max(tw3.x + tw3.y + tw3.z, 0.0001);'
         + '   vec2 uvX = vP.zy * 0.048; vec2 uvY = vP.xz * 0.052; vec2 uvZ = vP.xy * 0.048;'
         + '   vec4 rA = texture2D(uRock, uvX) * tw3.x + texture2D(uRock, uvY) * tw3.y + texture2D(uRock, uvZ) * tw3.z;'
         + '   vec4 rN = texture2D(uRockN, uvX) * tw3.x + texture2D(uRockN, uvY) * tw3.y + texture2D(uRockN, uvZ) * tw3.z;'
-        + '   float strata = 0.5 + 0.34 * sin(vP.y * 0.38 + mN2 * 3.4) + 0.16 * sin(vP.y * 1.08 - mN1 * 2.1);'
-        + '   vec3 strataTint = mix(vec3(0.76, 0.68, 0.58), vec3(1.12, 0.94, 0.78), clamp(strata, 0.0, 1.0));'
-        + '   vec3 rAlb = mxLin(rA.rgb) * strataTint * (0.84 + 0.28 * mN2);'
+        + '   float strata = 0.5 + 0.34 * sin(vP.y * 0.44 + mN2 * 3.1) + 0.16 * sin(vP.y * 1.32 - mN1 * 2.0);'
+        + '   float ledge = smoothstep(0.72, 0.92, fract(vP.y * 0.19 + mN2 * 0.45));'
+        + '   vec3 strataTint = mix(vec3(0.62, 0.46, 0.34), vec3(1.16, 0.86, 0.62), clamp(strata, 0.0, 1.0)) * (1.0 - 0.24 * ledge);'
+        + '   vec3 rAlb = mxLin(rA.rgb) * strataTint * (0.82 + 0.28 * mN2);'
         + '   float rEff = smoothstep(0.05, 0.88, rockMask + (rN.a - hgt) * 0.36);'
         + '   alb = mix(alb, rAlb, rEff); rough = mix(rough, clamp(rA.a, 0.55, 0.95), rEff);'
         + '   nTex = mix(nTex, rN.rgb, rEff); hgt = mix(hgt, rN.a, rEff);'
-        + '   nStr = mix(nStr, 1.80, rEff); wetSusc = mix(wetSusc, 0.55, rEff); grassMask *= (1.0 - rEff);'
+        + '   nStr = mix(nStr, 1.95, rEff); wetSusc = mix(wetSusc, 0.55, rEff); grassMask *= (1.0 - rEff);'
         + ' }'
         // 3. Schotter-Paddock (verdichteter Kalkstein-Kies)
         + ' if (wPad > 0.01) {'
@@ -1676,8 +2042,9 @@
         + '   nTex = mix(nTex, sN, sEff); hgt = mix(hgt, sH, sEff);'
         + '   nStr = mix(nStr, 0.62, sEff); wetSusc = mix(wetSusc, 0.35, sEff); grassMask *= (1.0 - sEff);'
         + ' }'
-        // 5. MX Nationals Ripped Loam & Dunkler Waldboden (mit gestochen scharfem Nahbereich-Korn & feuchten Spurrillen!)
+        // 5. AAA MX Nationals Deep Dark-Chocolate Ripped Loam, Blue-Groove Specular Sheen, Jump-Lip/Landing Grading & Watered Damp Spots!
         + ' float dirtSum = max(wDirt, wLoam);'
+        + ' float trackWater = 0.0; float trackPuddle = 0.0;'
         + ' if (dirtSum > 0.01) {'
         + '   vec4 d1 = texture2D(uLoam, wUv * 1.16); vec4 d2 = texture2D(uLoam, mUv * 1.12);'
         + '   vec4 dN1 = texture2D(uLoamN, wUv * 1.16); vec4 dN2 = texture2D(uLoamN, mUv * 1.12);'
@@ -1687,33 +2054,51 @@
         + '   float dH = mix(dN1.a, dN2.a, gMix * 0.55);'
         + '   if (closeF > 0.02) {'
         + '     vec4 dDetN = texture2D(uLoamN, wUv * 3.8);'
-        + '     dN = normalize(mix(dN, dDetN.rgb, closeF * 0.38));'
-        + '     dAlb *= (1.0 + (dDetN.a - 0.5) * 0.28 * closeF);'
+        + '     dN = normalize(mix(dN, dDetN.rgb, closeF * 0.42));'
+        + '     dAlb *= (1.0 + (dDetN.a - 0.5) * 0.30 * closeF);'
         + '   }'
         + '   float darkF = clamp(wLoam / max(dirtSum, 0.01), 0.0, 1.0) * (1.0 - wDirt * 0.65);'
-        + '   dAlb = mix(dAlb * vec3(1.12, 0.98, 0.84), dAlb * vec3(0.56, 0.50, 0.44), darkF);'
+        // Sattes tiefes MX-Schokoladenbraun (kompensiert blasses mx_loam.webp!) + warme Terrakotta-Anliegerkanten!
+        + '   vec3 richLoam = dAlb * vec3(0.72, 0.45, 0.25);'
+        + '   vec3 deepSoil = dAlb * vec3(0.38, 0.23, 0.14);'
+        + '   dAlb = mix(richLoam, deepSoil, darkF);'
         + '   float rutK = clamp(vTrk.x, 0.0, 1.0);'
         + '   float qWave = sin(vTrk.w * 26.0 + mN1 * 2.2);'
         + '   float groove = (0.5 - 0.5 * qWave) * rutK * wDirt;'
-        + '   dAlb *= (1.0 - 0.32 * groove + 0.14 * (1.0 - rutK) * smoothstep(0.08, 0.34, slope));'
-        + '   dR = clamp(dR * 1.22 - 0.06 * groove - 0.03 * rutK, 0.74, 0.97);'
+        + '   float wornGroove = clamp(groove * 0.85 + rutK * 0.42, 0.0, 1.0);'
+        // Sprung-Absprunglippe (kompakt & dunkel) vs. Landehang (frisch gegrubbertes warmes Loam) via dot(Ng.xz, trackTangent)!
+        + '   float alongSlope = dot(Ng.xz, vTrk.yz);'
+        + '   float lipFace = smoothstep(0.10, 0.36, -alongSlope) * wDirt;'
+        + '   float landFace = smoothstep(0.10, 0.36, alongSlope) * wDirt;'
+        + '   dAlb *= (1.0 - 0.16 * lipFace) * mix(vec3(1.0), vec3(1.12, 0.94, 0.80), landFace);'
+        // Blue-Groove Specular Sheen in ausgefahrenen Ideallinien (Roughness bis 0.36 vs 0.86 trockene Aussenberms!)
+        + '   dAlb *= (1.0 - 0.30 * groove + 0.15 * (1.0 - rutK) * smoothstep(0.08, 0.34, slope));'
+        + '   dAlb = mix(dAlb, dAlb * vec3(0.74, 0.72, 0.76), wornGroove * 0.24);'
+        + '   dR = clamp(mix(0.86, 0.36, wornGroove) * (0.90 + 0.18 * dR) - 0.08 * lipFace, 0.34, 0.90);'
+        // Deterministische gewaesserte MX-Strecken-Feuchtflecken & flache Pfuetzen auch bei Sonnenschein!
+        + '   float flatMask = 1.0 - smoothstep(0.06, 0.22, slope);'
+        + '   trackWater = smoothstep(0.56, 0.78, mN2 * 0.62 + mN1 * 0.38 + rutK * 0.16) * wDirt * flatMask;'
+        + '   trackPuddle = smoothstep(0.73, 0.87, mN2 * 0.56 + mN1 * 0.44 + groove * 0.24) * wDirt * (1.0 - smoothstep(0.03, 0.12, slope));'
+        + '   dAlb *= (1.0 - 0.30 * trackWater - 0.18 * trackPuddle);'
+        + '   dR = mix(dR, 0.22, trackWater * 0.68);'
+        + '   dR = mix(dR, 0.06, trackPuddle);'
         + '   float dEff = smoothstep(0.06, 0.90, dirtSum + (dH - hgt) * 0.34 + (mN1 - 0.5) * 0.10);'
-        + '   alb = mix(alb, dAlb, dEff); rough = mix(rough, dR, dEff); f0 = mix(f0, 0.018, dEff);'
+        + '   alb = mix(alb, dAlb, dEff); rough = mix(rough, dR, dEff); f0 = mix(f0, mix(0.022, 0.048, wornGroove), dEff);'
         + '   nTex = mix(nTex, dN, dEff); hgt = mix(hgt, dH, dEff);'
-        + '   nStr = mix(nStr, 1.66, dEff); wetSusc = mix(wetSusc, 0.88, dEff); grassMask *= (1.0 - dEff);'
+        + '   nStr = mix(nStr, 1.72, dEff); wetSusc = mix(wetSusc, 0.88, dEff); grassMask *= (1.0 - dEff);'
         + ' }'
-        // 6. Perforierte FMX-Stahlrampe mit orangen/weissen Launch-Lip-Streifen
+        // 6. Perforierte FMX-Stahlrampe mit steigungskorrigierten glatten Deck-UVs & orangen/weissen Launch-Lip-Chevrons
         + ' if (wRamp > 0.01) {'
-        + '   vec2 rUv = vec2(vP.x * 0.11, vP.z * 0.11);'
+        + '   vec2 rUv = vec2(vP.x * 0.16, (vP.z + vP.y * 0.65) * 0.16);'
         + (fullTex
           ? '   vec4 rmA = texture2D(uRamp, rUv); vec4 rmN = texture2D(uRampN, rUv);'
-            + '   vec3 rmAlb = mxLin(rmA.rgb); float rmR = rmA.a; vec3 rmNT = rmN.rgb;'
-          : '   vec3 rmAlb = vec3(0.07, 0.08, 0.10); float rmR = 0.36; vec3 rmNT = vec3(0.5, 0.5, 1.0);')
-        + '   float lipBar = smoothstep(0.74, 0.86, vTrk.x);'
-        + '   float chev = step(0.5, fract((vP.x + vP.z) * 0.36));'
-        + '   rmAlb = mix(rmAlb, mix(vec3(0.78, 0.78, 0.80), vec3(0.76, 0.14, 0.01), chev), lipBar * 0.90);'
+            + '   vec3 rmAlb = mxLin(rmA.rgb) * vec3(0.84, 0.88, 0.94); float rmR = clamp(rmA.a * 0.78, 0.24, 0.58); vec3 rmNT = rmN.rgb;'
+          : '   vec3 rmAlb = vec3(0.08, 0.09, 0.11); float rmR = 0.32; vec3 rmNT = vec3(0.5, 0.5, 1.0);')
+        + '   float lipBar = smoothstep(0.80, 0.90, vTrk.x);'
+        + '   float chev = step(0.5, fract((vP.x * 0.42 + vP.z * 0.28)));'
+        + '   rmAlb = mix(rmAlb, mix(vec3(0.82, 0.82, 0.84), vec3(0.82, 0.18, 0.02), chev), lipBar * 0.92);'
         + '   float rmEff = smoothstep(0.24, 0.70, wRamp);'
-        + '   alb = mix(alb, rmAlb, rmEff); rough = mix(rough, rmR, rmEff); f0 = mix(f0, 0.08, rmEff);'
+        + '   alb = mix(alb, rmAlb, rmEff); rough = mix(rough, rmR, rmEff); f0 = mix(f0, 0.20, rmEff);'
         + '   nTex = mix(nTex, rmNT, rmEff); nStr = mix(nStr, 1.35, rmEff);'
         + '   wetSusc = mix(wetSusc, 0.65, rmEff); grassMask *= (1.0 - rmEff);'
         + ' }'
@@ -1727,16 +2112,17 @@
         + '   }'
         + ' }'
         + ' alb *= vC.rgb;'
-        // Naesse & Regen-Pfuetzen in Spurrillen
+        // Naesse & Regen-Pfuetzen + gewaesserte MX-Strecken-Pfuetzen in Spurrillen
         + ' float nEff = max(regen, uNassG);'
         + ' float wet = nEff * wetSusc;'
-        + ' float puddle = smoothstep(0.56 - vTrk.x * 0.18, 0.74 - vTrk.x * 0.12, mN1 + (0.5 - hgt) * 0.28) * nEff * (0.25 + 0.75 * wDirt);'
-        + ' alb *= (1.0 - wet * 0.38 - puddle * 0.22);'
+        + ' float rainPuddle = smoothstep(0.56 - vTrk.x * 0.18, 0.74 - vTrk.x * 0.12, mN1 + (0.5 - hgt) * 0.28) * nEff * (0.25 + 0.75 * wDirt);'
+        + ' float puddle = max(rainPuddle, trackPuddle);'
+        + ' alb *= (1.0 - wet * 0.38 - rainPuddle * 0.22);'
         + ' rough = mix(rough, max(0.08, rough * 0.42), wet * 0.78);'
         + ' rough = mix(rough, 0.05, puddle);'
         + ' N = normalize(mix(N, Ng, puddle * 0.85));'
         + ' float ra = clamp(sqrt(rough * rough + min(w * 0.0005, 0.09)), 0.05, 1.0);'
-        // Ultra Baumkronen-Bodenkarte (dunkle kuehle Schatten unter Eichen & Birken!) + Wolken + Bike-Kontaktschatten + HW-PCF!
+        // Ultra Baumkronen-Bodenkarte (kuehle Schatten unter Kiefern & Zypressen!) + Wolken + Bike-Kontaktschatten + HW-PCF!
         + ' vec3 k = karte(vP, 0.0);'
         + ' if (grassMask > 0.15 && k.g < 0.94) {'
         + '   float shM = smoothstep(0.94, 0.38, k.g) * grassMask;'
@@ -1749,7 +2135,7 @@
           ? ' if (nq < nR) autos(vP, ao, so); vec3 lDif = vec3(0.0), lSpe = vec3(0.0);'
           : ' if (nq < nR) { ao = unterAuto(vP); if (so > 0.001) so *= 1.0 - autoSchatten(vsp); }'
             + ' lDif = vec3(0.0); lSpe = vec3(0.0); if (nq < 175.0) lampen(vP, N, V, nv, ra, f0);')
-        // Sonnenbeschienene Wiesen-Streiflicht- & Gegenlicht-Transluzenz (wie auf Hockenheim/Zolder/Legends!)
+        // Sonnenbeschienene Wiesen-Streiflicht- & Gegenlicht-Transluzenz!
         + ' float fl = pow(1.0 - max(dot(N, V), 0.0), 4.0) * grassMask;'
         + ' float gegen = pow(max(dot(-V, SONNE), 0.0), 3.0) * grassMask;'
         + ' alb = mix(alb, vec3(alb.g) * vec3(0.96, 1.02, 0.60), 0.24 * fl);'
@@ -1872,34 +2258,40 @@
       + '   float sEff = smoothstep(0.05, 0.92, wSand + (sH - hgt) * 0.30);'
       + '   alb = mix(alb, sAlb, sEff); rough = mix(rough, sR, sEff); nTex = mix(nTex, sN, sEff); hgt = mix(hgt, sH, sEff); nStr = mix(nStr, 1.38, sEff); wetSusc = mix(wetSusc, 0.35, sEff);'
       + ' }'
-      + ' float dirtSum = max(wDirt, wLoam);'
+      + ' float dirtSum = max(wDirt, wLoam); float trackWater = 0.0; float trackPuddle = 0.0;'
       + ' if (dirtSum > 0.01) {'
       + '   vec4 d1 = texture2D(uLoam, wUv * 1.18); vec4 d2 = texture2D(uLoam, mUv * 1.15);'
       + '   vec4 dN1 = texture2D(uLoamN, wUv * 1.18); vec4 dN2 = texture2D(uLoamN, mUv * 1.15);'
       + '   vec3 dAlb = mix(d1.rgb, d2.rgb, gMix * 0.68); float dR = mix(d1.a, d2.a, gMix * 0.68);'
       + '   vec3 dN = mix(dN1.rgb, dN2.rgb, gMix * 0.55); float dH = mix(dN1.a, dN2.a, gMix * 0.55);'
       + '   float darkF = clamp(wLoam / max(dirtSum, 0.01), 0.0, 1.0) * (1.0 - wDirt * 0.65);'
-      + '   dAlb = mix(dAlb * vec3(1.09, 0.96, 0.88), dAlb * vec3(0.66, 0.60, 0.55), darkF);'
+      + '   dAlb = mix(dAlb * vec3(0.84, 0.64, 0.44), dAlb * vec3(0.52, 0.38, 0.28), darkF);'
       + '   float rutK = clamp(vTrk.x, 0.0, 1.0); float qWave = sin(vTrk.w * 26.0 + mN1 * 2.2); float groove = (0.5 - 0.5 * qWave) * rutK * wDirt;'
+      + '   float wornGroove = clamp(groove * 0.85 + rutK * 0.42, 0.0, 1.0);'
+      + '   float alongSlope = dot(Ng.xz, vTrk.yz); float lipFace = smoothstep(0.10, 0.36, -alongSlope) * wDirt; float landFace = smoothstep(0.10, 0.36, alongSlope) * wDirt;'
+      + '   dAlb *= (1.0 - 0.14 * lipFace) * mix(vec3(1.0), vec3(1.10, 0.94, 0.82), landFace);'
       + '   dAlb *= (1.0 - 0.28 * groove + 0.12 * (1.0 - rutK) * smoothstep(0.08, 0.34, slope));'
-      + '   dR = clamp(dR - 0.30 * groove - 0.12 * rutK, 0.20, 0.94);'
+      + '   dR = clamp(mix(0.86, 0.36, wornGroove) * (0.90 + 0.16 * dR), 0.34, 0.90);'
+      + '   trackWater = smoothstep(0.56, 0.78, mN2 * 0.62 + mN1 * 0.38 + rutK * 0.16) * wDirt * (1.0 - smoothstep(0.06, 0.22, slope));'
+      + '   trackPuddle = smoothstep(0.73, 0.87, mN2 * 0.56 + mN1 * 0.44 + groove * 0.24) * wDirt * (1.0 - smoothstep(0.03, 0.12, slope));'
+      + '   dAlb *= (1.0 - 0.24 * trackWater - 0.14 * trackPuddle); dR = mix(dR, 0.22, trackWater * 0.65); dR = mix(dR, 0.06, trackPuddle);'
       + '   float dEff = smoothstep(0.06, 0.90, dirtSum + (dH - hgt) * 0.34 + (mN1 - 0.5) * 0.10);'
-      + '   alb = mix(alb, dAlb, dEff); rough = mix(rough, dR, dEff); nTex = mix(nTex, dN, dEff); hgt = mix(hgt, dH, dEff); nStr = mix(nStr, 1.58, dEff); wetSusc = mix(wetSusc, 0.88, dEff);'
+      + '   alb = mix(alb, dAlb, dEff); rough = mix(rough, dR, dEff); nTex = mix(nTex, dN, dEff); hgt = mix(hgt, dH, dEff); nStr = mix(nStr, 1.66, dEff); wetSusc = mix(wetSusc, 0.88, dEff);'
       + ' }'
       + ' if (wRamp > 0.01) {'
-      + '   vec2 rUv = vec2(vP.x * 0.11, vP.z * 0.11);'
+      + '   vec2 rUv = vec2(vP.x * 0.16, (vP.z + vP.y * 0.65) * 0.16);'
       + (fullTex
-        ? '   vec4 rmA = texture2D(uRamp, rUv); vec4 rmN = texture2D(uRampN, rUv); vec3 rmAlb = rmA.rgb; float rmR = rmA.a; vec3 rmNT = rmN.rgb;'
-        : '   vec3 rmAlb = vec3(0.28, 0.31, 0.36); float rmR = 0.36; vec3 rmNT = vec3(0.5, 0.5, 1.0);')
-      + '   float lipBar = smoothstep(0.74, 0.86, vTrk.x); float chev = step(0.5, fract((vP.x + vP.z) * 0.36));'
+        ? '   vec4 rmA = texture2D(uRamp, rUv); vec4 rmN = texture2D(uRampN, rUv); vec3 rmAlb = rmA.rgb; float rmR = clamp(rmA.a * 0.8, 0.24, 0.56); vec3 rmNT = rmN.rgb;'
+        : '   vec3 rmAlb = vec3(0.28, 0.31, 0.36); float rmR = 0.34; vec3 rmNT = vec3(0.5, 0.5, 1.0);')
+      + '   float lipBar = smoothstep(0.80, 0.90, vTrk.x); float chev = step(0.5, fract((vP.x * 0.42 + vP.z * 0.28)));'
       + '   rmAlb = mix(rmAlb, mix(vec3(0.95, 0.95, 0.96), vec3(0.96, 0.40, 0.08), chev), lipBar * 0.90);'
       + '   float rmEff = smoothstep(0.24, 0.70, wRamp);'
       + '   alb = mix(alb, rmAlb, rmEff); rough = mix(rough, rmR, rmEff); nTex = mix(nTex, rmNT, rmEff); nStr = mix(nStr, 1.32, rmEff); wetSusc = mix(wetSusc, 0.65, rmEff);'
       + ' }'
       + ' vec3 N = mxNormW(nTex, Ng, Tw, Bw, nStr);'
       + ' if (wDirt > 0.15 && vTrk.x > 0.05) { vec2 tDir = vTrk.yz; float tl = length(tDir); if (tl > 0.1) { vec2 rSide = vec2(-tDir.y, tDir.x) / tl; float dWave = cos(vTrk.w * 26.0 + mN1 * 2.2) * vTrk.x * wDirt * 0.26; N = normalize(N + vec3(rSide.x * dWave, 0.0, rSide.y * dWave)); } }'
-      + ' alb *= vC.rgb; float wet = regen * wetSusc; float puddle = smoothstep(0.56 - vTrk.x * 0.18, 0.74 - vTrk.x * 0.12, mN1 + (0.5 - hgt) * 0.28) * regen * (0.25 + 0.75 * wDirt);'
-      + ' alb *= (1.0 - wet * 0.30 - puddle * 0.16); rough = mix(rough, max(0.09, rough * 0.44), wet * 0.78); rough = mix(rough, 0.05, puddle); N = normalize(mix(N, Ng, puddle * 0.85));'
+      + ' alb *= vC.rgb; float wet = regen * wetSusc; float rainPuddle = smoothstep(0.56 - vTrk.x * 0.18, 0.74 - vTrk.x * 0.12, mN1 + (0.5 - hgt) * 0.28) * regen * (0.25 + 0.75 * wDirt); float puddle = max(rainPuddle, trackPuddle);'
+      + ' alb *= (1.0 - wet * 0.30 - rainPuddle * 0.16); rough = mix(rough, max(0.09, rough * 0.44), wet * 0.78); rough = mix(rough, 0.05, puddle); N = normalize(mix(N, Ng, puddle * 0.85));'
       + ' vec3 L = normalize(uSunDir); vec3 V = normalize(vView.xyz); vec3 H = normalize(L + V);'
       + ' float ndl = max(dot(N, L), 0.0); float wrapL = clamp((dot(N, L) + 0.18) / 1.18, 0.0, 1.0); float sh = 1.0;'
       + (qual && typeof vfSchattenWeich === 'function'
@@ -1946,17 +2338,22 @@
     if (useU3) {
       const S = typeof vfU3Stufe === 'function' ? vfU3Stufe() : 3;
       const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
+      const lod = !!(gl && typeof gl.getExtension === 'function' && gl.getExtension('EXT_shader_texture_lod'));
+      const hasSch = !leicht || S > 1;
+      const extHead = lod ? '#extension GL_EXT_shader_texture_lod : enable\n' : '';
+      const u3Sch = (!leicht && typeof vfU3SchattenGlsl === 'function') ? vfU3SchattenGlsl(lod, gl) : 'float autoSchatten(vec3 s){ return 0.0; }';
       const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
       const u3Glanz = typeof VF_U3_GLANZ_GLSL === 'string' ? VF_U3_GLANZ_GLSL : '';
       const vs = 'precision highp float;'
-        + 'attribute vec3 p; attribute vec3 n; attribute vec3 attr; uniform mat4 m;'
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vAttr;'
-        + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; vN = n; vAttr = attr; }';
-      const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+        + 'attribute vec3 p; attribute vec3 n; attribute vec3 attr; uniform mat4 m;' + (hasSch ? ' uniform mat4 schM;' : '')
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vAttr;' + (hasSch ? ' varying vec3 vsp;' : '')
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; vN = n; vAttr = attr;'
+        + (hasSch ? ' vsp = (schM * vec4(p, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
+      const fs = extHead + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
         + VF_ROH
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vAttr;'
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vAttr;' + (hasSch ? ' varying vec3 vsp;' : '')
         + 'uniform vec3 auge; uniform sampler2D uRock; uniform sampler2D uRockN; uniform sampler2D uGrass; uniform sampler2D uGrassN;'
-        + vfU3Glsl(gl) + u3Karte + u3Glanz
+        + vfU3Glsl(gl) + u3Karte + u3Glanz + (hasSch ? u3Sch : '')
         + 'vec3 mxLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
         + 'float rHash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }'
         + 'float rNoise(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);'
@@ -1996,6 +2393,7 @@
         + ' alb *= (1.0 - uNassG * 0.34); ra = mix(ra, max(0.18, ra * 0.52), uNassG * 0.65);'
         + ' vec3 k = karte(vP, 0.0); float ao = clamp(vAttr.z, 0.35, 1.0);'
         + ' float so = k.r * ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
+        + (hasSch && !leicht ? ' if (so > 0.001) so *= (1.0 - autoSchatten(vsp) * 0.85);' : '')
         + ' float nl = max(dot(N, SONNE), 0.0), nv = max(dot(N, V), 0.03);'
         + ' vec3 di = alb * ao * (sonF * (nl * so) + himF * ((0.45 + 0.55 * N.y) * k.g) + vec3(0.025, 0.022, 0.016) * sonF.g);'
         + ' float f0 = 0.042; float F = fres(f0, nv, ra) * (1.0 - 0.55 * moss);'
@@ -2009,15 +2407,16 @@
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MX-Rock-U3-Shader');
       if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
       const u = vfMxCollectUniforms(gl, p, [
-        'm', 'auge', 'uRock', 'uRockN', 'uGrass', 'uGrassN', 'sbTx', 'sbB', 'sbF', 'sbAn',
+        'm', 'auge', 'schM', 'sch', 'schw', 'schatt', 'schK', 'bildNr', 'uRock', 'uRockN', 'uGrass', 'uGrassN', 'sbTx', 'sbB', 'sbF', 'sbAn',
         'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
       ]);
       return {
-        p, u, u3: true, u3S: S,
+        p, u, u3: true, u3S: S, hasSch,
         ap: gl.getAttribLocation(p, 'p'),
         an: gl.getAttribLocation(p, 'n'),
         aa: gl.getAttribLocation(p, 'attr'),
         pv: new Float32Array(16),
+        schM: new Float32Array(16),
       };
     }
 
@@ -2142,7 +2541,7 @@
     };
   }
 
-  // ---- Upgraded AAA Batched 3D-Prop-Shader (Lineares Ultra HDR unter VF.u3 + VR-Multiview-Fallback!) ----
+  // ---- Upgraded AAA Batched 3D-Prop-Shader (Glattes PBR ohne 26-cm-Voxelrauschen + Direktionale Schattenkarte!) ----
   // Vertex-Layout: 11 Floats = 44 Byte: pos(3), norm(3), col(3), pm(2: x=gloss/metal 0..1, y=ao 0..1 oder >1.05=emissive!)
   function vfMxPropProg(gl) {
     const useU3 = vfMxU3Aktiv(gl);
@@ -2151,42 +2550,55 @@
     if (useU3) {
       const S = typeof vfU3Stufe === 'function' ? vfU3Stufe() : 3;
       const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
+      const lod = !!(gl && typeof gl.getExtension === 'function' && gl.getExtension('EXT_shader_texture_lod'));
+      const hasSch = !leicht || S > 1;
+      const extHead = lod ? '#extension GL_EXT_shader_texture_lod : enable\n' : '';
+      const u3Sch = (!leicht && typeof vfU3SchattenGlsl === 'function') ? vfU3SchattenGlsl(lod, gl) : 'float autoSchatten(vec3 s){ return 0.0; }';
       const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
       const u3Glanz = typeof VF_U3_GLANZ_GLSL === 'string' ? VF_U3_GLANZ_GLSL : '';
       const vs = 'precision highp float;'
-        + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec2 pm; uniform mat4 m;'
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vPm;'
-        + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; vN = n; vC = c; vPm = pm; }';
-      const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+        + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec2 pm; uniform mat4 m;' + (hasSch ? ' uniform mat4 schM;' : '')
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vPm;' + (hasSch ? ' varying vec3 vsp;' : '')
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; vN = n; vC = c; vPm = pm;'
+        + (hasSch ? ' vsp = (schM * vec4(p, 1.0)).xyz * 0.5 + 0.5;' : '') + ' }';
+      const fs = extHead + '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
         + VF_ROH
-        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vPm; uniform vec3 auge;'
-        + vfU3Glsl(gl) + u3Karte + u3Glanz
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vPm;' + (hasSch ? ' varying vec3 vsp;' : '') + ' uniform vec3 auge;'
+        + vfU3Glsl(gl) + u3Karte + u3Glanz + (hasSch ? u3Sch : '')
         + 'vec3 mxLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
-        + 'float pHash(vec3 q){ return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
         + 'void main(){'
         + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
         + ' vec3 N = normalize(vN);'
         + ' float gloss = clamp(vPm.x, 0.0, 1.0);'
         + ' float emis = max(0.0, vPm.y - 1.05);'
         + ' float ao = clamp(vPm.y, 0.35, 1.0);'
-        + ' float micro = (pHash(floor(vP * 3.8)) - 0.5) * (0.075 * (1.0 - gloss * 0.65));'
-        + ' vec3 al = mxLin(clamp(vC * (1.0 + micro), 0.0, 1.0)) * 0.88;'
-        + ' float ra = clamp(0.86 - gloss * 0.68, 0.14, 0.90);'
-        + ' float f0 = mix(0.036, 0.18, gloss * gloss);'
+        // Sanfte kontinuierliche Oberflaechen-Mikrovariation statt blockigem 26-cm-Voxelrauschen!
+        + ' float smGrain = (sin(vP.x * 2.1 + vP.z * 1.7) * cos(vP.y * 2.6 - vP.x * 1.3)) * (0.022 * (1.0 - gloss * 0.72));'
+        + ' vec3 al = mxLin(clamp(vC * (1.0 + smGrain), 0.0, 1.0)) * 0.90;'
+        + ' float metal = smoothstep(0.50, 0.85, gloss);'
+        + ' float ra = clamp(0.84 - gloss * 0.66, 0.12, 0.88);'
+        + ' vec3 f0 = mix(vec3(0.04), al, metal * 0.78);'
         + ' vec3 k = karte(vP, 0.0);'
         + ' float so = k.r * ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
+        + (hasSch && !leicht ? ' if (so > 0.001) so *= (1.0 - autoSchatten(vsp) * 0.85);' : '')
         + ' float nl = max(dot(N, SONNE), 0.0), nv = max(dot(N, V), 0.03);'
         + ' float ob = 0.5 + 0.5 * N.y;'
-        + ' vec3 di = al * ao * (sonF * (nl * so) + himF * ((0.42 + 0.58 * ob) * k.g) + vec3(0.036, 0.030, 0.021) * (sonF.g * (1.0 - ob)));'
-        + ' float F = fres(f0, nv, ra);'
+        + ' vec3 diffCol = al * (1.0 - metal * 0.55);'
+        + ' vec3 di = diffCol * ao * (sonF * (nl * so) + himF * ((0.42 + 0.58 * ob) * k.g) + vec3(0.036, 0.030, 0.021) * (sonF.g * (1.0 - ob)));'
+        + ' float fSch = pow(1.0 - nv, 5.0);'
+        + ' vec3 F = f0 + (max(vec3(1.0 - ra), f0) - f0) * fSch;'
         + ' vec3 Q = reflect(-V, N);'
-        + ' vec3 skyR = mix(horF, himF * 1.2, clamp(Q.y * 1.5, 0.0, 1.0));'
-        + ' vec3 sp = skyR * (F * k.g * ao * (1.0 - 0.45 * ra));'
-        + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 36.0) * fres(f0, max(dot(H, V), 0.0), 0.0)); }'
+        + ' vec3 skyR = mix(horF, himF * 1.25, clamp(Q.y * 1.5, 0.0, 1.0));'
+        + ' vec3 sp = skyR * (F * k.g * ao * (1.0 - 0.42 * ra));'
+        + ' if (nl * so > 0.001) {'
+        + '   vec3 H = normalize(V + SONNE); float vh = max(dot(H, V), 0.0);'
+        + '   vec3 Fh = f0 + (vec3(1.0) - f0) * pow(1.0 - vh, 5.0);'
+        + '   sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 36.0)) * Fh;'
+        + ' }'
         + ' float sunLum = dot(sonF, vec3(0.2126, 0.7152, 0.0722));'
         + ' float nightBoost = mix(3.2, 1.2, smoothstep(0.12, 0.65, sunLum));'
         + ' vec3 em = mxLin(clamp(vC, 0.0, 1.0)) * (emis * 2.2 * nightBoost);'
-        + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp + em, -V, w)), 1.0); }';
+        + ' gl_FragColor = vec4(raus(dunst(di + sp + em, -V, w)), 1.0); }';
 
       gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
       gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
@@ -2194,20 +2606,21 @@
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MX-Prop-U3-Shader');
       if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
       const u = vfMxCollectUniforms(gl, p, [
-        'm', 'auge', 'sbTx', 'sbB', 'sbF', 'sbAn',
+        'm', 'auge', 'schM', 'sch', 'schw', 'schatt', 'schK', 'bildNr', 'sbTx', 'sbB', 'sbF', 'sbAn',
         'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
       ]);
       return {
-        p, u, u3: true, u3S: S,
+        p, u, u3: true, u3S: S, hasSch,
         ap: gl.getAttribLocation(p, 'p'),
         an: gl.getAttribLocation(p, 'n'),
         ac: gl.getAttribLocation(p, 'c'),
         apm: gl.getAttribLocation(p, 'pm'),
         pv: new Float32Array(16),
+        schM: new Float32Array(16),
       };
     }
 
-    // Fallback-Pfad (WebXR VR Multiview / ohne VF.u3)
+    // Fallback-Pfad (WebXR VR Multiview / ohne VF.u3) — glattes PBR ohne Voxelrauschen!
     const nebelExpr = typeof vfNebelF === 'function' ? vfNebelF() : 'clamp((vView.w - 260.0) / 1400.0, 0.0, 1.0)';
     const nebelExprV = nebelExpr.replace(/\bvd\b/g, 'vView.w');
     const vs = 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec2 pm;'
@@ -2220,19 +2633,18 @@
     const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
       + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec2 vPm; varying vec4 vView; varying float vsd;'
       + 'uniform vec3 nebel; uniform vec3 dunst; uniform vec3 sonne; uniform vec3 uSunDir;'
-      + 'float pHash(vec3 q){ return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }'
       + 'void main(){'
       + ' vec3 N = normalize(vN); vec3 V = normalize(vView.xyz); vec3 L = normalize(uSunDir); vec3 H = normalize(L + V);'
       + ' float gloss = clamp(vPm.x, 0.0, 1.0); float emis = max(0.0, vPm.y - 1.05); float ao = clamp(vPm.y, 0.35, 1.0);'
-      + ' float micro = (pHash(floor(vP * 3.8)) - 0.5) * (0.065 * (1.0 - gloss * 0.65));'
-      + ' vec3 baseC = clamp(vC * (1.0 + micro), 0.0, 1.0);'
+      + ' float smGrain = (sin(vP.x * 2.1 + vP.z * 1.7) * cos(vP.y * 2.6 - vP.x * 1.3)) * (0.020 * (1.0 - gloss * 0.72));'
+      + ' vec3 baseC = clamp(vC * (1.0 + smGrain), 0.0, 1.0);'
       + ' float ndl = max(dot(N, L), 0.0); float wrapL = clamp((dot(N, L) + 0.16) / 1.16, 0.0, 1.0);'
       + ' vec3 skyAmb = mix(nebel, vec3(0.72, 0.84, 1.0), 0.52); vec3 hemi = mix(vec3(0.32, 0.27, 0.21), skyAmb * 0.94, 0.5 + 0.5 * N.y);'
       + ' vec3 sunWarm = sonne * vec3(1.04, 0.98, 0.91); vec3 col = baseC * ao * (hemi * 0.50 + sunWarm * (mix(ndl, wrapL, 0.18) * 0.84));'
-      + ' float spPow = 10.0 + gloss * gloss * 86.0; float spStr = 0.05 + gloss * gloss * 0.62;'
-      + ' vec3 specTint = mix(sunWarm, baseC * 0.5 + sunWarm * 0.5, gloss * 0.55);'
+      + ' float spPow = 12.0 + gloss * gloss * 92.0; float spStr = 0.05 + gloss * gloss * 0.68;'
+      + ' vec3 specTint = mix(sunWarm, baseC * 0.5 + sunWarm * 0.5, gloss * 0.60);'
       + ' col += specTint * (pow(max(dot(N, H), 0.0), spPow) * spStr * (0.3 + 0.7 * ndl));'
-      + ' float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0); col += skyAmb * (fres * (0.04 + gloss * 0.34) * ao);'
+      + ' float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0); col += skyAmb * (fres * (0.04 + gloss * 0.36) * ao);'
       + ' float sunLum = dot(sonne, vec3(0.299, 0.587, 0.114)); float nightBoost = mix(2.10, 1.0, smoothstep(0.18, 0.58, sunLum));'
       + ' col += baseC * (emis * 1.45 * nightBoost);'
       + ' float f = ' + nebelExprV + '; gl_FragColor = vec4(mix(col, mix(nebel, dunst, vsd * vsd), f), 1.0); }';
@@ -2243,13 +2655,139 @@
     if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
     const u = vfMxCollectUniforms(gl, p, ['m', 'aug', 'nebel', 'dunst', 'sonne', 'uSunDir']);
     return {
-      p, u, u3: false, u3S: 0,
+      p, u, u3: false, u3S: 0, hasSch: false,
       ap: gl.getAttribLocation(p, 'p'),
       an: gl.getAttribLocation(p, 'n'),
       ac: gl.getAttribLocation(p, 'c'),
       apm: gl.getAttribLocation(p, 'pm'),
       pv: new Float32Array(16),
+      schM: new Float32Array(16),
     };
+  }
+
+  // ---- UV-Mapped PBR + Emissive OmegaSim MX Banner/Gantry/LED Atlas Shader (1 Drawcall!) ----
+  // Vertex-Layout: 10 Floats = 40 Byte: pos(3), norm(3), uv(2), meta(2: x=gloss, y=emissive)
+  function vfMxBannerProg(gl) {
+    const useU3 = vfMxU3Aktiv(gl);
+    const p = gl.createProgram();
+    if (useU3) {
+      const S = typeof vfU3Stufe === 'function' ? vfU3Stufe() : 3;
+      const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
+      const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
+      const u3Glanz = typeof VF_U3_GLANZ_GLSL === 'string' ? VF_U3_GLANZ_GLSL : '';
+      const vs = 'precision highp float;'
+        + 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec2 meta; uniform mat4 m;'
+        + 'varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec2 vMeta;'
+        + 'void main(){ gl_Position = m * vec4(p, 1.0); vP = p; vN = n; vUv = uv; vMeta = meta; }';
+      const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+        + VF_ROH
+        + 'varying vec3 vP; varying vec3 vN; varying vec2 vUv; varying vec2 vMeta;'
+        + 'uniform vec3 auge; uniform sampler2D uBanner;'
+        + vfU3Glsl(gl) + u3Karte + u3Glanz
+        + 'vec3 mxLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
+        + 'void main(){'
+        + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
+        + ' vec3 N = normalize(vN); if (dot(N, V) < 0.0) N = -N;'
+        + ' vec4 tx = texture2D(uBanner, vUv);'
+        + ' vec3 al = mxLin(tx.rgb);'
+        + ' float gloss = clamp(vMeta.x, 0.0, 1.0); float emis = max(0.0, vMeta.y);'
+        + ' float ra = clamp(0.76 - gloss * 0.50, 0.18, 0.82);'
+        + ' vec3 k = karte(vP, 0.0); float so = k.r * ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
+        + ' float nl = max(dot(N, SONNE), 0.0), nv = max(dot(N, V), 0.03);'
+        + ' vec3 di = al * (sonF * (nl * so) + himF * ((0.46 + 0.54 * (0.5 + 0.5 * N.y)) * k.g) + vec3(0.03, 0.025, 0.018) * sonF.g);'
+        + ' float F = fres(0.04, nv, ra); vec3 sp = vec3(0.0);'
+        + ' if (nl * so > 0.001) { vec3 H = normalize(V + SONNE); sp += sonF * (3.14159 * nl * so * min(ggx(max(dot(N, H), 0.0), ra) * sicht(nl, nv, ra), 24.0) * fres(0.04, max(dot(H, V), 0.0), 0.0)); }'
+        + ' float sunLum = dot(sonF, vec3(0.2126, 0.7152, 0.0722));'
+        + ' float nightBoost = mix(2.6, 1.15, smoothstep(0.12, 0.65, sunLum));'
+        + ' vec3 em = al * (emis * 2.2 * nightBoost);'
+        + ' gl_FragColor = vec4(raus(dunst(di * (1.0 - F) + sp + em, -V, w)), 1.0); }';
+      gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MX-Banner-U3-Shader');
+      if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
+      const u = vfMxCollectUniforms(gl, p, [
+        'm', 'auge', 'uBanner', 'sbTx', 'sbB', 'sbF', 'sbAn',
+        'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
+      ]);
+      return { p, u, u3: true, u3S: S, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), am: gl.getAttribLocation(p, 'meta'), pv: new Float32Array(16) };
+    }
+    const nebelExpr = (typeof vfNebelF === 'function' ? vfNebelF() : 'clamp((vView.w - 260.0) / 1400.0, 0.0, 1.0)').replace(/\bvd\b/g, 'vView.w');
+    const vs = 'attribute vec3 p; attribute vec3 n; attribute vec2 uv; attribute vec2 meta; uniform mat4 m; uniform vec3 aug;'
+      + 'varying vec3 vN; varying vec2 vUv; varying vec2 vMeta; varying vec4 vView;'
+      + 'void main(){ gl_Position = m * vec4(p, 1.0); vN = n; vUv = uv; vMeta = meta; vView = vec4(aug - p, gl_Position.w); }';
+    const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+      + 'varying vec3 vN; varying vec2 vUv; varying vec2 vMeta; varying vec4 vView;'
+      + 'uniform sampler2D uBanner; uniform vec3 nebel; uniform vec3 sonne; uniform vec3 uSunDir;'
+      + 'void main(){ vec3 N = normalize(vN); vec3 V = normalize(vView.xyz); if (dot(N, V) < 0.0) N = -N;'
+      + ' vec3 al = texture2D(uBanner, vUv).rgb; float ndl = max(dot(N, normalize(uSunDir)), 0.0);'
+      + ' vec3 col = al * (nebel * 0.42 + sonne * (0.28 + 0.72 * ndl)) + al * (vMeta.y * 1.45);'
+      + ' float f = ' + nebelExpr + '; gl_FragColor = vec4(mix(col, nebel, f), 1.0); }';
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MX-Banner-Shader');
+    if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
+    const u = vfMxCollectUniforms(gl, p, ['m', 'aug', 'uBanner', 'nebel', 'sonne', 'uSunDir']);
+    return { p, u, u3: false, u3S: 0, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), auv: gl.getAttribLocation(p, 'uv'), am: gl.getAttribLocation(p, 'meta'), pv: new Float32Array(16) };
+  }
+
+  // ---- Wind-Flutter Cloth Shader fuer MX-Kursband (Kettenlinie) & Feather-Flag-Segel (1 Drawcall!) ----
+  // Vertex-Layout: 11 Floats = 44 Byte: pos(3), norm(3), col(3), wind(2: x=flutterAmp, y=phaseSeed)
+  function vfMxClothProg(gl) {
+    const useU3 = vfMxU3Aktiv(gl);
+    const p = gl.createProgram();
+    const vs = 'precision highp float;'
+      + 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute vec2 wind;'
+      + 'uniform mat4 m; uniform float uZeitC; uniform float uWindC;'
+      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC;'
+      + 'void main(){'
+      + ' vec3 wp = p; float wSp = max(uWindC, 0.70);'
+      + ' float amp = wind.x * wSp;'
+      + ' if (amp > 0.001) {'
+      + '   float ph = uZeitC * (5.2 + 1.4 * wSp) + wind.y * 6.283 + p.x * 0.48 + p.z * 0.42;'
+      + '   float flt = (sin(ph) * 0.68 + sin(ph * 2.13 + 1.4) * 0.32) * amp;'
+      + '   wp += n * flt + vec3(0.0, abs(flt) * 0.16, 0.0);'
+      + ' }'
+      + ' gl_Position = m * vec4(wp, 1.0); vP = wp; vN = n; vC = c; }';
+    if (useU3) {
+      const S = typeof vfU3Stufe === 'function' ? vfU3Stufe() : 3;
+      const leicht = typeof vfU3Leicht === 'function' && vfU3Leicht();
+      const u3Karte = typeof vfU3KarteGlsl === 'function' ? vfU3KarteGlsl(gl) : 'vec3 karte(vec3 p, float h){ return vec3(1.0, 1.0, 0.0); }';
+      const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+        + VF_ROH
+        + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; uniform vec3 auge;'
+        + vfU3Glsl(gl) + u3Karte
+        + 'vec3 mxLin(vec3 x){ return x * (x * (x * 0.305306 + 0.682171) + 0.012523); }'
+        + 'void main(){'
+        + ' vec3 V = auge - vP; float w = length(V); V /= max(w, 0.0001);'
+        + ' vec3 N = normalize(vN); if (dot(N, V) < 0.0) N = -N;'
+        + ' vec3 al = mxLin(vC); vec3 k = karte(vP, 0.0); float so = k.r * ' + (leicht ? '1.0' : 'wolkenSchatten(vP.xz)') + ';'
+        + ' float nl = max(dot(N, SONNE), 0.0); float back = max(dot(-N, SONNE), 0.0);'
+        + ' vec3 di = al * (sonF * ((nl + back * 0.42) * so) + himF * (0.68 * k.g) + vec3(0.03, 0.025, 0.018) * sonF.g);'
+        + ' gl_FragColor = vec4(raus(dunst(di, -V, w)), 1.0); }';
+      gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MX-Cloth-U3-Shader');
+      if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
+      const u = vfMxCollectUniforms(gl, p, [
+        'm', 'auge', 'uZeitC', 'uWindC', 'sbTx', 'sbB', 'sbF', 'sbAn',
+        'sonF', 'himF', 'horF', 'dunF', 'dunstK', 'uSonD_', 'uZeitG', 'uNassG', 'uWolkeG', 'uNebelH', 'uBlitz', 'uWind', 'uBodenH', 'uCine', 'hdrAus_',
+      ]);
+      return { p, u, u3: true, u3S: S, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), ac: gl.getAttribLocation(p, 'c'), aw: gl.getAttribLocation(p, 'wind'), pv: new Float32Array(16) };
+    }
+    const fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'
+      + 'varying vec3 vP; varying vec3 vN; varying vec3 vC; uniform vec3 sonne; uniform vec3 nebel; uniform vec3 uSunDir;'
+      + 'void main(){ vec3 N = normalize(vN); vec3 L = normalize(uSunDir); float ndl = abs(dot(N, L)) * 0.72 + 0.28;'
+      + ' gl_FragColor = vec4(vC * (sonne * ndl + nebel * 0.35), 1.0); }';
+    gl.attachShader(p, vfShader(gl, gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, vfShader(gl, gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'MX-Cloth-Shader');
+    if (typeof vfGl2UboBind === 'function') vfGl2UboBind(gl, p);
+    const u = vfMxCollectUniforms(gl, p, ['m', 'uZeitC', 'uWindC', 'sonne', 'nebel', 'uSunDir']);
+    return { p, u, u3: false, u3S: 0, ap: gl.getAttribLocation(p, 'p'), an: gl.getAttribLocation(p, 'n'), ac: gl.getAttribLocation(p, 'c'), aw: gl.getAttribLocation(p, 'wind'), pv: new Float32Array(16) };
   }
 
   // ---- Geometrie-Helfer fuer gefaste, mehrschichtige AAA-3D-Props (11 Floats/Vertex) ----
@@ -2339,8 +2877,192 @@
       }
     }
   }
+  // Glatte 20-Segment-Rundstahlrohre statt oktagonaler 8-Seg-Low-Poly-Rohre!
   function vfMxPropStrut(out, p0, p1, radM, col, gloss) {
-    vfMxPropCyl(out, p0, p1, radM, radM, 8, col, gloss !== undefined ? gloss : 0.52, false, 1.0);
+    vfMxPropCyl(out, p0, p1, radM, radM, 20, col, gloss !== undefined ? gloss : 0.52, false, 1.0);
+  }
+  // UV-gemapptes Banner-/Gantry-/LED-/Distanztafel-Quad in den Banner-Atlas-VBO (10 Floats/Vertex)
+  function vfMxBannerQuad(bannerOut, cx, cy, cz, wM, hM, yaw, tileIdx, doubleSided, gloss, emis) {
+    if (!bannerOut) return;
+    const uv = VF_MX_BANNER_UVS[tileIdx] || VF_MX_BANNER_UVS[0];
+    const s = VF_MX_MASSSTAB;
+    const hw = wM * 0.5 * s, hh = hM * 0.5 * s;
+    const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
+    const bx = cx * s, by = cy * s, bz = cz * s;
+    const nx = -sa, ny = 0, nz = ca;
+    const rx = ca * hw, rz = sa * hw;
+    const g = gloss !== undefined ? gloss : 0.36;
+    const em = emis !== undefined ? emis : 0.0;
+    const pBL = [bx - rx, by - hh, bz - rz];
+    const pBR = [bx + rx, by - hh, bz + rz];
+    const pTR = [bx + rx, by + hh, bz + rz];
+    const pTL = [bx - rx, by + hh, bz - rz];
+    const pushV = (p, u, v, nnx, nnz) => {
+      bannerOut.push(p[0], p[1], p[2], nnx, ny, nnz, u, v, g, em);
+    };
+    // Vorderseite (+Z lokal): links = -X (u0), rechts = +X (u1), oben = v0 (Canvas y=0), unten = v1
+    pushV(pBL, uv[0], uv[3], nx, nz);
+    pushV(pBR, uv[2], uv[3], nx, nz);
+    pushV(pTR, uv[2], uv[1], nx, nz);
+    pushV(pBL, uv[0], uv[3], nx, nz);
+    pushV(pTR, uv[2], uv[1], nx, nz);
+    pushV(pTL, uv[0], uv[1], nx, nz);
+    if (doubleSided) {
+      const offB = 0.04 * s;
+      const bBL = [pBR[0] - nx * offB, pBR[1], pBR[2] - nz * offB];
+      const bBR = [pBL[0] - nx * offB, pBL[1], pBL[2] - nz * offB];
+      const bTR = [pTL[0] - nx * offB, pTL[1], pTL[2] - nz * offB];
+      const bTL = [pTR[0] - nx * offB, pTR[1], pTR[2] - nz * offB];
+      pushV(bBL, uv[0], uv[3], -nx, -nz);
+      pushV(bBR, uv[2], uv[3], -nx, -nz);
+      pushV(bTR, uv[2], uv[1], -nx, -nz);
+      pushV(bBL, uv[0], uv[3], -nx, -nz);
+      pushV(bTR, uv[2], uv[1], -nx, -nz);
+      pushV(bTL, uv[0], uv[1], -nx, -nz);
+    }
+  }
+  // Wind-animiertes Stoff-/Kursband-Quad (11 Floats/Vertex: pos3, norm3, col3, flutterAmp, phaseSeed)
+  function vfMxClothQuad(clothOut, a, b, c, d, col, ampA, ampB, ampC, ampD, seed) {
+    if (!clothOut) return;
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const l = Math.hypot(nx, ny, nz) || 1;
+    nx /= l; ny /= l; nz /= l;
+    const sd = seed || 0;
+    clothOut.push(a[0], a[1], a[2], nx, ny, nz, col[0], col[1], col[2], ampA, sd);
+    clothOut.push(b[0], b[1], b[2], nx, ny, nz, col[0], col[1], col[2], ampB, sd);
+    clothOut.push(c[0], c[1], c[2], nx, ny, nz, col[0], col[1], col[2], ampC, sd);
+    clothOut.push(a[0], a[1], a[2], nx, ny, nz, col[0], col[1], col[2], ampA, sd);
+    clothOut.push(c[0], c[1], c[2], nx, ny, nz, col[0], col[1], col[2], ampC, sd);
+    clothOut.push(d[0], d[1], d[2], nx, ny, nz, col[0], col[1], col[2], ampD, sd);
+  }
+  // Gepolsterter Vinyl-Tuff-Block (abgerundetes Kissenprofil mit Boden-Skid statt Lego-Quader!)
+  function vfMxPropTuffBlock(out, cx, cy, cz, yaw, col, colDark) {
+    const s = VF_MX_MASSSTAB;
+    const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
+    const pt = (lx, ly, lz) => [(cx + lx * ca - lz * sa) * s, (cy + ly) * s, (cz + lx * sa + lz * ca) * s];
+    // Schwarze Boden-Gummischuerze
+    vfMxPropBox(out, cx, cy + 0.05, cz, 0.68, 0.10, 1.56, yaw, colDark, 0.24, 0.16, 0.80);
+    // Abgerundetes Vinyl-Kissenprofil (12-Segment-Superellipse entlang der 1,50 m Laenge mit weichen Endkappen!)
+    const seg = 12, nLen = 3;
+    const rx = 0.34, ry = 0.33, yMid = 0.41, hl = 0.75;
+    const zSlices = [-hl, -hl * 0.78, hl * 0.78, hl];
+    const scaleSlices = [0.76, 1.04, 1.04, 0.76];
+    const rings = [];
+    for (let zi = 0; zi <= nLen; zi++) {
+      const lz = zSlices[zi], sc = scaleSlices[zi];
+      const ring = [];
+      for (let i = 0; i < seg; i++) {
+        const th = (i / seg) * Math.PI * 2;
+        const ct = Math.cos(th), st = Math.sin(th);
+        // Superellipse n=1.45 -> prall gepolsterte Kissenform mit weich gerundeten Schultern!
+        const lx = Math.sign(ct) * Math.pow(Math.abs(ct), 0.72) * rx * sc;
+        const ly = yMid + Math.sign(st) * Math.pow(Math.abs(st), 0.72) * ry * sc;
+        ring.push(pt(lx, ly, lz));
+      }
+      rings.push(ring);
+    }
+    const hiCol = [Math.min(1, col[0] * 1.07), Math.min(1, col[1] * 1.07), Math.min(1, col[2] * 1.07)];
+    for (let zi = 0; zi < nLen; zi++) {
+      for (let i = 0; i < seg; i++) {
+        const ni = (i + 1) % seg;
+        const isTop = i >= 1 && i <= 4;
+        const isBot = i >= 7 && i <= 10;
+        const ao = isBot ? 0.78 : (isTop ? 1.0 : 0.92);
+        vfMxPropQuad(out, rings[zi][i], rings[zi][ni], rings[zi + 1][ni], rings[zi + 1][i], isTop ? hiCol : col, 0.36, ao);
+      }
+    }
+    const capF = pt(0, yMid, -hl - 0.04), capB = pt(0, yMid, hl + 0.04);
+    for (let i = 0; i < seg; i++) {
+      const ni = (i + 1) % seg;
+      vfMxPropTri(out, capF, rings[0][ni], rings[0][i], col, 0.30, 0.88);
+      vfMxPropTri(out, capB, rings[nLen][i], rings[nLen][ni], col, 0.30, 0.88);
+    }
+  }
+  // Goldener Stroh-Heuballen (abgerundeter Strohkern + 2 straffe dunkle Bindegarne!)
+  function vfMxPropHayBale(out, cx, cy, cz, yaw, seed) {
+    const tone = vfMxHash2(seed || 1, 73);
+    const colStraw = [0.76 + tone * 0.08, 0.62 + tone * 0.07, 0.27 + tone * 0.05];
+    const colStrawDk = [0.58 + tone * 0.06, 0.46 + tone * 0.05, 0.19 + tone * 0.04];
+    const colTwine = [0.22, 0.17, 0.11];
+    vfMxPropBox(out, cx, cy + 0.28, cz, 0.62, 0.56, 1.18, yaw, colStraw, 0.28, 0.06, 0.92);
+    vfMxPropBox(out, cx, cy + 0.08, cz, 0.65, 0.14, 1.20, yaw, colStrawDk, 0.26, 0.04, 0.78);
+    const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
+    for (const tz of [-0.30, 0.30]) {
+      const bx = cx - tz * sa, bz = cz + tz * ca;
+      vfMxPropBox(out, bx, cy + 0.28, bz, 0.64, 0.58, 0.035, yaw, colTwine, 0.15, 0.08, 0.85);
+    }
+  }
+  // Mehrteiliger gelber Track-Prep-Kompaktbagger (Kettenlaufwerk, Dozerschild, offene ROPS-Kabine, Ausleger + Löffel!)
+  function vfMxPropExcavator(out, cx, cy, cz, yaw) {
+    const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
+    const loc = (lx, ly, lz) => [cx + lx * ca - lz * sa, cy + ly, cz + lx * sa + lz * ca];
+    const colCatYel  = [0.88, 0.64, 0.08];
+    const colCatDk   = [0.16, 0.17, 0.19];
+    const colSteel   = [0.28, 0.30, 0.34];
+    const colChrome  = [0.78, 0.81, 0.85];
+    const colBeacon  = [1.00, 0.56, 0.08];
+    // 1. Kettenlaufwerk (links & rechts) + 24-Seg Antriebsraeder & Leitrollen + Planierschild
+    for (const sx of [-0.92, 0.92]) {
+      const pT = loc(sx, 0.36, 0);
+      vfMxPropBox(out, pT[0], pT[1], pT[2], 0.42, 0.56, 2.75, yaw, colCatDk, 0.24, 0.18, 0.84);
+      const pMid = loc(sx, 0.36, 0);
+      vfMxPropBox(out, pMid[0], pMid[1], pMid[2], 0.46, 0.24, 2.20, yaw, colSteel, 0.16, 0.35, 0.88);
+      for (const tz of [-1.22, 1.22]) {
+        const pw = loc(sx, 0.36, tz);
+        vfMxPropWheel(out, pw[0], pw[1], pw[2], 0.34, 0.44, yaw, colCatDk, colSteel);
+      }
+    }
+    const pUnder = loc(0, 0.44, 0);
+    vfMxPropBox(out, pUnder[0], pUnder[1], pUnder[2], 1.55, 0.30, 1.75, yaw, colCatDk, 0.16, 0.35, 0.84);
+    // Dozer-Planierschild vorne (+Z)
+    const pBlade = loc(0, 0.34, 2.08);
+    vfMxPropBox(out, pBlade[0], pBlade[1], pBlade[2], 2.28, 0.56, 0.22, yaw, colCatYel, 0.18, 0.44, 0.92);
+    vfMxPropStrut(out, loc(-0.68, 0.36, 1.05), loc(-0.68, 0.28, 1.98), 0.065, colSteel, 0.50);
+    vfMxPropStrut(out, loc(0.68, 0.36, 1.05), loc(0.68, 0.28, 1.98), 0.065, colSteel, 0.50);
+    // 2. Drehkranz, gelber Oberwagen, Gegengewicht, Lueftungsgitter & Auspuffrohr
+    vfMxPropCyl(out, loc(0, 0.58, 0), loc(0, 0.82, 0), 0.68, 0.68, 24, colCatDk, 0.42, true, 0.86);
+    const pBody = loc(0, 1.26, -0.35);
+    vfMxPropBox(out, pBody[0], pBody[1], pBody[2], 1.92, 0.86, 2.38, yaw, colCatYel, 0.20, 0.50, 0.96);
+    const pCntr = loc(0, 1.28, -1.46);
+    vfMxPropBox(out, pCntr[0], pCntr[1], pCntr[2], 1.84, 0.78, 0.46, yaw, colCatDk, 0.28, 0.36, 0.90);
+    const pVent = loc(0.97, 1.32, -0.68);
+    vfMxPropBox(out, pVent[0], pVent[1], pVent[2], 0.06, 0.46, 0.92, yaw, colCatDk, 0.12, 0.25, 0.82);
+    vfMxPropCyl(out, loc(0.62, 1.68, -1.18), loc(0.62, 2.48, -1.26), 0.055, 0.048, 20, colCatDk, 0.45, true, 0.92);
+    // 3. Offene 4-Pfosten-ROPS-Kabine (Sitz, Joysticks, Dach & orange Rundumleuchte!)
+    const cabX = -0.38, cabZ = 0.22;
+    for (const dx of [-0.52, 0.52]) for (const dz of [-0.58, 0.58]) {
+      vfMxPropStrut(out, loc(cabX + dx, 1.62, cabZ + dz), loc(cabX + dx, 2.74, cabZ + dz), 0.048, colCatDk, 0.52);
+    }
+    const pRoof = loc(cabX, 2.78, cabZ);
+    vfMxPropBox(out, pRoof[0], pRoof[1], pRoof[2], 1.18, 0.14, 1.34, yaw, colCatYel, 0.22, 0.48, 0.98);
+    const pSeat = loc(cabX, 1.98, cabZ - 0.14);
+    vfMxPropBox(out, pSeat[0], pSeat[1], pSeat[2], 0.54, 0.62, 0.48, yaw, colCatDk, 0.22, 0.20, 0.86);
+    vfMxPropCyl(out, loc(cabX, 2.84, cabZ - 0.35), loc(cabX, 3.06, cabZ - 0.35), 0.085, 0.078, 16, colBeacon, 0.35, true, 1.75);
+    // 4. Zweistufiger Ausleger + Stiel + 20-Seg Chrom-Hydraulikzylinder + gezahnter Tiefbagger-Loeffel!
+    const bx = 0.48;
+    const pRoot = loc(bx, 1.25, 0.78);
+    const pElbow = loc(bx, 3.15, 2.15);
+    const pTip = loc(bx, 1.55, 3.55);
+    const pBkt = loc(bx, 0.55, 3.25);
+    vfMxPropStrut(out, pRoot, pElbow, 0.155, colCatYel, 0.48);
+    vfMxPropStrut(out, pElbow, pTip, 0.125, colCatYel, 0.48);
+    vfMxPropStrut(out, pTip, pBkt, 0.095, colCatDk, 0.45);
+    // Hydraulik-Zylinder (schwarzer Mantel + 20-Seg glänzende Chrom-Kolbenstange)
+    const pCyl1A = loc(bx, 0.96, 1.05), pCyl1M = loc(bx, 1.72, 1.65), pCyl1B = loc(bx, 2.38, 2.02);
+    vfMxPropCyl(out, pCyl1A, pCyl1M, 0.078, 0.078, 20, colCatDk, 0.42, true);
+    vfMxPropCyl(out, pCyl1M, pCyl1B, 0.048, 0.048, 20, colChrome, 0.88, true);
+    const pCyl2A = loc(bx, 2.92, 1.72), pCyl2M = loc(bx, 2.96, 2.35), pCyl2B = loc(bx, 2.68, 2.86);
+    vfMxPropCyl(out, pCyl2A, pCyl2M, 0.068, 0.068, 20, colCatDk, 0.42, true);
+    vfMxPropCyl(out, pCyl2M, pCyl2B, 0.042, 0.042, 20, colChrome, 0.88, true);
+    // Baggerloeffel mit 4 Stahlzaehnen
+    const pBktBox = loc(bx, 0.48, 3.16);
+    vfMxPropBox(out, pBktBox[0], pBktBox[1], pBktBox[2], 0.72, 0.54, 0.68, yaw, colCatDk, 0.22, 0.42, 0.88);
+    for (const tz of [-0.24, -0.08, 0.08, 0.24]) {
+      const pTooth = loc(bx + tz, 0.24, 2.74);
+      vfMxPropBox(out, pTooth[0], pTooth[1], pTooth[2], 0.08, 0.09, 0.24, yaw, colSteel, 0.16, 0.55, 0.90);
+    }
   }
   // Detailliertes LKW-Rad (24-Segment-Reifen + gefaste 24-Segment-Felge + Radnabe!)
   function vfMxPropWheel(out, cx, cy, cz, radM, widthM, yaw, colTire, colRim) {
@@ -2353,8 +3075,8 @@
     const pRr = [cx + rx * (hw + 0.03), cy, cz + rz * (hw + 0.03)];
     vfMxPropCyl(out, pLr, pRr, radM * 0.56, radM * 0.56, 24, colRim, 0.72, true, 0.98);
   }
-  // MX-vs-ATV-Style Zone-Portal-Bogen (Betonfundamente, 4-Rohr-Fachwerk-Pfeiler, gefaster Querbalken & Wimpel, null Text!)
-  function vfMxPropArch(out, cx, cz, yaw, spanM, heightM, colMain, colAcc, groundY) {
+  // MX-vs-ATV-Style Zone-Portal-Bogen (Betonfundamente, 20-Seg 4-Rohr-Fachwerk-Pfeiler + UV-gemapptes Zonen-Schild!)
+  function vfMxPropArch(out, bannerOut, cx, cz, yaw, spanM, heightM, colMain, colAcc, groundY, tileIdx) {
     const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
     const colConc = [0.54, 0.52, 0.48], colSteel = [0.24, 0.27, 0.32], colHi = [0.52, 0.56, 0.62], colDark = [0.13, 0.15, 0.18];
     const loc = (lx, ly, lz) => [cx + lx * ca - lz * sa, ly, cz + lx * sa + lz * ca];
@@ -2379,51 +3101,61 @@
         vfMxPropStrut(out, loc(px - 0.32, y0,  0.32), loc(px - 0.32, y1, -0.32), 0.044, colSteel, 0.50);
         vfMxPropStrut(out, loc(px + 0.32, y0, -0.32), loc(px + 0.32, y1,  0.32), 0.044, colSteel, 0.50);
       }
-      // Diagonale Kopfbuege zum Querbalken
       vfMxPropStrut(out, loc(px - sg * 0.32, yTop - 1.5, 0), loc(px - sg * 1.9, yTop - 0.18, 0), 0.075, colMain, 0.52);
     }
-    const cTop = loc(0, yTop + 0.18, 0);
-    vfMxPropBox(out, cTop[0], cTop[1], cTop[2], spanM + 1.4, 0.88, 0.82, yaw, colDark, 0.16, 0.38);
-    const cBar = loc(0, yTop + 0.66, 0);
-    vfMxPropBox(out, cBar[0], cBar[1], cBar[2], spanM + 1.6, 0.24, 0.92, yaw, colMain, 0.22, 0.48);
-    // Gestreiftes Racing-Bannerpanel (ohne Text!)
-    const segs = 10;
-    const segW = (spanM - 0.8) / segs;
-    for (let i = 0; i < segs; i++) {
-      const lx = -(spanM - 0.8) * 0.5 + (i + 0.5) * segW;
-      const bp = loc(lx, yTop + 0.18, 0);
-      vfMxPropBox(out, bp[0], bp[1], bp[2], segW * 0.92, 0.52, 0.88, yaw, (i & 1) ? colAcc : colMain, 0.08, 0.36);
+    const cTop = loc(0, yTop + 0.28, 0);
+    vfMxPropBox(out, cTop[0], cTop[1], cTop[2], spanM + 1.4, 1.38, 0.80, yaw, colDark, 0.14, 0.38);
+    const cBar = loc(0, yTop + 1.04, 0);
+    vfMxPropBox(out, cBar[0], cBar[1], cBar[2], spanM + 1.6, 0.22, 0.90, yaw, colMain, 0.22, 0.48);
+    if (bannerOut && tileIdx !== undefined) {
+      const fPos = loc(0, yTop + 0.28, 0.43);
+      const bPos = loc(0, yTop + 0.28, -0.43);
+      vfMxBannerQuad(bannerOut, fPos[0], fPos[1], fPos[2], Math.min(spanM - 1.2, 11.2), 1.22, yaw, tileIdx, false, 0.34, 0.08);
+      vfMxBannerQuad(bannerOut, bPos[0], bPos[1], bPos[2], Math.min(spanM - 1.2, 11.2), 1.22, yaw + Math.PI, tileIdx, false, 0.34, 0.08);
+    } else {
+      const segs = 10;
+      const segW = (spanM - 0.8) / segs;
+      for (let i = 0; i < segs; i++) {
+        const lx = -(spanM - 0.8) * 0.5 + (i + 0.5) * segW;
+        const bp = loc(lx, yTop + 0.28, 0);
+        vfMxPropBox(out, bp[0], bp[1], bp[2], segW * 0.92, 0.56, 0.88, yaw, (i & 1) ? colAcc : colMain, 0.08, 0.36);
+      }
     }
   }
-  // Gebogene MX-vs-ATV Feather-Banner-Flagge (gut sichtbar auf 250 m fuer Zonen-Lesbarkeit!)
-  function vfMxPropFlag(out, cx, cy, cz, yaw, heightM, colA, colB) {
+  // Gebogene MX-vs-ATV Feather-Banner-Flagge (16-Seg runder Fiberglas-Mast + windflatterndes Segel im Cloth-Shader!)
+  function vfMxPropFlag(out, clothOut, cx, cy, cz, yaw, heightM, colA, colB, seed) {
     const s = VF_MX_MASSSTAB;
     const ca = Math.cos(yaw || 0), sa = Math.sin(yaw || 0);
     const colPole = [0.22, 0.24, 0.28];
     const loc = (lx, ly, lz) => [cx + lx * ca - lz * sa, cy + ly, cz + lx * sa + lz * ca];
-    // Standfuss & 5-Segment gebogener Fiberglas-Mast
     vfMxPropBox(out, cx, cy + 0.08, cz, 0.46, 0.16, 0.46, yaw, colPole, 0.22, 0.30, 0.85);
-    const nSeg = 5;
+    const nSeg = 7;
     let prev = loc(0, 0.12, 0);
     const sailPts = [];
     for (let i = 1; i <= nSeg; i++) {
       const u = i / nSeg;
-      const bend = Math.pow(u, 2.3) * 0.95;
+      const bend = Math.pow(u, 2.25) * 0.96;
       const cur = loc(bend, 0.12 + u * heightM, 0);
-      vfMxPropCyl(out, prev, cur, 0.042 * (1 - u * 0.35), 0.042 * (1 - u * 0.45), 8, colPole, 0.55, false);
-      if (u >= 0.20) sailPts.push({ p: cur, u });
+      vfMxPropCyl(out, prev, cur, 0.040 * (1 - u * 0.35), 0.040 * (1 - u * 0.45), 16, colPole, 0.55, false);
+      if (u >= 0.18) sailPts.push({ p: cur, u });
       prev = cur;
     }
-    // Mehrfarbiges gebogenes Segeltuch entlang des Masts
+    const sd = seed !== undefined ? seed : ((cx * 0.17 + cz * 0.23) % 10);
     for (let i = 0; i < sailPts.length - 1; i++) {
       const a = sailPts[i], b = sailPts[i + 1];
-      const wA = 0.72 * Math.sin(a.u * Math.PI * 0.85 + 0.25);
-      const wB = 0.72 * Math.sin(b.u * Math.PI * 0.85 + 0.25);
+      const wA = 0.78 * Math.sin(a.u * Math.PI * 0.85 + 0.25);
+      const wB = 0.78 * Math.sin(b.u * Math.PI * 0.85 + 0.25);
       const fA = [a.p[0] * s, a.p[1] * s, a.p[2] * s];
       const fB = [b.p[0] * s, b.p[1] * s, b.p[2] * s];
       const tA = [(a.p[0] + wA * ca) * s, (a.p[1] - 0.18) * s, (a.p[2] + wA * sa) * s];
       const tB = [(b.p[0] + wB * ca) * s, (b.p[1] - 0.16) * s, (b.p[2] + wB * sa) * s];
-      vfMxPropQuad(out, fA, tA, tB, fB, (i & 1) ? colB : colA, 0.18, 0.98);
+      const ampA = (0.14 + 0.14 * a.u) * s;
+      const ampB = (0.14 + 0.14 * b.u) * s;
+      if (clothOut) {
+        vfMxClothQuad(clothOut, fA, tA, tB, fB, (i & 1) ? colB : colA, 0.0, ampA, ampB, 0.0, sd + i * 0.18);
+      } else {
+        vfMxPropQuad(out, fA, tA, tB, fB, (i & 1) ? colB : colA, 0.18, 0.98);
+      }
     }
   }
   // Rustikaler Holz-Wegweiser an Zonen-Kreuzungen (Steinsockel, gefaster Holzbalken & Pfeilbretter!)
@@ -2527,9 +3259,11 @@
     }
   }
 
-  // ---- Alle gefasten AAA-3D-Compound-Props in EINEN Batched-VBO packen ----
+  // ---- Alle gefasten AAA-3D-Compound-Props, UV-Banner & Wind-Cloth-Segel in 3 Batched-VBOs packen ----
   function vfMxPropsBauen(D) {
     const out = [];
+    const bannerOut = [];
+    const clothOut = [];
     const s = VF_MX_MASSSTAB;
     const groundY = (mx, mz) => vfMxBoden(mx * s, mz * s).zM;
     const sPts = D.spline.pts, sN = sPts.length;
@@ -2550,6 +3284,7 @@
     const colWoodDk  = [0.28, 0.20, 0.13];
     const colLed     = [1.00, 0.96, 0.86];
     const colLedAmb  = [0.98, 0.58, 0.16];
+    const colBrass   = [0.78, 0.62, 0.24];
 
     // Schneller Sicherheits-Check fuer Props (nie auf Strecke, Rampen oder Landehuegeln!)
     function minSplineDist2(mx, mz, skipIdx) {
@@ -2558,7 +3293,7 @@
         if (skipIdx >= 0) {
           let di = Math.abs(i - skipIdx);
           if (di > sN * 0.5) di = sN - di;
-          if (di < 18) continue;
+          if (di < 36) continue;
         }
         const dx = mx - sPts[i].x, dz = mz - sPts[i].z;
         const d2 = dx * dx + dz * dz;
@@ -2568,32 +3303,33 @@
     }
 
     // -----------------------------------------------------------------------
-    // 1. 3 FMX-Stahl-Truss-Rampen (1:1 Hoehenfeld-Synchron, 8-Felder-Warren-Fachwerk,
-    //    Lippen-Warnflanken, Gelaender, Querstreben) + breite Landehuegel-Zielmarkierungen!
+    // 1. 3 FMX-Stahl-Truss-Rampen (1:1 analytisch, 20-Seg Rundrohr-Warren-Fachwerk,
+    //    Lippen-Warnflanken, Gelaender, Querstreben) + UV-Distanztafeln (18m/25m/35m) & Landehuegel-Tuerme!
     // -----------------------------------------------------------------------
     for (let ri = 0; ri < VF_MX_FMX_RAMPS.length; ri++) {
       const R = VF_MX_FMX_RAMPS[ri];
+      const distTile = 12 + ri; // 12=18m, 13=25m, 14=35m
       const baseY = 0.25;
       const hw = R.w * 0.5 + 0.22;
       const bays = 8;
-      const lipY = groundY(R.x, R.z0 + R.len);
-      const lipH = Math.max(R.h * 0.9, lipY - baseY);
+      const lipY = baseY + R.h;
+      const lipH = R.h;
       for (const sg of [-1, 1]) {
         const sx = R.x + sg * hw;
         for (let b = 0; b < bays; b++) {
           const u0 = b / bays, u1 = (b + 1) / bays;
           const z0 = R.z0 + u0 * R.len, z1 = R.z0 + u1 * R.len;
-          // Exakte 1:1-Hoehenfeld-Abtastung -> null Schweben, null Einsinken der Stahl-Truss-Seitenwaende!
-          const y0 = Math.max(baseY, groundY(R.x, z0));
-          const y1 = Math.max(baseY, groundY(R.x, z1));
-          vfMxPropStrut(out, [sx, y0 + 0.05, z0], [sx, y1 + 0.05, z1], 0.095, colOrange, 0.56);
+          const rExp = R.exp || 2.10;
+          const y0 = baseY + R.h * Math.pow(u0, rExp);
+          const y1 = baseY + R.h * Math.pow(u1, rExp);
+          vfMxPropStrut(out, [sx, y0 + 0.04, z0], [sx, y1 + 0.04, z1], 0.095, colOrange, 0.56);
           vfMxPropStrut(out, [sx, baseY + 0.08, z0], [sx, baseY + 0.08, z1], 0.085, colSteel, 0.52);
-          if (b > 0) vfMxPropStrut(out, [sx, baseY + 0.06, z0], [sx, y0 + 0.05, z0], 0.074, colSteelHi, 0.58);
+          if (b > 0) vfMxPropStrut(out, [sx, baseY + 0.06, z0], [sx, y0 + 0.04, z0], 0.074, colSteelHi, 0.58);
           if (y1 - baseY > 0.34) {
             if (b & 1) vfMxPropStrut(out, [sx, baseY + 0.08, z0], [sx, y1, z1], 0.054, colSteel, 0.48);
             else vfMxPropStrut(out, [sx, y0, z0], [sx, baseY + 0.08, z1], 0.054, colSteel, 0.48);
           }
-          if (b === bays - 1) vfMxPropStrut(out, [sx, baseY + 0.06, z1], [sx, y1 + 0.06, z1], 0.11, colSteelHi, 0.60);
+          if (b === bays - 1) vfMxPropStrut(out, [sx, baseY + 0.06, z1], [sx, y1 + 0.05, z1], 0.11, colSteelHi, 0.60);
         }
         // Lippen-Warnflanke mit abwechselnden Orange/Weiss-Feldern
         const segH = lipH / 4;
@@ -2601,10 +3337,20 @@
           vfMxPropBox(out, sx, baseY + segH * (k + 0.5), R.z0 + R.len, 0.20, segH * 0.96, 0.30, 0, (k & 1) ? colWhite : colOrange, 0.18, 0.42);
         }
         // Seiten-Gelaender an oberer Rampenhaelfte
-        const zMid = R.z0 + R.len * 0.45, yMid = Math.max(baseY, groundY(R.x, zMid));
+        const zMid = R.z0 + R.len * 0.45, yMid = baseY + R.h * Math.pow(0.45, R.exp || 2.10);
         vfMxPropStrut(out, [sx, yMid + 0.55, zMid], [sx, lipY + 0.55, R.z0 + R.len], 0.048, colYellow, 0.50);
         vfMxPropStrut(out, [sx, yMid + 0.05, zMid], [sx, yMid + 0.55, zMid], 0.046, colSteelHi, 0.55);
         vfMxPropStrut(out, [sx, lipY + 0.05, R.z0 + R.len], [sx, lipY + 0.55, R.z0 + R.len], 0.052, colSteelHi, 0.55);
+      }
+      // FMX Distanz-Schilder (18 m / 25 m / 35 m) gut lesbar seitlich vor der Rampe beim Anlauf!
+      {
+        const dxSign = R.x - (hw + 2.45), dzSign = R.z0 + 1.5;
+        const dySign = groundY(dxSign, dzSign);
+        vfMxPropStrut(out, [dxSign - 0.85, dySign, dzSign], [dxSign - 0.85, dySign + 2.45, dzSign], 0.065, colSteelHi, 0.58);
+        vfMxPropStrut(out, [dxSign + 0.85, dySign, dzSign], [dxSign + 0.85, dySign + 2.45, dzSign], 0.065, colSteelHi, 0.58);
+        vfMxPropBox(out, dxSign, dySign + 1.95, dzSign, 2.25, 1.18, 0.14, 0, colDark, 0.12, 0.34);
+        vfMxBannerQuad(bannerOut, dxSign, dySign + 1.95, dzSign - 0.09, 2.10, 1.04, Math.PI, distTile, false, 0.36, 0.05);
+        vfMxBannerQuad(bannerOut, dxSign, dySign + 1.95, dzSign + 0.09, 2.10, 1.04, 0, distTile, false, 0.36, 0.05);
       }
       // Rueckseitiges X-Fachwerk unter der Lippe (1:1 auf lipY!)
       const zEnd = R.z0 + R.len;
@@ -2613,7 +3359,7 @@
       vfMxPropStrut(out, [R.x - hw, baseY + 0.2, zEnd], [R.x + hw, lipY - 0.15, zEnd], 0.062, colSteel, 0.50);
       vfMxPropStrut(out, [R.x + hw, baseY + 0.2, zEnd], [R.x - hw, lipY - 0.15, zEnd], 0.062, colSteel, 0.50);
 
-      // FMX Landehuegel-Zielmarkierungen & Feather-Flags (grosszuegig ausserhalb landW/2 + 2,2 m -> null Clipping!)
+      // FMX Landehuegel-Zielmarkierungen mit Distanz-Boards & flatternden Feather-Flags!
       const zLand = R.z0 + R.len + R.gap + 2.2;
       const lOff = R.landW * 0.5 + 2.2;
       for (const sg of [-1, 1]) {
@@ -2621,47 +3367,89 @@
         const ly = groundY(lx, zLand);
         vfMxPropStrut(out, [lx, ly, zLand], [lx, ly + 3.6, zLand], 0.09, colSteelHi, 0.55);
         vfMxPropStrut(out, [lx + sg * 0.9, ly, zLand + 0.8], [lx, ly + 2.2, zLand], 0.055, colSteel, 0.48);
-        vfMxPropBox(out, lx, ly + 2.85, zLand, 0.24, 1.5, 1.8, 0, colDark, 0.12, 0.28);
-        vfMxPropBox(out, lx - sg * 0.13, ly + 3.18, zLand, 0.06, 0.42, 1.55, 0, colOrange, 0.08, 0.45);
-        vfMxPropBox(out, lx - sg * 0.13, ly + 2.52, zLand, 0.06, 0.42, 1.55, 0, colWhite, 0.08, 0.45);
-        vfMxPropFlag(out, lx + sg * 1.1, groundY(lx + sg * 1.1, zLand + 1.8), zLand + 1.8, sg > 0 ? 0.4 : Math.PI - 0.4, 5.2, colOrange, colWhite);
+        vfMxPropBox(out, lx, ly + 2.85, zLand, 2.05, 1.24, 0.20, 0, colDark, 0.12, 0.28);
+        vfMxBannerQuad(bannerOut, lx, ly + 2.85, zLand - 0.12, 1.92, 1.08, Math.PI, distTile, false, 0.36, 0.05);
+        vfMxBannerQuad(bannerOut, lx, ly + 2.85, zLand + 0.12, 1.92, 1.08, 0, distTile, false, 0.36, 0.05);
+        vfMxPropFlag(out, clothOut, lx + sg * 1.1, groundY(lx + sg * 1.1, zLand + 1.8), zLand + 1.8, sg > 0 ? 0.4 : Math.PI - 0.4, 5.2, colOrange, colWhite, ri * 3.1 + sg);
       }
     }
 
     // -----------------------------------------------------------------------
-    // 2. 12-Gate Race-Ready Hydraulik-Startanlage (geoeffnet/umgeklappt fuer freien Durchstart!) + Doghouse (x: 0, z: +36 m)
+    // 2. 12-Gate Pro Hydraulik-Startanlage (11 volle Rohr-Trenner + Rohr-Buegel,
+    //    Mittelspur Gate #6 bei x=0.00 geoeffnet!) + offenes verglastes Starter-Doghouse (x: 0, z: +36 m)
     // -----------------------------------------------------------------------
     const gyStart = groundY(0, 36);
-    vfMxPropBox(out, 0, gyStart + 0.06, 36.0, 13.4, 0.12, 1.85, 0, colConc, 0.18, 0.12, 0.92);
+    const gatePitch = 1.05;
+    vfMxPropBox(out, -0.525, gyStart + 0.06, 36.0, 13.8, 0.12, 2.05, 0, colConc, 0.18, 0.12, 0.92);
     // 24-Segment glatte Hydraulik-Hauptwelle buendig am Boden
-    vfMxPropCyl(out, [-6.4, gyStart + 0.14, 35.42], [6.4, gyStart + 0.14, 35.42], 0.075, 0.075, 24, colSteel, 0.65, true);
+    vfMxPropCyl(out, [-7.0, gyStart + 0.14, 35.42], [6.0, gyStart + 0.14, 35.42], 0.075, 0.075, 24, colSteel, 0.65, true);
+    // Alle 11 Startbox-Trenner zwischen den 12 Gates (x = -5.775 .. +4.725 -> Gate #6 exakt bei x = 0.00 frei!)
+    for (let d = 0; d < 11; d++) {
+      const dx = (-5.5 + d) * gatePitch;
+      vfMxPropStrut(out, [dx, gyStart + 0.10, 35.58], [dx, gyStart + 0.52, 35.58], 0.032, colSteelHi, 0.60);
+      vfMxPropStrut(out, [dx, gyStart + 0.10, 36.82], [dx, gyStart + 0.52, 36.82], 0.032, colSteelHi, 0.60);
+      vfMxPropStrut(out, [dx, gyStart + 0.50, 35.56], [dx, gyStart + 0.50, 36.84], 0.034, (d & 1) ? colWhite : colRed, 0.52);
+      vfMxPropStrut(out, [dx, gyStart + 0.28, 35.58], [dx, gyStart + 0.28, 36.82], 0.024, colSteel, 0.55);
+    }
+    // 12 Startgatter-Buegel aus 20-Seg Rundstahlrohr (Center-Gates 5/6/7 flach nach vorn gefallen fuer freien Holeshot, aeussere aufrecht!)
     for (let g = 0; g < 12; g++) {
-      const gx = -5.5 + g * 1.0;
-      // Niedrige seitliche Startbox-Trenner (nur zwischen den Boxen, Mitte frei befahrbar!)
-      if (g === 0 || g === 11 || g === 3 || g === 8) {
-        vfMxPropBox(out, gx - 0.48, gyStart + 0.28, 36.35, 0.07, 0.40, 1.15, 0, colSteelHi, 0.20, 0.55);
+      const gx = (g - 6) * gatePitch;
+      const hCol = (g & 1) ? colRed : colWhite;
+      const dropped = (g >= 5 && g <= 7);
+      if (dropped) {
+        // Flach nach vorn (-Z) umgeklappter Rohr-Buegel auf Bodenlevel -> null Vorderrad-Clipping!
+        vfMxPropStrut(out, [gx - 0.34, gyStart + 0.13, 35.42], [gx - 0.34, gyStart + 0.13, 34.86], 0.026, hCol, 0.52);
+        vfMxPropStrut(out, [gx + 0.34, gyStart + 0.13, 35.42], [gx + 0.34, gyStart + 0.13, 34.86], 0.026, hCol, 0.52);
+        vfMxPropStrut(out, [gx - 0.34, gyStart + 0.13, 34.86], [gx + 0.34, gyStart + 0.13, 34.86], 0.028, hCol, 0.54);
+        vfMxPropStrut(out, [gx - 0.34, gyStart + 0.13, 35.14], [gx + 0.34, gyStart + 0.13, 35.14], 0.022, colSteelHi, 0.58);
+      } else {
+        // Aufrechter Pro-MX-Startbuegel (leicht nach vorn geneigt, 0,58 m hoch)
+        vfMxPropStrut(out, [gx - 0.34, gyStart + 0.14, 35.42], [gx - 0.34, gyStart + 0.70, 35.30], 0.028, hCol, 0.54);
+        vfMxPropStrut(out, [gx + 0.34, gyStart + 0.14, 35.42], [gx + 0.34, gyStart + 0.70, 35.30], 0.028, hCol, 0.54);
+        vfMxPropStrut(out, [gx - 0.34, gyStart + 0.70, 35.30], [gx + 0.34, gyStart + 0.70, 35.30], 0.030, hCol, 0.56);
+        vfMxPropStrut(out, [gx - 0.34, gyStart + 0.44, 35.36], [gx + 0.34, gyStart + 0.44, 35.36], 0.022, colSteelHi, 0.58);
       }
-      // Race-Open flach nach vorn gelegte Startgitter-Klappe (null Vorderrad-Clipping!)
-      vfMxPropBox(out, gx, gyStart + 0.12, 35.12, 0.78, 0.05, 0.54, 0, (g & 1) ? colRed : colWhite, 0.16, 0.38);
     }
-    // Starter-Doghouse / Timing-Stand rechts neben dem Startgatter (x: +8.8, z: +36.2)
+    // Offenes Starter-Doghouse mit echten Fensterrahmen & Innenpult (keine opake Glas-Kiste!)
     const dhx = 8.8, dhz = 36.2, dhy = groundY(dhx, dhz);
-    vfMxPropBox(out, dhx, dhy + 0.12, dhz, 2.5, 0.24, 2.5, 0, colConc, 0.16, 0.10, 0.90);
-    for (const sx of [-1.05, 1.05]) for (const sz of [-1.05, 1.05]) {
-      vfMxPropStrut(out, [dhx + sx, dhy + 0.22, dhz + sz], [dhx + sx, dhy + 3.65, dhz + sz], 0.07, colSteelHi, 0.58);
+    vfMxPropBox(out, dhx, dhy + 0.12, dhz, 2.55, 0.24, 2.55, 0, colConc, 0.16, 0.10, 0.90);
+    for (const sx of [-1.08, 1.08]) for (const sz of [-1.08, 1.08]) {
+      vfMxPropStrut(out, [dhx + sx, dhy + 0.22, dhz + sz], [dhx + sx, dhy + 3.68, dhz + sz], 0.068, colSteelHi, 0.60);
     }
-    vfMxPropBox(out, dhx, dhy + 1.45, dhz, 2.35, 0.18, 2.35, 0, colWood, 0.12, 0.14);
-    vfMxPropBox(out, dhx, dhy + 2.02, dhz, 2.25, 1.02, 2.25, 0, colDark, 0.12, 0.28);
-    vfMxPropBox(out, dhx - 1.13, dhy + 2.05, dhz, 0.08, 0.72, 1.95, 0, colOrange, 0.10, 0.42);
-    vfMxPropBox(out, dhx, dhy + 2.95, dhz, 2.12, 0.78, 2.12, 0, colGlass, 0.08, 0.78);
-    vfMxPropBox(out, dhx, dhy + 3.72, dhz, 2.85, 0.22, 2.85, 0, colRed, 0.22, 0.36);
-    // Hydraulik-Konsole & Starter-Flagge
-    vfMxPropBox(out, 6.9, gyStart + 0.56, 35.8, 0.58, 0.98, 0.58, 0, colYellow, 0.16, 0.42);
-    vfMxPropStrut(out, [dhx - 1.1, dhy + 3.75, dhz - 1.1], [dhx - 1.1, dhy + 5.65, dhz - 1.1], 0.04, colChrome, 0.72);
-    vfMxPropBox(out, dhx - 1.65, dhy + 5.25, dhz - 1.1, 1.05, 0.65, 0.05, 0, colYellow, 0.06, 0.20);
+    // Erhoehtes Holzpodest + 4 duenne Bruestungswaende (offener Innenraum!)
+    vfMxPropBox(out, dhx, dhy + 1.44, dhz, 2.38, 0.16, 2.38, 0, colWood, 0.12, 0.14);
+    vfMxPropBox(out, dhx - 1.08, dhy + 1.98, dhz, 0.12, 0.96, 2.24, 0, colDark, 0.12, 0.28);
+    vfMxPropBox(out, dhx + 1.08, dhy + 1.98, dhz, 0.12, 0.96, 2.24, 0, colDark, 0.12, 0.28);
+    vfMxPropBox(out, dhx, dhy + 1.98, dhz - 1.08, 2.10, 0.96, 0.12, 0, colDark, 0.12, 0.28);
+    vfMxPropBox(out, dhx, dhy + 1.98, dhz + 1.08, 2.10, 0.96, 0.12, 0, colDark, 0.12, 0.28);
+    vfMxPropBox(out, dhx - 1.15, dhy + 2.00, dhz, 0.06, 0.64, 1.92, 0, colOrange, 0.10, 0.42);
+    // Innen-Steuerpult + leuchtende Start-Knoepfe (durch die offenen Fenster sichtbar!)
+    vfMxPropBox(out, dhx - 0.62, dhy + 2.24, dhz, 0.56, 0.14, 1.72, 0, colSteel, 0.14, 0.42);
+    vfMxPropBox(out, dhx - 0.66, dhy + 2.34, dhz - 0.34, 0.18, 0.08, 0.22, 0, [0.16, 0.88, 0.24], 0.10, 0.3, 1.85);
+    vfMxPropBox(out, dhx - 0.66, dhy + 2.34, dhz + 0.00, 0.18, 0.08, 0.22, 0, colLedAmb, 0.10, 0.3, 1.85);
+    vfMxPropBox(out, dhx - 0.66, dhy + 2.34, dhz + 0.34, 0.18, 0.08, 0.22, 0, colRed, 0.10, 0.3, 1.75);
+    // Schlanke Fensterrahmen-Streben (offene Durchsicht!) & ueberstehendes Pultdach
+    for (const fy of [dhy + 2.48, dhy + 3.56]) {
+      vfMxPropStrut(out, [dhx - 1.08, fy, dhz - 1.08], [dhx + 1.08, fy, dhz - 1.08], 0.036, colSteel, 0.55);
+      vfMxPropStrut(out, [dhx - 1.08, fy, dhz + 1.08], [dhx + 1.08, fy, dhz + 1.08], 0.036, colSteel, 0.55);
+      vfMxPropStrut(out, [dhx - 1.08, fy, dhz - 1.08], [dhx - 1.08, fy, dhz + 1.08], 0.036, colSteel, 0.55);
+      vfMxPropStrut(out, [dhx + 1.08, fy, dhz - 1.08], [dhx + 1.08, fy, dhz + 1.08], 0.036, colSteel, 0.55);
+    }
+    vfMxPropStrut(out, [dhx - 1.08, dhy + 2.48, dhz], [dhx - 1.08, dhy + 3.56, dhz], 0.026, colSteel, 0.55);
+    vfMxPropStrut(out, [dhx, dhy + 2.48, dhz - 1.08], [dhx, dhy + 3.56, dhz - 1.08], 0.026, colSteel, 0.55);
+    vfMxPropBox(out, dhx, dhy + 3.74, dhz, 2.95, 0.22, 2.95, 0, colRed, 0.22, 0.36);
+    vfMxBannerQuad(bannerOut, dhx - 1.22, dhy + 2.00, dhz, 1.88, 0.58, -Math.PI * 0.5, 3, false, 0.32, 0.04); // CHRONOWORKS
+    // Hydraulik-Konsole & windflatternde Starter-Flagge (im Cloth-Shader!)
+    vfMxPropBox(out, 6.7, gyStart + 0.56, 35.8, 0.58, 0.98, 0.58, 0, colYellow, 0.16, 0.42);
+    vfMxPropStrut(out, [dhx - 1.1, dhy + 3.75, dhz - 1.1], [dhx - 1.1, dhy + 5.75, dhz - 1.1], 0.04, colChrome, 0.72);
+    {
+      const fx0 = (dhx - 1.1) * s, fx1 = (dhx - 2.25) * s, fz0 = (dhz - 1.1) * s;
+      const fy0 = (dhy + 5.02) * s, fy1 = (dhy + 5.68) * s;
+      vfMxClothQuad(clothOut, [fx0, fy0, fz0], [fx1, fy0, fz0], [fx1, fy1, fz0], [fx0, fy1, fz0], colYellow, 0.0, 0.18 * s, 0.18 * s, 0.0, 4.2);
+    }
 
     // -----------------------------------------------------------------------
-    // 3. Checkered Truss Finish Gantry + Overhead LED Timing Board (x: 0, z: -18 m)
+    // 3. Checkered Truss Finish Gantry + UV-Checkered Header & Leuchtendes LED-Timing-Board (x: 0, z: -18 m)
     // -----------------------------------------------------------------------
     const gyFin = groundY(0, -18);
     for (const sg of [-1, 1]) {
@@ -2679,40 +3467,27 @@
         vfMxPropStrut(out, [tx + 0.48, y0, -17.52], [tx + 0.48, y1, -18.48], 0.05, colSteel, 0.52);
       }
     }
-    // Box-Truss Querbruecke + Schachbrett-Zielbanner + leuchtendes Overhead-LED-Board
-    vfMxPropBox(out, 0, gyFin + 7.72, -18, 17.0, 0.30, 1.18, 0, colRed, 0.20, 0.45);
-    vfMxPropBox(out, 0, gyFin + 6.18, -18, 17.0, 0.26, 1.12, 0, colDark, 0.20, 0.40);
-    for (let c = 0; c < 14; c++) {
-      const cx = -6.5 + c * 1.0;
-      vfMxPropBox(out, cx, gyFin + 7.20, -18, 0.98, 0.50, 0.96, 0, (c & 1) ? colWhite : colDark, 0.08, 0.34);
-      vfMxPropBox(out, cx, gyFin + 6.68, -18, 0.98, 0.50, 0.96, 0, (c & 1) ? colDark : colWhite, 0.08, 0.34);
-    }
-    // Zentrales Overhead-LED-Timing-Board mit dezentem Glanz (keine Trick-Texte!)
-    vfMxPropBox(out, 0, gyFin + 8.45, -18, 5.4, 1.18, 0.65, 0, colDark, 0.14, 0.45);
-    vfMxPropBox(out, 0, gyFin + 8.45, -17.64, 4.9, 0.82, 0.06, 0, colLedAmb, 0.05, 0.2, 1.75);
-    vfMxPropBox(out, 0, gyFin + 8.45, -18.36, 4.9, 0.82, 0.06, 0, colLedAmb, 0.05, 0.2, 1.75);
-    for (const sx of [-4.6, -2.8, 2.8, 4.6]) {
-      vfMxPropBox(out, sx, gyFin + 8.05, -17.35, 0.62, 0.32, 0.28, 0, colLed, 0.10, 0.2, 1.95);
+    // Box-Truss Querbruecke + UV-Schachbrett-Zielbanner (Tile 6) + Emissive LED-Timing-Board (Tile 7)!
+    vfMxPropBox(out, 0, gyFin + 6.96, -18, 16.8, 1.56, 1.02, 0, colDark, 0.14, 0.40);
+    vfMxPropBox(out, 0, gyFin + 7.82, -18, 17.2, 0.24, 1.16, 0, colRed, 0.20, 0.45);
+    vfMxPropBox(out, 0, gyFin + 6.14, -18, 17.2, 0.22, 1.12, 0, colDark, 0.20, 0.40);
+    vfMxBannerQuad(bannerOut, 0, gyFin + 6.96, -17.46, 14.4, 1.44, 0, 6, false, 0.34, 0.06);
+    vfMxBannerQuad(bannerOut, 0, gyFin + 6.96, -18.54, 14.4, 1.44, Math.PI, 6, false, 0.34, 0.06);
+    // Zentrales Overhead-LED-Timing-Board (01:24.8  OMEGASIM MX NATIONAL — emissive Tile 7!)
+    vfMxPropBox(out, 0, gyFin + 8.62, -18, 7.6, 1.38, 0.68, 0, colDark, 0.14, 0.45);
+    vfMxBannerQuad(bannerOut, 0, gyFin + 8.62, -17.63, 7.2, 1.12, 0, 7, false, 0.18, 1.35);
+    vfMxBannerQuad(bannerOut, 0, gyFin + 8.62, -18.37, 7.2, 1.12, Math.PI, 7, false, 0.18, 1.35);
+    for (const sx of [-5.2, -4.2, 4.2, 5.2]) {
+      vfMxPropBox(out, sx, gyFin + 8.15, -17.35, 0.62, 0.32, 0.28, 0, colLed, 0.10, 0.2, 1.95);
     }
 
     // -----------------------------------------------------------------------
-    // 4. 8 Pro Stadium-Flutlichtmasten (19 m Fachwerk-Tuerme + LED-Flutlichtbanken!)
+    // 4. 8 Pro Stadium-Flutlichtmasten (19,5 m 20-Seg Rundrohr-Fachwerk + LED-Flutlichtbanken, synchron zu vfMxLampenListe!)
     // -----------------------------------------------------------------------
-    const towers = [
-      { x: -16,  z: -24,  yaw: 0.7 },
-      { x: 14,   z: -44,  yaw: -0.7 },
-      { x: -104, z: -32,  yaw: 0.4 },
-      { x: -170, z: -102, yaw: 2.3 },
-      { x: -144, z: 66,   yaw: -2.4 },
-      { x: 76,   z: -98,  yaw: 1.5 },
-      { x: 238,  z: -84,  yaw: -1.6 },
-      { x: 244,  z: 24,   yaw: -1.9 }, // Am Rand der FMX-Arena (freie Durchfahrt von fmx25 -> Canyon Step-Up!)
-    ];
-    for (const tw of towers) {
+    for (const tw of VF_MX_FLOOD_TOWERS) {
       const ty = groundY(tw.x, tw.z);
       const H = 19.5;
       vfMxPropBox(out, tw.x, ty + 0.45, tw.z, 2.0, 0.9, 2.0, tw.yaw, colConc, 0.18, 0.12, 0.88);
-      // 4 konisch zulaufende Hauptstreben + 6 Etagen Fachwerk-Diagonalen
       const bR = 0.72, tR = 0.28;
       const ca = Math.cos(tw.yaw), sa = Math.sin(tw.yaw);
       const crn = (lx, ly, lz) => [tw.x + lx * ca - lz * sa, ty + ly, tw.z + lx * sa + lz * ca];
@@ -2734,7 +3509,6 @@
           vfMxPropStrut(out, pA, pC, 0.044, colSteel, 0.50);
         }
       }
-      // Flutlicht-Traverse, Laufsteg & 2x4 leuchtende LED-Scheinwerfer-Module
       vfMxPropBox(out, tw.x, ty + H + 0.12, tw.z, 5.2, 0.24, 0.85, tw.yaw, colSteel, 0.14, 0.55);
       vfMxPropBox(out, tw.x, ty + H + 1.05, tw.z, 4.9, 1.55, 0.32, tw.yaw, colDark, 0.12, 0.42);
       for (let bi = -1.5; bi <= 1.5; bi += 1.0) {
@@ -2747,11 +3521,11 @@
     }
 
     // -----------------------------------------------------------------------
-    // 5. 2 Holz-/Stahl-Zuschauertribuenen mit Sonnendach (Start/Ziel & FMX Arena!)
+    // 5. 2 Holz-/Stahl-Zuschauertribuenen mit Sonnendach & UV-Dachbanner (Start/Ziel & FMX Arena!)
     // -----------------------------------------------------------------------
     const stands = [
-      { x: -20, z: 8,   yaw: Math.PI * 0.5,  len: 20.0 }, // Westlich Startgerade, Blick Ost (+X)
-      { x: 74,  z: -44, yaw: Math.PI * 0.5,  len: 16.0 }, // Blick Ost (+X) direkt in die FMX Arena (Paddock->FMX-Portal z=-14..+10 frei!)
+      { x: -20, z: 8,   yaw: Math.PI * 0.5,  len: 20.0, tile: 0 }, // OMEGASIM MX
+      { x: 74,  z: -44, yaw: Math.PI * 0.5,  len: 16.0, tile: 5 }, // NOVAGRID
     ];
     for (const ST of stands) {
       const sy = groundY(ST.x, ST.z);
@@ -2761,19 +3535,16 @@
       const bays = 4;
       for (let b = 0; b <= bays; b++) {
         const lx = -ST.len * 0.5 + (b / bays) * ST.len;
-        // Stahl-Stuetzen & geneigte Treppenwangen
         vfMxPropStrut(out, loc(lx, 0, -depth * 0.45), loc(lx, 0.55, -depth * 0.45), 0.09, colSteel, 0.55);
         vfMxPropStrut(out, loc(lx, 0, 0), loc(lx, hBack * 0.52, 0), 0.09, colSteel, 0.55);
         vfMxPropStrut(out, loc(lx, 0, depth * 0.48), loc(lx, hBack + 2.55, depth * 0.48), 0.11, colSteelHi, 0.58);
         vfMxPropStrut(out, loc(lx, 0.55, -depth * 0.45), loc(lx, hBack, depth * 0.48), 0.10, colSteelHi, 0.55);
-        // Dach-Ausleger
         vfMxPropStrut(out, loc(lx, hBack + 2.55, depth * 0.48), loc(lx, hBack + 2.95, -depth * 0.52), 0.095, colSteelHi, 0.58);
         if (b < bays) {
           const lxN = -ST.len * 0.5 + ((b + 1) / bays) * ST.len;
           vfMxPropStrut(out, loc(lx, 0.2, depth * 0.48), loc(lxN, hBack, depth * 0.48), 0.05, colSteel, 0.48);
         }
       }
-      // 6 gestufte Holz-Sitzbaenke & Fussboeden
       for (let r = 0; r < rows; r++) {
         const u = r / (rows - 1);
         const rz = -depth * 0.42 + u * (depth * 0.84);
@@ -2783,117 +3554,173 @@
         vfMxPropBox(out, pSeat[0], pSeat[1], pSeat[2], ST.len + 0.3, 0.10, 0.36, ST.yaw, colWood, 0.18, 0.14);
         vfMxPropBox(out, pFoot[0], pFoot[1], pFoot[2], ST.len + 0.2, 0.08, 0.34, ST.yaw, colWoodDk, 0.14, 0.10, 0.88);
       }
-      // Rueck- & Seiten-Schutzgelaender + Wellblech-Sonnendach + Frontblende
       const pRail = loc(0, hBack + 0.95, depth * 0.48);
       vfMxPropBox(out, pRail[0], pRail[1], pRail[2], ST.len + 0.2, 0.10, 0.09, ST.yaw, colOrange, 0.2, 0.45);
       const pRoof = loc(0, hBack + 2.82, -0.02);
       vfMxPropBox(out, pRoof[0], pRoof[1], pRoof[2], ST.len + 1.0, 0.16, depth + 0.9, ST.yaw, colWhite, 0.18, 0.38);
       const pTrim = loc(0, hBack + 2.78, -depth * 0.50);
-      vfMxPropBox(out, pTrim[0], pTrim[1], pTrim[2], ST.len + 1.05, 0.42, 0.14, ST.yaw, colRed, 0.14, 0.42);
+      vfMxPropBox(out, pTrim[0], pTrim[1], pTrim[2], ST.len + 1.05, 0.62, 0.14, ST.yaw, colDark, 0.14, 0.42);
+      const pBan = loc(0, hBack + 2.78, -depth * 0.50 - 0.10);
+      vfMxBannerQuad(bannerOut, pBan[0], pBan[1], pBan[2], ST.len * 0.46, 0.54, ST.yaw + Math.PI, ST.tile, false, 0.35, 0.04);
     }
 
     // -----------------------------------------------------------------------
-    // 6. Pro Factory Paddock: 2 Factory Team Semi-Truck Haulers + 3 Team Canopies + Water-Tanker!
+    // 6. Pro Factory Paddock: 2 Semi-Haulers + 3 Scalloped Canopies (Kanister, Ersatzraeder, Toolboxes)
+    //    + Detail-Wassertanker + Gelber Track-Prep-Kompaktbagger!
     // -----------------------------------------------------------------------
     const haulers = [
-      { x: 44, z: 16,  yaw: 0, colMain: colRed,  colAcc: colWhite, colTrim: colDark },
-      { x: 44, z: -12, yaw: 0, colMain: colBlue, colAcc: colYellow, colTrim: colWhite },
+      { x: 44, z: 16,  yaw: 0, colMain: colRed,  colAcc: colWhite,  colTrim: colDark,  tile: 4 }, // TERRACROSS
+      { x: 44, z: -12, yaw: 0, colMain: colBlue, colAcc: colYellow, colTrim: colWhite, tile: 1 }, // APEX TYRES
     ];
     for (const H of haulers) {
       const hy = groundY(H.x, H.z);
-      // 13,6 m Factory-Race-Trailer (abgerundetes Dach, Livery-Streifen, Staukasten, Heckklappe, Markise)
       vfMxPropBox(out, H.x, hy + 2.38, H.z + 1.8, 2.62, 2.95, 13.4, H.yaw, H.colMain, 0.08, 0.52);
       vfMxPropBox(out, H.x, hy + 2.52, H.z + 1.8, 2.68, 0.56, 13.0, H.yaw, H.colAcc, 0.06, 0.48);
       vfMxPropBox(out, H.x, hy + 1.82, H.z + 1.8, 2.66, 0.24, 13.1, H.yaw, H.colTrim, 0.06, 0.50);
-      vfMxPropBox(out, H.x, hy + 3.88, H.z + 1.8, 2.48, 0.14, 13.1, H.yaw, colWhite, 0.22, 0.44); // Klimaeinheit/Dach
-      vfMxPropBox(out, H.x, hy + 0.82, H.z + 2.8, 2.42, 0.68, 6.2, H.yaw, colDark, 0.12, 0.35, 0.82); // Unterflur-Staukasten
+      vfMxPropBox(out, H.x, hy + 3.88, H.z + 1.8, 2.48, 0.14, 13.1, H.yaw, colWhite, 0.22, 0.44);
+      vfMxPropBox(out, H.x, hy + 0.82, H.z + 2.8, 2.42, 0.68, 6.2, H.yaw, colDark, 0.12, 0.35, 0.82);
+      // UV-gemappte Team-Grafiken auf beiden Trailer-Seitenwaenden
+      vfMxBannerQuad(bannerOut, H.x - 1.37, hy + 2.56, H.z + 1.8, 7.6, 1.55, -Math.PI * 0.5, H.tile, false, 0.42, 0.02);
+      vfMxBannerQuad(bannerOut, H.x + 1.37, hy + 2.56, H.z + 1.8, 7.6, 1.55,  Math.PI * 0.5, H.tile, false, 0.42, 0.02);
       // Ausklappbare Alu-Paddock-Markise Richtung Zelte (-X)
       vfMxPropBox(out, H.x - 3.05, hy + 3.45, H.z + 1.8, 3.6, 0.12, 11.4, H.yaw, colWhite, 0.15, 0.25);
       vfMxPropBox(out, H.x - 4.82, hy + 3.30, H.z + 1.8, 0.14, 0.38, 11.45, H.yaw, H.colMain, 0.14, 0.40);
       for (const az of [-3.4, 1.8, 7.0]) {
         vfMxPropStrut(out, [H.x - 4.78, hy, H.z + az], [H.x - 4.78, hy + 3.35, H.z + az], 0.055, colChrome, 0.72);
       }
-      // Zugmaschine (Semi-Tractor Cab vorne bei z - 6.8 m: Motorhaube, Kuehlergrill, Scheibe, Auspuffrohre, Dachspoiler)
       const cz = H.z - 6.8;
-      vfMxPropBox(out, H.x, hy + 1.98, cz + 0.55, 2.45, 2.15, 2.75, H.yaw, H.colMain, 0.14, 0.58); // Kabine
-      vfMxPropBox(out, H.x, hy + 3.32, cz + 0.78, 2.32, 0.72, 2.15, H.yaw, H.colMain, 0.28, 0.56); // Aerodynamik-Dachspoiler
-      vfMxPropBox(out, H.x, hy + 1.52, cz - 1.55, 2.12, 1.24, 2.10, H.yaw, H.colMain, 0.18, 0.58); // Haube
-      vfMxPropBox(out, H.x, hy + 1.44, cz - 2.62, 1.65, 0.96, 0.14, H.yaw, colChrome, 0.16, 0.85); // Chrom-Kuehlergrill
-      vfMxPropBox(out, H.x, hy + 0.72, cz - 2.68, 2.46, 0.38, 0.32, H.yaw, colChrome, 0.20, 0.82); // Stossstange
-      vfMxPropBox(out, H.x, hy + 2.38, cz - 0.82, 2.26, 0.78, 0.12, H.yaw, colGlass, 0.10, 0.86);  // Windschutzscheibe
-      vfMxPropBox(out, H.x, hy + 0.86, cz + 0.95, 2.32, 0.55, 1.95, H.yaw, colChrome, 0.20, 0.80); // Dieseltanks
+      vfMxPropBox(out, H.x, hy + 1.98, cz + 0.55, 2.45, 2.15, 2.75, H.yaw, H.colMain, 0.14, 0.58);
+      vfMxPropBox(out, H.x, hy + 3.32, cz + 0.78, 2.32, 0.72, 2.15, H.yaw, H.colMain, 0.28, 0.56);
+      vfMxPropBox(out, H.x, hy + 1.52, cz - 1.55, 2.12, 1.24, 2.10, H.yaw, H.colMain, 0.18, 0.58);
+      vfMxPropBox(out, H.x, hy + 1.44, cz - 2.62, 1.65, 0.96, 0.14, H.yaw, colChrome, 0.16, 0.85);
+      vfMxPropBox(out, H.x, hy + 0.72, cz - 2.68, 2.46, 0.38, 0.32, H.yaw, colChrome, 0.20, 0.82);
+      vfMxPropBox(out, H.x, hy + 2.38, cz - 0.82, 2.26, 0.78, 0.12, H.yaw, colGlass, 0.10, 0.86);
+      vfMxPropBox(out, H.x, hy + 0.86, cz + 0.95, 2.32, 0.55, 1.95, H.yaw, colChrome, 0.20, 0.80);
       for (const sx of [-1.24, 1.24]) {
-        vfMxPropCyl(out, [H.x + sx, hy + 1.15, cz + 1.72], [H.x + sx, hy + 3.92, cz + 1.72], 0.085, 0.085, 24, colChrome, 0.88, true); // 24-Seg Chrom-Auspuffstacks
+        vfMxPropCyl(out, [H.x + sx, hy + 1.15, cz + 1.72], [H.x + sx, hy + 3.92, cz + 1.72], 0.085, 0.085, 24, colChrome, 0.88, true);
       }
-      // 10 LKW-Raeder (Vorderachse, 2 Zugmaschinen-Achsen, 2 Trailer-Achsen)
       for (const wz of [cz - 1.65, cz + 1.05, cz + 2.25, H.z + 6.1, H.z + 7.45]) {
         vfMxPropWheel(out, H.x - 1.22, hy + 0.54, wz, 0.54, 0.34, H.yaw, colDark, colChrome);
         vfMxPropWheel(out, H.x + 1.22, hy + 0.54, wz, 0.54, 0.34, H.yaw, colDark, colChrome);
       }
     }
 
-    // 3 Factory-Team-Zelte / Canopies + Werkbaenke + Tool-Chests + Bike-Stands (x: +26 m)
+    // 3 Factory-Team-Canopies mit gespannten konkaven Dachbahnen, Wellenvolan, Benzinkanistern, Ersatzraedern & Werkzeugwagen!
     const tents = [
-      { x: 26, z: 24,  col: colRed },
-      { x: 26, z: 6,   col: colBlue },
-      { x: 26, z: -12, col: colYellow },
+      { x: 26, z: 24,  col: colRed,    tile: 2 }, // OMEGA OILS
+      { x: 26, z: 6,   col: colBlue,   tile: 0 }, // OMEGASIM MX
+      { x: 26, z: -12, col: colYellow, tile: 3 }, // CHRONOWORKS
     ];
     for (const T of tents) {
       const ty = groundY(T.x, T.z);
-      const w = 6.6, d = 6.6, eave = 2.85, peak = 4.55;
+      const w = 6.6, d = 6.6, eave = 2.85, peak = 4.65;
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
         const px = T.x + sx * (w * 0.48), pz = T.z + sz * (d * 0.48);
         vfMxPropBox(out, px, ty + 0.09, pz, 0.42, 0.18, 0.42, 0, colDark, 0.22, 0.16, 0.85);
-        vfMxPropStrut(out, [px, ty + 0.14, pz], [px, ty + eave, pz], 0.08, colSteelHi, 0.65);
+        vfMxPropStrut(out, [px, ty + 0.14, pz], [px, ty + eave, pz], 0.075, colSteelHi, 0.65);
+        // Dach-Spannstreben zur Mittelspitze
+        vfMxPropStrut(out, [px, ty + eave, pz], [T.x, ty + peak - 0.14, T.z], 0.042, colSteel, 0.55);
       }
-      vfMxPropBox(out, T.x, ty + eave, T.z - d * 0.5, w + 0.18, 0.52, 0.14, 0, T.col, 0.14, 0.32);
-      vfMxPropBox(out, T.x, ty + eave, T.z + d * 0.5, w + 0.18, 0.52, 0.14, 0, T.col, 0.14, 0.32);
-      vfMxPropBox(out, T.x - w * 0.5, ty + eave, T.z, 0.14, 0.52, d + 0.18, 0, colWhite, 0.14, 0.30);
-      vfMxPropBox(out, T.x + w * 0.5, ty + eave, T.z, 0.14, 0.52, d + 0.18, 0, colWhite, 0.14, 0.30);
+      // Gespannter Scalloped-Stoffvolant (wellenfoermige Aussparungen entlang aller 4 Traufen!)
+      const scN = 5;
+      for (let k = 0; k < scN; k++) {
+        const u0 = -0.5 + k / scN, u1 = -0.5 + (k + 1) / scN, um = (u0 + u1) * 0.5;
+        const sw = w / scN;
+        const dropH = 0.48 + ((k & 1) ? 0.08 : 0.0);
+        vfMxPropBox(out, T.x + um * w, ty + eave - dropH * 0.22, T.z - d * 0.5, sw * 0.94, dropH, 0.09, 0, T.col, 0.22, 0.28);
+        vfMxPropBox(out, T.x + um * w, ty + eave - dropH * 0.22, T.z + d * 0.5, sw * 0.94, dropH, 0.09, 0, T.col, 0.22, 0.28);
+        vfMxPropBox(out, T.x - w * 0.5, ty + eave - dropH * 0.22, T.z + um * d, 0.09, dropH, sw * 0.94, 0, colWhite, 0.22, 0.26);
+        vfMxPropBox(out, T.x + w * 0.5, ty + eave - dropH * 0.22, T.z + um * d, 0.09, dropH, sw * 0.94, 0, colWhite, 0.22, 0.26);
+      }
+      vfMxBannerQuad(bannerOut, T.x - w * 0.5 - 0.08, ty + eave - 0.06, T.z, 3.6, 0.56, -Math.PI * 0.5, T.tile, false, 0.28, 0.02);
+      // Zweistufig leicht nach innen gespannte Zeltdach-Bahnen (realistischer Zeltdach-Durchhang!)
       const top = [T.x * s, (ty + peak) * s, T.z * s];
-      const c0 = [(T.x - w * 0.5) * s, (ty + eave + 0.24) * s, (T.z - d * 0.5) * s];
-      const c1 = [(T.x + w * 0.5) * s, (ty + eave + 0.24) * s, (T.z - d * 0.5) * s];
-      const c2 = [(T.x + w * 0.5) * s, (ty + eave + 0.24) * s, (T.z + d * 0.5) * s];
-      const c3 = [(T.x - w * 0.5) * s, (ty + eave + 0.24) * s, (T.z + d * 0.5) * s];
-      vfMxPropTri(out, c0, c1, top, T.col, 0.22);
-      vfMxPropTri(out, c1, c2, top, colWhite, 0.22);
-      vfMxPropTri(out, c2, c3, top, T.col, 0.22);
-      vfMxPropTri(out, c3, c0, top, colWhite, 0.22);
-      // Werkzeug-Rollwagen, Werkbank & 2 MX-Hubstaender
+      const crns = [
+        [T.x - w * 0.5, ty + eave + 0.18, T.z - d * 0.5],
+        [T.x + w * 0.5, ty + eave + 0.18, T.z - d * 0.5],
+        [T.x + w * 0.5, ty + eave + 0.18, T.z + d * 0.5],
+        [T.x - w * 0.5, ty + eave + 0.18, T.z + d * 0.5],
+      ];
+      for (let f = 0; f < 4; f++) {
+        const a = crns[f], b = crns[(f + 1) & 3];
+        const mA = [(a[0] * 0.5 + T.x * 0.5) * s, (a[1] * 0.5 + (ty + peak) * 0.5 - 0.16) * s, (a[2] * 0.5 + T.z * 0.5) * s];
+        const mB = [(b[0] * 0.5 + T.x * 0.5) * s, (b[1] * 0.5 + (ty + peak) * 0.5 - 0.16) * s, (b[2] * 0.5 + T.z * 0.5) * s];
+        const aW = [a[0] * s, a[1] * s, a[2] * s], bW = [b[0] * s, b[1] * s, b[2] * s];
+        const fCol = (f & 1) ? colWhite : T.col;
+        vfMxPropQuad(out, aW, bW, mB, mA, fCol, 0.22, 0.96);
+        vfMxPropTri(out, mA, mB, top, fCol, 0.24, 1.0);
+      }
+      // Werkbank, Mehrfach-Schubladen-Toolbox mit Chromgriffen, 2 MX-Hubstaender, rote 20-L-Benzinkanister & Ersatz-Stollenraeder!
       vfMxPropBox(out, T.x + 1.8, ty + 0.52, T.z, 0.95, 0.96, 3.0, 0, colSteel, 0.14, 0.45);
-      vfMxPropBox(out, T.x + 1.75, ty + 0.55, T.z - 1.9, 0.78, 1.05, 0.95, 0, T.col, 0.14, 0.55);
+      // Roll-Toolbox mit 4 Schubladen + Chromgriffen
+      vfMxPropBox(out, T.x + 1.75, ty + 0.55, T.z - 1.95, 0.78, 1.06, 0.98, 0, T.col, 0.14, 0.56);
+      for (let dr = 0; dr < 4; dr++) {
+        vfMxPropBox(out, T.x + 1.35, ty + 0.22 + dr * 0.22, T.z - 1.95, 0.05, 0.04, 0.72, 0, colChrome, 0.15, 0.84);
+      }
+      // 2 rote MX-Quick-Fill 20-L-Benzinkanister + Einfuellstutzen
+      for (const jz of [1.92, 2.38]) {
+        vfMxPropCyl(out, [T.x + 1.68, ty, T.z + jz], [T.x + 1.68, ty + 0.54, T.z + jz], 0.16, 0.15, 16, colRed, 0.36, true, 0.92);
+        vfMxPropCyl(out, [T.x + 1.68, ty + 0.54, T.z + jz], [T.x + 1.62, ty + 0.74, T.z + jz], 0.04, 0.025, 12, colWhite, 0.32, true, 0.98);
+      }
+      // 2 Ersatz-Stollenraeder (24-Seg) auf Reifenstaender
+      vfMxPropWheel(out, T.x - 2.15, ty + 0.34, T.z + 2.10, 0.34, 0.13, 0.28, colDark, colChrome);
+      vfMxPropWheel(out, T.x - 1.85, ty + 0.34, T.z + 2.24, 0.34, 0.13, 0.15, colDark, colSteelHi);
       for (const bz of [-1.2, 1.2]) {
         vfMxPropBox(out, T.x - 1.1, ty + 0.22, T.z + bz, 0.42, 0.44, 0.42, 0, T.col, 0.18, 0.48);
       }
     }
 
-    // MX Track-Prep Wasser-Tankwagen am Nord-Rand des Paddocks (x: 34, z: -26, 24-Segment-Zylindertank!)
+    // Detail-MX-Track-Prep Wasser-Tankwagen (Nord-Rand Paddock x: 34, z: -26: Kabinen-Details, Tankgurte, Leiter & 20-Seg Spruehbalken!)
     {
       const wx = 34, wz = -26, wy = groundY(wx, wz);
-      // Fahrerhaus (Blick West -X)
-      vfMxPropBox(out, wx - 2.9, wy + 1.55, wz, 2.2, 1.75, 2.35, 0, colWhite, 0.16, 0.52);
-      vfMxPropBox(out, wx - 4.02, wy + 1.78, wz, 0.10, 0.68, 2.05, 0, colGlass, 0.08, 0.85);
-      vfMxPropBox(out, wx - 4.05, wy + 0.95, wz, 0.18, 0.48, 1.65, 0, colDark, 0.14, 0.42);
-      // Chassis-Rahmen & 24-Segment Edelstahl-Wassertank + Heck-Spruehbalken!
+      vfMxPropBox(out, wx - 2.9, wy + 1.56, wz, 2.25, 1.78, 2.36, 0, colWhite, 0.16, 0.52);
+      vfMxPropBox(out, wx - 4.04, wy + 1.84, wz, 0.09, 0.72, 2.08, 0, colGlass, 0.08, 0.86);
+      vfMxPropBox(out, wx - 2.95, wy + 1.86, wz - 1.19, 1.15, 0.64, 0.06, 0, colGlass, 0.06, 0.84);
+      vfMxPropBox(out, wx - 2.95, wy + 1.86, wz + 1.19, 1.15, 0.64, 0.06, 0, colGlass, 0.06, 0.84);
+      vfMxPropBox(out, wx - 4.07, wy + 1.02, wz, 0.18, 0.48, 1.62, 0, colDark, 0.14, 0.42);
+      vfMxPropBox(out, wx - 4.10, wy + 0.66, wz, 0.22, 0.24, 2.36, 0, colChrome, 0.18, 0.82);
+      // Scheinwerfer + Aussenspiegel + gelbe Dach-Rundumleuchte
+      for (const sz of [-0.88, 0.88]) {
+        vfMxPropBox(out, wx - 4.09, wy + 0.96, wz + sz, 0.08, 0.20, 0.30, 0, colLed, 0.08, 0.3, 1.55);
+        vfMxPropStrut(out, [wx - 3.65, wy + 1.85, wz + sz * 1.36], [wx - 3.65, wy + 2.22, wz + sz * 1.55], 0.024, colDark, 0.45);
+        vfMxPropBox(out, wx - 3.65, wy + 2.05, wz + sz * 1.55, 0.08, 0.34, 0.14, 0, colDark, 0.12, 0.35);
+      }
+      vfMxPropCyl(out, [wx - 2.8, wy + 2.45, wz], [wx - 2.8, wy + 2.68, wz], 0.09, 0.08, 16, colLedAmb, 0.3, true, 1.75);
+      // Chassis-Rahmen & 24-Segment Edelstahl-Wassertank + 3 Edelstahl-Spannbaender + Heckleiter + Laufsteg + 20-Seg Spruehbalken mit Messingduesen!
       vfMxPropBox(out, wx + 0.8, wy + 0.78, wz, 6.2, 0.34, 2.15, 0, colSteel, 0.14, 0.45);
       vfMxPropCyl(out, [wx - 1.4, wy + 1.92, wz], [wx + 3.6, wy + 1.92, wz], 1.08, 1.08, 24, colChrome, 0.76, true);
-      vfMxPropBox(out, wx + 1.1, wy + 2.98, wz, 1.4, 0.22, 0.85, 0, colOrange, 0.18, 0.45); // Domdeckel
-      vfMxPropCyl(out, [wx + 4.15, wy + 0.72, wz - 1.25], [wx + 4.15, wy + 0.72, wz + 1.25], 0.075, 0.075, 8, colOrange, 0.55, true); // Spruehbalken
+      for (const bx of [-0.65, 1.10, 2.85]) {
+        vfMxPropCyl(out, [wx + bx - 0.06, wy + 1.92, wz], [wx + bx + 0.06, wy + 1.92, wz], 1.115, 1.115, 24, colSteel, 0.62, false);
+      }
+      vfMxPropBox(out, wx + 1.1, wy + 3.02, wz, 3.8, 0.10, 0.72, 0, colSteel, 0.14, 0.50); // Laufsteg
+      vfMxPropBox(out, wx + 1.1, wy + 3.12, wz, 1.15, 0.20, 0.78, 0, colOrange, 0.18, 0.45); // Domdeckel
+      // Heck-Aufstiegsleiter
+      for (const lz of [-0.24, 0.24]) vfMxPropStrut(out, [wx + 3.74, wy + 0.85, wz + lz], [wx + 3.74, wy + 3.05, wz + lz], 0.026, colSteelHi, 0.60);
+      for (let lr = 0; lr < 6; lr++) vfMxPropStrut(out, [wx + 3.74, wy + 1.12 + lr * 0.34, wz - 0.24], [wx + 3.74, wy + 1.12 + lr * 0.34, wz + 0.24], 0.020, colSteelHi, 0.58);
+      // 20-Seg Heck-Spruehbalken + 5 Messing-Spruehduesen
+      vfMxPropCyl(out, [wx + 4.15, wy + 0.72, wz - 1.30], [wx + 4.15, wy + 0.72, wz + 1.30], 0.075, 0.075, 20, colOrange, 0.55, true);
+      for (let nz = -1.0; nz <= 1.01; nz += 0.5) {
+        vfMxPropCyl(out, [wx + 4.22, wy + 0.72, wz + nz], [wx + 4.34, wy + 0.66, wz + nz], 0.032, 0.020, 12, colBrass, 0.78, true);
+      }
       for (const tx of [wx - 2.8, wx + 1.4, wx + 2.7]) {
         vfMxPropWheel(out, tx, wy + 0.52, wz - 1.14, 0.52, 0.32, Math.PI * 0.5, colDark, colSteelHi);
         vfMxPropWheel(out, tx, wy + 0.52, wz + 1.14, 0.52, 0.32, Math.PI * 0.5, colDark, colSteelHi);
       }
     }
 
+    // Gelber Track-Prep-Kompaktbagger im Infield-Wartungshof (x: 18, z: -24 — frei von allen Strecken!)
+    vfMxPropExcavator(out, 18, groundY(18, -24), -24, 0.68);
+
     // -----------------------------------------------------------------------
-    // 7. Durchgehende MX-Trackside-Stakes, Kursband, Racing-Banner & Tuff-Blocks!
-    //    (Macht jede Kurve, Berm & jeden Sprung aus 150 m Entfernung glasklar lesbar!)
+    // 7. Durchgehende 16-Seg MX-Trackside-Stakes, Kettenlinien-Wind-Kursband (Cloth),
+    //    UV-gemappte OmegaSim-MX-Sponsoren-Banner, gepolsterte Vinyl-Tuff-Blocks & Stroh-Heuballen!
     // -----------------------------------------------------------------------
     const tbPalette = [colRed, colWhite, colBlue, colYellow];
     let tbCount = 0;
+    let bannerCount = 0;
     for (const side of [-1, 1]) {
       let prevValid = null;
-      for (let i = 0; i < sN; i += 4) {
+      for (let i = 0; i < sN; i += 8) {
         const p = sPts[i];
         const off = p.hw + 1.45;
         const px = p.x + p.nx * side * off;
@@ -2905,61 +3732,84 @@
         const paddockGap = px > 4.5 && px < 14.0 && pz > -10 && pz < 18;
         if (nearStart || nearGantry || paddockGap) { prevValid = null; continue; }
 
-        // Nicht in benachbarte SX-Bahnen ragen!
         if (minSplineDist2(px, pz, i) < (p.hw + 1.1) * (p.hw + 1.1)) { prevValid = null; continue; }
 
         const py = groundY(px, pz);
         const isOutCorner = p.bankDeg > 14 && (p.bankSign === side);
         const yaw = Math.atan2(p.tx, p.tz);
 
-        // Flexibler weiss/gelber MX-Track-Stake mit orangem Warnkragen
-        const stCol = (isOutCorner || ((i >> 2) & 1)) ? colWhite : colYellow;
-        vfMxPropCyl(out, [px, py - 0.10, pz], [px, py + 1.12, pz], 0.055, 0.042, 6, stCol, 0.35, false);
-        vfMxPropCyl(out, [px, py + 0.92, pz], [px, py + 1.10, pz], 0.058, 0.056, 6, colOrange, 0.45, false);
+        // Runder 16-Seg weiss/gelber MX-Track-Stake mit orangem Warnkragen
+        const stCol = (isOutCorner || ((i >> 3) & 1)) ? colWhite : colYellow;
+        vfMxPropCyl(out, [px, py - 0.10, pz], [px, py + 1.12, pz], 0.052, 0.040, 16, stCol, 0.35, false);
+        vfMxPropCyl(out, [px, py + 0.92, pz], [px, py + 1.10, pz], 0.055, 0.053, 16, colOrange, 0.45, false);
 
-        // Gespanntes rot-weisses MX-Kursband zwischen benachbarten Stakes!
+        // Durchhaengendes Kettenlinien-Kursband (6 Sub-Segmente + Wind-Flattern im Cloth-Shader, an Stakes gepinnt!)
         if (prevValid) {
           const dSeg = Math.hypot(px - prevValid[0], pz - prevValid[2]);
-          if (dSeg > 3.0 && dSeg < 16.5) {
-            const ribCol = ((i >> 2) & 1) ? colRed : colWhite;
-            const a0 = [prevValid[0] * s, (prevValid[1] + 0.84) * s, prevValid[2] * s];
-            const a1 = [prevValid[0] * s, (prevValid[1] + 0.68) * s, prevValid[2] * s];
-            const b0 = [px * s, (py + 0.84) * s, pz * s];
-            const b1 = [px * s, (py + 0.68) * s, pz * s];
-            vfMxPropQuad(out, a0, b0, b1, a1, ribCol, 0.25, 0.98);
+          if (dSeg > 3.0 && dSeg < 17.5) {
+            const subR = 6;
+            const sagM = vfMxClamp(dSeg * 0.042, 0.13, 0.36);
+            for (let k = 0; k < subR; k++) {
+              const u0 = k / subR, u1 = (k + 1) / subR;
+              const s0 = 4 * u0 * (1 - u0), s1 = 4 * u1 * (1 - u1);
+              const x0 = prevValid[0] + (px - prevValid[0]) * u0;
+              const y0 = prevValid[1] + (py - prevValid[1]) * u0 - sagM * s0;
+              const z0 = prevValid[2] + (pz - prevValid[2]) * u0;
+              const x1 = prevValid[0] + (px - prevValid[0]) * u1;
+              const y1 = prevValid[1] + (py - prevValid[1]) * u1 - sagM * s1;
+              const z1 = prevValid[2] + (pz - prevValid[2]) * u1;
+              const ribCol = (((i >> 3) + k) & 1) ? colRed : colWhite;
+              const aTop = [x0 * s, (y0 + 0.86) * s, z0 * s];
+              const aBot = [x0 * s, (y0 + 0.70) * s, z0 * s];
+              const bTop = [x1 * s, (y1 + 0.86) * s, z1 * s];
+              const bBot = [x1 * s, (y1 + 0.70) * s, z1 * s];
+              const amp0 = s0 * 0.11 * s, amp1 = s1 * 0.11 * s;
+              vfMxClothQuad(clothOut, aTop, bTop, bBot, aBot, ribCol, amp0, amp1, amp1, amp0, (i * 0.11 + k * 0.37) % 10);
+            }
           }
         }
         prevValid = [px, py, pz];
 
-        // Pro Trackside A-Frame Racing Banners an Aussen-Berms, Start-/Zielgeraden & grossen Spruengen!
-        if ((isOutCorner && (i % 12 === 0)) || (!p.sx && side === 1 && (i % 24 === 0))) {
+        // Pro Trackside A-Frame OmegaSim MX Racing Banners (100% markenfrei: Tiles 0..5!)
+        if ((isOutCorner && (i % 24 === 0)) || (!p.sx && side === 1 && (i % 48 === 0))) {
           const bx = p.x + p.nx * side * (p.hw + 2.35);
           const bz = p.z + p.nz * side * (p.hw + 2.35);
           if (minSplineDist2(bx, bz, i) >= (p.hw + 2.2) * (p.hw + 2.2) && !(bx > 4 && bx < 16 && bz > -14 && bz < 22)) {
             const by = groundY(bx, bz);
-            const bCol = (tbCount & 1) ? colRed : colOrange;
-            vfMxPropBox(out, bx, by + 0.56, bz, 0.22, 0.96, 3.4, yaw, colDark, 0.14, 0.30);
-            vfMxPropBox(out, bx, by + 0.74, bz, 0.26, 0.34, 3.22, yaw, bCol, 0.08, 0.42);
-            vfMxPropBox(out, bx, by + 0.38, bz, 0.26, 0.30, 3.22, yaw, colWhite, 0.08, 0.38);
+            const tileIdx = bannerCount++ % 6;
+            // A-Frame Traegerrahmen + UV-gemappte Front-/Rueckseite zur Strecke ausgerichtet!
+            vfMxPropBox(out, bx, by + 0.56, bz, 0.20, 0.98, 3.6, yaw, colDark, 0.14, 0.30);
+            const banYaw = Math.atan2(p.nx * (-side), p.nz * (-side));
+            const bFrontX = bx - p.nx * side * 0.13, bFrontZ = bz - p.nz * side * 0.13;
+            vfMxBannerQuad(bannerOut, bFrontX, by + 0.58, bFrontZ, 3.45, 0.86, banYaw, tileIdx, true, 0.38, 0.03);
           }
         }
 
-        // Gefaste Schaumstoff-Tuff-Blocks im SX-Infield & steilen Berms!
+        // Gepolsterte Vinyl-Tuff-Blocks im SX-Infield & an steilen Berms!
         if ((p.sx || p.bankDeg > 20) && (p.bankSign === side || p.sx)) {
-          const tx = p.x + p.nx * side * (p.hw + 0.72);
-          const tz = p.z + p.nz * side * (p.hw + 0.72);
-          if (minSplineDist2(tx, tz, i) >= (p.hw + 0.5) * (p.hw + 0.5)) {
+          const tx = p.x + p.nx * side * (p.hw + 0.78);
+          const tz = p.z + p.nz * side * (p.hw + 0.78);
+          if (minSplineDist2(tx, tz, i) >= (p.hw + 0.55) * (p.hw + 0.55)) {
             const ty = groundY(tx, tz);
             const col = tbPalette[tbCount++ % tbPalette.length];
-            vfMxPropBox(out, tx, ty + 0.10, tz, 0.66, 0.20, 1.56, yaw, colDark, 0.16, 0.18, 0.82);
-            vfMxPropBox(out, tx, ty + 0.48, tz, 0.60, 0.62, 1.52, yaw, col, 0.28, 0.26, 0.98);
+            vfMxPropTuffBlock(out, tx, ty, tz, yaw, col, colDark);
+          }
+        }
+
+        // Goldene Stroh-Heuballen an wichtigen Kurven-Scheiteln & Berm-Uebergaengen!
+        if (!p.sx && p.bankDeg > 16 && p.bankSign !== side && (i % 16 === 0)) {
+          const hx = p.x + p.nx * side * (p.hw + 1.05);
+          const hz = p.z + p.nz * side * (p.hw + 1.05);
+          if (minSplineDist2(hx, hz, i) >= (p.hw + 0.85) * (p.hw + 0.85)) {
+            const hy = groundY(hx, hz);
+            vfMxPropHayBale(out, hx, hy, hz, yaw + (vfMxHash2(i, 31) - 0.5) * 0.18, 400 + i);
           }
         }
       }
     }
 
     // -----------------------------------------------------------------------
-    // 8. Verwitterte Holz-Weidezaeune mit WEITEN OPEN-WORLD-DURCHFAHRTEN + 3 Zonen-Portal-Boegen + Wegweiser + Feather-Flags!
+    // 8. Verwitterte Holz-Weidezaeune mit WEITEN OPEN-WORLD-DURCHFAHRTEN + 4 UV-Zonen-Portal-Boegen + Wegweiser + Feather-Flags!
     // -----------------------------------------------------------------------
     function addFenceRun(x0, z0, x1, z1, step) {
       const dist = Math.hypot(x1 - x0, z1 - z0);
@@ -2981,55 +3831,53 @@
         }
       }
     }
-    // Paddock-Ostzaun in 2 Abschnitte geteilt -> 22 m breite offene Paddock<->FMX-Durchfahrt (z = -13..+9)!
     addFenceRun(58, -32, 58, -13, 4.2);
     addFenceRun(58, 9, 58, 38, 4.2);
-    addFenceRun(18, -35, 36, -34, 4.4);      // Paddock-Nordzaun west (Nord-Connector bei x=44 frei!)
-    addFenceRun(-142, 130, -118, 132, 4.8);  // Kurzer West-Aussichtszaun (Mesa->Duenen komplett offen!)
-    addFenceRun(72, -204, 128, -204, 4.8);   // FMX-Nordzaun weit hinter 90-m-Anlaufzone!
+    addFenceRun(18, -35, 36, -34, 4.4);
+    addFenceRun(-142, 130, -118, 132, 4.8);
+    addFenceRun(72, -204, 128, -204, 4.8);
 
-    // 3 markante MX-vs-ATV Zonen-Portal-Boegen (15-16 m Durchfahrtsbreite, 6,5 m Hoehe, null Text!)
-    vfMxPropArch(out, 64, -2, Math.PI * 0.5, 15.0, 6.5, colOrange, colWhite, groundY);     // Paddock -> FMX Freestyle Arena
-    vfMxPropArch(out, 116, 134, 0, 16.0, 6.5, colYellow, colDark, groundY);                // FMX Arena -> Desert Dunes Transfer
-    vfMxPropArch(out, -174, 144, 0, 16.0, 6.8, colRed, colWhite, groundY);                 // Canyon 32° Hillclimb Start-Portal
+    // 4 markante MX-vs-ATV Zonen-Portal-Boegen mit gestochen scharfen UV-Schildern (14,5-16 m Durchfahrt!)
+    vfMxPropArch(out, bannerOut, 64,   -2, Math.PI * 0.5, 15.0, 6.5, colOrange, colWhite, groundY, 8);   // FMX ARENA
+    vfMxPropArch(out, bannerOut, -147, 10, 0,             14.5, 6.5, colBlue,   colYellow, groundY, 9);  // SUPERCROSS
+    vfMxPropArch(out, bannerOut, 116, 134, 0,             16.0, 6.5, colYellow, colDark,  groundY, 15);  // SAND DUNES
+    vfMxPropArch(out, bannerOut, -174, 144, 0,            16.0, 6.8, colRed,    colWhite, groundY, 11);  // HILLCLIMB 32°
 
-    // Trail-Wegweiser an den wichtigsten Open-World-Kreuzungen
     const signSpots = [
-      { x: 54,   z: -14, yaw: 0.35,  col: colOrange }, // Paddock -> FMX / Nord-Warmup
-      { x: 54,   z: 10,  yaw: -0.45, col: colBlue   }, // Paddock -> Sued-Track / Duenen
-      { x: 102,  z: 134, yaw: 0.90,  col: colYellow }, // FMX -> Sandbowls
-      { x: -158, z: 146, yaw: -0.30, col: colRed    }, // Hillclimb Einstieg
-      { x: -222, z: 144, yaw: 0.65,  col: colYellow }, // Hillclimb Summit-Ridge Ausfahrt -> Enduro
+      { x: 54,   z: -14, yaw: 0.35,  col: colOrange },
+      { x: 54,   z: 10,  yaw: -0.45, col: colBlue   },
+      { x: 102,  z: 134, yaw: 0.90,  col: colYellow },
+      { x: -158, z: 146, yaw: -0.30, col: colRed    },
+      { x: -222, z: 144, yaw: 0.65,  col: colYellow },
     ];
     for (const sp of signSpots) {
       vfMxPropSignpost(out, sp.x, groundY(sp.x, sp.z), sp.z, sp.yaw, sp.col);
     }
 
-    // Zonen-Orientierungs-Feather-Flags (weithin lesbare Landmarks an Duenen-Bowls, Hillclimb-Gipfel & Mesa!)
     const flagSpots = [
-      { x: -82,  z: 196, yaw: 0.2,  h: 5.8, a: colYellow, b: colOrange }, // West Sandbowl Rim
-      { x: 86,   z: 190, yaw: 2.9,  h: 5.8, a: colYellow, b: colOrange }, // Ost Sandbowl Rim
-      { x: 2,    z: 162, yaw: 1.5,  h: 5.4, a: colOrange, b: colWhite  }, // Desert Halfpipe Nord-Kamm
-      { x: 2,    z: 224, yaw: -1.5, h: 5.4, a: colOrange, b: colWhite  }, // Desert Halfpipe Sued-Kamm
-      { x: -188, z: 220, yaw: 0.8,  h: 6.2, a: colRed,    b: colWhite  }, // 32° Hillclimb Gipfel West
-      { x: -160, z: 220, yaw: 2.3,  h: 6.2, a: colRed,    b: colWhite  }, // 32° Hillclimb Gipfel Ost
-      { x: -30,  z: 122, yaw: 1.4,  h: 5.4, a: colBlue,   b: colWhite  }, // Mesa Plateau Overlook
-      { x: 234,  z: 78,  yaw: 3.1,  h: 5.6, a: colOrange, b: colYellow }, // Quarterpipe Kamm
-      { x: 140,  z: 108, yaw: 0.4,  h: 5.6, a: colRed,    b: colYellow }, // Canyon Step-Up Plateau West
-      { x: 180,  z: 108, yaw: 2.7,  h: 5.6, a: colRed,    b: colYellow }, // Canyon Step-Up Plateau Ost
+      { x: -82,  z: 196, yaw: 0.2,  h: 5.8, a: colYellow, b: colOrange },
+      { x: 86,   z: 190, yaw: 2.9,  h: 5.8, a: colYellow, b: colOrange },
+      { x: 2,    z: 162, yaw: 1.5,  h: 5.4, a: colOrange, b: colWhite  },
+      { x: 2,    z: 224, yaw: -1.5, h: 5.4, a: colOrange, b: colWhite  },
+      { x: -188, z: 220, yaw: 0.8,  h: 6.2, a: colRed,    b: colWhite  },
+      { x: -160, z: 220, yaw: 2.3,  h: 6.2, a: colRed,    b: colWhite  },
+      { x: -30,  z: 122, yaw: 1.4,  h: 5.4, a: colBlue,   b: colWhite  },
+      { x: 234,  z: 78,  yaw: 3.1,  h: 5.6, a: colOrange, b: colYellow },
+      { x: 140,  z: 108, yaw: 0.4,  h: 5.6, a: colRed,    b: colYellow },
+      { x: 180,  z: 108, yaw: 2.7,  h: 5.6, a: colRed,    b: colYellow },
     ];
-    for (const fl of flagSpots) {
-      vfMxPropFlag(out, fl.x, groundY(fl.x, fl.z), fl.z, fl.yaw, fl.h, fl.a, fl.b);
+    for (let fi = 0; fi < flagSpots.length; fi++) {
+      const fl = flagSpots[fi];
+      vfMxPropFlag(out, clothOut, fl.x, groundY(fl.x, fl.z), fl.z, fl.yaw, fl.h, fl.a, fl.b, fi * 1.37);
     }
 
-    // Einheitliche Sicherheitspruefung fuer natuerliche Props (Felsen, Buesche, Kakteen): NIE auf Strecken, Run-Ins, Landungen oder Bowls!
     const enduroPts = D.enduro || [];
     function isNaturePropBlocked(px, pz) {
       if (Math.abs(px) > 304 || Math.abs(pz) > 304) return true;
-      if (px > 62 && px < 262 && pz > -210 && pz < 170) return true;    // Komplette FMX-Arena + 90-m-Anlaeufe frei!
-      if (px > -28 && px < 68 && pz > -148 && pz < 56) return true;     // Paddock + Nord-Connector frei!
-      if (px > -256 && px < -154 && pz > 134 && pz < 268) return true;  // Hillclimb + Gipfel-Abfahrt frei!
-      if (px > -92 && px < 126 && pz > 142 && pz < 242) return true;    // Sandbowls + Halfpipe + Sand-Transfer frei!
+      if (px > 62 && px < 262 && pz > -210 && pz < 170) return true;
+      if (px > -28 && px < 68 && pz > -148 && pz < 56) return true;
+      if (px > -256 && px < -154 && pz > 134 && pz < 268) return true;
+      if (px > -92 && px < 126 && pz > 142 && pz < 242) return true;
       for (let j = 0; j < enduroPts.length; j += 2) {
         const dx = px - enduroPts[j].x, dz = pz - enduroPts[j].z;
         if (dx * dx + dz * dz < 49) return true;
@@ -3037,32 +3885,31 @@
       return false;
     }
 
-    // (Section 9 Felsen werden jetzt als echte Triplanar-PBR-Moosfelsen in vfMxRocksBauen gerendert!)
-
     // -----------------------------------------------------------------------
-    // 10. Kalifornisches Trockenbusch-/Sagebrush-Chaparral & Saguaro-Kakteen (streng ausserhalb Fahrkorridoren!)
+    // 10. Trockenbusch-/Sagebrush-Chaparral & Saguaro-Kakteen (streng im Sued-Wuestensektor -> null Biom-Bruch!)
     // -----------------------------------------------------------------------
     let sCount = 0;
     for (let i = 0; i < 480 && sCount < 135; i++) {
       const a = (i * 2.3999632 + 1.9) % (Math.PI * 2);
-      const r = 138 + Math.sqrt(vfMxHash2(i, 107)) * 116;   // Schwerpunkt Canyon-Vorland & Waldrand
+      const r = 138 + Math.sqrt(vfMxHash2(i, 107)) * 116;
       const sx = Math.cos(a) * r, sz = Math.sin(a) * r;
       if (isNaturePropBlocked(sx, sz)) continue;
       const bInfo = vfMxBoden(sx * s, sz * s);
       if (bInfo.onTrack || bInfo.isBerm || bInfo.mat !== 0) continue;
       if (bInfo.ny < 0.86) continue;
-      if (minSplineDist2(sx, sz, -1) < 196) continue; // mind. 14 m von Strecke
+      if (minSplineDist2(sx, sz, -1) < 196) continue;
       const rad = 0.70 + vfMxHash2(i, 113) * 0.65;
       const hh = 0.55 + vfMxHash2(i, 127) * 0.48;
       vfMxPropScrub(out, sx, bInfo.zM, sz, rad, hh, 700 + i);
       sCount++;
     }
-    // 32 charakteristische Saguaro-Wuestenkakteen am Sued-/Ost-Canyon-Rand & Duenen-Saum (100% hindernisfreie Fahrbahnen!)
+    // 28 Saguaro-Kakteen strikt im warmen Sued-/Suedost-Duenensektor (tz > 118, neben Wacholder/Wuestenbueschen, NIE neben Laubwald!)
     let cCount = 0;
-    for (let i = 0; i < 240 && cCount < 32; i++) {
-      const a = 0.12 + vfMxHash2(i, 139) * (Math.PI * 0.92); // Sued-/Ost-/Suedwest-Wuestensektor
-      const r = 188 + vfMxHash2(i, 149) * 86;
+    for (let i = 0; i < 320 && cCount < 28; i++) {
+      const a = 0.48 + vfMxHash2(i, 139) * 1.95; // Reiner Sued-/Suedost-Sektor (sin(a) > 0.46 -> cz > 118!)
+      const r = 195 + vfMxHash2(i, 149) * 84;
       const cx = Math.cos(a) * r, cz = Math.sin(a) * r;
+      if (cz < 118 || cx < -145) continue;
       if (isNaturePropBlocked(cx, cz)) continue;
       const bInfo = vfMxBoden(cx * s, cz * s);
       if (bInfo.onTrack || bInfo.isBerm || (bInfo.mat !== 0 && bInfo.mat !== 2)) continue;
@@ -3073,7 +3920,11 @@
       cCount++;
     }
 
-    return new Float32Array(out);
+    return {
+      propVerts: new Float32Array(out),
+      bannerVerts: new Float32Array(bannerOut),
+      clothVerts: new Float32Array(clothOut),
+    };
   }
 
   // ---- Zerklueftete, geschichtete Triplanar-PBR-Moosfelsen & Trailrand-Felsplatten (9 Floats/Vertex) ----
@@ -3191,9 +4042,9 @@
 
     // 1. Trailrand- & Huegel-Hero-Moosfelsen entlang der MX- & Enduro-Strecke (direkt wie im Legends-Referenzfoto!)
     let tRocks = 0;
-    for (let i = 0; i < sN && tRocks < 48; i += 10) {
+    for (let i = 0; i < sN && tRocks < 48; i += 20) {
       const p = sPts[i];
-      const side = ((i / 10) & 1) ? 1 : -1;
+      const side = ((i / 20) & 1) ? 1 : -1;
       const off = p.hw + 5.8 + vfMxHash2(i, 73) * 6.5;
       const bx = p.x + p.nx * side * off, bz = p.z + p.nz * side * off;
       if (rockBlocked(bx, bz) || minSp2(bx, bz) < (p.hw + 4.8) * (p.hw + 4.8)) continue;
@@ -3323,7 +4174,7 @@
 
     // Schicht 2: Ueppige Trailrand-Wildgras-Cluster direkt am Lehm-/Wiesen-Uebergang (~5.200 Bueschel!)
     const sPts = D.spline.pts, sN = sPts.length;
-    for (let i = 0; i < sN; i++) {
+    for (let i = 0; i < sN; i += 2) {
       const p = sPts[i];
       const tuftsHere = qual ? 6 : 3;
       for (let k = 0; k < tuftsHere; k++) {
@@ -3461,7 +4312,17 @@
             const mx = -VF_MX_HALF_M + (cx * cellsPerChunk + i) * cellM;
             const wx = mx * s;
             const b = vfMxBoden(wx, wz);
-            const wy = b.z;
+            let wy = b.z;
+            // Unter den hochaufloesenden Analytik-Meshes (12-Wellen-Whoops & 3 FMX-Stahlrampen) grobes 2-m-Mesh sauber absenken!
+            const whOv = vfMxWhoopAnalyticAt(D, mx, mz);
+            if (whOv && whOv.env > 0.08 && whOv.onStrip) {
+              wy -= 0.20 * s * whOv.env;
+            }
+            const frOv = vfMxFmxRampAnalyticAt(mx, mz);
+            if (frOv && frOv.onDeck && frOv.u > 0.04) {
+              const dropT = vfMxSmooth((frOv.u - 0.04) / 0.10);
+              wy = wy * (1 - dropT) + (0.22 * s) * dropT;
+            }
             if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
             if (wy < minY) minY = wy; if (wy > maxY) maxY = wy;
             if (wz < minZ) minZ = wz; if (wz > maxZ) maxZ = wz;
@@ -3474,7 +4335,7 @@
             const wDirt = biSample(D.wDirtArr);
             const wSand = biSample(D.wSandArr);
             const wLoam = biSample(D.wLoamArr);
-            const wRamp = biSample(D.wRampArr);
+            const wRamp = (frOv && frOv.onDeck && frOv.u > 0.04) ? 0 : biSample(D.wRampArr);
             const wPad  = biSample(D.wPaddockArr);
             const mi = (fz > 0.5 ? iz1 : iz0) * G + (fx > 0.5 ? ix1 : ix0);
             const qNorm = (D.trackQArr[mi] || 0) / 127;
@@ -3506,11 +4367,150 @@
       }
     }
 
+    // ---- Hochaufloesender analytischer 12-Wellen-Pro-Whoops-Streifen (185x16 -> 0,40 m Raster, 0 Aliasing!) ----
+    {
+      const wPts = D.spline.whoopPts;
+      if (wPts && wPts.length >= 4) {
+        const sStart = VF_MX_WHOOP_S0 - 3.0, sEnd = VF_MX_WHOOP_S1 + 3.0;
+        const nS = 185, nQ = 16;
+        const vArr = new Float32Array((nS + 1) * (nQ + 1) * stride);
+        let vo = 0, minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+        const sampleSp = (sVal) => {
+          for (let k = 0; k < wPts.length - 1; k++) {
+            if (wPts[k + 1].s >= sVal || k === wPts.length - 2) {
+              const a = wPts[k], b = wPts[k + 1];
+              const u = vfMxClamp((sVal - a.s) / Math.max(1e-4, b.s - a.s), 0, 1);
+              const tx0 = a.tx + (b.tx - a.tx) * u, tz0 = a.tz + (b.tz - a.tz) * u;
+              const tl = Math.hypot(tx0, tz0) || 1;
+              const tx = tx0 / tl, tz = tz0 / tl;
+              return { x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u, nx: -tz, nz: tx, hw: a.hw + (b.hw - a.hw) * u };
+            }
+          }
+          return wPts[0];
+        };
+        for (let js = 0; js <= nS; js++) {
+          const uS = js / nS;
+          const sp = sampleSp(sStart + uS * (sEnd - sStart));
+          const spanQ = sp.hw + 3.2;
+          const edgeS = Math.min(1, Math.min(uS, 1 - uS) * 14);
+          for (let iq = 0; iq <= nQ; iq++) {
+            const uQ = iq / nQ;
+            const q = (uQ * 2 - 1) * spanQ;
+            const edgeQ = Math.min(1, Math.min(uQ, 1 - uQ) * 8);
+            const mx = sp.x + sp.nx * q, mz = sp.z + sp.nz * q;
+            const wx = mx * s, wz = mz * s;
+            const b = vfMxBoden(wx, wz);
+            const wy = b.z + 0.014 * s * edgeS * edgeQ;
+            if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
+            if (wy < minY) minY = wy; if (wy > maxY) maxY = wy;
+            if (wz < minZ) minZ = wz; if (wz > maxZ) maxZ = wz;
+            const gxF = vfMxClamp((mx + VF_MX_HALF_M) * invStep, 0, G - 1.001);
+            const gzF = vfMxClamp((mz + VF_MX_HALF_M) * invStep, 0, G - 1.001);
+            const ix0 = gxF | 0, iz0 = gzF | 0, fx = gxF - ix0, fz = gzF - iz0;
+            const omfx = 1 - fx, omfz = 1 - fz, r0 = iz0 * G, r1 = (iz0 + 1) * G;
+            const i00 = r0 + ix0, i10 = i00 + 1, i01 = r1 + ix0, i11 = i01 + 1;
+            const biS = (arr) => ((arr[i00] * omfx + arr[i10] * fx) * omfz + (arr[i01] * omfx + arr[i11] * fx) * fz) / 255;
+            const slopeTint = 1.0 - Math.max(0, 1 - b.ny) * 0.14;
+            vArr[vo++] = wx; vArr[vo++] = wy; vArr[vo++] = wz;
+            vArr[vo++] = b.nx; vArr[vo++] = b.ny; vArr[vo++] = b.nz;
+            vArr[vo++] = slopeTint; vArr[vo++] = slopeTint * 0.98; vArr[vo++] = slopeTint * 0.95; vArr[vo++] = biS(D.wPaddockArr);
+            vArr[vo++] = biS(D.wDirtArr); vArr[vo++] = biS(D.wSandArr); vArr[vo++] = biS(D.wLoamArr); vArr[vo++] = 0;
+            vArr[vo++] = Math.max(b.rutStrength, b.rut * 0.55);
+            vArr[vo++] = b.rutDirX; vArr[vo++] = b.rutDirZ; vArr[vo++] = vfMxClamp(q / Math.max(1, sp.hw), -1, 1);
+          }
+        }
+        const wInd = new Uint16Array(nS * nQ * 6);
+        let wi = 0, wRow = nQ + 1;
+        for (let js = 0; js < nS; js++) {
+          for (let iq = 0; iq < nQ; iq++) {
+            const a = js * wRow + iq, b = a + 1, c = a + wRow, d = c + 1;
+            wInd[wi++] = a; wInd[wi++] = c; wInd[wi++] = b;
+            wInd[wi++] = b; wInd[wi++] = c; wInd[wi++] = d;
+          }
+        }
+        const wVbo = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, wVbo);
+        gl.bufferData(gl.ARRAY_BUFFER, vArr, gl.STATIC_DRAW);
+        const wIbo = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wIbo);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, wInd, gl.STATIC_DRAW);
+        chunks.push({
+          vbo: wVbo,
+          ibo: wIbo,
+          idxCount: wInd.length,
+          box: [minX - 2, minY - 2, minZ - 2, maxX + 2, maxY + 3, maxZ + 2],
+        });
+      }
+    }
+
+    // ---- 3 Hochaufloesende analytische FMX-Klothoiden-Stahlrampen-Decks (32x10, 0 Flachplateau, freie Sicht durch Truss!) ----
+    for (let ri = 0; ri < VF_MX_FMX_RAMPS.length; ri++) {
+      const R = VF_MX_FMX_RAMPS[ri];
+      const nZ = 32, nX = 10, rExp = R.exp || 2.10, hw = R.w * 0.5 + 0.14;
+      const vArr = new Float32Array((nZ + 1) * (nX + 1) * stride);
+      let vo = 0, minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      for (let jz = 0; jz <= nZ; jz++) {
+        const u = jz / nZ;
+        const mz = R.z0 + u * R.len;
+        const zM = 0.25 + R.h * Math.pow(u, rExp);
+        const dhdz = (R.h * rExp / R.len) * Math.pow(Math.max(1e-4, u), rExp - 1);
+        const invL = 1 / Math.hypot(1, dhdz);
+        const ny = invL, nz = -dhdz * invL;
+        const wz = mz * s, wy = (zM + 0.01) * s;
+        for (let ix = 0; ix <= nX; ix++) {
+          const ux = ix / nX;
+          const mx = R.x + (ux * 2 - 1) * hw;
+          const wx = mx * s;
+          if (wx < minX) minX = wx; if (wx > maxX) maxX = wx;
+          if (wy < minY) minY = wy; if (wy > maxY) maxY = wy;
+          if (wz < minZ) minZ = wz; if (wz > maxZ) maxZ = wz;
+          vArr[vo++] = wx; vArr[vo++] = wy; vArr[vo++] = wz;
+          vArr[vo++] = 0;  vArr[vo++] = ny; vArr[vo++] = nz;
+          vArr[vo++] = 1.0; vArr[vo++] = 1.0; vArr[vo++] = 1.0; vArr[vo++] = 0.0;
+          vArr[vo++] = 0.0; vArr[vo++] = 0.0; vArr[vo++] = 0.0; vArr[vo++] = 1.0;
+          vArr[vo++] = u;   vArr[vo++] = 0.0; vArr[vo++] = 1.0; vArr[vo++] = ux * 2 - 1;
+        }
+      }
+      const rInd = new Uint16Array(nZ * nX * 6);
+      let rI = 0, rRow = nX + 1;
+      for (let jz = 0; jz < nZ; jz++) {
+        for (let ix = 0; ix < nX; ix++) {
+          const a = jz * rRow + ix, b = a + 1, c = a + rRow, d = c + 1;
+          rInd[rI++] = a; rInd[rI++] = c; rInd[rI++] = b;
+          rInd[rI++] = b; rInd[rI++] = c; rInd[rI++] = d;
+        }
+      }
+      const rVbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, rVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, vArr, gl.STATIC_DRAW);
+      const rIbo = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, rIbo);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, rInd, gl.STATIC_DRAW);
+      chunks.push({
+        vbo: rVbo,
+        ibo: rIbo,
+        idxCount: rInd.length,
+        box: [minX - 1, minY - 1, minZ - 1, maxX + 1, maxY + 2, maxZ + 1],
+      });
+    }
+
     const tex = vfMxTexturenBauen(gl, qual, fullTex);
-    const propVerts = vfMxPropsBauen(D);
+    const propBuilt = vfMxPropsBauen(D);
+    const propVerts = propBuilt.propVerts;
+    const bannerVerts = propBuilt.bannerVerts;
+    const clothVerts = propBuilt.clothVerts;
+
     const propVbo = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, propVbo);
     gl.bufferData(gl.ARRAY_BUFFER, propVerts, gl.STATIC_DRAW);
+
+    const bannerVbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, bannerVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, bannerVerts, gl.STATIC_DRAW);
+
+    const clothVbo = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, clothVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, clothVerts, gl.STATIC_DRAW);
 
     const rockData = vfMxRocksBauen(D);
     const rockVbo = gl.createBuffer();
@@ -3521,6 +4521,8 @@
 
     const prog = vfMxTerrainProg(gl, qual, fullTex);
     const propProg = vfMxPropProg(gl);
+    const bannerProg = vfMxBannerProg(gl);
+    const clothProg = vfMxClothProg(gl);
     const rockProg = vfMxRockProg(gl);
     const grassProg = vfMxGrassProg(gl);
 
@@ -3530,6 +4532,8 @@
       u3S: prog.u3S || 0,
       prog,
       propProg,
+      bannerProg,
+      clothProg,
       rockProg,
       grassProg,
       tex,
@@ -3538,6 +4542,12 @@
       chunks,
       propVbo,
       propCount: (propVerts.length / 11) | 0,
+      bannerVbo,
+      bannerCount: (bannerVerts.length / 10) | 0,
+      bannerVaoOwner: {},
+      clothVbo,
+      clothCount: (clothVerts.length / 11) | 0,
+      clothVaoOwner: {},
       rockVbo,
       rockCount: (rockData.verts.length / 9) | 0,
       rockVaoOwner: {},
@@ -3550,7 +4560,7 @@
     return mx;
   }
 
-  // ---- Pro Bild: 8x8 Terrain + Triplanar Moosfelsen + AAA Props + 8x8 Wind-Wildgras (Ultra HDR & 90 Hz VR!) ----
+  // ---- Pro Bild: 8x8 Terrain + Analytik-Whoops/FMX-Decks + Moosfelsen + AAA Props + UV-Banner + Wind-Cloth + Wildgras ----
   function vfMxCompoundMalen(gl, pv, auge) {
     if (typeof VF === 'undefined' || !VF) return;
     const wantU3 = vfMxU3Aktiv(gl);
@@ -3582,7 +4592,7 @@
     };
 
     // -----------------------------------------------------------------------
-    // 1. 8 x 8 Frustum-geculltes PBR-Terrain (Ultra Linear HDR / VR Fallback)
+    // 1. 8 x 8 Frustum-geculltes PBR-Terrain + Analytik-Whoops & FMX-Decks
     // -----------------------------------------------------------------------
     {
       const P = M.prog, u = P.u;
@@ -3632,35 +4642,38 @@
 
       const pidT = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(P.p) : 0;
       if (!gl2) {
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.sharedIbo);
         gl.enableVertexAttribArray(P.ap);
         gl.enableVertexAttribArray(P.an);
         gl.enableVertexAttribArray(P.ac);
         gl.enableVertexAttribArray(P.amt);
         if (P.atrk >= 0) gl.enableVertexAttribArray(P.atrk);
       }
+      let curIbo = null;
       for (let i = 0; i < M.chunks.length; i++) {
         const ch = M.chunks[i];
         if (eb && typeof vfBoxImFrustum === 'function' && !vfBoxImFrustum(eb, ch.box)) continue;
+        const iboUse = ch.ibo || M.sharedIbo;
+        const cntUse = ch.idxCount || M.idxCount;
         if (gl2) {
           vfGl2VaoHolen(gl, ch, pidT, () => {
             gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.sharedIbo);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iboUse);
             gl.enableVertexAttribArray(P.ap);   gl.vertexAttribPointer(P.ap,   3, gl.FLOAT, false, 72, 0);
             gl.enableVertexAttribArray(P.an);   gl.vertexAttribPointer(P.an,   3, gl.FLOAT, false, 72, 12);
             gl.enableVertexAttribArray(P.ac);   gl.vertexAttribPointer(P.ac,   4, gl.FLOAT, false, 72, 24);
             gl.enableVertexAttribArray(P.amt);  gl.vertexAttribPointer(P.amt,  4, gl.FLOAT, false, 72, 40);
             if (P.atrk >= 0) { gl.enableVertexAttribArray(P.atrk); gl.vertexAttribPointer(P.atrk, 4, gl.FLOAT, false, 72, 56); }
           });
-          gl.drawElements(gl.TRIANGLES, M.idxCount, gl.UNSIGNED_SHORT, 0);
+          gl.drawElements(gl.TRIANGLES, cntUse, gl.UNSIGNED_SHORT, 0);
         } else {
+          if (curIbo !== iboUse) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iboUse); curIbo = iboUse; }
           gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
           gl.vertexAttribPointer(P.ap,   3, gl.FLOAT, false, 72, 0);
           gl.vertexAttribPointer(P.an,   3, gl.FLOAT, false, 72, 12);
           gl.vertexAttribPointer(P.ac,   4, gl.FLOAT, false, 72, 24);
           gl.vertexAttribPointer(P.amt,  4, gl.FLOAT, false, 72, 40);
           if (P.atrk >= 0) gl.vertexAttribPointer(P.atrk, 4, gl.FLOAT, false, 72, 56);
-          gl.drawElements(gl.TRIANGLES, M.idxCount, gl.UNSIGNED_SHORT, 0);
+          gl.drawElements(gl.TRIANGLES, cntUse, gl.UNSIGNED_SHORT, 0);
         }
       }
       if (gl2) vfGl2VaoEnde(gl);
@@ -3675,7 +4688,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 2. Zerklueftete Triplanar-PBR-Moosfelsen & Trailrand-Felsplatten (1 Drawcall!)
+    // 2. Zerklueftete Triplanar-PBR-Moosfelsen & Trailrand-Felsplatten (mit Direktional-Schatten!)
     // -----------------------------------------------------------------------
     if (M.rockProg && M.rockVbo && M.rockCount > 0) {
       const RP = M.rockProg, ru = RP.u;
@@ -3689,7 +4702,7 @@
         bindT(4, T.grassN, ru.uGrassN);
       }
       if (RP.u3) {
-        vfMxU3Setzen(gl, RP, auge, 5, false);
+        vfMxU3Setzen(gl, RP, auge, 5, !!RP.hasSch);
       } else {
         if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, ru);
         if (ru.uSunDir) gl.uniform3f(ru.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
@@ -3720,7 +4733,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. Alle gefasten AAA-3D-Props (1 Drawcall, Ultra Linear HDR!)
+    // 3. Alle gefasten AAA-3D-Props (1 Drawcall, glattes PBR + Direktional-Schatten!)
     // -----------------------------------------------------------------------
     if (M.propProg && M.propVbo && M.propCount > 0) {
       const PP = M.propProg, pu = PP.u;
@@ -3728,7 +4741,7 @@
       for (let i = 0; i < 16; i++) PP.pv[i] = pv[i];
       if (pu.m) gl.uniformMatrix4fv(pu.m, false, PP.pv);
       if (PP.u3) {
-        vfMxU3Setzen(gl, PP, auge, 1, false);
+        vfMxU3Setzen(gl, PP, auge, 2, !!PP.hasSch);
       } else {
         if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, pu);
         if (pu.uSunDir) gl.uniform3f(pu.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
@@ -3759,7 +4772,98 @@
         if (PP.apm >= 0) gl.disableVertexAttribArray(PP.apm);
       }
       if (cull) gl.enable(gl.CULL_FACE);
-      if (PP.u3) unbindUnits(1);
+      if (PP.u3) unbindUnits(2);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3b. UV-gemappte OmegaSim MX Banner, Gantry-Header, LED-Timing-Board & Distanztafeln (1 Drawcall!)
+    // -----------------------------------------------------------------------
+    if (M.bannerProg && M.bannerVbo && M.bannerCount > 0 && T && T.banner) {
+      const BP = M.bannerProg, bu = BP.u;
+      gl.useProgram(BP.p);
+      for (let i = 0; i < 16; i++) BP.pv[i] = pv[i];
+      if (bu.m) gl.uniformMatrix4fv(bu.m, false, BP.pv);
+      bindT(0, T.banner, bu.uBanner);
+      if (BP.u3) {
+        vfMxU3Setzen(gl, BP, auge, 1, false);
+      } else {
+        if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, bu);
+        if (bu.uSunDir) gl.uniform3f(bu.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
+        if (bu.aug && auge) gl.uniform3f(bu.aug, auge[0], auge[1], auge[2]);
+        gl.activeTexture(gl.TEXTURE0);
+      }
+      const cullB = gl.isEnabled(gl.CULL_FACE);
+      if (cullB) gl.disable(gl.CULL_FACE);
+      if (gl2) {
+        vfGl2VaoHolen(gl, M.bannerVaoOwner, vfGl2ProgId(BP.p), () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, M.bannerVbo);
+          gl.enableVertexAttribArray(BP.ap);  gl.vertexAttribPointer(BP.ap,  3, gl.FLOAT, false, 40, 0);
+          gl.enableVertexAttribArray(BP.an);  gl.vertexAttribPointer(BP.an,  3, gl.FLOAT, false, 40, 12);
+          gl.enableVertexAttribArray(BP.auv); gl.vertexAttribPointer(BP.auv, 2, gl.FLOAT, false, 40, 24);
+          if (BP.am >= 0) { gl.enableVertexAttribArray(BP.am); gl.vertexAttribPointer(BP.am, 2, gl.FLOAT, false, 40, 32); }
+        });
+        gl.drawArrays(gl.TRIANGLES, 0, M.bannerCount);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, M.bannerVbo);
+        gl.enableVertexAttribArray(BP.ap); gl.enableVertexAttribArray(BP.an); gl.enableVertexAttribArray(BP.auv);
+        if (BP.am >= 0) gl.enableVertexAttribArray(BP.am);
+        gl.vertexAttribPointer(BP.ap,  3, gl.FLOAT, false, 40, 0);
+        gl.vertexAttribPointer(BP.an,  3, gl.FLOAT, false, 40, 12);
+        gl.vertexAttribPointer(BP.auv, 2, gl.FLOAT, false, 40, 24);
+        if (BP.am >= 0) gl.vertexAttribPointer(BP.am, 2, gl.FLOAT, false, 40, 32);
+        gl.drawArrays(gl.TRIANGLES, 0, M.bannerCount);
+        gl.disableVertexAttribArray(BP.ap); gl.disableVertexAttribArray(BP.an); gl.disableVertexAttribArray(BP.auv);
+        if (BP.am >= 0) gl.disableVertexAttribArray(BP.am);
+      }
+      if (cullB) gl.enable(gl.CULL_FACE);
+      unbindUnits(1);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3c. Wind-flatterndes Kettenlinien-Kursband & Feather-Flag-Segel (1 Drawcall!)
+    // -----------------------------------------------------------------------
+    if (M.clothProg && M.clothVbo && M.clothCount > 0) {
+      const CP = M.clothProg, cu = CP.u;
+      gl.useProgram(CP.p);
+      for (let i = 0; i < 16; i++) CP.pv[i] = pv[i];
+      if (cu.m) gl.uniformMatrix4fv(cu.m, false, CP.pv);
+      const tSekC = (typeof VF.frameZeitS === 'number') ? VF.frameZeitS : ((typeof performance !== 'undefined' ? performance.now() : 0) * 0.001) % 3600;
+      if (cu.uZeitC) gl.uniform1f(cu.uZeitC, tSekC);
+      const wStrC = (typeof VF_U3_EXT !== 'undefined' && VF_U3_EXT && typeof VF_U3_EXT.wind === 'number') ? VF_U3_EXT.wind : 1.0;
+      if (cu.uWindC) gl.uniform1f(cu.uWindC, wStrC);
+      if (CP.u3) {
+        vfMxU3Setzen(gl, CP, auge, 1, false);
+      } else {
+        if (typeof vfTzSetzen === 'function') vfTzSetzen(gl, cu);
+        if (cu.uSunDir) gl.uniform3f(cu.uSunDir, sunDir[0], sunDir[1], sunDir[2]);
+      }
+      const cullC = gl.isEnabled(gl.CULL_FACE);
+      if (cullC) gl.disable(gl.CULL_FACE);
+      if (gl2) {
+        vfGl2VaoHolen(gl, M.clothVaoOwner, vfGl2ProgId(CP.p), () => {
+          gl.bindBuffer(gl.ARRAY_BUFFER, M.clothVbo);
+          gl.enableVertexAttribArray(CP.ap); gl.vertexAttribPointer(CP.ap, 3, gl.FLOAT, false, 44, 0);
+          gl.enableVertexAttribArray(CP.an); gl.vertexAttribPointer(CP.an, 3, gl.FLOAT, false, 44, 12);
+          gl.enableVertexAttribArray(CP.ac); gl.vertexAttribPointer(CP.ac, 3, gl.FLOAT, false, 44, 24);
+          if (CP.aw >= 0) { gl.enableVertexAttribArray(CP.aw); gl.vertexAttribPointer(CP.aw, 2, gl.FLOAT, false, 44, 36); }
+        });
+        gl.drawArrays(gl.TRIANGLES, 0, M.clothCount);
+        vfGl2VaoEnde(gl);
+      } else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, M.clothVbo);
+        gl.enableVertexAttribArray(CP.ap); gl.enableVertexAttribArray(CP.an); gl.enableVertexAttribArray(CP.ac);
+        if (CP.aw >= 0) gl.enableVertexAttribArray(CP.aw);
+        gl.vertexAttribPointer(CP.ap, 3, gl.FLOAT, false, 44, 0);
+        gl.vertexAttribPointer(CP.an, 3, gl.FLOAT, false, 44, 12);
+        gl.vertexAttribPointer(CP.ac, 3, gl.FLOAT, false, 44, 24);
+        if (CP.aw >= 0) gl.vertexAttribPointer(CP.aw, 2, gl.FLOAT, false, 44, 36);
+        gl.drawArrays(gl.TRIANGLES, 0, M.clothCount);
+        gl.disableVertexAttribArray(CP.ap); gl.disableVertexAttribArray(CP.an); gl.disableVertexAttribArray(CP.ac);
+        if (CP.aw >= 0) gl.disableVertexAttribArray(CP.aw);
+      }
+      if (cullC) gl.enable(gl.CULL_FACE);
+      if (CP.u3) unbindUnits(1);
     }
 
     // -----------------------------------------------------------------------
@@ -3831,6 +4935,43 @@
     }
   }
 
+  // ---- Schatten-Durchgang fuer MX Compound Props, Moosfelsen & Banner in VF.schatte (Hook fuer 60d-virtuell.js!) ----
+  function vfMxSchattenMalen(gl, lpv) {
+    if (!gl || typeof VF === 'undefined' || !VF || !VF.mx || !VF.schatteProg) return;
+    const M = VF.mx, SP = VF.schatteProg;
+    const mat = lpv || VF.schM;
+    if (!mat || !SP.p || SP.ap < 0) return;
+    if (typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
+    gl.useProgram(SP.p);
+    if (SP.f16 && SP.f16.length >= 16) {
+      for (let i = 0; i < 16; i++) SP.f16[i] = mat[i];
+      gl.uniformMatrix4fv(SP.m, false, SP.f16);
+    } else {
+      gl.uniformMatrix4fv(SP.m, false, mat);
+    }
+    if (VF.schatte && VF.schatte.belegt) VF.schatte.belegt.voll = true;
+    const cull = gl.isEnabled(gl.CULL_FACE);
+    if (cull) gl.disable(gl.CULL_FACE);
+    gl.enableVertexAttribArray(SP.ap);
+    if (M.propVbo && M.propCount > 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.propVbo);
+      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 44, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, M.propCount);
+    }
+    if (M.rockVbo && M.rockCount > 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.rockVbo);
+      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 36, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, M.rockCount);
+    }
+    if (M.bannerVbo && M.bannerCount > 0) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.bannerVbo);
+      gl.vertexAttribPointer(SP.ap, 3, gl.FLOAT, false, 40, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, M.bannerCount);
+    }
+    gl.disableVertexAttribArray(SP.ap);
+    if (cull) gl.enable(gl.CULL_FACE);
+  }
+
   function vfMxCompoundWeg(gl) {
     if (typeof VF === 'undefined' || !VF || !VF.mx) return;
     const M = VF.mx, ctx = gl || M.gl;
@@ -3840,6 +4981,7 @@
           for (let i = 0; i < M.chunks.length; i++) {
             if (typeof vfGl2VaoWeg === 'function') vfGl2VaoWeg(ctx, M.chunks[i]);
             if (M.chunks[i].vbo) ctx.deleteBuffer(M.chunks[i].vbo);
+            if (M.chunks[i].ibo) ctx.deleteBuffer(M.chunks[i].ibo);
           }
         }
         if (M.grassChunks) {
@@ -3851,18 +4993,24 @@
         if (typeof vfGl2VaoWeg === 'function') {
           vfGl2VaoWeg(ctx, M);
           if (M.rockVaoOwner) vfGl2VaoWeg(ctx, M.rockVaoOwner);
+          if (M.bannerVaoOwner) vfGl2VaoWeg(ctx, M.bannerVaoOwner);
+          if (M.clothVaoOwner) vfGl2VaoWeg(ctx, M.clothVaoOwner);
         }
         if (M.sharedIbo) ctx.deleteBuffer(M.sharedIbo);
         if (M.grassIbo) ctx.deleteBuffer(M.grassIbo);
         if (M.propVbo) ctx.deleteBuffer(M.propVbo);
+        if (M.bannerVbo) ctx.deleteBuffer(M.bannerVbo);
+        if (M.clothVbo) ctx.deleteBuffer(M.clothVbo);
         if (M.rockVbo) ctx.deleteBuffer(M.rockVbo);
         if (M.tex) {
-          ['loam', 'loamN', 'grass', 'grassN', 'rock', 'rockN', 'sand', 'sandN', 'ramp', 'rampN', 'tuft'].forEach((k) => {
+          ['loam', 'loamN', 'grass', 'grassN', 'rock', 'rockN', 'sand', 'sandN', 'ramp', 'rampN', 'tuft', 'banner'].forEach((k) => {
             if (M.tex[k]) ctx.deleteTexture(M.tex[k]);
           });
         }
         if (M.prog && M.prog.p) ctx.deleteProgram(M.prog.p);
         if (M.propProg && M.propProg.p) ctx.deleteProgram(M.propProg.p);
+        if (M.bannerProg && M.bannerProg.p) ctx.deleteProgram(M.bannerProg.p);
+        if (M.clothProg && M.clothProg.p) ctx.deleteProgram(M.clothProg.p);
         if (M.rockProg && M.rockProg.p) ctx.deleteProgram(M.rockProg.p);
         if (M.grassProg && M.grassProg.p) ctx.deleteProgram(M.grassProg.p);
       } catch (e) { /* Kontext evtl. verloren */ }
@@ -3882,7 +5030,7 @@
     const sx = (mx) => (80 + mx * 0.21).toFixed(1);
     const sy = (mz) => (45 + mz * 0.125).toFixed(1);
     let path = '';
-    for (let i = 0; i < pts.length; i += 6) {
+    for (let i = 0; i < pts.length; i += 12) {
       path += (i === 0 ? 'M' : 'L') + sx(pts[i].x) + ',' + sy(pts[i].z) + ' ';
     }
     path += 'Z';

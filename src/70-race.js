@@ -31,11 +31,13 @@
   let dashLapTimes = [];
   let lastTileCode = null;
   // 3-axis accelerometer readings from the BLE notify packet (historically named gyroRaw).
-  // Verified by antsinmypants (v2.1.73): laying the car on all 6 faces yields +100 (0x64) / -100 (0x9C)
-  // in 0.01 g steps across notify bytes 2, 3, 4 (1-based; 0-based indices 1..3 in stripped payload) —
-  // i.e. linear acceleration (accelerometer), NOT gyro rotation rate. The hardware does contain a gyro
-  // (used internally by firmware steering assist when command byte 10 e.g. 0x22 is set), but that gyro
-  // value is not exposed in the inspected BLE notify bytes. Kept smoothed lightly for crash & G display.
+  // Verified by antsinmypants (v2.1.73 / corrected v2.1.75): laying the car on all 6 faces yields
+  // +100 (0x64) / -100 (0x9C) in 0.01 g steps across notify bytes 2, 3, 4 (1-based; 0-based indices
+  // 1..3 in stripped payload) — i.e. linear acceleration (accelerometer), NOT gyro rotation rate.
+  // The hardware gyro is always active onboard whenever the motor is running (sensitivity varies
+  // slightly with speed, sign inverts with driving direction so reversing stays stable; closed-loop
+  // gyro stabilization belongs in firmware rather than over BLE link latency, whereas BLE suits
+  // simulated sluggish 1:1 car dynamics). Not exposed in the inspected BLE notify bytes.
   let gyroRaw = { x: 0, y: 0, span: 8 };
   function formatLapTime(ms) { return (ms / 1000).toFixed(2) + 's'; }
 
@@ -3739,8 +3741,9 @@
     }
 
     // Accelerometer bytes (0.01 g steps, confirmed by antsinmypants via 6-face gravity test:
-    // +100 = 0x64, -100 = 0x9C, -99 = 0x9D; NOT gyro — the internal gyro is only used by firmware
-    // steering assist e.g. command byte 10 = 0x22 and not exposed in notify packets).
+    // +100 = 0x64, -100 = 0x9C, -99 = 0x9D; NOT gyro — the internal firmware gyro is always active
+    // whenever the motor runs, scales slightly with speed, flips sign in reverse, and is not exposed
+    // in BLE notify packets).
     //
     // Und hier gehoert die Crasherkennung hin: sie braucht genau diese zwei Beschleunigungs-Bytes. Der
     // Aufruf hat GEFEHLT - detectCrash war definiert, die Schwelle war definiert, der

@@ -334,7 +334,8 @@ def rebuild_car(cid, target_body, fix_auto_winding=True):
         nt = len(I_p) // 3
         grp = info.get("gruppe", "auto")
         rol = info.get("rolle", "anbau")
-        if grp in KEEP_GROUPS or rol in KEEP_ROLES or nt < 500:
+        nm = str(info.get("name", ""))
+        if grp in KEEP_GROUPS or rol in KEEP_ROLES or nt < 500 or nm.upper().startswith("WIPER_"):
             fixed_tris_total += nt
         else:
             dec_tris_total += nt
@@ -352,7 +353,7 @@ def rebuild_car(cid, target_body, fix_auto_winding=True):
         rol = info.get("rolle", "anbau")
         nm = str(info.get("name", ""))
         is_int = nm.upper().startswith(("INT_", "INTERIOR", "INSIDE", "COCKPIT", "GEO_COCKPIT", "GEO_INT_", "GEO_SEAT"))
-        if grp in KEEP_GROUPS or rol in KEEP_ROLES or nt < 500:
+        if grp in KEEP_GROUPS or rol in KEEP_ROLES or nt < 500 or nm.upper().startswith("WIPER_"):
             perf_parts.append((info, E_p, I_p))
             tot_out += nt
             continue
@@ -378,7 +379,7 @@ def rebuild_car(cid, target_body, fix_auto_winding=True):
     mp, Ep_all, Ip_all = bin_kompakt.lesen(pj, pb)
     mp_k, raw_k = bin_kompakt.packen(mp, Ep_all, Ip_all)
     # Preserve extra metadata fields that auto_perf.json carried previously
-    for k in ("name", "livree", "haube", "vr_eye", "cockpitFov", "cockpitNeig", "cockpitAusblenden"):
+    for k in ("name", "livree", "haube", "vr_eye", "cockpitFov", "cockpitNeig", "cockpitAusblenden", "wischer", "pbr"):
         if k in mp_old:
             mp_k[k] = mp_old[k]
         elif k in meta:

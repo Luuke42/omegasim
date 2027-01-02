@@ -42,10 +42,15 @@
     const C = window.Capacitor;
     const upd = (m, o) => C.nativePromise('OmegaUpdate', m, o || {});
     const hst = (m, o) => C.nativePromise('OmegaHost', m, o || {});
-    // v2.1.62: Ausschliesslich luuke42.github.io/omegasim/ (kein btsr-Rueckfall mehr).
+    // v2.1.62 / v2.1.75: Ausschliesslich Luuke42/omegasim (kein btsr-Rueckfall mehr).
+    // Zweite Quelle ist raw.githubusercontent.com desselben Luuke42/omegasim-Repos, damit ein
+    // DNS- oder GitHub-Pages-Aussetzer bei luuke42.github.io das Update nicht mehr abbricht.
     // OmegaUpdatePlugin.java nimmt { quelle } auch in aelteren btsr-APKs (ab v0.8) entgegen,
     // sodass bestehende Installationen ohne Neuinstallation vollstaendig auf Luuke42/omegasim laufen.
-    const APP_UPDATE_QUELLEN = ['https://luuke42.github.io/omegasim/'];
+    const APP_UPDATE_QUELLEN = [
+      'https://luuke42.github.io/omegasim/',
+      'https://raw.githubusercontent.com/Luuke42/omegasim/main/',
+    ];
     let aktiveQuelle = APP_UPDATE_QUELLEN[0];
     async function updMitQuelle(methode, opts) {
       const reihe = [aktiveQuelle].concat(APP_UPDATE_QUELLEN.filter((q) => q !== aktiveQuelle));
@@ -57,7 +62,9 @@
           return r;
         } catch (e) {
           letzterFehler = e;
-          if (/abgebrochen|Abgebrochen|neuere APK/i.test(String(e && e.message || e))) throw e;
+          // v2.1.75-Fix: Java meldet JEDEN Fehler als "Aktualisierung abgebrochen: ..." —
+          // vorher brach /abgebrochen/ deshalb sofort ab, ohne den Ersatz-Host zu probieren!
+          if (/Vom Nutzer abgebrochen|neuere APK|laeuft schon/i.test(String(e && e.message || e))) throw e;
         }
       }
       throw letzterFehler;
@@ -150,8 +157,12 @@
     C.addListener('OmegaUpdate', 'fortschritt', (d) => {
       const bar = $('app-update-balken');
       if (!bar || !d || !d.gesamt) return;
+      const pct = Math.min(100, Math.round(100 * d.fertig / d.gesamt));
       bar.hidden = false;
-      bar.firstElementChild.style.width = Math.round(100 * d.fertig / d.gesamt) + '%';
+      bar.firstElementChild.style.width = pct + '%';
+      if (angebot && $('app-update-text')) {
+        $('app-update-text').textContent = t('Lade') + ' ' + angebot.version + ' (' + pct + ' %) …';
+      }
     });
 
     if ($('app-update-laden')) {
@@ -164,13 +175,13 @@
         let wake = null;
         try { if (navigator.wakeLock && navigator.wakeLock.request) wake = await navigator.wakeLock.request('screen'); } catch (e) { /* nicht unterstuetzt */ }
         let geladen = false, letzterFehler = null;
-        const maxVersuche = 3;
+        const maxVersuche = 6;
         try {
           for (let versuch = 1; versuch <= maxVersuche; versuch++) {
             try {
               if (versuch > 1) {
                 $('app-update-text').textContent = t('Verbindung unterbrochen, neuer Versuch') + ' (' + versuch + '/' + maxVersuche + ') …';
-                await new Promise((res) => setTimeout(res, versuch * 1800));
+                await new Promise((res) => setTimeout(res, Math.min(10000, versuch * 2000)));
               }
               await updMitQuelle('laden');
               geladen = true;
@@ -179,7 +190,7 @@
               letzterFehler = e;
               const msg = String(e && e.message || e);
               if (/Vom Nutzer abgebrochen|neuere APK|laeuft schon/i.test(msg)) break;
-              // Beim naechsten Versuch den Spiegel zuerst probieren (DNS-/WLAN-Hickup umgehen)
+              // Beim naechsten Versuch den Ersatz-Host (raw.githubusercontent.com) zuerst probieren
               aktiveQuelle = APP_UPDATE_QUELLEN.find((q) => q !== aktiveQuelle) || APP_UPDATE_QUELLEN[0];
             }
           }

@@ -84,6 +84,9 @@
     meshCache: [null, null, null, null, null, null],
     gpu: null,
     eb: new Float32Array(24),
+    lastRenderList: null,
+    lastRenderScale: VF_VERKEHR_DEFAULT_SCALE,
+    lastRenderNight: 0,
   };
 
   // ---- Deterministische Mathe- & Hash-Helfer ----
@@ -459,7 +462,7 @@
       const allowBus = vfVkBusErlaubt(L, road);
       const laneId = L.id !== undefined ? String(L.id) : ('lane_' + i);
 
-      builtLanes.push({
+      const laneObj = {
         id: laneId,
         roadId: L.roadId !== undefined ? L.roadId : laneId,
         dir: L.dir !== undefined ? Number(L.dir) : 1,
@@ -473,13 +476,19 @@
         cumS,
         totalLen: acc,
         minX, maxX, minZ, maxZ,
-      });
+        vCurve: null,
+        turnDir: null,
+      };
+      vfVkLaneKurvenLimit(laneObj);
+      builtLanes.push(laneObj);
     }
 
     vfVerkehrSt.lanes = builtLanes;
     vfVerkehrSt.init = true;
     vfVerkehrSt.lastPlayerM = null;
     vfVerkehrSt.clearBubble = null;
+    vfVerkehrSt.soloRealMs = 0;
+    vfVerkehrSt.soloClockMs = 0;
     vfVerkehrSt.ghostVel.clear();
     const info = vfVkMpRaumInfo();
     vfVkSlotsNeuBauen(info.seed);
@@ -487,8 +496,93 @@
     return { laneCount: builtLanes.length, totalSlots: vfVerkehrSt.slots.length };
   }
 
-  // Binaere Suche auf Bogenlaengentabelle (liefert Position & normierten Tangentenvektor in Metern)
-  const vfVkSampleOut = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, hRad: 0 };
+  // Per-Spur Kruemmungs-Tempolimit & Richtungsblinker-Profil (bremst sauber vor 120..172-Grad-Kehren statt mit 80 km/h durchzubrettern!)
+  function vfVkLaneKurvenLimit(lane) {
+    const n = lane.n;
+    const nSeg = Math.max(1, n - 1);
+    const px = lane.px, pz = lane.pz, cumS = lane.cumS;
+    const closed = lane.closed;
+    const vMax = vfVkClamp((lane.speedKmh || 60) / 3.6, 5.5, 42.0);
+    const vCurve = new Float32Array(n);
+    const turnDir = new Int8Array(n);
+    const aLatMax = 5.4; // ~0.55 g realistisches Alltags-Kurventempo
+    const aAcc = 3.0;
+    const aBrk = 5.6;
+
+    for (let i = 0; i < nSeg; i++) {
+      const hasPrev = closed || i > 0;
+      const hasNext = closed || i + 1 < nSeg;
+      if (!hasPrev || !hasNext) {
+        vCurve[i] = vMax;
+        continue;
+      }
+      const iPrev = i > 0 ? (i - 1) : (nSeg - 1);
+      const iNext = (i + 1) % nSeg;
+      const dx0 = px[i] - px[iPrev], dz0 = pz[i] - pz[iPrev];
+      const dx1 = px[iNext] - px[i], dz1 = pz[iNext] - pz[i];
+      const l0 = Math.hypot(dx0, dz0), l1 = Math.hypot(dx1, dz1);
+      if (l0 > 0.15 && l1 > 0.15) {
+        const dot = vfVkClamp((dx0 * dx1 + dz0 * dz1) / (l0 * l1), -1, 1);
+        const ang = Math.acos(dot);
+        const ds = Math.max(1.8, 0.5 * (l0 + l1));
+        const kappa = ang / ds;
+        let vLim = kappa > 1e-4 ? Math.sqrt(aLatMax / kappa) : vMax;
+        if (ang > 2.0) vLim = Math.min(vLim, 4.4); // 115..172-Grad-Haarnadel/Knick sauber auf ~16 km/h abbremsen!
+        vCurve[i] = vfVkClamp(vLim, 4.0, vMax);
+        // Richtungsblinker-Ausloeser bei Abbiegen/Kehren > 28 Grad (crossY < 0 = Links/+1, crossY > 0 = Rechts/-1)
+        if (ang > 0.48) {
+          const crossY = dx0 * dz1 - dz0 * dx1;
+          turnDir[i] = crossY < 0 ? 1 : -1;
+        }
+      } else {
+        vCurve[i] = vMax;
+      }
+    }
+    vCurve[nSeg] = closed ? vCurve[0] : vMax;
+    turnDir[nSeg] = closed ? turnDir[0] : 0;
+
+    // Blinker-Vorankuendigung ~22 m vor scharfen Abbiegungen/Kreisverkehren rueckwaerts propagieren
+    const rawTurn = new Int8Array(turnDir);
+    for (let i = 0; i < nSeg; i++) {
+      const td = rawTurn[i];
+      if (!td) continue;
+      let distBack = 0;
+      let j = i;
+      for (let step = 0; step < 12 && distBack < 22.0; step++) {
+        const jp = j > 0 ? (j - 1) : (closed ? (nSeg - 1) : -1);
+        if (jp < 0) break;
+        const segL = Math.max(0.1, (j > 0 ? cumS[j] : lane.totalLen) - cumS[jp]);
+        distBack += segL;
+        if (!turnDir[jp]) turnDir[jp] = td;
+        j = jp;
+      }
+    }
+
+    // 2x Vorwaerts- (Beschleunigung) & Rueckwaerts-Pass (Anbremsen) fuer weiche Geschwindigkeitskurve
+    const passes = closed ? 2 : 1;
+    for (let pass = 0; pass < passes; pass++) {
+      for (let i = 0; i < nSeg; i++) {
+        const ni = i + 1 < nSeg ? (i + 1) : (closed ? 0 : -1);
+        if (ni < 0) continue;
+        const segL = Math.max(0.1, cumS[i + 1] - cumS[i]);
+        const vLim = Math.sqrt(vCurve[i] * vCurve[i] + 2 * aAcc * segL);
+        if (vLim < vCurve[ni]) vCurve[ni] = vLim;
+      }
+      for (let i = nSeg - 1; i >= 0; i--) {
+        const ni = i + 1 < nSeg ? (i + 1) : (closed ? 0 : -1);
+        if (ni < 0) continue;
+        const segL = Math.max(0.1, cumS[i + 1] - cumS[i]);
+        const vLim = Math.sqrt(vCurve[ni] * vCurve[ni] + 2 * aBrk * segL);
+        if (vLim < vCurve[i]) vCurve[i] = vLim;
+      }
+    }
+    vCurve[nSeg] = closed ? vCurve[0] : vCurve[Math.max(0, nSeg - 1)];
+    lane.vCurve = vCurve;
+    lane.turnDir = turnDir;
+  }
+
+  // Binaere Suche auf Bogenlaengentabelle (liefert Position, Tangente, Kurvenlimit & Blinker-Hinweis in Metern)
+  const vfVkSampleOut = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, hRad: 0, vCurve: 30, turnDir: 0 };
   function vfVkLaneSample(lane, sIn, out) {
     const o = out || vfVkSampleOut;
     const len = lane.totalLen;
@@ -509,9 +603,31 @@
     o.x = x0 + (x1 - x0) * t;
     o.y = y0 + (y1 - y0) * t;
     o.z = z0 + (z1 - z0) * t;
+    o.vCurve = lane.vCurve ? (lane.vCurve[lo] + (lane.vCurve[hi] - lane.vCurve[lo]) * t) : 30.0;
+    o.turnDir = lane.turnDir ? (t < 0.5 ? lane.turnDir[lo] : lane.turnDir[hi]) : 0;
 
-    // Geglaettete Tangente ueber Nachbarsegmente fuer sanfte Kurvenausrichtung
+    // Geglaettete Tangente ueber Nachbarsegmente (kuerzester Winkelbogen bei 120..172-Grad-Kehren gegen Vektor-Ausloeschung!)
     let dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+    const blendDir = (ox, oy, oz, w) => {
+      const h0 = Math.hypot(dx, dz) || 1;
+      const h1 = Math.hypot(ox, oz) || 1;
+      const dotH = (dx * ox + dz * oz) / (h0 * h1);
+      if (dotH < -0.35) {
+        const a0 = Math.atan2(dx / h0, -dz / h0);
+        const a1 = Math.atan2(ox / h1, -oz / h1);
+        let da = a1 - a0;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        const aB = a0 + da * w;
+        dx = Math.sin(aB);
+        dz = -Math.cos(aB);
+        dy = dy * (1 - w) + oy * w;
+      } else {
+        dx = dx * (1 - w) + ox * w;
+        dy = dy * (1 - w) + oy * w;
+        dz = dz * (1 - w) + oz * w;
+      }
+    };
     if (segL > 1e-5) {
       const invS = 1 / segL;
       dx *= invS; dy *= invS; dz *= invS;
@@ -523,9 +639,7 @@
           const p0x = (lane.px[lo > 0 ? lo : lane.n - 1] - lane.px[pi]) / pL;
           const p0y = (lane.py[lo > 0 ? lo : lane.n - 1] - lane.py[pi]) / pL;
           const p0z = (lane.pz[lo > 0 ? lo : lane.n - 1] - lane.pz[pi]) / pL;
-          dx = dx * (1 - w) + p0x * w;
-          dy = dy * (1 - w) + p0y * w;
-          dz = dz * (1 - w) + p0z * w;
+          blendDir(p0x, p0y, p0z, w);
         }
       } else if (t > 0.65 && (hi < lane.n - 1 || lane.closed)) {
         const ni = hi < lane.n - 1 ? hi + 1 : 1;
@@ -536,9 +650,7 @@
           const n0x = (lane.px[ni] - lane.px[nBase]) / nL;
           const n0y = (lane.py[ni] - lane.py[nBase]) / nL;
           const n0z = (lane.pz[ni] - lane.pz[nBase]) / nL;
-          dx = dx * (1 - w) + n0x * w;
-          dy = dy * (1 - w) + n0y * w;
-          dz = dz * (1 - w) + n0z * w;
+          blendDir(n0x, n0y, n0z, w);
         }
       }
     }
@@ -551,9 +663,14 @@
     return o;
   }
 
-  // Bodenabfrage ueber groundFn(xW, zW, refYM) -> exakte Boden-/Bruecken-/Tunnelhoehe & Flaechennormale (kein +2.20-m-Schweben!)
+  // Zero-Alloc Scratch-Objekt fuer vfOwBodenIn
+  const vfVkGndScratch = {};
+
+  // Bodenabfrage ueber groundFn(xW, zW, refYM) -> exakte Boden-/Bruecken-/Tunnelhoehe & Flaechennormale (0 Per-Frame-Allokationen!)
   function vfVkGroundSample(xM, zM, refYM, fx, fz, halfL, halfW, outPos, snapExact) {
     const fn = vfVerkehrSt.groundFn;
+    outPos.inTunnel = false;
+    outPos.onBridge = false;
     if (!fn) {
       outPos.yM = refYM;
       outPos.baseYM = refYM;
@@ -563,8 +680,13 @@
     }
     const sc = vfVkScale();
     const xW = xM * sc, zW = zM * sc;
+    const useOwIn = (typeof vfOwBoden === 'function' && fn === vfOwBoden && typeof vfOwBodenIn === 'function');
     let g = null;
-    try { g = fn(xW, zW, Number.isFinite(refYM) ? refYM : undefined); } catch (e) { g = null; }
+    try {
+      g = useOwIn
+        ? vfOwBodenIn(xW, zW, Number.isFinite(refYM) ? refYM : undefined, vfVkGndScratch)
+        : fn(xW, zW, Number.isFinite(refYM) ? refYM : undefined);
+    } catch (e) { g = null; }
     if (g === null || g === undefined) {
       outPos.yM = refYM;
       outPos.baseYM = refYM;
@@ -574,17 +696,18 @@
     }
     if (typeof g === 'object') {
       let yM = refYM;
-      if (Number.isFinite(g.zM)) yM = g.zM;
+      if (Number.isFinite(g.zM)) yM = g.zM - (Number.isFinite(g.surfLift) ? g.surfLift : 0);
       else if (Number.isFinite(g.yM)) yM = g.yM;
       else if (Number.isFinite(g.h)) yM = g.h;
       else if (Number.isFinite(g.z)) yM = g.z / sc;
       else if (Number.isFinite(g.y)) yM = g.y / sc;
       const baseYM = Number.isFinite(yM) ? yM : refYM;
+      outPos.inTunnel = !!g.inTunnel;
+      outPos.onBridge = !!g.onBridge;
       if (g.onBridge || g.inTunnel) {
         outPos.yM = baseYM + 0.055;
       } else if (g.onRoad) {
-        // Exakte Anpassung an die Strassenband-Anhebung (Math.max(tC, cur[1]-0.15) + baseLift in 60d8-openworld.js) -> keine einsinkenden Raeder!
-        const yRib = Number.isFinite(refYM) ? Math.max(baseYM, refYM - 0.15) : baseYM;
+        const yRib = Number.isFinite(refYM) ? Math.min(Math.max(baseYM, refYM - 0.15), baseYM + 0.35) : baseYM;
         outPos.yM = yRib + (g.mat === 8 ? 0.082 : 0.105);
       } else {
         outPos.yM = baseYM + 0.036;
@@ -614,10 +737,10 @@
     const rx = -fz, rz = fx;
     const readH = (qxW, qzW) => {
       try {
-        const r = fn(qxW, qzW, outPos.baseYM);
+        const r = useOwIn ? vfOwBodenIn(qxW, qzW, outPos.baseYM, vfVkGndScratch) : fn(qxW, qzW, outPos.baseYM);
         if (typeof r === 'number' && Number.isFinite(r)) return vfVerkehrSt.groundInMeters ? r : (r / sc);
         if (r && typeof r === 'object') {
-          if (Number.isFinite(r.zM)) return r.zM;
+          if (Number.isFinite(r.zM)) return r.zM - (Number.isFinite(r.surfLift) ? r.surfLift : 0);
           if (Number.isFinite(r.yM)) return r.yM;
           if (Number.isFinite(r.h)) return r.h;
           if (Number.isFinite(r.z)) return r.z / sc;
@@ -732,8 +855,9 @@
 
   // ---- Haupt-Simulationsschritt (480-m-Streaming + Deterministische Server-Sync + Lokales IDM) ----
   const vfVkCandidates = [];
-  const vfVkPoseTmp = { yM: 0, baseYM: 0, onRoad: true, nx: 0, ny: 1, nz: 0 };
-  const vfVkBaseTmp = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, hRad: 0 };
+  const vfVkPoseTmp = { yM: 0, baseYM: 0, onRoad: true, inTunnel: false, onBridge: false, nx: 0, ny: 1, nz: 0 };
+  const vfVkBaseTmp = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, hRad: 0, vCurve: 30, turnDir: 0 };
+  const vfVkAheadTmp = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: -1, hRad: 0, vCurve: 30, turnDir: 0 };
 
   function vfVerkehrSchritt(dt, playerX, playerZ, playerH, playerVx, playerVz) {
     const clockMs = vfVerkehrUhrMs();
@@ -782,12 +906,14 @@
     if (!vfVerkehrSt.lastPlayerM) vfVerkehrSt.lastPlayerM = { x: pxM, z: pzM };
     else { vfVerkehrSt.lastPlayerM.x = pxM; vfVerkehrSt.lastPlayerM.z = pzM; }
 
-    // Spielerhoehe (fuer Bruecken-/Tunnel-/Ueberfuehrungstrennung)
+    // Spielerhoehe (fuer Bruecken-/Tunnel-/Ueberfuehrungstrennung, Zero-Alloc!)
     let pYM = NaN;
     if (typeof vfVerkehrSt.groundFn === 'function') {
       try {
         const pRef = (typeof VF !== 'undefined' && VF && Number.isFinite(VF.z)) ? (VF.z / sc) : undefined;
-        const gP = vfVerkehrSt.groundFn(rawPX, rawPZ, pRef);
+        const gP = (typeof vfOwBoden === 'function' && vfVerkehrSt.groundFn === vfOwBoden && typeof vfOwBodenIn === 'function')
+          ? vfOwBodenIn(rawPX, rawPZ, pRef, vfVkGndScratch)
+          : vfVerkehrSt.groundFn(rawPX, rawPZ, pRef);
         if (gP && typeof gP === 'object') {
           if (Number.isFinite(gP.zM)) pYM = gP.zM;
           else if (Number.isFinite(gP.h)) pYM = gP.h;
@@ -863,27 +989,44 @@
       const lane = cand.lane;
       let car = cand.existing;
       if (!car) {
-        // Frisch in die 480-m-Blase eingetreten: exakt auf deterministischem sBase starten
+        // Frisch in die 480-m-Blase eingetreten: exakt auf deterministischem sBase starten (+ 2D-Ueberlappungspruefung ueber ALLE Spuren!)
         let initOffset = 0;
-        // Falls bereits ein aktives Auto auf derselben Spur extrem dicht liegt, leicht versetzen (kein Overlap)
-        for (let k = 0; k < activeList.length; k++) {
-          const other = activeList[k];
-          if (other.slot.laneIdx !== slot.laneIdx) continue;
-          let diff = cand.sBase - other.sActual;
-          if (lane.closed) {
-            if (diff > lane.totalLen * 0.5) diff -= lane.totalLen;
-            if (diff < -lane.totalLen * 0.5) diff += lane.totalLen;
+        for (let pass = 0; pass < 3; pass++) {
+          const sTry = lane.closed
+            ? vfVkMod(cand.sBase + initOffset, lane.totalLen)
+            : vfVkClamp(cand.sBase + initOffset, 0, lane.totalLen);
+          vfVkLaneSample(lane, sTry, vfVkBaseTmp);
+          let nudged = false;
+          for (let k = 0; k < activeList.length; k++) {
+            const other = activeList[k];
+            const minSep = slot.halfL + other.slot.halfL + 5.0;
+            if (other.slot.laneIdx === slot.laneIdx) {
+              let diff = sTry - other.sActual;
+              if (lane.closed) {
+                if (diff > lane.totalLen * 0.5) diff -= lane.totalLen;
+                if (diff < -lane.totalLen * 0.5) diff += lane.totalLen;
+              }
+              if (Math.abs(diff) < minSep) {
+                initOffset -= (minSep - diff);
+                nudged = true;
+                break;
+              }
+            } else if (Math.abs(vfVkBaseTmp.y - other.yM) < 2.8) {
+              const dx = vfVkBaseTmp.x - other.xM, dz = vfVkBaseTmp.z - other.zM;
+              if (dx * dx + dz * dz < minSep * minSep) {
+                initOffset -= minSep;
+                nudged = true;
+                break;
+              }
+            }
           }
-          const minSep = slot.halfL + other.slot.halfL + 5.0;
-          if (Math.abs(diff) < minSep) {
-            initOffset -= (minSep - diff);
-          }
+          if (!nudged) break;
         }
         const sAct = lane.closed
           ? vfVkMod(cand.sBase + initOffset, lane.totalLen)
           : vfVkClamp(cand.sBase + initOffset, 0, lane.totalLen);
         vfVkLaneSample(lane, sAct, vfVkBaseTmp);
-        const vInit = vfVkSlotBaseV(slot, tickSecNow);
+        const vInit = Math.min(vfVkSlotBaseV(slot, tickSecNow), vfVkBaseTmp.vCurve);
         car = {
           slot,
           lane,
@@ -893,6 +1036,10 @@
           sActual: sAct,
           vActual: vInit,
           brakeLight: 0,
+          blinkerDir: 0,
+          haz: 0,
+          inTunnel: false,
+          onBridge: false,
           swerveQ: 0,
           swervePrev: 0,
           crashT: 0,
@@ -985,7 +1132,12 @@
         c.tyM = Number.isFinite(c.prevYM) ? c.prevYM : vfVkBaseTmp.y;
         c.tfx = nfx;
         c.tfz = nfz;
+        c.tVCurve = vfVkBaseTmp.vCurve;
+        c.tTurnDir = vfVkBaseTmp.turnDir;
       }
+
+      const heroList = (typeof vfOwHeroes !== 'undefined' && vfOwHeroes && Array.isArray(vfOwHeroes.list))
+        ? vfOwHeroes.list : null;
 
       for (let i = 0; i < activeList.length; i++) {
         const car = activeList[i];
@@ -997,14 +1149,14 @@
         car.sOffsetPrev = car.sOffset;
         car.swervePrev = car.swerveQ;
         if (!car.shoved && car.sOffset === 0 && car.crashT <= 0 && car.fadePhase === 0) {
-          car.vActual = vfVkSlotBaseV(slot, prevSec);
+          car.vActual = Math.min(vfVkSlotBaseV(slot, prevSec), car.tVCurve || 42.0);
         }
 
         // Kanonische Tick-Position & Vorwaertsrichtung
         const fxH = car.tfx, fzH = car.tfz;
         const rxH = -fzH, rzH = fxH; // rechts in Fahrtrichtung
 
-        // Abgedraengtes Fahrzeug: echte Rutsch-/Schleuderphysik ins Bankett + Off-Road-Takedown-Erkennung!
+        // Abgedraengtes Fahrzeug: echte Rutsch-/Schleuderphysik + Wand-/Gebaeude-Kollisionsklemmung & Viadukt-Absturzschutz!
         if (car.shoved) {
           car.shovePrevX = car.shoveX;
           car.shovePrevZ = car.shoveZ;
@@ -1019,6 +1171,25 @@
           car.shoveYawRate *= Math.exp(-3.1 * dtTick);
           car.vActual = Math.hypot(car.shoveVx, car.shoveVz);
           car.brakeLight = 1.0;
+          car.blinkerDir = 0;
+
+          // Statische Gebaeude-/Leitplanken-/Bruestungs-Klemmung fuer geschubste Autos (kein Geistern durch Haeuser!)
+          if (typeof vfOwKollisionPruefen === 'function' && typeof vfOwDaten !== 'undefined' && vfOwDaten && vfOwDaten.colGrid) {
+            const wHit = vfOwKollisionPruefen(vfOwDaten, car.shoveX, car.shoveZ, (car.shoveH * 180) / Math.PI, car.prevYM, slot.halfW, slot.halfL * 0.62, false);
+            if (wHit) {
+              const sep = Math.min(1.4, wHit.pen + 0.04);
+              car.shoveX += wHit.nx * sep;
+              car.shoveZ += wHit.nz * sep;
+              const vn = car.shoveVx * wHit.nx + car.shoveVz * wHit.nz;
+              if (vn < 0) {
+                car.shoveVx -= 1.22 * vn * wHit.nx;
+                car.shoveVz -= 1.22 * vn * wHit.nz;
+                car.shoveVx *= 0.72;
+                car.shoveVz *= 0.72;
+                car.shoveYawRate *= 0.55;
+              }
+            }
+          }
 
           // Exakten seitlichen Abstand offM zur eigenen Fahrspur-Spline berechnen
           vfVkLaneSample(lane, car.sActual, vfVkBaseTmp);
@@ -1033,10 +1204,21 @@
           const offM = Math.hypot(car.shoveX - vfVkBaseTmp.x, car.shoveZ - vfVkBaseTmp.z);
           if (offM > car.shoveOffDist) car.shoveOffDist = offM;
 
-          // Exakte Bodenabfrage fuer Off-Road-Takedown & Tiefwasser-Schutz
+          // Exakte Bodenabfrage fuer Off-Road-Takedown, Viadukt-Sturzschutz & Tiefwasser-Schutz
           const sfX = Math.sin(car.shoveH), sfZ = -Math.cos(car.shoveH);
+          const wasOnBridge = !!car.onBridge;
           vfVkGroundSample(car.shoveX, car.shoveZ, car.prevYM, sfX, sfZ, slot.halfL, slot.halfW, vfVkPoseTmp, true);
+          if (wasOnBridge && !vfVkPoseTmp.onBridge && vfVkPoseTmp.baseYM < car.prevYM - 3.0) {
+            // Viadukt-Bruestungsschutz: Auto faellt nicht durch die Brueckenkante in den Abgrund!
+            car.shoveX = car.shovePrevX;
+            car.shoveZ = car.shovePrevZ;
+            car.shoveVx *= -0.35;
+            car.shoveVz *= -0.35;
+            vfVkGroundSample(car.shoveX, car.shoveZ, car.prevYM, sfX, sfZ, slot.halfL, slot.halfW, vfVkPoseTmp, true);
+          }
           car.prevYM = vfVkPoseTmp.baseYM;
+          car.inTunnel = !!vfVkPoseTmp.inTunnel;
+          car.onBridge = !!vfVkPoseTmp.onBridge;
 
           if (!car.takedownReported && car.shovedByPlayer && !vfVkPoseTmp.onRoad && car.shoveOffDist >= 2.2) {
             car.takedownReported = true;
@@ -1057,11 +1239,12 @@
           continue;
         }
 
-        // Unfall-/Warnblinker-Zustandsautomat (4 s Halt -> weich ausblenden -> sauber auf sBase einblenden)
+        // Unfall-/Warnblinker-Zustandsautomat (4 s Halt -> weich ausblenden -> kollisionsfrei einblenden!)
         if (car.crashT > 0) {
           car.crashT = Math.max(0, car.crashT - dtTick);
           car.vActual = Math.max(0, car.vActual - 14 * dtTick);
           car.brakeLight = 1.0;
+          car.blinkerDir = 0;
           car.sOffset += (car.vActual - vBaseNow) * dtTick;
           car.sOffset = vfVkClamp(car.sOffset, -len * 0.48, len * 0.48);
           if (car.crashT <= 0) {
@@ -1074,25 +1257,52 @@
           car.shovePrevH = car.shoveH;
           car.vActual = 0;
           car.brakeLight = 1.0;
+          car.blinkerDir = 0;
           car.lifeFade = Math.max(0, car.lifeFade - dtTick * 1.45);
           if (car.lifeFade <= 0.001) {
-            car.sOffset = 0;
-            car.sOffsetPrev = 0;
-            car.vActual = vBaseNow;
-            car.swerveQ = 0;
-            car.swervePrev = 0;
-            car.brakeLight = 0;
-            car.blockedT = 0;
-            car.shoved = false;
-            car.shovedByPlayer = false;
-            car.shoveT = 0;
-            car.shoveVx = 0;
-            car.shoveVz = 0;
-            car.shoveYawRate = 0;
-            car.shoveOffDist = 0;
-            car.shoveHard = false;
-            car.takedownReported = false;
-            car.fadePhase = 2;
+            // 2D-Freiraumpruefung am Respawn-Punkt (verhindert Aufploppen IN einem anderen Auto oder Spieler!)
+            const sBaseResp = vfVkSlotBaseS(slot, len, tickSec);
+            let respOff = 0;
+            let respClear = false;
+            for (let tries = 0; tries < 4; tries++) {
+              const sTry = lane.closed ? vfVkMod(sBaseResp + respOff, len) : vfVkClamp(sBaseResp + respOff, 0, len);
+              vfVkLaneSample(lane, sTry, vfVkBaseTmp);
+              let blocked = false;
+              const pdx = vfVkBaseTmp.x - pxM, pdz = vfVkBaseTmp.z - pzM;
+              if (pdx * pdx + pdz * pdz < 144.0 && (!Number.isFinite(pYM) || Math.abs(vfVkBaseTmp.y - pYM) < 3.0)) {
+                blocked = true;
+              }
+              for (let k = 0; !blocked && k < activeList.length; k++) {
+                if (k === i) continue;
+                const ot = activeList[k];
+                if (ot.fadePhase === 1 && ot.lifeFade < 0.1) continue;
+                if (Math.abs(vfVkBaseTmp.y - ot.tyM) > 2.8) continue;
+                const dx = vfVkBaseTmp.x - ot.txM, dz = vfVkBaseTmp.z - ot.tzM;
+                const rClr = slot.halfL + ot.slot.halfL + 5.5;
+                if (dx * dx + dz * dz < rClr * rClr) blocked = true;
+              }
+              if (!blocked) { respClear = true; break; }
+              respOff -= 16.0;
+            }
+            if (respClear) {
+              car.sOffset = respOff;
+              car.sOffsetPrev = respOff;
+              car.vActual = Math.min(vBaseNow, vfVkBaseTmp.vCurve || vBaseNow);
+              car.swerveQ = 0;
+              car.swervePrev = 0;
+              car.brakeLight = 0;
+              car.blockedT = 0;
+              car.shoved = false;
+              car.shovedByPlayer = false;
+              car.shoveT = 0;
+              car.shoveVx = 0;
+              car.shoveVz = 0;
+              car.shoveYawRate = 0;
+              car.shoveOffDist = 0;
+              car.shoveHard = false;
+              car.takedownReported = false;
+              car.fadePhase = 2;
+            }
           }
         } else {
           if (car.fadePhase === 2) {
@@ -1105,18 +1315,19 @@
             car.lifeFade = 1;
           }
 
-          // Hindernisse im vorderen Korridor (6..45 m + Nahbereich 0..6 m) pruefen
+          // Hindernisse im vorderen Korridor pruefen (dynamischer Brems-Lookahead bis 56 m fuer schnelle Korridore!)
           let hasObs = false;
           let minGap = 999;
           let obsDv = 0;
           let obsLatSign = 0;
+          const dynLook = vfVkClamp((car.vActual * car.vActual) / 14.0 + 16.0, 28.0, 56.0);
 
           // 3a. Spielerfahrzeug
           {
             const dx = pxM - car.txM;
             const dz = pzM - car.tzM;
             const ahead = dx * fxH + dz * fzH;
-            if (ahead > -0.5 && ahead < 48.0) {
+            if (ahead > -0.5 && ahead < Math.max(48.0, dynLook)) {
               const lat = dx * rxH + dz * rzH;
               const corridor = slot.halfW + 1.45;
               const vertOk = !Number.isFinite(pYM) || Math.abs(pYM - car.tyM) < (slot.heightM + 2.2);
@@ -1152,18 +1363,42 @@
             }
           }
 
-          // 3c. Andere aktive Verkehrsfahrzeuge (gleiche Spur + Kreuzungs-Vorfahrt)
+          // 3b2. Roaming Hero Cars (vfOwHeroes.list) — KI-Verkehr bremst sauber fuer Hero-Fahrzeuge!
+          if (heroList && heroList.length) {
+            for (let hi = 0; hi < heroList.length; hi++) {
+              const hr = heroList[hi];
+              if (!hr || Math.abs(hr.yM - car.tyM) > 2.8) continue;
+              const dx = hr.mx - car.txM, dz = hr.mz - car.tzM;
+              const ahead = dx * fxH + dz * fzH;
+              if (ahead <= -0.5 || ahead >= dynLook) continue;
+              const lat = dx * rxH + dz * rzH;
+              if (Math.abs(lat) >= slot.halfW + (hr.halfW || 1.0) + 0.85) continue;
+              const gap = Math.max(0.05, ahead - slot.halfL - (hr.halfL || 2.2));
+              if (gap < minGap) {
+                minGap = gap;
+                const hFwdV = (hr.tx * fxH + hr.tz * fzH) * (hr.vNow || 0);
+                obsDv = car.vActual - hFwdV;
+                obsLatSign = 0;
+                hasObs = true;
+              }
+            }
+          }
+
+          // 3c. Andere aktive Verkehrsfahrzeuge (gleiche Spur + Selbstkreuzungen + 2D-Korridor + deadlockfreie Vorfahrt!)
           for (let j = 0; j < activeList.length; j++) {
             if (i === j) continue;
             const other = activeList[j];
             if (other.fadePhase === 1 && other.lifeFade < 0.25) continue;
 
-            if (other.slot.laneIdx === slot.laneIdx) {
+            let check2D = (other.slot.laneIdx !== slot.laneIdx);
+            if (!check2D) {
               let ds = other.tsAct - car.tsAct;
               if (lane.closed) {
-                if (ds < 0) ds += len;
+                if (ds > len * 0.5) ds -= len;
+                if (ds < -len * 0.5) ds += len;
               }
-              if (ds > 0.2 && ds < 46.0) {
+              const sameLook = Math.max(46.0, dynLook);
+              if (ds >= -slot.halfL && ds < sameLook) {
                 const gap = Math.max(0.05, ds - slot.halfL - other.slot.halfL);
                 const bothSynced = (car.sOffset === 0 && other.sOffset === 0 && other.crashT <= 0);
                 const safeSyncGap = Math.max(12.0, vBaseNow * 0.65);
@@ -1173,30 +1408,56 @@
                   obsLatSign = 0;
                   hasObs = true;
                 }
+              } else if (Math.abs(ds) > 25.0) {
+                // Selbstkreuzende Schleifen-Spuren pruefen sich ebenfalls im 2D-Raum!
+                check2D = true;
               }
-            } else {
-              // Kreuzungs- & Kreisverkehr-Vorfahrt (|dy| < 2.2 m, CPA-Pruefung innerhalb 14 m + Korridorcheck)
-              if (Math.abs(other.tyM - car.tyM) > 2.2) continue;
+            }
+
+            if (check2D) {
+              if (Math.abs(other.tyM - car.tyM) > 2.4) continue;
               const dx = other.txM - car.txM;
               const dz = other.tzM - car.tzM;
               const dist2 = dx * dx + dz * dz;
-              if (dist2 > 900) continue;
+              if (dist2 > 3844.0) continue; // bis 62 m fuer schnelle gemeinsame Korridore!
               const ahead = dx * fxH + dz * fzH;
               const lat = Math.abs(dx * rxH + dz * rzH);
               const align = fxH * other.tfx + fzH * other.tfz;
 
-              // 1. Konvergierende Kreuzung / Kreisverkehr (< 14 m, Kreuzungswinkel align < 0.5)
-              if (dist2 < 196.0 && align < 0.5 && ahead > -slot.halfL * 0.4) {
+              // 0. Unmittelbare 2D-OBB-Nahbereichs-Schutzbarriere (eliminiert Auto-durch-Auto-Geistern komplett!)
+              const closeR = slot.halfL + other.slot.halfL + 2.4;
+              if (dist2 < closeR * closeR && ahead > -slot.halfL && lat < slot.halfW + other.slot.halfW + 0.55) {
+                const oAheadC = (-dx) * other.tfx + (-dz) * other.tfz;
+                if (ahead > oAheadC || (Math.abs(ahead - oAheadC) <= 0.4 && slot.uid > other.slot.uid)) {
+                  const gapC = Math.max(0.05, ahead - slot.halfL - other.slot.halfL);
+                  if (gapC < minGap) {
+                    minGap = gapC;
+                    const oFwdVC = (other.tfx * fxH + other.tfz * fzH) * other.vActual;
+                    obsDv = Math.max(car.vActual - oFwdVC, car.vActual * 0.6);
+                    obsLatSign = 0;
+                    hasObs = true;
+                  }
+                  continue;
+                }
+              }
+
+              // 1. Konvergierende Kreuzung / Kreisverkehr (< 18 m, streng antisymmetrische Vorfahrt -> 0 gegenseitige Deadlocks!)
+              if (dist2 < 324.0 && align < 0.55 && ahead > -slot.halfL * 0.4) {
                 const rvx = other.tfx * other.vActual - fxH * car.vActual;
                 const rvz = other.tfz * other.vActual - fzH * car.vActual;
                 const rv2 = rvx * rvx + rvz * rvz;
-                const tCpa = rv2 > 0.25 ? vfVkClamp(-(dx * rvx + dz * rvz) / rv2, 0, 2.2) : 0;
+                const tCpa = rv2 > 0.25 ? vfVkClamp(-(dx * rvx + dz * rvz) / rv2, 0, 2.5) : 0;
                 const cpx = dx + rvx * tCpa;
                 const cpz = dz + rvz * tCpa;
-                const minR = (slot.halfW + other.slot.halfW) * 1.15 + 1.25;
+                const minR = (slot.halfW + other.slot.halfW) * 1.15 + 1.35;
                 if (cpx * cpx + cpz * cpz < minR * minR) {
                   const oAhead = (-dx) * other.tfx + (-dz) * other.tfz;
-                  const mustYield = (oAhead < ahead - 1.2) || (Math.abs(oAhead - ahead) <= 1.2 && slot.uid > other.slot.uid) || ahead > 4.5;
+                  const tMe = ahead / Math.max(2.5, car.vActual);
+                  const tOther = oAhead / Math.max(2.5, other.vActual);
+                  const otherInside = oAhead < 2.2 && ahead >= 2.2;
+                  const meInside = ahead < 2.2 && oAhead >= 2.2;
+                  const mustYield = otherInside
+                    || (!meInside && ((tOther < tMe - 0.35) || (Math.abs(tOther - tMe) <= 0.35 && slot.uid > other.slot.uid)));
                   if (mustYield) {
                     const cGap = Math.max(0.08, Math.sqrt(dist2) - slot.halfL - other.slot.halfW - 1.4);
                     if (cGap < minGap) {
@@ -1210,15 +1471,15 @@
                 }
               }
 
-              // 2. Direkter Korridor bei Einmuendungen / parallelem Einscheren
-              if (ahead <= slot.halfL * 0.5 || ahead >= 24.0) continue;
-              if (lat >= slot.halfW + other.slot.halfW * 0.85) continue;
-              if (align < -0.55 && lat > slot.halfW * 0.7) continue;
+              // 2. Direkter Korridor bei Einmuendungen / parallelen Fahrbahnen (skaliert mit v^2 bis 56 m!)
+              if (ahead <= -slot.halfL * 0.4 || ahead >= dynLook) continue;
+              if (lat >= slot.halfW + other.slot.halfW * 0.92) continue;
+              if (align < -0.55 && lat > slot.halfW * 0.75) continue;
               const oAhead = (-dx) * other.tfx + (-dz) * other.tfz;
-              if (oAhead > 0 && oAhead < 24 && Math.abs((-dx) * (-other.tfz) + (-dz) * other.tfx) < other.slot.halfW + slot.halfW) {
+              if (oAhead > 0 && oAhead < dynLook && Math.abs((-dx) * (-other.tfz) + (-dz) * other.tfx) < other.slot.halfW + slot.halfW) {
                 if (slot.uid < other.slot.uid && ahead > 9.0) continue;
               }
-              const gap = Math.max(0.05, ahead - slot.halfL - other.slot.halfL * 0.85);
+              const gap = Math.max(0.05, ahead - slot.halfL - other.slot.halfL * 0.90);
               if (gap < minGap) {
                 minGap = gap;
                 const oFwdV = (other.tfx * fxH + other.tfz * fzH) * other.vActual;
@@ -1229,12 +1490,17 @@
             }
           }
 
-          // IDM-Laengsbeschleunigung
+          // Kurven-Tempolimit + Vorankuendigungs-Blinker (~18 m voraus)
+          vfVkLaneSample(lane, car.tsAct + 18.0, vfVkAheadTmp);
+          const vCurveLim = Math.min(vBaseNow, Math.min(car.tVCurve || vBaseNow, vfVkAheadTmp.vCurve || vBaseNow));
+          const inCurveBrake = vCurveLim < vBaseNow - 0.75;
+
+          // IDM-Laengsbeschleunigung (inkl. sanftem Kurven-Anbremsen)
           let accel = 0;
           let brakeTarget = 0;
           if (hasObs) {
             const sStar = s0Min + Math.max(0, car.vActual * headwayT + (car.vActual * obsDv) / sqrtAB2);
-            const vRatio = car.vActual / Math.max(1.0, vBaseNow);
+            const vRatio = car.vActual / Math.max(1.0, vCurveLim);
             const freeTerm = 1.0 - vRatio * vRatio * vRatio * vRatio;
             const intTerm = (sStar / Math.max(0.35, minGap));
             accel = vfVkClamp(aMax * (freeTerm - intTerm * intTerm), -bEmerg, aMax);
@@ -1245,13 +1511,12 @@
             if (minGap < 1.8 && obsDv > 0) {
               accel = -bEmerg * 1.5;
             }
-            if (accel < -0.75 || (minGap < 14.0 && car.vActual < vBaseNow * 0.75) || car.vActual < 1.2) {
+            if (accel < -0.75 || (minGap < 14.0 && car.vActual < vCurveLim * 0.75) || car.vActual < 1.2) {
               brakeTarget = 1.0;
             } else if (accel < -0.25) {
               brakeTarget = 0.6;
             }
             let wantSwerve = (obsLatSign !== 0 && minGap < 22.0 && car.vActual > 2.0) ? (obsLatSign * 0.40) : 0;
-            // Auf der Autostrada liegt links die Beton-Mittelbarriere -> niemals nach links (negativ) in die Leitplanke ausweichen!
             if (wantSwerve < 0 && lane && (lane.roadId === 'autostrada_ring' || String(lane.id || '').indexOf('tl_auto_') === 0)) {
               wantSwerve = 0;
             }
@@ -1259,7 +1524,7 @@
 
             if (car.vActual < 0.6 && minGap < 8.0) {
               car.blockedT += dtTick;
-              if (car.blockedT > 26.0) {
+              if (car.blockedT > 8.5) {
                 car.fadePhase = 1;
               }
             } else {
@@ -1269,25 +1534,32 @@
             car.blockedT = Math.max(0, car.blockedT - dtTick * 2.0);
             car.swerveQ += (0 - car.swerveQ) * Math.min(1, dtTick * 2.5);
 
-            if (Math.abs(car.sOffset) < 0.03 && Math.abs(car.vActual - vBaseNow) < 0.25) {
+            if (!inCurveBrake && Math.abs(car.sOffset) < 0.03 && Math.abs(car.vActual - vBaseNow) < 0.25) {
               car.sOffset = 0;
               car.vActual = vBaseNow;
               accel = 0;
             } else {
-              const vTarget = vfVkClamp(vBaseNow - car.sOffset * 0.35, vBaseNow * 0.65, vBaseNow * 1.24);
-              accel = vfVkClamp((vTarget - car.vActual) * 1.85, -bComf, aMax * 1.32);
-              if (accel < -0.8) brakeTarget = 0.7;
+              const vCatch = inCurveBrake ? vCurveLim : vfVkClamp(vBaseNow - car.sOffset * 0.35, vBaseNow * 0.65, vBaseNow * 1.24);
+              const vTarget = Math.min(vCatch, vCurveLim);
+              accel = vfVkClamp((vTarget - car.vActual) * 2.0, -bComf * 1.45, aMax * 1.32);
+              if (accel < -0.70) brakeTarget = accel < -1.8 ? 1.0 : 0.72;
             }
           }
 
-          if (hasObs || car.sOffset !== 0) {
+          if (inCurveBrake && car.vActual > vCurveLim + 0.5) {
+            const cAcc = vfVkClamp((vCurveLim - car.vActual) * 2.2, -bComf * 1.5, 0);
+            if (cAcc < accel) accel = cAcc;
+            if (cAcc < -0.65) brakeTarget = Math.max(brakeTarget, 0.85);
+          }
+
+          if (hasObs || inCurveBrake || car.sOffset !== 0) {
             car.vActual = Math.max(0, car.vActual + accel * dtTick);
             if (hasObs && minGap < 1.1 && obsDv > 0 && car.vActual > 0) {
               car.vActual = Math.max(0, car.vActual - 20 * dtTick);
             }
             car.sOffset += (car.vActual - vBaseNow) * dtTick;
             car.sOffset = vfVkClamp(car.sOffset, -len * 0.48, len * 0.48);
-            if (!hasObs && Math.abs(car.sOffset) < 0.025 && Math.abs(car.vActual - vBaseNow) < 0.20) {
+            if (!hasObs && !inCurveBrake && Math.abs(car.sOffset) < 0.025 && Math.abs(car.vActual - vBaseNow) < 0.20) {
               car.sOffset = 0;
               car.vActual = vBaseNow;
             }
@@ -1295,6 +1567,12 @@
             car.vActual = vBaseNow;
           }
           car.brakeLight += (brakeTarget - car.brakeLight) * Math.min(1, dtTick * 14);
+          // Automatischer Richtungsblinker in Open World (Ausweichen oder scharfe Kurve/Kreisverkehr voraus!)
+          if (Math.abs(car.swerveQ) > 0.14) {
+            car.blinkerDir = car.swerveQ < 0 ? 1 : -1;
+          } else {
+            car.blinkerDir = car.tTurnDir || vfVkAheadTmp.turnDir || 0;
+          }
         }
 
         car.wheelAngle = vfVkMod(car.wheelAngle + (car.vActual * dtTick) / Math.max(0.2, slot.wheelR), Math.PI * 2);
@@ -1359,6 +1637,8 @@
         // Exakte Bankett-/Gelaendehoehe & Oberflaechennormale (kein Schweben, kein Versinken!)
         vfVkGroundSample(car.xM, car.zM, car.prevYM, nFx, nFz, slot.halfL, slot.halfW, vfVkPoseTmp, true);
         car.prevYM = vfVkPoseTmp.baseYM;
+        car.inTunnel = !!vfVkPoseTmp.inTunnel;
+        car.onBridge = !!vfVkPoseTmp.onBridge;
         car.yM = Math.max(-0.32, vfVkPoseTmp.yM);
         car.nx = vfVkPoseTmp.nx;
         car.ny = vfVkPoseTmp.ny;
@@ -1393,6 +1673,8 @@
       // Exakte Bodenhaltung direkt aus vfOwBoden(..., prevYM) (unterstuetzt Tunnel & gestapelte Bruecken ohne Schweben!)
       vfVkGroundSample(car.xM, car.zM, Number.isFinite(car.prevYM) ? car.prevYM : vfVkBaseTmp.y, nFx, nFz, slot.halfL, slot.halfW, vfVkPoseTmp, false);
       car.prevYM = vfVkPoseTmp.baseYM;
+      car.inTunnel = !!vfVkPoseTmp.inTunnel;
+      car.onBridge = !!vfVkPoseTmp.onBridge;
       car.yM = vfVkPoseTmp.yM;
       car.nx = vfVkPoseTmp.nx;
       car.ny = vfVkPoseTmp.ny;
@@ -2644,7 +2926,12 @@
         + ' vec3 colOut = c;'
         + ' if (mt.z > 0.5 && mt.z < 1.5) colOut = c * iPaint.rgb;'
         + ' else if (mt.z >= 1.5 && mt.z < 2.5) colOut = c * iAcc.rgb;'
-        + ' vC = colOut; vMt = mt; vState = vec4(iPaint.a, iAcc.a, uNight, iPos.w);'
+        + ' float inTun = step(1.5, iPaint.a);'
+        + ' float brk = clamp(iPaint.a - inTun * 2.0, 0.0, 1.0);'
+        + ' float effNight = max(uNight, inTun * 0.95);'
+        + ' float bCode = iAcc.a;'
+        + ' float blinkOn = (bCode > 1.5) ? 1.0 : (((bCode > 0.5 && lp.x > 0.0) || (bCode < -0.5 && lp.x < 0.0)) ? 1.0 : 0.0);'
+        + ' vC = colOut; vMt = mt; vState = vec4(brk, blinkOn, effNight, iPos.w);'
         + (useU3 ? ''
           : ' vView = vec4(aug - wp, gl_Position.w);'
           + ' vec2 dd = wp.xz - aug.xz; vec2 sH = normalize(uSunDir.xz + vec2(0.0001));'
@@ -2673,7 +2960,12 @@
         + ' vec3 colOut = c;'
         + ' if (mt.z > 0.5 && mt.z < 1.5) colOut = c * uPaint;'
         + ' else if (mt.z >= 1.5 && mt.z < 2.5) colOut = c * uAccent;'
-        + ' vC = colOut; vMt = mt; vState = uState;'
+        + ' float inTun = step(1.5, uState.x);'
+        + ' float brk = clamp(uState.x - inTun * 2.0, 0.0, 1.0);'
+        + ' float effNight = max(uState.z, inTun * 0.95);'
+        + ' float bCode = uState.y;'
+        + ' float blinkOn = (bCode > 1.5) ? 1.0 : (((bCode > 0.5 && lp.x > 0.0) || (bCode < -0.5 && lp.x < 0.0)) ? 1.0 : 0.0);'
+        + ' vC = colOut; vMt = mt; vState = vec4(brk, blinkOn, effNight, uState.w);'
         + (useU3 ? ''
           : ' vView = vec4(aug - wp.xyz, gl_Position.w);'
           + ' vec2 dd = wp.xz - aug.xz; vec2 sH = normalize(uSunDir.xz + vec2(0.0001));'
@@ -2987,6 +3279,27 @@
     return b;
   }
 
+  // Dynamisches Wachsen der GPU-Instanz- & Schattenpuffer ueber 64 Fahrzeuge hinaus (Autobahn & dichte Open World!)
+  function vfVkEnsureGpuCap(gl, G, needCap) {
+    if (!G || needCap <= G.maxInstCap) return;
+    const newCap = Math.max(64, (needCap + 31) & ~31);
+    G.maxInstCap = newCap;
+    if (G.instanced && G.instVbos) {
+      G.instData = new Float32Array(newCap * VF_VERKEHR_INST_FLOATS);
+      for (let k = 0; k < G.instVbos.length; k++) {
+        if (!G.instVbos[k]) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, G.instVbos[k]);
+        gl.bufferData(gl.ARRAY_BUFFER, G.instData.byteLength, gl.DYNAMIC_DRAW);
+      }
+    }
+    G.shData = new Float32Array(newCap * 6 * 6);
+    if (G.shVbo) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, G.shVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, G.shData.byteLength, gl.DYNAMIC_DRAW);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  }
+
   function vfVerkehrMalen(gl, pv, auge, nachtF, customList, customScale) {
     const activeList = Array.isArray(customList) ? customList : vfVerkehrSt.activeList;
     if (!gl || !pv || !activeList.length) return;
@@ -2996,7 +3309,7 @@
     const wantU3 = vfVkU3Aktiv(gl);
     const wantU3S = wantU3 && typeof vfU3Stufe === 'function' ? vfU3Stufe() : 0;
     if (!vfVerkehrSt.gpu || vfVerkehrSt.gpu.gl !== gl || vfVerkehrSt.gpu.u3 !== wantU3 || vfVerkehrSt.gpu.u3S !== wantU3S) {
-      if (vfVerkehrSt.gpu && vfVerkehrSt.gpu.gl === gl) vfVerkehrWeg(gl);
+      if (vfVerkehrSt.gpu) vfVerkehrWeg(vfVerkehrSt.gpu.gl);
       try {
         vfVerkehrSt.gpu = vfVkGpuInit(gl);
       } catch (e) {
@@ -3006,10 +3319,18 @@
 
     const G = vfVerkehrSt.gpu;
     const sc = (typeof customScale === 'number' && customScale > 0) ? customScale : vfVkScale();
+    if (activeList.length > G.maxInstCap) vfVkEnsureGpuCap(gl, G, activeList.length);
     const eb = vfVkFrustum(pv, vfVerkehrSt.eb);
     const night = Number.isFinite(nachtF)
       ? vfVkClamp(nachtF, 0, 1)
       : (typeof vfNachtLicht === 'function' ? vfNachtLicht() : 0);
+
+    // Letzte Renderliste fuer vfVerkehrNaechsteLichter() merken (funktioniert auf Autobahn & Costa Corsa!)
+    if (!(typeof VF !== 'undefined' && VF && VF.spiegelPass)) {
+      vfVerkehrSt.lastRenderList = activeList;
+      vfVerkehrSt.lastRenderScale = sc;
+      vfVerkehrSt.lastRenderNight = night;
+    }
 
     // 1. Frustum-Culling & Gruppierung nach Fahrzeugklasse (0..5) + Bodenschatten-Batch sammeln
     const buckets = G.buckets;
@@ -3134,12 +3455,27 @@
     }
 
     gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.BACK);
+    // Im Rueckspiegel-Pass spiegelt die Projektion X (det < 0) -> FRONT cullen, damit KI-Autos nie auf links gedreht erscheinen!
+    const isSpiegelPass = (typeof VF !== 'undefined' && VF && !!VF.spiegelPass);
+    gl.cullFace(isSpiegelPass ? gl.FRONT : gl.BACK);
 
     const strideBytes = VF_VERKEHR_STRIDE * 4;
     const instStrideBytes = VF_VERKEHR_INST_FLOATS * 4;
     const pid = gl2 && typeof vfGl2ProgId === 'function' ? vfGl2ProgId(CP.p) : 0;
-    const hazardPulse = (Math.floor((vfVerkehrSt.lastClockMs || Date.now()) / 250) & 1) ? 1.0 : 0.0;
+    const nowBlinkMs = vfVerkehrSt.lastClockMs || Date.now();
+    const hazardPulse = (Math.floor(nowBlinkMs / 250) & 1) ? 1.0 : 0.0;
+    const evalBlinkCode = (car, slot) => {
+      if (car.haz >= 1.5 || car.crashT > 0 || car.shoved || car.fadePhase === 1) {
+        return hazardPulse > 0.5 ? 2.0 : 0.0;
+      }
+      const dir = car.blinkerDir || 0;
+      if (dir !== 0) {
+        const uidOff = ((slot && slot.uid ? slot.uid : 0) * 137) & 511;
+        const pulse = (Math.floor((nowBlinkMs + uidOff) / 360) & 1) ? 1.0 : 0.0;
+        if (pulse > 0.5) return dir > 0 ? 1.0 : -1.0;
+      }
+      return 0.0;
+    };
 
     if (G.instanced && G.instExt && CP.instanced) {
       const instExt = G.instExt;
@@ -3157,7 +3493,8 @@
           const car = list[i];
           const slot = car.slot;
           const b = vfVkCarBasis(car);
-          const haz = (car.crashT > 0 || car.shoved || car.fadePhase === 1) ? hazardPulse : 0.0;
+          const blinkCode = evalBlinkCode(car, slot);
+          const paintA = vfVkClamp(car.brakeLight || 0, 0, 1) + (car.inTunnel ? 2.0 : 0.0);
           // iM0: (lx*sc, ly*sc, lz*sc, cos(wheel))
           instBuf[ptr++] = b.lx * sc; instBuf[ptr++] = b.ly * sc; instBuf[ptr++] = b.lz * sc; instBuf[ptr++] = Math.cos(car.wheelAngle);
           // iM1: (ux*sc, uy*sc, uz*sc, sin(wheel))
@@ -3166,10 +3503,10 @@
           instBuf[ptr++] = b.fx * sc; instBuf[ptr++] = b.fy * sc; instBuf[ptr++] = b.fz * sc; instBuf[ptr++] = wheelR;
           // iPos: (xW, yW, zW, fade)
           instBuf[ptr++] = car.xM * sc; instBuf[ptr++] = car.yM * sc; instBuf[ptr++] = car.zM * sc; instBuf[ptr++] = car.fade;
-          // iPaint: (r, g, b, brakeLight)
-          instBuf[ptr++] = slot.paint[0]; instBuf[ptr++] = slot.paint[1]; instBuf[ptr++] = slot.paint[2]; instBuf[ptr++] = car.brakeLight;
-          // iAcc: (r, g, b, hazard)
-          instBuf[ptr++] = slot.accent[0]; instBuf[ptr++] = slot.accent[1]; instBuf[ptr++] = slot.accent[2]; instBuf[ptr++] = haz;
+          // iPaint: (r, g, b, brakeLight + inTunnel*2)
+          instBuf[ptr++] = slot.paint[0]; instBuf[ptr++] = slot.paint[1]; instBuf[ptr++] = slot.paint[2]; instBuf[ptr++] = paintA;
+          // iAcc: (r, g, b, blinkCode: 0=Aus, +1=Links, -1=Rechts, 2=Warnblinker)
+          instBuf[ptr++] = slot.accent[0]; instBuf[ptr++] = slot.accent[1]; instBuf[ptr++] = slot.accent[2]; instBuf[ptr++] = blinkCode;
         }
 
         const instVbo = G.instVbos[k];
@@ -3261,8 +3598,9 @@
           if (cu.uPaint) gl.uniform3f(cu.uPaint, slot.paint[0], slot.paint[1], slot.paint[2]);
           if (cu.uAccent) gl.uniform3f(cu.uAccent, slot.accent[0], slot.accent[1], slot.accent[2]);
           if (cu.uWheel) gl.uniform4f(cu.uWheel, Math.cos(car.wheelAngle), Math.sin(car.wheelAngle), wheelR, 0);
-          const haz = (car.crashT > 0 || car.shoved || car.fadePhase === 1) ? hazardPulse : 0.0;
-          if (cu.uState) gl.uniform4f(cu.uState, car.brakeLight, haz, night, car.fade);
+          const blinkCode = evalBlinkCode(car, slot);
+          const stateX = vfVkClamp(car.brakeLight || 0, 0, 1) + (car.inTunnel ? 2.0 : 0.0);
+          if (cu.uState) gl.uniform4f(cu.uState, stateX, blinkCode, night, car.fade);
 
           if (ibo) gl.drawElements(gl.TRIANGLES, drawCount, gl.UNSIGNED_SHORT, 0);
           else gl.drawArrays(gl.TRIANGLES, 0, drawCount);
@@ -3278,9 +3616,78 @@
     }
 
     if (gl2 && typeof vfGl2VaoEnde === 'function') vfGl2VaoEnde(gl);
+    if (isSpiegelPass) gl.cullFace(gl.BACK);
     gl.disable(gl.CULL_FACE);
     if (boundUmwVk) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_CUBE_MAP, null); }
     gl.activeTexture(gl.TEXTURE0);
+  }
+
+  // Exportierte Lichter-Abfrage fuer dynamische nasse Strassen-Scheinwerfer-/Ruecklicht-Reflexionen (Autobahn & Costa Corsa!)
+  function vfVerkehrNaechsteLichter(camX, camZ, maxN) {
+    const list = (Array.isArray(vfVerkehrSt.lastRenderList) && vfVerkehrSt.lastRenderList.length)
+      ? vfVerkehrSt.lastRenderList : vfVerkehrSt.activeList;
+    if (!list || !list.length) return [];
+    const cap = (Number.isFinite(maxN) && maxN > 0) ? (maxN | 0) : 12;
+    const sc = vfVerkehrSt.lastRenderScale > 0 ? vfVerkehrSt.lastRenderScale : vfVkScale();
+    const night = vfVerkehrSt.lastRenderNight > 0
+      ? vfVerkehrSt.lastRenderNight
+      : (typeof vfNachtLicht === 'function' ? vfNachtLicht() : 0);
+    const cx = Number.isFinite(camX) ? camX : 0;
+    const cz = Number.isFinite(camZ) ? camZ : 0;
+    const maxR2 = (220 * sc) * (220 * sc);
+    const cands = [];
+
+    for (let i = 0; i < list.length; i++) {
+      const car = list[i];
+      if (!car || car.fade < 0.25 || !car.slot) continue;
+      const effNight = Math.max(night, car.inTunnel ? 0.95 : 0);
+      const brk = vfVkClamp(car.brakeLight || 0, 0, 1);
+      if (effNight <= 0.12 && brk <= 0.25) continue;
+      const xW = car.xM * sc, zW = car.zM * sc;
+      const dx = xW - cx, dz = zW - cz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 > maxR2) continue;
+      cands.push({ car, d2, effNight, brk });
+    }
+    if (!cands.length) return [];
+    cands.sort((a, b) => a.d2 - b.d2);
+
+    const out = [];
+    for (let i = 0; i < cands.length && out.length < cap; i++) {
+      const it = cands[i];
+      const car = it.car, slot = car.slot;
+      const fLen = Math.hypot(car.fx || 0, car.fz || 0) || 1;
+      const fx = (car.fx || 0) / fLen, fz = (car.fz || -1) / fLen;
+      const hlW = (slot.halfL || 2.2) * sc;
+      const xW = car.xM * sc, yW = car.yM * sc, zW = car.zM * sc;
+      const fFade = car.fade;
+
+      if (it.effNight > 0.12 && out.length < cap) {
+        out.push({
+          x: xW + fx * hlW,
+          y: yW + 0.65 * sc,
+          z: zW + fz * hlW,
+          fx, fz,
+          col: [1.0, 0.94, 0.80],
+          power: it.effNight * fFade,
+          kind: 'head',
+          rad: 22.0 * sc,
+        });
+      }
+      if ((it.effNight > 0.12 || it.brk > 0.25) && out.length < cap) {
+        out.push({
+          x: xW - fx * hlW,
+          y: yW + 0.72 * sc,
+          z: zW - fz * hlW,
+          fx: -fx, fz: -fz,
+          col: [1.0, 0.08, 0.04],
+          power: Math.min(1.8, (it.effNight * 0.65 + it.brk * 1.15) * fFade),
+          kind: 'tail',
+          rad: 11.0 * sc,
+        });
+      }
+    }
+    return out;
   }
 
   function vfVerkehrWeg(gl) {
@@ -3330,5 +3737,7 @@
     vfVerkehrSt.init = false;
     vfVerkehrSt.lastTick = -1;
     vfVerkehrSt.fallbackAccumMs = 0;
+    vfVerkehrSt.lastRenderList = null;
+    vfVerkehrSt.lastRenderNight = 0;
     for (let i = 0; i < vfVerkehrSt.meshCache.length; i++) vfVerkehrSt.meshCache[i] = null;
   }

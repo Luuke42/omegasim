@@ -58536,8 +58536,8 @@
       // 2. Rechts- & Marken-Disclaimer (#sub-legal + Startseiten-Button)
       const leg = $('sub-legal');
       if (!leg || !/Marken|Haftungsausschluss/i.test(leg.textContent || '')) f.push('#sub-legal Disclaimer fehlt');
-      const legBtn = document.querySelector('.k-titel-fuss button[data-sub="legal"]');
-      if (!legBtn) f.push('Startseiten-Knopf Rechtliches fehlt');
+      const legBtn = document.querySelector('.k-titel-fuss a.foot-code[data-sub="legal"]');
+      if (!legBtn) f.push('Startseiten-Link Rechtliches fehlt');
       mass.push('legal=ok');
 
       // 3. Geschuetzte Modellkuerzel & Seriennamen aus UI-Klassen/Listen bereinigt
@@ -59786,6 +59786,109 @@
       Object.assign(zusatzPlatz(4).bindings, altBind4);
       restorePadStore();
       renderBindTable();
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.75: AAA-Overhaul (Infinite Autobahn, MX vs. ATV Legends Handling & Compound, Costa Corsa Open World & Traffic) =====
+  stAdd('v2.1.75: AAA-Overhaul (Autobahn A7, MX vs. ATV Legends Physik/Compound & Costa Corsa Open World/Verkehr)', async () => {
+    const f = [], mass = [];
+    const altAkt = VF.aktiv, altFrei = VF.frei, altMoto = VF.moto;
+    const altX = VF.x, altY = VF.y, altH = VF.h;
+    try {
+      // 1. Infinite Autobahn (BAB A 7): begrenzte Kurvenrichtung, sanfter Start, Far-LOD, Stau/Blinker, Verkehrslichter
+      if (typeof vfAbStateNeu !== 'function' || typeof vfAbKurvenPlanen !== 'function' || typeof vfAbHillY !== 'function') {
+        f.push('Autobahn-Kernfunktionen fehlen');
+      } else {
+        const A = vfAbStateNeu(7007007);
+        vfAbKurvenPlanen(A, 45000);
+        const maxH = Math.abs(A.hPlan || 0);
+        if (!(maxH <= 1.05)) f.push('Autobahn-Kurs driftet unbegrenzt: |hPlan|=' + maxH.toFixed(2));
+        const y0 = vfAbHillY(0, A.hillOff), y25 = vfAbHillY(25, A.hillOff);
+        const startGrade = Math.abs((y25 - y0) / 25);
+        if (!(startGrade < 0.08)) f.push('Autobahn Start-Steigung zu steil: ' + (startGrade * 100).toFixed(1) + '%');
+        if (typeof vfVerkehrNaechsteLichter !== 'function') f.push('vfVerkehrNaechsteLichter fehlt');
+        mass.push('autobahn(maxH=' + maxH.toFixed(2) + ',grade=' + (startGrade * 100).toFixed(1) + '%)');
+      }
+
+      // 2. MX vs. ATV Legends Handling & MX Compound: steile FMX-Lip, 8 Flutlichter, Schatten-Hook, kein Stand-Loop-Out, kein Whip-Korkenzieher
+      if (typeof vfMxBoden !== 'function' || typeof vfMxSchattenMalen !== 'function' || typeof vfMxLampenListe !== 'function') {
+        f.push('MX-Compound AAA-Hooks (vfMxSchattenMalen / vfMxLampenListe) fehlen');
+      } else {
+        const mxL = vfMxLampenListe();
+        if (!Array.isArray(mxL) || mxL.length < 6) f.push('vfMxLampenListe zu kurz: ' + (mxL && mxL.length));
+        if (typeof vfMxFmxRampAnalyticAt === 'function' && typeof VF_MX_FMX_RAMPS !== 'undefined') {
+          const fmx35 = VF_MX_FMX_RAMPS.find((r) => r.name === 'fmx35') || VF_MX_FMX_RAMPS[0];
+          if (fmx35) {
+            const rA = vfMxFmxRampAnalyticAt(fmx35.x, fmx35.z0 + fmx35.len * 0.90);
+            const rB = vfMxFmxRampAnalyticAt(fmx35.x, fmx35.z0 + fmx35.len * 0.99);
+            const angDeg = rA && rB ? Math.atan2(rB.zM - rA.zM, fmx35.len * 0.09) * 180 / Math.PI : 0;
+            if (!(angDeg >= 36)) f.push('fmx35 Rampenkante zu flach: ' + angDeg.toFixed(1) + ' deg');
+            mass.push('fmx35Lip=' + angDeg.toFixed(1) + 'deg');
+          }
+        }
+        // Stand-Vollgas-Launch darf mx450f nicht mehr auf den Kopf werfen (< 50 deg statt 179.8 deg!)
+        const flach = () => ({ zM: 0, zFrontM: 0, zRearM: 0, slopeF: 0, slopeR: 0, mat: 1, rut: 0, rutStrength: 0, rutDirX: 0, rutDirZ: 0, onTrack: true, isWhoop: false, isLip: false, isBerm: false, isLanding: false, hasRelief: true, source: 'mx' });
+        const simSt = { driveMode: 'forward', speedKmh: 0, currentGear: 0, rpm: 1850, rpmFrac: 0 };
+        VF.moto = vfMotoNeu('mx450f');
+        VF.x = 0; VF.y = 0; VF.h = 0;
+        let maxPitchDeg = 0;
+        for (let i = 0; i < 400; i++) {
+          vfMotoTeil(0.002, simSt, 0, 0, { id: 'mx450f', gas: 1.0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0, riderY: 0, groundFn: flach });
+          const pDeg = Math.max(Math.abs(VF.moto.airPitch || 0), Math.abs(VF.moto.wheelie || 0)) * 180 / Math.PI;
+          if (pDeg > maxPitchDeg) maxPitchDeg = pDeg;
+        }
+        if (!(maxPitchDeg < 50)) f.push('MX Stand-Vollgas-Ueberschlag: maxPitch=' + maxPitchDeg.toFixed(1) + ' deg');
+        if (!(VF.moto.vx > 6)) f.push('MX Stand-Vollgas beschleunigt nicht: vx=' + VF.moto.vx.toFixed(2));
+        // Luft-Whip darf nicht in Dzhanibekov-Korkenzieher kippen (Raeder rollen bereits mit Absprungtempo)
+        const Mw = vfMotoNeu('mx450f'); VF.moto = Mw;
+        Mw.airborne = true; Mw.worldZ = 10; Mw.airZ = 10; Mw.vz = 5; Mw.vx = 20; Mw.launchVz = 9; Mw.launchSlope = 0.5; Mw.groundZInit = true;
+        Mw.wheelOmegaR = 20 / Mw.P.rH; Mw.wheelOmegaF = 20 / Mw.P.rV;
+        const p0 = Mw.airPitch;
+        for (let i = 0; i < 300; i++) {
+          vfMotoTeil(0.002, simSt, -1, 0, { id: 'mx450f', gas: 0, brake: 0, rearBrake: 0, frontBrake: 0, riderX: 0.9, riderY: 0, groundFn: flach });
+        }
+        const pitchDriftDeg = Math.abs((Mw.airPitch - p0) * 180 / Math.PI);
+        if (!(pitchDriftDeg < 35)) f.push('MX Whip Korkenzieher-Drift zu gross: ' + pitchDriftDeg.toFixed(1) + ' deg');
+        mass.push('mxLaunch=' + maxPitchDeg.toFixed(1) + 'deg(vx=' + VF.moto.vx.toFixed(1) + '),whipDrift=' + pitchDriftDeg.toFixed(1) + 'deg,mxLamps=' + mxL.length);
+      }
+
+      // 3. Costa Corsa Open World & Traffic AI: vfOwMalenTrans, 352 Lampen, sanfte Tunnel-Uebergaenge
+      if (typeof vfOwMalenTrans !== 'function' || typeof vfOwLampenListe !== 'function') {
+        f.push('Costa Corsa AAA-Hooks (vfOwMalenTrans / vfOwLampenListe) fehlen');
+      } else {
+        await vfOwLaden();
+        const owL = vfOwLampenListe();
+        if (!Array.isArray(owL) || owL.length < 50) f.push('vfOwLampenListe zu klein: ' + (owL && owL.length));
+        const D = typeof vfOwDaten !== 'undefined' ? vfOwDaten : null;
+        if (D && D.tunnels && D.tunnels.length >= 2) {
+          const tn = D.tunnels.find((x) => x && x.kind === 'tunnel');
+          const p0 = tn.pts[0], p1 = tn.pts[1];
+          const dx = p1[0] - p0[0], dz = p1[2] - p0[2], len = Math.hypot(dx, dz) || 1;
+          const fx = dx / len, fz = dz / len;
+          const sOw = VF_OW_MASSSTAB;
+          const inB = vfOwBoden((p0[0] + fx * 1.5) * sOw, (p0[2] + fz * 1.5) * sOw, p0[1]);
+          const outB = vfOwBoden((p0[0] - fx * 1.5) * sOw, (p0[2] - fz * 1.5) * sOw, p0[1]);
+          const stepM = Math.abs(inB.zM - outB.zM);
+          if (!(stepM < 0.35)) f.push('Tunnel-Einfahrtsstufe zu gross: ' + stepM.toFixed(2) + ' m');
+          mass.push('owLamps=' + owL.length, 'tunStep=' + (stepM * 100).toFixed(1) + 'cm');
+        }
+      }
+
+      // 4. Freischalt-Popup (#k-frage) liegt ausserhalb von <main> (z-index 1) direkt unter <body> ueber #vf-auto-popup
+      const kf = document.getElementById('k-frage');
+      if (!kf || kf.parentElement !== document.body) {
+        f.push('#k-frage liegt noch in <main> statt direkt unter <body> (wird von #vf-auto-popup verdeckt)');
+      } else {
+        const kfZ = parseInt(getComputedStyle(kf).zIndex || '0', 10);
+        if (!(kfZ >= 600)) f.push('#k-frage z-index zu niedrig: ' + kfZ);
+        else mass.push('kFrageZ=' + kfZ);
+      }
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      VF.aktiv = altAkt; VF.frei = altFrei; VF.moto = altMoto;
+      VF.x = altX; VF.y = altY; VF.h = altH;
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

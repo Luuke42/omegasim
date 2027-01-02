@@ -142,7 +142,7 @@
   const VF_U3_RING = { e0: -1.6, e1: 9.6, garten1: 21 };
   function vfU3Wellen(rnd, n, von) { const W = []; for (let i = 0; i < n; i++) W.push([von + i, rnd() * 6.2832, 1 / (1 + i * 0.55)]); const s = W.reduce((a, w) => a + w[2], 0); return (g) => { let v = 0; for (const w of W) v += Math.sin(g * 0.0174533 * w[0] + w[1]) * w[2]; return 0.5 + 0.5 * v / s * 1.6; }; }
   function vfU3RingBauen(gl, N, klein) {
-    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!(VF.gel || (VF.frei && (VF.frei.mxCompound || VF.frei.openWorld))), flug = !!(VF.frei && VF.frei.flugplatz);
+    const garten = !!(VF.flaeche && VF.flaeche.terr), berg = !!(VF.gel || VF.autobahn || (VF.frei && (VF.frei.mxCompound || VF.frei.openWorld))), flug = !!(VF.frei && VF.frei.flugplatz);
     const W = Math.min(klein ? 4096 : 8192, gl.getParameter(gl.MAX_TEXTURE_SIZE)), H = (garten || berg || flug) ? (klein ? 384 : 512) : 256;
     const E0 = berg ? -4.5 : (flug ? -2.4 : VF_U3_RING.e0), E1 = garten ? VF_U3_RING.garten1 : (flug ? 7.6 : VF_U3_RING.e1), A = VF_U3_NATUR.arten, rnd = vfZufall(garten ? 2207 : flug ? 3207 : 1207), a = [];
     const X = (g) => g / 180, Y = (e) => (e - E0) / (E1 - E0) * 2 - 1, code = (D) => Math.sqrt(D / 9000);
@@ -280,7 +280,8 @@
     gl.uniform4f(u.an, N.wolken ? 1 : 0, bed, ringDa ? 1 : 0, 0);
     if (u.ringE) {
       const flug = !!(N.ring && N.ring.flug);
-      const dipDeg = (!umwelt && !backen && flug) ? vfU3HorizontDipRad() * 57.29578 : 0;
+      const dipAn = flug || !!(VF.frei && VF.frei.openWorld);
+      const dipDeg = (!umwelt && !backen && dipAn) ? vfU3HorizontDipRad() * 57.29578 : 0;
       gl.uniform4f(u.ringE, N.ring ? N.ring.e0 : 0, N.ring ? 1 / (N.ring.e1 - N.ring.e0) : 1, flug ? 62000 : 9000, dipDeg);
     }
     if (u.lodK) gl.uniform2f(u.lodK, umwelt ? 2 : 0, umwelt ? 3 : 0);
@@ -413,9 +414,12 @@
           continue;
         }
         if (istMxW) {
-          // v2.1.52: MX Freestyle Compound (1:1,845) - natuerliche Eichen-, Birken-, Linden- & Buschgruppen auf exakter Terrainhoehe.
+          // v2.1.52 / v2.1.75: MX Freestyle Compound (1:1,845) - trockene kalifornische Kiefern, Zypressen & Wacholder-Buesche (o[3] aus 60d7).
           const rohH = o[2] || 18;
-          if (rohH < 11.2 || (Math.abs(rohH - 18) < 0.01 && rnd() < 0.26)) {
+          const artHint = (o.length >= 4 && o[3] !== undefined && o[3] !== null) ? (o[3] | 0) : -1;
+          if (artHint >= 0) {
+            setz(o[0], o[1], rohH * (artHint === 6 ? 0.92 : 1.24), artHint);
+          } else if (rohH < 11.2 || (Math.abs(rohH - 18) < 0.01 && rnd() < 0.26)) {
             setz(o[0], o[1], (rohH < 11.2 ? rohH : (6.8 + rnd() * 5.2)) * 0.92, 6);
           } else {
             const hMx = Math.abs(rohH - 18) < 0.01 ? (16.5 + rnd() * 15.5) : (rohH * 1.48);

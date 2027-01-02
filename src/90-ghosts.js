@@ -15180,12 +15180,18 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
         mxR1Br = applyDeadzone(Math.max(0, Math.min(1, Math.max(bR1, stdR1))), TRIGGER_DEADZONE);
       }
       const steerRaw = applyDeadzone(readBindingValue(pad, bindings.steering));
+      // v2.1.75 (MX vs. ATV Legends): Auf MX-Bikes ist L2 (brakeRaw) die analoge Kupplung (VF.motoClutch),
+      // L1 = Hinterradbremse, R1 = Vorderradbremse — ohne dass L1/R1 den Rueckwaertsgang ausloesen!
+      const mxStandRueck = mxPadAktiv && throttleRaw < 0.05 && brakeRaw > 0.25 && mxL1Br < 0.1 && mxR1Br < 0.1
+        && (typeof VF !== 'undefined' && VF && VF.moto && Math.abs(VF.moto.vx || 0) < 0.65);
+      const mxClutchVal = mxPadAktiv && !mxStandRueck ? brakeRaw : 0;
       let brakePadEff = mxPadAktiv
-        ? Math.max(brakeRaw, mxL1Br * 0.52, mxR1Br * 0.72, (mxL1Br > 0.2 && mxR1Br > 0.2) ? Math.max(mxL1Br, mxR1Br) : 0)
+        ? (mxStandRueck ? brakeRaw : Math.max(mxL1Br * 0.52, mxR1Br * 0.72, (mxL1Br > 0.2 && mxR1Br > 0.2) ? Math.max(mxL1Br, mxR1Br) : 0))
         : brakeRaw;
       [throttleRaw, brakePadEff] = rennPauseFilterGas(1, throttleRaw, brakePadEff);
       if (typeof VF !== 'undefined' && VF) {
-        VF.motoPad = mxPadAktiv ? { rear: brakePadEff > 0 ? mxL1Br : 0, front: brakePadEff > 0 ? mxR1Br : 0, l2: brakeRaw, t: performance.now() } : null;
+        VF.motoClutch = mxPadAktiv ? mxClutchVal : 0;
+        VF.motoPad = mxPadAktiv ? { rear: mxL1Br, front: mxR1Br, l2: mxStandRueck ? brakeRaw : 0, clutch: mxClutchVal, t: performance.now() } : null;
       }
       padDiagSetzen('keiner - Pad faehrt', pad, throttleRaw, brakePadEff, steerRaw);
 
@@ -15217,7 +15223,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       applySteerInput(SRC.PAD, steerRaw);
       // Rueckwaertsgang per Gas+Bremse (50-drive.js): im von dort eingelegten Rueckwaertsgang gilt statt "Gas minus
       // Bremse" (das waere bei beiden Pedalen 0) der Rueckgabewert.
-      const gbUeber = (typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakePadEff) : null;
+      const gbUeber = (!mxPadAktiv && typeof gasBremseRueckwaertsPruefen === 'function') ? gasBremseRueckwaertsPruefen(throttleRaw, brakePadEff) : null;
       applyThrottleInput(SRC.PAD, gbUeber !== null ? gbUeber : throttleRaw - brakePadEff,
         gbUeber !== null ? undefined : throttleRaw, gbUeber !== null ? undefined : brakePadEff);
 

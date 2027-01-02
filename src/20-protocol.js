@@ -131,11 +131,16 @@
     if (ls.front && !lampFlicker(0)) lb &= ~LIGHT_HEAD & 0xff;
     if (ls.rear && !lampFlicker(1)) lb &= ~LIGHT_BRAKE & 0xff;
     // Byte 8: 0x80 = Standard-Firmware-Begrenzung (geschwindigkeitsabhaengiger Lenkwinkeldeckel).
-    // Entdeckung von antsinmypants (v2.1.73): Byte 8 = 0xFF hebt die geschwindigkeitsabhaengige
-    // Lenkwinkelbegrenzung der Fahrzeugfirmware auf (echtes mechanisches Uebersteuern im Modus
-    // 'Ants (WIP)'). Byte 10 (z. B. 0x22) steuert u. a. die interne Gyro-Kreiselstabilisierung
-    // (steering assist); das Gyro selbst ist in den untersuchten BLE-Notify-Paketen nicht sichtbar
-    // (Notify Bytes 2-4 liefern 3-Achsen-Beschleunigungsdaten in 0,01-g-Schritten: 0x64 = +1 g, 0x9C = -1 g).
+    // Entdeckung von antsinmypants (v2.1.73 / Korrektur v2.1.75):
+    // - Byte 8 = 0xFF hebt die geschwindigkeitsabhaengige Lenkwinkelbegrenzung der Fahrzeugfirmware
+    //   auf (echtes mechanisches Uebersteuern im Modus 'Ants (WIP)').
+    // - Interner Gyro der Fahrzeugfirmware: immer aktiv, sobald der Motor laeuft (nicht per Byte 10
+    //   abgeschaltet); Empfindlichkeit variiert leicht mit der Geschwindigkeit, Vorzeichen dreht sich
+    //   mit der Fahrtrichtung um (sonst waere Rueckwaertsfahren instabil). Eine schnelle Gyro-Regelung
+    //   muss daher direkt auf dem Fahrzeug laufen (ueber die BLE-Funkstrecke eignet sich eher das
+    //   simulierte traegere Verhalten von 1:1-Autos).
+    // - Das Gyro selbst ist in den untersuchten BLE-Notify-Paketen nicht sichtbar (Notify Bytes 2-4
+    //   liefern 3-Achsen-Beschleunigungsdaten in 0,01-g-Schritten: 0x64 = +1 g, 0x9C = -1 g).
     const body = [0xaf, 0x00, 0x00, 0x00, 0x00, 0x00, throttleByte, steerByte, 0x80, steerByte, 0x60, 0x00, 0x01, 0x00, lb, 0x04, 0x00, 0x00, 0x00];
     // The probe rewrites individual bytes BEFORE the checksum, so every variant still
     // carries a valid CRC — otherwise the car would simply drop the packet and the

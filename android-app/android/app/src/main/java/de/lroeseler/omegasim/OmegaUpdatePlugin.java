@@ -60,8 +60,8 @@ public class OmegaUpdatePlugin extends Plugin {
     static final int APK_STUFE = 2;
 
     static final String QUELLE = "https://luuke42.github.io/omegasim/";
-    static final String QUELLE_ERSATZ = "https://luuke42.github.io/omegasim/";
-    static final int MAX_DATEI_VERSUCHE = 4;
+    static final String QUELLE_ERSATZ = "https://raw.githubusercontent.com/Luuke42/omegasim/main/";
+    static final int MAX_DATEI_VERSUCHE = 6;
     static final String PREFS = "OmegaUpdate";
     static final String K_OFFEN = "offen";            // umgeschaltet, noch nicht bestaetigt
     static final String K_OFFEN_VERSION = "offenVersion";
@@ -385,7 +385,7 @@ public class OmegaUpdatePlugin extends Plugin {
                 letzter = e;
             }
             if (versuch + 1 < MAX_DATEI_VERSUCHE) {
-                try { Thread.sleep(1000L * (1 << versuch)); } catch (InterruptedException ie) {
+                try { Thread.sleep(Math.min(8000L, 1000L * (1 << Math.min(3, versuch)))); } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     throw new IOException("Unterbrochen", ie);
                 }
@@ -432,6 +432,7 @@ public class OmegaUpdatePlugin extends Plugin {
         c.setReadTimeout(30000);
         c.setUseCaches(false);
         c.setRequestProperty("Cache-Control", "no-cache");
+        c.setRequestProperty("Connection", "keep-alive");
         int code = c.getResponseCode();
         if (code != 200) throw new IOException("HTTP " + code + " fuer " + url);
         return c.getInputStream();

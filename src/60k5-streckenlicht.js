@@ -58,14 +58,32 @@
   // GLSL: Beitrag des Streckenlichts; oben = Anteil der Flaeche, der nach oben zeigt (0..1). klB setzt karte().
   function vfStrLichtGlsl(oben) {
     if (!vfU3Dunkel()) return '';
-    const C = VF_STRLICHT, S = C.strecken[VF.freiId || vfFreiWahl()], f = ((S && S.farbe) || C.farbe).map((x) => (x * C.kraft).toFixed(4)).join(', ');
+    const C = VF_STRLICHT, S = C.strecken[VF.freiId || vfFreiWahl()];
+    const istMxL = typeof vfMxAktiv === 'function' && vfMxAktiv();
+    const istOwL = typeof vfOwAktiv === 'function' && vfOwAktiv();
+    const baseCol = (S && S.farbe) || (istMxL ? [1.0, 0.95, 0.86] : istOwL ? [1.0, 0.84, 0.58] : C.farbe);
+    const f = baseCol.map((x) => (x * C.kraft).toFixed(4)).join(', ');
     return ' + vec3(' + f + ') * (klB * ' + (oben ? '(0.35 + 0.65 * ' + oben + ')' : '1.0') + ')';
   }
-  function vfStrLichtDa() { return !!(VF.freiId && VF_STRLICHT.strecken[VF.freiId] && vfU3Dunkel()); }
+  function vfStrLichtDa() {
+    if (!vfU3Dunkel()) return false;
+    if (VF.freiId && VF_STRLICHT.strecken[VF.freiId]) return true;
+    if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwLampenListe === 'function') return true;
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxLampenListe === 'function') return true;
+    return false;
+  }
   function vfStrLichtSichtbar() { const S = VF_STRLICHT.strecken[VF.freiId]; return !!(VF.freiId && S && (S.immer || vfU3Dunkel())); }   // Masten; Licht nur vfStrLichtDa
   function vfStrLichtBoden(x, y) { return VF.gel ? vfGelH(x, y) : vfGpReliefH(x, y); }
   // Lichtkreise fuer die Bodenkarte: { x, y (Mitte), ax, ay (Halbachse 1), bx, by (Halbachse 2), k }.
   function vfStrLichtKreise(id) {
+    if (typeof vfOwAktiv === 'function' && vfOwAktiv() && typeof vfOwLampenListe === 'function') {
+      const owL = vfOwLampenListe() || [];
+      return owL.map((l) => ({ x: l.x, y: l.z, ax: l.rad || 22, ay: 0, bx: 0, by: l.rad || 22, k: 0.44 }));
+    }
+    if (typeof vfMxAktiv === 'function' && vfMxAktiv() && typeof vfMxLampenListe === 'function') {
+      const mxL = vfMxLampenListe() || [];
+      return mxL.map((l) => ({ x: l.targetX !== undefined ? l.targetX : l.x, y: l.targetZ !== undefined ? l.targetZ : l.z, ax: l.radius || 52, ay: 0, bx: 0, by: l.radius || 52, k: (l.intensity || 0.72) * 0.65 }));
+    }
     const S = VF_STRLICHT.strecken[id], M = VF_STRLICHT.mast, B = VF_STRLICHT.box;
     if (!S) return [];
     const L = S.masten.map(([x, y, fx, fy, vor]) => ({ x: x + fx * vor, y: y + fy * vor, ax: fx * M.quer, ay: fy * M.quer, bx: -fy * M.laengs, by: fx * M.laengs, k: M.hell }));

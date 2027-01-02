@@ -130,6 +130,12 @@
     const ls = schadenLicht || lightDamage;
     if (ls.front && !lampFlicker(0)) lb &= ~LIGHT_HEAD & 0xff;
     if (ls.rear && !lampFlicker(1)) lb &= ~LIGHT_BRAKE & 0xff;
+    // Byte 8: 0x80 = Standard-Firmware-Begrenzung (geschwindigkeitsabhaengiger Lenkwinkeldeckel).
+    // Entdeckung von antsinmypants (v2.1.73): Byte 8 = 0xFF hebt die geschwindigkeitsabhaengige
+    // Lenkwinkelbegrenzung der Fahrzeugfirmware auf (echtes mechanisches Uebersteuern im Modus
+    // 'Ants (WIP)'). Byte 10 (z. B. 0x22) steuert u. a. die interne Gyro-Kreiselstabilisierung
+    // (steering assist); das Gyro selbst ist in den untersuchten BLE-Notify-Paketen nicht sichtbar
+    // (Notify Bytes 2-4 liefern 3-Achsen-Beschleunigungsdaten in 0,01-g-Schritten: 0x64 = +1 g, 0x9C = -1 g).
     const body = [0xaf, 0x00, 0x00, 0x00, 0x00, 0x00, throttleByte, steerByte, 0x80, steerByte, 0x60, 0x00, 0x01, 0x00, lb, 0x04, 0x00, 0x00, 0x00];
     // The probe rewrites individual bytes BEFORE the checksum, so every variant still
     // carries a valid CRC — otherwise the car would simply drop the packet and the
@@ -256,6 +262,12 @@
     writeInFlight = false;
   }
 
+  // v2.1.73 (antsinmypants): Byte 8 = 0xFF im Modus 'Ants (WIP)' (nicht unter Autopilot).
+  function antsModeBytes(baseBytes, motor, apFaehrt) {
+    if (apFaehrt || !(motor && motor.config && motor.config.ants)) return baseBytes;
+    return baseBytes ? Object.assign({}, baseBytes, { 8: 0xff }) : { 8: 0xff };
+  }
+
   let keinZielLetzte = 0;   // Rate-Limit fuer die "(kein Ziel)"-Meldung, s.u.
   async function sendControlValue(overrideSteer, overrideThrottle) {
     const steer = overrideSteer !== undefined ? overrideSteer : steerX;
@@ -315,6 +327,9 @@
     // prueft auf undefined.
     const modeBytes = (typeof playerCar !== 'undefined' && playerCar)
       ? playerCar.modeBytes : null;
+    // v2.1.73 (antsinmypants): Im Modus 'Ants (WIP)' Byte 8 auf 0xFF setzen (hebt das
+    // geschwindigkeitsabhaengige Lenkwinkel-Limit der Fahrzeugfirmware auf), ohne playerCar.modeBytes zu mutieren.
+    const sendBytes = antsModeBytes(modeBytes, typeof physEngine !== 'undefined' ? physEngine : null, apFaehrt);
     // ---- DIE QUERLAGE DES FAHRERAUTOS, fuer die Ghosts -----------------------------
     //
     // BESTELLT: "Ghosts sollen auch dem Fahrerauto ausweichen, wenn es langsamer faehrt."
@@ -347,7 +362,7 @@
         pg.querSoll = (pg.querSoll || 0) + (roh - (pg.querSoll || 0)) * 0.25;
       }
     }
-    const payload = buildCommandPacket(steer, throttle, undefined, modeBytes);
+    const payload = buildCommandPacket(steer, throttle, undefined, sendBytes);
     recWrite(payload);
     // A car given the "Steuern" role in the garage becomes the write target. Falls back to
     // the BLE explorer's selection so the developer workflow keeps working untouched.
@@ -760,10 +775,11 @@
     // dem vollstaendigen Aufbau) ist sie da.
     const kopflicht2 = headlichtVon(z, z.licht)
       && !(typeof akkuBlinkAus === 'function' && akkuBlinkAus(z.car, Date.now()));
+    const apZ = typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr);
     writeToCar(z.car, steer, throttle,
                trackModeBit() | (kopflicht2 ? LIGHT_HEAD : 0)
                  | (z.outBrake ? LIGHT_BRAKE : 0),
-               z.car.modeBytes || null)
+               antsModeBytes(z.car.modeBytes || null, z.motor, apZ))
       .catch(e => log('Senden P' + z.nr + ' fehlgeschlagen: ' + (e && e.message || e), 'err'));
   }
   setInterval(controlHeartbeat, CONTROL_SEND_INTERVAL_MS);

@@ -1301,7 +1301,7 @@
     const pSel = $('evo-preset');
     if (pSel && !pSel.options.length && typeof PRESETS !== 'undefined' && PRESETS) {
       const keys = (typeof PRESETS_REIHENFOLGE !== 'undefined' && Array.isArray(PRESETS_REIHENFOLGE))
-        ? PRESETS_REIHENFOLGE.filter((k) => PRESETS[k]) : Object.keys(PRESETS);
+        ? PRESETS_REIHENFOLGE.filter((k) => PRESETS[k] && !PRESETS[k].nurOptionen) : Object.keys(PRESETS);
       for (const k of keys) {
         const o = document.createElement('option');
         o.value = k;

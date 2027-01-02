@@ -167,6 +167,7 @@
   // Unterseite), dann der Stapel, zuletzt die Eltern-Ebene.
   function konsoleZurueck() {
     if (typeof optInfoOffen === 'function' && optInfoOffen()) { optInfoSchliessen(); return true; }
+    if (kFrageOffen) { konsoleFrageZu(); return true; }
     // v1.4.33: Kreis schliesst das Setup-Fenster (98i-setup.js) und bleibt in der Garage.
     if (typeof setupFensterOffen === 'function' && setupFensterOffen()) { setupSchliessen(); return true; }
     if (typeof dvAuswahlOffen === 'function' && dvAuswahlOffen()) { dvAuswahlSchliessen(); return true; }
@@ -186,7 +187,6 @@
     }
     if ($('mp-info') && !$('mp-info').hidden && typeof mpiStop === 'function') { mpiStop(); return true; }
     menuNavTextfeldLoesen();
-    if (kFrageOffen) { konsoleFrageZu(); return true; }
     if (typeof konsoleTourOffen === 'function' && konsoleTourOffen()) { konsoleTourZurueck(); return true; }
     const lb = $('lb-wrap');
     if (lb && lb.classList.contains('on') && $('lb-close')) { $('lb-close').click(); return true; }
@@ -683,9 +683,14 @@
     // Leeren: der Text bliebe sonst unsichtbar im Dokument stehen, nach einem Sprachwechsel
     // in der alten Sprache (der Sprachtest hat ihn gefunden).
     ['k-frage-titel', 'k-frage-text', 'k-frage-knoepfe'].forEach((id) => { if ($(id)) $(id).textContent = ''; });
+    const bd = $('k-frage-bild');
+    if (bd) { bd.innerHTML = ''; bd.hidden = true; }
     document.querySelectorAll('.menu-nav-sel').forEach((el) => el.classList.remove('menu-nav-sel'));
     menuNavEnsureContext();
-    if (kAktiverTab() === 'fahren') konsoleFokusAuf(playerCar ? 'fa-start' : 'fa-auto');
+    const wahlOffen = (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen())
+      || (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen());
+    if (wahlOffen) menuNavRender();
+    else if (kAktiverTab() === 'fahren') konsoleFokusAuf(playerCar ? 'fa-start' : 'fa-auto');
     konsoleZeichnen();
   }
 

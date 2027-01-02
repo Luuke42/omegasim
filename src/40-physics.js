@@ -640,6 +640,14 @@
         pacejkaRutschVortrieb: 0.55,
         pacejkaLeistung: 1.4,
         pacejkaHaltMax: 2.0,
+        // ---- ANTS (WIP) (v2.1.73, Entdeckung von antsinmypants) ----
+        // Byte 8 = 0xFF im 20-Byte-BLE-Steuerpaket hebt die geschwindigkeitsabhaengige
+        // Lenkwinkelbegrenzung der Fahrzeugfirmware auf (echtes mechanisches Uebersteuern).
+        // Bei Uebersteuern gibt dieser Modus zusaetzlich einen kurzen Gas- und Lenkschub,
+        // der beim Gegenlenken oder Bremsen sofort wieder abgebrochen wird.
+        ants: false,
+        antsGasSchub: 0.24,          // zusaetzlicher Gasschub auf motorPWM beim Uebersteuern
+        antsLenkSchub: 0.22,         // zusaetzlicher Lenkschub in Rutschrichtung (nutzt Byte 8 = 0xFF)
 
         // ---- GRAN ACCELERATO (v1.2.62): ACC-/GT7-artiges Fahrgefuehl auf Pacejka-Basis ----
         // Eigener Steuerungsmodus "gran": wie Pacejka, aber mit Abtrieb, tempoabhaengiger
@@ -1119,6 +1127,8 @@
         // Antriebsfaktor waehrend des Rutschens (1 = voll), wie lange der Rutsch schon haelt,
         // und ob er unter Gas kam (fuer die Vibration).
         pacVortrieb: 1, pacHaltSeit: 0, pacLeistung: false,
+        // v2.1.73 Ants (WIP): aktiver Gas- & Lenkschub beim Uebersteuern (klingt ab / bei Gegenlenken 0).
+        antsSchub: 0, antsLenk: 0, antsPhase: 0,
         // ayUse und vLimitKmh standen hier und liest jetzt niemand mehr. Sie waren fuer eine
         // Anzeige gedacht, die gefahren gemessen dauerhaft am Anschlag stand - siehe den
         // Skalenwiderspruch in yawStep. Ein Zustandsfeld ohne Leser ist toter Ballast, und
@@ -1207,7 +1217,8 @@
       // (pacGasFaktor steht als freie Funktion daneben, damit ein Test sie ohne Motor rechnen kann.)
       const st = this.state, cfg = this.config;
       // v1.3.88: auf einer Oelspur (Zufallsevents, cfg.zevOel) kommt das Heck auch ohne den Schalter.
-      const heck = !!cfg.pacejkaUebersteuern || cfg.zevOel > 0;
+      // v2.1.73: im Modus 'Ants (WIP)' (cfg.ants) ist Uebersteuern immer aktiv.
+      const heck = !!cfg.pacejkaUebersteuern || !!cfg.ants || cfg.zevOel > 0;
       const gas = inputs ? Math.max(0, inputs.throttle || 0) : 0;
       const bremse = inputs ? Math.max(0, inputs.brake || 0) : 0;
       const kmhAnteil = Math.abs(st.speedKmh) / cfg.topSpeedKmh;
@@ -1278,8 +1289,23 @@
         ? 1 - cfg.pacejkaRutschVortrieb * Math.min(1, st.pacUeber / Math.max(0.01, cfg.pacejkaUeberMax))
         : 1;
       st.pacZustand = st.pacUeber > 0.03 ? 'ueber' : (st.pacUnter < 0.97 ? 'unter' : '');
+      // v2.1.73 Ants (WIP): bei Uebersteuern gezielter Gas- und Lenkschub (nutzt Byte 8 = 0xFF
+      // ohne geschwindigkeitsabhaengige Lenkwinkelbegrenzung der Fahrzeugfirmware). Gegenlenken
+      // oder Bremsen bricht beide Schuebe sofort ab, damit das Auto sauber gefangen wird.
+      if (cfg.ants) {
+        if (st.pacUeber > 0.03 && st.pacRichtung && !gegen && bremse <= 0.05 && kmhAnteil > 0.14) {
+          st.antsPhase = Math.min(1.5, (st.antsPhase || 0) + dt);
+          const antsSt = Math.min(1, st.pacUeber / Math.max(0.05, cfg.pacejkaUeberMax));
+          st.antsLenk = st.pacRichtung * (cfg.antsLenkSchub || 0.22) * antsSt * Math.exp(-st.antsPhase * 0.95);
+          st.antsSchub = (cfg.antsGasSchub || 0.24) * antsSt * Math.exp(-st.antsPhase * 1.15);
+        } else {
+          st.antsLenk = 0; st.antsSchub = 0; st.antsPhase = 0;
+        }
+      } else {
+        st.antsLenk = 0; st.antsSchub = 0; st.antsPhase = 0;
+      }
       this.outputs.servoAngle = Math.max(-1, Math.min(1,
-        this.outputs.servoAngle * st.pacUnter + st.pacRichtung * st.pacUeber));
+        this.outputs.servoAngle * st.pacUnter + st.pacRichtung * st.pacUeber + (st.antsLenk || 0)));
     }
 
     // ---- GRAN HYBRISMO / ASSETTO CARRERA: der Pacejka-Schritt, verfeinert ------------------
@@ -1953,6 +1979,7 @@
       st.pacUnter = 1; st.pacUeber = 0; st.pacRichtung = 0;
       st.pacNutzV = 0; st.pacNutzH = 0; st.pacZustand = '';
       st.pacVortrieb = 1; st.pacHaltSeit = 0; st.pacLeistung = false;
+      st.antsSchub = 0; st.antsLenk = 0; st.antsPhase = 0;
       st.granYaw = 0; st.granZentr = 1;
       st.lcNick = 0; st.lcAbsAn = 0; st.lcAbsPh = 0; st.lcAbsDruck = 1; st.lcRadBlock = 0;
       st.lcTcAn = 0; st.lcTcCut = 0; st.lcTcI = 0; st.lcTcPh = 0;
@@ -3008,7 +3035,9 @@
       const roh = Math.max(-1.4, Math.min(1.4, dvdt / bezug));
       const aG = 1 - Math.exp(-dt / 0.12);
       st.gLong = st.gLong + (roh - st.gLong) * aG;
-      this.outputs.motorPWM = Math.max(-1, Math.min(1, output));
+      const antsOut = (cfg.ants && !reversing && !inNeutral && !isBraking && cfg.speedLimitFactor >= 0.99)
+        ? (st.antsSchub || 0) : 0;
+      this.outputs.motorPWM = Math.max(-1, Math.min(1, output + antsOut));
       this.outputs.lights.head = !!inputs.headlights;
       this.outputs.lights.brake = !reversing && isBraking; // reversing must not light it
 

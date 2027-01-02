@@ -2411,6 +2411,7 @@
     try { gCfg = (typeof ghostCfg !== 'undefined' && ghostCfg) ? ghostCfg : null; } catch (e) { gCfg = null; }
     const maxAussen = neon4MaxAussen(o);
     const istGran = !!(cfg && cfg.gran);
+    const istAnts = !!(cfg && cfg.ants);
     const istPacejka = !!(cfg && cfg.pacejka && !cfg.gran);
     const istRc = !!(cfg && !istGran && !istPacejka
       && ((cfg.steerResponse || 0) >= 3.5 || (cfg.corneringLoad !== undefined && cfg.corneringLoad <= 0.45)));
@@ -2418,11 +2419,13 @@
       && ((cfg.brakeDecelBase || 0.72) >= 1.4 || (cfg.corneringLoad !== undefined && cfg.corneringLoad <= 1.0)));
 
     const modus = istGran ? 'librecorsa'
+      : istAnts ? 'ants'
       : istPacejka ? 'pacejka'
       : istRc ? 'rc'
       : istArcade ? 'arcade'
       : 'physik';
     const name = istGran ? (cfg.granArt === 'acc' ? 'LibreCorsa' : 'LibreCorsa GT3')
+      : istAnts ? 'Ants (WIP)'
       : istPacejka ? 'Pacejka'
       : istRc ? 'RC'
       : istArcade ? 'Arcade'
@@ -2656,11 +2659,14 @@
     const bahnAus = (alpha) => pts.map((p, i) => [p.x + nrm[i].x * alpha[i],
                                                   p.y + nrm[i].y * alpha[i]]);
 
-    // Zielfunktion: echte Neon-4-Rundenzeit (Aero + Reibkreis) + physische Querraten- & Lenkruhe-Strafe.
+    // Zielfunktion (v2.1.73, inspiriert von LibreCorsa planner/lock_line):
+    // echte Neon-4-Rundenzeit (Aero + Reibkreis) + physische Querraten-, Lenkruhe-
+    // und Haarnadel-Einschlag-Grenzkruemmungs-Strafe fuer ruhige echte NPCs.
+    const kLockMax = 1 / 14;
     const kostenVon = (alpha) => {
       const bahn = bahnAus(alpha);
       const lap = neon4LapTime(bahn, closed, prof);
-      let ratePen = 0, ruckPen = 0;
+      let ratePen = 0, ruckPen = 0, lockPen = 0;
       const limitRate = prof.querRateE;
       for (let i = 0; i < n; i++) {
         if (!closed && (i === 0 || i === n - 1)) continue;
@@ -2677,10 +2683,15 @@
         const dA0 = (alpha[i] - alpha[im]) / ds0;
         const d2 = (dA - dA0) / ((ds0 + ds1) * 0.5);
         ruckPen += d2 * d2 * ds1;
+        if (lap.k[i] > kLockMax) {
+          const exK = (lap.k[i] - kLockMax) / kLockMax;
+          lockPen += exK * exK * (ds1 / Math.max(1, vM));
+        }
       }
       const wRate = 0.22 * prof.lenkTraeg;
       const wRuck = 0.0025 * prof.lenkTraeg * limit;
-      return { kosten: lap.time + wRate * ratePen + wRuck * ruckPen, lap };
+      const wLock = 0.06 * prof.lenkTraeg;
+      return { kosten: lap.time + wRate * ratePen + wRuck * ruckPen + wLock * lockPen, lap };
     };
 
     // Stufe 1: C2-glatte minimale Kruemmungslinie direkt im asymmetrischen Korridor [lo, hi].
@@ -2734,6 +2745,7 @@
 
     // Stufe 2: Kurvenweise C2-glatte Formung fuer das aktive Fahrgefuehl (Eingang/Ausgang
     // im erlaubten Aussenkorridor, spaeter Scheitel fuer Reibkreis/Pacejka/LibreCorsa,
+    // S-Kurven-/Schikanen-Uebergangsprioritaet zugunsten der folgenden Gerade,
     // engerer kuerzerer Weg fuer griffstarke Arcade/RC-Setups).
     const tab = trackKachelTabelle(pts, tiles.length);
     const zuege = laeufe.map((l) => lateApexZug(l, pts, tiles, tab, at));
@@ -2762,10 +2774,11 @@
       const m = z.idx.length;
       const iEin = z.idx[0];
       const iAus = z.idx[m - 1];
-      const bRand = Math.max(9, Math.min(20, Math.round(m * 0.42)));
+      const bRand = Math.max(9, Math.min(24, Math.round(m * (z.haarnadel ? 0.52 : 0.44))));
       const vor = (c - 1 + zuege.length) % zuege.length;
       const freiEin = !(zuege.length > 1 && direkt[vor]);
       const freiAus = !(zuege.length > 1 && direkt[c]);
+      const sUebergang = !!(zuege.length > 1 && direkt[c]);
       // Naechste Gerade nach dieser Kurve: lange Gerade belohnt spaeten Scheitel & weiten Ausgang.
       const endeT = ((laeufe[c].bis % tiles.length) + tiles.length) % tiles.length;
       let geradeNach = 0;
@@ -2775,29 +2788,44 @@
         if (kurvenDrehung(tiles[ti].type) !== 0) break;
         geradeNach++;
       }
-      return { z, d: dreht[c], m, iEin, iAus, bRand, freiEin, freiAus, geradeNach };
+      return { z, d: dreht[c], m, iEin, iAus, bRand, freiEin, freiAus, sUebergang, geradeNach };
     });
 
     // Basislinie mit fahrgefuehl-abhaengigem Aussen-Innen-Aussen-Zug (strikt innerhalb [lo, hi]).
-    // par[c] = [pEin (0..1 Zug zur maxAussen-Grenze), pLate (-0.4..0.85 Scheitelverschiebung), pAus (0..1 Zug zur maxAussen-Grenze)]
+    // par[c] = [pEin (0..1), pLate (-0.45..0.88), pAus (0..1), pUeber (-0.85..0.85 S-Kurven-Kompromiss)]
     const alphaAus = (par) => {
       const a = alphaMinKr.slice();
       for (let c = 0; c < formInfo.length; c++) {
         const fi = formInfo[c], d = fi.d, z = fi.z, m = fi.m;
         const ausZiel = d * (z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0) * prof.maxAussen * limit;
-        const pEin = par[c][0], pLate = par[c][1], pAus = par[c][2];
+        const pEin = par[c][0], pLate = par[c][1], pAus = par[c][2], pUeber = par[c][3] || 0;
         // 1. Kurveneingang weich bis an maxAussen oeffnen (in die Anbremszone hinein).
         if (fi.freiEin && pEin > 0) zieheZu(a, fi.iEin, fi.bRand, ausZiel, pEin);
         // 2. Kurvenausgang weich bis an maxAussen oeffnen (auf die folgende Gerade hinaus).
         if (fi.freiAus && pAus > 0) zieheZu(a, fi.iAus, fi.bRand, ausZiel, pAus);
-        // 3. Scheitellage / Spaet-Scheitel: asymmetrische Sinuswelle im Kurvenverlauf
-        //    (pLate > 0 => erste Haelfte weiter aussen, zweite Haelfte tiefer innen = Late Apex).
+        // 2b. Direkte S-Kurve / Schikane: Uebergang zwischen Kurve c und c+1 aktiv balancieren
+        //     (pUeber > 0 opfert Ausgang von c zugunsten weiterem Eingang/Ausgang von c+1).
+        if (fi.sUebergang && Math.abs(pUeber) > 1e-6) {
+          const nx = formInfo[(c + 1) % formInfo.length];
+          const zielDir = pUeber > 0 ? nx.d : d;
+          const capU = Math.min(
+            (z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0),
+            (nx.z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0)
+          ) * prof.maxAussen * limit * 0.92;
+          const bU = Math.max(7, Math.min(18, Math.round(Math.min(m, nx.m) * 0.38)));
+          zieheZu(a, fi.iAus, bU, zielDir * capU, Math.abs(pUeber));
+        }
+        // 3. Scheitellage / Spaet-Scheitel: asymmetrische Welle im Kurvenverlauf
+        //    (pLate > 0 => erste Haelfte weiter aussen, zweite Haelfte tiefer innen = Late Apex;
+        //     vor langer Gerade leicht weiter nach hinten verschoben fuer frueheres Vollgas).
         if (Math.abs(pLate) > 1e-6 && m >= 4) {
+          const skew = fi.geradeNach > 0 ? 1.14 : 1.0;
           for (let q = 0; q < m; q++) {
             const u = q / (m - 1);
+            const uS = skew === 1 ? u : Math.pow(u, skew);
             const env = Math.sin(Math.PI * u);
-            const wave = Math.sin(2 * Math.PI * u);
-            a[z.idx[q]] += d * pLate * limit * 0.55 * env * wave;
+            const wave = Math.sin(2 * Math.PI * uS);
+            a[z.idx[q]] += d * pLate * limit * 0.56 * env * wave;
           }
         }
       }
@@ -2808,20 +2836,33 @@
     };
 
     // Fahrgefuehl-gesteuerte Startkandidaten:
-    //   - Hoher Reibkreis (Pacejka/LibreCorsa) -> weite Oeffnung Richtung maxAussen & spaeter Scheitel.
+    //   - Hoher Reibkreis (Pacejka/LibreCorsa/Ants) -> weite Oeffnung Richtung maxAussen, spaeter Scheitel & S-Kurven-Exit-Prioritaet.
     //   - Niedriger Reibkreis + hoher Griff (Arcade/RC) -> engere, kuerzere Linie.
-    const lateBasis = Math.max(0, Math.min(0.65, (prof.kreisAcc - 0.30) * 0.80 - 0.08 * prof.aeroK));
+    const lateBasis = Math.max(0, Math.min(0.68, (prof.kreisAcc - 0.30) * 0.82 - 0.08 * prof.aeroK));
     const oeffBasis = Math.max(0.15, Math.min(0.95, 0.12 + 0.82 * prof.kreisAcc + 0.14 * prof.aeroK));
+    const sBias = (c) => {
+      const fi = formInfo[c];
+      if (!fi.sUebergang) return 0;
+      const nx = formInfo[(c + 1) % formInfo.length];
+      if (nx.geradeNach > fi.geradeNach) return Math.min(0.55, 0.25 + 0.30 * prof.kreisAcc);
+      return 0.12 * prof.kreisAcc;
+    };
     const saaten = [
-      formInfo.map((fi) => [oeffBasis * (fi.z.haarnadel ? 0.60 : 0.90),
-                            lateBasis * (fi.geradeNach > 0 ? 1.15 : 0.70),
-                            oeffBasis * (fi.geradeNach > 0 ? 1.00 : 0.80)]),
-      formInfo.map((fi) => [0.95 * (fi.z.haarnadel ? 0.65 : 1.0),
-                            Math.min(0.75, lateBasis + 0.18),
-                            0.98 * (fi.z.haarnadel ? 0.75 : 1.0)]),
-      formInfo.map(() => [0.30, 0.10, 0.30]),
-      formInfo.map(() => [0.0, 0.0, 0.0]),
+      formInfo.map((fi, c) => [oeffBasis * (fi.z.haarnadel ? 0.60 : 0.90),
+                               lateBasis * (fi.geradeNach > 0 ? 1.18 : 0.72),
+                               oeffBasis * (fi.geradeNach > 0 ? 1.00 : 0.80),
+                               sBias(c)]),
+      formInfo.map((fi, c) => [0.95 * (fi.z.haarnadel ? 0.65 : 1.0),
+                               Math.min(0.78, lateBasis + 0.20),
+                               0.98 * (fi.z.haarnadel ? 0.75 : 1.0),
+                               Math.min(0.70, sBias(c) * 1.35)]),
+      formInfo.map(() => [0.30, 0.10, 0.30, 0.0]),
+      formInfo.map(() => [0.0, 0.0, 0.0, 0.0]),
     ];
+
+    const mitteZeit0 = neon4LapTime(pts.map((p) => [p.x, p.y]), closed, prof).time;
+    const minKrZeit0 = neon4LapTime(bahnAus(alphaMinKr), closed, prof).time;
+    const refZeit0 = Math.min(mitteZeit0, minKrZeit0);
 
     let evals = 0, accepted = 0;
     const wertVon = (par) => {
@@ -2830,8 +2871,9 @@
       const ev = kostenVon(alpha);
       // Fahrgefuehl-Traktionsgewinn am Kurveneingang/-ausgang (Reibkreis + Aero-Schwung):
       // belohnt das Ausnutzen des erlaubten maxAussen-Korridors genau dort, wo das aktive
-      // Fahrgefuehl (Pacejka/LibreCorsa) durch geradeaus laufende Ausgangsbeschleunigung
+      // Fahrgefuehl (Pacejka/LibreCorsa/Ants) durch geradeaus laufende Ausgangsbeschleunigung
       // oder Aero-Kurvenschwung profitiert; bei Arcade/RC bleibt der kuerzere Weg stark.
+      // v2.1.73 Schutz: der Bonus darf die Linie nie langsamer als die Mittellinie machen.
       let bonus = 0;
       const zugGew = Math.max(0, prof.kreisAcc - 0.28) + 0.25 * prof.aeroK;
       if (zugGew > 0.02) {
@@ -2849,21 +2891,24 @@
           }
         }
       }
-      return ev.kosten - bonus;
+      const zeitStrafe = ev.lap.time > mitteZeit0 ? (ev.lap.time - mitteZeit0) * 6.0
+        : (ev.lap.time > refZeit0 * 1.015 ? (ev.lap.time - refZeit0 * 1.015) * 2.5 : 0);
+      return ev.kosten + zeitStrafe - bonus;
     };
 
-    const runden = o.runden === undefined ? 3 : o.runden;
-    const grenzenP = [[0, 1.0], [-0.45, 0.85], [0, 1.0]];
+    const runden = o.runden === undefined ? 4 : o.runden;
+    const grenzenP = [[0, 1.0], [-0.45, 0.88], [0, 1.0], [-0.85, 0.85]];
     const absteigen = (P0) => {
       const P = P0.map((row) => row.slice());
       let best = wertVon(P);
-      let schritt = [0.34, 0.28, 0.34];
+      let schritt = [0.34, 0.28, 0.34, 0.32];
       for (let runde = 0; runde < runden; runde++) {
         for (let c = 0; c < P.length; c++) {
           const fi = formInfo[c];
-          for (let k = 0; k < 3; k++) {
+          for (let k = 0; k < 4; k++) {
             if (k === 0 && !fi.freiEin) continue;
             if (k === 2 && !fi.freiAus) continue;
+            if (k === 3 && !fi.sUebergang) continue;
             for (const dir of [1, -1]) {
               const alt = P[c][k];
               const neu = Math.max(grenzenP[k][0], Math.min(grenzenP[k][1], alt + dir * schritt[k]));
@@ -2874,7 +2919,7 @@
             }
           }
         }
-        schritt = schritt.map((s) => s * 0.5);
+        schritt = schritt.map((s) => s * 0.52);
       }
       return { P, wert: best };
     };

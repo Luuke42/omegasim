@@ -3052,6 +3052,7 @@
   /* Cockpit-Menue */
   .k-pause { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.66); display: flex;
     align-items: center; justify-content: center; font-family: var(--k-font); }
+  #k-frage { z-index: 520; }
   .k-pause[hidden] { display: none !important; }
   .k-pause-dialog { width: min(520px, 92vw); background: #111319; border-top: 4px solid var(--k-blau);
     padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
@@ -3064,6 +3065,7 @@
   .k-pause-dialog .k-frage-bild { display: block; background: #05070a; border: 1px solid rgba(255,255,255,.14);
     border-radius: 4px; padding: 6px; margin: 0 0 4px; }
   .k-pause-dialog .k-frage-bild svg { display: block; width: 100%; height: auto; }
+  .k-pause-dialog .k-frage-bild img.k-frage-auto-img { display: block; width: 100%; max-height: 150px; object-fit: contain; }
   /* Namenseingabe im Frage-Dialog (Challenge-Start): der Name fuer die Bestenliste. */
   .k-pause-dialog .k-frage-eingabe { display: flex; flex-direction: column; gap: 4px; margin: 0 0 6px; }
   .k-pause-dialog .k-frage-eingabe label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -4400,6 +4402,7 @@
   body.vf-an #race-gridscreen, body.vf-an #ampel-overlay, body.vf-an #hud-toast-wrap { visibility: visible; }
   body.vf-an #race-gridscreen { position: fixed; z-index: 400; }
   body.vf-an #ampel-overlay { z-index: 400; }
+  body.vf-an #k-frage:not([hidden]) { visibility: visible; z-index: 520; }
   body.vf-an #hud-toast-wrap { position: fixed; z-index: 400; top: max(52px, env(safe-area-inset-top)); left: 50%; right: auto;
     transform: translateX(-50%); pointer-events: none; }
   .vf-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -7180,7 +7183,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.72</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.73</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8623,6 +8626,8 @@
           <span class="muted">F&uuml;r das Feedback zum Steuern per RC-Funke &uuml;ber CH&nbsp;Control.</span></li>
         <li><span class="dank-wer" data-i18n-skip>seVen</span>
           <span class="muted">F&uuml;rs Teilen seines Wissens zu den Bluetooth-Protokollen.</span></li>
+        <li><span class="dank-wer" data-i18n-skip>antsinmypants</span>
+          <span class="muted">F&uuml;r die Entdeckung von Byte&nbsp;8 = 0xFF (hebt die geschwindigkeitsabh&auml;ngige Lenkwinkelbegrenzung der Fahrzeugfirmware auf) sowie die Aufkl&auml;rung der Beschleunigungssensor-Bytes&nbsp;2&ndash;4 (0,01&nbsp;g) im Bluetooth-Protokoll.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Carrera Hybrid Players Discord</span>
           <span class="muted">Den Testern dort, f&uuml;r R&uuml;ckmeldungen aus echten Rennen, die keine Simulation liefert.</span></li>
       </ul>
@@ -13500,6 +13505,7 @@
           <option value="physik">Physik</option>
           <option value="pacejka" selected>Sport</option>
           <option value="librecorsa">Simulation</option>
+          <option value="ants">Ants (WIP)</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
           <option value="aus">RC-Direkt</option>
@@ -24657,6 +24663,23 @@ west flash</code></pre>
     "Rechte Spur": "Right lane",
     "Falschfahrer": "Wrong way",
     "Zurück auf dem Standstreifen": "Back on the hard shoulder",
+    "Jetzt freischalten": "Unlock now",
+    "Nochmal tippen für Infos & Freischalten": "Tap again for info & unlock",
+    "Freischaltung auf der Open-World-Karte Costa Corsa (unter „Sonstige“ Strecken):": "Unlock on the Costa Corsa open-world map (under \"Other\" tracks):",
+    "Fahre mit über 100 km/h an einem Blitzer vorbei.": "Drive past a speed camera at over 100 km/h.",
+    "Fahre mit über 100 km/h an {n} verschiedenen Blitzern vorbei.": "Drive past {n} different speed cameras at over 100 km/h.",
+    "Zerstöre eine Holzkiste am Straßenrand.": "Smash a wooden crate by the roadside.",
+    "Zerstöre {n} Holzkisten am Straßenrand.": "Smash {n} wooden crates by the roadside.",
+    "Dränge einen KI-Verkehrsteilnehmer (NPC) von der Straße ab.": "Force an AI traffic car (NPC) off the road.",
+    "Dränge {n} KI-Verkehrsteilnehmer (NPCs) von der Straße ab.": "Force {n} AI traffic cars (NPCs) off the road.",
+    "Entdecke die versteckte Steinscheune bei {ort} und fahre nah heran.": "Discover the hidden stone barn near {ort} and drive close to it.",
+    "Aktueller Fortschritt:": "Current progress:",
+    "Entdeckt": "Discovered",
+    "Noch nicht entdeckt": "Not discovered yet",
+    "Mit „Jetzt freischalten“ kannst du das Fahrzeug sofort freigeben und dir das Freischalten ersparen.": "Use \"Unlock now\" to unlock this vehicle immediately and skip the unlock challenge.",
+    "Mechanisches Übersteuern mit Gas- und Lenkschub (Byte 8 = 0xFF)": "Mechanical oversteer with throttle and steering kick (Byte 8 = 0xFF)",
+    "Wie Sport (Pacejka), setzt aber im Bluetooth-Paket Byte 8 auf 0xFF (hebt die geschwindigkeitsabhängige Lenkwinkelbegrenzung der Fahrzeugfirmware auf) und gibt beim Übersteuern gezielt einen kurzen Gas- und Lenkschub für echtes mechanisches Ausbrechen. Gegenlenken oder Bremsen fängt das Auto sofort wieder ab.": "Like Sport (Pacejka), but sets Bluetooth command byte 8 to 0xFF (disabling the car firmware's speed-dependent steering angle limit) and adds a brief throttle and steering kick during oversteer for true mechanical tail-out rotation. Counter-steering or braking catches the car immediately.",
+    "Für die Entdeckung von Byte 8 = 0xFF (hebt die geschwindigkeitsabhängige Lenkwinkelbegrenzung der Fahrzeugfirmware auf) sowie die Aufklärung der Beschleunigungssensor-Bytes 2–4 (0,01 g) im Bluetooth-Protokoll.": "For discovering byte 8 = 0xFF (lifting the vehicle firmware's speed-dependent steering angle limit) and clarifying accelerometer bytes 2–4 (0.01 g) in the Bluetooth protocol.",
   };
 
   // Spanisches Woerterbuch. Gleiche Schluessel (der deutsche Text) wie I18N_EN, aber nur die
@@ -28339,6 +28362,23 @@ west flash</code></pre>
     "Rechte Spur": "Carril derecho",
     "Falschfahrer": "Sentido contrario",
     "Zurück auf dem Standstreifen": "De vuelta en el arcén",
+    "Jetzt freischalten": "Desbloquear ahora",
+    "Nochmal tippen für Infos & Freischalten": "Toca de nuevo para ver info y desbloquear",
+    "Freischaltung auf der Open-World-Karte Costa Corsa (unter „Sonstige“ Strecken):": "Desbloqueo en el mapa de mundo abierto Costa Corsa (en circuitos \"Otros\"):",
+    "Fahre mit über 100 km/h an einem Blitzer vorbei.": "Pasa por un radar a más de 100 km/h.",
+    "Fahre mit über 100 km/h an {n} verschiedenen Blitzern vorbei.": "Pasa por {n} radares distintos a más de 100 km/h.",
+    "Zerstöre eine Holzkiste am Straßenrand.": "Destruye una caja de madera al borde de la carretera.",
+    "Zerstöre {n} Holzkisten am Straßenrand.": "Destruye {n} cajas de madera al borde de la carretera.",
+    "Dränge einen KI-Verkehrsteilnehmer (NPC) von der Straße ab.": "Saca de la carretera a un coche de tráfico IA (NPC).",
+    "Dränge {n} KI-Verkehrsteilnehmer (NPCs) von der Straße ab.": "Saca de la carretera a {n} coches de tráfico IA (NPC).",
+    "Entdecke die versteckte Steinscheune bei {ort} und fahre nah heran.": "Descubre el granero de piedra oculto cerca de {ort} y acércate con el coche.",
+    "Aktueller Fortschritt:": "Progreso actual:",
+    "Entdeckt": "Descubierto",
+    "Noch nicht entdeckt": "Aún no descubierto",
+    "Mit „Jetzt freischalten“ kannst du das Fahrzeug sofort freigeben und dir das Freischalten ersparen.": "Con \"Desbloquear ahora\" puedes liberar el vehículo al instante y ahorrarte el reto.",
+    "Mechanisches Übersteuern mit Gas- und Lenkschub (Byte 8 = 0xFF)": "Sobreviraje mecánico con impulso de gas y dirección (Byte 8 = 0xFF)",
+    "Wie Sport (Pacejka), setzt aber im Bluetooth-Paket Byte 8 auf 0xFF (hebt die geschwindigkeitsabhängige Lenkwinkelbegrenzung der Fahrzeugfirmware auf) und gibt beim Übersteuern gezielt einen kurzen Gas- und Lenkschub für echtes mechanisches Ausbrechen. Gegenlenken oder Bremsen fängt das Auto sofort wieder ab.": "Como Sport (Pacejka), pero fija el byte 8 del paquete Bluetooth a 0xFF (anula el límite de ángulo de dirección dependiente de la velocidad del firmware del coche) y aplica un breve impulso de acelerador y dirección al sobrevirar para un derrape mecánico real. Contravolantear o frenar corrige el coche al instante.",
+    "Für die Entdeckung von Byte 8 = 0xFF (hebt die geschwindigkeitsabhängige Lenkwinkelbegrenzung der Fahrzeugfirmware auf) sowie die Aufklärung der Beschleunigungssensor-Bytes 2–4 (0,01 g) im Bluetooth-Protokoll.": "Por descubrir el byte 8 = 0xFF (anula el límite de ángulo de dirección por velocidad del firmware) y aclarar los bytes 2–4 del acelerómetro (0,01 g) en el protocolo Bluetooth.",
   };
 
   // =====================================================================  // Sprachumschaltung DE/EN
@@ -29385,6 +29425,12 @@ west flash</code></pre>
     const ls = schadenLicht || lightDamage;
     if (ls.front && !lampFlicker(0)) lb &= ~LIGHT_HEAD & 0xff;
     if (ls.rear && !lampFlicker(1)) lb &= ~LIGHT_BRAKE & 0xff;
+    // Byte 8: 0x80 = Standard-Firmware-Begrenzung (geschwindigkeitsabhaengiger Lenkwinkeldeckel).
+    // Entdeckung von antsinmypants (v2.1.73): Byte 8 = 0xFF hebt die geschwindigkeitsabhaengige
+    // Lenkwinkelbegrenzung der Fahrzeugfirmware auf (echtes mechanisches Uebersteuern im Modus
+    // 'Ants (WIP)'). Byte 10 (z. B. 0x22) steuert u. a. die interne Gyro-Kreiselstabilisierung
+    // (steering assist); das Gyro selbst ist in den untersuchten BLE-Notify-Paketen nicht sichtbar
+    // (Notify Bytes 2-4 liefern 3-Achsen-Beschleunigungsdaten in 0,01-g-Schritten: 0x64 = +1 g, 0x9C = -1 g).
     const body = [0xaf, 0x00, 0x00, 0x00, 0x00, 0x00, throttleByte, steerByte, 0x80, steerByte, 0x60, 0x00, 0x01, 0x00, lb, 0x04, 0x00, 0x00, 0x00];
     // The probe rewrites individual bytes BEFORE the checksum, so every variant still
     // carries a valid CRC — otherwise the car would simply drop the packet and the
@@ -29511,6 +29557,12 @@ west flash</code></pre>
     writeInFlight = false;
   }
 
+  // v2.1.73 (antsinmypants): Byte 8 = 0xFF im Modus 'Ants (WIP)' (nicht unter Autopilot).
+  function antsModeBytes(baseBytes, motor, apFaehrt) {
+    if (apFaehrt || !(motor && motor.config && motor.config.ants)) return baseBytes;
+    return baseBytes ? Object.assign({}, baseBytes, { 8: 0xff }) : { 8: 0xff };
+  }
+
   let keinZielLetzte = 0;   // Rate-Limit fuer die "(kein Ziel)"-Meldung, s.u.
   async function sendControlValue(overrideSteer, overrideThrottle) {
     const steer = overrideSteer !== undefined ? overrideSteer : steerX;
@@ -29570,6 +29622,9 @@ west flash</code></pre>
     // prueft auf undefined.
     const modeBytes = (typeof playerCar !== 'undefined' && playerCar)
       ? playerCar.modeBytes : null;
+    // v2.1.73 (antsinmypants): Im Modus 'Ants (WIP)' Byte 8 auf 0xFF setzen (hebt das
+    // geschwindigkeitsabhaengige Lenkwinkel-Limit der Fahrzeugfirmware auf), ohne playerCar.modeBytes zu mutieren.
+    const sendBytes = antsModeBytes(modeBytes, typeof physEngine !== 'undefined' ? physEngine : null, apFaehrt);
     // ---- DIE QUERLAGE DES FAHRERAUTOS, fuer die Ghosts -----------------------------
     //
     // BESTELLT: "Ghosts sollen auch dem Fahrerauto ausweichen, wenn es langsamer faehrt."
@@ -29602,7 +29657,7 @@ west flash</code></pre>
         pg.querSoll = (pg.querSoll || 0) + (roh - (pg.querSoll || 0)) * 0.25;
       }
     }
-    const payload = buildCommandPacket(steer, throttle, undefined, modeBytes);
+    const payload = buildCommandPacket(steer, throttle, undefined, sendBytes);
     recWrite(payload);
     // A car given the "Steuern" role in the garage becomes the write target. Falls back to
     // the BLE explorer's selection so the developer workflow keeps working untouched.
@@ -30015,10 +30070,11 @@ west flash</code></pre>
     // dem vollstaendigen Aufbau) ist sie da.
     const kopflicht2 = headlichtVon(z, z.licht)
       && !(typeof akkuBlinkAus === 'function' && akkuBlinkAus(z.car, Date.now()));
+    const apZ = typeof autopilotGreiftFuer === 'function' && autopilotGreiftFuer(z.nr);
     writeToCar(z.car, steer, throttle,
                trackModeBit() | (kopflicht2 ? LIGHT_HEAD : 0)
                  | (z.outBrake ? LIGHT_BRAKE : 0),
-               z.car.modeBytes || null)
+               antsModeBytes(z.car.modeBytes || null, z.motor, apZ))
       .catch(e => log('Senden P' + z.nr + ' fehlgeschlagen: ' + (e && e.message || e), 'err'));
   }
   setInterval(controlHeartbeat, CONTROL_SEND_INTERVAL_MS);
@@ -31472,6 +31528,14 @@ west flash</code></pre>
         pacejkaRutschVortrieb: 0.55,
         pacejkaLeistung: 1.4,
         pacejkaHaltMax: 2.0,
+        // ---- ANTS (WIP) (v2.1.73, Entdeckung von antsinmypants) ----
+        // Byte 8 = 0xFF im 20-Byte-BLE-Steuerpaket hebt die geschwindigkeitsabhaengige
+        // Lenkwinkelbegrenzung der Fahrzeugfirmware auf (echtes mechanisches Uebersteuern).
+        // Bei Uebersteuern gibt dieser Modus zusaetzlich einen kurzen Gas- und Lenkschub,
+        // der beim Gegenlenken oder Bremsen sofort wieder abgebrochen wird.
+        ants: false,
+        antsGasSchub: 0.24,          // zusaetzlicher Gasschub auf motorPWM beim Uebersteuern
+        antsLenkSchub: 0.22,         // zusaetzlicher Lenkschub in Rutschrichtung (nutzt Byte 8 = 0xFF)
 
         // ---- GRAN ACCELERATO (v1.2.62): ACC-/GT7-artiges Fahrgefuehl auf Pacejka-Basis ----
         // Eigener Steuerungsmodus "gran": wie Pacejka, aber mit Abtrieb, tempoabhaengiger
@@ -31951,6 +32015,8 @@ west flash</code></pre>
         // Antriebsfaktor waehrend des Rutschens (1 = voll), wie lange der Rutsch schon haelt,
         // und ob er unter Gas kam (fuer die Vibration).
         pacVortrieb: 1, pacHaltSeit: 0, pacLeistung: false,
+        // v2.1.73 Ants (WIP): aktiver Gas- & Lenkschub beim Uebersteuern (klingt ab / bei Gegenlenken 0).
+        antsSchub: 0, antsLenk: 0, antsPhase: 0,
         // ayUse und vLimitKmh standen hier und liest jetzt niemand mehr. Sie waren fuer eine
         // Anzeige gedacht, die gefahren gemessen dauerhaft am Anschlag stand - siehe den
         // Skalenwiderspruch in yawStep. Ein Zustandsfeld ohne Leser ist toter Ballast, und
@@ -32039,7 +32105,8 @@ west flash</code></pre>
       // (pacGasFaktor steht als freie Funktion daneben, damit ein Test sie ohne Motor rechnen kann.)
       const st = this.state, cfg = this.config;
       // v1.3.88: auf einer Oelspur (Zufallsevents, cfg.zevOel) kommt das Heck auch ohne den Schalter.
-      const heck = !!cfg.pacejkaUebersteuern || cfg.zevOel > 0;
+      // v2.1.73: im Modus 'Ants (WIP)' (cfg.ants) ist Uebersteuern immer aktiv.
+      const heck = !!cfg.pacejkaUebersteuern || !!cfg.ants || cfg.zevOel > 0;
       const gas = inputs ? Math.max(0, inputs.throttle || 0) : 0;
       const bremse = inputs ? Math.max(0, inputs.brake || 0) : 0;
       const kmhAnteil = Math.abs(st.speedKmh) / cfg.topSpeedKmh;
@@ -32110,8 +32177,23 @@ west flash</code></pre>
         ? 1 - cfg.pacejkaRutschVortrieb * Math.min(1, st.pacUeber / Math.max(0.01, cfg.pacejkaUeberMax))
         : 1;
       st.pacZustand = st.pacUeber > 0.03 ? 'ueber' : (st.pacUnter < 0.97 ? 'unter' : '');
+      // v2.1.73 Ants (WIP): bei Uebersteuern gezielter Gas- und Lenkschub (nutzt Byte 8 = 0xFF
+      // ohne geschwindigkeitsabhaengige Lenkwinkelbegrenzung der Fahrzeugfirmware). Gegenlenken
+      // oder Bremsen bricht beide Schuebe sofort ab, damit das Auto sauber gefangen wird.
+      if (cfg.ants) {
+        if (st.pacUeber > 0.03 && st.pacRichtung && !gegen && bremse <= 0.05 && kmhAnteil > 0.14) {
+          st.antsPhase = Math.min(1.5, (st.antsPhase || 0) + dt);
+          const antsSt = Math.min(1, st.pacUeber / Math.max(0.05, cfg.pacejkaUeberMax));
+          st.antsLenk = st.pacRichtung * (cfg.antsLenkSchub || 0.22) * antsSt * Math.exp(-st.antsPhase * 0.95);
+          st.antsSchub = (cfg.antsGasSchub || 0.24) * antsSt * Math.exp(-st.antsPhase * 1.15);
+        } else {
+          st.antsLenk = 0; st.antsSchub = 0; st.antsPhase = 0;
+        }
+      } else {
+        st.antsLenk = 0; st.antsSchub = 0; st.antsPhase = 0;
+      }
       this.outputs.servoAngle = Math.max(-1, Math.min(1,
-        this.outputs.servoAngle * st.pacUnter + st.pacRichtung * st.pacUeber));
+        this.outputs.servoAngle * st.pacUnter + st.pacRichtung * st.pacUeber + (st.antsLenk || 0)));
     }
 
     // ---- GRAN HYBRISMO / ASSETTO CARRERA: der Pacejka-Schritt, verfeinert ------------------
@@ -32785,6 +32867,7 @@ west flash</code></pre>
       st.pacUnter = 1; st.pacUeber = 0; st.pacRichtung = 0;
       st.pacNutzV = 0; st.pacNutzH = 0; st.pacZustand = '';
       st.pacVortrieb = 1; st.pacHaltSeit = 0; st.pacLeistung = false;
+      st.antsSchub = 0; st.antsLenk = 0; st.antsPhase = 0;
       st.granYaw = 0; st.granZentr = 1;
       st.lcNick = 0; st.lcAbsAn = 0; st.lcAbsPh = 0; st.lcAbsDruck = 1; st.lcRadBlock = 0;
       st.lcTcAn = 0; st.lcTcCut = 0; st.lcTcI = 0; st.lcTcPh = 0;
@@ -33840,7 +33923,9 @@ west flash</code></pre>
       const roh = Math.max(-1.4, Math.min(1.4, dvdt / bezug));
       const aG = 1 - Math.exp(-dt / 0.12);
       st.gLong = st.gLong + (roh - st.gLong) * aG;
-      this.outputs.motorPWM = Math.max(-1, Math.min(1, output));
+      const antsOut = (cfg.ants && !reversing && !inNeutral && !isBraking && cfg.speedLimitFactor >= 0.99)
+        ? (st.antsSchub || 0) : 0;
+      this.outputs.motorPWM = Math.max(-1, Math.min(1, output + antsOut));
       this.outputs.lights.head = !!inputs.headlights;
       this.outputs.lights.brake = !reversing && isBraking; // reversing must not light it
 
@@ -35087,14 +35172,15 @@ west flash</code></pre>
   // (und seine Schreibweisen) ist Gran Hybrismo.
   const GRAN_MODI = ['gran', 'acc', 'librecorsa'];
   const PHYS_MODUS_ALIAS = { 'Gran Accelerato': 'gran', 'gran accelerato': 'gran', granaccelerato: 'gran',
-                             'Gran Hybrismo': 'gran', 'Assetto Carrera': 'acc', assettocarrera: 'acc', LibreCorsa: 'librecorsa' };
+                             'Gran Hybrismo': 'gran', 'Assetto Carrera': 'acc', assettocarrera: 'acc', LibreCorsa: 'librecorsa',
+                             'Ants (WIP)': 'ants', Ants: 'ants' };
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt. Ein gespeicherter Stand (Preset, Sicherung, Profil,
   // Challenge) mit diesen Modi faehrt im Auswahlfeld als LibreCorsa weiter. Die Werte GRAN_WERTE.gran/acc bleiben fuer
   // alte Aufrufer und Tests, auswaehlbar sind sie nicht mehr.
   const PHYS_MODUS_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa' };
   function physModusNormal(v) { return PHYS_MODUS_ALIAS[v] || v; }
-  // Rechnet dieser Steuerungsmodus mit der Physik-Kette (Physik, Pacejka, Gran Hybrismo, Assetto Carrera)?
-  function physModusIstPhysik(v) { v = physModusNormal(v); return v === 'physik' || v === 'pacejka' || GRAN_MODI.includes(v); }
+  // Rechnet dieser Steuerungsmodus mit der Physik-Kette (Physik, Pacejka, Ants (WIP), Gran Hybrismo, Assetto Carrera, LibreCorsa)?
+  function physModusIstPhysik(v) { v = physModusNormal(v); return v === 'physik' || v === 'pacejka' || v === 'ants' || GRAN_MODI.includes(v); }
   // an: 'gran' | 'acc' | true (= 'gran', alte Aufrufer) | false/'' (aus).
   function granWerteSetzen(cfg, an) {
     if (!cfg) return;
@@ -35118,14 +35204,17 @@ west flash</code></pre>
     if (PHYS_MODUS_ENTFERNT[v] && $('phys-mode')) { v = PHYS_MODUS_ENTFERNT[v]; $('phys-mode').value = v; }
     driftModus = (v === 'drift');
     physicsEnabled = physModusIstPhysik(v);
-    const pac = (v === 'pacejka' || GRAN_MODI.includes(v));
+    const pac = (v === 'pacejka' || v === 'ants' || GRAN_MODI.includes(v));
+    const isAnts = (v === 'ants');
     physEngine.config.pacejka = pac;
+    physEngine.config.ants = isAnts;
     granWerteSetzen(physEngine.config, v);
-    alleZusatzMotorenSetzen((m) => { m.config.pacejka = pac; granWerteSetzen(m.config, v); });
+    alleZusatzMotorenSetzen((m) => { m.config.pacejka = pac; m.config.ants = isAnts; granWerteSetzen(m.config, v); });
     physLastTime = null;
     if (melden) {
       log('Steuerungsmodus: ' + (v === 'physik' ? 'Physik'
                              : v === 'pacejka' ? 'Pacejka (experimentell)'
+                             : v === 'ants' ? 'Ants (WIP)'
                              : v === 'gran' ? 'Gran Hybrismo'
                              : v === 'acc' ? 'Assetto Carrera'
                              : v === 'librecorsa' ? 'LibreCorsa'
@@ -40886,6 +40975,7 @@ west flash</code></pre>
   // Unterseite), dann der Stapel, zuletzt die Eltern-Ebene.
   function konsoleZurueck() {
     if (typeof optInfoOffen === 'function' && optInfoOffen()) { optInfoSchliessen(); return true; }
+    if (kFrageOffen) { konsoleFrageZu(); return true; }
     // v1.4.33: Kreis schliesst das Setup-Fenster (98i-setup.js) und bleibt in der Garage.
     if (typeof setupFensterOffen === 'function' && setupFensterOffen()) { setupSchliessen(); return true; }
     if (typeof dvAuswahlOffen === 'function' && dvAuswahlOffen()) { dvAuswahlSchliessen(); return true; }
@@ -40905,7 +40995,6 @@ west flash</code></pre>
     }
     if ($('mp-info') && !$('mp-info').hidden && typeof mpiStop === 'function') { mpiStop(); return true; }
     menuNavTextfeldLoesen();
-    if (kFrageOffen) { konsoleFrageZu(); return true; }
     if (typeof konsoleTourOffen === 'function' && konsoleTourOffen()) { konsoleTourZurueck(); return true; }
     const lb = $('lb-wrap');
     if (lb && lb.classList.contains('on') && $('lb-close')) { $('lb-close').click(); return true; }
@@ -41402,9 +41491,14 @@ west flash</code></pre>
     // Leeren: der Text bliebe sonst unsichtbar im Dokument stehen, nach einem Sprachwechsel
     // in der alten Sprache (der Sprachtest hat ihn gefunden).
     ['k-frage-titel', 'k-frage-text', 'k-frage-knoepfe'].forEach((id) => { if ($(id)) $(id).textContent = ''; });
+    const bd = $('k-frage-bild');
+    if (bd) { bd.innerHTML = ''; bd.hidden = true; }
     document.querySelectorAll('.menu-nav-sel').forEach((el) => el.classList.remove('menu-nav-sel'));
     menuNavEnsureContext();
-    if (kAktiverTab() === 'fahren') konsoleFokusAuf(playerCar ? 'fa-start' : 'fa-auto');
+    const wahlOffen = (typeof vfAutoPopupOffen === 'function' && vfAutoPopupOffen())
+      || (typeof vfStreckePopupOffen === 'function' && vfStreckePopupOffen());
+    if (wahlOffen) menuNavRender();
+    else if (kAktiverTab() === 'fahren') konsoleFokusAuf(playerCar ? 'fa-start' : 'fa-auto');
     konsoleZeichnen();
   }
 
@@ -45946,6 +46040,7 @@ west flash</code></pre>
     try { gCfg = (typeof ghostCfg !== 'undefined' && ghostCfg) ? ghostCfg : null; } catch (e) { gCfg = null; }
     const maxAussen = neon4MaxAussen(o);
     const istGran = !!(cfg && cfg.gran);
+    const istAnts = !!(cfg && cfg.ants);
     const istPacejka = !!(cfg && cfg.pacejka && !cfg.gran);
     const istRc = !!(cfg && !istGran && !istPacejka
       && ((cfg.steerResponse || 0) >= 3.5 || (cfg.corneringLoad !== undefined && cfg.corneringLoad <= 0.45)));
@@ -45953,11 +46048,13 @@ west flash</code></pre>
       && ((cfg.brakeDecelBase || 0.72) >= 1.4 || (cfg.corneringLoad !== undefined && cfg.corneringLoad <= 1.0)));
 
     const modus = istGran ? 'librecorsa'
+      : istAnts ? 'ants'
       : istPacejka ? 'pacejka'
       : istRc ? 'rc'
       : istArcade ? 'arcade'
       : 'physik';
     const name = istGran ? (cfg.granArt === 'acc' ? 'LibreCorsa' : 'LibreCorsa GT3')
+      : istAnts ? 'Ants (WIP)'
       : istPacejka ? 'Pacejka'
       : istRc ? 'RC'
       : istArcade ? 'Arcade'
@@ -46191,11 +46288,14 @@ west flash</code></pre>
     const bahnAus = (alpha) => pts.map((p, i) => [p.x + nrm[i].x * alpha[i],
                                                   p.y + nrm[i].y * alpha[i]]);
 
-    // Zielfunktion: echte Neon-4-Rundenzeit (Aero + Reibkreis) + physische Querraten- & Lenkruhe-Strafe.
+    // Zielfunktion (v2.1.73, inspiriert von LibreCorsa planner/lock_line):
+    // echte Neon-4-Rundenzeit (Aero + Reibkreis) + physische Querraten-, Lenkruhe-
+    // und Haarnadel-Einschlag-Grenzkruemmungs-Strafe fuer ruhige echte NPCs.
+    const kLockMax = 1 / 14;
     const kostenVon = (alpha) => {
       const bahn = bahnAus(alpha);
       const lap = neon4LapTime(bahn, closed, prof);
-      let ratePen = 0, ruckPen = 0;
+      let ratePen = 0, ruckPen = 0, lockPen = 0;
       const limitRate = prof.querRateE;
       for (let i = 0; i < n; i++) {
         if (!closed && (i === 0 || i === n - 1)) continue;
@@ -46212,10 +46312,15 @@ west flash</code></pre>
         const dA0 = (alpha[i] - alpha[im]) / ds0;
         const d2 = (dA - dA0) / ((ds0 + ds1) * 0.5);
         ruckPen += d2 * d2 * ds1;
+        if (lap.k[i] > kLockMax) {
+          const exK = (lap.k[i] - kLockMax) / kLockMax;
+          lockPen += exK * exK * (ds1 / Math.max(1, vM));
+        }
       }
       const wRate = 0.22 * prof.lenkTraeg;
       const wRuck = 0.0025 * prof.lenkTraeg * limit;
-      return { kosten: lap.time + wRate * ratePen + wRuck * ruckPen, lap };
+      const wLock = 0.06 * prof.lenkTraeg;
+      return { kosten: lap.time + wRate * ratePen + wRuck * ruckPen + wLock * lockPen, lap };
     };
 
     // Stufe 1: C2-glatte minimale Kruemmungslinie direkt im asymmetrischen Korridor [lo, hi].
@@ -46269,6 +46374,7 @@ west flash</code></pre>
 
     // Stufe 2: Kurvenweise C2-glatte Formung fuer das aktive Fahrgefuehl (Eingang/Ausgang
     // im erlaubten Aussenkorridor, spaeter Scheitel fuer Reibkreis/Pacejka/LibreCorsa,
+    // S-Kurven-/Schikanen-Uebergangsprioritaet zugunsten der folgenden Gerade,
     // engerer kuerzerer Weg fuer griffstarke Arcade/RC-Setups).
     const tab = trackKachelTabelle(pts, tiles.length);
     const zuege = laeufe.map((l) => lateApexZug(l, pts, tiles, tab, at));
@@ -46297,10 +46403,11 @@ west flash</code></pre>
       const m = z.idx.length;
       const iEin = z.idx[0];
       const iAus = z.idx[m - 1];
-      const bRand = Math.max(9, Math.min(20, Math.round(m * 0.42)));
+      const bRand = Math.max(9, Math.min(24, Math.round(m * (z.haarnadel ? 0.52 : 0.44))));
       const vor = (c - 1 + zuege.length) % zuege.length;
       const freiEin = !(zuege.length > 1 && direkt[vor]);
       const freiAus = !(zuege.length > 1 && direkt[c]);
+      const sUebergang = !!(zuege.length > 1 && direkt[c]);
       // Naechste Gerade nach dieser Kurve: lange Gerade belohnt spaeten Scheitel & weiten Ausgang.
       const endeT = ((laeufe[c].bis % tiles.length) + tiles.length) % tiles.length;
       let geradeNach = 0;
@@ -46310,29 +46417,44 @@ west flash</code></pre>
         if (kurvenDrehung(tiles[ti].type) !== 0) break;
         geradeNach++;
       }
-      return { z, d: dreht[c], m, iEin, iAus, bRand, freiEin, freiAus, geradeNach };
+      return { z, d: dreht[c], m, iEin, iAus, bRand, freiEin, freiAus, sUebergang, geradeNach };
     });
 
     // Basislinie mit fahrgefuehl-abhaengigem Aussen-Innen-Aussen-Zug (strikt innerhalb [lo, hi]).
-    // par[c] = [pEin (0..1 Zug zur maxAussen-Grenze), pLate (-0.4..0.85 Scheitelverschiebung), pAus (0..1 Zug zur maxAussen-Grenze)]
+    // par[c] = [pEin (0..1), pLate (-0.45..0.88), pAus (0..1), pUeber (-0.85..0.85 S-Kurven-Kompromiss)]
     const alphaAus = (par) => {
       const a = alphaMinKr.slice();
       for (let c = 0; c < formInfo.length; c++) {
         const fi = formInfo[c], d = fi.d, z = fi.z, m = fi.m;
         const ausZiel = d * (z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0) * prof.maxAussen * limit;
-        const pEin = par[c][0], pLate = par[c][1], pAus = par[c][2];
+        const pEin = par[c][0], pLate = par[c][1], pAus = par[c][2], pUeber = par[c][3] || 0;
         // 1. Kurveneingang weich bis an maxAussen oeffnen (in die Anbremszone hinein).
         if (fi.freiEin && pEin > 0) zieheZu(a, fi.iEin, fi.bRand, ausZiel, pEin);
         // 2. Kurvenausgang weich bis an maxAussen oeffnen (auf die folgende Gerade hinaus).
         if (fi.freiAus && pAus > 0) zieheZu(a, fi.iAus, fi.bRand, ausZiel, pAus);
-        // 3. Scheitellage / Spaet-Scheitel: asymmetrische Sinuswelle im Kurvenverlauf
-        //    (pLate > 0 => erste Haelfte weiter aussen, zweite Haelfte tiefer innen = Late Apex).
+        // 2b. Direkte S-Kurve / Schikane: Uebergang zwischen Kurve c und c+1 aktiv balancieren
+        //     (pUeber > 0 opfert Ausgang von c zugunsten weiterem Eingang/Ausgang von c+1).
+        if (fi.sUebergang && Math.abs(pUeber) > 1e-6) {
+          const nx = formInfo[(c + 1) % formInfo.length];
+          const zielDir = pUeber > 0 ? nx.d : d;
+          const capU = Math.min(
+            (z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0),
+            (nx.z.haarnadel ? NEON4_HAARNADEL_AUSSEN : 1.0)
+          ) * prof.maxAussen * limit * 0.92;
+          const bU = Math.max(7, Math.min(18, Math.round(Math.min(m, nx.m) * 0.38)));
+          zieheZu(a, fi.iAus, bU, zielDir * capU, Math.abs(pUeber));
+        }
+        // 3. Scheitellage / Spaet-Scheitel: asymmetrische Welle im Kurvenverlauf
+        //    (pLate > 0 => erste Haelfte weiter aussen, zweite Haelfte tiefer innen = Late Apex;
+        //     vor langer Gerade leicht weiter nach hinten verschoben fuer frueheres Vollgas).
         if (Math.abs(pLate) > 1e-6 && m >= 4) {
+          const skew = fi.geradeNach > 0 ? 1.14 : 1.0;
           for (let q = 0; q < m; q++) {
             const u = q / (m - 1);
+            const uS = skew === 1 ? u : Math.pow(u, skew);
             const env = Math.sin(Math.PI * u);
-            const wave = Math.sin(2 * Math.PI * u);
-            a[z.idx[q]] += d * pLate * limit * 0.55 * env * wave;
+            const wave = Math.sin(2 * Math.PI * uS);
+            a[z.idx[q]] += d * pLate * limit * 0.56 * env * wave;
           }
         }
       }
@@ -46343,20 +46465,33 @@ west flash</code></pre>
     };
 
     // Fahrgefuehl-gesteuerte Startkandidaten:
-    //   - Hoher Reibkreis (Pacejka/LibreCorsa) -> weite Oeffnung Richtung maxAussen & spaeter Scheitel.
+    //   - Hoher Reibkreis (Pacejka/LibreCorsa/Ants) -> weite Oeffnung Richtung maxAussen, spaeter Scheitel & S-Kurven-Exit-Prioritaet.
     //   - Niedriger Reibkreis + hoher Griff (Arcade/RC) -> engere, kuerzere Linie.
-    const lateBasis = Math.max(0, Math.min(0.65, (prof.kreisAcc - 0.30) * 0.80 - 0.08 * prof.aeroK));
+    const lateBasis = Math.max(0, Math.min(0.68, (prof.kreisAcc - 0.30) * 0.82 - 0.08 * prof.aeroK));
     const oeffBasis = Math.max(0.15, Math.min(0.95, 0.12 + 0.82 * prof.kreisAcc + 0.14 * prof.aeroK));
+    const sBias = (c) => {
+      const fi = formInfo[c];
+      if (!fi.sUebergang) return 0;
+      const nx = formInfo[(c + 1) % formInfo.length];
+      if (nx.geradeNach > fi.geradeNach) return Math.min(0.55, 0.25 + 0.30 * prof.kreisAcc);
+      return 0.12 * prof.kreisAcc;
+    };
     const saaten = [
-      formInfo.map((fi) => [oeffBasis * (fi.z.haarnadel ? 0.60 : 0.90),
-                            lateBasis * (fi.geradeNach > 0 ? 1.15 : 0.70),
-                            oeffBasis * (fi.geradeNach > 0 ? 1.00 : 0.80)]),
-      formInfo.map((fi) => [0.95 * (fi.z.haarnadel ? 0.65 : 1.0),
-                            Math.min(0.75, lateBasis + 0.18),
-                            0.98 * (fi.z.haarnadel ? 0.75 : 1.0)]),
-      formInfo.map(() => [0.30, 0.10, 0.30]),
-      formInfo.map(() => [0.0, 0.0, 0.0]),
+      formInfo.map((fi, c) => [oeffBasis * (fi.z.haarnadel ? 0.60 : 0.90),
+                               lateBasis * (fi.geradeNach > 0 ? 1.18 : 0.72),
+                               oeffBasis * (fi.geradeNach > 0 ? 1.00 : 0.80),
+                               sBias(c)]),
+      formInfo.map((fi, c) => [0.95 * (fi.z.haarnadel ? 0.65 : 1.0),
+                               Math.min(0.78, lateBasis + 0.20),
+                               0.98 * (fi.z.haarnadel ? 0.75 : 1.0),
+                               Math.min(0.70, sBias(c) * 1.35)]),
+      formInfo.map(() => [0.30, 0.10, 0.30, 0.0]),
+      formInfo.map(() => [0.0, 0.0, 0.0, 0.0]),
     ];
+
+    const mitteZeit0 = neon4LapTime(pts.map((p) => [p.x, p.y]), closed, prof).time;
+    const minKrZeit0 = neon4LapTime(bahnAus(alphaMinKr), closed, prof).time;
+    const refZeit0 = Math.min(mitteZeit0, minKrZeit0);
 
     let evals = 0, accepted = 0;
     const wertVon = (par) => {
@@ -46365,8 +46500,9 @@ west flash</code></pre>
       const ev = kostenVon(alpha);
       // Fahrgefuehl-Traktionsgewinn am Kurveneingang/-ausgang (Reibkreis + Aero-Schwung):
       // belohnt das Ausnutzen des erlaubten maxAussen-Korridors genau dort, wo das aktive
-      // Fahrgefuehl (Pacejka/LibreCorsa) durch geradeaus laufende Ausgangsbeschleunigung
+      // Fahrgefuehl (Pacejka/LibreCorsa/Ants) durch geradeaus laufende Ausgangsbeschleunigung
       // oder Aero-Kurvenschwung profitiert; bei Arcade/RC bleibt der kuerzere Weg stark.
+      // v2.1.73 Schutz: der Bonus darf die Linie nie langsamer als die Mittellinie machen.
       let bonus = 0;
       const zugGew = Math.max(0, prof.kreisAcc - 0.28) + 0.25 * prof.aeroK;
       if (zugGew > 0.02) {
@@ -46384,21 +46520,24 @@ west flash</code></pre>
           }
         }
       }
-      return ev.kosten - bonus;
+      const zeitStrafe = ev.lap.time > mitteZeit0 ? (ev.lap.time - mitteZeit0) * 6.0
+        : (ev.lap.time > refZeit0 * 1.015 ? (ev.lap.time - refZeit0 * 1.015) * 2.5 : 0);
+      return ev.kosten + zeitStrafe - bonus;
     };
 
-    const runden = o.runden === undefined ? 3 : o.runden;
-    const grenzenP = [[0, 1.0], [-0.45, 0.85], [0, 1.0]];
+    const runden = o.runden === undefined ? 4 : o.runden;
+    const grenzenP = [[0, 1.0], [-0.45, 0.88], [0, 1.0], [-0.85, 0.85]];
     const absteigen = (P0) => {
       const P = P0.map((row) => row.slice());
       let best = wertVon(P);
-      let schritt = [0.34, 0.28, 0.34];
+      let schritt = [0.34, 0.28, 0.34, 0.32];
       for (let runde = 0; runde < runden; runde++) {
         for (let c = 0; c < P.length; c++) {
           const fi = formInfo[c];
-          for (let k = 0; k < 3; k++) {
+          for (let k = 0; k < 4; k++) {
             if (k === 0 && !fi.freiEin) continue;
             if (k === 2 && !fi.freiAus) continue;
+            if (k === 3 && !fi.sUebergang) continue;
             for (const dir of [1, -1]) {
               const alt = P[c][k];
               const neu = Math.max(grenzenP[k][0], Math.min(grenzenP[k][1], alt + dir * schritt[k]));
@@ -46409,7 +46548,7 @@ west flash</code></pre>
             }
           }
         }
-        schritt = schritt.map((s) => s * 0.5);
+        schritt = schritt.map((s) => s * 0.52);
       }
       return { P, wert: best };
     };
@@ -59012,7 +59151,7 @@ west flash</code></pre>
         }
       }
     }
-    const iters = n > 700 ? 75 : (n > 600 ? 130 : 85);
+    const iters = n > 700 ? 90 : (n > 600 ? 150 : 120);
     const omega = 1.42;
     for (let it = 0; it < iters; it++) {
       for (let i = i0; i < n; i++) {
@@ -59031,6 +59170,161 @@ west flash</code></pre>
       }
     }
     if (skip0) q[0] = q[1];
+    // v2.1.73: Physik-gepruefter Spaet-Scheitel-Pass (inspiriert von LibreCorsa lap-time-optimal racing line).
+    // Reine Minimal-Kruemmung legt jeden Scheitel symmetrisch auf 50 %. Vor Geraden gewinnt ein leicht
+    // spaeterer Scheitel mit fruehem Ausgangs-Oeffnen messbar Rundenzeit im Reibkreis (Vortrieb auf die Gerade).
+    // Jede Kurve wird lokal mit Vorwaerts-Beschleunigung + Rueckwaerts-Bremsprofil geprueft und NUR uebernommen,
+    // wenn sie die Sektorzeit strikt verbessert (garantiert 0 Regressionen, Korridor bleibt strikt erhalten).
+    let lateApexKurven = 0;
+    if (!korr && n >= 40) {
+      const mSk = (VF && VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : (100 * TRACK_UNITS_PER_CM / REAL_SCALE);
+      // Einheitliche GT3-Skala (mSk = Einheiten pro echtem GT3-Meter auf echten UND gebauten Bahnen):
+      // vCapU ~ 72 m/s (260 km/h), aLatU = vfNpcQuerMax() (~16,5 m/s^2), aAccU = 7,5 m/s^2, aBrkU = 18 m/s^2.
+      const vCapU = 72 * mSk;
+      const aLatU = (typeof vfNpcQuerMax === 'function' ? vfNpcQuerMax() : 16.5) * mSk;
+      const aAccU = 7.5 * mSk, aBrkU = 18.0 * mSk;
+      const laufTmp = new Array(n);
+      for (let i = 0; i < n; i++) laufTmp[i] = { x: pts[i].x + nrm[i].x * q[i], y: pts[i].y + nrm[i].y * q[i] };
+      const krGeo = vfNpcKruemmung(laufTmp);
+      const kGrenze = 1 / (180 * mSk);
+      const kurven = [];
+      let s0 = 0;
+      while (s0 < n && Math.abs(krGeo[s0]) >= kGrenze) s0++;
+      if (s0 < n) {
+        let cur = null;
+        for (let z = 0; z <= n; z++) {
+          const i = (s0 + z) % n, ak = Math.abs(krGeo[i]), sg = ak >= kGrenze ? Math.sign(krGeo[i]) : 0;
+          if (cur && (sg !== cur.sg || z === n)) {
+            if (cur.w * 180 / Math.PI >= 28 && cur.len >= 5) kurven.push(cur);
+            cur = null;
+          }
+          if (sg && z < n) {
+            if (!cur) cur = { sg, start: i, len: 0, w: 0, maxK: 0 };
+            cur.len++;
+            cur.w += ak * segLen[i];
+            if (ak > cur.maxK) cur.maxK = ak;
+          }
+        }
+      }
+      const sektorZeit = (qArr, aIdx, span) => {
+        const len = Math.min(n - 2, span);
+        const px = new Float64Array(len), py = new Float64Array(len), ds = new Float64Array(len), v = new Float64Array(len), kv = new Float64Array(len);
+        for (let t = 0; t < len; t++) {
+          const i = (aIdx + t + n) % n;
+          px[t] = pts[i].x + nrm[i].x * qArr[i];
+          py[t] = pts[i].y + nrm[i].y * qArr[i];
+        }
+        for (let t = 0; t < len - 1; t++) ds[t] = Math.max(0.05, Math.hypot(px[t + 1] - px[t], py[t + 1] - py[t]));
+        const Wk = n > 700 ? 4 : 2;
+        for (let t = 0; t < len; t++) {
+          const ta = Math.max(0, t - Wk), tb = Math.min(len - 1, t + Wk);
+          const ax = px[t] - px[ta], ay = py[t] - py[ta], bx = px[tb] - px[t], by = py[tb] - py[t];
+          const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+          let ki = 0;
+          if (la > 1e-4 && lb > 1e-4) {
+            const ang = Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+            ki = Math.abs(ang) / (0.5 * (la + lb));
+          }
+          kv[t] = ki;
+          v[t] = ki > 1e-6 ? Math.min(vCapU, Math.sqrt(aLatU / ki)) : vCapU;
+        }
+        // Zuerst Bremsprofil rueckwaerts, dann Beschleunigung vorwaerts (Reibkreis gekoppelt):
+        // so zählt spaetes Oeffnen am Kurvenausgang real auf der gesamten folgenden Gerade!
+        for (let t = len - 2; t >= 0; t--) {
+          const latR = Math.min(0.96, (v[t + 1] * v[t + 1] * kv[t + 1]) / aLatU);
+          const bEff = aBrkU * Math.sqrt(Math.max(0.30, 1 - 0.45 * latR * latR));
+          const vn = Math.sqrt(v[t + 1] * v[t + 1] + 2 * bEff * ds[t]);
+          if (v[t] > vn) v[t] = vn;
+        }
+        for (let t = 0; t < len - 1; t++) {
+          const latR = Math.min(0.96, (v[t] * v[t] * kv[t]) / aLatU);
+          const aEff = aAccU * Math.sqrt(Math.max(0.18, 1 - 0.68 * latR * latR));
+          const vn = Math.sqrt(v[t] * v[t] + 2 * aEff * ds[t]);
+          if (v[t + 1] > vn) v[t + 1] = vn;
+        }
+        let T = 0;
+        for (let t = 0; t < len - 1; t++) T += ds[t] / Math.max(0.5, 0.5 * (v[t] + v[t + 1]));
+        return T;
+      };
+      const qTry = new Float64Array(n);
+      for (let ci = 0; ci < kurven.length; ci++) {
+        const c = kurven[ci];
+        // Laenge der folgenden Gerade bis zur naechsten Kurve (nur wenn Gerade folgt, lohnt Spaet-Scheitel).
+        let gerLen = 0, gerPts = 0;
+        const ende = (c.start + c.len) % n;
+        for (let st = 0; st < Math.min(n - c.len, Math.max(30, Math.round(n * 0.25))); st++) {
+          const j = (ende + st) % n;
+          if (Math.abs(krGeo[j]) >= kGrenze * 1.15) break;
+          gerLen += segLen[j]; gerPts++;
+        }
+        if (gerLen < (echtBahn ? 24 * mSk : 10 * mSk)) continue;
+        // Rechtskurve (sg > 0): nrm zeigt nach links = aussen (+q), innen = -q.
+        const ausSign = c.sg;
+        const vorPad = Math.max(4, Math.min(Math.round(c.len * 0.35), 24));
+        const nachPad = Math.max(8, Math.min(gerPts, Math.round(c.len * 1.1) + 24));
+        const secStart = (c.start - vorPad + n) % n;
+        const secSpan = vorPad + c.len + nachPad;
+        const baseT = sektorZeit(q, secStart, secSpan);
+        let bestAmp = 0, bestT = baseT;
+        const wendeSpaetAn = (arr, ampF) => {
+          const amp = maxQ * ampF;
+          const outSpan = Math.min(nachPad, Math.max(6, Math.round(c.len * 0.55)));
+          const inSpan = Math.min(vorPad, Math.max(4, Math.round(c.len * 0.30)));
+          const zielA = ausSign * maxQ;
+          const zielI = -ausSign * maxQ;
+          // 1. Vor dem Einlenken leicht weiter aussen bleiben (verzoegertes Einlenken)
+          for (let t = 0; t < inSpan; t++) {
+            const j = (c.start - inSpan + t + n) % n;
+            const u = (t + 1) / (inSpan + 1);
+            const w = Math.sin(Math.PI * 0.5 * u);
+            arr[j] = Math.max(-maxQ, Math.min(maxQ, arr[j] + (zielA - arr[j]) * (0.28 * ampF * w)));
+          }
+          // 2. In der Kurve: fruehe Haelfte weiter aussen, Spaet-Scheitel bei ~65 % innen, ab ~74 % frueh nach aussen oeffnen
+          for (let t = 0; t < c.len; t++) {
+            const j = (c.start + t) % n;
+            const u = t / Math.max(1, c.len - 1);
+            let neu = arr[j];
+            if (u < 0.48) {
+              const w = Math.sin(Math.PI * u / 0.48);
+              neu = neu + (zielA - neu) * (0.34 * ampF * w);
+            } else if (u < 0.74) {
+              const w = Math.sin(Math.PI * (u - 0.48) / 0.26);
+              neu = neu + (zielI - neu) * (0.45 * ampF * w);
+            } else {
+              const w = Math.sin(Math.PI * 0.5 * (u - 0.74) / 0.26);
+              neu = neu + (zielA - neu) * (0.42 * ampF * w);
+            }
+            arr[j] = Math.max(-maxQ, Math.min(maxQ, neu));
+          }
+          // 3. Ausgang weich Richtung Aussenkerb oeffnen, damit Lenkwinkel frueher gerade wird
+          for (let t = 0; t < outSpan; t++) {
+            const j = (ende + t) % n;
+            const u = t / Math.max(1, outSpan);
+            const w = Math.cos(Math.PI * 0.5 * u);
+            arr[j] = Math.max(-maxQ, Math.min(maxQ, arr[j] + (zielA - arr[j]) * (0.42 * ampF * w)));
+          }
+          // 4. Lokale 2-Pass-Glaettung im Sektor verhindert Knicke an Kurvenanfang/-ende vor der Zeitpruefung
+          for (let ps = 0; ps < 2; ps++) {
+            for (let t = 1; t < secSpan - 1; t++) {
+              const j = (secStart + t) % n, jm = (j - 1 + n) % n, jp = (j + 1) % n;
+              arr[j] = Math.max(-maxQ, Math.min(maxQ, 0.25 * arr[jm] + 0.5 * arr[j] + 0.25 * arr[jp]));
+            }
+          }
+          if (skip0) arr[0] = arr[1];
+        };
+        for (const ampF of [0.22, 0.38, 0.56]) {
+          qTry.set(q);
+          wendeSpaetAn(qTry, ampF);
+          const candT = sektorZeit(qTry, secStart, secSpan);
+          if (candT < bestT - 1e-4) { bestT = candT; bestAmp = ampF; }
+        }
+        if (bestAmp > 0) {
+          wendeSpaetAn(q, bestAmp);
+          lateApexKurven++;
+        }
+      }
+      if (skip0) q[0] = q[1];
+    }
     // Sanfte 4-Pass-Glaettung fuer stetige Lenkuebergaenge.
     for (let p = 0; p < 4; p++) {
       for (let i = i0; i < n; i++) {
@@ -59044,7 +59338,7 @@ west flash</code></pre>
     const lauf = new Array(n);
     for (let i = 0; i < n; i++) lauf[i] = { x: pts[i].x + nrm[i].x * q[i], y: pts[i].y + nrm[i].y * q[i] };
     const kr = vfNpcKruemmung(lauf);
-    const ideal = { pts, nrm, halb, maxQ, q, lauf, kr, bogen: bg.bogen, runde: bg.runde };
+    const ideal = { pts, nrm, halb, maxQ, q, lauf, kr, bogen: bg.bogen, runde: bg.runde, lateApexKurven };
     VF.npcIdeal = ideal;
     return ideal;
   }
@@ -59155,16 +59449,26 @@ west flash</code></pre>
         }
         return vk;
       });
-      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Schwierigkeit, Nasse und realer Streckenneigung (VF.gel).
+      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Schwierigkeit, Nasse, Reibkreis-Trail-Braking (v2.1.73) und realer Streckenneigung (VF.gel).
       const aBBasis = VF_NPC_BREMS * pr.bremsF * regenF * fo.brems * K;
+      const aLatB = vfNpcQuerMax() * qFo * pr.querF * regenF * qK;
       const hoehen = hatGel && ptsL ? ptsL.map((p) => { try { return vfGelFlaeche(p.x, p.y) || 0; } catch (e) { return 0; } }) : null;
       for (let r = 2 * n - 1; r >= 0; r--) {
         const i = r % n, j = (i + 1) % n;
         const dsSeg = Math.max(1e-4, bgL[i + 1] - bgL[i]);
         let sinSlope = 0;
         if (hoehen) sinSlope = Math.max(-0.22, Math.min(0.22, (hoehen[j] - hoehen[i]) / dsSeg));
-        const aB = Math.max(0.25 * VF_NPC_BREMS * K, aBBasis + gEff * sinSlope);
         const uj = vL[j] * K;
+        const kJ = Math.abs(krL[j] || 0);
+        let trailF = 1;
+        if (kJ > 1e-6 && aLatB > 1e-3) {
+          const rnJ = pr.aeroK > 0 ? Math.min(1.5, vL[j] / fo.vRef) : 0;
+          const aLatHere = aLatB * (1 + pr.aeroK * rnJ * rnJ);
+          const latR = Math.min(0.94, (uj * uj * kJ) / Math.max(1e-3, aLatHere));
+          // Exakt gekoppelt an den Reibkreis in vfNpcSteuern: geradeaus 100 % Bremsdruck, ins Einlenken sanft abfallend (Trail-Braking).
+          trailF = Math.sqrt(Math.max(mEcht > 0 ? 0.68 : 0.58, 1 - (mEcht > 0 ? 0.22 : 0.28) * latR * latR));
+        }
+        const aB = Math.max(0.25 * VF_NPC_BREMS * K, aBBasis * trailF + gEff * sinSlope);
         const vi = Math.sqrt(uj * uj + 2 * aB * dsSeg) / K;
         if (vi < vL[i]) vL[i] = vi;
       }
@@ -59861,12 +60165,15 @@ west flash</code></pre>
     vfNpcIdealPunkt(I, npc.s, npc.idx, o);
     const j0 = o.j, q0 = qSoll(), qP = (sh * vE + ch * vy) * o.nx + (sh * vy - ch * vE) * o.ny;   // Tempo quer zur Mittellinie
     const e = q0 - (npc.qIst || 0), weit = Math.max(G.weit, vE * G.weitS);
-    vfNpcIdealPunkt(I, npc.s + weit, j0, o); const qV = qSoll();
-    vfNpcIdealPunkt(I, npc.s - weit, j0, o); const eP = (qV - qSoll()) / (2 * weit) * vE - qP + (npc.spurV || 0) * mitVersatz + (npc.spurF || 0);
+    // v2.1.73: Engeres Tangenten-Fenster fuer Quer-Ableitung eP verhindert Verschmieren enger Schikanen/Spaet-Scheitel bei hohem Tempo.
+    const weitQ = Math.max(3.5, Math.min(11, vE * 0.095));
+    vfNpcIdealPunkt(I, npc.s + weitQ, j0, o); const qV = qSoll();
+    vfNpcIdealPunkt(I, npc.s - weitQ, j0, o); const eP = (qV - qSoll()) / (2 * weitQ) * vE - qP + (npc.spurV || 0) * mitVersatz + (npc.spurF || 0);
     // Kruemmung voraus, ueber drei Stellen gemittelt: eigene Spur (Parallele zur Mittellinie) und Ideallinie
+    const vorhaltS = Math.max(0.15, Math.min(0.24, G.VORHALT_S * (0.88 + 0.12 * Math.min(1.5, vE / 60))));
     let kSoll = 0;
     for (let i = -1; i <= 1; i++) {
-      vfNpcIdealPunkt(I, npc.s + vE * G.VORHALT_S + i * weit, j0, o);
+      vfNpcIdealPunkt(I, npc.s + vE * vorhaltS + i * weit, j0, o);
       const kS = B.kr[o.j] + (B.kr[(o.j + 1) % n] - B.kr[o.j]) * o.f, kM = kS / Math.max(0.3, 1 - kS * off);
       const kP = kM / Math.max(0.3, 1 + kM * qSoll()), anteil = idealMix * (1 - mitVersatz);
       kSoll += (kP * (1 - anteil) + o.kr * anteil) * (i ? 0.25 : 0.5);
@@ -71543,7 +71850,7 @@ west flash</code></pre>
   // day, etc.) are stored. Graphics should be in another menu (ultra/performance, smoke)." Optionen > Strecke und Umgebung
   // (opt-vstrecke): Fahrbahn, Boden, Baeume, Waldposter, Mauern, Tageszeit, Himmel. Optionen > Grafik (weiter opt-vdarstellung):
   // Grafik (Ultra/Quality/Performance), Rauch, Kamera und Auto, Anzeigen.
-  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Foto-Look', 'Motion Blur', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar', 'Scheibentönung']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
     ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Zimmerwände', 'Mauern an der Strecke', 'Randstreifen']],
@@ -71739,8 +72046,6 @@ west flash</code></pre>
     'Tageszeit',
     'Himmel',
     'Wetter',
-    'Foto-Look',
-    'Motion Blur',
     'NPCs',
     'Gegnerfeld',
     'KI-Schwierigkeit',
@@ -73141,21 +73446,19 @@ west flash</code></pre>
     if (svg) vfStreckenBildCache[''] = { code, svg };
     return svg;
   }
-  // v2.0.44: Strecken-Kategorien fuer das Strecken-Popup im virtuellen Fahren (wie vfAutoKategorien bei Fahrzeugen):
-  // Carrera Hybrid (Gebaute Bahn + aktuelle Multiplayer-Strecke), Rollrennstrecken, Echte Strecken, Sonstige (Rallye, Modellflug).
+  // v2.0.44 / v2.1.73: Strecken-Kategorien fuer das Strecken-Popup im virtuellen Fahren (wie vfAutoKategorien bei Fahrzeugen):
+  // Carrera Hybrid (Gebaute Bahn + aktuelle Multiplayer-Strecke), Rollrennstrecken, Echte Strecken, Sonstige (Open World, Rallye, Autobahn, MX, Modellflug).
   const VF_STRECKEN_KLASSEN = [
     { id: 'ch', name: 'Carrera Hybrid' },
     { id: 'roll', name: 'Rollrennstrecken' },
     { id: 'echt', name: 'Echte Strecken' },
-    { id: 'openworld', name: 'Open World' },
     { id: 'sonstige', name: 'Sonstige' },
   ];
   function vfStreckeKlasse(k) {
     if (!k || k === 'mp_tag') return 'ch';
     const def = typeof VF_FREIE !== 'undefined' && VF_FREIE[k];
-    if (k === 'costa_corsa' || (def && def.openWorld)) return 'openworld';
-    if (k === 'rallye' || k === 'autobahn' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
-    if (def && (def.flugplatz || def.mxCompound)) return 'sonstige';
+    if (k === 'costa_corsa' || k === 'rallye' || k === 'autobahn' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
+    if (def && (def.openWorld || def.flugplatz || def.mxCompound)) return 'sonstige';
     if (def && def.massstab > 0) return 'echt';
     return 'roll';
   }
@@ -73179,14 +73482,45 @@ west flash</code></pre>
   // ---- Fahrzeugwahl ---------------------------------------------------------------------------------------------------
   let vfAutoPopupStufe = 'auto';   // 'auto' = Raster der Fahrzeuge, 'farbe' = Raster der Farben des gewaehlten Fahrzeugs
   let vfAutoPopupAuto = '';        // das Fahrzeug, dessen Farben gerade gezeigt werden
+  let vfAutoGespId = '';           // v2.1.73: 2x Tippen/Klicken auf ein gesperrtes Auto oeffnet Info- & Freischalt-Popup
+  let vfAutoGespZeit = 0;
   function vfAutoPopupOffen() { const f = document.getElementById('vf-auto-popup'); return !!(f && !f.hidden); }
   function vfAutoPopupZu() {
     const f = document.getElementById('vf-auto-popup');
     if (!f || f.hidden) return false;
     f.hidden = true;
     vfAutoPopupStufe = 'auto'; vfAutoPopupAuto = '';
+    vfAutoGespId = ''; vfAutoGespZeit = 0;
     if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
     return true;
+  }
+  // v2.1.73: Info- & Direkt-Freischalt-Popup bei 2x Klick/Tipp auf ein noch nicht freigeschaltetes Fahrzeug.
+  function vfAutoFreischaltPopup(autoId, autoName) {
+    const name = autoName || (typeof vfAutoName === 'function' ? vfAutoName(autoId) : autoId);
+    const anleitung = (typeof vfCcFreischaltAnleitung === 'function' && vfCcFreischaltAnleitung(autoId))
+      || (typeof vfCcFortschrittText === 'function' ? vfCcFortschrittText(autoId) : 'Costa Corsa');
+    const url = typeof vfVorschauUrl === 'function' ? vfVorschauUrl(autoId) : '';
+    const bild = url ? '<img class="k-frage-auto-img" src="' + String(url).replace(/"/g, '&quot;') + '" alt="">' : '';
+    const fokusZurueck = () => {
+      const p = document.getElementById('vf-auto-popup');
+      if (p && !p.hidden) vfWahlFokus('.k-knopf.vf-gk[data-auto="' + autoId + '"]', p);
+    };
+    const jetztFrei = () => {
+      if (typeof vfCcManuellFreischalten === 'function') vfCcManuellFreischalten(autoId);
+      else if (typeof vfCcTestFreischalten === 'function') vfCcTestFreischalten(autoId);
+      if (typeof showHudToast === 'function') showHudToast(name + ' ' + t('freigeschaltet'));
+      if (vfAutoPopupOffen()) vfAutoPopupZeichnen('auto', autoId);
+      if (typeof vfGarageNeu === 'function') vfGarageNeu();
+      fokusZurueck();
+    };
+    if (typeof konsoleFrage === 'function') {
+      konsoleFrage('🔒 ' + name, anleitung, [
+        [t('OK'), fokusZurueck],
+        [t('Jetzt freischalten'), jetztFrei],
+      ], false, bild);
+    } else {
+      jetztFrei();
+    }
   }
   // Kreis / Esc: aus dem Farbraster ins Autoraster, aus dem Autoraster raus. true = es war offen.
   function vfAutoPopupZurueck() {
@@ -73344,9 +73678,19 @@ west flash</code></pre>
           aktuell: frei && a.v === jetzt, gesperrt: !frei, hinweis, bildUrl: vfVorschauUrl(a.v),
           onclick: () => {
             if (!frei) {
-              if (typeof showHudToast === 'function') showHudToast(t('Gesperrt') + ' · ' + (hinweis || 'Costa Corsa'));
+              const jetztMs = performance.now();
+              if (vfAutoGespId === a.v && (jetztMs - vfAutoGespZeit) <= 3000) {
+                vfAutoGespId = ''; vfAutoGespZeit = 0;
+                vfAutoFreischaltPopup(a.v, a.name);
+              } else {
+                vfAutoGespId = a.v; vfAutoGespZeit = jetztMs;
+                if (typeof showHudToast === 'function') {
+                  showHudToast(t('Gesperrt') + ' · ' + (hinweis || 'Costa Corsa') + ' — ' + t('Nochmal tippen für Infos & Freischalten'));
+                }
+              }
               return;
             }
+            vfAutoGespId = ''; vfAutoGespZeit = 0;
             // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
             const o = vfLackOptionen(a.v);
             if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
@@ -73369,10 +73713,13 @@ west flash</code></pre>
       f.addEventListener('click', (e) => { if (e.target === f) vfAutoPopupZu(); });
       document.body.appendChild(f);
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && vfAutoPopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); vfAutoPopupZurueck(); }
+        if (e.key === 'Escape' && vfAutoPopupOffen() && !(typeof konsoleFrageOffen === 'function' && konsoleFrageOffen())) {
+          e.preventDefault(); e.stopImmediatePropagation(); vfAutoPopupZurueck();
+        }
       }, true);
       if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfAutoPopupOffen()) vfAutoPopupZeichnen(vfAutoPopupStufe, vfAutoPopupAuto); });
     }
+    vfAutoGespId = ''; vfAutoGespZeit = 0;
     vfAutoPopupZeichnen('auto', '');
     f.hidden = false;
     if (typeof menuNavEnsureContext === 'function') {
@@ -94960,6 +95307,51 @@ west flash</code></pre>
     if (b.key === 'scheune') return 'Costa Corsa: ' + vfOwT(b.titel);
     const cur = b.key === 'blitzer' ? st.blitzer.length : (b.key === 'kisten' ? st.kisten.length : st.takedown);
     return 'Costa Corsa: ' + Math.min(cur, b.ziel) + '/' + b.ziel + ' · ' + vfOwT(b.titel);
+  }
+
+  // v2.1.73: Ausfuehrliche Freischalt-Anleitung fuer das Doppelklick-Popup im Fahrzeug-Auswahlraster.
+  function vfCcFreischaltAnleitung(autoId) {
+    if (!autoId || !Object.prototype.hasOwnProperty.call(VF_CC_BELOHNUNGEN, autoId)) return '';
+    const st = vfCcStateHolen();
+    const b = VF_CC_BELOHNUNGEN[autoId];
+    const ortText = vfOwT('Freischaltung auf der Open-World-Karte Costa Corsa (unter „Sonstige“ Strecken):');
+    let aufgabe = '';
+    let stand = '';
+    if (b.key === 'blitzer') {
+      const cur = Math.min(st.blitzer.length, b.ziel);
+      aufgabe = b.ziel === 1
+        ? vfOwT('Fahre mit über 100 km/h an einem Blitzer vorbei.')
+        : vfOwT('Fahre mit über 100 km/h an {n} verschiedenen Blitzern vorbei.').replace('{n}', String(b.ziel));
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + cur + ' / ' + b.ziel;
+    } else if (b.key === 'kisten') {
+      const cur = Math.min(st.kisten.length, b.ziel);
+      aufgabe = b.ziel === 1
+        ? vfOwT('Zerstöre eine Holzkiste am Straßenrand.')
+        : vfOwT('Zerstöre {n} Holzkisten am Straßenrand.').replace('{n}', String(b.ziel));
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + cur + ' / ' + b.ziel;
+    } else if (b.key === 'takedown') {
+      const cur = Math.min(st.takedown, b.ziel);
+      aufgabe = b.ziel === 1
+        ? vfOwT('Dränge einen KI-Verkehrsteilnehmer (NPC) von der Straße ab.')
+        : vfOwT('Dränge {n} KI-Verkehrsteilnehmer (NPCs) von der Straße ab.').replace('{n}', String(b.ziel));
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + cur + ' / ' + b.ziel;
+    } else if (b.key === 'scheune') {
+      const ort = String(b.titel || '').replace(/^Scheunenfund:\s*/i, '');
+      const gefunden = Array.isArray(st.scheunen) && st.scheunen.indexOf(b.barnId) >= 0;
+      aufgabe = vfOwT('Entdecke die versteckte Steinscheune bei {ort} und fahre nah heran.').replace('{ort}', ort || b.titel);
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + (gefunden ? vfOwT('Entdeckt') : vfOwT('Noch nicht entdeckt'));
+    }
+    const direkt = vfOwT('Mit „Jetzt freischalten“ kannst du das Fahrzeug sofort freigeben und dir das Freischalten ersparen.');
+    return [ortText, aufgabe, stand, '', direkt].filter((x, i) => x || i === 3).join('\n');
+  }
+
+  function vfCcManuellFreischalten(autoId) {
+    if (!autoId || !Object.prototype.hasOwnProperty.call(VF_CC_BELOHNUNGEN, autoId)) return false;
+    const st = vfCcStateHolen();
+    st.frei[autoId] = true;
+    vfCcSpeichern();
+    vfOwChalHudAktualisieren();
+    return true;
   }
 
   function vfOwBannerNaechster() {
@@ -121995,9 +122387,12 @@ west flash</code></pre>
   let dashLapStart = null;
   let dashLapTimes = [];
   let lastTileCode = null;
-  // Raw motion-ish bytes from the notify packet. Their meaning was NEVER confirmed — an
-  // earlier calibration run was inconclusive — so these are raw sensor numbers, not
-  // measured G. Kept smoothed only lightly, because the noise is the honest part.
+  // 3-axis accelerometer readings from the BLE notify packet (historically named gyroRaw).
+  // Verified by antsinmypants (v2.1.73): laying the car on all 6 faces yields +100 (0x64) / -100 (0x9C)
+  // in 0.01 g steps across notify bytes 2, 3, 4 (1-based; 0-based indices 1..3 in stripped payload) —
+  // i.e. linear acceleration (accelerometer), NOT gyro rotation rate. The hardware does contain a gyro
+  // (used internally by firmware steering assist when command byte 10 e.g. 0x22 is set), but that gyro
+  // value is not exposed in the inspected BLE notify bytes. Kept smoothed lightly for crash & G display.
   let gyroRaw = { x: 0, y: 0, span: 8 };
   function formatLapTime(ms) { return (ms / 1000).toFixed(2) + 's'; }
 
@@ -125700,10 +126095,11 @@ west flash</code></pre>
       badge.style.borderColor = dashOnMarker ? 'var(--good)' : 'var(--border)';
     }
 
-    // Bytes 1 and 3 fluctuate only once the car moves and byte 3 flipped sign with turn
-    // direction in one capture — hence "motion-ish". Unconfirmed.
+    // Accelerometer bytes (0.01 g steps, confirmed by antsinmypants via 6-face gravity test:
+    // +100 = 0x64, -100 = 0x9C, -99 = 0x9D; NOT gyro — the internal gyro is only used by firmware
+    // steering assist e.g. command byte 10 = 0x22 and not exposed in notify packets).
     //
-    // Und hier gehoert die Crasherkennung hin: sie braucht genau diese zwei Bytes. Der
+    // Und hier gehoert die Crasherkennung hin: sie braucht genau diese zwei Beschleunigungs-Bytes. Der
     // Aufruf hat GEFEHLT - detectCrash war definiert, die Schwelle war definiert, der
     // Schalter war da, und niemand rief sie auf. Gemeldet als "Schaden ist angeschaltet,
     // aber wenn ich am Auto ruettele passiert nichts". Toter Code, der wie ein Merkmal
@@ -135134,7 +135530,7 @@ west flash</code></pre>
   // Alle Presets aus 98-presets.js plus 'eigen' und 'unbekannt'. Dieselbe Liste steht im Apps
   // Script (ST_FAHRGEFUEHLE); der Selbsttest prueft, dass jedes Preset darin steht.
   const SK_FAHRGEFUEHLE = ['arcade', 'simplus', 'propacejka', 'librecorsa', 'gran', 'acc', 'pro', 'gt3', 'f1', 'realgt3',
-                           'omega', 'rc', 'eigen', 'unbekannt'];
+                           'omega', 'rc', 'ants', 'eigen', 'unbekannt'];
 
   // ---- Einstellungen: Schalter (Standard AUS) und die einmalige Frage ----
   function skOpt() {
@@ -234330,11 +234726,11 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
     const altFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
     try {
-      // 1. Streckeneintrag, eigene Open-World-Kategorie, Vorschaubild & alle Fahrzeugklassen waehlbar
+      // 1. Streckeneintrag, Kategorie Sonstige (seit v2.1.73), Vorschaubild & alle Fahrzeugklassen waehlbar
       if (!VF_FREIE || !VF_FREIE.costa_corsa || !VF_FREIE.costa_corsa.openWorld) f.push('VF_FREIE.costa_corsa fehlt');
-      const owKat = (typeof VF_STRECKEN_KLASSEN !== 'undefined') && VF_STRECKEN_KLASSEN.find((k) => k && k.id === 'openworld');
-      if (!owKat || typeof vfStreckeKlasse !== 'function' || vfStreckeKlasse('costa_corsa') !== 'openworld') {
-        f.push('costa_corsa fehlt in Open-World-Kategorie');
+      const sonstKat = (typeof VF_STRECKEN_KLASSEN !== 'undefined') && VF_STRECKEN_KLASSEN.find((k) => k && k.id === 'sonstige');
+      if (!sonstKat || typeof vfStreckeKlasse !== 'function' || vfStreckeKlasse('costa_corsa') !== 'sonstige') {
+        f.push('costa_corsa fehlt in Sonstige-Kategorie');
       }
       const bildUrl = typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl('costa_corsa') : '';
       if (bildUrl !== 'img/strecken/vorschau-costa_corsa.webp') f.push('Vorschaubild-URL falsch: ' + bildUrl);
@@ -235940,6 +236336,131 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen(merkMod);
       if (typeof vfLcHilfeStufeSetzen === 'function') { vfLcHilfeStufeSetzen('tc', merkH.tc); vfLcHilfeStufeSetzen('abs', merkH.abs); }
       if (typeof vfLcStufeSetzen === 'function') { vfLcStufeSetzen('tc', merkS.tc); vfLcStufeSetzen('abs', merkS.abs); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.73: Freischalt-Doppelklick, Grafik-Optionen, Open World -> Sonstige, Neon 4 / Virt. Ideallinie & Ants (WIP) =====
+  stAdd('v2.1.73: Freischalt-Popup, Foto-Look in Grafik, Open World in Sonstige, Neon 4/NPC-Linien & Ants (WIP)', () => {
+    const f = [], mass = [];
+    const altCc = (() => { try { return localStorage.getItem('omegasim-cc-progress-v1'); } catch (e) { return null; } })();
+    const altAlles = (() => { try { return localStorage.getItem('omegasim-alles-freischalten'); } catch (e) { return null; } })();
+    const altPreset = presetRead();
+    try {
+      // 1. Open World unter Sonstige & keine eigene Open-World-Kategorie
+      if (VF_STRECKEN_KLASSEN.some((k) => k.id === 'openworld')) f.push('openworld-Kategorie existiert noch');
+      if (vfStreckeKlasse('costa_corsa') !== 'sonstige') f.push('costa_corsa Klasse=' + vfStreckeKlasse('costa_corsa'));
+
+      // 2. Foto-Look & Motion Blur aus Garage in Grafik-Optionen verschoben
+      if (VF_GARAGE_UMGEBUNG_REIHENFOLGE.includes('Foto-Look') || VF_GARAGE_UMGEBUNG_REIHENFOLGE.includes('Motion Blur')) {
+        f.push('Foto-Look/Motion Blur noch in Garagen-Reihenfolge');
+      }
+      const bqGrp = VF_OPT_DARSTELLUNG_GRUPPEN.find((g) => g && g[0] === 'Bildqualität');
+      if (!bqGrp || !bqGrp[1].includes('Foto-Look') || !bqGrp[1].includes('Motion Blur')) {
+        f.push('Foto-Look/Motion Blur fehlen in Optionen > Grafik');
+      }
+
+      // 3. Doppelklick auf gesperrtes Auto -> Popup mit Anleitung, OK & Jetzt freischalten
+      try { localStorage.removeItem('omegasim-alles-freischalten'); localStorage.removeItem('omegasim-cc-progress-v1'); } catch (e) { /* egal */ }
+      if (typeof vfCcStateZurueck === 'function') vfCcStateZurueck();
+      const testId = 'bavaria46';
+      const andererId = 'vulturezr';
+      if (vfCcFreigeschaltet(testId)) f.push(testId + ' vor Test bereits frei');
+      const anl = vfCcFreischaltAnleitung(testId);
+      if (!anl || anl.indexOf('Costa Corsa') < 0 || anl.indexOf('Jetzt freischalten') < 0) {
+        f.push('Freischalt-Anleitung unvollstaendig: ' + anl);
+      }
+      vfAutoPopupOeffnen();
+      const kachel = document.querySelector('#vf-auto-popup .vf-gk[data-auto="' + testId + '"]');
+      if (!kachel || !kachel.classList.contains('gesperrt')) {
+        f.push('Gesperrte Kachel fuer ' + testId + ' nicht gefunden');
+      } else {
+        kachel.click();
+        if (konsoleFrageOffen()) f.push('Popup schon beim 1. Klick geoeffnet');
+        kachel.click();
+        if (!konsoleFrageOffen()) {
+          f.push('Popup beim 2. Klick nicht geoeffnet');
+        } else {
+          const btns = [...document.querySelectorAll('#k-frage-knoepfe button')];
+          if (btns.length !== 2) f.push('Popup-Knoepfe != 2: ' + btns.length);
+          else {
+            btns[0].click(); // OK -> bleibt gesperrt
+            if (vfCcFreigeschaltet(testId)) f.push('OK hat das Auto freigeschaltet');
+            kachel.click(); kachel.click();
+            const btns2 = [...document.querySelectorAll('#k-frage-knoepfe button')];
+            if (btns2.length === 2) btns2[1].click(); // Jetzt freischalten
+            if (!vfCcFreigeschaltet(testId)) f.push('Jetzt freischalten hat ' + testId + ' nicht freigeschaltet');
+            if (vfCcFreigeschaltet(andererId)) f.push('Jetzt freischalten hat fremdes Auto ' + andererId + ' mit freigeschaltet');
+          }
+        }
+      }
+      vfAutoPopupZu();
+      if (konsoleFrageOffen()) konsoleFrageZu();
+
+      // 4. Ants (WIP): nur in Optionen > Fahrgefuehl, NICHT in FAHREN/Garage/Cockpit/Online, Byte 8 = 0xFF, Gas- & Lenkschub bei Uebersteuern
+      if (!PRESETS.ants || PRESETS.ants.label !== 'Ants (WIP)') f.push('PRESETS.ants fehlt');
+      if (!PRESETS_REIHENFOLGE.includes('ants')) f.push('ants fehlt in Optionen-Fahrgefuehl-Liste');
+      if (PRESETS_FAHREN.includes('ants')) f.push('ants darf nicht in PRESETS_FAHREN erscheinen');
+      if (!document.getElementById('preset-' + 'ants')) f.push('#preset-ants Knopf in Optionen > Fahrgefuehl fehlt');
+      const garBtns = [...document.querySelectorAll('#gar-preset-buttons button')].map((b) => b.textContent);
+      if (garBtns.some((s) => /Ants/i.test(s))) f.push('Ants darf nicht in Garagen-Leiste erscheinen');
+      if (typeof imQuickFgOptionen === 'function' && imQuickFgOptionen(false).some((o) => o[0] === 'ants')) {
+        f.push('Ants darf nicht in Online-Quick-Auswahl erscheinen');
+      }
+      applyPreset('ants');
+      if (!physEngine.config.ants || $('phys-mode').value !== 'ants') f.push('applyPreset(ants) aktiviert cfg.ants nicht');
+      const pktAnts = buildCommandPacket(0.5, 0.5, undefined, antsModeBytes(null, physEngine, false));
+      const pktAp = buildCommandPacket(0.5, 0.5, undefined, antsModeBytes(null, physEngine, true));
+      if (pktAnts[8] !== 0xff) f.push('Ants BLE Byte 8 != 0xFF: 0x' + pktAnts[8].toString(16));
+      if (pktAnts[19] !== crc8(Array.from(pktAnts.slice(0, 19)))) f.push('Ants BLE CRC8 ungueltig');
+      if (pktAp[8] !== 0x80) f.push('Autopilot darf Byte 8 nicht auf 0xFF lassen');
+
+      // Uebersteuer-Simulation: Gas- & Lenkschub springt an und faellt bei Gegenlenken sofort auf 0
+      const eA = new CarreraPhysicsEngine();
+      Object.assign(eA.config, JSON.parse(JSON.stringify(physEngine.config)));
+      eA.config.ants = true; eA.config.pacejka = true; eA.config.pacejkaUebersteuern = true;
+      eA.state.driveMode = 'forward'; eA.state.currentGear = 2; eA.state.speedKmh = eA.config.topSpeedKmh * 0.82;
+      let peakGas = 0, peakLenk = 0;
+      for (let i = 0; i < 35; i++) {
+        eA.update({ steering: 1.0, throttle: 1.0, brake: 0, headlights: false }, 0.04);
+        if ((eA.state.antsSchub || 0) > peakGas) peakGas = eA.state.antsSchub;
+        if (Math.abs(eA.state.antsLenk || 0) > peakLenk) peakLenk = Math.abs(eA.state.antsLenk);
+      }
+      if (!(peakGas > 0.02 && peakLenk > 0.02)) {
+        f.push('Ants Uebersteuer-Schub zu schwach: gas=' + peakGas.toFixed(3) + ' lenk=' + peakLenk.toFixed(3));
+      }
+      // Sofortiges Abschalten bei Gegenlenken
+      eA.update({ steering: -1.0, throttle: 0.5, brake: 0, headlights: false }, 0.04);
+      eA.update({ steering: -1.0, throttle: 0.5, brake: 0, headlights: false }, 0.04);
+      if ((eA.state.antsSchub || 0) !== 0 || (eA.state.antsLenk || 0) !== 0) {
+        f.push('Ants Schub beim Gegenlenken nicht 0: gas=' + eA.state.antsSchub + ' lenk=' + eA.state.antsLenk);
+      }
+
+      // 5. Danksagung an antsinmypants
+      const dankText = [...document.querySelectorAll('.dank-liste .dank-wer')].map((el) => el.textContent.trim());
+      if (!dankText.includes('antsinmypants')) f.push('antsinmypants fehlt in Danksagungen');
+
+      // 6. Neon 4 S-Kurven-Optimierung & Virtuelle NPC-Ideallinie mit Spaet-Scheitel
+      const pS = codeToTrack('SR3GLR2GR2G2');
+      const ptsS = trackCenterline(pS.tiles), nrmS = trackNormals(ptsS, true);
+      const L4 = buildLine(ptsS, nrmS, { tiles: pS.tiles, closed: true, model: 'neon4', maxAussen: 0.9 });
+      if (!L4 || !Number.isFinite(L4.lapTime) || !(L4.gain > 0)) f.push('Neon 4 Verbesserung fehlgeschlagen');
+      const Iv = vfNpcIdeallinie(ptsS, nrmS);
+      if (!Iv || !Iv.q || Iv.q.some((v) => !Number.isFinite(v) || Math.abs(v) > Iv.maxQ + 1e-4)) {
+        f.push('Virtuelle NPC-Ideallinie ausserhalb Korridor');
+      }
+      mass.push('unlockPopup=ok', 'grafikOpt=ok', 'antsByte8=0xFF(g=' + peakGas.toFixed(2) + ',l=' + peakLenk.toFixed(2) + ')',
+        'neon4Gain=' + (L4.gain * 100).toFixed(1) + '%', 'lateApex=' + (Iv.lateApexKurven || 0));
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try {
+        if (altCc === null) localStorage.removeItem('omegasim-cc-progress-v1'); else localStorage.setItem('omegasim-cc-progress-v1', altCc);
+        if (altAlles === null) localStorage.removeItem('omegasim-alles-freischalten'); else localStorage.setItem('omegasim-alles-freischalten', altAlles);
+      } catch (e) { /* egal */ }
+      if (typeof vfCcStateZurueck === 'function') vfCcStateZurueck();
+      for (const [id, val] of Object.entries(altPreset)) presetSet(id, val);
+      setzeBrakeStealLast(); setzeGran();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });
@@ -244471,7 +244992,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       return VF_HANDLING_MODI.map((m) => [m.id, t(m.name)]);
     }
     const ids = (typeof PRESETS_REIHENFOLGE !== 'undefined' && Array.isArray(PRESETS_REIHENFOLGE))
-      ? PRESETS_REIHENFOLGE : ['arcade', 'simplus', 'propacejka', 'librecorsa'];
+      ? PRESETS_REIHENFOLGE.filter((id) => !(typeof PRESETS !== 'undefined' && PRESETS[id] && PRESETS[id].nurOptionen))
+      : ['arcade', 'simplus', 'propacejka', 'librecorsa'];
     const out = ids.map((id) => [id, typeof window.__presetLabel === 'function' ? t(window.__presetLabel(id)) : id]);
     out.push(['eigen', t('Eigene Abstimmung')]);
     return out;
@@ -247734,6 +248256,22 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
       'setting-steer-calib': 3, 'setting-brakepower': 2.5, 'setting-zero-to-top': 1.5,
       'phys-accel': 1.6, 'setting-topspeed': 1.5, 'setting-coast-drag': 0.3, 'setting-brake-steal': 0.2 }),
   };
+  // ---- ANTS (WIP) (v2.1.73, Entdeckung von antsinmypants) ----------------------------
+  // BESTELLT: "Baue mal einen weiteren Handling-Modus, in dem du beim Uebersteuern einen
+  // Gasschub und Lenkschub gibst. Nenne ihn 'Ants (WIP)'."
+  // "Den fahrmodus mit uebersteuern bitte nur im optionen - fahrgefuehl modus anzeigen"
+  // Byte 8 = 0xFF hebt die geschwindigkeitsabhaengige Lenkwinkelbegrenzung der Fahrzeugfirmware
+  // auf; beim Uebersteuern gibt pacejkaStep() einen kurzen Gas- und Lenkschub (bricht bei
+  // Gegenlenken oder Bremsen sofort ab). Bewusst nurOptionen: true -> NICHT in PRESETS_FAHREN.
+  PRESETS.ants = {
+    label: 'Ants (WIP)',
+    nurOptionen: true,
+    kurz: 'Mechanisches \u00dcbersteuern mit Gas- und Lenkschub (Byte 8 = 0xFF)',
+    text: 'Wie Sport (Pacejka), setzt aber im Bluetooth-Paket Byte 8 auf 0xFF (hebt die geschwindigkeitsabh\u00e4ngige '
+        + 'Lenkwinkelbegrenzung der Fahrzeugfirmware auf) und gibt beim \u00dcbersteuern gezielt einen kurzen Gas- und '
+        + 'Lenkschub f\u00fcr echtes mechanisches Ausbrechen. Gegenlenken oder Bremsen f\u00e4ngt das Auto sofort wieder ab.',
+    v: Object.assign({}, PRESETS.propacejka.v, { 'phys-mode': 'ants', 'setting-pac-ueber': true }),
+  };
   // Jedes Fahrgefuehl setzt seinen Steuerungsmodus SELBST: die Einstellung dafuer ist seit
   // v1.0.22 ausgeblendet, und wer von RC oder Pacejka wechselt, muss wieder in "Physik" landen.
   Object.keys(PRESETS).forEach((k) => {
@@ -247746,7 +248284,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Die 4 Hauptmodi stehen oben im Optionen-/Fahrgefuehl-Menue, alle aelteren Modi bleiben darunter erhalten.
   const PRESETS_FAHREN = ['arcade', 'propacejka', 'librecorsa'];
   const PRESETS_REIHENFOLGE = ['arcade', 'propacejka', 'librecorsa', 'rc',
-                               'simplus', 'pro', 'gt3', 'f1', 'realgt3', 'omega'];
+                               'simplus', 'pro', 'gt3', 'f1', 'realgt3', 'omega', 'ants'];
   // Bis v0.4 hiess GT3 "real". Aeltere exportierte Abstimmungen und der Knopf im
   // Garagenschirm duerfen den alten Namen weiter benutzen.
   // v1.3.5: "Gran Accelerato" heisst jetzt Gran Hybrismo (Schluessel 'gran' unveraendert); der alte
@@ -247758,7 +248296,8 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
                          assettocarrera: 'librecorsa', 'Assetto Carrera': 'librecorsa', gran: 'librecorsa', acc: 'librecorsa',
                          Pacejka: 'propacejka', pacejka: 'propacejka', Sport: 'propacejka', sport: 'propacejka',
                          LibreCorsa: 'librecorsa', Simulation: 'librecorsa', simulation: 'librecorsa',
-                         'RC (WIP)': 'rc', 'RC-Direkt': 'rc', rcdirekt: 'rc' };
+                         'RC (WIP)': 'rc', 'RC-Direkt': 'rc', rcdirekt: 'rc',
+                         'Ants (WIP)': 'ants', Ants: 'ants' };
 
   // Every control in an option row, found by walking the DOM rather than from a list. A
   // hand-kept list would silently omit whatever gets added next, and the omission would only
@@ -247829,7 +248368,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
   // Korrektur nach 1.2.66: Gran Accelerato gehoert dazu - es ist Pro-Pacejka (Pro-Tabelle mit
   // Reifenmodell und echtem Reibkreis) plus Gierregelung, kein vereinfachtes Preset. v1.3.5: beide
   // Nachfolger (Gran Hybrismo 'gran', Assetto Carrera 'acc').
-  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'librecorsa', 'gt3', 'f1', 'realgt3'];
+  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'librecorsa', 'gt3', 'f1', 'realgt3', 'ants'];
   function setzeBrakeStealLast() {
     if (typeof physEngine !== 'undefined' && physEngine.config) {
       physEngine.config.brakeStealLast = PRESETS_BREMSSTEAL_LAST.includes(presetAktiv()) ? 1 : 0;
@@ -258856,7 +259395,7 @@ const GHOST_GRID_MAX = 0.9;   // maximale Querlage beim Selbst-Einparken (experi
     const pSel = $('evo-preset');
     if (pSel && !pSel.options.length && typeof PRESETS !== 'undefined' && PRESETS) {
       const keys = (typeof PRESETS_REIHENFOLGE !== 'undefined' && Array.isArray(PRESETS_REIHENFOLGE))
-        ? PRESETS_REIHENFOLGE.filter((k) => PRESETS[k]) : Object.keys(PRESETS);
+        ? PRESETS_REIHENFOLGE.filter((k) => PRESETS[k] && !PRESETS[k].nurOptionen) : Object.keys(PRESETS);
       for (const k of keys) {
         const o = document.createElement('option');
         o.value = k;

@@ -3052,6 +3052,7 @@
   /* Cockpit-Menue */
   .k-pause { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.66); display: flex;
     align-items: center; justify-content: center; font-family: var(--k-font); }
+  #k-frage { z-index: 520; }
   .k-pause[hidden] { display: none !important; }
   .k-pause-dialog { width: min(520px, 92vw); background: #111319; border-top: 4px solid var(--k-blau);
     padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
@@ -3064,6 +3065,7 @@
   .k-pause-dialog .k-frage-bild { display: block; background: #05070a; border: 1px solid rgba(255,255,255,.14);
     border-radius: 4px; padding: 6px; margin: 0 0 4px; }
   .k-pause-dialog .k-frage-bild svg { display: block; width: 100%; height: auto; }
+  .k-pause-dialog .k-frage-bild img.k-frage-auto-img { display: block; width: 100%; max-height: 150px; object-fit: contain; }
   /* Namenseingabe im Frage-Dialog (Challenge-Start): der Name fuer die Bestenliste. */
   .k-pause-dialog .k-frage-eingabe { display: flex; flex-direction: column; gap: 4px; margin: 0 0 6px; }
   .k-pause-dialog .k-frage-eingabe label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -4400,6 +4402,7 @@
   body.vf-an #race-gridscreen, body.vf-an #ampel-overlay, body.vf-an #hud-toast-wrap { visibility: visible; }
   body.vf-an #race-gridscreen { position: fixed; z-index: 400; }
   body.vf-an #ampel-overlay { z-index: 400; }
+  body.vf-an #k-frage:not([hidden]) { visibility: visible; z-index: 520; }
   body.vf-an #hud-toast-wrap { position: fixed; z-index: 400; top: max(52px, env(safe-area-inset-top)); left: 50%; right: auto;
     transform: translateX(-50%); pointer-events: none; }
   .vf-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -7180,7 +7183,7 @@
         <span class="home-lade-dreh" id="home-lade-dreh"></span><span class="home-lade-text" id="home-lade-text" data-i18n-skip></span>
       </div>
       <div class="k-titel-fuss">
-        <span class="foot-ver">v<span id="app-version">2.1.72</span></span>
+        <span class="foot-ver">v<span id="app-version">2.1.73</span></span>
         <span data-i18n-skip>OmegaSim &middot; AGPL-3.0</span>
         <a class="foot-code" href="https://github.com/Luuke42/omegasim"
            target="_blank" rel="noopener noreferrer">Code auf GitHub</a>
@@ -8623,6 +8626,8 @@
           <span class="muted">F&uuml;r das Feedback zum Steuern per RC-Funke &uuml;ber CH&nbsp;Control.</span></li>
         <li><span class="dank-wer" data-i18n-skip>seVen</span>
           <span class="muted">F&uuml;rs Teilen seines Wissens zu den Bluetooth-Protokollen.</span></li>
+        <li><span class="dank-wer" data-i18n-skip>antsinmypants</span>
+          <span class="muted">F&uuml;r die Entdeckung von Byte&nbsp;8 = 0xFF (hebt die geschwindigkeitsabh&auml;ngige Lenkwinkelbegrenzung der Fahrzeugfirmware auf) sowie die Aufkl&auml;rung der Beschleunigungssensor-Bytes&nbsp;2&ndash;4 (0,01&nbsp;g) im Bluetooth-Protokoll.</span></li>
         <li><span class="dank-wer" data-i18n-skip>Carrera Hybrid Players Discord</span>
           <span class="muted">Den Testern dort, f&uuml;r R&uuml;ckmeldungen aus echten Rennen, die keine Simulation liefert.</span></li>
       </ul>
@@ -13500,6 +13505,7 @@
           <option value="physik">Physik</option>
           <option value="pacejka" selected>Sport</option>
           <option value="librecorsa">Simulation</option>
+          <option value="ants">Ants (WIP)</option>
           <option value="gran" hidden>Gran Hybrismo (entfernt)</option>
           <option value="acc" hidden>Assetto Carrera (entfernt)</option>
           <option value="aus">RC-Direkt</option>

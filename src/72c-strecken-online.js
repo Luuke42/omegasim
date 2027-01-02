@@ -48,7 +48,7 @@
   // Alle Presets aus 98-presets.js plus 'eigen' und 'unbekannt'. Dieselbe Liste steht im Apps
   // Script (ST_FAHRGEFUEHLE); der Selbsttest prueft, dass jedes Preset darin steht.
   const SK_FAHRGEFUEHLE = ['arcade', 'simplus', 'propacejka', 'librecorsa', 'gran', 'acc', 'pro', 'gt3', 'f1', 'realgt3',
-                           'omega', 'rc', 'eigen', 'unbekannt'];
+                           'omega', 'rc', 'ants', 'eigen', 'unbekannt'];
 
   // ---- Einstellungen: Schalter (Standard AUS) und die einmalige Frage ----
   function skOpt() {

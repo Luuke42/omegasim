@@ -6450,7 +6450,7 @@
         }
       }
     }
-    const iters = n > 700 ? 75 : (n > 600 ? 130 : 85);
+    const iters = n > 700 ? 90 : (n > 600 ? 150 : 120);
     const omega = 1.42;
     for (let it = 0; it < iters; it++) {
       for (let i = i0; i < n; i++) {
@@ -6469,6 +6469,161 @@
       }
     }
     if (skip0) q[0] = q[1];
+    // v2.1.73: Physik-gepruefter Spaet-Scheitel-Pass (inspiriert von LibreCorsa lap-time-optimal racing line).
+    // Reine Minimal-Kruemmung legt jeden Scheitel symmetrisch auf 50 %. Vor Geraden gewinnt ein leicht
+    // spaeterer Scheitel mit fruehem Ausgangs-Oeffnen messbar Rundenzeit im Reibkreis (Vortrieb auf die Gerade).
+    // Jede Kurve wird lokal mit Vorwaerts-Beschleunigung + Rueckwaerts-Bremsprofil geprueft und NUR uebernommen,
+    // wenn sie die Sektorzeit strikt verbessert (garantiert 0 Regressionen, Korridor bleibt strikt erhalten).
+    let lateApexKurven = 0;
+    if (!korr && n >= 40) {
+      const mSk = (VF && VF.frei && VF.frei.massstab > 0) ? VF.frei.massstab : (100 * TRACK_UNITS_PER_CM / REAL_SCALE);
+      // Einheitliche GT3-Skala (mSk = Einheiten pro echtem GT3-Meter auf echten UND gebauten Bahnen):
+      // vCapU ~ 72 m/s (260 km/h), aLatU = vfNpcQuerMax() (~16,5 m/s^2), aAccU = 7,5 m/s^2, aBrkU = 18 m/s^2.
+      const vCapU = 72 * mSk;
+      const aLatU = (typeof vfNpcQuerMax === 'function' ? vfNpcQuerMax() : 16.5) * mSk;
+      const aAccU = 7.5 * mSk, aBrkU = 18.0 * mSk;
+      const laufTmp = new Array(n);
+      for (let i = 0; i < n; i++) laufTmp[i] = { x: pts[i].x + nrm[i].x * q[i], y: pts[i].y + nrm[i].y * q[i] };
+      const krGeo = vfNpcKruemmung(laufTmp);
+      const kGrenze = 1 / (180 * mSk);
+      const kurven = [];
+      let s0 = 0;
+      while (s0 < n && Math.abs(krGeo[s0]) >= kGrenze) s0++;
+      if (s0 < n) {
+        let cur = null;
+        for (let z = 0; z <= n; z++) {
+          const i = (s0 + z) % n, ak = Math.abs(krGeo[i]), sg = ak >= kGrenze ? Math.sign(krGeo[i]) : 0;
+          if (cur && (sg !== cur.sg || z === n)) {
+            if (cur.w * 180 / Math.PI >= 28 && cur.len >= 5) kurven.push(cur);
+            cur = null;
+          }
+          if (sg && z < n) {
+            if (!cur) cur = { sg, start: i, len: 0, w: 0, maxK: 0 };
+            cur.len++;
+            cur.w += ak * segLen[i];
+            if (ak > cur.maxK) cur.maxK = ak;
+          }
+        }
+      }
+      const sektorZeit = (qArr, aIdx, span) => {
+        const len = Math.min(n - 2, span);
+        const px = new Float64Array(len), py = new Float64Array(len), ds = new Float64Array(len), v = new Float64Array(len), kv = new Float64Array(len);
+        for (let t = 0; t < len; t++) {
+          const i = (aIdx + t + n) % n;
+          px[t] = pts[i].x + nrm[i].x * qArr[i];
+          py[t] = pts[i].y + nrm[i].y * qArr[i];
+        }
+        for (let t = 0; t < len - 1; t++) ds[t] = Math.max(0.05, Math.hypot(px[t + 1] - px[t], py[t + 1] - py[t]));
+        const Wk = n > 700 ? 4 : 2;
+        for (let t = 0; t < len; t++) {
+          const ta = Math.max(0, t - Wk), tb = Math.min(len - 1, t + Wk);
+          const ax = px[t] - px[ta], ay = py[t] - py[ta], bx = px[tb] - px[t], by = py[tb] - py[t];
+          const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+          let ki = 0;
+          if (la > 1e-4 && lb > 1e-4) {
+            const ang = Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+            ki = Math.abs(ang) / (0.5 * (la + lb));
+          }
+          kv[t] = ki;
+          v[t] = ki > 1e-6 ? Math.min(vCapU, Math.sqrt(aLatU / ki)) : vCapU;
+        }
+        // Zuerst Bremsprofil rueckwaerts, dann Beschleunigung vorwaerts (Reibkreis gekoppelt):
+        // so zählt spaetes Oeffnen am Kurvenausgang real auf der gesamten folgenden Gerade!
+        for (let t = len - 2; t >= 0; t--) {
+          const latR = Math.min(0.96, (v[t + 1] * v[t + 1] * kv[t + 1]) / aLatU);
+          const bEff = aBrkU * Math.sqrt(Math.max(0.30, 1 - 0.45 * latR * latR));
+          const vn = Math.sqrt(v[t + 1] * v[t + 1] + 2 * bEff * ds[t]);
+          if (v[t] > vn) v[t] = vn;
+        }
+        for (let t = 0; t < len - 1; t++) {
+          const latR = Math.min(0.96, (v[t] * v[t] * kv[t]) / aLatU);
+          const aEff = aAccU * Math.sqrt(Math.max(0.18, 1 - 0.68 * latR * latR));
+          const vn = Math.sqrt(v[t] * v[t] + 2 * aEff * ds[t]);
+          if (v[t + 1] > vn) v[t + 1] = vn;
+        }
+        let T = 0;
+        for (let t = 0; t < len - 1; t++) T += ds[t] / Math.max(0.5, 0.5 * (v[t] + v[t + 1]));
+        return T;
+      };
+      const qTry = new Float64Array(n);
+      for (let ci = 0; ci < kurven.length; ci++) {
+        const c = kurven[ci];
+        // Laenge der folgenden Gerade bis zur naechsten Kurve (nur wenn Gerade folgt, lohnt Spaet-Scheitel).
+        let gerLen = 0, gerPts = 0;
+        const ende = (c.start + c.len) % n;
+        for (let st = 0; st < Math.min(n - c.len, Math.max(30, Math.round(n * 0.25))); st++) {
+          const j = (ende + st) % n;
+          if (Math.abs(krGeo[j]) >= kGrenze * 1.15) break;
+          gerLen += segLen[j]; gerPts++;
+        }
+        if (gerLen < (echtBahn ? 24 * mSk : 10 * mSk)) continue;
+        // Rechtskurve (sg > 0): nrm zeigt nach links = aussen (+q), innen = -q.
+        const ausSign = c.sg;
+        const vorPad = Math.max(4, Math.min(Math.round(c.len * 0.35), 24));
+        const nachPad = Math.max(8, Math.min(gerPts, Math.round(c.len * 1.1) + 24));
+        const secStart = (c.start - vorPad + n) % n;
+        const secSpan = vorPad + c.len + nachPad;
+        const baseT = sektorZeit(q, secStart, secSpan);
+        let bestAmp = 0, bestT = baseT;
+        const wendeSpaetAn = (arr, ampF) => {
+          const amp = maxQ * ampF;
+          const outSpan = Math.min(nachPad, Math.max(6, Math.round(c.len * 0.55)));
+          const inSpan = Math.min(vorPad, Math.max(4, Math.round(c.len * 0.30)));
+          const zielA = ausSign * maxQ;
+          const zielI = -ausSign * maxQ;
+          // 1. Vor dem Einlenken leicht weiter aussen bleiben (verzoegertes Einlenken)
+          for (let t = 0; t < inSpan; t++) {
+            const j = (c.start - inSpan + t + n) % n;
+            const u = (t + 1) / (inSpan + 1);
+            const w = Math.sin(Math.PI * 0.5 * u);
+            arr[j] = Math.max(-maxQ, Math.min(maxQ, arr[j] + (zielA - arr[j]) * (0.28 * ampF * w)));
+          }
+          // 2. In der Kurve: fruehe Haelfte weiter aussen, Spaet-Scheitel bei ~65 % innen, ab ~74 % frueh nach aussen oeffnen
+          for (let t = 0; t < c.len; t++) {
+            const j = (c.start + t) % n;
+            const u = t / Math.max(1, c.len - 1);
+            let neu = arr[j];
+            if (u < 0.48) {
+              const w = Math.sin(Math.PI * u / 0.48);
+              neu = neu + (zielA - neu) * (0.34 * ampF * w);
+            } else if (u < 0.74) {
+              const w = Math.sin(Math.PI * (u - 0.48) / 0.26);
+              neu = neu + (zielI - neu) * (0.45 * ampF * w);
+            } else {
+              const w = Math.sin(Math.PI * 0.5 * (u - 0.74) / 0.26);
+              neu = neu + (zielA - neu) * (0.42 * ampF * w);
+            }
+            arr[j] = Math.max(-maxQ, Math.min(maxQ, neu));
+          }
+          // 3. Ausgang weich Richtung Aussenkerb oeffnen, damit Lenkwinkel frueher gerade wird
+          for (let t = 0; t < outSpan; t++) {
+            const j = (ende + t) % n;
+            const u = t / Math.max(1, outSpan);
+            const w = Math.cos(Math.PI * 0.5 * u);
+            arr[j] = Math.max(-maxQ, Math.min(maxQ, arr[j] + (zielA - arr[j]) * (0.42 * ampF * w)));
+          }
+          // 4. Lokale 2-Pass-Glaettung im Sektor verhindert Knicke an Kurvenanfang/-ende vor der Zeitpruefung
+          for (let ps = 0; ps < 2; ps++) {
+            for (let t = 1; t < secSpan - 1; t++) {
+              const j = (secStart + t) % n, jm = (j - 1 + n) % n, jp = (j + 1) % n;
+              arr[j] = Math.max(-maxQ, Math.min(maxQ, 0.25 * arr[jm] + 0.5 * arr[j] + 0.25 * arr[jp]));
+            }
+          }
+          if (skip0) arr[0] = arr[1];
+        };
+        for (const ampF of [0.22, 0.38, 0.56]) {
+          qTry.set(q);
+          wendeSpaetAn(qTry, ampF);
+          const candT = sektorZeit(qTry, secStart, secSpan);
+          if (candT < bestT - 1e-4) { bestT = candT; bestAmp = ampF; }
+        }
+        if (bestAmp > 0) {
+          wendeSpaetAn(q, bestAmp);
+          lateApexKurven++;
+        }
+      }
+      if (skip0) q[0] = q[1];
+    }
     // Sanfte 4-Pass-Glaettung fuer stetige Lenkuebergaenge.
     for (let p = 0; p < 4; p++) {
       for (let i = i0; i < n; i++) {
@@ -6482,7 +6637,7 @@
     const lauf = new Array(n);
     for (let i = 0; i < n; i++) lauf[i] = { x: pts[i].x + nrm[i].x * q[i], y: pts[i].y + nrm[i].y * q[i] };
     const kr = vfNpcKruemmung(lauf);
-    const ideal = { pts, nrm, halb, maxQ, q, lauf, kr, bogen: bg.bogen, runde: bg.runde };
+    const ideal = { pts, nrm, halb, maxQ, q, lauf, kr, bogen: bg.bogen, runde: bg.runde, lateApexKurven };
     VF.npcIdeal = ideal;
     return ideal;
   }
@@ -6593,16 +6748,26 @@
         }
         return vk;
       });
-      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Schwierigkeit, Nasse und realer Streckenneigung (VF.gel).
+      // Rueckwaerts-Bremsprofil mit Klassen-Bremsfaktor, Schwierigkeit, Nasse, Reibkreis-Trail-Braking (v2.1.73) und realer Streckenneigung (VF.gel).
       const aBBasis = VF_NPC_BREMS * pr.bremsF * regenF * fo.brems * K;
+      const aLatB = vfNpcQuerMax() * qFo * pr.querF * regenF * qK;
       const hoehen = hatGel && ptsL ? ptsL.map((p) => { try { return vfGelFlaeche(p.x, p.y) || 0; } catch (e) { return 0; } }) : null;
       for (let r = 2 * n - 1; r >= 0; r--) {
         const i = r % n, j = (i + 1) % n;
         const dsSeg = Math.max(1e-4, bgL[i + 1] - bgL[i]);
         let sinSlope = 0;
         if (hoehen) sinSlope = Math.max(-0.22, Math.min(0.22, (hoehen[j] - hoehen[i]) / dsSeg));
-        const aB = Math.max(0.25 * VF_NPC_BREMS * K, aBBasis + gEff * sinSlope);
         const uj = vL[j] * K;
+        const kJ = Math.abs(krL[j] || 0);
+        let trailF = 1;
+        if (kJ > 1e-6 && aLatB > 1e-3) {
+          const rnJ = pr.aeroK > 0 ? Math.min(1.5, vL[j] / fo.vRef) : 0;
+          const aLatHere = aLatB * (1 + pr.aeroK * rnJ * rnJ);
+          const latR = Math.min(0.94, (uj * uj * kJ) / Math.max(1e-3, aLatHere));
+          // Exakt gekoppelt an den Reibkreis in vfNpcSteuern: geradeaus 100 % Bremsdruck, ins Einlenken sanft abfallend (Trail-Braking).
+          trailF = Math.sqrt(Math.max(mEcht > 0 ? 0.68 : 0.58, 1 - (mEcht > 0 ? 0.22 : 0.28) * latR * latR));
+        }
+        const aB = Math.max(0.25 * VF_NPC_BREMS * K, aBBasis * trailF + gEff * sinSlope);
         const vi = Math.sqrt(uj * uj + 2 * aB * dsSeg) / K;
         if (vi < vL[i]) vL[i] = vi;
       }
@@ -7299,12 +7464,15 @@
     vfNpcIdealPunkt(I, npc.s, npc.idx, o);
     const j0 = o.j, q0 = qSoll(), qP = (sh * vE + ch * vy) * o.nx + (sh * vy - ch * vE) * o.ny;   // Tempo quer zur Mittellinie
     const e = q0 - (npc.qIst || 0), weit = Math.max(G.weit, vE * G.weitS);
-    vfNpcIdealPunkt(I, npc.s + weit, j0, o); const qV = qSoll();
-    vfNpcIdealPunkt(I, npc.s - weit, j0, o); const eP = (qV - qSoll()) / (2 * weit) * vE - qP + (npc.spurV || 0) * mitVersatz + (npc.spurF || 0);
+    // v2.1.73: Engeres Tangenten-Fenster fuer Quer-Ableitung eP verhindert Verschmieren enger Schikanen/Spaet-Scheitel bei hohem Tempo.
+    const weitQ = Math.max(3.5, Math.min(11, vE * 0.095));
+    vfNpcIdealPunkt(I, npc.s + weitQ, j0, o); const qV = qSoll();
+    vfNpcIdealPunkt(I, npc.s - weitQ, j0, o); const eP = (qV - qSoll()) / (2 * weitQ) * vE - qP + (npc.spurV || 0) * mitVersatz + (npc.spurF || 0);
     // Kruemmung voraus, ueber drei Stellen gemittelt: eigene Spur (Parallele zur Mittellinie) und Ideallinie
+    const vorhaltS = Math.max(0.15, Math.min(0.24, G.VORHALT_S * (0.88 + 0.12 * Math.min(1.5, vE / 60))));
     let kSoll = 0;
     for (let i = -1; i <= 1; i++) {
-      vfNpcIdealPunkt(I, npc.s + vE * G.VORHALT_S + i * weit, j0, o);
+      vfNpcIdealPunkt(I, npc.s + vE * vorhaltS + i * weit, j0, o);
       const kS = B.kr[o.j] + (B.kr[(o.j + 1) % n] - B.kr[o.j]) * o.f, kM = kS / Math.max(0.3, 1 - kS * off);
       const kP = kM / Math.max(0.3, 1 + kM * qSoll()), anteil = idealMix * (1 - mitVersatz);
       kSoll += (kP * (1 - anteil) + o.kr * anteil) * (i ? 0.25 : 0.5);
@@ -18981,7 +19149,7 @@
   // day, etc.) are stored. Graphics should be in another menu (ultra/performance, smoke)." Optionen > Strecke und Umgebung
   // (opt-vstrecke): Fahrbahn, Boden, Baeume, Waldposter, Mauern, Tageszeit, Himmel. Optionen > Grafik (weiter opt-vdarstellung):
   // Grafik (Ultra/Quality/Performance), Rauch, Kamera und Auto, Anzeigen.
-  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Rauch-Auflösung']],
+  const VF_OPT_DARSTELLUNG_GRUPPEN = [['Bildqualität', ['Grafik', 'Foto-Look', 'Motion Blur', 'Rauch-Auflösung']],
     ['Kamera und Auto', ['Sichtfeld mit Tempo', 'Rückspiegel (Motorhaube)', 'Neigung sichtbar', 'Scheibentönung']], ['Anzeigen', ['Größe der Anzeigen']]];
   const VF_OPT_STRECKE_GRUPPEN = [['Belag der Bahn', ['Fahrbahn (gebaute Bahn)', 'Fahrbahn (Törnerringe)']],
     ['Rund um die Bahn', ['Boden', 'Bäume', 'Waldposter', 'Zimmerwände', 'Mauern an der Strecke', 'Randstreifen']],
@@ -19177,8 +19345,6 @@
     'Tageszeit',
     'Himmel',
     'Wetter',
-    'Foto-Look',
-    'Motion Blur',
     'NPCs',
     'Gegnerfeld',
     'KI-Schwierigkeit',

@@ -57841,11 +57841,11 @@
     const altSt = (() => { try { return localStorage.getItem(VF_STRECKE_STORE); } catch (e) { return null; } })();
     const altFm = (() => { try { return localStorage.getItem(FAHR_MODUS_STORE); } catch (e) { return null; } })();
     try {
-      // 1. Streckeneintrag, eigene Open-World-Kategorie, Vorschaubild & alle Fahrzeugklassen waehlbar
+      // 1. Streckeneintrag, Kategorie Sonstige (seit v2.1.73), Vorschaubild & alle Fahrzeugklassen waehlbar
       if (!VF_FREIE || !VF_FREIE.costa_corsa || !VF_FREIE.costa_corsa.openWorld) f.push('VF_FREIE.costa_corsa fehlt');
-      const owKat = (typeof VF_STRECKEN_KLASSEN !== 'undefined') && VF_STRECKEN_KLASSEN.find((k) => k && k.id === 'openworld');
-      if (!owKat || typeof vfStreckeKlasse !== 'function' || vfStreckeKlasse('costa_corsa') !== 'openworld') {
-        f.push('costa_corsa fehlt in Open-World-Kategorie');
+      const sonstKat = (typeof VF_STRECKEN_KLASSEN !== 'undefined') && VF_STRECKEN_KLASSEN.find((k) => k && k.id === 'sonstige');
+      if (!sonstKat || typeof vfStreckeKlasse !== 'function' || vfStreckeKlasse('costa_corsa') !== 'sonstige') {
+        f.push('costa_corsa fehlt in Sonstige-Kategorie');
       }
       const bildUrl = typeof vfStreckenBildUrl === 'function' ? vfStreckenBildUrl('costa_corsa') : '';
       if (bildUrl !== 'img/strecken/vorschau-costa_corsa.webp') f.push('Vorschaubild-URL falsch: ' + bildUrl);
@@ -59451,6 +59451,131 @@
       if (typeof vfLcHilfenModusSetzen === 'function') vfLcHilfenModusSetzen(merkMod);
       if (typeof vfLcHilfeStufeSetzen === 'function') { vfLcHilfeStufeSetzen('tc', merkH.tc); vfLcHilfeStufeSetzen('abs', merkH.abs); }
       if (typeof vfLcStufeSetzen === 'function') { vfLcStufeSetzen('tc', merkS.tc); vfLcStufeSetzen('abs', merkS.abs); }
+    }
+    return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
+  });
+
+  // ===== v2.1.73: Freischalt-Doppelklick, Grafik-Optionen, Open World -> Sonstige, Neon 4 / Virt. Ideallinie & Ants (WIP) =====
+  stAdd('v2.1.73: Freischalt-Popup, Foto-Look in Grafik, Open World in Sonstige, Neon 4/NPC-Linien & Ants (WIP)', () => {
+    const f = [], mass = [];
+    const altCc = (() => { try { return localStorage.getItem('omegasim-cc-progress-v1'); } catch (e) { return null; } })();
+    const altAlles = (() => { try { return localStorage.getItem('omegasim-alles-freischalten'); } catch (e) { return null; } })();
+    const altPreset = presetRead();
+    try {
+      // 1. Open World unter Sonstige & keine eigene Open-World-Kategorie
+      if (VF_STRECKEN_KLASSEN.some((k) => k.id === 'openworld')) f.push('openworld-Kategorie existiert noch');
+      if (vfStreckeKlasse('costa_corsa') !== 'sonstige') f.push('costa_corsa Klasse=' + vfStreckeKlasse('costa_corsa'));
+
+      // 2. Foto-Look & Motion Blur aus Garage in Grafik-Optionen verschoben
+      if (VF_GARAGE_UMGEBUNG_REIHENFOLGE.includes('Foto-Look') || VF_GARAGE_UMGEBUNG_REIHENFOLGE.includes('Motion Blur')) {
+        f.push('Foto-Look/Motion Blur noch in Garagen-Reihenfolge');
+      }
+      const bqGrp = VF_OPT_DARSTELLUNG_GRUPPEN.find((g) => g && g[0] === 'Bildqualität');
+      if (!bqGrp || !bqGrp[1].includes('Foto-Look') || !bqGrp[1].includes('Motion Blur')) {
+        f.push('Foto-Look/Motion Blur fehlen in Optionen > Grafik');
+      }
+
+      // 3. Doppelklick auf gesperrtes Auto -> Popup mit Anleitung, OK & Jetzt freischalten
+      try { localStorage.removeItem('omegasim-alles-freischalten'); localStorage.removeItem('omegasim-cc-progress-v1'); } catch (e) { /* egal */ }
+      if (typeof vfCcStateZurueck === 'function') vfCcStateZurueck();
+      const testId = 'bavaria46';
+      const andererId = 'vulturezr';
+      if (vfCcFreigeschaltet(testId)) f.push(testId + ' vor Test bereits frei');
+      const anl = vfCcFreischaltAnleitung(testId);
+      if (!anl || anl.indexOf('Costa Corsa') < 0 || anl.indexOf('Jetzt freischalten') < 0) {
+        f.push('Freischalt-Anleitung unvollstaendig: ' + anl);
+      }
+      vfAutoPopupOeffnen();
+      const kachel = document.querySelector('#vf-auto-popup .vf-gk[data-auto="' + testId + '"]');
+      if (!kachel || !kachel.classList.contains('gesperrt')) {
+        f.push('Gesperrte Kachel fuer ' + testId + ' nicht gefunden');
+      } else {
+        kachel.click();
+        if (konsoleFrageOffen()) f.push('Popup schon beim 1. Klick geoeffnet');
+        kachel.click();
+        if (!konsoleFrageOffen()) {
+          f.push('Popup beim 2. Klick nicht geoeffnet');
+        } else {
+          const btns = [...document.querySelectorAll('#k-frage-knoepfe button')];
+          if (btns.length !== 2) f.push('Popup-Knoepfe != 2: ' + btns.length);
+          else {
+            btns[0].click(); // OK -> bleibt gesperrt
+            if (vfCcFreigeschaltet(testId)) f.push('OK hat das Auto freigeschaltet');
+            kachel.click(); kachel.click();
+            const btns2 = [...document.querySelectorAll('#k-frage-knoepfe button')];
+            if (btns2.length === 2) btns2[1].click(); // Jetzt freischalten
+            if (!vfCcFreigeschaltet(testId)) f.push('Jetzt freischalten hat ' + testId + ' nicht freigeschaltet');
+            if (vfCcFreigeschaltet(andererId)) f.push('Jetzt freischalten hat fremdes Auto ' + andererId + ' mit freigeschaltet');
+          }
+        }
+      }
+      vfAutoPopupZu();
+      if (konsoleFrageOffen()) konsoleFrageZu();
+
+      // 4. Ants (WIP): nur in Optionen > Fahrgefuehl, NICHT in FAHREN/Garage/Cockpit/Online, Byte 8 = 0xFF, Gas- & Lenkschub bei Uebersteuern
+      if (!PRESETS.ants || PRESETS.ants.label !== 'Ants (WIP)') f.push('PRESETS.ants fehlt');
+      if (!PRESETS_REIHENFOLGE.includes('ants')) f.push('ants fehlt in Optionen-Fahrgefuehl-Liste');
+      if (PRESETS_FAHREN.includes('ants')) f.push('ants darf nicht in PRESETS_FAHREN erscheinen');
+      if (!document.getElementById('preset-' + 'ants')) f.push('#preset-ants Knopf in Optionen > Fahrgefuehl fehlt');
+      const garBtns = [...document.querySelectorAll('#gar-preset-buttons button')].map((b) => b.textContent);
+      if (garBtns.some((s) => /Ants/i.test(s))) f.push('Ants darf nicht in Garagen-Leiste erscheinen');
+      if (typeof imQuickFgOptionen === 'function' && imQuickFgOptionen(false).some((o) => o[0] === 'ants')) {
+        f.push('Ants darf nicht in Online-Quick-Auswahl erscheinen');
+      }
+      applyPreset('ants');
+      if (!physEngine.config.ants || $('phys-mode').value !== 'ants') f.push('applyPreset(ants) aktiviert cfg.ants nicht');
+      const pktAnts = buildCommandPacket(0.5, 0.5, undefined, antsModeBytes(null, physEngine, false));
+      const pktAp = buildCommandPacket(0.5, 0.5, undefined, antsModeBytes(null, physEngine, true));
+      if (pktAnts[8] !== 0xff) f.push('Ants BLE Byte 8 != 0xFF: 0x' + pktAnts[8].toString(16));
+      if (pktAnts[19] !== crc8(Array.from(pktAnts.slice(0, 19)))) f.push('Ants BLE CRC8 ungueltig');
+      if (pktAp[8] !== 0x80) f.push('Autopilot darf Byte 8 nicht auf 0xFF lassen');
+
+      // Uebersteuer-Simulation: Gas- & Lenkschub springt an und faellt bei Gegenlenken sofort auf 0
+      const eA = new CarreraPhysicsEngine();
+      Object.assign(eA.config, JSON.parse(JSON.stringify(physEngine.config)));
+      eA.config.ants = true; eA.config.pacejka = true; eA.config.pacejkaUebersteuern = true;
+      eA.state.driveMode = 'forward'; eA.state.currentGear = 2; eA.state.speedKmh = eA.config.topSpeedKmh * 0.82;
+      let peakGas = 0, peakLenk = 0;
+      for (let i = 0; i < 35; i++) {
+        eA.update({ steering: 1.0, throttle: 1.0, brake: 0, headlights: false }, 0.04);
+        if ((eA.state.antsSchub || 0) > peakGas) peakGas = eA.state.antsSchub;
+        if (Math.abs(eA.state.antsLenk || 0) > peakLenk) peakLenk = Math.abs(eA.state.antsLenk);
+      }
+      if (!(peakGas > 0.02 && peakLenk > 0.02)) {
+        f.push('Ants Uebersteuer-Schub zu schwach: gas=' + peakGas.toFixed(3) + ' lenk=' + peakLenk.toFixed(3));
+      }
+      // Sofortiges Abschalten bei Gegenlenken
+      eA.update({ steering: -1.0, throttle: 0.5, brake: 0, headlights: false }, 0.04);
+      eA.update({ steering: -1.0, throttle: 0.5, brake: 0, headlights: false }, 0.04);
+      if ((eA.state.antsSchub || 0) !== 0 || (eA.state.antsLenk || 0) !== 0) {
+        f.push('Ants Schub beim Gegenlenken nicht 0: gas=' + eA.state.antsSchub + ' lenk=' + eA.state.antsLenk);
+      }
+
+      // 5. Danksagung an antsinmypants
+      const dankText = [...document.querySelectorAll('.dank-liste .dank-wer')].map((el) => el.textContent.trim());
+      if (!dankText.includes('antsinmypants')) f.push('antsinmypants fehlt in Danksagungen');
+
+      // 6. Neon 4 S-Kurven-Optimierung & Virtuelle NPC-Ideallinie mit Spaet-Scheitel
+      const pS = codeToTrack('SR3GLR2GR2G2');
+      const ptsS = trackCenterline(pS.tiles), nrmS = trackNormals(ptsS, true);
+      const L4 = buildLine(ptsS, nrmS, { tiles: pS.tiles, closed: true, model: 'neon4', maxAussen: 0.9 });
+      if (!L4 || !Number.isFinite(L4.lapTime) || !(L4.gain > 0)) f.push('Neon 4 Verbesserung fehlgeschlagen');
+      const Iv = vfNpcIdeallinie(ptsS, nrmS);
+      if (!Iv || !Iv.q || Iv.q.some((v) => !Number.isFinite(v) || Math.abs(v) > Iv.maxQ + 1e-4)) {
+        f.push('Virtuelle NPC-Ideallinie ausserhalb Korridor');
+      }
+      mass.push('unlockPopup=ok', 'grafikOpt=ok', 'antsByte8=0xFF(g=' + peakGas.toFixed(2) + ',l=' + peakLenk.toFixed(2) + ')',
+        'neon4Gain=' + (L4.gain * 100).toFixed(1) + '%', 'lateApex=' + (Iv.lateApexKurven || 0));
+    } catch (e) {
+      f.push('Ausnahme: ' + (e && e.message || e));
+    } finally {
+      try {
+        if (altCc === null) localStorage.removeItem('omegasim-cc-progress-v1'); else localStorage.setItem('omegasim-cc-progress-v1', altCc);
+        if (altAlles === null) localStorage.removeItem('omegasim-alles-freischalten'); else localStorage.setItem('omegasim-alles-freischalten', altAlles);
+      } catch (e) { /* egal */ }
+      if (typeof vfCcStateZurueck === 'function') vfCcStateZurueck();
+      for (const [id, val] of Object.entries(altPreset)) presetSet(id, val);
+      setzeBrakeStealLast(); setzeGran();
     }
     return { ok: !f.length, mass: f.length ? f.join(' | ') : mass.join('; ') };
   });

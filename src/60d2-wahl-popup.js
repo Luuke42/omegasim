@@ -161,21 +161,19 @@
     if (svg) vfStreckenBildCache[''] = { code, svg };
     return svg;
   }
-  // v2.0.44: Strecken-Kategorien fuer das Strecken-Popup im virtuellen Fahren (wie vfAutoKategorien bei Fahrzeugen):
-  // Carrera Hybrid (Gebaute Bahn + aktuelle Multiplayer-Strecke), Rollrennstrecken, Echte Strecken, Sonstige (Rallye, Modellflug).
+  // v2.0.44 / v2.1.73: Strecken-Kategorien fuer das Strecken-Popup im virtuellen Fahren (wie vfAutoKategorien bei Fahrzeugen):
+  // Carrera Hybrid (Gebaute Bahn + aktuelle Multiplayer-Strecke), Rollrennstrecken, Echte Strecken, Sonstige (Open World, Rallye, Autobahn, MX, Modellflug).
   const VF_STRECKEN_KLASSEN = [
     { id: 'ch', name: 'Carrera Hybrid' },
     { id: 'roll', name: 'Rollrennstrecken' },
     { id: 'echt', name: 'Echte Strecken' },
-    { id: 'openworld', name: 'Open World' },
     { id: 'sonstige', name: 'Sonstige' },
   ];
   function vfStreckeKlasse(k) {
     if (!k || k === 'mp_tag') return 'ch';
     const def = typeof VF_FREIE !== 'undefined' && VF_FREIE[k];
-    if (k === 'costa_corsa' || (def && def.openWorld)) return 'openworld';
-    if (k === 'rallye' || k === 'autobahn' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
-    if (def && (def.flugplatz || def.mxCompound)) return 'sonstige';
+    if (k === 'costa_corsa' || k === 'rallye' || k === 'autobahn' || k === 'flugplatz' || k === 'mx_compound') return 'sonstige';
+    if (def && (def.openWorld || def.flugplatz || def.mxCompound)) return 'sonstige';
     if (def && def.massstab > 0) return 'echt';
     return 'roll';
   }
@@ -199,14 +197,45 @@
   // ---- Fahrzeugwahl ---------------------------------------------------------------------------------------------------
   let vfAutoPopupStufe = 'auto';   // 'auto' = Raster der Fahrzeuge, 'farbe' = Raster der Farben des gewaehlten Fahrzeugs
   let vfAutoPopupAuto = '';        // das Fahrzeug, dessen Farben gerade gezeigt werden
+  let vfAutoGespId = '';           // v2.1.73: 2x Tippen/Klicken auf ein gesperrtes Auto oeffnet Info- & Freischalt-Popup
+  let vfAutoGespZeit = 0;
   function vfAutoPopupOffen() { const f = document.getElementById('vf-auto-popup'); return !!(f && !f.hidden); }
   function vfAutoPopupZu() {
     const f = document.getElementById('vf-auto-popup');
     if (!f || f.hidden) return false;
     f.hidden = true;
     vfAutoPopupStufe = 'auto'; vfAutoPopupAuto = '';
+    vfAutoGespId = ''; vfAutoGespZeit = 0;
     if (typeof menuNavEnsureContext === 'function') { menuNavEnsureContext(); menuNavRender(); }
     return true;
+  }
+  // v2.1.73: Info- & Direkt-Freischalt-Popup bei 2x Klick/Tipp auf ein noch nicht freigeschaltetes Fahrzeug.
+  function vfAutoFreischaltPopup(autoId, autoName) {
+    const name = autoName || (typeof vfAutoName === 'function' ? vfAutoName(autoId) : autoId);
+    const anleitung = (typeof vfCcFreischaltAnleitung === 'function' && vfCcFreischaltAnleitung(autoId))
+      || (typeof vfCcFortschrittText === 'function' ? vfCcFortschrittText(autoId) : 'Costa Corsa');
+    const url = typeof vfVorschauUrl === 'function' ? vfVorschauUrl(autoId) : '';
+    const bild = url ? '<img class="k-frage-auto-img" src="' + String(url).replace(/"/g, '&quot;') + '" alt="">' : '';
+    const fokusZurueck = () => {
+      const p = document.getElementById('vf-auto-popup');
+      if (p && !p.hidden) vfWahlFokus('.k-knopf.vf-gk[data-auto="' + autoId + '"]', p);
+    };
+    const jetztFrei = () => {
+      if (typeof vfCcManuellFreischalten === 'function') vfCcManuellFreischalten(autoId);
+      else if (typeof vfCcTestFreischalten === 'function') vfCcTestFreischalten(autoId);
+      if (typeof showHudToast === 'function') showHudToast(name + ' ' + t('freigeschaltet'));
+      if (vfAutoPopupOffen()) vfAutoPopupZeichnen('auto', autoId);
+      if (typeof vfGarageNeu === 'function') vfGarageNeu();
+      fokusZurueck();
+    };
+    if (typeof konsoleFrage === 'function') {
+      konsoleFrage('🔒 ' + name, anleitung, [
+        [t('OK'), fokusZurueck],
+        [t('Jetzt freischalten'), jetztFrei],
+      ], false, bild);
+    } else {
+      jetztFrei();
+    }
   }
   // Kreis / Esc: aus dem Farbraster ins Autoraster, aus dem Autoraster raus. true = es war offen.
   function vfAutoPopupZurueck() {
@@ -364,9 +393,19 @@
           aktuell: frei && a.v === jetzt, gesperrt: !frei, hinweis, bildUrl: vfVorschauUrl(a.v),
           onclick: () => {
             if (!frei) {
-              if (typeof showHudToast === 'function') showHudToast(t('Gesperrt') + ' · ' + (hinweis || 'Costa Corsa'));
+              const jetztMs = performance.now();
+              if (vfAutoGespId === a.v && (jetztMs - vfAutoGespZeit) <= 3000) {
+                vfAutoGespId = ''; vfAutoGespZeit = 0;
+                vfAutoFreischaltPopup(a.v, a.name);
+              } else {
+                vfAutoGespId = a.v; vfAutoGespZeit = jetztMs;
+                if (typeof showHudToast === 'function') {
+                  showHudToast(t('Gesperrt') + ' · ' + (hinweis || 'Costa Corsa') + ' — ' + t('Nochmal tippen für Infos & Freischalten'));
+                }
+              }
               return;
             }
+            vfAutoGespId = ''; vfAutoGespZeit = 0;
             // Nur eine Farbe: nichts mehr zu waehlen, das Fahrzeug gilt gleich (mit der aktuellen Farbe).
             const o = vfLackOptionen(a.v);
             if (o.length <= 1) vfAutoPopupUebernehmen(a.v, o[0] || null);
@@ -389,10 +428,13 @@
       f.addEventListener('click', (e) => { if (e.target === f) vfAutoPopupZu(); });
       document.body.appendChild(f);
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && vfAutoPopupOffen()) { e.preventDefault(); e.stopImmediatePropagation(); vfAutoPopupZurueck(); }
+        if (e.key === 'Escape' && vfAutoPopupOffen() && !(typeof konsoleFrageOffen === 'function' && konsoleFrageOffen())) {
+          e.preventDefault(); e.stopImmediatePropagation(); vfAutoPopupZurueck();
+        }
       }, true);
       if (typeof i18nOnLangChange === 'function') i18nOnLangChange(() => { if (vfAutoPopupOffen()) vfAutoPopupZeichnen(vfAutoPopupStufe, vfAutoPopupAuto); });
     }
+    vfAutoGespId = ''; vfAutoGespZeit = 0;
     vfAutoPopupZeichnen('auto', '');
     f.hidden = false;
     if (typeof menuNavEnsureContext === 'function') {

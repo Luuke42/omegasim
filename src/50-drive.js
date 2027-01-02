@@ -527,14 +527,15 @@
   // (und seine Schreibweisen) ist Gran Hybrismo.
   const GRAN_MODI = ['gran', 'acc', 'librecorsa'];
   const PHYS_MODUS_ALIAS = { 'Gran Accelerato': 'gran', 'gran accelerato': 'gran', granaccelerato: 'gran',
-                             'Gran Hybrismo': 'gran', 'Assetto Carrera': 'acc', assettocarrera: 'acc', LibreCorsa: 'librecorsa' };
+                             'Gran Hybrismo': 'gran', 'Assetto Carrera': 'acc', assettocarrera: 'acc', LibreCorsa: 'librecorsa',
+                             'Ants (WIP)': 'ants', Ants: 'ants' };
   // v1.5.25: Gran Hybrismo und Assetto Carrera sind entfernt. Ein gespeicherter Stand (Preset, Sicherung, Profil,
   // Challenge) mit diesen Modi faehrt im Auswahlfeld als LibreCorsa weiter. Die Werte GRAN_WERTE.gran/acc bleiben fuer
   // alte Aufrufer und Tests, auswaehlbar sind sie nicht mehr.
   const PHYS_MODUS_ENTFERNT = { gran: 'librecorsa', acc: 'librecorsa' };
   function physModusNormal(v) { return PHYS_MODUS_ALIAS[v] || v; }
-  // Rechnet dieser Steuerungsmodus mit der Physik-Kette (Physik, Pacejka, Gran Hybrismo, Assetto Carrera)?
-  function physModusIstPhysik(v) { v = physModusNormal(v); return v === 'physik' || v === 'pacejka' || GRAN_MODI.includes(v); }
+  // Rechnet dieser Steuerungsmodus mit der Physik-Kette (Physik, Pacejka, Ants (WIP), Gran Hybrismo, Assetto Carrera, LibreCorsa)?
+  function physModusIstPhysik(v) { v = physModusNormal(v); return v === 'physik' || v === 'pacejka' || v === 'ants' || GRAN_MODI.includes(v); }
   // an: 'gran' | 'acc' | true (= 'gran', alte Aufrufer) | false/'' (aus).
   function granWerteSetzen(cfg, an) {
     if (!cfg) return;
@@ -558,14 +559,17 @@
     if (PHYS_MODUS_ENTFERNT[v] && $('phys-mode')) { v = PHYS_MODUS_ENTFERNT[v]; $('phys-mode').value = v; }
     driftModus = (v === 'drift');
     physicsEnabled = physModusIstPhysik(v);
-    const pac = (v === 'pacejka' || GRAN_MODI.includes(v));
+    const pac = (v === 'pacejka' || v === 'ants' || GRAN_MODI.includes(v));
+    const isAnts = (v === 'ants');
     physEngine.config.pacejka = pac;
+    physEngine.config.ants = isAnts;
     granWerteSetzen(physEngine.config, v);
-    alleZusatzMotorenSetzen((m) => { m.config.pacejka = pac; granWerteSetzen(m.config, v); });
+    alleZusatzMotorenSetzen((m) => { m.config.pacejka = pac; m.config.ants = isAnts; granWerteSetzen(m.config, v); });
     physLastTime = null;
     if (melden) {
       log('Steuerungsmodus: ' + (v === 'physik' ? 'Physik'
                              : v === 'pacejka' ? 'Pacejka (experimentell)'
+                             : v === 'ants' ? 'Ants (WIP)'
                              : v === 'gran' ? 'Gran Hybrismo'
                              : v === 'acc' ? 'Assetto Carrera'
                              : v === 'librecorsa' ? 'LibreCorsa'

@@ -384,6 +384,22 @@
       'setting-steer-calib': 3, 'setting-brakepower': 2.5, 'setting-zero-to-top': 1.5,
       'phys-accel': 1.6, 'setting-topspeed': 1.5, 'setting-coast-drag': 0.3, 'setting-brake-steal': 0.2 }),
   };
+  // ---- ANTS (WIP) (v2.1.73, Entdeckung von antsinmypants) ----------------------------
+  // BESTELLT: "Baue mal einen weiteren Handling-Modus, in dem du beim Uebersteuern einen
+  // Gasschub und Lenkschub gibst. Nenne ihn 'Ants (WIP)'."
+  // "Den fahrmodus mit uebersteuern bitte nur im optionen - fahrgefuehl modus anzeigen"
+  // Byte 8 = 0xFF hebt die geschwindigkeitsabhaengige Lenkwinkelbegrenzung der Fahrzeugfirmware
+  // auf; beim Uebersteuern gibt pacejkaStep() einen kurzen Gas- und Lenkschub (bricht bei
+  // Gegenlenken oder Bremsen sofort ab). Bewusst nurOptionen: true -> NICHT in PRESETS_FAHREN.
+  PRESETS.ants = {
+    label: 'Ants (WIP)',
+    nurOptionen: true,
+    kurz: 'Mechanisches \u00dcbersteuern mit Gas- und Lenkschub (Byte 8 = 0xFF)',
+    text: 'Wie Sport (Pacejka), setzt aber im Bluetooth-Paket Byte 8 auf 0xFF (hebt die geschwindigkeitsabh\u00e4ngige '
+        + 'Lenkwinkelbegrenzung der Fahrzeugfirmware auf) und gibt beim \u00dcbersteuern gezielt einen kurzen Gas- und '
+        + 'Lenkschub f\u00fcr echtes mechanisches Ausbrechen. Gegenlenken oder Bremsen f\u00e4ngt das Auto sofort wieder ab.',
+    v: Object.assign({}, PRESETS.propacejka.v, { 'phys-mode': 'ants', 'setting-pac-ueber': true }),
+  };
   // Jedes Fahrgefuehl setzt seinen Steuerungsmodus SELBST: die Einstellung dafuer ist seit
   // v1.0.22 ausgeblendet, und wer von RC oder Pacejka wechselt, muss wieder in "Physik" landen.
   Object.keys(PRESETS).forEach((k) => {
@@ -396,7 +412,7 @@
   // Die 4 Hauptmodi stehen oben im Optionen-/Fahrgefuehl-Menue, alle aelteren Modi bleiben darunter erhalten.
   const PRESETS_FAHREN = ['arcade', 'propacejka', 'librecorsa'];
   const PRESETS_REIHENFOLGE = ['arcade', 'propacejka', 'librecorsa', 'rc',
-                               'simplus', 'pro', 'gt3', 'f1', 'realgt3', 'omega'];
+                               'simplus', 'pro', 'gt3', 'f1', 'realgt3', 'omega', 'ants'];
   // Bis v0.4 hiess GT3 "real". Aeltere exportierte Abstimmungen und der Knopf im
   // Garagenschirm duerfen den alten Namen weiter benutzen.
   // v1.3.5: "Gran Accelerato" heisst jetzt Gran Hybrismo (Schluessel 'gran' unveraendert); der alte
@@ -408,7 +424,8 @@
                          assettocarrera: 'librecorsa', 'Assetto Carrera': 'librecorsa', gran: 'librecorsa', acc: 'librecorsa',
                          Pacejka: 'propacejka', pacejka: 'propacejka', Sport: 'propacejka', sport: 'propacejka',
                          LibreCorsa: 'librecorsa', Simulation: 'librecorsa', simulation: 'librecorsa',
-                         'RC (WIP)': 'rc', 'RC-Direkt': 'rc', rcdirekt: 'rc' };
+                         'RC (WIP)': 'rc', 'RC-Direkt': 'rc', rcdirekt: 'rc',
+                         'Ants (WIP)': 'ants', Ants: 'ants' };
 
   // Every control in an option row, found by walking the DOM rather than from a list. A
   // hand-kept list would silently omit whatever gets added next, and the omission would only
@@ -479,7 +496,7 @@
   // Korrektur nach 1.2.66: Gran Accelerato gehoert dazu - es ist Pro-Pacejka (Pro-Tabelle mit
   // Reifenmodell und echtem Reibkreis) plus Gierregelung, kein vereinfachtes Preset. v1.3.5: beide
   // Nachfolger (Gran Hybrismo 'gran', Assetto Carrera 'acc').
-  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'librecorsa', 'gt3', 'f1', 'realgt3'];
+  const PRESETS_BREMSSTEAL_LAST = ['pro', 'simplus', 'propacejka', 'gran', 'acc', 'librecorsa', 'gt3', 'f1', 'realgt3', 'ants'];
   function setzeBrakeStealLast() {
     if (typeof physEngine !== 'undefined' && physEngine.config) {
       physEngine.config.brakeStealLast = PRESETS_BREMSSTEAL_LAST.includes(presetAktiv()) ? 1 : 0;

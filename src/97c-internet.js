@@ -6199,7 +6199,8 @@
       return VF_HANDLING_MODI.map((m) => [m.id, t(m.name)]);
     }
     const ids = (typeof PRESETS_REIHENFOLGE !== 'undefined' && Array.isArray(PRESETS_REIHENFOLGE))
-      ? PRESETS_REIHENFOLGE : ['arcade', 'simplus', 'propacejka', 'librecorsa'];
+      ? PRESETS_REIHENFOLGE.filter((id) => !(typeof PRESETS !== 'undefined' && PRESETS[id] && PRESETS[id].nurOptionen))
+      : ['arcade', 'simplus', 'propacejka', 'librecorsa'];
     const out = ids.map((id) => [id, typeof window.__presetLabel === 'function' ? t(window.__presetLabel(id)) : id]);
     out.push(['eigen', t('Eigene Abstimmung')]);
     return out;

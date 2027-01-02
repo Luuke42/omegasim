@@ -385,6 +385,51 @@
     return 'Costa Corsa: ' + Math.min(cur, b.ziel) + '/' + b.ziel + ' · ' + vfOwT(b.titel);
   }
 
+  // v2.1.73: Ausfuehrliche Freischalt-Anleitung fuer das Doppelklick-Popup im Fahrzeug-Auswahlraster.
+  function vfCcFreischaltAnleitung(autoId) {
+    if (!autoId || !Object.prototype.hasOwnProperty.call(VF_CC_BELOHNUNGEN, autoId)) return '';
+    const st = vfCcStateHolen();
+    const b = VF_CC_BELOHNUNGEN[autoId];
+    const ortText = vfOwT('Freischaltung auf der Open-World-Karte Costa Corsa (unter „Sonstige“ Strecken):');
+    let aufgabe = '';
+    let stand = '';
+    if (b.key === 'blitzer') {
+      const cur = Math.min(st.blitzer.length, b.ziel);
+      aufgabe = b.ziel === 1
+        ? vfOwT('Fahre mit über 100 km/h an einem Blitzer vorbei.')
+        : vfOwT('Fahre mit über 100 km/h an {n} verschiedenen Blitzern vorbei.').replace('{n}', String(b.ziel));
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + cur + ' / ' + b.ziel;
+    } else if (b.key === 'kisten') {
+      const cur = Math.min(st.kisten.length, b.ziel);
+      aufgabe = b.ziel === 1
+        ? vfOwT('Zerstöre eine Holzkiste am Straßenrand.')
+        : vfOwT('Zerstöre {n} Holzkisten am Straßenrand.').replace('{n}', String(b.ziel));
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + cur + ' / ' + b.ziel;
+    } else if (b.key === 'takedown') {
+      const cur = Math.min(st.takedown, b.ziel);
+      aufgabe = b.ziel === 1
+        ? vfOwT('Dränge einen KI-Verkehrsteilnehmer (NPC) von der Straße ab.')
+        : vfOwT('Dränge {n} KI-Verkehrsteilnehmer (NPCs) von der Straße ab.').replace('{n}', String(b.ziel));
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + cur + ' / ' + b.ziel;
+    } else if (b.key === 'scheune') {
+      const ort = String(b.titel || '').replace(/^Scheunenfund:\s*/i, '');
+      const gefunden = Array.isArray(st.scheunen) && st.scheunen.indexOf(b.barnId) >= 0;
+      aufgabe = vfOwT('Entdecke die versteckte Steinscheune bei {ort} und fahre nah heran.').replace('{ort}', ort || b.titel);
+      stand = vfOwT('Aktueller Fortschritt:') + ' ' + (gefunden ? vfOwT('Entdeckt') : vfOwT('Noch nicht entdeckt'));
+    }
+    const direkt = vfOwT('Mit „Jetzt freischalten“ kannst du das Fahrzeug sofort freigeben und dir das Freischalten ersparen.');
+    return [ortText, aufgabe, stand, '', direkt].filter((x, i) => x || i === 3).join('\n');
+  }
+
+  function vfCcManuellFreischalten(autoId) {
+    if (!autoId || !Object.prototype.hasOwnProperty.call(VF_CC_BELOHNUNGEN, autoId)) return false;
+    const st = vfCcStateHolen();
+    st.frei[autoId] = true;
+    vfCcSpeichern();
+    vfOwChalHudAktualisieren();
+    return true;
+  }
+
   function vfOwBannerNaechster() {
     if (!vfOwHud || !vfOwHud.bannerEl) { vfOwBannerQueue.length = 0; return; }
     if (vfOwBannerTimer) { clearTimeout(vfOwBannerTimer); vfOwBannerTimer = null; }
